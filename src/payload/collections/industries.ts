@@ -1,0 +1,40 @@
+import type { CollectionConfig } from 'payload';
+import { editorForTheirSites, publishedOrStaff } from '../access';
+import { placeholderField, seoField, slugField } from '../fields/common';
+import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+
+/**
+ * One page per trade, at /knjigovodstvo-za/[slug] on the main host: what is
+ * particular about its books, the mistakes that keep coming back, how VAT and
+ * fiscalisation sit for it.
+ */
+export const Industries: CollectionConfig = {
+  slug: 'industries',
+  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'code', '_status'] },
+  versions: { drafts: true },
+  access: {
+    read: publishedOrStaff,
+    create: editorForTheirSites,
+    update: editorForTheirSites,
+    delete: editorForTheirSites,
+  },
+  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('industries')] },
+  fields: [
+    { name: 'name', type: 'text', localized: true, required: true },
+    slugField('name'),
+    placeholderField(),
+    {
+      name: 'code',
+      type: 'text',
+      index: true,
+      admin: { description: 'Šifra delatnosti. Used by the questionnaire to match an activity.' },
+    },
+    { name: 'summary', type: 'textarea', localized: true },
+    { name: 'specifics', type: 'richText', localized: true },
+    { name: 'typicalMistakes', type: 'richText', localized: true },
+    { name: 'vatNotes', type: 'textarea', localized: true },
+    { name: 'fiscalization', type: 'checkbox', defaultValue: false, label: 'Fiscal receipts apply' },
+    { name: 'body', type: 'richText', localized: true },
+    seoField(),
+  ],
+};

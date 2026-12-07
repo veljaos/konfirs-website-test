@@ -1,0 +1,161 @@
+/*
+ * Every colour on the public site is defined here and nowhere else.
+ * Components use the semantic names (--bg, --fg, --accent and the rest); a
+ * component that reaches for a raw value is a component to fix.
+ *
+ * The scheme is monochrome with one accent per host. The accent appears on
+ * primary actions, on links and on the focus ring. It is never decoration.
+ *
+ * Light only. There is no dark mode in v1 and no toggle to build.
+ */
+
+:root {
+  /* --- Neutrals: near-black text on a warm off-white ---------------------- */
+  --neutral-0: #ffffff;
+  --neutral-50: #faf9f7;
+  --neutral-100: #f1efec;
+  --neutral-200: #e3dfda;
+  --neutral-300: #c9c3bb;
+  --neutral-400: #8e8880;
+  --neutral-500: #5d5853;
+  --neutral-600: #3a3632;
+  --neutral-700: #22201d;
+  --neutral-900: #141210;
+
+  /* --- Accent candidates, for the sample page in docs/accent -------------- */
+  --accent-green-600: #1f5a48;
+  --accent-green-700: #184537;
+  --accent-green-100: #e4efe9;
+
+  --accent-oxblood-600: #7b2d3b;
+  --accent-oxblood-700: #61232e;
+  --accent-oxblood-100: #f6e7e9;
+
+  --accent-ink-600: #23506b;
+  --accent-ink-700: #1a3e53;
+  --accent-ink-100: #e4ecf2;
+
+  /* Liro's own blue. Veljko's value replaces this one. */
+  --accent-liro-600: #1d4ed8;
+  --accent-liro-700: #1740ae;
+  --accent-liro-100: #e5ebfb;
+
+  /* --- Semantic tokens: the only names a component may use ---------------- */
+  --bg: var(--neutral-50);
+  --bg-raised: var(--neutral-0);
+  --bg-sunken: var(--neutral-100);
+  --fg: var(--neutral-900);
+  --fg-strong: #000000;
+  --muted: var(--neutral-500);
+  --muted-fg: var(--neutral-400);
+  --border: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+
+  --accent: var(--accent-green-600);
+  --accent-hover: var(--accent-green-700);
+  --accent-soft: var(--accent-green-100);
+  --accent-fg: var(--neutral-0);
+  --ring: var(--accent);
+
+  --success: #1d6b43;
+  --success-soft: #e6f1ea;
+  --danger: #9a2a24;
+  --danger-soft: #f8e8e7;
+  --warning: #8a5a12;
+  --warning-soft: #f8f0e0;
+
+  /* --- Type ------------------------------------------------------------- */
+  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Base 16 px on a phone, 17 px from the tablet up. Scale 1.25. */
+  --text-base: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.78rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5625rem;
+  --text-3xl: 1.953rem;
+  --text-4xl: 2.441rem;
+  --text-5xl: 3.052rem;
+
+  --leading-body: 1.6;
+  --leading-heading: 1.15;
+  --measure: 68ch;
+
+  /* --- Spacing: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 128 ----------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* --- Radii and the one shadow ----------------------------------------- */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 2px rgb(20 18 16 / 0.04), 0 2px 8px rgb(20 18 16 / 0.06);
+
+  /* --- Motion: 200 ms for a control, 400 ms for a section --------------- */
+  --motion-micro: 200ms;
+  --motion-section: 400ms;
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+
+  /* --- Layout ----------------------------------------------------------- */
+  --container: 76rem;
+  --container-narrow: 48rem;
+  --header-height: 4rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-base: 1.0625rem;
+  }
+}
+
+/* --- One accent per host. The data attribute is set on <html> by the shell. */
+
+[data-site='www'],
+[data-site='intelligence'],
+[data-site='insights'],
+[data-site='akademija'] {
+  --accent: var(--accent-green-600);
+  --accent-hover: var(--accent-green-700);
+  --accent-soft: var(--accent-green-100);
+}
+
+[data-site='liro'] {
+  --accent: var(--accent-liro-600);
+  --accent-hover: var(--accent-liro-700);
+  --accent-soft: var(--accent-liro-100);
+  --font-heading: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * The three candidates, for the sample page where Veljko picks one. Setting
+ * data-accent on <html> overrides the host accent and nothing else, which is
+ * the point: the decision is one line here, not a sweep through components.
+ */
+[data-accent='green'] {
+  --accent: var(--accent-green-600);
+  --accent-hover: var(--accent-green-700);
+  --accent-soft: var(--accent-green-100);
+}
+
+[data-accent='oxblood'] {
+  --accent: var(--accent-oxblood-600);
+  --accent-hover: var(--accent-oxblood-700);
+  --accent-soft: var(--accent-oxblood-100);
+}
+
+[data-accent='ink'] {
+  --accent: var(--accent-ink-600);
+  --accent-hover: var(--accent-ink-700);
+  --accent-soft: var(--accent-ink-100);
+}

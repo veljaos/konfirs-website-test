@@ -1,0 +1,134 @@
+{
+  "note": "Hand-computed cases for the calculators, against the 2026 parameters bundled in src/lib/calculators/parameters.ts. Veljko is to check every number here before the calculators are presented as authoritative, and to supply the 2027 table.",
+  "parametersYear": 2026,
+  "parametersConfirmed": false,
+  "salary": [
+    {
+      "case": "A salary in the ordinary range",
+      "gross": 100000,
+      "expect": {
+        "net": 72942,
+        "contributionBase": 100000,
+        "incomeTax": 7158,
+        "employeeTotal": 19900,
+        "employerTotal": 15150,
+        "employerCost": 115150,
+        "totalBurden": 42208
+      }
+    },
+    {
+      "case": "A salary under the contribution floor",
+      "gross": 40000,
+      "expect": {
+        "contributionBase": 45950,
+        "baseAtFloor": true,
+        "incomeTax": 1158
+      }
+    },
+    {
+      "case": "A salary over the contribution ceiling",
+      "gross": 800000,
+      "expect": {
+        "contributionBase": 656425,
+        "baseAtCeiling": true
+      }
+    },
+    {
+      "case": "Net back to gross",
+      "net": 72942,
+      "expect": { "gross": 100000 }
+    }
+  ],
+  "flatTax": [
+    {
+      "case": "Programming, municipality group I",
+      "activityCode": "62.01",
+      "municipalityGroup": "I",
+      "expect": {
+        "base": 103000,
+        "incomeTax": 10300,
+        "pension": 24720,
+        "health": 10609,
+        "monthlyTotal": 45629,
+        "yearlyTotal": 547548
+      }
+    },
+    {
+      "case": "Programming, municipality group IV",
+      "activityCode": "62.01",
+      "municipalityGroup": "IV",
+      "expect": { "base": 72100, "monthlyTotal": 31940 }
+    },
+    {
+      "case": "The limit counter",
+      "activityCode": "69.20",
+      "municipalityGroup": "II",
+      "revenueSoFar": 4500000,
+      "expect": { "remaining": 1500000, "exceeded": false }
+    }
+  ],
+  "vatThreshold": [
+    {
+      "case": "Three million over five months",
+      "revenueSoFar": 3000000,
+      "monthsElapsed": 5,
+      "expect": {
+        "monthlyRate": 600000,
+        "twelveMonthProjection": 7200000,
+        "remaining": 5000000,
+        "monthsUntilThreshold": 9,
+        "alreadyOver": false
+      }
+    },
+    {
+      "case": "Already over the threshold",
+      "revenueSoFar": 9000000,
+      "monthsElapsed": 10,
+      "expect": { "alreadyOver": true, "remaining": 0, "monthsUntilThreshold": 0 }
+    }
+  ],
+  "firstYear": [
+    {
+      "case": "A d.o.o. started in July, with bookkeeping",
+      "form": "doo",
+      "startMonth": 7,
+      "accountingFee": 12000,
+      "expect": {
+        "monthsCounted": 6,
+        "oneOffTotal": 10600,
+        "monthlyTotal": 28105,
+        "total": 179230
+      }
+    },
+    {
+      "case": "A flat-tax entrepreneur started in January",
+      "form": "pausal",
+      "startMonth": 1,
+      "accountingFee": 6000,
+      "activityCode": "62.01",
+      "municipalityGroup": "I",
+      "expect": {
+        "monthsCounted": 12,
+        "oneOffTotal": 6200,
+        "monthlyTotal": 51629,
+        "total": 625748
+      }
+    }
+  ],
+  "sideActivity": [
+    {
+      "case": "150.000 a month, employed elsewhere, programming",
+      "monthlyRevenue": 150000,
+      "activityCode": "62.01",
+      "municipalityGroup": "I",
+      "employedElsewhere": true,
+      "accountingFee": 4000,
+      "expect": {
+        "flatNetPerMonth": 100371,
+        "contractNetPerMonth": 109200,
+        "better": "contract",
+        "differencePerYear": -105948
+      }
+    }
+  ]
+}

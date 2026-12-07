@@ -1,0 +1,102 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { DEFAULT_LOCALE, SCRIPT_COOKIE, SCRIPT_PARAM, isLocale, isScript } from '@/lib/i18n/locales';
+import {
+  LOCALE_HEADER,
+  PATH_HEADER,
+  SCRIPT_HEADER,
+  SITE_HEADER,
+  normaliseScript,
+} from '@/lib/i18n/script';
+import { REDIRECT_HOSTS, siteFromHost } from '@/lib/site';
+
+/**
+ * Next calls this file `proxy` from 16 onwards; it was `middleware` before,
+ * and the brief names it that. Same job, current name.
+ *
+ * One request passes through three decisions.
+ *
+ * 1. Which host is this? `konfirs.rs` is answered with a permanent redirect;
+ *    everything else resolves to a site key. Caddy redirects `konfirs.rs`
+ *    too, in front of the application; this is the safety net.
+ * 2. Which locale? The default locale has no prefix, the others carry theirs.
+ * 3. Which script? `?pismo=cir` is remembered in a cookie.
+ *
+ * The result is rewritten to `/{site}/{locale}{path}`, which is the shape of
+ * the route tree. The host never appears in a URL a reader sees.
+ */
+
+const PASS_THROUGH = [
+  '/_next',
+  '/admin',
+  '/api',
+  '/favicon.ico',
+  '/robots.txt',
+  '/sitemap.xml',
+  '/_vercel',
+];
+
+export default function proxy(request: NextRequest): NextResponse {
+  const { nextUrl } = request;
+  const pathname = nextUrl.pathname;
+
+  if (PASS_THROUGH.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+    return NextResponse.next();
+  }
+
+  // Anything with a file extension is a static asset, not a page.
+  if (/\.[a-z0-9]+$/i.test(pathname)) return NextResponse.next();
+
+  const hostHeader = request.headers.get('host');
+  const bareHost = (hostHeader ?? '').toLowerCase().split(':')[0] ?? '';
+  const redirectTo = REDIRECT_HOSTS[bareHost];
+  if (redirectTo) {
+    const target = new URL(`${redirectTo}${pathname}${nextUrl.search}`);
+    return NextResponse.redirect(target, 301);
+  }
+
+  const site = siteFromHost(hostHeader);
+
+  const segments = pathname.split('/').filter(Boolean);
+  const first = segments[0];
+  const locale = isLocale(first) && first !== DEFAULT_LOCALE ? first : DEFAULT_LOCALE;
+  const rest = locale === DEFAULT_LOCALE ? segments : segments.slice(1);
+
+  // `/sr/...` is the default locale spelled out: send it to the clean form so
+  // one page never answers on two URLs.
+  if (isLocale(first) && first === DEFAULT_LOCALE) {
+    const clean = `/${segments.slice(1).join('/')}`;
+    return NextResponse.redirect(new URL(`${clean}${nextUrl.search}`, nextUrl), 308);
+  }
+
+  const asked = nextUrl.searchParams.get(SCRIPT_PARAM);
+  const cookieScript = request.cookies.get(SCRIPT_COOKIE)?.value;
+  const script = normaliseScript(isScript(asked ?? undefined) ? asked : cookieScript);
+
+  const internal = new URL(nextUrl);
+  internal.pathname = `/${site}/${locale}${rest.length ? `/${rest.join('/')}` : ''}`;
+
+  const headers = new Headers(request.headers);
+  headers.set(SITE_HEADER, site);
+  headers.set(LOCALE_HEADER, locale);
+  headers.set(SCRIPT_HEADER, script);
+  headers.set(PATH_HEADER, `${pathname}${nextUrl.search}`);
+
+  const response = NextResponse.rewrite(internal, { request: { headers } });
+
+  if (asked && isScript(asked) && asked !== cookieScript) {
+    response.cookies.set(SCRIPT_COOKIE, asked, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: 'lax',
+      httpOnly: false,
+      domain: process.env.COOKIE_DOMAIN || undefined,
+    });
+  }
+
+  response.headers.set(SITE_HEADER, site);
+  return response;
+}
+
+export const config = {
+  matcher: ['/((?!_next|admin|api|favicon.ico|robots.txt|sitemap.xml).*)'],
+};

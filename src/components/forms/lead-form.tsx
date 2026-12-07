@@ -1,0 +1,149 @@
+'use client';
+
+import * as React from 'react';
+import { useActionState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input, Textarea } from '@/components/ui/input';
+import { ConsentCheckbox } from './consent-checkbox';
+import { Honeypot } from './honeypot';
+import { emptyFormState, submitLead } from '@/lib/forms/actions';
+import type { LeadKind } from '@/lib/forms/kinds';
+import type { SiteKey } from '@/lib/site';
+
+export interface LeadFormProps {
+  kind: LeadKind;
+  site: SiteKey;
+  /** Which fields to show beyond name and e-mail. Three at most, by rule 6. */
+  fields?: ('company' | 'pib' | 'message')[];
+  messageLabel?: string;
+  whatHappensNext?: string | null;
+  submitLabel?: string;
+  privacyHref?: string;
+  sourceUrl?: string;
+  offerNewsletter?: boolean;
+}
+
+/**
+ * One pattern for every short form. It is a plain form posting to a server
+ * action, so it works with JavaScript switched off; with JavaScript it adds
+ * the pending state and keeps the page where it is.
+ *
+ * Rule 6 of the acceptance list: what happens next is written above the
+ * button, and the confirmation says when an answer comes.
+ */
+export function LeadForm({
+  kind,
+  site,
+  fields = ['message'],
+  messageLabel,
+  whatHappensNext,
+  submitLabel,
+  privacyHref = '/pravno/privatnost',
+  sourceUrl,
+  offerNewsletter = false,
+}: LeadFormProps) {
+  const t = useTranslations('forms');
+  const [state, action, pending] = useActionState(submitLead, emptyFormState);
+  const [startedAt] = React.useState(() => Date.now());
+  const idPrefix = `${kind}-form`;
+
+  if (state.status === 'success') {
+    return (
+      <Alert tone="success" title={t('successTitle')} role="status">
+        <p>{t('successBody')}</p>
+      </Alert>
+    );
+  }
+
+  const errorFor = (field: string) => {
+    const key = state.errors?.[field];
+    return key ? t(key as 'fieldInvalid') : undefined;
+  };
+
+  return (
+    <form action={action} noValidate className="relative flex flex-col gap-5">
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="site" value={site} />
+      {sourceUrl ? <input type="hidden" name="sourceUrl" value={sourceUrl} /> : null}
+      <Honeypot startedAt={startedAt} />
+
+      {state.status === 'error' && !state.errors ? (
+        <Alert tone="danger" title={t('errorTitle')} role="alert">
+          <p>{t('errorBody')}</p>
+        </Alert>
+      ) : null}
+
+      <Field id={`${idPrefix}-name`} label={t('name')} required error={errorFor('name')}>
+        {(props) => <Input {...props} name="name" autoComplete="name" />}
+      </Field>
+
+      <Field id={`${idPrefix}-email`} label={t('email')} required error={errorFor('email')}>
+        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" />}
+      </Field>
+
+      {fields.includes('company') ? (
+        <Field
+          id={`${idPrefix}-company`}
+          label={t('company')}
+          optionalLabel={t('optional')}
+          error={errorFor('company')}
+        >
+          {(props) => <Input {...props} name="company" autoComplete="organization" />}
+        </Field>
+      ) : null}
+
+      {fields.includes('pib') ? (
+        <Field
+          id={`${idPrefix}-pib`}
+          label={t('pib')}
+          optionalLabel={t('optional')}
+          error={errorFor('pib')}
+        >
+          {(props) => (
+            <Input {...props} name="pib" inputMode="numeric" maxLength={11} autoComplete="off" />
+          )}
+        </Field>
+      ) : null}
+
+      {fields.includes('message') ? (
+        <Field
+          id={`${idPrefix}-message`}
+          label={messageLabel ?? t('message')}
+          required
+          error={errorFor('message')}
+        >
+          {(props) => <Textarea {...props} name="message" rows={5} />}
+        </Field>
+      ) : null}
+
+      <ConsentCheckbox
+        id={`${idPrefix}-consent`}
+        label={t('consent')}
+        error={errorFor('consent')}
+        privacyHref={privacyHref}
+        privacyLabel={t('name') === 'Name' ? 'Privacy' : 'Privatnost'}
+      />
+
+      {offerNewsletter ? (
+        <ConsentCheckbox
+          id={`${idPrefix}-newsletter`}
+          name="newsletterOptIn"
+          label={t('newsletterOptIn')}
+          required={false}
+        />
+      ) : null}
+
+      <div className="rounded-[var(--radius-sm)] border border-border bg-bg-sunken p-4 text-sm">
+        <p className="font-medium">{t('whatHappensNext')}</p>
+        <p className="mt-1 text-muted">{whatHappensNext ?? t('responsePromise')}</p>
+      </div>
+
+      <Button type="submit" size="lg" disabled={pending} className="self-start">
+        {pending ? t('submitting') : (submitLabel ?? t('submit'))}
+      </Button>
+    </form>
+  );
+}

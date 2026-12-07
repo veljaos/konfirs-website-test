@@ -1,0 +1,136 @@
+/**
+ * Every form on the platform is one of these kinds. The kind decides where
+ * the notification goes, what the confirmation says, and which fields the
+ * form shows. One list, used by the block config, the server action, the
+ * `leads` collection and the reports.
+ *
+ * `prelazak` is the intake questionnaire entered from the switching page: the
+ * same five steps, with the trial balance asked for by name (brief 7.1).
+ */
+
+export const LEAD_KINDS = [
+  'intake',
+  'prelazak',
+  'contact',
+  'books-review',
+  'one-question',
+  'diagnostics',
+  'trial-report',
+  'liro-trial',
+  'liro-partner',
+  'academy-interest',
+  'friday-question',
+  'newsletter',
+] as const;
+
+export type LeadKind = (typeof LEAD_KINDS)[number];
+
+export const LEAD_STATUSES = ['new', 'answered', 'won', 'lost'] as const;
+
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+export interface LeadKindMeta {
+  kind: LeadKind;
+  /** Shown in the admin list and in the notification subject. */
+  label: string;
+  /** Which host this kind belongs to, for reports and for the notification. */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  /** Whether the form takes documents. */
+  takesFiles: boolean;
+  /** Whether the form is the five-step questionnaire or a short form. */
+  shape: 'questionnaire' | 'short';
+}
+
+export const LEAD_KIND_META: Record<LeadKind, LeadKindMeta> = {
+  intake: { kind: 'intake', label: 'Upitnik', site: 'www', takesFiles: true, shape: 'questionnaire' },
+  prelazak: {
+    kind: 'prelazak',
+    label: 'Prelazak kod nas',
+    site: 'www',
+    takesFiles: true,
+    shape: 'questionnaire',
+  },
+  contact: { kind: 'contact', label: 'Kontakt', site: 'www', takesFiles: false, shape: 'short' },
+  'books-review': {
+    kind: 'books-review',
+    label: 'Pregled knjiga',
+    site: 'www',
+    takesFiles: true,
+    shape: 'questionnaire',
+  },
+  'one-question': {
+    kind: 'one-question',
+    label: 'Jedno pitanje',
+    site: 'intelligence',
+    takesFiles: true,
+    shape: 'short',
+  },
+  diagnostics: {
+    kind: 'diagnostics',
+    label: 'Dijagnostika',
+    site: 'www',
+    takesFiles: true,
+    shape: 'questionnaire',
+  },
+  'trial-report': {
+    kind: 'trial-report',
+    label: 'Probni izveštaj',
+    site: 'insights',
+    takesFiles: true,
+    shape: 'short',
+  },
+  'liro-trial': {
+    kind: 'liro-trial',
+    label: 'Liro, probni period',
+    site: 'liro',
+    takesFiles: false,
+    shape: 'short',
+  },
+  'liro-partner': {
+    kind: 'liro-partner',
+    label: 'Liro, partner',
+    site: 'liro',
+    takesFiles: false,
+    shape: 'short',
+  },
+  'academy-interest': {
+    kind: 'academy-interest',
+    label: 'Akademija, prijava',
+    site: 'akademija',
+    takesFiles: false,
+    shape: 'short',
+  },
+  'friday-question': {
+    kind: 'friday-question',
+    label: 'Petak pitanja',
+    site: 'www',
+    takesFiles: false,
+    shape: 'short',
+  },
+  newsletter: {
+    kind: 'newsletter',
+    label: 'Bilten',
+    site: 'www',
+    takesFiles: false,
+    shape: 'short',
+  },
+};
+
+export function isLeadKind(value: string | undefined | null): value is LeadKind {
+  return !!value && (LEAD_KINDS as readonly string[]).includes(value);
+}
+
+/** What a visitor may attach. Enforced on the client and again on the server. */
+export const UPLOAD_MIME_TYPES = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel',
+  'text/csv',
+  'image/png',
+  'image/jpeg',
+] as const;
+
+export const UPLOAD_EXTENSIONS = ['.pdf', '.xlsx', '.xls', '.csv', '.png', '.jpg', '.jpeg'] as const;
+
+export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+export const MAX_UPLOAD_FILES = 10;

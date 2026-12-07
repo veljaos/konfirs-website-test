@@ -1,0 +1,88 @@
+import { calculatorParameters } from '@/lib/payload/queries';
+import type { Locale } from '@/lib/i18n/locales';
+import { BUNDLED_PARAMETERS, currentYear, parametersFor, type YearParameters } from './parameters';
+
+/**
+ * The parameters a calculator actually runs on: the rows an editor keeps in
+ * the `calculatorParameters` global, falling back to the figures bundled with
+ * the code. The answer always carries the year it belongs to, so the page can
+ * say which year it used and whether the figures are confirmed.
+ */
+export async function resolveParameters(
+  locale: Locale,
+  year: number = currentYear(),
+): Promise<YearParameters> {
+  try {
+    const global = await calculatorParameters(locale);
+    const rows = (global.years ?? []).map(fromGlobalRow).filter((row): row is YearParameters => !!row);
+    if (rows.length) return parametersFor(year, rows);
+  } catch {
+    // A database that is not reachable must not take a calculator down with
+    // it: the bundled figures are a complete set.
+  }
+  return parametersFor(year, BUNDLED_PARAMETERS);
+}
+
+function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
+  const year = Number(row.year);
+  if (!Number.isFinite(year)) return null;
+  const fallback = parametersFor(year, BUNDLED_PARAMETERS);
+
+  const salary = (row.salary ?? {}) as Record<string, number | null>;
+  const vat = (row.vat ?? {}) as Record<string, number | null>;
+  const flatTax = (row.flatTax ?? {}) as Record<string, unknown>;
+  const formation = (row.formation ?? {}) as Record<string, number | null>;
+
+  const pick = (value: number | null | undefined, instead: number): number =>
+    typeof value === 'number' && Number.isFinite(value) ? value : instead;
+
+  const groups = Array.isArray(flatTax.municipalityGroups)
+    ? (flatTax.municipalityGroups as Record<string, unknown>[]).map((entry) => ({
+        group: String(entry.group ?? ''),
+        coefficient: Number(entry.coefficient ?? 1),
+      }))
+    : fallback.flatTax.municipalityGroups;
+
+  const activities = Array.isArray(flatTax.activityCoefficients)
+    ? (flatTax.activityCoefficients as Record<string, unknown>[]).map((entry) => ({
+        code: String(entry.code ?? ''),
+        label: String(entry.label ?? entry.code ?? ''),
+        startingBase: Number(entry.coefficient ?? 0),
+      }))
+    : fallback.flatTax.activities;
+
+  return {
+    year,
+    confirmed: Boolean(row.confirmed),
+    salary: {
+      minimumBase: pick(salary.minimumGross, fallback.salary.minimumBase),
+      maximumBase: pick(salary.maximumBase, fallback.salary.maximumBase),
+      taxFreeAmount: pick(salary.taxFreeAmount, fallback.salary.taxFreeAmount),
+      incomeTaxRate: pick(salary.incomeTaxRate, fallback.salary.incomeTaxRate),
+      pensionEmployee: pick(salary.pensionEmployee, fallback.salary.pensionEmployee),
+      pensionEmployer: pick(salary.pensionEmployer, fallback.salary.pensionEmployer),
+      healthEmployee: pick(salary.healthEmployee, fallback.salary.healthEmployee),
+      healthEmployer: pick(salary.healthEmployer, fallback.salary.healthEmployer),
+      unemploymentEmployee: pick(salary.unemploymentEmployee, fallback.salary.unemploymentEmployee),
+    },
+    vat: {
+      registrationThreshold: pick(vat.registrationThreshold, fallback.vat.registrationThreshold),
+      standardRate: pick(vat.standardRate, fallback.vat.standardRate),
+      reducedRate: pick(vat.reducedRate, fallback.vat.reducedRate),
+    },
+    flatTax: {
+      revenueLimit: pick(flatTax.revenueLimit as number | null, fallback.flatTax.revenueLimit),
+      incomeTaxRate: fallback.flatTax.incomeTaxRate,
+      pensionRate: fallback.flatTax.pensionRate,
+      healthRate: fallback.flatTax.healthRate,
+      municipalityGroups: groups.length ? groups : fallback.flatTax.municipalityGroups,
+      activities: activities.length ? activities : fallback.flatTax.activities,
+    },
+    formation: {
+      aprFeeDoo: pick(formation.aprFeeDoo, fallback.formation.aprFeeDoo),
+      aprFeeEntrepreneur: pick(formation.aprFeeEntrepreneur, fallback.formation.aprFeeEntrepreneur),
+      sealAndBank: pick(formation.sealAndBank, fallback.formation.sealAndBank),
+      minimumCapital: pick(formation.minimumCapital, fallback.formation.minimumCapital),
+    },
+  };
+}

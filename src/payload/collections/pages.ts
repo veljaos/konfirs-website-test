@@ -1,0 +1,61 @@
+import type { CollectionConfig } from 'payload';
+import { anyone, editorForTheirSites, publishedOrStaff } from '../access';
+import { seoField, siteField, slugField, placeholderField } from '../fields/common';
+import { pageBlocks } from '../blocks';
+import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { revalidateAfterChange } from '../hooks/revalidate';
+
+/**
+ * Every marketing page is one of these: a site, a slug and a list of
+ * sections. Reordering, adding or removing a section is an editor's job and
+ * needs no deployment. The only pages written in code are the system ones:
+ * the account area, search, the calculator runtime and the templates that
+ * render posts, glossary terms and industries.
+ */
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  admin: {
+    group: 'Content',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', 'site', '_status', 'updatedAt'],
+    livePreview: {
+      url: ({ data }) => {
+        const slug = typeof data?.slug === 'string' ? data.slug : '';
+        return `/api/preview?collection=pages&slug=${encodeURIComponent(slug)}&site=${String(data?.site ?? 'www')}`;
+      },
+    },
+  },
+  versions: { drafts: true, maxPerDoc: 25 },
+  access: {
+    read: ({ req }) => {
+      const roles = (req.user as { roles?: string[] } | null)?.roles ?? [];
+      if (roles.includes('admin') || roles.includes('editor')) return true;
+      return publishedOrStaff({ req } as Parameters<typeof publishedOrStaff>[0]);
+    },
+    create: editorForTheirSites,
+    update: editorForTheirSites,
+    delete: editorForTheirSites,
+    readVersions: editorForTheirSites,
+  },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('pages')],
+    afterChange: [revalidateAfterChange('pages')],
+  },
+  fields: [
+    siteField(),
+    { name: 'title', type: 'text', localized: true, required: true },
+    slugField(),
+    placeholderField(),
+    {
+      name: 'blocks',
+      type: 'blocks',
+      label: 'Sections',
+      minRows: 1,
+      blocks: pageBlocks,
+      admin: { initCollapsed: false },
+    },
+    seoField(),
+  ],
+};
+
+export const pagesPublicRead = anyone;

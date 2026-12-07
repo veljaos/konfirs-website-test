@@ -1,0 +1,317 @@
+'use server';
+
+import { headers } from 'next/headers';
+import { randomBytes } from 'node:crypto';
+import { payloadClient } from '@/lib/payload/client';
+import { deliver, officeAddress } from '@/lib/email/transport';
+import {
+  confirmationEmail,
+  newsletterOptInEmail,
+  officeNotificationEmail,
+  type LeadSummaryRow,
+} from '@/lib/email/templates';
+import { track } from '@/lib/events/track';
+import { siteOrigin, type SiteKey } from '@/lib/site';
+import { checkForAutomation, HONEYPOT_FIELD, STARTED_AT_FIELD } from './anti-spam';
+import { LEAD_KIND_META, isLeadKind, type LeadKind } from './kinds';
+import { checkPib } from './pib';
+import { newsletterSchema, schemaForKind } from './schemas';
+
+export interface FormState {
+  status: 'idle' | 'success' | 'error';
+  /** Field name to message key, for the labels in messages/*.json. */
+  errors?: Record<string, string>;
+  /** A general message key when the whole submission failed. */
+  message?: string;
+  /** Set on success, so a confirmation can name what was sent. */
+  reference?: string;
+}
+
+export const emptyFormState: FormState = { status: 'idle' };
+
+const LABELS: Record<string, string> = {
+  name: 'Ime i prezime',
+  email: 'E-adresa',
+  company: 'Firma',
+  pib: 'PIB',
+  legalForm: 'Pravna forma',
+  city: 'Grad',
+  employees: 'Zaposleni',
+  activity: 'Delatnost',
+  need: 'Šta treba',
+  oneSentence: 'U jednoj rečenici',
+  currentAccountant: 'Trenutno knjigovodstvo',
+  vatStatus: 'PDV',
+  payroll: 'Zarade',
+  software: 'Program',
+  problem: 'Najveći problem',
+  problemText: 'Problem, opis',
+  message: 'Poruka',
+};
+
+function toObject(formData: FormData): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of formData.entries()) {
+    if (key === HONEYPOT_FIELD || key === STARTED_AT_FIELD) continue;
+    if (typeof value !== 'string') continue;
+    if (key === 'uploadIds') {
+      const existing = Array.isArray(out.uploadIds) ? (out.uploadIds as string[]) : [];
+      if (value) existing.push(value);
+      out.uploadIds = existing;
+      continue;
+    }
+    if (value !== '') out[key] = value;
+  }
+  return out;
+}
+
+function summaryRows(values: Record<string, unknown>): LeadSummaryRow[] {
+  return Object.entries(LABELS)
+    .map(([key, label]) => {
+      const value = values[key];
+      if (value === undefined || value === null || value === '' || value === false) return null;
+      return { label, value: value === true ? 'da' : String(value) };
+    })
+    .filter((row): row is LeadSummaryRow => row !== null);
+}
+
+/**
+ * Every form on the platform ends up here. The shape of the answers differs by
+ * kind, the handling does not: validate, store, tell the office, tell the
+ * sender what happens next.
+ */
+export async function submitLead(_previous: FormState, formData: FormData): Promise<FormState> {
+  const kindRaw = String(formData.get('kind') ?? '');
+  if (!isLeadKind(kindRaw)) return { status: 'error', message: 'errorBody' };
+  const kind: LeadKind = kindRaw;
+
+  const automation = checkForAutomation({
+    honeypot: formData.get(HONEYPOT_FIELD)?.toString(),
+    startedAt: formData.get(STARTED_AT_FIELD)?.toString(),
+  });
+
+  // A machine is told the same thing a person is told, and nothing is stored.
+  if (automation.looksAutomated) return { status: 'success' };
+
+  const raw = toObject(formData);
+  const parsed = schemaForKind(kind).safeParse(raw);
+
+  if (!parsed.success) {
+    const errors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const field = issue.path.join('.') || 'form';
+      errors[field] = issue.message === 'pibInvalid' ? 'pibInvalid' : 'fieldInvalid';
+    }
+    if (errors.consent) errors.consent = 'consentRequired';
+    if (errors.email) errors.email = 'emailInvalid';
+    return { status: 'error', errors, message: 'errorTitle' };
+  }
+
+  const values = parsed.data as Record<string, unknown>;
+  const site = (values.site as SiteKey) ?? 'www';
+
+  if (kind === 'newsletter') {
+    const signup = newsletterSchema.parse(values);
+    await subscribeToNewsletter(signup.email, site, signup.sourceUrl ?? null);
+    await track({ kind: 'form_submitted', site, path: signup.sourceUrl ?? undefined, meta: { kind } });
+    return { status: 'success' };
+  }
+
+  const payload = await payloadClient();
+  const headerList = await headers();
+  const pib = typeof values.pib === 'string' ? checkPib(values.pib) : null;
+
+  const answers: Record<string, unknown> = { ...values };
+  delete answers.kind;
+  delete answers.site;
+  delete answers.consent;
+  if (pib) answers.pibChecksumOk = pib.checksumOk;
+
+  const uploadIds = Array.isArray(values.uploadIds) ? (values.uploadIds as string[]) : [];
+
+  const lead = await payload.create({
+    collection: 'leads',
+    data: {
+      kind,
+      site,
+      name: String(values.name),
+      email: String(values.email),
+      company: typeof values.company === 'string' ? values.company : undefined,
+      pib: pib?.normalised || undefined,
+      message: typeof values.message === 'string' ? values.message : undefined,
+      payload: answers,
+      files: uploadIds.length ? uploadIds : undefined,
+      status: 'new',
+      sourceUrl: typeof values.sourceUrl === 'string' ? values.sourceUrl : undefined,
+      utm: readUtm(headerList.get('referer')),
+      consentAt: new Date().toISOString(),
+      newsletterOptIn: Boolean(values.newsletterOptIn),
+    },
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+  });
+
+  if (uploadIds.length) {
+    await Promise.all(
+      uploadIds.map((id) =>
+        payload
+          .update({
+            collection: 'privateUploads',
+            id,
+            data: { lead: lead.id },
+            overrideAccess: true,
+            context: { skipRevalidate: true },
+          })
+          .catch(() => undefined),
+      ),
+    );
+  }
+
+  const files = await filesOf(uploadIds);
+  const rows = summaryRows(values);
+
+  const office = officeNotificationEmail({
+    kind,
+    leadId: lead.id,
+    adminUrl: `${siteOrigin('www')}/admin/collections/leads/${lead.id}`,
+    rows,
+    fileLinks: files.map((file) => ({
+      name: file.filename,
+      url: `${siteOrigin('www')}/admin/collections/privateUploads/${file.id}`,
+    })),
+    sourceUrl: typeof values.sourceUrl === 'string' ? values.sourceUrl : null,
+  });
+
+  await deliver({
+    to: officeAddress(),
+    subject: office.subject,
+    html: office.html,
+    text: office.text,
+    replyTo: String(values.email),
+    tag: `lead-${kind}`,
+  });
+
+  const confirmation = confirmationEmail({
+    kind,
+    name: String(values.name),
+    rows,
+    fileNames: files.map((file) => file.filename),
+  });
+
+  await deliver({
+    to: String(values.email),
+    subject: confirmation.subject,
+    html: confirmation.html,
+    text: confirmation.text,
+    tag: `confirm-${kind}`,
+  });
+
+  if (values.newsletterOptIn) {
+    await subscribeToNewsletter(String(values.email), site, null).catch(() => undefined);
+  }
+
+  await track({
+    kind: 'form_submitted',
+    site,
+    path: typeof values.sourceUrl === 'string' ? values.sourceUrl : undefined,
+    meta: { kind, leadId: lead.id, files: files.length },
+  });
+
+  return { status: 'success', reference: String(lead.id) };
+}
+
+function readUtm(referer: string | null): Record<string, string> | undefined {
+  if (!referer) return undefined;
+  try {
+    const url = new URL(referer);
+    const out: Record<string, string> = {};
+    for (const [key, value] of url.searchParams.entries()) {
+      if (key.startsWith('utm_')) out[key] = value;
+    }
+    return Object.keys(out).length ? out : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function filesOf(ids: string[]): Promise<{ id: string | number; filename: string }[]> {
+  if (!ids.length) return [];
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'privateUploads',
+    where: { id: { in: ids } },
+    limit: 10,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return found.docs.map((doc) => ({
+    id: (doc as { id: string | number }).id,
+    filename: String((doc as { filename?: string }).filename ?? 'dokument'),
+  }));
+}
+
+/**
+ * Double opt-in. The address is stored with a token and nothing is sent to it
+ * until the token comes back, so an address typed by somebody else never
+ * receives anything.
+ */
+async function subscribeToNewsletter(
+  email: string,
+  site: SiteKey,
+  sourceUrl: string | null,
+): Promise<void> {
+  const payload = await payloadClient();
+  const token = randomBytes(24).toString('base64url');
+
+  const existing = await payload.find({
+    collection: 'users',
+    where: { email: { equals: email } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+
+  const current = existing.docs[0] as { id: string | number; newsletter?: boolean } | undefined;
+
+  if (current) {
+    if (current.newsletter) return;
+    await payload.update({
+      collection: 'users',
+      id: current.id,
+      data: { newsletterToken: token },
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+  } else {
+    await payload.create({
+      collection: 'leads',
+      data: {
+        kind: 'newsletter',
+        site,
+        name: email.split('@')[0] ?? email,
+        email,
+        status: 'new',
+        consentAt: new Date().toISOString(),
+        newsletterOptIn: true,
+        sourceUrl: sourceUrl ?? undefined,
+        payload: { newsletterToken: token },
+      },
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+  }
+
+  const confirmUrl = `${siteOrigin(site)}/api/newsletter/confirm?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+  const mail = newsletterOptInEmail(confirmUrl);
+  await deliver({
+    to: email,
+    subject: mail.subject,
+    html: mail.html,
+    text: mail.text,
+    tag: 'newsletter-optin',
+  });
+}
+
+export async function leadKindLabel(kind: LeadKind): Promise<string> {
+  return LEAD_KIND_META[kind].label;
+}

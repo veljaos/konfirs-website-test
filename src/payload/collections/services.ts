@@ -1,0 +1,66 @@
+import type { CollectionConfig } from 'payload';
+import { editorForTheirSites, publishedOrStaff } from '../access';
+import { placeholderField, seoField, siteField, slugField } from '../fields/common';
+import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { revalidateAfterChange } from '../hooks/revalidate';
+
+export const Services: CollectionConfig = {
+  slug: 'services',
+  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'site', '_status'] },
+  versions: { drafts: true },
+  access: {
+    read: publishedOrStaff,
+    create: editorForTheirSites,
+    update: editorForTheirSites,
+    delete: editorForTheirSites,
+  },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('services')],
+    afterChange: [revalidateAfterChange('services')],
+  },
+  fields: [
+    siteField(),
+    { name: 'name', type: 'text', localized: true, required: true },
+    slugField('name'),
+    placeholderField(),
+    { name: 'summary', type: 'textarea', localized: true, required: true },
+    { name: 'body', type: 'richText', localized: true },
+    {
+      name: 'pricing',
+      type: 'array',
+      labels: { singular: 'Plan', plural: 'Plans' },
+      fields: [
+        { name: 'name', type: 'text', localized: true, required: true },
+        {
+          type: 'row',
+          fields: [
+            { name: 'price', type: 'text', localized: true, required: true, admin: { width: '50%' } },
+            { name: 'period', type: 'text', localized: true, admin: { width: '50%' } },
+          ],
+        },
+        { name: 'includes', type: 'array', fields: [{ name: 'item', type: 'text', localized: true, required: true }] },
+        { name: 'excludes', type: 'array', fields: [{ name: 'item', type: 'text', localized: true, required: true }] },
+        { name: 'highlighted', type: 'checkbox', defaultValue: false },
+      ],
+    },
+    {
+      name: 'process',
+      type: 'array',
+      labels: { singular: 'Step', plural: 'Steps' },
+      fields: [
+        { name: 'title', type: 'text', localized: true, required: true },
+        { name: 'text', type: 'textarea', localized: true, required: true },
+      ],
+    },
+    {
+      name: 'faq',
+      type: 'array',
+      fields: [
+        { name: 'question', type: 'text', localized: true, required: true },
+        { name: 'answer', type: 'textarea', localized: true, required: true },
+      ],
+    },
+    { name: 'proof', type: 'relationship', relationTo: 'testimonials', hasMany: true },
+    seoField(),
+  ],
+};
