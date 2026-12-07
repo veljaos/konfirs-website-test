@@ -222,7 +222,7 @@ export function documentList(input: {
   heading: string;
   intro?: string;
   variant?: 'list' | 'cards';
-  source?: 'manual' | 'category';
+  chooseBy?: 'manual' | 'category';
   documents?: (string | number)[];
   category?: string;
   limit?: number;
@@ -232,7 +232,7 @@ export function documentList(input: {
     variant: input.variant ?? 'list',
     heading: input.heading,
     intro: input.intro,
-    source: input.source ?? 'manual',
+    chooseBy: input.chooseBy ?? 'manual',
     documents: input.documents,
     category: input.category,
     limit: input.limit ?? 12,

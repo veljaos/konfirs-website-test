@@ -312,7 +312,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       documentList({
         heading: 'Dokumenti koji Vam trebaju',
-        source: 'category',
+        chooseBy: 'category',
         category: 'Odluke',
         limit: 6,
       }),
@@ -657,7 +657,7 @@ export const wwwPages: PageBuilder = (refs) => [
       documentList({
         heading: 'Svi dokumenti',
         variant: 'cards',
-        source: 'category',
+        chooseBy: 'category',
         category: '',
         limit: 24,
       }),

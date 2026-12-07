@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PostCta } from '@/components/blog/post-cta';
+import { PageHeading } from '@/components/content/page-heading';
 import {
   CHOOSER_OPTIONS,
   CHOOSER_STEPS,
@@ -54,9 +55,9 @@ export default async function ChooserPage({
 
   return (
     <div className="section">
-      <div className="container">
+      <div className="container-site">
         <div className="measure">
-          <h1>{t('title')}</h1>
+          <PageHeading>{t('title')}</PageHeading>
           <p className="mt-4 text-lg text-muted">{t('lead')}</p>
         </div>
 

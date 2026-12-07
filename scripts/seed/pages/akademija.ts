@@ -1,5 +1,5 @@
 import { placeholder } from '../helpers';
-import { cta, faq, features, form, hero, postList, pricing, proof, prose, steps } from '../blocks';
+import { cta, faq, features, form, hero, postList, proof, prose, steps } from '../blocks';
 import type { PageBuilder } from './types';
 
 /**
@@ -64,53 +64,6 @@ export const akademijaPages: PageBuilder = (refs) => [
       proof({
         heading: 'Iz prakse',
         testimonials: [refs.testimonials['akademija']].filter(Boolean) as (string | number)[],
-      }),
-    ],
-  },
-
-  {
-    site: 'akademija',
-    slug: 'kursevi',
-    title: 'Kursevi',
-    blocks: [
-      hero({
-        heading: 'Kursevi',
-        lead: 'Svaki kurs ima program, trajanje i cenu. Prva lekcija je otvorena, da vidite kako izgleda.',
-        primaryCta: { label: 'Prijavite interes', href: '/prijava' },
-      }),
-      features({
-        heading: 'Trenutni kursevi',
-        items: [
-          {
-            title: 'Čitanje bilansa za vlasnike',
-            text: 'Pet brojeva koje vlasnik treba da ume da pročita, i pitanja koja posle toga može da postavi.',
-            icon: 'chart',
-          },
-          {
-            title: 'Poreski postupak u praksi',
-            text: 'Rokovi, prijave i postupak po kontroli. Za knjigovođe koji rade sa malim firmama. Sa sertifikatom.',
-            icon: 'shield',
-          },
-        ],
-      }),
-      pricing({
-        heading: 'Cene',
-        plans: [
-          {
-            name: 'Čitanje bilansa za vlasnike',
-            price: placeholder('cena'),
-            period: 'po kursu',
-            cta: { label: 'Prijavite interes', href: '/prijava' },
-          },
-          {
-            name: 'Poreski postupak u praksi',
-            price: placeholder('cena'),
-            period: 'po kursu',
-            includes: ['Sertifikat po završetku'],
-            cta: { label: 'Prijavite interes', href: '/prijava' },
-          },
-        ],
-        note: 'Termini grupa se objavljuju kada se skupi dovoljno prijava. Prijava interesa ne obavezuje na plaćanje.',
       }),
     ],
   },

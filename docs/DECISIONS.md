@@ -342,5 +342,100 @@ It refuses only what code really renders, which is not the same as the list
 of code routes. `/dokumenti` is an editor's page with an introduction on it
 over a code-rendered detail route, and so are `/kalkulatori`, `/baza-znanja`
 and `/studije`. The `RENDERED` table in `src/lib/routes.ts` says, per route,
-whether the index, the children, or both belong to code. `/kursevi` is false
-on both lines today and flips when the course routes are written.
+whether the index, the children, or both belong to code. `/kursevi` was false
+on both lines until the course routes were written, and is true on both now.
+
+## What a form may ask for a file of
+
+`src/lib/forms/asks.ts` holds the six things a form asks a sender to attach —
+a trial balance, financial statements, filed returns, a contract, bank
+statements, anything else — and which of those each form kind asks for. Three
+places had their own copy of that list before: the upload endpoint validated
+against one, the `privateUploads` collection offered another in its admin
+list, and the questionnaire rendered a third. A file could therefore be
+accepted by the endpoint and then stored under a value the collection did not
+know. They all read the one list now, and a test refuses an ask that is
+missing from the Serbian catalogue or from the collection's options.
+
+## The questionnaire is a page, not a block
+
+`formSection` used to render a short version of the intake questionnaire
+inside an editor's page, which meant two forms asking the same questions in
+two different ways and only one of them keeping what a sender typed. For the
+kinds that are questionnaire-shaped it now renders a link to `/upitnik?kind=…`
+instead. The short kinds — a contact, a callback for a calculator, the
+newsletter — are still a form in place, because they are three fields and
+nobody should change page for three fields.
+
+## Select values are never transliterated
+
+The Cyrillic layer walks a document and converts every string it finds. A
+`select` field's value is a string, so `audience: 'owners'` came back as
+`'оwners'`, and a course for owners displayed the badge for accountants —
+or rather displayed nothing the code could match, and fell through. The list
+of keys the converter leaves alone is `NEVER_CONVERTED_KEYS` in
+`src/lib/i18n/script.ts`, and a test now reads every collection and block in
+`src/payload` looking for a `select` field whose name is not on it. That test
+is what found `period`, `icon`, `spacing` and the collision below; without it
+the next select added would have broken the same way, in Cyrillic only, where
+nobody tests.
+
+The collision: the `documentList` block had a field called `source`, and so
+does the localized `knowledgeBase.source`, which is prose and must be
+converted. One name cannot be both. The block's field is `chooseBy` now. The
+rename reaches the database, and `payload` asks drizzle, which asks an
+interactive question about whether an enum was renamed or created; it has no
+way to answer that question when nobody is at the terminal, so it hangs. The
+rename was applied by hand first (`ALTER TYPE … RENAME TO …` for both the
+published and the draft enum, then `ALTER TABLE … RENAME COLUMN`) and the
+seed re-run after.
+
+## An unknown node never writes English into the page
+
+Payload's React renderer prints the words "unknown node" where it has no
+converter for a node type. A reader of a Serbian page should never see that,
+whatever an editor pastes, so `Prose` passes an `unknown` converter: it keeps
+whatever text the node carries, drops the node, and writes a line in the
+server log naming the type so the converter gets written.
+
+## /kako-citati-bilans opens, it does not hover
+
+The brief asks for an example balance sheet where hover or tap explains each
+line. Hover alone cannot be reached from a phone or from a keyboard, so each
+line is a `details` element: it opens on tap, on click, on Enter, and a
+screen reader announces it as a disclosure. It needs no script, which is also
+why the page works before anything has loaded.
+
+The figures are in `src/lib/statements/example.ts` and they are invented; the
+page says so twice. No subtotal is typed in — a subtotal names the lines it
+covers and is summed from them, and the four readings under the table
+(liquidity, days to collect, net margin, debt to assets) are computed from
+the same lines, so the table and the reading cannot drift apart. A test
+checks every subtotal, that the sheet balances, and that the tax line is the
+rate the example year is written for. That rate, and the example as a whole,
+are on the list Veljko confirms.
+
+## An h1 nobody sized, and a page with no gutter
+
+Seven pages written in code shared two faults that no test could see: a bare
+`<h1>`, which the stylesheet gives a family and a weight but no size, so it
+rendered at body size; and `className="section"` with `className="container"`
+inside it, neither of which was a utility this project defines, so the page
+had no vertical rhythm and sat flush against the left edge of the window.
+
+Both are fixed at the source rather than page by page. `PageHeading` in
+`src/components/content/page-heading.tsx` is the `h1` of a page written in
+code, and a test refuses an `h1` anywhere in `src/app` or `src/components`
+that carries no size. `.section` is a real utility in `globals.css` now, with
+the rhythm the `Section` component calls `normal`, and every page uses
+`container-site`, the one container the shell itself uses.
+
+## The header keeps its nav on one line
+
+A nav label long enough to wrap ("Kako čitati bilans") broke a header whose
+height is fixed, and at 1280 the wordmark, five links, both switchers, search,
+account, the host switcher and the call to action did not fit side by side.
+The labels, the wordmark, the host switcher and the button no longer wrap, and
+the full nav appears from 1400px up; below that the menu button carries it,
+as it already did on a phone. 1400 is not a Tailwind breakpoint — it is the
+width this header needs, measured.

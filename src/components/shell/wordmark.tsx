@@ -27,7 +27,9 @@ export function Wordmark({
         <span className="absolute inset-y-0 start-0 w-3.5 rounded-full border-2 border-current" />
         <span className="absolute inset-y-0 end-0 w-3.5 rounded-full border-2 border-current opacity-60" />
       </span>
-      <span className="font-heading text-xl font-semibold tracking-tight">{name}</span>
+      <span className="font-heading text-xl font-semibold tracking-tight whitespace-nowrap">
+        {name}
+      </span>
       {site === 'liro' ? <span className="sr-only">Liro Business Apps</span> : null}
     </span>
   );

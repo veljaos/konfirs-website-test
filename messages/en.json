@@ -611,5 +611,212 @@
     "failedTitle": "This link is no longer valid",
     "failedBody": "Sign up again in the footer, then confirm from the new message.",
     "unsubscribe": "Unsubscribe"
+  },
+  "courses": {
+    "title": "Courses",
+    "lead": "Short courses from practice. No recordings and no platform: the material is written, read and returned to.",
+    "audienceOwners": "For owners",
+    "audienceAccountants": "For accountants",
+    "allAudiences": "All courses",
+    "syllabus": "Syllabus",
+    "lessons": "Lessons",
+    "firstFree": "The first lesson is open",
+    "certificate": "Ends with a certificate",
+    "noCertificate": "No certificate",
+    "price": "Price",
+    "priceUnknown": "The price is not published yet.",
+    "duration": "Length",
+    "empty": "There are no courses in this group yet.",
+    "backToCourse": "Back to the course",
+    "nextLesson": "Next lesson",
+    "previousLesson": "Previous lesson",
+    "lessonOf": "Lesson {current} of {total}",
+    "notAnLms": "There is no progress tracking and no video platform. The material is text you can read and keep.",
+    "signUp": "Sign up"
+  },
+  "statements": {
+    "title": "How to read a balance sheet",
+    "lead": "One set of statements, line by line. Open a line and it says what is on it and what is worth looking at.",
+    "exampleNote": "The figures are invented. This is an example of a small company, not any client's statements.",
+    "openHint": "Every line opens. It works without a mouse too: tab to a line, then Enter.",
+    "currencyNote": "All amounts are in dinars, excluding VAT.",
+    "whatItMeans": "What is on this line",
+    "whatToWatch": "What to look at",
+    "sheets": {
+      "balance": {
+        "title": "Balance sheet",
+        "subtitle": "As at {date}",
+        "intro": "A balance sheet is a picture of one day. First what the company owns, then where the money for it came from. The two always come to the same figure, because everything the company owns was paid for with something."
+      },
+      "income": {
+        "title": "Income statement",
+        "subtitle": "For {year}",
+        "intro": "An income statement is a whole year in one column: what was sold, what it cost, and what was left at the end."
+      }
+    },
+    "groups": {
+      "fixedAssets": "Fixed assets",
+      "currentAssets": "Current assets",
+      "equity": "Equity",
+      "longTerm": "Long-term liabilities",
+      "shortTerm": "Short-term liabilities",
+      "operating": "Operations",
+      "belowOperating": "Below the operating result"
+    },
+    "lines": {
+      "intangible": {
+        "label": "Intangible assets",
+        "meaning": "What the company owns but cannot touch: software licences, rights of use, investment in a website. Carried at what was paid for it, and worth less on paper every year.",
+        "watch": "If this line is large, ask what exactly is in it. A licence nobody uses any more stays on the balance sheet until somebody writes it off."
+      },
+      "equipment": {
+        "label": "Property, plant and equipment",
+        "meaning": "Premises, machines, vehicles, computers. Also at what was paid for them, less depreciation — the part already recognised as a cost over the years of use.",
+        "watch": "Equipment on a balance sheet is not equipment you could sell today for that figure. Carrying value and market value are two different things."
+      },
+      "fixedTotal": {
+        "label": "Total fixed assets",
+        "meaning": "Everything that serves the company for more than a year. Money tied up here does not pay next week's invoice."
+      },
+      "inventory": {
+        "label": "Inventories",
+        "meaning": "Goods, materials and finished products still sitting there. The money has gone out already and comes back when they sell.",
+        "watch": "Compare inventories with sales. If inventories grow faster than sales, something is not selling."
+      },
+      "receivables": {
+        "label": "Trade receivables",
+        "meaning": "The work is done and the invoice is issued, but the money is not in the account yet. The revenue is recognised, the collection is not.",
+        "watch": "This line is the commonest reason a company trading at a profit runs out of money. How old each receivable is says more than the total."
+      },
+      "cash": {
+        "label": "Cash and cash equivalents",
+        "meaning": "Money in the bank and in the till, on that day.",
+        "watch": "One day is not a year. The balance on 31 December says nothing about July."
+      },
+      "currentTotal": {
+        "label": "Total current assets",
+        "meaning": "What turns into money within a year in the ordinary course of business."
+      },
+      "assetsSum": {
+        "label": "Total assets",
+        "meaning": "Everything the company owns, in one place."
+      },
+      "capital": {
+        "label": "Share capital",
+        "meaning": "What the owners put in at incorporation and since. The legal minimum for a d.o.o. is small, so this line often shows less than actually went into the company.",
+        "watch": "This line is not money sitting somewhere. That money was turned into equipment, inventories and receivables long ago."
+      },
+      "retained": {
+        "label": "Retained earnings",
+        "meaning": "Profit from earlier years that stayed in the company, because it was not paid out to the owners.",
+        "watch": "Large retained earnings with little cash mean the profit is in the company, but not in money."
+      },
+      "equityTotal": {
+        "label": "Total equity",
+        "meaning": "The part of the assets that belongs to the owners: what is left when everything the company owes is taken off everything it owns.",
+        "watch": "If this line is negative, the company owes more than it owns."
+      },
+      "loanLong": {
+        "label": "Long-term borrowings",
+        "meaning": "Debt repayable over more than a year. Instalments falling due in the next twelve months are shown among short-term liabilities, not here."
+      },
+      "longTotal": {
+        "label": "Total long-term liabilities",
+        "meaning": "Everything owed on terms longer than a year."
+      },
+      "suppliers": {
+        "label": "Trade payables",
+        "meaning": "Invoices received and not paid.",
+        "watch": "If this line grows and sales do not, the company is deferring payments."
+      },
+      "taxesDue": {
+        "label": "Taxes and contributions payable",
+        "meaning": "Taxes and contributions calculated and not yet paid, together with the VAT for the period being filed.",
+        "watch": "Statutory interest runs on this line from the day the deadline passed."
+      },
+      "loanShort": {
+        "label": "Short-term borrowings",
+        "meaning": "Overdraft, revolving credit and loans repayable within a year."
+      },
+      "shortTotal": {
+        "label": "Total short-term liabilities",
+        "meaning": "Everything to be paid within a year. This is the line current assets are compared against."
+      },
+      "liabilitiesSum": {
+        "label": "Total equity and liabilities",
+        "meaning": "Equity and all liabilities together. It equals total assets — if it does not, the balance sheet is not finished."
+      },
+      "revenue": {
+        "label": "Operating revenue",
+        "meaning": "The value of everything sold during the year, excluding VAT. Revenue is recognised when the work is done and the invoice issued, not when the money arrives.",
+        "watch": "Revenue is not money. The difference between the two sits in the receivables line."
+      },
+      "costOfGoods": {
+        "label": "Cost of goods sold",
+        "meaning": "What the company paid for what it sold. Only what sold: goods still sitting there are in inventories, not here."
+      },
+      "wages": {
+        "label": "Wages and salaries",
+        "meaning": "Net pay, the taxes and contributions on it, and allowances. The total cost of labour, not what the employee receives."
+      },
+      "materials": {
+        "label": "Materials and energy",
+        "meaning": "Materials, electricity, fuel, heating."
+      },
+      "otherCosts": {
+        "label": "Other operating costs",
+        "meaning": "Rent, accounting, software, telephone, marketing, maintenance — everything else the work requires."
+      },
+      "operatingResult": {
+        "label": "Operating result",
+        "meaning": "Revenue less the costs of operating. It shows whether the business itself earns, before borrowings and before tax.",
+        "watch": "This is the line on which two companies in the same trade can be compared."
+      },
+      "interest": {
+        "label": "Finance costs",
+        "meaning": "Interest on borrowings, bank charges and exchange differences on debt.",
+        "watch": "Compare this line with the operating result: it shows how much of what was earned goes on borrowings."
+      },
+      "beforeTax": {
+        "label": "Result before tax",
+        "meaning": "What corporate income tax is calculated on."
+      },
+      "profitTax": {
+        "label": "Corporate income tax",
+        "meaning": "Tax on the year's result. In the tax return the base is not the same as here, because some costs are not deductible.",
+        "watch": "That is why the figure on this line and the figure in the tax return usually differ."
+      },
+      "netResult": {
+        "label": "Net result",
+        "meaning": "What is left of the year. It stays in the company as retained earnings until the owners decide otherwise.",
+        "watch": "Profit is not money in the bank. For it to be paid out, the money has to exist."
+      }
+    },
+    "readings": {
+      "title": "The four figures to look at first",
+      "lead": "Each is computed from the table above, so the table and the reading cannot drift apart.",
+      "daysUnit": "days",
+      "liquidity": {
+        "label": "Current ratio",
+        "meaning": "Current assets divided by short-term liabilities. How many dinars that turn into money within a year stand behind every dinar to be paid in that time."
+      },
+      "collection": {
+        "label": "Days to collect",
+        "meaning": "Receivables divided by annual revenue, times 365. How many days pass on average between issuing an invoice and the money arriving."
+      },
+      "margin": {
+        "label": "Net margin",
+        "meaning": "The net result against revenue. Out of a hundred dinars of sales, this much is left."
+      },
+      "leverage": {
+        "label": "Debt to assets",
+        "meaning": "All liabilities against total assets. This share of the assets is financed with somebody else's money."
+      }
+    },
+    "next": {
+      "title": "From here",
+      "glossary": "The whole glossary",
+      "glossaryNote": "Every term in this example is explained in the glossary too, in one sentence."
+    }
   }
 }

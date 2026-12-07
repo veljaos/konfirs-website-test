@@ -21,7 +21,7 @@ export function HostSwitcher({
 }) {
   return (
     <details className="group relative">
-      <summary className="tap flex cursor-pointer list-none items-center gap-1 px-2 text-sm text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+      <summary className="tap flex cursor-pointer list-none items-center gap-1 whitespace-nowrap px-2 text-sm text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
       </summary>

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Questionnaire } from '@/components/forms/questionnaire';
-import type { UploadAsk } from '@/components/forms/file-drop';
+import { PageHeading } from '@/components/content/page-heading';
+import { asksFor } from '@/lib/forms/asks';
 import { LEAD_KIND_META, isLeadKind, type LeadKind } from '@/lib/forms/kinds';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
@@ -14,9 +15,6 @@ import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
 
 export const revalidate = 3600;
-
-/** The things the office asks for by name. The values are `privateUploads.askedFor`. */
-const ASKS = ['bruto-bilans', 'bilans', 'prijave', 'ugovor', 'other'] as const;
 
 /**
  * The front door. Everything that would otherwise be "get in touch" ends here,
@@ -57,17 +55,11 @@ export default async function QuestionnairePage({
     script,
   );
 
-  const asks: UploadAsk[] = ASKS.map((value) => ({
-    value,
-    label: t(`asks.${value}.label`),
-    why: t(`asks.${value}.why`),
-  }));
-
   return (
     <div className="section">
-      <div className="container">
+      <div className="container-site">
         <div className="measure">
-          <h1>{t('title')}</h1>
+          <PageHeading>{t('title')}</PageHeading>
           <p className="mt-4 text-lg text-muted">{t('lead')}</p>
         </div>
 
@@ -77,7 +69,7 @@ export default async function QuestionnairePage({
             site={site}
             locale={locale}
             activities={activities}
-            asks={asks}
+            asks={asksFor(kind)}
             privacyHref={localePath('/pravno/privatnost', locale)}
             sourceUrl={`${siteOrigin(site)}${localePath('/upitnik', locale)}`}
           />

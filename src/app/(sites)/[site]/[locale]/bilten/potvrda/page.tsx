@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { PageHeading } from '@/components/content/page-heading';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { requireRoute, serves } from '@/lib/routes';
@@ -52,9 +53,9 @@ export default async function NewsletterConfirmationPage({
 
   return (
     <div className="section">
-      <div className="container">
+      <div className="container-site">
         <div className="measure">
-          <h1>{t(state.title)}</h1>
+          <PageHeading>{t(state.title)}</PageHeading>
           <Alert tone={state.tone} className="mt-6" role="status">
             <p>{t(state.body)}</p>
           </Alert>

@@ -27,7 +27,7 @@ export function renderScript(value: string, locale: Locale, script: Script): str
  * Keys are left alone: they are identifiers, not reading matter. Values that
  * are plainly not reading matter are skipped by key name.
  */
-const NEVER_CONVERTED_KEYS = new Set([
+export const NEVER_CONVERTED_KEYS = new Set([
   'id',
   'slug',
   'url',
@@ -51,6 +51,29 @@ const NEVER_CONVERTED_KEYS = new Set([
   'hash',
   'ipsQr',
   'proformaNumber',
+  // Select values. They are machine words that happen to be strings, and a
+  // transliterated one stops matching the code that reads it: an `audience`
+  // of "owners" turned into Cyrillic made a course for owners read as a
+  // course for accountants.
+  '_status',
+  'audience',
+  'chooseBy',
+  'icon',
+  'period',
+  'spacing',
+  'access',
+  'scanStatus',
+  'customerType',
+  'formKind',
+  'askedFor',
+  'roles',
+  'sites',
+  'profile',
+  'cadence',
+  'cta',
+  'tone',
+  'level',
+  'type',
 ]);
 
 export function applyScript<T>(value: T, locale: Locale, script: Script): T {

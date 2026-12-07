@@ -611,5 +611,212 @@
     "failedTitle": "Link više ne važi",
     "failedBody": "Prijavite se ponovo u podnožju sajta, pa potvrdite iz nove poruke.",
     "unsubscribe": "Odjavite se"
+  },
+  "courses": {
+    "title": "Kursevi",
+    "lead": "Kratki kursevi iz prakse. Bez snimaka i bez platforme: gradivo je napisano, čita se i vraća mu se.",
+    "audienceOwners": "Za vlasnike",
+    "audienceAccountants": "Za knjigovođe",
+    "allAudiences": "Svi kursevi",
+    "syllabus": "Program",
+    "lessons": "Lekcije",
+    "firstFree": "Prva lekcija je otvorena",
+    "certificate": "Na kraju se dobija potvrda",
+    "noCertificate": "Bez potvrde",
+    "price": "Cena",
+    "priceUnknown": "Cena još nije objavljena.",
+    "duration": "Trajanje",
+    "empty": "Za sada nema kurseva u ovoj grupi.",
+    "backToCourse": "Nazad na kurs",
+    "nextLesson": "Sledeća lekcija",
+    "previousLesson": "Prethodna lekcija",
+    "lessonOf": "Lekcija {current} od {total}",
+    "notAnLms": "Nema praćenja napretka ni video platforme. Gradivo je tekst koji možete da pročitate i sačuvate.",
+    "signUp": "Prijavite se"
+  },
+  "statements": {
+    "title": "Kako da čitate bilans",
+    "lead": "Jedan bilans, red po red. Otvorite red i piše šta je na njemu i šta na njemu vredi pogledati.",
+    "exampleNote": "Brojevi su izmišljeni. Ovo je primer jedne male firme, a ne izveštaj nekog klijenta.",
+    "openHint": "Svaki red se otvara. Radi i bez miša: tabulatorom do reda, pa Enter.",
+    "currencyNote": "Svi iznosi su u dinarima, bez PDV-a.",
+    "whatItMeans": "Šta je na ovom redu",
+    "whatToWatch": "Šta da pogledate",
+    "sheets": {
+      "balance": {
+        "title": "Bilans stanja",
+        "subtitle": "Stanje na dan {date}",
+        "intro": "Bilans stanja je slika jednog dana. Prvo ide ono što firma ima, pa onda odakle je novac za to došao. Te dve strane su uvek jednake, jer je svaka stvar koju firma ima nečim plaćena."
+      },
+      "income": {
+        "title": "Bilans uspeha",
+        "subtitle": "Za {year}. godinu",
+        "intro": "Bilans uspeha je cela godina u jednoj koloni: koliko je prodato, koliko je to koštalo i šta je na kraju ostalo."
+      }
+    },
+    "groups": {
+      "fixedAssets": "Stalna imovina",
+      "currentAssets": "Obrtna imovina",
+      "equity": "Kapital",
+      "longTerm": "Dugoročne obaveze",
+      "shortTerm": "Kratkoročne obaveze",
+      "operating": "Poslovanje",
+      "belowOperating": "Ispod poslovnog rezultata"
+    },
+    "lines": {
+      "intangible": {
+        "label": "Nematerijalna imovina",
+        "meaning": "Ono što firma ima a ne može da se dotakne: licence za programe, pravo korišćenja, ulaganje u sajt. Vodi se po ceni po kojoj je plaćeno i svake godine je na papiru manje vredno.",
+        "watch": "Ako je ovaj red veliki, pitajte šta je tačno u njemu. Licenca koja se više ne koristi ostaje u bilansu dok je neko ne otpiše."
+      },
+      "equipment": {
+        "label": "Nekretnine, postrojenja i oprema",
+        "meaning": "Prostor, mašine, vozila, računari. I oni po ceni po kojoj su plaćeni, umanjenoj za amortizaciju — za onaj deo koji je kroz godine upotrebe već priznat kao trošak.",
+        "watch": "Oprema u bilansu nije oprema koju biste danas prodali za tu cenu. Knjigovodstvena i tržišna vrednost su dve različite stvari."
+      },
+      "fixedTotal": {
+        "label": "Ukupno stalna imovina",
+        "meaning": "Sve što firmi služi duže od godine. Novac koji je ovde vezan ne plaća račun sledeće nedelje."
+      },
+      "inventory": {
+        "label": "Zalihe",
+        "meaning": "Roba, materijal i gotovi proizvodi koji još stoje. Novac je već dat, a vraća se kada se proda.",
+        "watch": "Uporedite zalihe sa prodajom. Ako zalihe rastu brže od prodaje, nešto se ne prodaje."
+      },
+      "receivables": {
+        "label": "Potraživanja od kupaca",
+        "meaning": "Posao je završen i račun je izdat, ali novac još nije na računu. Prihod je priznat, naplata nije.",
+        "watch": "Ovaj red je najčešći razlog što firma koja radi u plusu ostane bez novca. Koliko je staro svako potraživanje govori više od ukupnog iznosa."
+      },
+      "cash": {
+        "label": "Gotovina i gotovinski ekvivalenti",
+        "meaning": "Novac na računu i u kasi, na taj dan.",
+        "watch": "Jedan dan nije godina. Stanje na 31. decembra ne govori šta je bilo u julu."
+      },
+      "currentTotal": {
+        "label": "Ukupno obrtna imovina",
+        "meaning": "Ono što u normalnom radu postaje novac u roku od godine."
+      },
+      "assetsSum": {
+        "label": "Ukupna aktiva",
+        "meaning": "Sve što firma ima, na jednom mestu."
+      },
+      "capital": {
+        "label": "Osnovni kapital",
+        "meaning": "Ono što su vlasnici uložili pri osnivanju i kasnije. Zakonski minimum za d.o.o. je mali, pa ovaj red često pokazuje manje nego što je u firmu zaista ušlo.",
+        "watch": "Ovaj red nije novac koji negde stoji. Taj novac je odavno pretvoren u opremu, zalihe i potraživanja."
+      },
+      "retained": {
+        "label": "Neraspoređena dobit",
+        "meaning": "Zarada iz prethodnih godina koja je ostala u firmi, jer nije isplaćena vlasnicima.",
+        "watch": "Velika neraspoređena dobit uz malu gotovinu znači da je zarada u firmi, ali ne u novcu."
+      },
+      "equityTotal": {
+        "label": "Ukupno kapital",
+        "meaning": "Deo imovine koji pripada vlasnicima: ono što ostane kada se od svega što firma ima odbije sve što duguje.",
+        "watch": "Ako je ovaj red negativan, firma duguje više nego što ima."
+      },
+      "loanLong": {
+        "label": "Dugoročni krediti",
+        "meaning": "Dug koji se vraća duže od godine. Rate koje padaju u sledećih dvanaest meseci prikazuju se među kratkoročnim obavezama, ne ovde."
+      },
+      "longTotal": {
+        "label": "Ukupno dugoročne obaveze",
+        "meaning": "Sve što se duguje sa rokom dužim od godine."
+      },
+      "suppliers": {
+        "label": "Obaveze prema dobavljačima",
+        "meaning": "Računi koji su primljeni a nisu plaćeni.",
+        "watch": "Ako ovaj red raste a prodaja ne, firma odlaže plaćanja."
+      },
+      "taxesDue": {
+        "label": "Obaveze za poreze i doprinose",
+        "meaning": "Porezi i doprinosi koji su obračunati a nisu još plaćeni, zajedno sa PDV-om za period koji se predaje.",
+        "watch": "Na ovaj red se obračunava zakonska kamata od dana kada je rok prošao."
+      },
+      "loanShort": {
+        "label": "Kratkoročni krediti",
+        "meaning": "Dozvoljeni minus, revolving kredit i pozajmice koje se vraćaju u roku od godine."
+      },
+      "shortTotal": {
+        "label": "Ukupno kratkoročne obaveze",
+        "meaning": "Sve što treba platiti u roku od godine. Ovaj red se poredi sa obrtnom imovinom."
+      },
+      "liabilitiesSum": {
+        "label": "Ukupna pasiva",
+        "meaning": "Kapital i sve obaveze zajedno. Jednako je ukupnoj aktivi — ako nije, bilans nije završen."
+      },
+      "revenue": {
+        "label": "Poslovni prihodi",
+        "meaning": "Vrednost svega što je prodato u toku godine, bez PDV-a. Prihod se priznaje kada je posao završen i račun izdat, ne kada novac dođe.",
+        "watch": "Prihod nije novac. Razlika između ta dva stoji u redu potraživanja."
+      },
+      "costOfGoods": {
+        "label": "Nabavna vrednost prodate robe",
+        "meaning": "Koliko je firmu koštalo ono što je prodala. Samo prodato: roba koja još stoji je u zalihama, a ne ovde."
+      },
+      "wages": {
+        "label": "Troškovi zarada i naknada",
+        "meaning": "Neto zarade, porezi i doprinosi na njih i naknade. Ukupan trošak rada, a ne ono što zaposleni dobije na račun."
+      },
+      "materials": {
+        "label": "Troškovi materijala i energije",
+        "meaning": "Materijal, struja, gorivo, grejanje."
+      },
+      "otherCosts": {
+        "label": "Ostali poslovni troškovi",
+        "meaning": "Zakup, knjigovodstvo, softver, telefon, marketing, održavanje — sve ostalo što posao traži."
+      },
+      "operatingResult": {
+        "label": "Poslovni rezultat",
+        "meaning": "Prihodi minus troškovi poslovanja. Pokazuje da li sam posao zarađuje, pre kredita i pre poreza.",
+        "watch": "Po ovom redu se dve firme iz iste branše mogu uporediti."
+      },
+      "interest": {
+        "label": "Finansijski rashodi",
+        "meaning": "Kamate na kredite, bankarske provizije i kursne razlike na dugove.",
+        "watch": "Uporedite ovaj red sa poslovnim rezultatom: on pokazuje koliki deo zarađenog odlazi na kredite."
+      },
+      "beforeTax": {
+        "label": "Rezultat pre poreza",
+        "meaning": "Ono na šta se obračunava porez na dobit."
+      },
+      "profitTax": {
+        "label": "Porez na dobit",
+        "meaning": "Porez na rezultat godine. U poreskom bilansu osnovica nije ista kao ovde, jer se neki troškovi poreski ne priznaju.",
+        "watch": "Zato se iznos sa ovog reda i iznos iz poreske prijave po pravilu razlikuju."
+      },
+      "netResult": {
+        "label": "Neto rezultat",
+        "meaning": "Ono što je od godine ostalo. Ostaje u firmi kao neraspoređena dobit dok vlasnici ne odluče drugačije.",
+        "watch": "Dobit nije novac na računu. Da bi se isplatila, novac mora da postoji."
+      }
+    },
+    "readings": {
+      "title": "Četiri broja koja se gledaju prva",
+      "lead": "Svaki je izračunat iz tabele iznad, pa tabela i ocena ne mogu da se raziđu.",
+      "daysUnit": "dana",
+      "liquidity": {
+        "label": "Opšta likvidnost",
+        "meaning": "Obrtna imovina podeljena kratkoročnim obavezama. Koliko dinara koji u roku od godine postaje novac stoji za svaki dinar koji u tom roku treba platiti."
+      },
+      "collection": {
+        "label": "Dani naplate",
+        "meaning": "Potraživanja podeljena godišnjim prihodom, puta 365. Koliko dana prosečno prođe od izdatog računa do novca."
+      },
+      "margin": {
+        "label": "Neto marža",
+        "meaning": "Neto rezultat u odnosu na prihod. Od sto dinara prodaje, ovoliko ostane."
+      },
+      "leverage": {
+        "label": "Zaduženost",
+        "meaning": "Sve obaveze u odnosu na ukupnu aktivu. Ovoliki deo imovine je finansiran tuđim novcem."
+      }
+    },
+    "next": {
+      "title": "Odavde dalje",
+      "glossary": "Ceo rečnik pojmova",
+      "glossaryNote": "Svaki pojam iz ovog primera je objašnjen i u rečniku, jednom rečenicom."
+    }
   }
 }

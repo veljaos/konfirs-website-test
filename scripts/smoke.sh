@@ -58,11 +58,13 @@ check $W /pausal-ili-doo 200
 check "$W" '/pausal-ili-doo?promet=under&klijenti=domestic&troskovi=low&zaposleni=no&partneri=no' 200
 check $W /bilten/potvrda 200
 check $N /recnik 200
+check $N /kako-citati-bilans 200
 
 echo 'Routes a host does not serve'
 check $L /upitnik 404
 check $I /upitnik 404
 check $W /recnik 404
+check $W /kako-citati-bilans 404
 check $L /kalkulatori/pausalni-porez 404
 
 echo 'Endpoints'

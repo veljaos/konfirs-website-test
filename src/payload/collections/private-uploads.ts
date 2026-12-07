@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload';
+import { UPLOAD_ASKS, UPLOAD_ASK_LABELS } from '@/lib/forms/asks';
 import { UPLOAD_MIME_TYPES } from '@/lib/forms/kinds';
 import { adminOnly, anyone } from '../access';
 import { PRIVATE_DIR } from '../upload-dirs';
@@ -52,14 +53,9 @@ export const PrivateUploads: CollectionConfig = {
     {
       name: 'askedFor',
       type: 'select',
-      options: [
-        { label: 'Bruto bilans', value: 'bruto-bilans' },
-        { label: 'Bilans stanja i uspeha', value: 'bilans' },
-        { label: 'Poreske prijave', value: 'prijave' },
-        { label: 'Ugovor sa knjigovođom', value: 'ugovor' },
-        { label: 'Kartice', value: 'kartice' },
-        { label: 'Something else', value: 'other' },
-      ],
+      // Built from the one list the forms and the upload route also use, so
+      // an ask cannot exist in a form and be refused by the database.
+      options: UPLOAD_ASKS.map((value) => ({ label: UPLOAD_ASK_LABELS[value], value })),
       admin: { description: 'Which of the asks this file answers.' },
     },
     {

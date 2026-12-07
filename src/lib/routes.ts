@@ -25,6 +25,7 @@ export const CODE_ROUTES = [
   'kalendar-rokova',
   'upitnik',
   'pausal-ili-doo',
+  'kako-citati-bilans',
   'pretraga',
   'kursevi',
   'nalog',
@@ -49,7 +50,7 @@ const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
   ],
   liro: ['blog', 'pretraga', 'nalog', 'bilten'],
   intelligence: ['blog', 'studije', 'pretraga', 'nalog', 'bilten'],
-  insights: ['blog', 'recnik', 'pretraga', 'nalog', 'bilten'],
+  insights: ['blog', 'recnik', 'kako-citati-bilans', 'pretraga', 'nalog', 'bilten'],
   akademija: ['blog', 'kursevi', 'pretraga', 'nalog', 'bilten'],
 };
 
@@ -92,10 +93,9 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   'kalendar-rokova': { index: true, children: false },
   upitnik: { index: true, children: false },
   'pausal-ili-doo': { index: true, children: false },
+  'kako-citati-bilans': { index: true, children: false },
   pretraga: { index: true, children: false },
-  // The course index is still an editor's page; the detail route is not
-  // written yet either. Both flip to true together.
-  kursevi: { index: false, children: false },
+  kursevi: { index: true, children: true },
   nalog: { index: true, children: true },
   bilten: { index: false, children: true },
 };

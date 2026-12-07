@@ -30,6 +30,20 @@ export function Prose({
 
   const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     ...defaultConverters,
+    /**
+     * A node type no converter covers. Without this the renderer writes the
+     * English words "unknown node" into the page, which a reader would see.
+     * We keep whatever text the node carries and drop the rest, and say so in
+     * the server log so the missing converter gets written.
+     */
+    unknown: ({ node }) => {
+      const type = (node as { type?: unknown }).type;
+      console.warn(
+        `Prose: no converter for a "${String(type)}" node; its text was kept and the node dropped.`,
+      );
+      const text = nodeText(node).trim();
+      return text ? <>{text}</> : null;
+    },
     heading: ({ node, nodesToJSX }) => {
       const children = nodesToJSX({ nodes: node.children });
       const tag = node.tag === 'h1' ? 'h2' : node.tag;

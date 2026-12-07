@@ -12,14 +12,6 @@ import {
   UPLOAD_MIME_TYPES,
 } from '@/lib/forms/kinds';
 
-/** One of the named things the questionnaire asks for, with the reason beside it. */
-export interface UploadAsk {
-  /** Matches an `askedFor` option on `privateUploads`. */
-  value: string;
-  label: string;
-  why: string;
-}
-
 interface Attachment {
   key: string;
   name: string;
@@ -60,8 +52,11 @@ const nextKey = (): string => {
  * carries no file data at all and a visitor can fix a typo on the last step
  * without sending twenty megabytes again.
  */
-export function FileDrop({ asks }: { asks: readonly UploadAsk[] }) {
+export function FileDrop({ asks }: { asks: readonly string[] }) {
   const t = useTranslations('forms');
+  // Each ask's label and its one line of "why we need this" live under
+  // `intake.asks`, so the wording is the same on every form that asks for it.
+  const ask = useTranslations('intake.asks');
   const [files, setFiles] = React.useState<Attachment[]>([]);
   const aborts = React.useRef(new Map<string, AbortController>());
 
@@ -172,12 +167,12 @@ export function FileDrop({ asks }: { asks: readonly UploadAsk[] }) {
         <input key={file.key} type="hidden" name="uploadIds" value={file.rowId} />
       ))}
 
-      {asks.map((ask) => (
+      {asks.map((value) => (
         <Field
-          key={ask.value}
-          id={`upload-${ask.value}`}
-          label={ask.label}
-          hint={ask.why}
+          key={value}
+          id={`upload-${value}`}
+          label={ask(`${value}.label`)}
+          hint={ask(`${value}.why`)}
           optionalLabel={t('optional')}
         >
           {(props) => (
@@ -186,7 +181,7 @@ export function FileDrop({ asks }: { asks: readonly UploadAsk[] }) {
               type="file"
               multiple
               accept={ACCEPT}
-              onChange={onChoose(ask.value)}
+              onChange={onChoose(value)}
               className={cn(
                 'block w-full text-sm text-muted',
                 'file:me-3 file:min-h-10 file:rounded-[var(--radius-sm)] file:border file:border-border-strong',

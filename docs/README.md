@@ -148,6 +148,13 @@ confirmation and unsubscription, and draft preview.
 - **Share images use the layout engine's font,** because the brand faces are
   not readable from a route handler. One file changes when the font files
   arrive.
+- **The worked balance sheet is invented.** `/kako-citati-bilans` says so
+  twice. The figures hold together and the readings are computed from them,
+  but the example, and the profit-tax rate it uses, are Veljko's to confirm.
+- **No favicon.** Every host answers 404 for `/favicon.ico`, because the mark
+  is one of the files still to be supplied. It is a single file per host once
+  the artwork arrives, and the wordmark's placeholder symbol is marked in the
+  markup so nobody ships it by accident.
 
 `docs/DECISIONS.md` has the rest, including the places where the
 implementation departs from the build brief and why.

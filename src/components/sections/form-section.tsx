@@ -1,9 +1,14 @@
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { LeadForm } from '@/components/forms/lead-form';
 import { NewsletterForm } from '@/components/forms/newsletter-form';
+import { Button } from '@/components/ui/button';
 import { Section, SectionHeading } from './section';
 import { cn } from '@/lib/cn';
 import { LEAD_KIND_META, type LeadKind } from '@/lib/forms/kinds';
-import type { SiteKey } from '@/lib/site';
+import type { Locale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
+import { siteOrigin, type SiteKey } from '@/lib/site';
 
 export interface FormSectionProps {
   variant?: 'inline' | 'boxed' | null;
@@ -13,15 +18,19 @@ export interface FormSectionProps {
   formKind: LeadKind;
   whatHappensNext?: string | null;
   site: SiteKey;
+  locale: Locale;
   anchor?: string | null;
 }
 
 /**
- * The form block. A questionnaire kind links to the questionnaire rather than
- * repeating five steps inside a page section; everything else is the short
- * form, which is the same component everywhere.
+ * The form block.
+ *
+ * A questionnaire kind links to /upitnik rather than repeating five steps
+ * inside a page section: one questionnaire, one place it is maintained, and
+ * an entry point that says which door the visitor came through. Everything
+ * else is the short form, with the upload area when the kind takes documents.
  */
-export function FormSection({
+export async function FormSection({
   variant = 'inline',
   eyebrow,
   heading,
@@ -29,18 +38,33 @@ export function FormSection({
   formKind,
   whatHappensNext,
   site,
+  locale,
   anchor,
 }: FormSectionProps) {
   const meta = LEAD_KIND_META[formKind];
+  const t = await getTranslations('postCta');
+
+  const questionnaire = localePath('/upitnik', locale);
+  const href =
+    meta.site === site
+      ? `${questionnaire}?kind=${formKind}`
+      : `${siteOrigin(meta.site)}${questionnaire}?kind=${formKind}`;
 
   const form =
     formKind === 'newsletter' ? (
       <NewsletterForm site={site} />
+    ) : meta.shape === 'questionnaire' ? (
+      <div className="flex flex-col gap-4">
+        <p className="text-muted">{t('intakeText')}</p>
+        <Button asChild size="lg" className="self-start">
+          <Link href={href}>{t('intakeLabel')}</Link>
+        </Button>
+      </div>
     ) : (
       <LeadForm
         kind={formKind}
         site={site}
-        fields={meta.shape === 'questionnaire' ? ['company', 'pib', 'message'] : ['message']}
+        fields={['message']}
         whatHappensNext={whatHappensNext}
         offerNewsletter
       />

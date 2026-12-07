@@ -9,7 +9,7 @@ import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { ConsentCheckbox } from './consent-checkbox';
-import { FileDrop, type UploadAsk } from './file-drop';
+import { FileDrop } from './file-drop';
 import { Honeypot } from './honeypot';
 import { submitLead } from '@/lib/forms/actions';
 import { emptyFormState } from '@/lib/forms/state';
@@ -33,8 +33,8 @@ export interface QuestionnaireProps {
   locale: string;
   /** Names from `industries`, offered as suggestions on the activity field. */
   activities: readonly string[];
-  /** The four things the office asks for by name, plus "something else". */
-  asks: readonly UploadAsk[];
+  /** The things the office asks for by name; see lib/forms/asks. */
+  asks: readonly string[];
   privacyHref?: string;
   sourceUrl?: string;
 }

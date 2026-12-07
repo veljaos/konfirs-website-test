@@ -12,11 +12,11 @@ import {
   storedName,
   sweep,
 } from '@/lib/uploads/chunks';
+import { isUploadAsk } from '@/lib/forms/asks';
 import { MAX_UPLOAD_BYTES } from '@/lib/forms/kinds';
 import { payloadClient } from '@/lib/payload/client';
 import { currentViewer } from '@/lib/auth/viewer';
 import { relationId } from '@/lib/payload/ids';
-import type { PrivateUpload } from '@/payload-types';
 
 /**
  * Where a questionnaire's documents arrive, a megabyte at a time.
@@ -128,7 +128,7 @@ async function finishUpload(url: URL): Promise<Response> {
         // the lead afterwards. Until then the row belongs to nobody, which is
         // why the download route answers 404 to everyone for it.
         owner: viewer ? relationId(viewer.id) : null,
-        askedFor: isAskedFor(askedFor) ? askedFor : undefined,
+        askedFor: isUploadAsk(askedFor) ? askedFor : undefined,
         // The virus scan the brief asks for hooks in here. Nothing scans in
         // v1, so the status says exactly that rather than claiming "clean".
         scanStatus: 'not-scanned',
@@ -169,24 +169,6 @@ async function cancelUpload(url: URL): Promise<Response> {
 async function readFileBuffer(filePath: string): Promise<Buffer> {
   const fs = await import('node:fs/promises');
   return fs.readFile(filePath);
-}
-
-/**
- * The ask a file answers, as the collection spells it. Typed from the
- * collection so that renaming an option there fails here rather than silently
- * dropping the label.
- */
-type AskedFor = NonNullable<PrivateUpload['askedFor']>;
-
-function isAskedFor(value: string | null): value is AskedFor {
-  return (
-    value === 'bruto-bilans' ||
-    value === 'bilans' ||
-    value === 'prijave' ||
-    value === 'ugovor' ||
-    value === 'kartice' ||
-    value === 'other'
-  );
 }
 
 function json(status: number, body: Record<string, unknown>): Response {

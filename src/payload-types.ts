@@ -499,7 +499,7 @@ export interface Page {
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
-            source?: ('manual' | 'category') | null;
+            chooseBy?: ('manual' | 'category') | null;
             documents?: (number | Document)[] | null;
             category?: string | null;
             limit?: number | null;
@@ -2382,7 +2382,7 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               heading?: T;
               intro?: T;
-              source?: T;
+              chooseBy?: T;
               documents?: T;
               category?: T;
               limit?: T;

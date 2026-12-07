@@ -52,17 +52,21 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-[2px]">
       <div className="container-site flex h-[var(--header-height)] items-center gap-4">
-        <a href={localePath('/', locale)} className="flex items-center" aria-label={site.name}>
+        <a
+          href={localePath('/', locale)}
+          className="flex shrink-0 items-center"
+          aria-label={site.name}
+        >
           <Wordmark site={site.key} name={site.name} />
         </a>
 
-        <nav className="hidden flex-1 md:block" aria-label={site.name}>
+        <nav className="hidden flex-1 min-[1400px]:block" aria-label={site.name}>
           <ul className="flex items-center gap-1">
             {nav.map((link) => (
               <li key={`${link.href}-${link.label}`}>
                 <a
                   href={link.href}
-                  className="rounded-[var(--radius-sm)] px-3 py-2 text-sm hover:bg-bg-sunken"
+                  className="rounded-[var(--radius-sm)] px-3 py-2 text-sm whitespace-nowrap hover:bg-bg-sunken"
                 >
                   {link.label}
                 </a>
@@ -71,7 +75,7 @@ export function Header({
           </ul>
         </nav>
 
-        <div className="ms-auto flex items-center gap-1 md:ms-0">
+        <div className="ms-auto flex items-center gap-1">
           {showScriptSwitcher ? (
             <div className="hidden sm:block">
               <ScriptSwitcher
@@ -117,7 +121,7 @@ export function Header({
           </div>
 
           {primary ? (
-            <Button asChild size="sm" className="hidden lg:inline-flex">
+            <Button asChild size="sm" className="hidden whitespace-nowrap lg:inline-flex">
               <a href={primary.href}>{primary.label}</a>
             </Button>
           ) : null}

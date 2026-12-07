@@ -225,7 +225,7 @@ async function RenderBlock({
       // what the /dokumenti page wants: one section, every document.
       const category = typeof block.category === 'string' ? block.category.trim() : '';
       const documents =
-        block.source === 'category'
+        block.chooseBy === 'category'
           ? (
               await listByCollection('documents', {
                 site,
@@ -273,6 +273,7 @@ async function RenderBlock({
           intro={asText(block.intro)}
           formKind={block.formKind as LeadKind}
           whatHappensNext={asText(block.whatHappensNext)}
+          locale={locale}
           site={site}
           anchor={anchor}
         />

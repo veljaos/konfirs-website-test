@@ -151,6 +151,23 @@
     }
   }
 
+  /*
+   * The vertical rhythm of a page the application renders itself. A page
+   * built from blocks gets this from the Section component; a page written in
+   * code has no Section to get it from, and `section` is an element, not a
+   * utility, so a page that asked for it got no padding at all until this
+   * existed. Keep it in step with Section's `normal` spacing.
+   */
+  .section {
+    padding-block: var(--space-12);
+  }
+
+  @media (min-width: 48rem) {
+    .section {
+      padding-block: var(--space-16);
+    }
+  }
+
   .measure {
     max-width: var(--measure);
   }

@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { ConsentCheckbox } from './consent-checkbox';
+import { FileDrop } from './file-drop';
 import { Honeypot } from './honeypot';
+import { asksFor } from '@/lib/forms/asks';
 import { submitLead } from '@/lib/forms/actions';
 import { emptyFormState } from '@/lib/forms/state';
-import type { LeadKind } from '@/lib/forms/kinds';
+import { LEAD_KIND_META, type LeadKind } from '@/lib/forms/kinds';
 import type { SiteKey } from '@/lib/site';
 
 export interface LeadFormProps {
@@ -25,6 +27,12 @@ export interface LeadFormProps {
   privacyHref?: string;
   sourceUrl?: string;
   offerNewsletter?: boolean;
+  /**
+   * Whether to offer the upload area. Defaults to what the kind says in
+   * `LEAD_KIND_META`: a question about a balance sheet is worth half as much
+   * without the balance sheet.
+   */
+  withFiles?: boolean;
 }
 
 /**
@@ -45,8 +53,11 @@ export function LeadForm({
   privacyHref = '/pravno/privatnost',
   sourceUrl,
   offerNewsletter = false,
+  withFiles,
 }: LeadFormProps) {
   const t = useTranslations('forms');
+  const asks = asksFor(kind);
+  const takesFiles = (withFiles ?? LEAD_KIND_META[kind].takesFiles) && asks.length > 0;
   const [state, action, pending] = useActionState(submitLead, emptyFormState);
   const [startedAt] = React.useState(() => Date.now());
   const idPrefix = `${kind}-form`;
@@ -121,6 +132,8 @@ export function LeadForm({
           {(props) => <Textarea {...props} name="message" rows={5} />}
         </Field>
       ) : null}
+
+      {takesFiles ? <FileDrop asks={asks} /> : null}
 
       <ConsentCheckbox
         id={`${idPrefix}-consent`}
