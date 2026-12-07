@@ -38,7 +38,6 @@ services:
       NEXT_PUBLIC_UMAMI_SCRIPT_URL: ${NEXT_PUBLIC_UMAMI_SCRIPT_URL}
       NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID}
       UPLOADS_DIR: /data/uploads
-      CHROMIUM_PATH: /usr/bin/chromium
     volumes:
       # Uploads are the one thing on this box that cannot be rebuilt.
       - uploads:/data/uploads
@@ -79,7 +78,7 @@ services:
       - '5432'
 
   search:
-    image: getmeili/meilisearch:v1.11
+    image: getmeili/meilisearch:v1.60
     restart: unless-stopped
     environment:
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY}

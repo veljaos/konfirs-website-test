@@ -1,0 +1,89 @@
+import { expect, test } from '@playwright/test';
+import { PUBLIC_PAGES, direct, url } from './pages';
+
+/**
+ * The checks that are not about markup: that each host answers as itself,
+ * that a host refuses a route it does not serve, that search finds
+ * something, that the crawler files name the right host, and that nothing
+ * anywhere offers a telephone number.
+ */
+
+test('every public address answers', async ({ request }) => {
+  const bad: string[] = [];
+  for (const address of PUBLIC_PAGES) {
+    const asked = direct(address);
+    const response = await request.get(asked.url, { headers: asked.headers, maxRedirects: 5 });
+    const expected = address.status ?? 200;
+    if (response.status() !== expected) {
+      bad.push(`${address.site}${address.path} answered ${String(response.status())}`);
+    }
+  }
+  expect(bad).toEqual([]);
+});
+
+test('a host refuses a route it does not serve', async ({ request }) => {
+  // The glossary is read on insights and nowhere else.
+  const onWww = direct({ site: 'www', path: '/recnik' });
+  const onInsights = direct({ site: 'insights', path: '/recnik' });
+  expect((await request.get(onWww.url, { headers: onWww.headers })).status()).toBe(404);
+  expect((await request.get(onInsights.url, { headers: onInsights.headers })).status()).toBe(200);
+});
+
+test('each host names itself in its own crawler files', async ({ request }) => {
+  // The origin in these files comes from configuration, not from the test,
+  // so the check is that the two files agree with each other and that the
+  // members' area is closed in both — not what the domain happens to be.
+  const named = new Set<string>();
+
+  for (const site of ['www', 'liro', 'insights'] as const) {
+    const askRobots = direct({ site, path: '/robots.txt' });
+    const robots = await request.get(askRobots.url, { headers: askRobots.headers });
+    expect(robots.status()).toBe(200);
+    const body = await robots.text();
+    expect(body).toContain('Disallow: /nalog');
+
+    const sitemapLine = /^Sitemap: (\S+)$/m.exec(body);
+    expect(sitemapLine, `${site} names no sitemap`).not.toBeNull();
+    const origin = new URL(sitemapLine![1]!).origin;
+    expect(sitemapLine![1]).toBe(`${origin}/sitemap.xml`);
+    named.add(origin);
+
+    const askSitemap = direct({ site, path: '/sitemap.xml' });
+    const sitemap = await request.get(askSitemap.url, { headers: askSitemap.headers });
+    expect(sitemap.status()).toBe(200);
+    const xml = await sitemap.text();
+    expect(xml).toContain('<urlset');
+    expect(xml).not.toContain('/nalog');
+    // The addresses inside it belong to the host that named it.
+    const first = /<loc>([^<]+)<\/loc>/.exec(xml);
+    expect(first, `${site} has an empty sitemap`).not.toBeNull();
+    expect(new URL(first![1]!).origin).toBe([...named].at(-1));
+  }
+
+  // Three hosts, three different origins: no host is advertising another's.
+  expect(named.size).toBe(3);
+});
+
+test('search finds a published term and says so in words', async ({ page }) => {
+  await page.goto(url({ site: 'insights', path: '/pretraga?q=bilans' }));
+  await expect(page.getByRole('link', { name: /bilans/i }).first()).toBeVisible();
+
+  await page.goto(url({ site: 'insights', path: '/pretraga?q=zzzqqq' }));
+  await expect(page.getByText(/nema rezultata/i)).toBeVisible();
+});
+
+test('the Cyrillic switch changes the script and the language attribute', async ({ page }) => {
+  await page.goto(url({ site: 'www', path: '/?pismo=cir' }));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'sr-Cyrl-RS');
+  await expect(page.locator('body')).toContainText(/[Ѐ-ӿ]/);
+});
+
+test('nowhere on the site is there a telephone number', async ({ page }) => {
+  // The decision is in the brief and it is absolute: contact is written.
+  for (const address of PUBLIC_PAGES.filter((candidate) => !candidate.status)) {
+    await page.goto(url(address));
+    expect(await page.locator('a[href^="tel:"]').count(), `tel: link on ${address.path}`).toBe(0);
+    const text = await page.locator('body').innerText();
+    expect(text, `a phone number on ${address.path}`).not.toMatch(/\+381[\s\-0-9]{6,}/);
+  }
+});

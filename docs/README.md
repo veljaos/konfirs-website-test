@@ -68,10 +68,27 @@ Two addresses worth knowing while building:
 | `pnpm seed`                            | Fill or refresh the seeded content. Safe to re-run.           |
 | `pnpm verify`                          | Formatting, lint, types and tests. Run before committing.     |
 | `pnpm test`                            | Unit tests.                                                   |
-| `pnpm e2e`                             | Playwright tests.                                             |
-| `pnpm smoke`                           | Every address, against a running `pnpm dev`.                  |
+| `pnpm e2e`                             | Playwright: accessibility and smoke, against a running site.  |
+| `pnpm smoke`                           | Every address, with curl, against a running server.           |
+| `pnpm reindex`                         | Rebuild the search index from the database.                   |
+| `pnpm newsletter`                      | List what is waiting, or send one. See the runbook.           |
 | `pnpm generate:types`                  | Regenerate `src/payload-types.ts` after a collection changes. |
 | `pnpm migrate:create` / `pnpm migrate` | Database migrations, for production.                          |
+
+`pnpm e2e` runs against a server that is already up rather than starting one
+— see `e2e/README.md`, which also explains the two variables the signed-in
+tests need. Without them those tests skip and the rest runs.
+
+Search needs Meilisearch. Without it the site falls back to a database
+query, which is slower and unforgiving about spelling, so start one while
+working on search:
+
+```bash
+docker run -p 7700:7700 -e MEILI_MASTER_KEY=dev getmeili/meilisearch:v1.60
+```
+
+Then put `MEILI_HOST` and `MEILI_MASTER_KEY` in `.env` and run
+`pnpm reindex`.
 
 ## How it is put together
 
@@ -143,26 +160,38 @@ That exercise also found a real fault: `pageHref` in the blog index had
 `'sr' | 'en'` typed into it by hand rather than `Locale`. It is `Locale` now,
 and it is the sort of thing only this exercise finds.
 
-## What is not built yet
+## What is built, and what is waiting
 
-Block A laid the foundation and Block B is building the pages on top of it.
-These addresses are linked from the shell or the seeded pages and are still
-to be written:
+The code is complete: every route in the brief answers, the suite is green,
+and `pnpm e2e` walks thirty-nine addresses on every host, in both scripts,
+with no accessibility violation on any of them.
 
-- `/pretraga`, which waits on the Meilisearch index (brief section 9)
-- the pages of liro, intelligence, insights and akademija beyond their home
-  page and blog: `/kursevi`, `/poredjenje/[competitor]`, `/changelog`,
-  `/arhiva-pitanja`, `/primeri-izvestaja`, `/kako-citati-bilans`,
-  `/jedno-pitanje`, `/probni-izvestaj`
-- `/nalog/*`, the members area, two-factor enrolment, plans, orders, the pro
-  forma PDF and the IPS QR
-- the newsletter job that actually sends the monthly message
+What the platform does today: the five hosts and their pages; the blog and
+its feed; the five calculators; documents, the knowledge base, the glossary,
+the trades, case studies; the filing calendar and its iCal feed; the intake
+questionnaire with chunked uploads; the paušal-or-d.o.o. chooser; search,
+with a database fallback for when the index is not there; sign-in,
+registration, password reset and a second factor nobody can walk around;
+the members' area with the data export and the consent switches;
+subscriptions, orders and a pro forma with a payable IPS QR code on it; the
+newsletter, sent one reader at a time; a reports page in the admin; sitemaps
+and robots per host; and the deploy, backup and restore scripts.
 
-What Block B has added so far: the blog and its feed, the five calculators,
-documents, the knowledge base, the glossary, industries, case studies, the
-filing calendar and its iCal feed, the intake questionnaire with chunked
-uploads, the paušal-or-d.o.o. chooser, the share images, newsletter
-confirmation and unsubscription, and draft preview.
+What is waiting, and all of it is waiting on Veljko rather than on code:
+
+- **The copy.** Forty-eight pages and most of the collections are seeded
+  text marked `[PLACEHOLDER]`. It is written for the shape of the page and
+  none of it is a promise. The reports page in the admin counts exactly how
+  much is left.
+- **The numbers.** Prices, the 2027 tax parameters, the calculator fixtures,
+  the worked balance sheet. Nothing here invents one.
+- **The billing details.** Account number, PIB, matični broj, address, VAT
+  standing. Until they are in the admin an order is recorded but the pro
+  forma carries no QR code and says so.
+- **The brand.** The Liro accent, both logo files, the favicon, the brand
+  font files for the share images.
+- **The wording that promises something.** The "Tvoj klijent je tvoj"
+  policy, the chooser's judgements, the response times in the e-mails.
 
 ## Things that are decisions, not oversights
 
@@ -190,7 +219,15 @@ confirmation and unsubscription, and draft preview.
 - **No favicon.** Every host answers 404 for `/favicon.ico`, because the mark
   is one of the files still to be supplied. It is a single file per host once
   the artwork arrives, and the wordmark's placeholder symbol is marked in the
-  markup so nobody ships it by accident.
+  markup so nobody ships it by accident. It is also the one thing keeping
+  Lighthouse's best-practices score off 100: a 404 in the console.
+- **Search works without a search service.** Meilisearch is better at this
+  and is what production runs, but a deployment without one still has a
+  working search box.
+- **Visits are counted in aggregate and nowhere else.** Umami, cookieless,
+  not loaded on the members' area or the preview.
 
 `docs/DECISIONS.md` has the rest, including the places where the
-implementation departs from the build brief and why.
+implementation departs from the build brief and why. `docs/RUNBOOK.md` is
+for the server: deploying, backups, restoring, and what to do when something
+is down.

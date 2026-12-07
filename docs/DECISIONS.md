@@ -732,3 +732,82 @@ built from the same rows as the pages under it.
 
 The unsubscribe copy told the reader to sign up again "in the footer", where
 there is no form. It points at the newsletter page, which there now is.
+
+## The first deploy needs a migration, so there is one
+
+`push` is on in development and off in production, which means production
+builds its schema from committed migrations or not at all. There were none.
+`src/migrations/20261207_181321_initial.ts` is the whole schema — two
+hundred and eighty tables — generated against an empty database and then
+run against one: migrate, seed, build, serve, all of it proved before it was
+committed rather than after.
+
+It is generated, so it is out of prettier's and eslint's reach. Reformatting
+a file nobody reads would only make the next one a large diff.
+
+## The runtime image carries dev dependencies, and a browser no longer
+
+`node_modules` goes into the image whole rather than pruned, because the
+image has to be able to run `pnpm migrate` and `pnpm reindex`, both of which
+go through `payload run` and compile a TypeScript file at run time. A pruned
+image would be smaller and could not deploy itself.
+
+Chromium came out. It was installed to render the pro forma to PDF; the pro
+forma is a page the reader prints. That is a third of a gigabyte and a
+monthly security update for a feature that does not exist.
+
+## The health check answers the question the orchestrator is asking
+
+The compose file has always pointed its healthcheck at `/api/health`. There
+was no such route, so every container would have been unhealthy for ever and
+`depends_on: service_healthy` would never have let go.
+
+It answers the real question — can this process reach the one thing it
+cannot work without — rather than "is Node running", which the request
+arriving already proves. The database failing is a 503 and takes the
+container out of rotation. Search failing is reported and is not an outage,
+because the site falls back to the database for it. It says nothing a
+stranger could use: no versions, no hostnames, no counts.
+
+## The end-to-end suite signs in once
+
+`@playwright/test` and `@axe-core/playwright` were in `package.json` from the
+first week and nothing used them: `pnpm e2e` would have failed. There is a
+suite now, and it is the accessibility sweep plus the checks that are not
+about markup — that each host answers as itself, that a host refuses a route
+it does not serve, that the two crawler files agree with each other, that
+search finds a published term, that the Cyrillic switch changes the
+language attribute, and that nowhere on any page is there a telephone
+number.
+
+It signs in once, in a setup project, and the signed-in tests reuse the
+session. Six tests signing in separately is six logins racing one rate limit
+while sharing one authenticator code, which this platform refuses the second
+time on purpose. Finding that out from our own test suite is the suite
+working.
+
+The requests made from Node address `127.0.0.1` and carry the host in a
+header, because Node does not resolve `*.localhost` the way a browser does.
+The application reads the host from that header anyway.
+
+Without `E2E_PASSWORD` and `E2E_TOTP_SECRET` the signed-in tests skip
+themselves and the other thirty-two run. CI has no business minting an
+account with a second factor.
+
+## What the numbers say
+
+Lighthouse, desktop, against the production build: performance 100,
+accessibility 100, SEO 100, best practices 96. The four points are a 404 in
+the console for `/favicon.ico`, which is waiting on the artwork.
+
+Largest contentful paint 0.8s, total blocking time 30ms, cumulative layout
+shift 0. There is no client-side framework doing the rendering and no web
+font loaded from somebody else's domain, which is most of why.
+
+One thing the measurement showed that is worth knowing before launch: every
+page is served `Cache-Control: no-store`, because the host is read from a
+header and that makes every render dynamic. It is correct and it is not
+free — every page view is a database read. The place to fix it is Caddy, in
+front, and it cannot be done naively: the script choice is a cookie, so a
+shared cache would happily serve a Cyrillic page to a Latin reader. It is
+written down here rather than half-done.

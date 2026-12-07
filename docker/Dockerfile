@@ -1,9 +1,10 @@
 # The application image. Next is built in a builder stage and the result is
 # copied into a slim runtime, so the image carries no build toolchain.
 #
-# Chromium is installed because pro forma invoices are rendered from HTML to
-# PDF in-process; Playwright's own browser download is skipped and the system
-# one is used instead, which is one less moving part to keep in step.
+# `node_modules` comes over whole rather than pruned to production, because
+# the image has to be able to run `pnpm migrate` and `pnpm reindex`: both go
+# through `payload run`, which compiles a TypeScript file at run time. A
+# pruned image would be smaller and could not deploy itself.
 
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
@@ -27,13 +28,13 @@ WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
-    CHROMIUM_PATH=/usr/bin/chromium
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
+# No browser in the runtime image. The pro forma is a page the reader prints,
+# not a PDF this server renders, so there is nothing here that needs one, and
+# a headless Chromium is a third of a gigabyte and a monthly security update.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
-       chromium \
-       fonts-liberation \
        ca-certificates \
        tini \
   && rm -rf /var/lib/apt/lists/*

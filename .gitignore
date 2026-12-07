@@ -13,3 +13,8 @@ next-env.d.ts
 /playwright-report
 /.pgdata
 coverage
+
+# The end-to-end suite signs in once and keeps the session here.
+e2e/.auth/
+test-results/
+playwright-report/

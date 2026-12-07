@@ -72,9 +72,18 @@ check $W /api/og 200
 check $W /api/preview 401
 check $W /api/newsletter/confirm 303
 check $W /api/upload 200
+check $W /api/health 200
+check $W /robots.txt 200
+check $W /sitemap.xml 200
+check $N /sitemap.xml 200
 
-echo 'Not written yet'
-check $W /pretraga 404
+echo 'Search'
+check $W /pretraga 200
+check $W '/pretraga?q=porez' 200
+check $N /pretraga 200
+check $W /bilten 200
+check $N /bilten 200
+check $W /knjigovodstvo-za 200
 
 echo
 if [ "$failures" -eq 0 ]; then
