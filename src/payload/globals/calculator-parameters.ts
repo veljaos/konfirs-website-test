@@ -22,7 +22,12 @@ export const CalculatorParameters: GlobalConfig = {
       labels: { singular: 'Year', plural: 'Years' },
       fields: [
         { name: 'year', type: 'number', required: true, min: 2020, max: 2100 },
-        { name: 'validFrom', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+        {
+          name: 'validFrom',
+          type: 'date',
+          required: true,
+          admin: { date: { pickerAppearance: 'dayOnly' } },
+        },
         {
           name: 'confirmed',
           type: 'checkbox',
@@ -69,7 +74,11 @@ export const CalculatorParameters: GlobalConfig = {
               fields: [
                 { name: 'group', type: 'text', required: true },
                 { name: 'coefficient', type: 'number', required: true },
-                { name: 'municipalities', type: 'textarea', admin: { description: 'One municipality per line.' } },
+                {
+                  name: 'municipalities',
+                  type: 'textarea',
+                  admin: { description: 'One municipality per line.' },
+                },
               ],
             },
             {

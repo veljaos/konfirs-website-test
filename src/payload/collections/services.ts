@@ -34,12 +34,26 @@ export const Services: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'price', type: 'text', localized: true, required: true, admin: { width: '50%' } },
+            {
+              name: 'price',
+              type: 'text',
+              localized: true,
+              required: true,
+              admin: { width: '50%' },
+            },
             { name: 'period', type: 'text', localized: true, admin: { width: '50%' } },
           ],
         },
-        { name: 'includes', type: 'array', fields: [{ name: 'item', type: 'text', localized: true, required: true }] },
-        { name: 'excludes', type: 'array', fields: [{ name: 'item', type: 'text', localized: true, required: true }] },
+        {
+          name: 'includes',
+          type: 'array',
+          fields: [{ name: 'item', type: 'text', localized: true, required: true }],
+        },
+        {
+          name: 'excludes',
+          type: 'array',
+          fields: [{ name: 'item', type: 'text', localized: true, required: true }],
+        },
         { name: 'highlighted', type: 'checkbox', defaultValue: false },
       ],
     },

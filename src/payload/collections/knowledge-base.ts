@@ -1,6 +1,12 @@
 import type { CollectionConfig } from 'payload';
 import { anyone, editorForTheirSites } from '../access';
-import { accessField, placeholderField, siteField, slugField, validityFields } from '../fields/common';
+import {
+  accessField,
+  placeholderField,
+  siteField,
+  slugField,
+  validityFields,
+} from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 
 /**
@@ -35,25 +41,42 @@ export const KnowledgeBase: CollectionConfig = {
       type: 'text',
       localized: true,
       required: true,
-      admin: { description: 'Where it comes from. "Mišljenje Ministarstva finansija br. 011-00-123/2027-04".' },
+      admin: {
+        description:
+          'Where it comes from. "Mišljenje Ministarstva finansija br. 011-00-123/2027-04".',
+      },
     },
-    { name: 'date', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+    {
+      name: 'date',
+      type: 'date',
+      required: true,
+      admin: { date: { pickerAppearance: 'dayOnly' } },
+    },
     {
       name: 'summary',
       type: 'textarea',
       localized: true,
       required: true,
-      admin: { description: 'Public. Says what the opinion is about and whom it touches, without the answer.' },
+      admin: {
+        description:
+          'Public. Says what the opinion is about and whom it touches, without the answer.',
+      },
     },
     {
       name: 'body',
       type: 'richText',
       localized: true,
-      admin: { description: 'For subscribers. The text, how it applies, and what it changes in practice.' },
+      admin: {
+        description: 'For subscribers. The text, how it applies, and what it changes in practice.',
+      },
     },
     accessField('subscription'),
     validityFields(),
-    { name: 'topics', type: 'array', fields: [{ name: 'topic', type: 'text', localized: true, required: true }] },
+    {
+      name: 'topics',
+      type: 'array',
+      fields: [{ name: 'topic', type: 'text', localized: true, required: true }],
+    },
     { name: 'file', type: 'upload', relationTo: 'documents' },
   ],
 };

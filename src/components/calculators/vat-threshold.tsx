@@ -12,7 +12,11 @@ import { formatMoneyWhole } from '@/lib/i18n/format';
 
 export function VatThresholdCalculator({ parameters }: { parameters: YearParameters }) {
   const t = useTranslations('calculators');
-  const [values, update, shareHref] = useUrlState({ revenue: '3000000', months: '5', expected: '' });
+  const [values, update, shareHref] = useUrlState({
+    revenue: '3000000',
+    months: '5',
+    expected: '',
+  });
 
   const result = React.useMemo(
     () =>

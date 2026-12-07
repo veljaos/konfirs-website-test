@@ -32,7 +32,9 @@ export function HostSwitcher({
               >
                 <span className="text-sm font-medium">
                   {site.name}
-                  {site.key === current ? <span className="ms-2 text-xs text-muted">ovde ste</span> : null}
+                  {site.key === current ? (
+                    <span className="ms-2 text-xs text-muted">ovde ste</span>
+                  ) : null}
                 </span>
                 <span className="text-xs text-muted">{site.blurb}</span>
               </a>

@@ -18,8 +18,18 @@ const FORMS = [
 ] as const;
 
 const MONTHS = [
-  'januar', 'februar', 'mart', 'april', 'maj', 'jun',
-  'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar',
+  'januar',
+  'februar',
+  'mart',
+  'april',
+  'maj',
+  'jun',
+  'jul',
+  'avgust',
+  'septembar',
+  'oktobar',
+  'novembar',
+  'decembar',
 ];
 
 export function FirstYearCalculator({ parameters }: { parameters: YearParameters }) {
@@ -146,7 +156,11 @@ export function FirstYearCalculator({ parameters }: { parameters: YearParameters
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
             {t('result')}
           </h3>
-          <ResultLine label="Ukupno do kraja godine" value={formatMoneyWhole(result.total)} strong />
+          <ResultLine
+            label="Ukupno do kraja godine"
+            value={formatMoneyWhole(result.total)}
+            strong
+          />
           <ResultLine label="Jednokratno" value={formatMoneyWhole(result.oneOffTotal)} />
           <ResultLine
             label="Mesečno"

@@ -42,7 +42,9 @@ export const Posts: CollectionConfig = {
       name: 'tldr',
       type: 'textarea',
       localized: true,
-      admin: { description: 'Three sentences. The whole point of the article, for someone in a hurry.' },
+      admin: {
+        description: 'Three sentences. The whole point of the article, for someone in a hurry.',
+      },
     },
     { name: 'excerpt', type: 'textarea', localized: true },
     { name: 'cover', type: 'upload', relationTo: 'media' },
@@ -69,7 +71,10 @@ export const Posts: CollectionConfig = {
           name: 'validityNote',
           type: 'text',
           localized: true,
-          admin: { description: 'Shown in the banner. "Važi za 2027." Leave empty to derive it from the dates.' },
+          admin: {
+            description:
+              'Shown in the banner. "Važi za 2027." Leave empty to derive it from the dates.',
+          },
         },
       ],
     },
@@ -85,7 +90,11 @@ export const Posts: CollectionConfig = {
             { name: 'seriesOrder', type: 'number', min: 1, admin: { width: '30%' } },
           ],
         },
-        { name: 'tags', type: 'array', fields: [{ name: 'tag', type: 'text', localized: true, required: true }] },
+        {
+          name: 'tags',
+          type: 'array',
+          fields: [{ name: 'tag', type: 'text', localized: true, required: true }],
+        },
         { name: 'relatedPosts', type: 'relationship', relationTo: 'posts', hasMany: true },
         {
           name: 'crossSiteLinks',

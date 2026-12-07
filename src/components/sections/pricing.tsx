@@ -73,7 +73,9 @@ export function Pricing({
               {plans.map((plan) => (
                 <TD key={plan.name} className="font-heading text-xl">
                   {plan.price}
-                  {plan.period ? <span className="text-sm text-muted"> / {plan.period}</span> : null}
+                  {plan.period ? (
+                    <span className="text-sm text-muted"> / {plan.period}</span>
+                  ) : null}
                 </TD>
               ))}
             </TR>
@@ -106,7 +108,9 @@ export function Pricing({
               key={plan.name}
               className={cn(
                 'flex h-full flex-col rounded-[var(--radius-lg)] border bg-bg-raised p-6',
-                plan.highlighted ? 'border-accent shadow-[var(--shadow)] md:-mt-2 md:pb-8' : 'border-border',
+                plan.highlighted
+                  ? 'border-accent shadow-[var(--shadow)] md:-mt-2 md:pb-8'
+                  : 'border-border',
               )}
             >
               <div className="flex items-start justify-between gap-2">
@@ -121,7 +125,9 @@ export function Pricing({
                 ) : null}
               </p>
 
-              {plan.description ? <p className="mt-3 text-sm text-muted">{plan.description}</p> : null}
+              {plan.description ? (
+                <p className="mt-3 text-sm text-muted">{plan.description}</p>
+              ) : null}
 
               {plan.includes?.length ? (
                 <>

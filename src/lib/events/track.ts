@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
 import { payloadClient } from '@/lib/payload/client';
+import { relationId } from '@/lib/payload/ids';
 import type { SiteKey } from '@/lib/site';
 
 /**
@@ -84,7 +85,7 @@ export async function track(options: TrackOptions): Promise<void> {
       collection: 'userEvents',
       data: {
         kind: options.kind,
-        user: consented && user ? user.id : null,
+        user: consented && user ? relationId(user.id) : null,
         sessionId: consented ? null : sessionId,
         site: options.site,
         path: options.path,

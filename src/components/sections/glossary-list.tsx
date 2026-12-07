@@ -55,28 +55,30 @@ export function GlossaryList({
         </dl>
       ) : (
         <div className="flex flex-col gap-10">
-          {[...grouped.entries()].sort(([a], [b]) => a.localeCompare(b, 'sr-Latn')).map(([letter, items]) => (
-            <section key={letter}>
-              <h3 className="mb-4 border-b border-border pb-2 font-heading text-xl text-accent">
-                {letter}
-              </h3>
-              <dl className="grid gap-5 md:grid-cols-2">
-                {items.map((entry) => (
-                  <div key={entry.id}>
-                    <dt className="font-medium">
-                      <a
-                        href={localePath(`/recnik/${entry.slug}`, locale)}
-                        className="hover:text-accent"
-                      >
-                        {entry.term}
-                      </a>
-                    </dt>
-                    <dd className="text-sm text-muted">{entry.oneLiner}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+          {[...grouped.entries()]
+            .sort(([a], [b]) => a.localeCompare(b, 'sr-Latn'))
+            .map(([letter, items]) => (
+              <section key={letter}>
+                <h3 className="mb-4 border-b border-border pb-2 font-heading text-xl text-accent">
+                  {letter}
+                </h3>
+                <dl className="grid gap-5 md:grid-cols-2">
+                  {items.map((entry) => (
+                    <div key={entry.id}>
+                      <dt className="font-medium">
+                        <a
+                          href={localePath(`/recnik/${entry.slug}`, locale)}
+                          className="hover:text-accent"
+                        >
+                          {entry.term}
+                        </a>
+                      </dt>
+                      <dd className="text-sm text-muted">{entry.oneLiner}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
         </div>
       )}
     </Section>

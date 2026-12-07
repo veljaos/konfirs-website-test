@@ -56,7 +56,13 @@ export const LEGAL_FORMS = ['doo', 'pausal', 'preduzetnik-knjige', 'other'] as c
 export const EMPLOYEE_BANDS = ['0', '1-5', '6-20', '21-50', '50+'] as const;
 export const CURRENT_ACCOUNTANT = ['none', 'in-house', 'agency'] as const;
 export const VAT_STATUS = ['registered', 'not-registered', 'unsure'] as const;
-export const NEED_KINDS = ['knjigovodstvo', 'prelazak', 'osnivanje', 'konsalting', 'other'] as const;
+export const NEED_KINDS = [
+  'knjigovodstvo',
+  'prelazak',
+  'osnivanje',
+  'konsalting',
+  'other',
+] as const;
 export const PROBLEMS = [
   'ne-znam-gde-stojim',
   'kasne-informacije',

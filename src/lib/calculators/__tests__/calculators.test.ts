@@ -194,11 +194,21 @@ describe('side activity', () => {
 
   it('charges the health contribution when there is no other insurance', () => {
     const insured = calculateSideActivity(
-      { monthlyRevenue: 150_000, activityCode: '62.01', municipalityGroup: 'I', employedElsewhere: true },
+      {
+        monthlyRevenue: 150_000,
+        activityCode: '62.01',
+        municipalityGroup: 'I',
+        employedElsewhere: true,
+      },
       parameters,
     );
     const uninsured = calculateSideActivity(
-      { monthlyRevenue: 150_000, activityCode: '62.01', municipalityGroup: 'I', employedElsewhere: false },
+      {
+        monthlyRevenue: 150_000,
+        activityCode: '62.01',
+        municipalityGroup: 'I',
+        employedElsewhere: false,
+      },
       parameters,
     );
     expect(uninsured.contract.taxAndContributions).toBeGreaterThan(

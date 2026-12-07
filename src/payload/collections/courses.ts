@@ -10,7 +10,11 @@ import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
  */
 export const Courses: CollectionConfig = {
   slug: 'courses',
-  admin: { group: 'Academy', useAsTitle: 'title', defaultColumns: ['title', 'audience', '_status'] },
+  admin: {
+    group: 'Academy',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'audience', '_status'],
+  },
   versions: { drafts: true },
   access: {
     read: publishedOrStaff,
@@ -47,7 +51,12 @@ export const Courses: CollectionConfig = {
       ],
     },
     { name: 'price', type: 'text', localized: true },
-    { name: 'certificate', type: 'checkbox', defaultValue: false, label: 'Ends with a certificate' },
+    {
+      name: 'certificate',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Ends with a certificate',
+    },
     { name: 'cover', type: 'upload', relationTo: 'media' },
     seoField(),
   ],
@@ -55,7 +64,11 @@ export const Courses: CollectionConfig = {
 
 export const Lessons: CollectionConfig = {
   slug: 'lessons',
-  admin: { group: 'Academy', useAsTitle: 'title', defaultColumns: ['title', 'course', 'order', 'access'] },
+  admin: {
+    group: 'Academy',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'course', 'order', 'access'],
+  },
   versions: { drafts: true },
   access: {
     read: publishedOrStaff,

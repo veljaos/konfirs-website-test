@@ -39,6 +39,11 @@ export const Newsletters: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     { name: 'sentAt', type: 'date', admin: { position: 'sidebar', readOnly: true } },
-    { name: 'sentCount', type: 'number', defaultValue: 0, admin: { position: 'sidebar', readOnly: true } },
+    {
+      name: 'sentCount',
+      type: 'number',
+      defaultValue: 0,
+      admin: { position: 'sidebar', readOnly: true },
+    },
   ],
 };

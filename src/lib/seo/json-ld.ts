@@ -24,7 +24,10 @@ export function organisationJsonLd(site: SiteKey, contactEmail = 'office@konfirs
     url: siteOrigin(site),
     description: config.blurb,
     email: contactEmail,
-    sameAs: [...ALL_SITES.filter((entry) => entry.key !== site).map((entry) => siteOrigin(entry.key)), LINKEDIN],
+    sameAs: [
+      ...ALL_SITES.filter((entry) => entry.key !== site).map((entry) => siteOrigin(entry.key)),
+      LINKEDIN,
+    ],
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -72,7 +75,10 @@ export function softwareApplicationJsonLd(options: { name: string; description: 
   };
 }
 
-export function serviceJsonLd(site: SiteKey, options: { name: string; description: string }): JsonLd {
+export function serviceJsonLd(
+  site: SiteKey,
+  options: { name: string; description: string },
+): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -84,11 +90,7 @@ export function serviceJsonLd(site: SiteKey, options: { name: string; descriptio
   };
 }
 
-export function courseJsonLd(options: {
-  name: string;
-  description: string;
-  url: string;
-}): JsonLd {
+export function courseJsonLd(options: { name: string; description: string; url: string }): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'Course',
@@ -134,7 +136,9 @@ export function articleJsonLd(options: {
     author: options.authorName
       ? { '@type': 'Person', name: options.authorName }
       : { '@type': 'Organization', name: 'Konfirs' },
-    reviewedBy: options.reviewerName ? { '@type': 'Person', name: options.reviewerName } : undefined,
+    reviewedBy: options.reviewerName
+      ? { '@type': 'Person', name: options.reviewerName }
+      : undefined,
     publisher: { '@type': 'Organization', name: 'Konfirs', url: siteOrigin('www') },
   };
 }
@@ -165,7 +169,10 @@ export function hostJsonLd(
   const base = [organisationJsonLd(site, options.contactEmail)];
   switch (site) {
     case 'www':
-      return [...base, accountingServiceJsonLd({ contactEmail: options.contactEmail, address: null })];
+      return [
+        ...base,
+        accountingServiceJsonLd({ contactEmail: options.contactEmail, address: null }),
+      ];
     case 'liro':
       return [...base, softwareApplicationJsonLd(options)];
     case 'akademija':

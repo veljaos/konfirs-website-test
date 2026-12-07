@@ -76,8 +76,18 @@ export function formatDate(value: Date | string | number, locale: Locale = DEFAU
 }
 
 const SR_MONTHS = [
-  'januar', 'februar', 'mart', 'april', 'maj', 'jun',
-  'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar',
+  'januar',
+  'februar',
+  'mart',
+  'april',
+  'maj',
+  'jun',
+  'jul',
+  'avgust',
+  'septembar',
+  'oktobar',
+  'novembar',
+  'decembar',
 ];
 
 /** `7. decembar 2026.` for a reading date, where the long form reads better. */

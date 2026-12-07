@@ -35,7 +35,10 @@ export function Team({ variant = 'cards', eyebrow, heading, intro, people, ancho
         {people.map((person) => (
           <li
             key={person.id}
-            className={cn('flex gap-4', variant === 'list' && 'border-b border-border pb-8 last:border-0')}
+            className={cn(
+              'flex gap-4',
+              variant === 'list' && 'border-b border-border pb-8 last:border-0',
+            )}
           >
             {person.photo?.url ? (
               <Image
@@ -59,9 +62,7 @@ export function Team({ variant = 'cards', eyebrow, heading, intro, people, ancho
               {person.licenses?.length ? (
                 <p className="mt-1 text-xs text-muted">
                   {person.licenses
-                    .map((licence) =>
-                      [licence.name, licence.number].filter(Boolean).join(' '),
-                    )
+                    .map((licence) => [licence.name, licence.number].filter(Boolean).join(' '))
                     .join(' · ')}
                 </p>
               ) : null}

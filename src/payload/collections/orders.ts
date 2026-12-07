@@ -59,7 +59,11 @@ export const Orders: CollectionConfig = {
       type: 'text',
       admin: { readOnly: true, description: 'The NBS IPS QR payload, as a string.' },
     },
-    { name: 'validUntil', type: 'date', admin: { description: 'Eight days from issue, by default.' } },
+    {
+      name: 'validUntil',
+      type: 'date',
+      admin: { description: 'Eight days from issue, by default.' },
+    },
     { name: 'paidAt', type: 'date' },
     { name: 'paymentReference', type: 'text' },
     {

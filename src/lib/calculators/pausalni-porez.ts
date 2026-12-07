@@ -26,7 +26,7 @@ export interface FlatTaxResult {
   base: number;
   incomeTax: number;
   pension: number;
-  health: number
+  health: number;
   /** Tax and contributions together, per month. */
   monthlyTotal: number;
   yearlyTotal: number;

@@ -33,7 +33,14 @@ export interface FeaturesProps {
   anchor?: string | null;
 }
 
-export function Features({ variant = 'grid', eyebrow, heading, intro, items, anchor }: FeaturesProps) {
+export function Features({
+  variant = 'grid',
+  eyebrow,
+  heading,
+  intro,
+  items,
+  anchor,
+}: FeaturesProps) {
   const layout = {
     grid: 'grid gap-8 sm:grid-cols-2 lg:grid-cols-3',
     list: 'flex flex-col gap-6',
@@ -45,7 +52,8 @@ export function Features({ variant = 'grid', eyebrow, heading, intro, items, anc
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
       <ul className={layout}>
         {items.map((item) => {
-          const Icon = item.icon && item.icon !== 'none' ? ICONS[item.icon as keyof typeof ICONS] : null;
+          const Icon =
+            item.icon && item.icon !== 'none' ? ICONS[item.icon as keyof typeof ICONS] : null;
           return (
             <li
               key={item.title}

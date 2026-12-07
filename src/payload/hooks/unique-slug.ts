@@ -28,7 +28,8 @@ export function uniqueSlugPerSiteAndLocale(collection: string): CollectionBefore
     });
 
     const clash = existing.docs.find(
-      (doc) => operation === 'create' || String((doc as { id: unknown }).id) !== String(originalDoc?.id),
+      (doc) =>
+        operation === 'create' || String((doc as { id: unknown }).id) !== String(originalDoc?.id),
     );
 
     if (clash) {

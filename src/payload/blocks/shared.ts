@@ -39,7 +39,9 @@ export function ctaField(name: string, label: string, required = false): Field {
   };
 }
 
-export function headingFields(options: { heading?: boolean; intro?: boolean; eyebrow?: boolean } = {}): Field[] {
+export function headingFields(
+  options: { heading?: boolean; intro?: boolean; eyebrow?: boolean } = {},
+): Field[] {
   const fields: Field[] = [];
   if (options.eyebrow !== false) {
     fields.push({

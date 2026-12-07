@@ -34,7 +34,14 @@ export function Footer({
   site: SiteConfig;
   locale: Locale;
   columns: FooterColumn[];
-  contact: { email: string; companyName?: string | null; address?: string | null; pib?: string | null; mb?: string | null; note?: string | null };
+  contact: {
+    email: string;
+    companyName?: string | null;
+    address?: string | null;
+    pib?: string | null;
+    mb?: string | null;
+    note?: string | null;
+  };
   labels: FooterLabels;
 }) {
   const year = new Date().getFullYear();
@@ -104,25 +111,31 @@ export function Footer({
           </p>
           <nav aria-label={labels.legalHeading}>
             <ul className="flex flex-wrap gap-4">
-              <li>
-                <a href={localePath('/pravno/privatnost', locale)} className="hover:text-accent">
-                  {labels.privacy}
-                </a>
-              </li>
-              <li>
-                <a href={localePath('/pravno/uslovi', locale)} className="hover:text-accent">
-                  {labels.terms}
-                </a>
-              </li>
-              <li>
-                <a href={localePath('/pravno/kolacici', locale)} className="hover:text-accent">
-                  {labels.cookies}
-                </a>
-              </li>
+              {[
+                { href: '/pravno/privatnost', label: labels.privacy },
+                { href: '/pravno/uslovi', label: labels.terms },
+                { href: '/pravno/kolacici', label: labels.cookies },
+              ].map((entry) => (
+                <li key={entry.href}>
+                  <a href={legalHref(entry.href, locale, site.key)} className="hover:text-accent">
+                    {entry.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
         </div>
       </div>
     </footer>
   );
+}
+
+/**
+ * The legal pages are written once and live on the main host; the other hosts
+ * link to them there. One policy, one address, so a change cannot be made in
+ * one place and forgotten in four.
+ */
+function legalHref(path: string, locale: Locale, site: string): string {
+  const withLocale = localePath(path, locale);
+  return site === 'www' ? withLocale : `${siteOrigin('www')}${withLocale}`;
 }

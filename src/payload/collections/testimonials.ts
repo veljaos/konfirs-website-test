@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { anyone, editorForTheirSites } from '../access';
+import { editorForTheirSites } from '../access';
 import { placeholderField, siteField } from '../fields/common';
 
 /**
@@ -9,7 +9,11 @@ import { placeholderField, siteField } from '../fields/common';
  */
 export const Testimonials: CollectionConfig = {
   slug: 'testimonials',
-  admin: { group: 'Content', useAsTitle: 'company', defaultColumns: ['company', 'person', 'site', 'consentGiven'] },
+  admin: {
+    group: 'Content',
+    useAsTitle: 'company',
+    defaultColumns: ['company', 'person', 'site', 'consentGiven'],
+  },
   access: {
     read: ({ req }) => {
       const roles = (req.user as { roles?: string[] } | null)?.roles ?? [];

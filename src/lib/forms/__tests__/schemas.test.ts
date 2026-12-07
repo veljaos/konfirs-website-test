@@ -19,14 +19,24 @@ describe('shortLeadSchema', () => {
   });
 
   it('refuses a form without consent or without an address', () => {
-    expect(() => shortLeadSchema.parse({ ...base, consent: undefined, message: 'Zdravo svima' })).toThrow();
-    expect(() => shortLeadSchema.parse({ ...base, email: 'nije-adresa', message: 'Zdravo svima' })).toThrow();
+    expect(() =>
+      shortLeadSchema.parse({ ...base, consent: undefined, message: 'Zdravo svima' }),
+    ).toThrow();
+    expect(() =>
+      shortLeadSchema.parse({ ...base, email: 'nije-adresa', message: 'Zdravo svima' }),
+    ).toThrow();
   });
 
   it('trims the tax number down to digits and refuses a short one', () => {
-    const parsed = shortLeadSchema.parse({ ...base, pib: '100 002 887', message: 'Pitanje o PDV-u.' });
+    const parsed = shortLeadSchema.parse({
+      ...base,
+      pib: '100 002 887',
+      message: 'Pitanje o PDV-u.',
+    });
     expect(parsed.pib).toBe('100002887');
-    expect(() => shortLeadSchema.parse({ ...base, pib: '12345', message: 'Pitanje o PDV-u.' })).toThrow();
+    expect(() =>
+      shortLeadSchema.parse({ ...base, pib: '12345', message: 'Pitanje o PDV-u.' }),
+    ).toThrow();
   });
 
   it('has no telephone field', () => {

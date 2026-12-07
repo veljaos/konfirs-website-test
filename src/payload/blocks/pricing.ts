@@ -32,7 +32,10 @@ export const Pricing: Block = {
               type: 'text',
               localized: true,
               required: true,
-              admin: { width: '50%', description: 'The number with its currency, or "Po dogovoru".' },
+              admin: {
+                width: '50%',
+                description: 'The number with its currency, or "Po dogovoru".',
+              },
             },
             {
               name: 'period',

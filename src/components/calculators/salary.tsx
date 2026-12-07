@@ -86,8 +86,14 @@ export function SalaryCalculator({ parameters }: { parameters: YearParameters })
             value={formatMoneyWhole(result.incomeTax)}
             note={`Neoporezivo: ${formatMoneyWhole(parameters.salary.taxFreeAmount)}`}
           />
-          <ResultLine label="Doprinosi, zaposleni" value={formatMoneyWhole(result.employee.total)} />
-          <ResultLine label="Doprinosi, poslodavac" value={formatMoneyWhole(result.employer.total)} />
+          <ResultLine
+            label="Doprinosi, zaposleni"
+            value={formatMoneyWhole(result.employee.total)}
+          />
+          <ResultLine
+            label="Doprinosi, poslodavac"
+            value={formatMoneyWhole(result.employer.total)}
+          />
           <ResultLine
             label="Ukupan trošak poslodavca"
             value={formatMoneyWhole(result.employerCost)}

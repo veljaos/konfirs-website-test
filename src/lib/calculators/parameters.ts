@@ -154,9 +154,7 @@ export function parametersFor(
   const exact = rows.find((row) => row.year === year);
   if (exact) return exact;
 
-  const earlier = rows
-    .filter((row) => row.year <= year)
-    .sort((a, b) => b.year - a.year)[0];
+  const earlier = rows.filter((row) => row.year <= year).sort((a, b) => b.year - a.year)[0];
   if (earlier) return earlier;
 
   const first = [...rows].sort((a, b) => a.year - b.year)[0];

@@ -32,8 +32,16 @@ export const Subscriptions: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'validFrom', type: 'date', admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } } },
-        { name: 'validUntil', type: 'date', admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } } },
+        {
+          name: 'validFrom',
+          type: 'date',
+          admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } },
+        },
+        {
+          name: 'validUntil',
+          type: 'date',
+          admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } },
+        },
       ],
     },
     { name: 'order', type: 'relationship', relationTo: 'orders' },

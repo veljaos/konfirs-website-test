@@ -6,7 +6,11 @@ import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 export const CaseStudies: CollectionConfig = {
   slug: 'caseStudies',
   labels: { singular: 'Case study', plural: 'Case studies' },
-  admin: { group: 'Content', useAsTitle: 'title', defaultColumns: ['title', 'company', 'site', '_status'] },
+  admin: {
+    group: 'Content',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'company', 'site', '_status'],
+  },
   versions: { drafts: true },
   access: {
     read: publishedOrStaff,
@@ -29,7 +33,10 @@ export const CaseStudies: CollectionConfig = {
     { name: 'problem', type: 'textarea', localized: true, required: true },
     { name: 'whatWeDid', type: 'textarea', localized: true, required: true },
     {
-      name: 'numbers',
+      // Not `numbers`: Payload reserves `<table>_numbers` for hasMany number
+      // fields, and an array of that name makes every read of this collection
+      // fail. See docs/DECISIONS.md.
+      name: 'metrics',
       type: 'array',
       labels: { singular: 'Number', plural: 'Numbers' },
       fields: [

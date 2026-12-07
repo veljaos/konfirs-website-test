@@ -53,10 +53,17 @@ export function calculateFirstYear(
   const lines: CostLine[] = [];
 
   if (input.form === 'doo') {
-    lines.push({ label: 'APR, osnivanje d.o.o.', amount: parameters.formation.aprFeeDoo, cadence: 'once' });
+    lines.push({
+      label: 'APR, osnivanje d.o.o.',
+      amount: parameters.formation.aprFeeDoo,
+      cadence: 'once',
+    });
     lines.push({
       label: 'Osnovni kapital, uplaćeni deo',
-      amount: Math.max(parameters.formation.minimumCapital, input.paidInCapital ?? parameters.formation.minimumCapital),
+      amount: Math.max(
+        parameters.formation.minimumCapital,
+        input.paidInCapital ?? parameters.formation.minimumCapital,
+      ),
       cadence: 'once',
     });
   } else {
@@ -67,7 +74,11 @@ export function calculateFirstYear(
     });
   }
 
-  lines.push({ label: 'Pečat i otvaranje računa', amount: parameters.formation.sealAndBank, cadence: 'once' });
+  lines.push({
+    label: 'Pečat i otvaranje računa',
+    amount: parameters.formation.sealAndBank,
+    cadence: 'once',
+  });
 
   if (input.form === 'pausal') {
     const flat = calculateFlatTax(

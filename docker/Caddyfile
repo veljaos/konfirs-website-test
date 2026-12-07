@@ -1,0 +1,57 @@
+# TLS and the front door for all five hosts.
+#
+# Every host goes to the same application; which host was asked for is decided
+# in src/proxy.ts from the Host header, so Caddy only has to pass it through
+# unchanged. Adding a host is one line here and one entry in src/lib/site.ts.
+
+{
+	email {$ACME_EMAIL}
+	# Caddy obtains and renews certificates by itself for every name below.
+}
+
+(common) {
+	encode zstd gzip
+
+	header {
+		# HSTS. Only once the domain is known to be served over HTTPS for good.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+
+	# Private uploads are served only by the application, which checks access
+	# first. Nothing under /data is reachable from here by any path.
+	reverse_proxy web:3000 {
+		header_up Host {host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+{$ROOT_DOMAIN}, www.{$ROOT_DOMAIN} {
+	import common
+}
+
+liro.{$ROOT_DOMAIN} {
+	import common
+}
+
+intelligence.{$ROOT_DOMAIN} {
+	import common
+}
+
+insights.{$ROOT_DOMAIN} {
+	import common
+}
+
+akademija.{$ROOT_DOMAIN} {
+	import common
+}
+
+# The old domain. The application answers with a 301 to the new one; this is
+# here so the certificate exists and the redirect is served over HTTPS.
+konfirs.rs, www.konfirs.rs {
+	import common
+}

@@ -37,7 +37,9 @@ export function Alert({
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
       <div className="min-w-0">
         {title ? <p className="font-semibold">{title}</p> : null}
-        {children ? <div className="text-sm text-muted [&>*:last-child]:mb-0">{children}</div> : null}
+        {children ? (
+          <div className="text-sm text-muted [&>*:last-child]:mb-0">{children}</div>
+        ) : null}
       </div>
     </div>
   );

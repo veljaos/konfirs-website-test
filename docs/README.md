@@ -1,0 +1,135 @@
+# Konfirs web platform
+
+Five hosts, one Next application, one database. The accounting practice
+(`konfirs.com`), the product (`liro.konfirs.com`), the analysis service
+(`intelligence.konfirs.com`), the reporting service (`insights.konfirs.com`)
+and the courses (`akademija.konfirs.com`).
+
+Everything a visitor reads is a document in Payload; the code holds the
+sections those documents are assembled from, the arithmetic, and the routes
+that cannot be a document.
+
+## Running it
+
+You need Node 22+, pnpm, and PostgreSQL 16 with `pgvector`, `pg_trgm` and
+`unaccent`.
+
+```bash
+pnpm install
+cp .env.example .env
+```
+
+Create the database and its extensions:
+
+```bash
+createdb -O konfirs konfirs
+psql -d konfirs -c 'CREATE EXTENSION vector; CREATE EXTENSION pg_trgm; CREATE EXTENSION unaccent;'
+```
+
+Fill the database and start the server:
+
+```bash
+pnpm seed
+pnpm dev
+```
+
+The seed prints the administrator's e-mail, first password and TOTP secret
+once. Put the secret into an authenticator app before the first login: the
+platform allows no account without a second factor, and the secret cannot be
+read back out of the database.
+
+### The hosts in development
+
+Every `*.localhost` name resolves to 127.0.0.1 without touching `/etc/hosts`:
+
+| Host         | Address                                    |
+| ------------ | ------------------------------------------ |
+| Konfirs      | http://www.konfirs.localhost:3000          |
+| Liro         | http://liro.konfirs.localhost:3000         |
+| Intelligence | http://intelligence.konfirs.localhost:3000 |
+| Insights     | http://insights.konfirs.localhost:3000     |
+| Akademija    | http://akademija.konfirs.localhost:3000    |
+| Admin        | http://www.konfirs.localhost:3000/admin    |
+
+Two addresses worth knowing while building:
+
+- `/_blocks` — every section type, in every variant, in every host's theme,
+  with a chooser for the three accent candidates. Development only.
+- `?pismo=cir` — the same page in Cyrillic. The choice is remembered in a
+  cookie. Nothing is stored twice: the conversion happens on the server, in
+  the message catalogue and in every string coming out of the database.
+
+## Commands
+
+| Command                                | What it does                                                  |
+| -------------------------------------- | ------------------------------------------------------------- |
+| `pnpm dev`                             | Development server.                                           |
+| `pnpm build` / `pnpm start`            | Production build and server.                                  |
+| `pnpm seed`                            | Fill or refresh the seeded content. Safe to re-run.           |
+| `pnpm verify`                          | Formatting, lint, types and tests. Run before committing.     |
+| `pnpm test`                            | Unit tests.                                                   |
+| `pnpm e2e`                             | Playwright tests.                                             |
+| `pnpm generate:types`                  | Regenerate `src/payload-types.ts` after a collection changes. |
+| `pnpm migrate:create` / `pnpm migrate` | Database migrations, for production.                          |
+
+## How it is put together
+
+```
+src/
+  app/(sites)/[site]/[locale]/   every public page of every host
+  app/(payload)/                 the admin
+  proxy.ts                       host and locale decided here, once
+  lib/site.ts                    the host table: one entry per host
+  lib/i18n/                      locales, scripts, transliteration, formatting
+  lib/access/                    who may see what. One function, used everywhere
+  lib/calculators/               the arithmetic, as pure functions with tests
+  lib/forms/                     schemas, anti-spam, the server action
+  payload/collections/           the content model
+  payload/blocks/                the section types an editor can choose
+  components/sections/           one component per section type
+  components/blocks/             the block-to-component map
+scripts/seed/                    the seed, split by what it fills
+docker/                          compose, Caddy and the image for the VPS
+docs/DECISIONS.md                every deviation from the brief, with reasons
+```
+
+A request takes this path: `proxy.ts` reads the `Host` header, decides the
+host and the locale, and rewrites the URL to `/{site}/{locale}{path}`. The
+route under `app/(sites)/[site]/[locale]` looks the page up by slug, and
+`components/blocks/render-page.tsx` renders its sections.
+
+Adding a host is one entry in `src/lib/site.ts`, one row in the
+`siteSettings` global, and one `pages` document with the slug `pocetna`.
+
+Adding a section type is three places: a block config in
+`src/payload/blocks`, a component in `src/components/sections`, and one line
+in the map in `src/components/blocks/render-blocks.tsx`. `/_blocks` shows
+whether you missed one.
+
+## What is not built yet
+
+Block A is the foundation: hosts, routing, both scripts, the design system,
+the content model, the sections, the calculators' arithmetic, the forms and
+the seed. These addresses are linked from the shell and the seeded pages but
+are routes still to be written:
+
+- `/blog`, `/blog/[category]`, `/blog/[slug]`, `/blog/serija/[slug]`
+- `/kalkulatori/[slug]`, `/dokumenti/[slug]`, `/baza-znanja/[slug]`
+- `/knjigovodstvo-za/[industry]`, `/recnik/[term]`, `/studije/[slug]`
+- `/upitnik`, `/kalendar-rokova` and its iCal feed, `/pretraga`
+- `/nalog/*`, the members area, and everything behind it
+
+## Things that are decisions, not oversights
+
+- **No telephone number.** Not in a form, not in the footer, not in the
+  structured data. Contact is written, on `office@konfirs.com` and through the
+  forms. The footer says why in one sentence.
+- **No cookie banner,** because there are no tracking cookies to consent to.
+- **Seeded copy is marked.** Every seeded document carries `[PLACEHOLDER]` in
+  its text and in `placeholderNote`. Nothing seeded is a promise to anyone.
+- **Prices, testimonials, the team and the 2027 tax table are not filled in.**
+  They are the things only Veljko can supply, and inventing them would be
+  worse than leaving them visible as gaps.
+
+`docs/DECISIONS.md` has the rest, including the places where the
+implementation departs from the build brief and why.

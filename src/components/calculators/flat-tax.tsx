@@ -105,7 +105,11 @@ export function FlatTaxCalculator({ parameters }: { parameters: YearParameters }
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
             {t('result')}
           </h3>
-          <ResultLine label="Mesečno, ukupno" value={formatMoneyWhole(result.monthlyTotal)} strong />
+          <ResultLine
+            label="Mesečno, ukupno"
+            value={formatMoneyWhole(result.monthlyTotal)}
+            strong
+          />
           <ResultLine label="Osnovica" value={formatMoneyWhole(result.base)} />
           <ResultLine label="Porez" value={formatMoneyWhole(result.incomeTax)} />
           <ResultLine label="PIO" value={formatMoneyWhole(result.pension)} />

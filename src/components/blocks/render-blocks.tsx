@@ -51,7 +51,12 @@ export async function RenderBlocks({
   return (
     <>
       {blocks.map((block, index) => (
-        <RenderBlock key={String(block.id ?? `${block.blockType}-${index}`)} block={block} context={context} index={index} />
+        <RenderBlock
+          key={String(block.id ?? `${block.blockType}-${index}`)}
+          block={block}
+          context={context}
+          index={index}
+        />
       ))}
     </>
   );
@@ -216,14 +221,17 @@ async function RenderBlock({
 
     case 'documentList': {
       const limit = Number(block.limit ?? 12);
+      // A category block with no category named lists everything, which is
+      // what the /dokumenti page wants: one section, every document.
+      const category = typeof block.category === 'string' ? block.category.trim() : '';
       const documents =
-        block.source === 'category' && typeof block.category === 'string'
+        block.source === 'category'
           ? (
               await listByCollection('documents', {
                 site,
                 locale,
                 limit,
-                where: { category: { equals: block.category } },
+                where: category ? { category: { equals: category } } : undefined,
               })
             ).docs
           : asArray(block.documents);
@@ -234,15 +242,15 @@ async function RenderBlock({
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          documents={documents.map((entry) => ({
-            id: entry.id,
-            title: entry.title,
-            slug: entry.slug,
-            description: entry.description,
-            category: entry.category,
-            access: entry.access ?? 'public',
-            validFrom: entry.validFrom,
-            downloadCount: entry.downloadCount,
+          documents={documents.map((entry, position) => ({
+            id: idOf(entry.id, position),
+            title: text(entry.title),
+            slug: text(entry.slug),
+            description: text(entry.description),
+            category: asText(entry.category),
+            access: asAccessLevel(entry.access),
+            validFrom: asText(entry.validFrom),
+            downloadCount: asNumber(entry.downloadCount),
           }))}
           locale={locale}
           labels={{
@@ -292,17 +300,17 @@ async function RenderBlock({
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          posts={posts.slice(0, count).map((entry) => ({
-            id: entry.id,
-            title: entry.title,
-            slug: entry.slug,
-            excerpt: entry.excerpt,
-            publishedAt: entry.publishedAt,
+          posts={posts.slice(0, count).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            title: text(entry.title),
+            slug: text(entry.slug),
+            excerpt: asText(entry.excerpt),
+            publishedAt: text(entry.publishedAt),
             readingMinutes: readingMinutes(entry.body),
             cover: asMedia(entry.cover),
-            categoryName: asDoc(entry.category)?.name as string | undefined,
-            authorName: asDoc(entry.author)?.name as string | undefined,
-            validityNote: entry.validityNote,
+            categoryName: asText(asDoc(entry.category)?.name),
+            authorName: asText(asDoc(entry.author)?.name),
+            validityNote: asText(entry.validityNote),
           }))}
           locale={locale}
           labels={{
@@ -326,11 +334,11 @@ async function RenderBlock({
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          entries={entries.map((entry) => ({
-            id: entry.id,
-            term: entry.term,
-            slug: entry.slug,
-            oneLiner: entry.oneLiner,
+          entries={entries.map((entry, position) => ({
+            id: idOf(entry.id, position),
+            term: text(entry.term),
+            slug: text(entry.slug),
+            oneLiner: text(entry.oneLiner),
           }))}
           locale={locale}
           anchor={anchor}
@@ -389,7 +397,7 @@ async function RenderBlock({
             title: asText(entry.title),
             bio: asText(entry.bio),
             photo: asMedia(entry.photo),
-            licenses: entry.licenses,
+            licenses: asLicenses(entry.licenses),
             linkedin: asText(entry.linkedin),
           }))}
           anchor={anchor}
@@ -413,14 +421,14 @@ async function RenderBlock({
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          caseStudies={studies.map((entry) => ({
-            id: entry.id,
-            title: entry.title,
-            slug: entry.slug,
-            company: entry.company,
-            industry: entry.industry,
-            problem: entry.problem,
-            numbers: entry.numbers,
+          caseStudies={studies.map((entry, position) => ({
+            id: idOf(entry.id, position),
+            title: text(entry.title),
+            slug: text(entry.slug),
+            company: asText(entry.company),
+            industry: asText(entry.industry),
+            problem: text(entry.problem),
+            numbers: asPairs(entry.metrics),
           }))}
           locale={locale}
           anchor={anchor}
@@ -446,14 +454,14 @@ async function RenderBlock({
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          entries={entries.map((entry) => ({
-            id: entry.id,
-            title: entry.title,
-            slug: entry.slug,
-            source: entry.source,
-            date: entry.date,
-            summary: entry.summary,
-            topics: entry.topics,
+          entries={entries.map((entry, position) => ({
+            id: idOf(entry.id, position),
+            title: text(entry.title),
+            slug: text(entry.slug),
+            source: text(entry.source),
+            date: text(entry.date),
+            summary: text(entry.summary),
+            topics: asTopics(entry.topics),
           }))}
           locale={locale}
           labels={{ needsSubscription: t('subscription.gatedTitle') }}
@@ -492,7 +500,12 @@ function asLink(value: unknown): { label?: string | null; href?: string | null }
   return { label: asText(entry.label), href: asText(entry.href) };
 }
 
-function asMedia(value: unknown): { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | null {
+function asMedia(value: unknown): {
+  url?: string | null;
+  alt?: string | null;
+  width?: number | null;
+  height?: number | null;
+} | null {
   if (!value || typeof value !== 'object') return null;
   const entry = value as { url?: unknown; alt?: unknown; width?: unknown; height?: unknown };
   if (typeof entry.url !== 'string') return null;
@@ -504,20 +517,50 @@ function asMedia(value: unknown): { url?: string | null; alt?: string | null; wi
   };
 }
 
-function asDoc(value: unknown): Record<string, never> | null {
-  return value && typeof value === 'object' ? (value as Record<string, never>) : null;
+function asDoc(value: unknown): Row | null {
+  return value && typeof value === 'object' ? (value as Row) : null;
 }
 
 // Payload hands arrays back with their rows already resolved; the fields are
 // known from the block config, so the cast is to the shape the component asks
 // for rather than to `any`.
-function asArray<T = Record<string, never>>(value: unknown): T[] {
+function asArray<T = Row>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
 
-function asCalculator(
-  doc: Record<string, never>,
-): { kind: string; name: string; slug: string; description: string } {
+/** What a Payload row looks like before it is coerced into a component's props. */
+type Row = Record<string, unknown>;
+
+/** A number a component needs, or null when the row has none. */
+function asNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+/** An array of `{ label, value }` rows, as the cards want them. */
+function asPairs(value: unknown): { label: string; value: string }[] {
+  return asArray(value).map((entry) => ({ label: text(entry.label), value: text(entry.value) }));
+}
+
+function asLicenses(
+  value: unknown,
+): { name: string; number?: string | null; issuer?: string | null }[] {
+  return asArray(value).map((entry) => ({
+    name: text(entry.name),
+    number: asText(entry.number),
+    issuer: asText(entry.issuer),
+  }));
+}
+
+function asTopics(value: unknown): { topic: string }[] {
+  return asArray(value).map((entry) => ({ topic: text(entry.topic) }));
+}
+
+/** An access level from a row, defaulting to the open one. */
+function asAccessLevel(value: unknown): 'public' | 'email' | 'subscription' {
+  return value === 'email' || value === 'subscription' ? value : 'public';
+}
+
+function asCalculator(doc: Row): { kind: string; name: string; slug: string; description: string } {
   const entry = doc as unknown as {
     kind?: string;
     name?: string;

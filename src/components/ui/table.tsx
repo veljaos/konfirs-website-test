@@ -26,7 +26,10 @@ export function TH({ className, ...props }: React.ComponentProps<'th'>) {
   return (
     <th
       scope="col"
-      className={cn('px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted', className)}
+      className={cn(
+        'px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted',
+        className,
+      )}
       {...props}
     />
   );

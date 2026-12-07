@@ -34,7 +34,9 @@ describe('subscriptionIsCurrent', () => {
     expect(subscriptionIsCurrent({ status: 'active', validUntil: '2027-03-14' }, now)).toBe(false);
     expect(subscriptionIsCurrent({ status: 'active', validFrom: '2027-04-01' }, now)).toBe(false);
     expect(subscriptionIsCurrent({ status: 'pending', validUntil: '2027-12-31' }, now)).toBe(false);
-    expect(subscriptionIsCurrent({ status: 'cancelled', validUntil: '2027-12-31' }, now)).toBe(false);
+    expect(subscriptionIsCurrent({ status: 'cancelled', validUntil: '2027-12-31' }, now)).toBe(
+      false,
+    );
   });
 
   it('treats an open-ended active subscription as current', () => {

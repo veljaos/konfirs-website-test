@@ -1,7 +1,13 @@
 import type { CollectionConfig } from 'payload';
 import { UPLOAD_MIME_TYPES } from '@/lib/forms/kinds';
 import { anyone, editorForTheirSites } from '../access';
-import { accessField, placeholderField, siteField, slugField, validityFields } from '../fields/common';
+import {
+  accessField,
+  placeholderField,
+  siteField,
+  slugField,
+  validityFields,
+} from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { GENERATED_DIR } from '../upload-dirs';
 
@@ -27,7 +33,11 @@ export const Documents: CollectionConfig = {
   },
   upload: {
     staticDir: GENERATED_DIR,
-    mimeTypes: [...UPLOAD_MIME_TYPES, 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+    mimeTypes: [
+      ...UPLOAD_MIME_TYPES,
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ],
   },
   hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('documents')] },
   fields: [
@@ -45,7 +55,11 @@ export const Documents: CollectionConfig = {
     },
     accessField('public'),
     validityFields(),
-    { name: 'tags', type: 'array', fields: [{ name: 'tag', type: 'text', localized: true, required: true }] },
+    {
+      name: 'tags',
+      type: 'array',
+      fields: [{ name: 'tag', type: 'text', localized: true, required: true }],
+    },
     {
       name: 'downloadCount',
       type: 'number',

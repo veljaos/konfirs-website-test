@@ -9,7 +9,7 @@ import * as React from 'react';
  */
 export function useUrlState<T extends Record<string, string>>(
   defaults: T,
-): [T, (patch: Partial<T>) => void, string] {
+): [T, (patch: Partial<T>) => void, () => string] {
   const [values, setValues] = React.useState<T>(() => {
     if (typeof window === 'undefined') return defaults;
     const params = new URLSearchParams(window.location.search);
@@ -20,8 +20,6 @@ export function useUrlState<T extends Record<string, string>>(
     }
     return out;
   });
-
-  const [href, setHref] = React.useState('');
 
   const update = React.useCallback((patch: Partial<T>) => {
     setValues((previous) => ({ ...previous, ...patch }));
@@ -37,10 +35,16 @@ export function useUrlState<T extends Record<string, string>>(
     const query = params.toString();
     const next = `${window.location.pathname}${query ? `?${query}` : ''}`;
     window.history.replaceState(null, '', next);
-    setHref(`${window.location.origin}${next}`);
   }, [values]);
 
-  return [values, update, href];
+  // The address itself is not mirrored in state: the effect above has already
+  // written it, so the copy button reads the live one when it is pressed.
+  const currentHref = React.useCallback(
+    () => (typeof window === 'undefined' ? '' : window.location.href),
+    [],
+  );
+
+  return [values, update, currentHref];
 }
 
 /** A number typed by a person: spaces and full stops as group marks, a comma as the decimal. */

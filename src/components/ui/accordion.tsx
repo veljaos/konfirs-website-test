@@ -12,7 +12,11 @@ export const AccordionItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
 >(function AccordionItem({ className, ...props }, ref) {
   return (
-    <AccordionPrimitive.Item ref={ref} className={cn('border-b border-border', className)} {...props} />
+    <AccordionPrimitive.Item
+      ref={ref}
+      className={cn('border-b border-border', className)}
+      {...props}
+    />
   );
 });
 

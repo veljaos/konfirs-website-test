@@ -45,7 +45,9 @@ export const PrivateUploads: CollectionConfig = {
       name: 'owner',
       type: 'relationship',
       relationTo: 'users',
-      admin: { description: 'Set when the sender has an account, so they can see their own files.' },
+      admin: {
+        description: 'Set when the sender has an account, so they can see their own files.',
+      },
     },
     {
       name: 'askedFor',
@@ -72,7 +74,8 @@ export const PrivateUploads: CollectionConfig = {
       ],
       admin: {
         readOnly: true,
-        description: 'The scan hook is a no-op in v1; the field is here so adding one changes nothing else.',
+        description:
+          'The scan hook is a no-op in v1; the field is here so adding one changes nothing else.',
       },
     },
     { name: 'deleteAfter', type: 'date', admin: { readOnly: true, position: 'sidebar' } },

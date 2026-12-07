@@ -42,7 +42,13 @@ export interface LeadKindMeta {
 }
 
 export const LEAD_KIND_META: Record<LeadKind, LeadKindMeta> = {
-  intake: { kind: 'intake', label: 'Upitnik', site: 'www', takesFiles: true, shape: 'questionnaire' },
+  intake: {
+    kind: 'intake',
+    label: 'Upitnik',
+    site: 'www',
+    takesFiles: true,
+    shape: 'questionnaire',
+  },
   prelazak: {
     kind: 'prelazak',
     label: 'Prelazak kod nas',
@@ -130,7 +136,15 @@ export const UPLOAD_MIME_TYPES = [
   'image/jpeg',
 ] as const;
 
-export const UPLOAD_EXTENSIONS = ['.pdf', '.xlsx', '.xls', '.csv', '.png', '.jpg', '.jpeg'] as const;
+export const UPLOAD_EXTENSIONS = [
+  '.pdf',
+  '.xlsx',
+  '.xls',
+  '.csv',
+  '.png',
+  '.jpg',
+  '.jpeg',
+] as const;
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 export const MAX_UPLOAD_FILES = 10;

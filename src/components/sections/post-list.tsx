@@ -68,10 +68,7 @@ export function PostList({
                 .join(' · ')}
             </p>
             <h3 className="mt-2 text-lg">
-              <a
-                href={localePath(`/blog/${post.slug}`, locale)}
-                className="hover:text-accent"
-              >
+              <a href={localePath(`/blog/${post.slug}`, locale)} className="hover:text-accent">
                 {post.title}
               </a>
             </h3>

@@ -41,10 +41,7 @@ export function Steps({
       ) : (
         <ol className="measure flex flex-col">
           {items.map((item, index) => (
-            <li
-              key={item.title}
-              className="relative flex gap-5 pb-8 last:pb-0"
-            >
+            <li key={item.title} className="relative flex gap-5 pb-8 last:pb-0">
               {variant === 'timeline' && index < items.length - 1 ? (
                 <span
                   aria-hidden

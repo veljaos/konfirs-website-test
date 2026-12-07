@@ -30,7 +30,10 @@ export const Calculators: CollectionConfig = {
       type: 'select',
       required: true,
       options: CALCULATOR_KINDS.map((kind) => ({ label: kind, value: kind })),
-      admin: { description: 'Picks the component that runs it. Adding a kind is one file plus one entry here.' },
+      admin: {
+        description:
+          'Picks the component that runs it. Adding a kind is one file plus one entry here.',
+      },
     },
     { name: 'description', type: 'textarea', localized: true, required: true },
     {

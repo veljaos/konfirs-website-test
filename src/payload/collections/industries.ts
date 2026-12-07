@@ -33,7 +33,12 @@ export const Industries: CollectionConfig = {
     { name: 'specifics', type: 'richText', localized: true },
     { name: 'typicalMistakes', type: 'richText', localized: true },
     { name: 'vatNotes', type: 'textarea', localized: true },
-    { name: 'fiscalization', type: 'checkbox', defaultValue: false, label: 'Fiscal receipts apply' },
+    {
+      name: 'fiscalization',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Fiscal receipts apply',
+    },
     { name: 'body', type: 'richText', localized: true },
     seoField(),
   ],

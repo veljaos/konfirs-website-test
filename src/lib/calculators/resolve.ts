@@ -14,7 +14,9 @@ export async function resolveParameters(
 ): Promise<YearParameters> {
   try {
     const global = await calculatorParameters(locale);
-    const rows = (global.years ?? []).map(fromGlobalRow).filter((row): row is YearParameters => !!row);
+    const rows = (global.years ?? [])
+      .map(fromGlobalRow)
+      .filter((row): row is YearParameters => !!row);
     if (rows.length) return parametersFor(year, rows);
   } catch {
     // A database that is not reachable must not take a calculator down with

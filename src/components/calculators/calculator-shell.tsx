@@ -31,7 +31,8 @@ export function CalculatorShell({
   inputs: React.ReactNode;
   result: React.ReactNode;
   assumptions?: string[];
-  shareHref?: string;
+  /** Reads the current address when the copy button is pressed. */
+  shareHref?: () => string;
   onReset?: () => void;
   children?: React.ReactNode;
 }) {
@@ -40,8 +41,10 @@ export function CalculatorShell({
 
   const copy = async () => {
     if (!shareHref) return;
+    const href = shareHref();
+    if (!href) return;
     try {
-      await navigator.clipboard.writeText(shareHref);
+      await navigator.clipboard.writeText(href);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -140,10 +143,7 @@ export function ResultLine({
         {label}
         {note ? <span className="block text-xs text-muted-fg">{note}</span> : null}
       </span>
-      <span
-        className={cn('tabular', strong ? 'font-heading text-2xl' : 'text-base')}
-        data-numeric
-      >
+      <span className={cn('tabular', strong ? 'font-heading text-2xl' : 'text-base')} data-numeric>
         {value}
       </span>
     </div>

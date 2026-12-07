@@ -48,7 +48,10 @@ export function CalculatorEmbed({
 
   return (
     <Section anchor={anchor}>
-      <SectionHeading heading={heading ?? calculator.name} intro={intro ?? calculator.description} />
+      <SectionHeading
+        heading={heading ?? calculator.name}
+        intro={intro ?? calculator.description}
+      />
       <CalculatorRuntime kind={calculator.kind} parameters={parameters} />
     </Section>
   );

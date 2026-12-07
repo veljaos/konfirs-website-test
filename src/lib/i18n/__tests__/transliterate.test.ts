@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  bothScripts,
-  cyrillicToLatin,
-  latinToCyrillic,
-  toSearchLatin,
-} from '../transliterate';
+import { bothScripts, cyrillicToLatin, latinToCyrillic, toSearchLatin } from '../transliterate';
 
 describe('latinToCyrillic', () => {
   it('reads lj, nj and dž as single letters', () => {
@@ -23,29 +18,21 @@ describe('latinToCyrillic', () => {
   });
 
   it('maps the whole alphabet, upper and lower case', () => {
-    expect(latinToCyrillic('abcčćdđefghijklmnoprsštuvzž')).toBe(
-      'абцчћдђефгхијклмнопрсштувзж',
-    );
-    expect(latinToCyrillic('ABCČĆDĐEFGHIJKLMNOPRSŠTUVZŽ')).toBe(
-      'АБЦЧЋДЂЕФГХИЈКЛМНОПРСШТУВЗЖ',
-    );
+    expect(latinToCyrillic('abcčćdđefghijklmnoprsštuvzž')).toBe('абцчћдђефгхијклмнопрсштувзж');
+    expect(latinToCyrillic('ABCČĆDĐEFGHIJKLMNOPRSŠTUVZŽ')).toBe('АБЦЧЋДЂЕФГХИЈКЛМНОПРСШТУВЗЖ');
   });
 
   it('leaves wordmarks, addresses and links in Latin', () => {
     expect(latinToCyrillic('Konfirs vodi knjige')).toBe('Konfirs води књиге');
     expect(latinToCyrillic('Liro je gotov proizvod')).toBe('Liro је готов производ');
-    expect(latinToCyrillic('Pišite na office@konfirs.com')).toBe(
-      'Пишите на office@konfirs.com',
-    );
+    expect(latinToCyrillic('Pišite na office@konfirs.com')).toBe('Пишите на office@konfirs.com');
     expect(latinToCyrillic('Vidi https://konfirs.com/usluge danas')).toBe(
       'Види https://konfirs.com/usluge данас',
     );
   });
 
   it('keeps punctuation, digits and formatting as they are', () => {
-    expect(latinToCyrillic('7. 12. 2026. — 1.234,56 RSD')).toBe(
-      '7. 12. 2026. — 1.234,56 РСД',
-    );
+    expect(latinToCyrillic('7. 12. 2026. — 1.234,56 RSD')).toBe('7. 12. 2026. — 1.234,56 РСД');
   });
 
   it('is empty-safe', () => {
@@ -84,5 +71,31 @@ describe('bothScripts', () => {
     const indexed = bothScripts('porez na dodatu vrednost');
     expect(indexed).toContain('porez na dodatu vrednost');
     expect(indexed).toContain('порез на додату вредност');
+  });
+});
+
+describe('ICU messages', () => {
+  it('keeps an argument name in Latin so next-intl can still find it', () => {
+    expect(latinToCyrillic('{minutes} min čitanja')).toBe('{minutes} мин читања');
+  });
+
+  it('keeps plural keywords but converts the text inside each arm', () => {
+    expect(latinToCyrillic('{count, plural, one {# dokument} other {# dokumenata}}')).toBe(
+      '{count, plural, one {# документ} other {# докумената}}',
+    );
+  });
+
+  it('leaves a bare word in braces alone, because ICU reads it as an argument', () => {
+    expect(latinToCyrillic('{dokument}')).toBe('{dokument}');
+  });
+
+  it('keeps a number format intact', () => {
+    expect(latinToCyrillic('{total, number, integer} dinara')).toBe(
+      '{total, number, integer} динара',
+    );
+  });
+
+  it('does not mistake a brace in prose for an argument', () => {
+    expect(latinToCyrillic('zagrada { i tekst')).toBe('заграда { и текст');
   });
 });

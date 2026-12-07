@@ -130,7 +130,10 @@ export const Users: CollectionConfig = {
         {
           name: 'totpEnrolledAt',
           type: 'date',
-          admin: { readOnly: true, description: 'Empty means the account has not finished enrolment.' },
+          admin: {
+            readOnly: true,
+            description: 'Empty means the account has not finished enrolment.',
+          },
         },
         {
           name: 'totpLastStep',

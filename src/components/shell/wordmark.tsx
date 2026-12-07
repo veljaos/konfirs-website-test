@@ -7,7 +7,15 @@ import type { SiteKey } from '@/lib/site';
  * Until then the word is set in the heading face and the symbol slot is
  * marked so nobody mistakes it for finished artwork.
  */
-export function Wordmark({ site, name, className }: { site: SiteKey; name: string; className?: string }) {
+export function Wordmark({
+  site,
+  name,
+  className,
+}: {
+  site: SiteKey;
+  name: string;
+  className?: string;
+}) {
   return (
     <span className={cn('inline-flex items-baseline gap-2', className)}>
       <span

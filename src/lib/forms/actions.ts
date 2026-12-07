@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 import { randomBytes } from 'node:crypto';
 import { payloadClient } from '@/lib/payload/client';
+import { relationIds } from '@/lib/payload/ids';
 import { deliver, officeAddress } from '@/lib/email/transport';
 import {
   confirmationEmail,
@@ -113,7 +114,12 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
   if (kind === 'newsletter') {
     const signup = newsletterSchema.parse(values);
     await subscribeToNewsletter(signup.email, site, signup.sourceUrl ?? null);
-    await track({ kind: 'form_submitted', site, path: signup.sourceUrl ?? undefined, meta: { kind } });
+    await track({
+      kind: 'form_submitted',
+      site,
+      path: signup.sourceUrl ?? undefined,
+      meta: { kind },
+    });
     return { status: 'success' };
   }
 
@@ -127,7 +133,7 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
   delete answers.consent;
   if (pib) answers.pibChecksumOk = pib.checksumOk;
 
-  const uploadIds = Array.isArray(values.uploadIds) ? (values.uploadIds as string[]) : [];
+  const uploadIds = relationIds(values.uploadIds);
 
   const lead = await payload.create({
     collection: 'leads',
@@ -234,7 +240,7 @@ function readUtm(referer: string | null): Record<string, string> | undefined {
   }
 }
 
-async function filesOf(ids: string[]): Promise<{ id: string | number; filename: string }[]> {
+async function filesOf(ids: number[]): Promise<{ id: string | number; filename: string }[]> {
   if (!ids.length) return [];
   const payload = await payloadClient();
   const found = await payload.find({

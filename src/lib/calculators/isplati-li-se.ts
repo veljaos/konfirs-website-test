@@ -58,7 +58,8 @@ const round = (value: number): number => Math.round(value);
 function contractNet(revenue: number, parameters: YearParameters, employedElsewhere: boolean) {
   const taxableBase = revenue * 0.8;
   const incomeTax = (taxableBase * parameters.salary.incomeTaxRate) / 100;
-  const pension = (taxableBase * (parameters.salary.pensionEmployee + parameters.salary.pensionEmployer)) / 100;
+  const pension =
+    (taxableBase * (parameters.salary.pensionEmployee + parameters.salary.pensionEmployer)) / 100;
   const health = employedElsewhere
     ? 0
     : (taxableBase * (parameters.salary.healthEmployee + parameters.salary.healthEmployer)) / 100;

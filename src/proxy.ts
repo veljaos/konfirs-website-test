@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { DEFAULT_LOCALE, SCRIPT_COOKIE, SCRIPT_PARAM, isLocale, isScript } from '@/lib/i18n/locales';
+import {
+  DEFAULT_LOCALE,
+  SCRIPT_COOKIE,
+  SCRIPT_PARAM,
+  isLocale,
+  isScript,
+} from '@/lib/i18n/locales';
 import {
   LOCALE_HEADER,
   PATH_HEADER,

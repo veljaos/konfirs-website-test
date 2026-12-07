@@ -61,6 +61,12 @@ export const UserEvents: CollectionConfig = {
     },
     { name: 'path', type: 'text', index: true },
     { name: 'meta', type: 'json' },
-    { name: 'at', type: 'date', required: true, index: true, defaultValue: () => new Date().toISOString() },
+    {
+      name: 'at',
+      type: 'date',
+      required: true,
+      index: true,
+      defaultValue: () => new Date().toISOString(),
+    },
   ],
 };

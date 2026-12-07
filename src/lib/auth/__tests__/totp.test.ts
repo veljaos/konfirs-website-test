@@ -3,7 +3,6 @@ import {
   base32Decode,
   base32Encode,
   generateSecret,
-  hotp,
   otpauthUri,
   secretAsText,
   stepFor,
@@ -87,9 +86,10 @@ describe('verifyTotp', () => {
 
   it('refuses a code from a step already used', () => {
     const step = stepFor(now);
-    expect(
-      verifyTotp(secret, totp(secret, now), { atMs: now, lastAcceptedStep: step }),
-    ).toEqual({ valid: false, reason: 'replayed' });
+    expect(verifyTotp(secret, totp(secret, now), { atMs: now, lastAcceptedStep: step })).toEqual({
+      valid: false,
+      reason: 'replayed',
+    });
   });
 
   it('refuses anything that is not six digits', () => {

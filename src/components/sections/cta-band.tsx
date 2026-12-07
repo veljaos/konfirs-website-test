@@ -38,7 +38,12 @@ export function CtaBand({
             <a href={primaryCta.href}>{primaryCta.label}</a>
           </Button>
           {secondaryCta?.label && secondaryCta.href ? (
-            <Button asChild variant="link" size="lg" className={variant === 'band' ? 'text-accent-fg' : ''}>
+            <Button
+              asChild
+              variant="link"
+              size="lg"
+              className={variant === 'band' ? 'text-accent-fg' : ''}
+            >
               <a href={secondaryCta.href}>{secondaryCta.label}</a>
             </Button>
           ) : null}

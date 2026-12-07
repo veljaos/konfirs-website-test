@@ -1,14 +1,9 @@
-export function AnnouncementBar({
-  text,
-  href,
-  until,
-}: {
-  text?: string | null;
-  href?: string | null;
-  until?: string | null;
-}) {
+/**
+ * The announcement bar. Whether it has expired is decided where the settings
+ * are read, in lib/payload/queries, so this component only renders.
+ */
+export function AnnouncementBar({ text, href }: { text?: string | null; href?: string | null }) {
   if (!text) return null;
-  if (until && new Date(until).getTime() < Date.now()) return null;
 
   const body = <span className="text-sm">{text}</span>;
 

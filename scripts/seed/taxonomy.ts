@@ -1,0 +1,445 @@
+import type { Payload } from 'payload';
+import { PLACEHOLDER, placeholder, richText, richTextWithHeadings, upsert } from './helpers';
+
+export interface TaxonomyIds {
+  categories: Record<string, string | number>;
+  series: Record<string, string | number>;
+  authors: Record<string, string | number>;
+  industries: Record<string, string | number>;
+  glossary: Record<string, string | number>;
+}
+
+const CATEGORIES: { site: string; slug: string; name: string; description: string }[] = [
+  {
+    site: 'www',
+    slug: 'porezi',
+    name: 'Porezi',
+    description: 'Šta se plaća, kada i po kom osnovu.',
+  },
+  { site: 'www', slug: 'osnivanje', name: 'Osnivanje', description: 'Od odluke do prvog računa.' },
+  {
+    site: 'www',
+    slug: 'pausal',
+    name: 'Paušal',
+    description: 'Paušalno oporezivanje, od rešenja do limita.',
+  },
+  { site: 'www', slug: 'pdv', name: 'PDV', description: 'Prag, prijave i najčešće greške.' },
+  {
+    site: 'www',
+    slug: 'zaposleni',
+    name: 'Zaposleni',
+    description: 'Zarade, prijave i obaveze poslodavca.',
+  },
+  {
+    site: 'liro',
+    slug: 'proizvod',
+    name: 'Proizvod',
+    description: 'Šta je novo u Liro aplikacijama.',
+  },
+  {
+    site: 'liro',
+    slug: 'za-knjigovodje',
+    name: 'Za knjigovođe',
+    description: 'Kako Liro radi sa kancelarijom.',
+  },
+  {
+    site: 'intelligence',
+    slug: 'analitika',
+    name: 'Analitika',
+    description: 'Kako se brojevi prevode u odluku.',
+  },
+  {
+    site: 'insights',
+    slug: 'izvestaji',
+    name: 'Izveštaji',
+    description: 'Kako se čita ono što je u knjigama.',
+  },
+  {
+    site: 'akademija',
+    slug: 'ucenje',
+    name: 'Učenje',
+    description: 'Materijali i pripreme za kurseve.',
+  },
+];
+
+const SERIES: { site: string; slug: string; name: string; description: string }[] = [
+  {
+    site: 'www',
+    slug: 'prva-godina-firme',
+    name: 'Prva godina firme',
+    description: 'Serija tekstova koja prati prvih dvanaest meseci posle osnivanja.',
+  },
+  {
+    site: 'www',
+    slug: 'petak-pitanja',
+    name: 'Petak pitanja',
+    description: 'Jedno pitanje čitaoca nedeljno, sa odgovorom koji ima osnov.',
+  },
+  {
+    site: 'insights',
+    slug: 'citanje-bilansa',
+    name: 'Čitanje bilansa',
+    description: 'Red po red kroz bilans, bez žargona.',
+  },
+];
+
+const INDUSTRIES: {
+  slug: string;
+  name: string;
+  code: string;
+  summary: string;
+  vatNotes: string;
+  fiscalization: boolean;
+  specifics: string[];
+  mistakes: string[];
+}[] = [
+  {
+    slug: 'it-i-programiranje',
+    name: 'IT i programiranje',
+    code: '62.01',
+    summary:
+      'Najčešće paušal ili preduzetnik sa knjigama, uglavnom sa prihodom iz inostranstva i bez PDV-a u Srbiji.',
+    vatNotes: 'Usluga stranom licu najčešće nije predmet PDV-a u Srbiji, ali ulazi u prag.',
+    fiscalization: false,
+    specifics: [
+      'Prihod iz inostranstva ulazi u limit za paušal i u prag za PDV, iako se PDV ne obračunava.',
+      'Kurs po kom se priznaje prihod je kurs na dan naplate, ne na dan fakture.',
+    ],
+    mistakes: [
+      'Test samostalnosti se ne gleda unapred, pa se posle rešava kroz doplatu.',
+      'Ugovor je na engleskom i bez datuma usluge, pa se ne zna kojoj godini prihod pripada.',
+    ],
+  },
+  {
+    slug: 'ugostiteljstvo',
+    name: 'Ugostiteljstvo',
+    code: '56.10',
+    summary:
+      'Fiskalni računi, dnevni izveštaji i zalihe. Mesto gde se najviše gubi na nerazvrstanim troškovima.',
+    vatNotes: 'Hrana i bezalkoholna pića najčešće idu po posebnoj stopi, alkohol po opštoj.',
+    fiscalization: true,
+    specifics: [
+      'Svaki dan ima svoj izveštaj, i svaki izveštaj ulazi u knjige.',
+      'Normativi određuju koliko se zaliha troši, pa bez njih nema tačnog rezultata.',
+    ],
+    mistakes: [
+      'Gotovina iz kase se uzima bez evidencije, pa kasa i knjige ne govore isto.',
+      'Reprezentacija i trošak kuhinje se mešaju, pa se poreski bilans ispravlja posle.',
+    ],
+  },
+  {
+    slug: 'trgovina-na-internetu',
+    name: 'Trgovina na internetu',
+    code: '47.91',
+    summary:
+      'Zalihe, povraćaji i više kanala prodaje. Usaglašavanje platnog prometa je glavni posao.',
+    vatNotes:
+      'Prodaja fizičkim licima u inostranstvo ima svoj režim; prag se gleda na sve prihode.',
+    fiscalization: true,
+    specifics: [
+      'Svaki kanal prodaje ima svoju proviziju i svoj izveštaj, i sve to ide u knjige.',
+      'Povraćaji umanjuju prihod u mesecu u kom su priznati, ne u mesecu prodaje.',
+    ],
+    mistakes: [
+      'Provizija platnog posrednika se ne knjiži, pa prihod izgleda manji nego što je.',
+      'Zalihe se ne popisuju, pa se marža ne može izračunati.',
+    ],
+  },
+  {
+    slug: 'gradjevinarstvo',
+    name: 'Građevinarstvo',
+    code: '43.21',
+    summary:
+      'Privremene situacije, podizvođači i dug ciklus naplate. Prihod se priznaje po izvršenom, ne po naplaćenom.',
+    vatNotes: 'Promet u građevinarstvu često ide uz obavezu primaoca da obračuna PDV.',
+    fiscalization: false,
+    specifics: [
+      'Situacija je osnov za prihod, i mora biti potpisana sa obe strane.',
+      'Podizvođači se evidentiraju po ugovoru, inače trošak nema osnov.',
+    ],
+    mistakes: [
+      'Avans se knjiži kao prihod, pa rezultat meseca nije tačan.',
+      'Interni obračun poreza se zaboravi, pa prijava ide sa greškom.',
+    ],
+  },
+  {
+    slug: 'frizerske-i-kozmeticke-usluge',
+    name: 'Frizerske i kozmetičke usluge',
+    code: '96.02',
+    summary:
+      'Paušal, fiskalni računi i mali broj zaposlenih. Najviše pitanja je oko zakupa i opreme.',
+    vatNotes:
+      'Usluge idu po opštoj stopi kada postoji obaveza PDV-a; paušalac najčešće nije obveznik.',
+    fiscalization: true,
+    specifics: [
+      'Zakup prostora od fizičkog lica nosi obavezu obračuna poreza po odbitku.',
+      'Oprema iznad propisanog iznosa se ne knjiži kao trošak odjednom.',
+    ],
+    mistakes: [
+      'Zakup se plaća bez ugovora, pa nema osnova ni za trošak ni za prijavu.',
+      'Rad bez prijave radnika je rizik koji se ne meri novcem.',
+    ],
+  },
+  {
+    slug: 'konsalting-i-usluge',
+    name: 'Konsalting i usluge',
+    code: '70.22',
+    summary:
+      'Male firme bez zaliha, sa jasnim prihodom i troškom. Pitanje je obično paušal ili knjige.',
+    vatNotes: 'Prag za PDV se puni brže nego što vlasnik očekuje kada su klijenti u Srbiji.',
+    fiscalization: false,
+    specifics: [
+      'Prihod se priznaje po izvršenoj usluzi, bez obzira na rok plaćanja.',
+      'Putni troškovi se priznaju uz nalog za put i obračun.',
+    ],
+    mistakes: [
+      'Troškovi vlasnika i firme se mešaju, pa poreski bilans gubi vreme na ispravke.',
+      'Prag za PDV se primeti kada je već prekoračen.',
+    ],
+  },
+];
+
+const GLOSSARY: { term: string; slug: string; oneLiner: string; body: string[] }[] = [
+  {
+    term: 'Bruto bilans',
+    slug: 'bruto-bilans',
+    oneLiner: 'Spisak svih konta sa stanjem, iz kog se vidi gde je firma u tom trenutku.',
+    body: [
+      'Bruto bilans je tabela svih konta sa početnim stanjem, prometom i završnim stanjem. Iz njega se izvode i bilans stanja i bilans uspeha.',
+      'Kada tražimo bruto bilans pre ponude, tražimo ga zato što iz njega vidimo stvarnu količinu posla, a ne procenu.',
+    ],
+  },
+  {
+    term: 'Paušalno oporezivanje',
+    slug: 'pausalno-oporezivanje',
+    oneLiner:
+      'Porez i doprinosi se plaćaju po rešenju, u istom iznosu svakog meseca, bez vođenja knjiga.',
+    body: [
+      'Osnovica se određuje po delatnosti i opštini, a ne po tome koliko je zaista zarađeno. Zato je paušal predvidiv, i zato prestaje da se isplati kada troškovi postanu veliki.',
+      'Paušalac vodi knjigu o ostvarenom prometu i prati limit prihoda. Prelazak limita znači knjige od sledeće godine.',
+    ],
+  },
+  {
+    term: 'PDV prag',
+    slug: 'pdv-prag',
+    oneLiner:
+      'Iznos prometa u poslednjih dvanaest meseci posle kog se firma mora prijaviti za PDV.',
+    body: [
+      'Prag se gleda unazad, na dvanaest meseci, i uključuje promet koji se ne oporezuje PDV-om. Zato i firma koja radi samo za inostranstvo može doći do praga.',
+      'Prijava se podnosi u propisanom roku od dana kada je prag prekoračen.',
+    ],
+  },
+  {
+    term: 'Amortizacija',
+    slug: 'amortizacija',
+    oneLiner: 'Trošak opreme se priznaje kroz više godina, onoliko koliko se oprema koristi.',
+    body: [
+      'Laptop kupljen u januaru nije ceo trošak januara. Amortizacija raspoređuje trošak na period korišćenja, pa rezultat meseca ima smisla.',
+      'Za porez postoje propisane grupe i stope, koje se razlikuju od onih u knjigama.',
+    ],
+  },
+  {
+    term: 'Porez po odbitku',
+    slug: 'porez-po-odbitku',
+    oneLiner: 'Porez koji isplatilac obračuna i plati umesto primaoca, pre same isplate.',
+    body: [
+      'Najčešće se javlja kod zakupa od fizičkog lica, ugovora o delu i autorskog ugovora. Prijava ide pre isplate, ne posle.',
+      'Ako prijava nije podneta, isplata je izvršena bez osnova i to se vidi na kontroli.',
+    ],
+  },
+  {
+    term: 'Test samostalnosti',
+    slug: 'test-samostalnosti',
+    oneLiner:
+      'Devet kriterijuma po kojima se proverava da li je preduzetnik zaista samostalan ili radi kao zaposleni.',
+    body: [
+      'Ispunjenih pet ili više kriterijuma znači da se prihod oporezuje drugačije, i da nalogodavac ima obavezu.',
+      'Test se gleda pre potpisivanja ugovora, zato što se posle potpisa menja mnogo teže.',
+    ],
+  },
+  {
+    term: 'Likvidnost',
+    slug: 'likvidnost',
+    oneLiner: 'Da li firma u datom trenutku ima čime da plati ono što je dospelo.',
+    body: [
+      'Firma može biti profitabilna i nelikvidna u isto vreme. Profit je rezultat perioda, likvidnost je stanje na dan.',
+      'Zato izveštaj uvek pokazuje i rezultat i stanje gotovine i potraživanja.',
+    ],
+  },
+  {
+    term: 'Potraživanja',
+    slug: 'potrazivanja',
+    oneLiner: 'Novac koji je zarađen i fakturisan, ali još nije naplaćen.',
+    body: [
+      'Veliki prihod sa velikim potraživanjima znači da je posao završen, a novac još kod klijenta.',
+      'Starost potraživanja je prvi broj koji gledamo u izveštaju, pre nego profit.',
+    ],
+  },
+  {
+    term: 'Bilans uspeha',
+    slug: 'bilans-uspeha',
+    oneLiner: 'Pregled prihoda i troškova za period, čiji je rezultat profit ili gubitak.',
+    body: [
+      'Bilans uspeha govori šta se dogodilo tokom perioda. Bilans stanja govori gde je firma na poslednji dan tog perioda.',
+      'Oba se čitaju zajedno, inače se dobija pola slike.',
+    ],
+  },
+  {
+    term: 'Fiskalizacija',
+    slug: 'fiskalizacija',
+    oneLiner:
+      'Obaveza da se svaka prodaja fizičkom licu evidentira kroz fiskalni račun u realnom vremenu.',
+    body: [
+      'Obaveza se vezuje za delatnost i za kupca, ne za pravnu formu. Paušalac koji prodaje fizičkim licima je najčešće u obavezi.',
+      'Dnevni i periodični izveštaji iz kase su deo knjigovodstvene dokumentacije.',
+    ],
+  },
+];
+
+export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
+  const ids: TaxonomyIds = {
+    categories: {},
+    series: {},
+    authors: {},
+    industries: {},
+    glossary: {},
+  };
+
+  for (const entry of CATEGORIES) {
+    const { id } = await upsert(
+      payload,
+      'categories',
+      {
+        and: [{ site: { equals: entry.site } }, { slug: { equals: entry.slug } }],
+      },
+      {
+        site: entry.site,
+        name: entry.name,
+        slug: entry.slug,
+        description: entry.description,
+      },
+    );
+    ids.categories[`${entry.site}/${entry.slug}`] = id;
+  }
+
+  for (const entry of SERIES) {
+    const { id } = await upsert(
+      payload,
+      'series',
+      {
+        and: [{ site: { equals: entry.site } }, { slug: { equals: entry.slug } }],
+      },
+      {
+        site: entry.site,
+        name: entry.name,
+        slug: entry.slug,
+        description: entry.description,
+      },
+    );
+    ids.series[`${entry.site}/${entry.slug}`] = id;
+  }
+
+  // Author names, titles and licence numbers are Veljko's to supply; the
+  // seeded author is him, with everything unverifiable left out rather than
+  // invented.
+  const veljko = await upsert(
+    payload,
+    'authors',
+    { name: { equals: 'Veljko Stanojević' } },
+    {
+      name: 'Veljko Stanojević',
+      title: placeholder('potvrditi tačnu titulu'),
+      bio: richText([
+        placeholder(
+          'Kratka biografija, dve do tri rečenice, bez marketinga. Ovo je mesto za ono što čitaocu daje osnov da veruje tekstu.',
+        ),
+      ]),
+      email: 'office@konfirs.com',
+    },
+  );
+  ids.authors['veljko'] = veljko.id;
+
+  for (const entry of INDUSTRIES) {
+    const { id } = await upsert(
+      payload,
+      'industries',
+      { slug: { equals: entry.slug } },
+      {
+        name: entry.name,
+        slug: entry.slug,
+        code: entry.code,
+        summary: entry.summary,
+        vatNotes: entry.vatNotes,
+        fiscalization: entry.fiscalization,
+        specifics: richText(entry.specifics),
+        typicalMistakes: richText(entry.mistakes),
+        body: richTextWithHeadings([
+          {
+            heading: 'Kako izgleda saradnja',
+            paragraphs: [
+              'Prvi korak je upitnik i pogled u dosadašnje knjige. Posle toga znamo koliko posla ima mesečno i šta nedostaje iz prethodnog perioda.',
+              'Sve što dogovorimo stoji u ponudi, pisano. Ništa se ne naplaćuje naknadno bez prethodne pisane potvrde.',
+            ],
+          },
+          {
+            heading: 'Šta Vam treba od dokumentacije',
+            paragraphs: [
+              'Izlazne i ulazne fakture, izvodi iz banke, i ako ih ima, dnevni izveštaji iz kase i evidencija zaliha.',
+            ],
+          },
+        ]),
+        placeholderNote: `${PLACEHOLDER} proveriti specifičnosti i PDV napomene sa Veljkom`,
+        _status: 'published',
+      },
+    );
+    ids.industries[entry.slug] = id;
+  }
+
+  for (const entry of GLOSSARY) {
+    const { id } = await upsert(
+      payload,
+      'glossary',
+      {
+        and: [{ site: { equals: 'insights' } }, { slug: { equals: entry.slug } }],
+      },
+      {
+        site: 'insights',
+        term: entry.term,
+        slug: entry.slug,
+        oneLiner: entry.oneLiner,
+        body: richText(entry.body),
+        _status: 'published',
+      },
+    );
+    ids.glossary[entry.slug] = id;
+  }
+
+  // The related-term links are set after everything exists, so a term can
+  // point at one that is seeded later in the list.
+  const related: Record<string, string[]> = {
+    'pausalno-oporezivanje': ['pdv-prag', 'test-samostalnosti'],
+    'pdv-prag': ['pausalno-oporezivanje', 'fiskalizacija'],
+    'bruto-bilans': ['bilans-uspeha', 'potrazivanja'],
+    'bilans-uspeha': ['bruto-bilans', 'amortizacija'],
+    likvidnost: ['potrazivanja', 'bilans-uspeha'],
+    potrazivanja: ['likvidnost', 'bruto-bilans'],
+  };
+
+  for (const [slug, targets] of Object.entries(related)) {
+    const id = ids.glossary[slug];
+    if (!id) continue;
+    await payload.update({
+      collection: 'glossary',
+      id,
+      data: {
+        relatedTerms: targets
+          .map((target) => ids.glossary[target])
+          .filter((value): value is string | number => value !== undefined) as never,
+      },
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+  }
+
+  return ids;
+}

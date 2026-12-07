@@ -25,12 +25,60 @@ const DIGRAPHS: Record<string, string> = {
 };
 
 const SINGLES: Record<string, string> = {
-  a: 'а', b: 'б', c: 'ц', č: 'ч', ć: 'ћ', d: 'д', đ: 'ђ', e: 'е', f: 'ф',
-  g: 'г', h: 'х', i: 'и', j: 'ј', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о',
-  p: 'п', r: 'р', s: 'с', š: 'ш', t: 'т', u: 'у', v: 'в', z: 'з', ž: 'ж',
-  A: 'А', B: 'Б', C: 'Ц', Č: 'Ч', Ć: 'Ћ', D: 'Д', Đ: 'Ђ', E: 'Е', F: 'Ф',
-  G: 'Г', H: 'Х', I: 'И', J: 'Ј', K: 'К', L: 'Л', M: 'М', N: 'Н', O: 'О',
-  P: 'П', R: 'Р', S: 'С', Š: 'Ш', T: 'Т', U: 'У', V: 'В', Z: 'З', Ž: 'Ж',
+  a: 'а',
+  b: 'б',
+  c: 'ц',
+  č: 'ч',
+  ć: 'ћ',
+  d: 'д',
+  đ: 'ђ',
+  e: 'е',
+  f: 'ф',
+  g: 'г',
+  h: 'х',
+  i: 'и',
+  j: 'ј',
+  k: 'к',
+  l: 'л',
+  m: 'м',
+  n: 'н',
+  o: 'о',
+  p: 'п',
+  r: 'р',
+  s: 'с',
+  š: 'ш',
+  t: 'т',
+  u: 'у',
+  v: 'в',
+  z: 'з',
+  ž: 'ж',
+  A: 'А',
+  B: 'Б',
+  C: 'Ц',
+  Č: 'Ч',
+  Ć: 'Ћ',
+  D: 'Д',
+  Đ: 'Ђ',
+  E: 'Е',
+  F: 'Ф',
+  G: 'Г',
+  H: 'Х',
+  I: 'И',
+  J: 'Ј',
+  K: 'К',
+  L: 'Л',
+  M: 'М',
+  N: 'Н',
+  O: 'О',
+  P: 'П',
+  R: 'Р',
+  S: 'С',
+  Š: 'Ш',
+  T: 'Т',
+  U: 'У',
+  V: 'В',
+  Z: 'З',
+  Ž: 'Ж',
 };
 
 /**
@@ -75,12 +123,32 @@ export const LATIN_KEPT: readonly string[] = [
   'IPS QR',
 ];
 
-/** Runs that are never letters of Serbian: URLs, e-mail addresses, HTML entities. */
+/**
+ * Runs that are never letters of Serbian: URLs, e-mail addresses, HTML
+ * entities, and the argument names of an ICU message.
+ *
+ * The last one matters: a message catalogue is transliterated whole, and
+ * `{minutes} min čitanja` must keep its argument name in Latin or next-intl
+ * cannot find the value and the whole page fails to render. Only the name is
+ * protected, between the brace and the comma or closing brace, so the text
+ * inside a plural or select arm is still converted.
+ */
 const PROTECTED_PATTERNS: readonly RegExp[] = [
   /\bhttps?:\/\/[^\s<>"']+/gi,
   /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/gi,
   /\bwww\.[^\s<>"']+/gi,
   /&[a-z]+;|&#\d+;/gi,
+  // ICU. The order is the point: each pattern recognises its run by a
+  // character that a later pattern may protect, so the ones that look
+  // forward come first.
+  // An arm keyword, recognised by the `{` that opens the arm.
+  /\b(?:one|few|many|other|zero|two)\s*(?=\{)/g,
+  /=\d+\s*(?=\{)/g,
+  // The argument name, recognised by the `,` or `}` after it.
+  /\{\s*[A-Za-z_][A-Za-z0-9_]*\s*(?=[},])/g,
+  // What the argument is formatted as.
+  /,\s*(?:plural|select|selectordinal|number|date|time|ordinal)\b/gi,
+  /,\s*(?:integer|currency|percent|short|long|full|medium)\b/gi,
 ];
 
 const PLACEHOLDER_OPEN = '\u0001';
@@ -150,7 +218,10 @@ function findDigraphIndex(stem: string): number {
 }
 
 /** Serbian Latin to Serbian Cyrillic. */
-export function latinToCyrillic(input: string, options: { keepLatin?: readonly string[] } = {}): string {
+export function latinToCyrillic(
+  input: string,
+  options: { keepLatin?: readonly string[] } = {},
+): string {
   if (!input) return input;
 
   const keep = options.keepLatin ?? LATIN_KEPT;
@@ -158,7 +229,7 @@ export function latinToCyrillic(input: string, options: { keepLatin?: readonly s
   const splits = splitPositions(text);
 
   let out = '';
-  for (let i = 0; i < text.length; ) {
+  for (let i = 0; i < text.length;) {
     const pair = text.slice(i, i + 2);
     const digraph = DIGRAPHS[pair];
     if (digraph && !splits.has(i)) {
@@ -175,14 +246,66 @@ export function latinToCyrillic(input: string, options: { keepLatin?: readonly s
 }
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'đ', е: 'e', ж: 'ž', з: 'z',
-  и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o',
-  п: 'p', р: 'r', с: 's', т: 't', ћ: 'ć', у: 'u', ф: 'f', х: 'h', ц: 'c',
-  ч: 'č', џ: 'dž', ш: 'š',
-  А: 'A', Б: 'B', В: 'V', Г: 'G', Д: 'D', Ђ: 'Đ', Е: 'E', Ж: 'Ž', З: 'Z',
-  И: 'I', Ј: 'J', К: 'K', Л: 'L', Љ: 'Lj', М: 'M', Н: 'N', Њ: 'Nj', О: 'O',
-  П: 'P', Р: 'R', С: 'S', Т: 'T', Ћ: 'Ć', У: 'U', Ф: 'F', Х: 'H', Ц: 'C',
-  Ч: 'Č', Џ: 'Dž', Ш: 'Š',
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  ђ: 'đ',
+  е: 'e',
+  ж: 'ž',
+  з: 'z',
+  и: 'i',
+  ј: 'j',
+  к: 'k',
+  л: 'l',
+  љ: 'lj',
+  м: 'm',
+  н: 'n',
+  њ: 'nj',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  ћ: 'ć',
+  у: 'u',
+  ф: 'f',
+  х: 'h',
+  ц: 'c',
+  ч: 'č',
+  џ: 'dž',
+  ш: 'š',
+  А: 'A',
+  Б: 'B',
+  В: 'V',
+  Г: 'G',
+  Д: 'D',
+  Ђ: 'Đ',
+  Е: 'E',
+  Ж: 'Ž',
+  З: 'Z',
+  И: 'I',
+  Ј: 'J',
+  К: 'K',
+  Л: 'L',
+  Љ: 'Lj',
+  М: 'M',
+  Н: 'N',
+  Њ: 'Nj',
+  О: 'O',
+  П: 'P',
+  Р: 'R',
+  С: 'S',
+  Т: 'T',
+  Ћ: 'Ć',
+  У: 'U',
+  Ф: 'F',
+  Х: 'H',
+  Ц: 'C',
+  Ч: 'Č',
+  Џ: 'Dž',
+  Ш: 'Š',
 };
 
 /** Serbian Cyrillic to Serbian Latin. Diacritics are kept. */

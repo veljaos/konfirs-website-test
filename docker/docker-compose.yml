@@ -1,0 +1,115 @@
+# The production stack on the VPS. One file, four services, no orchestrator.
+#
+# Everything the platform needs runs here: the Next application that carries
+# Payload inside it, Postgres with pgvector, Meilisearch for search, and Caddy
+# in front doing TLS for all five hosts. Umami is a separate compose file
+# because analytics going down must never take the site with it.
+#
+#   docker compose --env-file ../.env up -d --build
+#
+# Secrets come from the .env file beside this one and are never written here.
+
+name: konfirs
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URI: postgres://${POSTGRES_USER:-konfirs}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-konfirs}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET}
+      NEXT_PUBLIC_ROOT_DOMAIN: ${NEXT_PUBLIC_ROOT_DOMAIN:-konfirs.com}
+      NEXT_PUBLIC_SITE_SCHEME: https
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.konfirs.com}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO}
+      EMAIL_OFFICE: ${EMAIL_OFFICE}
+      MEILI_HOST: http://search:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_SEARCH_KEY: ${MEILI_SEARCH_KEY}
+      NEXT_PUBLIC_UMAMI_SCRIPT_URL: ${NEXT_PUBLIC_UMAMI_SCRIPT_URL}
+      NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+      UPLOADS_DIR: /data/uploads
+      CHROMIUM_PATH: /usr/bin/chromium
+    volumes:
+      # Uploads are the one thing on this box that cannot be rebuilt.
+      - uploads:/data/uploads
+    expose:
+      - '3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-konfirs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-konfirs}
+      # Serbian text sorts and compares correctly only with the right locale.
+      POSTGRES_INITDB_ARGS: '--locale=sr_RS.UTF-8 --encoding=UTF8'
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-konfirs} -d ${POSTGRES_DB:-konfirs}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Not published: only the application and a local backup job reach it.
+    expose:
+      - '5432'
+
+  search:
+    image: getmeili/meilisearch:v1.11
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY}
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: 'true'
+    volumes:
+      - search:/meili_data
+    expose:
+      - '7700'
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      ROOT_DOMAIN: ${NEXT_PUBLIC_ROOT_DOMAIN:-konfirs.com}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL for Let's Encrypt}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db:
+  uploads:
+  search:
+  caddy-data:
+  caddy-config:

@@ -7,8 +7,7 @@ import { formatDateTime } from '@/lib/i18n/format';
  * with images off, and a person with a screen reader, actually get.
  */
 
-const RESPONSE_PROMISE =
-  'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.';
+const RESPONSE_PROMISE = 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.';
 
 function layout(title: string, bodyHtml: string, footer?: string): string {
   return `<!doctype html>
@@ -92,9 +91,7 @@ export function confirmationEmail(options: {
     '',
     ...options.rows.filter((row) => row.value).map((row) => `${row.label}: ${row.value}`),
     '',
-    options.fileNames.length
-      ? `Dokumenti: ${options.fileNames.join(', ')}`
-      : 'Dokumenti: nijedan.',
+    options.fileNames.length ? `Dokumenti: ${options.fileNames.join(', ')}` : 'Dokumenti: nijedan.',
     '',
     RESPONSE_PROMISE,
     '',

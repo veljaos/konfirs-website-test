@@ -5,7 +5,9 @@ export function Badge({
   className,
   tone = 'neutral',
   ...props
-}: React.ComponentProps<'span'> & { tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' }) {
+}: React.ComponentProps<'span'> & {
+  tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+}) {
   const tones = {
     neutral: 'border-border-strong bg-bg-sunken text-muted',
     accent: 'border-accent bg-accent-soft text-fg',

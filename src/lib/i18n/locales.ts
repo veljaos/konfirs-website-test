@@ -36,7 +36,13 @@ export interface LocaleMeta {
 }
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
-  sr: { code: 'sr', label: 'Srpski', htmlLang: 'sr-Latn-RS', cyrillicHrefLang: 'sr-Cyrl-RS', dir: 'ltr' },
+  sr: {
+    code: 'sr',
+    label: 'Srpski',
+    htmlLang: 'sr-Latn-RS',
+    cyrillicHrefLang: 'sr-Cyrl-RS',
+    dir: 'ltr',
+  },
   en: { code: 'en', label: 'English', htmlLang: 'en', dir: 'ltr' },
 };
 

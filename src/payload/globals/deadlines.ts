@@ -49,7 +49,9 @@ export const Deadlines: GlobalConfig = {
           required: true,
           min: 1,
           max: 31,
-          admin: { description: 'A deadline that falls on a weekend moves to the next working day.' },
+          admin: {
+            description: 'A deadline that falls on a weekend moves to the next working day.',
+          },
         },
         {
           name: 'month',
@@ -64,7 +66,11 @@ export const Deadlines: GlobalConfig = {
           localized: true,
           admin: { description: 'Who it is filed with. "Poreska uprava", "APR".' },
         },
-        { name: 'formName', type: 'text', admin: { description: 'The form, if there is one. "PPP-PD".' } },
+        {
+          name: 'formName',
+          type: 'text',
+          admin: { description: 'The form, if there is one. "PPP-PD".' },
+        },
         { name: 'link', type: 'text' },
       ],
     },

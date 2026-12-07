@@ -18,7 +18,10 @@ export const resendAdapter: EmailAdapter = () => {
       const text =
         typeof message.text === 'string' && message.text
           ? message.text
-          : html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          : html
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
 
       const to = Array.isArray(message.to)
         ? message.to.map((entry) => (typeof entry === 'string' ? entry : entry.address))

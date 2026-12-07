@@ -62,7 +62,8 @@ export const Leads: CollectionConfig = {
       type: 'json',
       label: 'Answers',
       admin: {
-        description: 'The questionnaire as it was answered. Shown as a readable sheet in the lead view.',
+        description:
+          'The questionnaire as it was answered. Shown as a readable sheet in the lead view.',
       },
     },
     { name: 'files', type: 'relationship', relationTo: 'privateUploads', hasMany: true },
@@ -71,7 +72,9 @@ export const Leads: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       index: true,
-      admin: { description: 'Set when the sender was signed in, so they see it under their own inquiries.' },
+      admin: {
+        description: 'Set when the sender was signed in, so they see it under their own inquiries.',
+      },
     },
     {
       name: 'status',
@@ -82,7 +85,12 @@ export const Leads: CollectionConfig = {
       options: LEAD_STATUSES.map((status) => ({ label: status, value: status })),
       admin: { position: 'sidebar' },
     },
-    { name: 'assignedTo', type: 'relationship', relationTo: 'users', admin: { position: 'sidebar' } },
+    {
+      name: 'assignedTo',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { position: 'sidebar' },
+    },
     { name: 'answeredAt', type: 'date', admin: { position: 'sidebar' } },
     { name: 'closedAt', type: 'date', admin: { position: 'sidebar', readOnly: true } },
     {

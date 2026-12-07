@@ -10,7 +10,12 @@ export const GlossaryList: Block = {
       { label: 'Compact list', value: 'compact' },
     ]),
     ...headingFields(),
-    { name: 'limit', type: 'number', defaultValue: 0, admin: { description: '0 means all of them.' } },
+    {
+      name: 'limit',
+      type: 'number',
+      defaultValue: 0,
+      admin: { description: '0 means all of them.' },
+    },
     anchorField,
   ],
 };

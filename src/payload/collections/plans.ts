@@ -4,7 +4,11 @@ import { slugField } from '../fields/common';
 
 export const Plans: CollectionConfig = {
   slug: 'plans',
-  admin: { group: 'Commerce', useAsTitle: 'name', defaultColumns: ['name', 'price', 'period', 'active'] },
+  admin: {
+    group: 'Commerce',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'price', 'period', 'active'],
+  },
   access: { read: anyone, create: adminOnly, update: adminOnly, delete: adminOnly },
   fields: [
     { name: 'name', type: 'text', localized: true, required: true },
@@ -12,7 +16,12 @@ export const Plans: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'price', type: 'number', required: true, admin: { width: '50%', description: 'In dinars, without VAT.' } },
+        {
+          name: 'price',
+          type: 'number',
+          required: true,
+          admin: { width: '50%', description: 'In dinars, without VAT.' },
+        },
         {
           name: 'period',
           type: 'select',

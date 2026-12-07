@@ -20,7 +20,12 @@ type SettingsRow = {
     mb?: string | null;
     note?: string | null;
   } | null;
-  announcement?: { enabled?: boolean; text?: string | null; href?: string | null; until?: string | null } | null;
+  announcement?: {
+    enabled?: boolean;
+    text?: string | null;
+    href?: string | null;
+    until?: string | null;
+  } | null;
   primaryCta?: { label?: string | null; href?: string | null } | null;
 };
 
@@ -33,7 +38,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
   const { site, locale, script, path } = await requestContext();
   const config = siteConfig(site);
   const t = await getTranslations();
-  const settings = applyScript((await siteSettings(site, locale)) as SettingsRow | null, locale, script);
+  const settings = applyScript(
+    (await siteSettings(site, locale)) as SettingsRow | null,
+    locale,
+    script,
+  );
 
   const nav: NavLink[] = (settings?.nav ?? []).map((item) => ({
     label: item.label,
@@ -58,11 +67,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {settings?.announcement?.enabled ? (
-        <AnnouncementBar
-          text={settings.announcement.text}
-          href={settings.announcement.href}
-          until={settings.announcement.until}
-        />
+        <AnnouncementBar text={settings.announcement.text} href={settings.announcement.href} />
       ) : null}
 
       <Header

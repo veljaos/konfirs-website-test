@@ -1162,7 +1162,7 @@ export interface CaseStudy {
   industry?: string | null;
   problem: string;
   whatWeDid: string;
-  numbers?:
+  metrics?:
     | {
         label: string;
         value: string;
@@ -2744,7 +2744,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
   industry?: T;
   problem?: T;
   whatWeDid?: T;
-  numbers?:
+  metrics?:
     | T
     | {
         label?: T;

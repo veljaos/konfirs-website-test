@@ -81,7 +81,9 @@ export function LeadForm({
       </Field>
 
       <Field id={`${idPrefix}-email`} label={t('email')} required error={errorFor('email')}>
-        {(props) => <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" />}
+        {(props) => (
+          <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" />
+        )}
       </Field>
 
       {fields.includes('company') ? (

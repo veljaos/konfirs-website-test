@@ -31,7 +31,12 @@ export const Events: CollectionConfig = {
         { label: 'Course intake', value: 'course-intake' },
       ],
     },
-    { name: 'date', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayAndTime' } } },
+    {
+      name: 'date',
+      type: 'date',
+      required: true,
+      admin: { date: { pickerAppearance: 'dayAndTime' } },
+    },
     { name: 'description', type: 'textarea', localized: true, required: true },
     {
       name: 'formKind',

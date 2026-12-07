@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLdScript } from '@/components/seo/json-ld';
+import { PageTitle } from '@/components/sections/page-title';
 import { RenderBlocks } from './render-blocks';
 import { applyScript } from '@/lib/i18n/script';
 import { isLocale, type Locale } from '@/lib/i18n/locales';
@@ -50,6 +51,10 @@ export async function renderPage({
 
   const isHome = !slug || slug === 'pocetna';
 
+  // A page with no hero has no h1 of its own, and every page needs exactly
+  // one. The document's title becomes it.
+  const hasHero = blocks.some((block) => block.blockType === 'hero');
+
   return (
     <>
       <JsonLdScript
@@ -64,6 +69,7 @@ export async function renderPage({
           faqJsonLd([...faqItems, ...pricingFaq]),
         ]}
       />
+      {hasHero ? null : <PageTitle title={String(page.title ?? '')} />}
       <RenderBlocks blocks={blocks} context={{ site, locale }} />
     </>
   );
