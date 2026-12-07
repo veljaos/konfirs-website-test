@@ -521,3 +521,22 @@ currency second and the locale third while every other function in that file
 took the locale second. The signature now matches the rest: value, locale,
 then currency. No call site passed a currency, so nothing else changed, and
 a test pins all three forms.
+
+## The newsletter job remembers where it got to
+
+One message at a time, each addressed to one person. A hundred addresses in
+one `bcc` is how a mailing lands in a spam folder and how one reader learns
+another reader's address, and neither is worth the saved requests.
+
+The newsletter carries a cursor: the highest account id it has reached. A run
+that stops half way carries on from there instead of writing to everybody
+twice, and a run with no API key configured stops at the first message
+without moving the cursor, rather than marching through the list and marking
+a mailing nobody received as sent. An address the provider refuses is
+counted, logged and stepped over, because one bad address must not hold up
+the other nine hundred.
+
+The settings are environment variables rather than command-line flags:
+`payload run` rewrites `process.argv`, dropping flags and turning a numeric
+argument into a number, so `--dry-run` typed on the command line is silently
+not there. That is the one mistake this script must not make.

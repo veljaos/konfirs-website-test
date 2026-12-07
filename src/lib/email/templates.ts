@@ -347,3 +347,36 @@ export function proformaEmail(options: {
 
   return { subject, html, text };
 }
+
+/**
+ * The monthly message. The body is written in the admin and converted from
+ * Lexical before it gets here, so this only wraps it and adds the line that
+ * says how to stop receiving it — which is at the bottom of every one, in
+ * words, as well as in the List-Unsubscribe header.
+ */
+export function newsletterEmail(options: {
+  subject: string;
+  preheader?: string | null;
+  bodyHtml: string;
+  bodyText: string;
+  unsubscribeUrl: string;
+}): { subject: string; html: string; text: string } {
+  const leave = 'Odjava sa biltena';
+
+  const preheader = options.preheader
+    ? `<span style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(options.preheader)}</span>`
+    : '';
+
+  const html = layout(
+    options.subject,
+    [
+      preheader,
+      `<div style="font-size:16px;line-height:1.6;">${options.bodyHtml}</div>`,
+      `<p style="margin:24px 0 0;font-size:13px;color:#5d5853;"><a href="${escapeHtml(options.unsubscribeUrl)}" style="color:#5d5853;">${leave}</a></p>`,
+    ].join('\n'),
+  );
+
+  const text = [options.bodyText.trim(), '', `${leave}: ${options.unsubscribeUrl}`].join('\n');
+
+  return { subject: options.subject, html, text };
+}

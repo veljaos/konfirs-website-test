@@ -1945,6 +1945,10 @@ export interface Newsletter {
   status: 'draft' | 'sending' | 'sent';
   sentAt?: string | null;
   sentCount?: number | null;
+  /**
+   * The highest account id this went to. A send that stops half way carries on from here rather than writing to everybody twice.
+   */
+  cursor?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3282,6 +3286,7 @@ export interface NewslettersSelect<T extends boolean = true> {
   status?: T;
   sentAt?: T;
   sentCount?: T;
+  cursor?: T;
   updatedAt?: T;
   createdAt?: T;
 }

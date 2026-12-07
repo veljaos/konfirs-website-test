@@ -16,6 +16,12 @@ export interface OutgoingEmail {
   bcc?: string | string[];
   /** Tag used in the provider's dashboard and in our own logs. */
   tag?: string;
+  /**
+   * Extra headers. The newsletter needs `List-Unsubscribe`, which is what
+   * puts an unsubscribe button in the mail client's own chrome, where a
+   * reader finds it without opening the message.
+   */
+  headers?: Record<string, string>;
 }
 
 export interface DeliveryResult {
@@ -73,6 +79,7 @@ export async function deliver(email: OutgoingEmail): Promise<DeliveryResult> {
         html: email.html,
         text: email.text,
         tags: email.tag ? [{ name: 'kind', value: email.tag }] : undefined,
+        headers: email.headers,
       }),
     });
 

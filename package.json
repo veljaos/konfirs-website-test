@@ -24,6 +24,7 @@
     "migrate:create": "payload migrate:create",
     "seed": "payload run scripts/seed/index.ts",
     "reindex": "payload run scripts/reindex.ts",
+    "newsletter": "payload run scripts/send-newsletter.ts",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",

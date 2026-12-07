@@ -45,5 +45,16 @@ export const Newsletters: CollectionConfig = {
       defaultValue: 0,
       admin: { position: 'sidebar', readOnly: true },
     },
+    {
+      name: 'cursor',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'The highest account id this went to. A send that stops half way carries on from here rather than writing to everybody twice.',
+      },
+    },
   ],
 };
