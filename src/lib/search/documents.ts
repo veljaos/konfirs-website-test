@@ -35,6 +35,12 @@ export interface SearchDocument {
 
 interface Source {
   collection: string;
+  /**
+   * The host this collection belongs to, for the one collection that has no
+   * `site` field of its own. Without it the rows have no host to be filtered
+   * by and never reach the index at all, silently.
+   */
+  site?: SiteKey;
   /** Where a row of this collection is read. */
   prefix: string;
   /** The host route that has to be served for this to be reachable. */
@@ -102,6 +108,7 @@ export const SOURCES: Source[] = [
   },
   {
     collection: 'industries',
+    site: 'www',
     prefix: '/knjigovodstvo-za',
     route: 'knjigovodstvo-za',
     titleField: 'name',
@@ -116,14 +123,6 @@ export const SOURCES: Source[] = [
     titleField: 'name',
     excerptFields: ['description'],
     bodyFields: [],
-  },
-  {
-    collection: 'services',
-    prefix: '/usluge',
-    titleField: 'name',
-    excerptFields: ['summary'],
-    bodyFields: ['body'],
-    drafts: true,
   },
   {
     collection: 'pages',
@@ -196,7 +195,7 @@ export function toDocument(
   locale: Locale,
 ): SearchDocument | null {
   const slug = typeof row.slug === 'string' ? row.slug : '';
-  const site = typeof row.site === 'string' ? (row.site as SiteKey) : null;
+  const site = source.site ?? (typeof row.site === 'string' ? (row.site as SiteKey) : null);
   const title = text(row[source.titleField]);
   if (!slug || !site || !title) return null;
 

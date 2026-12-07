@@ -666,3 +666,69 @@ that prints zero and says why.
 
 The `Reports` admin group that held the event log is now called `Log`. Two
 different things in one sidebar called Reports is one too many.
+
+## Every page passes axe, and three of them did not
+
+The whole site was walked with axe-core 4.10 — WCAG 2.1 A and AA plus
+Deque's best-practice rules — on thirty-nine addresses: every host, both
+scripts, English, the forms, the signed-in members' area and a 404. It
+reports no violations.
+
+Four things had to change for that, and each was a real defect rather than a
+rule being pedantic:
+
+- The announcement bar sat outside every landmark, so a reader moving
+  between landmarks stepped past the one piece of text on the page that is
+  there because it is urgent. It is an `aside` with a label now.
+- A 404 had no `main` landmark, because Next's own not-found page replaces
+  the whole tree. The not-found page lives in the host's segment now, inside
+  the site shell, so a mistyped address still gives a header, a footer and a
+  way on.
+- The address box on the deadline calendar scrolls sideways and could not be
+  reached from the keyboard, so the end of a long address was readable only
+  with a mouse.
+- A card in a list was an `h3` under an `h1` when the list had no heading of
+  its own. The level now follows the section: `CardTitle` takes it as a
+  prop.
+- A `dl` of figures had a paragraph between the pairs, which is not markup a
+  definition list may hold. The note moved inside its `dd`.
+
+## A Cyrillic reader could not register
+
+`t.rich('consentLabel', { privacy })` matches its tag by name, and the
+transliterator was converting the name: `<privacy>` became `<привацy>`, the
+closing tag no longer matched the opening one, and the whole registration
+page threw. In Cyrillic, which is the script a good half of the readers will
+choose.
+
+Tag names join URLs, e-mail addresses, HTML entities and ICU argument names
+in the list of runs that are never letters of Serbian. The words between the
+tags are reading matter and are still converted.
+
+## A collection belongs in a list of addresses only if an address answers
+
+The sitemap offered `/usluge/knjigovodstvo` and `/serijal/...`, and search
+would have returned the same. Neither answers: a service is rendered as an
+editor's page of the same slug, and a series groups posts without a page of
+its own. The sitemap swallowed the error that would have said so.
+
+Both lists are shorter now, both tests check the invariant — every prefix
+must be a code route that renders its children — and the sitemap logs a
+collection it had to skip instead of dropping it in silence.
+
+`industries` is the one collection with no `site` field: the trades belong
+to the main host and to no other. It was therefore filtered by a field it
+has not got, which meant a 400 the sitemap swallowed and a search index it
+never reached. A source may now name its host.
+
+## Two routes the site served and did not have
+
+`/bilten` and `/knjigovodstvo-za` answered 404 on every host while
+`routes.ts` said they were served. Both are code pages now rather than an
+editor's page per host: the newsletter sign-up because the confirmation
+under it is already code and five hosts would otherwise need five pages kept
+in step with the address in the e-mail, and the trades index because it is
+built from the same rows as the pages under it.
+
+The unsubscribe copy told the reader to sign up again "in the footer", where
+there is no form. It points at the newsletter page, which there now is.

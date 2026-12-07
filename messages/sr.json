@@ -21,7 +21,8 @@
     "no": "Ne",
     "retry": "Pokušajte ponovo",
     "homeLink": "Početna",
-    "months": "januar,februar,mart,april,maj,jun,jul,avgust,septembar,oktobar,novembar,decembar"
+    "months": "januar,februar,mart,april,maj,jun,jul,avgust,septembar,oktobar,novembar,decembar",
+    "announcement": "Obaveštenje"
   },
   "nav": {
     "switcherLabel": "Konfirs servisi",
@@ -733,10 +734,12 @@
     "confirmedTitle": "Prijava je potvrđena",
     "confirmedBody": "Dobijate jednu poruku mesečno. Odjava je u svakoj poruci, jedan klik.",
     "unsubscribedTitle": "Odjavljeni ste",
-    "unsubscribedBody": "Bilten Vam više ne šaljemo. Ako se predomislite, prijavite se ponovo u podnožju sajta.",
+    "unsubscribedBody": "Bilten Vam više ne šaljemo. Ako se predomislite, prijavite se ponovo na strani Bilten.",
     "failedTitle": "Link više ne važi",
-    "failedBody": "Prijavite se ponovo u podnožju sajta, pa potvrdite iz nove poruke.",
-    "unsubscribe": "Odjavite se"
+    "failedBody": "Prijavite se ponovo na strani Bilten, pa potvrdite iz nove poruke.",
+    "unsubscribe": "Odjavite se",
+    "lead": "Jedna poruka mesečno, o rokovima i izmenama propisa koje se tiču malih firmi.",
+    "promise": "Adresu ne dajemo nikome. Odjava je u svakoj poruci, jedan klik."
   },
   "courses": {
     "title": "Kursevi",
@@ -1026,5 +1029,15 @@
       "signInFirst": "Prijavite se pa probajte ponovo.",
       "confirmFirst": "Potvrdite kvadratić da biste poslali zahtev."
     }
+  },
+  "notFound": {
+    "title": "Ove strane nema",
+    "body": "Adresa je možda promenjena ili je pogrešno otkucana. Potražite ono što vam treba ili se vratite na početnu.",
+    "search": "Pretraga"
+  },
+  "industries": {
+    "title": "Knjigovodstvo po delatnostima",
+    "lead": "Svaka delatnost ima svoja pravila, svoje rokove i svoje greške koje se ponavljaju. Ovde pišemo šta je specifično za Vašu.",
+    "empty": "Još nema objavljenih delatnosti."
   }
 }

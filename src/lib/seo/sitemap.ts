@@ -35,6 +35,8 @@ export interface SitemapEntry {
 const INDEXABLE_ROUTES: CodeRoute[] = [
   'blog',
   'recnik',
+  'knjigovodstvo-za',
+  'bilten',
   'kalendar-rokova',
   'upitnik',
   'pausal-ili-doo',
@@ -42,18 +44,32 @@ const INDEXABLE_ROUTES: CodeRoute[] = [
   'kursevi',
 ];
 
-/** Collections whose rows are a page, and the address they live at. */
-const COLLECTION_PATHS: { collection: string; prefix: string; route?: CodeRoute }[] = [
+/**
+ * Collections whose rows are a page, and the address they live at. `site`
+ * is for the one collection with no `site` field of its own: it belongs to
+ * the main host and to no other.
+ *
+ * `services` and `series` are not here, and that is the point: neither has a
+ * route. A service is rendered as an editor's page of the same slug, and a
+ * series groups posts. Listing them sent crawlers and search results to
+ * `/usluge/knjigovodstvo` and `/serijal/...`, which answer 404. A collection
+ * belongs in this list only when code answers under its prefix, which the
+ * test next to this file now checks.
+ */
+export const COLLECTION_PATHS: {
+  collection: string;
+  prefix: string;
+  route?: CodeRoute;
+  site?: SiteKey;
+}[] = [
   { collection: 'posts', prefix: '/blog', route: 'blog' },
   { collection: 'documents', prefix: '/dokumenti', route: 'dokumenti' },
   { collection: 'knowledgeBase', prefix: '/baza-znanja', route: 'baza-znanja' },
   { collection: 'glossary', prefix: '/recnik', route: 'recnik' },
   { collection: 'caseStudies', prefix: '/studije', route: 'studije' },
   { collection: 'courses', prefix: '/kursevi', route: 'kursevi' },
-  { collection: 'industries', prefix: '/knjigovodstvo-za', route: 'knjigovodstvo-za' },
+  { collection: 'industries', prefix: '/knjigovodstvo-za', route: 'knjigovodstvo-za', site: 'www' },
   { collection: 'calculators', prefix: '/kalkulatori', route: 'kalkulatori' },
-  { collection: 'services', prefix: '/usluge' },
-  { collection: 'series', prefix: '/serijal' },
 ];
 
 interface Row {
@@ -90,22 +106,28 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
     });
   }
 
-  for (const { collection, prefix, route } of COLLECTION_PATHS) {
+  for (const { collection, prefix, route, site: fixed } of COLLECTION_PATHS) {
     if (route && !serves(site, route)) continue;
+    if (fixed && fixed !== site) continue;
 
     const found = await payload
       .find({
         collection: collection as never,
-        where: { site: { equals: site } },
+        ...(fixed ? {} : { where: { site: { equals: site } } }),
         sort: 'slug',
         limit: 1000,
         depth: 0,
         overrideAccess: true,
       })
-      .catch(() => null);
+      .catch((error: unknown) => {
+        // Silence here means a collection quietly missing from the sitemap,
+        // which is the sort of thing nobody notices for a year.
+        payload.logger.error({ err: error, msg: `Sitemap skipped ${collection}` });
+        return null;
+      });
     if (!found) continue;
 
-    const inEnglish = await translated(payload, collection, site);
+    const inEnglish = await translated(payload, collection, fixed ? null : site);
 
     for (const row of found.docs as unknown as Row[]) {
       if (!row.slug || skip(row)) continue;
@@ -133,12 +155,12 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
 async function translated(
   payload: Payload,
   collection: string,
-  site: SiteKey,
+  site: SiteKey | null,
 ): Promise<Set<string>> {
   const found = await payload
     .find({
       collection: collection as never,
-      where: { site: { equals: site } },
+      ...(site ? { where: { site: { equals: site } } } : {}),
       locale: 'en',
       fallbackLocale: false as never,
       limit: 1000,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CODE_ROUTES, isCodeRendered, sitesServing, type CodeRoute } from '@/lib/routes';
 import { SOURCES, documentId, toDocument } from '../documents';
 
 const glossary = SOURCES.find((source) => source.collection === 'glossary');
@@ -70,6 +71,26 @@ describe('toDocument', () => {
     for (const source of SOURCES) {
       expect(source.titleField).not.toBe('');
       if (source.prefix !== '') expect(source.prefix.startsWith('/')).toBe(true);
+    }
+  });
+
+  it('only indexes collections whose rows have an address code answers at', () => {
+    // A result that opens a 404 is worse than no result. `services` was
+    // listed at /usluge, where nothing answers: a service is rendered as an
+    // editor's page of the same slug.
+    for (const source of SOURCES) {
+      if (source.prefix === '') continue;
+      const first = source.prefix.replace(/^\//, '').split('/')[0] ?? '';
+      expect(
+        (CODE_ROUTES as readonly string[]).includes(first),
+        `${source.collection} is indexed at ${source.prefix}, which is not a code route`,
+      ).toBe(true);
+      const host = sitesServing(first as CodeRoute)[0];
+      expect(host, `${source.collection}: no host serves ${first}`).toBeDefined();
+      expect(
+        isCodeRendered(host!, `${first}/anything`),
+        `${source.collection}: nothing answers under ${source.prefix}`,
+      ).toBe(true);
     }
   });
 });

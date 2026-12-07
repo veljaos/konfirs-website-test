@@ -125,7 +125,8 @@ export const LATIN_KEPT: readonly string[] = [
 
 /**
  * Runs that are never letters of Serbian: URLs, e-mail addresses, HTML
- * entities, and the argument names of an ICU message.
+ * entities, the tags of a rich message, and the argument names of an ICU
+ * message.
  *
  * The last one matters: a message catalogue is transliterated whole, and
  * `{minutes} min čitanja` must keep its argument name in Latin or next-intl
@@ -138,6 +139,12 @@ const PROTECTED_PATTERNS: readonly RegExp[] = [
   /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/gi,
   /\bwww\.[^\s<>"']+/gi,
   /&[a-z]+;|&#\d+;/gi,
+  // The tag names of a rich message. `t.rich('consentLabel', { privacy })`
+  // matches the tag by name, so a transliterated `<privacy>` is an unmatched
+  // closing tag and the whole page fails to render. Only the tag is
+  // protected; the words between the tags are reading matter and are
+  // converted like any others.
+  /<\/?[A-Za-z][A-Za-z0-9_-]*>/g,
   // ICU. The order is the point: each pattern recognises its run by a
   // character that a later pattern may protect, so the ones that look
   // forward come first.

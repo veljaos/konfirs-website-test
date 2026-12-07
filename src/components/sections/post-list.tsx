@@ -1,3 +1,4 @@
+import { CardTitle } from './card-title';
 import Image from 'next/image';
 import { Section, SectionHeading } from './section';
 import { formatDate } from '@/lib/i18n/format';
@@ -67,11 +68,11 @@ export function PostList({
                 .filter(Boolean)
                 .join(' · ')}
             </p>
-            <h3 className="mt-2 text-lg">
+            <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
               <a href={localePath(`/blog/${post.slug}`, locale)} className="hover:text-accent">
                 {post.title}
               </a>
-            </h3>
+            </CardTitle>
             {post.excerpt ? <p className="mt-2 text-sm text-muted">{post.excerpt}</p> : null}
             <p className="mt-3 text-xs text-muted">
               {[

@@ -1,3 +1,4 @@
+import { CardTitle } from './card-title';
 import { Section, SectionHeading } from './section';
 import { cn } from '@/lib/cn';
 import type { Locale } from '@/lib/i18n/locales';
@@ -50,14 +51,14 @@ export function CaseStudyList({
             <p className="text-xs uppercase tracking-wide text-muted">
               {[study.company, study.industry].filter(Boolean).join(' · ')}
             </p>
-            <h3 className="mt-2 text-lg">
+            <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
               <a
                 href={localePath(`${basePath}/${study.slug}`, locale)}
                 className="hover:text-accent"
               >
                 {study.title}
               </a>
-            </h3>
+            </CardTitle>
             <p className="mt-2 text-sm text-muted">{study.problem}</p>
             {study.numbers?.length ? (
               <dl className="mt-4 flex flex-wrap gap-6">

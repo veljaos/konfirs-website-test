@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { CODE_ROUTES, isCodeRendered, sitesServing, type CodeRoute } from '@/lib/routes';
 import { siteOrigin } from '@/lib/site';
-import { sitemapEntries, sitemapXml } from '../sitemap';
+import { COLLECTION_PATHS, sitemapEntries, sitemapXml } from '../sitemap';
 
 const WWW = siteOrigin('www');
 
@@ -121,5 +122,27 @@ describe('the XML', () => {
 
   it('leaves lastmod out when nothing says when', () => {
     expect(sitemapXml([{ path: '/', locales: ['sr'] }], 'www')).not.toContain('<lastmod>');
+  });
+});
+
+describe('COLLECTION_PATHS', () => {
+  it('only lists collections that code answers for', () => {
+    // A prefix with no route behind it sends crawlers and search results to
+    // a 404. `/usluge/knjigovodstvo` and `/serijal/...` did exactly that.
+    for (const { collection, prefix } of COLLECTION_PATHS) {
+      const first = prefix.replace(/^\//, '').split('/')[0] ?? '';
+      expect(
+        (CODE_ROUTES as readonly string[]).includes(first),
+        `${collection} is listed at ${prefix}, which is not a code route`,
+      ).toBe(true);
+      // Checked on a host that actually serves the route: the question is
+      // whether code answers under the prefix, not which host offers it.
+      const host = sitesServing(first as CodeRoute)[0];
+      expect(host, `${collection}: no host serves ${first}`).toBeDefined();
+      expect(
+        isCodeRendered(host!, `${first}/anything`),
+        `${collection}: nothing answers under ${prefix}`,
+      ).toBe(true);
+    }
   });
 });

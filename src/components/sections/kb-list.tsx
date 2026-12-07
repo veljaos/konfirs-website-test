@@ -1,3 +1,4 @@
+import { CardTitle } from './card-title';
 import { Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Section, SectionHeading } from './section';
@@ -41,14 +42,14 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
                 {labels.needsSubscription}
               </Badge>
             </p>
-            <h3 className="mt-2 text-lg">
+            <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
               <a
                 href={localePath(`/baza-znanja/${entry.slug}`, locale)}
                 className="hover:text-accent"
               >
                 {entry.title}
               </a>
-            </h3>
+            </CardTitle>
             <p className="mt-2 measure text-sm text-muted">{entry.summary}</p>
             {entry.topics?.length ? (
               <p className="mt-3 flex flex-wrap gap-2">

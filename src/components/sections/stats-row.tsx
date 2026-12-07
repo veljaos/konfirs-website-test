@@ -26,8 +26,14 @@ export function StatsRow({ variant = 'three', eyebrow, heading, stats, anchor }:
         {stats.map((stat) => (
           <div key={stat.label} className="border-s-2 border-accent ps-4">
             <dt className="text-sm text-muted">{stat.label}</dt>
-            <dd className="font-heading text-3xl tabular md:text-4xl">{stat.value}</dd>
-            {stat.note ? <p className="mt-1 text-xs text-muted">{stat.note}</p> : null}
+            {/* The note belongs inside the dd: a dl may hold only dt and dd
+                pairs, and a paragraph between them is not one. */}
+            <dd className="font-heading text-3xl tabular md:text-4xl">
+              {stat.value}
+              {stat.note ? (
+                <span className="mt-1 block font-sans text-xs text-muted">{stat.note}</span>
+              ) : null}
+            </dd>
           </div>
         ))}
       </dl>

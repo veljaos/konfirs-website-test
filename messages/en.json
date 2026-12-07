@@ -21,7 +21,8 @@
     "no": "No",
     "retry": "Try again",
     "homeLink": "Home",
-    "months": "January,February,March,April,May,June,July,August,September,October,November,December"
+    "months": "January,February,March,April,May,June,July,August,September,October,November,December",
+    "announcement": "Announcement"
   },
   "nav": {
     "switcherLabel": "Konfirs services",
@@ -733,10 +734,12 @@
     "confirmedTitle": "Your subscription is confirmed",
     "confirmedBody": "You will get one message a month. Every message carries a one-click unsubscribe.",
     "unsubscribedTitle": "You are unsubscribed",
-    "unsubscribedBody": "We will not send you the newsletter again. If you change your mind, sign up in the footer.",
+    "unsubscribedBody": "We will not send you the newsletter again. If you change your mind, sign up again on the newsletter page.",
     "failedTitle": "This link is no longer valid",
-    "failedBody": "Sign up again in the footer, then confirm from the new message.",
-    "unsubscribe": "Unsubscribe"
+    "failedBody": "Sign up again on the newsletter page, then confirm from the new message.",
+    "unsubscribe": "Unsubscribe",
+    "lead": "One message a month, about deadlines and rule changes that concern small companies.",
+    "promise": "We give the address to nobody. Every message carries an unsubscribe link, one click."
   },
   "courses": {
     "title": "Courses",
@@ -1026,5 +1029,15 @@
       "signInFirst": "Sign in and try again.",
       "confirmFirst": "Tick the box to send the request."
     }
+  },
+  "notFound": {
+    "title": "This page is not here",
+    "body": "The address may have changed, or it may be mistyped. Search for what you need, or go back to the first page.",
+    "search": "Search"
+  },
+  "industries": {
+    "title": "Bookkeeping by trade",
+    "lead": "Every trade has its own rules, its own deadlines and its own recurring mistakes. This is what is particular about yours.",
+    "empty": "No trades published yet."
   }
 }

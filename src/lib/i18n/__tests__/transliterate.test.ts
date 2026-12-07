@@ -99,3 +99,25 @@ describe('ICU messages', () => {
     expect(latinToCyrillic('zagrada { i tekst')).toBe('заграда { и текст');
   });
 });
+
+describe('rich message tags', () => {
+  it('leaves the tag names of a rich message in Latin', () => {
+    expect(latinToCyrillic('Pročitao sam <privacy>politiku privatnosti</privacy>.')).toBe(
+      'Прочитао сам <privacy>политику приватности</privacy>.',
+    );
+  });
+
+  it('converts the words between the tags, tag by tag', () => {
+    expect(latinToCyrillic('Vidite <link>uslove</link> i <b>cenovnik</b>.')).toBe(
+      'Видите <link>услове</link> и <b>ценовник</b>.',
+    );
+  });
+
+  it('does not mistake a comparison for a tag', () => {
+    expect(latinToCyrillic('manje od 5 < 6 i veće')).toBe('мање од 5 < 6 и веће');
+  });
+
+  it('keeps a tag name with a hyphen or a digit in it', () => {
+    expect(latinToCyrillic('<cta-2>Javite se</cta-2>')).toBe('<cta-2>Јавите се</cta-2>');
+  });
+});

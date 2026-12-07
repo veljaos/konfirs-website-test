@@ -68,7 +68,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {settings?.announcement?.enabled ? (
-        <AnnouncementBar text={settings.announcement.text} href={settings.announcement.href} />
+        <AnnouncementBar
+          text={settings.announcement.text}
+          href={settings.announcement.href}
+          label={t('common.announcement')}
+        />
       ) : null}
 
       <Header

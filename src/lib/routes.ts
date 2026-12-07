@@ -87,7 +87,7 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   kalkulatori: { index: false, children: true },
   dokumenti: { index: false, children: true },
   'baza-znanja': { index: false, children: true },
-  'knjigovodstvo-za': { index: false, children: true },
+  'knjigovodstvo-za': { index: true, children: true },
   recnik: { index: true, children: true },
   studije: { index: false, children: true },
   'kalendar-rokova': { index: true, children: false },
@@ -97,7 +97,7 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   pretraga: { index: true, children: false },
   kursevi: { index: true, children: true },
   nalog: { index: true, children: true },
-  bilten: { index: false, children: true },
+  bilten: { index: true, children: true },
 };
 
 /**

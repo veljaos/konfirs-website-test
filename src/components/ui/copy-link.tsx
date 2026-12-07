@@ -34,7 +34,12 @@ export function CopyLink({
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <code className="min-w-0 flex-1 overflow-x-auto rounded-[var(--radius-sm)] border border-border bg-bg-sunken px-3 py-2 text-sm">
+      {/* A box that scrolls sideways has to be reachable from the keyboard,
+          or the end of a long address is readable only with a mouse. */}
+      <code
+        tabIndex={0}
+        className="min-w-0 flex-1 overflow-x-auto rounded-[var(--radius-sm)] border border-border bg-bg-sunken px-3 py-2 text-sm"
+      >
         {value}
       </code>
       <div className="flex shrink-0 gap-2">
