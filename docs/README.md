@@ -107,6 +107,42 @@ Adding a section type is three places: a block config in
 in the map in `src/components/blocks/render-blocks.tsx`. `/_blocks` shows
 whether you missed one.
 
+## Adding a language
+
+Five steps, in this order. They were found by adding `sl` to a working
+checkout, seeing it serve `/sl` on every host, and taking it out again.
+
+1. **`src/lib/i18n/locales.ts`** — the code in `LOCALES`, and an entry in
+   `LOCALE_META` with the label as it is written in that language and the
+   BCP 47 tag for `lang` and `hreflang`.
+2. **`messages/<code>.json`** — the whole catalogue. A missing key is a crash
+   in production and a silent fallback in development, and the test in
+   `src/lib/i18n/__tests__/messages.test.ts` refuses a key that is in one
+   language and not the other, so start from `en.json` and translate.
+3. **`pnpm generate:types`** — Payload generates the union every query is
+   typed against. Skip this and `pnpm typecheck` fails in a dozen places with
+   "not assignable to `'sr' | 'en'`"; it is not a code change, it is a
+   generated file nobody edits by hand.
+4. **The launch-set assertion** in `messages.test.ts` ("has one file per
+   locale"), which pins the list on purpose so that a language cannot be
+   added by accident.
+5. **Start the application once** against the database. Payload stores the
+   locale as an enum value in every localized table and adds the new one on
+   the next schema push, without asking anything.
+
+Nothing else. The proxy, the prefix in the address, the language switcher,
+`hreflang`, the canonical and the Payload admin all read the same list. The
+Cyrillic rendering is not affected, because it is a script of `sr` rather
+than a locale of its own.
+
+Taking a language out again is the same five steps in reverse, with one
+remainder: the value stays in the database's locale enums, because Postgres
+does not drop an enum value. It is unreachable once the code is gone.
+
+That exercise also found a real fault: `pageHref` in the blog index had
+`'sr' | 'en'` typed into it by hand rather than `Locale`. It is `Locale` now,
+and it is the sort of thing only this exercise finds.
+
 ## What is not built yet
 
 Block A laid the foundation and Block B is building the pages on top of it.

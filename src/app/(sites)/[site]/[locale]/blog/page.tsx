@@ -6,7 +6,7 @@ import { localePath } from '@/lib/i18n/paths';
 import { listByCollection, listPosts } from '@/lib/payload/queries';
 import { serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { isLocale } from '@/lib/i18n/locales';
+import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { isSiteKey } from '@/lib/site';
 import { applyScript } from '@/lib/i18n/script';
 import { blogContext, toCards } from './_lib';
@@ -107,7 +107,7 @@ export default async function BlogIndex({
   );
 }
 
-function pageHref(locale: 'sr' | 'en', page: number): string {
+function pageHref(locale: Locale, page: number): string {
   const path = localePath('/blog', locale);
   return page <= 1 ? path : `${path}?strana=${page}`;
 }
