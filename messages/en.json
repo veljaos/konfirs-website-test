@@ -960,5 +960,55 @@
     "notPayableBody": "The pro forma is recorded, but without an account to pay into we cannot collect it. Write to office@konfirs.com.",
     "issuedBy": "Issued by {who}",
     "writtenOnly": "We write, we do not call. office@konfirs.com"
+  },
+  "downloads": {
+    "intro": "The documents your account can open, and what you have already taken.",
+    "available": "Available to you",
+    "nothingYet": "There are no documents on this site yet.",
+    "download": "Download",
+    "history": "What you downloaded",
+    "historyEmpty": "You have not downloaded anything yet.",
+    "noConsent": "We do not keep a record of what you download, because you have not switched that on. If you do, the list starts filling from that moment."
+  },
+  "inquiries": {
+    "intro": "Everything you have sent us, from this address or from this account.",
+    "empty": "There is nothing from your address.",
+    "statuses": {
+      "new": "Received",
+      "answered": "Answered",
+      "won": "Closed",
+      "lost": "Closed"
+    },
+    "answeredAt": "answered {date}",
+    "writtenOnly": "Every inquiry is answered in writing, to your address. If something did not reach you, write to office@konfirs.com."
+  },
+  "data": {
+    "intro": "What we hold about you, what you have agreed to, and how to make it stop.",
+    "copyTitle": "A copy of your data",
+    "copyBody": "One JSON file: the account, inquiries, pro forma invoices, subscriptions and recorded actions. The password, the second-factor secret and the recovery codes are not in it, because a copy of those would only weaken the account.",
+    "copyAction": "Download my data",
+    "consentsTitle": "What you have agreed to",
+    "consentsBody": "Both can be changed whenever you like.",
+    "newsletter": "Newsletter",
+    "newsletterNote": "One message a month, about what has changed in the rules.",
+    "tracking": "Recording my actions",
+    "trackingNote": "With this on, we keep what you opened and downloaded, so we know what is useful to you. Switch it off and what was recorded is deleted.",
+    "save": "Save",
+    "saving": "Saving…",
+    "deleteTitle": "Deleting the account",
+    "deleteBody": "Deletion is a request, not a button: invoices have to be kept for as long as the law says, and everything else goes. We write when it is done.",
+    "deleteConfirm": "I understand that the account and access to the subscription end, and that invoices are kept for as long as the law requires.",
+    "deleteAction": "Ask for deletion",
+    "sending": "Sending…",
+    "notices": {
+      "consentsSaved": "Saved.",
+      "consentsSavedAndCleared": "Saved. The recorded actions have been deleted.",
+      "deletionRequested": "The request has been received. We write when it is done.",
+      "deletionPending": "A deletion request was recorded on {date}. We write when it is done."
+    },
+    "errors": {
+      "signInFirst": "Sign in and try again.",
+      "confirmFirst": "Tick the box to send the request."
+    }
   }
 }

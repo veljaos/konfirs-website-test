@@ -960,5 +960,55 @@
     "notPayableBody": "Predračun je zabeležen, ali bez računa za uplatu ne možemo da ga naplatimo. Pišite nam na office@konfirs.com.",
     "issuedBy": "Izdao: {who}",
     "writtenOnly": "Pišemo, ne zovemo. office@konfirs.com"
+  },
+  "downloads": {
+    "intro": "Ovde su dokumenti koje Vaš nalog može da otvori i spisak onoga što ste već preuzeli.",
+    "available": "Dostupno Vama",
+    "nothingYet": "Za sada nema dokumenata na ovom sajtu.",
+    "download": "Preuzmite",
+    "history": "Šta ste preuzeli",
+    "historyEmpty": "Još niste ništa preuzeli.",
+    "noConsent": "Ne čuvamo šta preuzimate, jer to niste uključili. Ako uključite, spisak će početi da se puni od tog trenutka."
+  },
+  "inquiries": {
+    "intro": "Sve što ste nam poslali, sa ove adrese ili iz ovog naloga.",
+    "empty": "Nema upita sa Vaše adrese.",
+    "statuses": {
+      "new": "Primljeno",
+      "answered": "Odgovoreno",
+      "won": "Zatvoreno",
+      "lost": "Zatvoreno"
+    },
+    "answeredAt": "odgovoreno {date}",
+    "writtenOnly": "Na svaki upit odgovaramo pisano, na Vašu e-adresu. Ako Vam nešto nije stiglo, pišite na office@konfirs.com."
+  },
+  "data": {
+    "intro": "Šta imamo o Vama, šta ste nam dozvolili i kako da to prestane.",
+    "copyTitle": "Kopija Vaših podataka",
+    "copyBody": "Preuzimate jedan JSON fajl: nalog, upiti, predračuni, pretplate i zabeležene radnje. Lozinka, tajna za drugi korak i rezervni kodovi nisu u njemu, jer bi kopija tih podataka samo oslabila nalog.",
+    "copyAction": "Preuzmite moje podatke",
+    "consentsTitle": "Šta ste dozvolili",
+    "consentsBody": "Oba možete da promenite kad god hoćete.",
+    "newsletter": "Bilten",
+    "newsletterNote": "Jedna poruka mesečno, sa onim što se promenilo u propisima.",
+    "tracking": "Praćenje mojih radnji",
+    "trackingNote": "Ako je uključeno, pamtimo šta ste otvarali i preuzimali, da bismo znali šta Vam je korisno. Kad isključite, zabeleženo brišemo.",
+    "save": "Sačuvajte",
+    "saving": "Čuvamo…",
+    "deleteTitle": "Brisanje naloga",
+    "deleteBody": "Brisanje je zahtev, ne dugme: predračune i račune zakon traži da čuvamo određeno vreme, a sve ostalo brišemo. Javljamo se pisano kada bude urađeno.",
+    "deleteConfirm": "Razumem da se nalog i pristup pretplati gase, a da računi ostaju onoliko koliko zakon traži.",
+    "deleteAction": "Zatražite brisanje",
+    "sending": "Šaljemo…",
+    "notices": {
+      "consentsSaved": "Sačuvano.",
+      "consentsSavedAndCleared": "Sačuvano. Zabeležene radnje su obrisane.",
+      "deletionRequested": "Zahtev je primljen. Javljamo se pisano kada bude urađeno.",
+      "deletionPending": "Zahtev za brisanje je zabeležen {date}. Javljamo se pisano kada bude urađeno."
+    },
+    "errors": {
+      "signInFirst": "Prijavite se pa probajte ponovo.",
+      "confirmFirst": "Potvrdite kvadratić da biste poslali zahtev."
+    }
   }
 }
