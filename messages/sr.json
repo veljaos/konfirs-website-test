@@ -816,7 +816,8 @@
     "next": {
       "title": "Odavde dalje",
       "glossary": "Ceo rečnik pojmova",
-      "glossaryNote": "Svaki pojam iz ovog primera je objašnjen i u rečniku, jednom rečenicom."
+      "glossaryNote": "Svaki pojam iz ovog primera je objašnjen i u rečniku, jednom rečenicom.",
+      "series": "Serija na blogu: Čitanje bilansa"
     }
   }
 }

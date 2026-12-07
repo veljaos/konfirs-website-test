@@ -18,9 +18,13 @@ import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { docBySlug } from '@/lib/payload/queries';
 import { isSiteKey } from '@/lib/site';
 
 export const revalidate = 86400;
+
+/** The blog series that reads a balance sheet at length, if it exists. */
+const SERIES_SLUG = 'citanje-bilansa';
 
 /**
  * One worked set of statements, every line openable.
@@ -46,6 +50,10 @@ export default async function BalanceGuidePage({
 
   const t = await getTranslations('statements');
   const cta = await getTranslations('postCta');
+
+  // The blog walks the same ground at length. Link it only if it is there:
+  // a series an editor removes should not leave a dead link behind.
+  const series = await docBySlug('series', SERIES_SLUG, locale, site);
 
   return (
     <div className="section">
@@ -83,14 +91,26 @@ export default async function BalanceGuidePage({
         <section className="mt-16 measure">
           <h2 className="text-2xl">{t('next.title')}</h2>
           <p className="mt-3 text-muted">{t('next.glossaryNote')}</p>
-          <p className="mt-3">
-            <Link
-              href={localePath('/recnik', locale)}
-              className="text-accent underline underline-offset-4"
-            >
-              {t('next.glossary')}
-            </Link>
-          </p>
+          <ul className="mt-3 flex flex-col gap-2">
+            <li>
+              <Link
+                href={localePath('/recnik', locale)}
+                className="text-accent underline underline-offset-4"
+              >
+                {t('next.glossary')}
+              </Link>
+            </li>
+            {series ? (
+              <li>
+                <Link
+                  href={localePath(`/blog/serija/${SERIES_SLUG}`, locale)}
+                  className="text-accent underline underline-offset-4"
+                >
+                  {t('next.series')}
+                </Link>
+              </li>
+            ) : null}
+          </ul>
         </section>
 
         <div className="mt-16">

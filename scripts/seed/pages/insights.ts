@@ -5,9 +5,7 @@ import {
   faq,
   features,
   form,
-  glossaryList,
   hero,
-  postList,
   pricing,
   proof,
   prose,
@@ -135,43 +133,6 @@ export const insightsPages: PageBuilder = (refs) => [
         ],
       }),
       caseStudyList({ heading: 'Iz prakse', limit: 3 }),
-    ],
-  },
-
-  {
-    site: 'insights',
-    slug: 'kako-citati-bilans',
-    title: 'Kako čitati bilans',
-    seo: {
-      description: 'Red po red kroz bilans, sa objašnjenjem svake stavke jezikom bez žargona.',
-    },
-    blocks: [
-      hero({
-        heading: 'Kako čitati bilans, red po red',
-        lead: 'Prođite kroz primer bilansa i otvorite objašnjenje svake stavke. Bez žargona i bez pretpostavke da znate šta je konto.',
-        primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
-        secondaryCta: { label: 'Rečnik pojmova', href: '/recnik' },
-      }),
-      prose({
-        heading: 'Interaktivni primer',
-        paragraphs: [
-          placeholder(
-            'Ovde ide interaktivni bilans: klik ili dodir na stavku otvara objašnjenje. Komponenta se piše u Bloku B.',
-          ),
-        ],
-        variant: 'callout',
-      }),
-      postList({
-        heading: 'Serija: čitanje bilansa',
-        variant: 'series',
-        series: refs.series['insights/citanje-bilansa'],
-        count: 8,
-      }),
-      glossaryList({
-        heading: 'Pojmovi koji se javljaju',
-        variant: 'compact',
-        limit: 12,
-      }),
     ],
   },
 

@@ -816,7 +816,8 @@
     "next": {
       "title": "From here",
       "glossary": "The whole glossary",
-      "glossaryNote": "Every term in this example is explained in the glossary too, in one sentence."
+      "glossaryNote": "Every term in this example is explained in the glossary too, in one sentence.",
+      "series": "The blog series: reading a balance sheet"
     }
   }
 }
