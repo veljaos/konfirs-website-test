@@ -84,7 +84,13 @@
     "uploading": "Prenos",
     "removeFile": "Uklonite dokument",
     "stepOf": "Korak {current} od {total}",
-    "resumeNotice": "Nastavljate upitnik koji ste započeli. Odgovori su sačuvani."
+    "resumeNotice": "Nastavljate upitnik koji ste započeli. Odgovori su sačuvani.",
+    "chooseFiles": "Izaberite dokumente",
+    "uploadFailed": "Prenos nije uspeo. Pokušajte ponovo.",
+    "uploaded": "Preneto",
+    "fileCount": "{count, plural, one {# dokument} few {# dokumenta} other {# dokumenata}}",
+    "optional": "nije obavezno",
+    "fileRejected": "Dokument nije ispravan ili je oštećen. Pošaljite drugu kopiju."
   },
   "intake": {
     "title": "Upitnik",
@@ -102,7 +108,86 @@
     "vatStatus": "PDV",
     "payroll": "Zarade",
     "software": "Program koji koristite",
-    "biggestProblem": "Najveći problem"
+    "biggestProblem": "Najveći problem",
+    "nextStep": "Dalje",
+    "previousStep": "Nazad",
+    "progress": "Popunjeno {percent} %",
+    "hint1": "Ovo nam govori koja pravila važe za Vas.",
+    "hint2": "Da znamo da li je u pitanju knjigovodstvo, prelazak, osnivanje ili konsalting.",
+    "hint3": "Da vidimo zatečeno stanje i šta treba prvo da se sredi.",
+    "hint4": "Sa bruto bilansom odgovor je konkretan. Bez njega je načelan.",
+    "hint5": "Odgovaramo pisano, na Vašu e-adresu. Telefon ne koristimo.",
+    "allSteps": "Svi koraci su ispod, u jednoj formi.",
+    "savedLocally": "Odgovore čuvamo samo u ovom pregledaču, da možete da nastavite kasnije.",
+    "clearSaved": "Obrišite sačuvane odgovore",
+    "activityHint": "Počnite da kucate: lista predlaže delatnosti o kojima pišemo.",
+    "optionalStep": "Sve u ovom koraku je opciono.",
+    "chooseOne": "Izaberite jedno",
+    "payrollYes": "Obračunavamo zarade",
+    "problemText": "Opišite problem",
+    "documentsNote": "Primamo PDF, XLSX, XLS, CSV, PNG i JPG, do 25 MB po dokumentu, najviše deset dokumenata.",
+    "uploadsNeedScript": "Prilaganje dokumenata zahteva JavaScript. Bez njega pošaljite upitnik, pa dokumente na office@konfirs.com.",
+    "legalFormOptions": {
+      "doo": "d.o.o.",
+      "pausal": "Preduzetnik, paušalno",
+      "preduzetnik-knjige": "Preduzetnik, knjige",
+      "other": "Nešto drugo"
+    },
+    "employeesOptions": {
+      "0": "Nema zaposlenih",
+      "1-5": "1 do 5",
+      "6-20": "6 do 20",
+      "21-50": "21 do 50",
+      "50+": "Više od 50"
+    },
+    "needOptions": {
+      "knjigovodstvo": "Knjigovodstvo",
+      "prelazak": "Prelazak kod vas",
+      "osnivanje": "Osnivanje firme",
+      "konsalting": "Konsalting",
+      "other": "Nešto drugo"
+    },
+    "accountantOptions": {
+      "none": "Nemam knjigovođu",
+      "in-house": "Interno, u firmi",
+      "agency": "Agencija"
+    },
+    "vatOptions": {
+      "registered": "U sistemu PDV-a",
+      "not-registered": "Nisam u sistemu PDV-a",
+      "unsure": "Nisam siguran"
+    },
+    "problemOptions": {
+      "ne-znam-gde-stojim": "Ne znam gde stojim",
+      "kasne-informacije": "Informacije stižu previše kasno",
+      "strah-od-kazne": "Strah od kazne i greške",
+      "skupo-je": "Skupo je",
+      "ne-razumem-izvestaje": "Ne razumem izveštaje",
+      "knjigovodja-ne-odgovara": "Knjigovođa ne odgovara",
+      "other": "Nešto drugo"
+    },
+    "asks": {
+      "bruto-bilans": {
+        "label": "Bruto bilans",
+        "why": "Zaključni ili poslednji dostupan. Iz njega vidimo stanje bez nagađanja."
+      },
+      "bilans": {
+        "label": "Bilans stanja i bilans uspeha",
+        "why": "Da uporedimo prethodnu godinu sa tekućom."
+      },
+      "prijave": {
+        "label": "Poreske prijave",
+        "why": "Ako ih imate: da vidimo šta je predato i kako."
+      },
+      "ugovor": {
+        "label": "Ugovor sa sadašnjim knjigovođom",
+        "why": "Ako prelazite: da znamo rokove i obaveze iz ugovora."
+      },
+      "other": {
+        "label": "Nešto drugo",
+        "why": "Sve što mislite da je važno, a ne spada u gornje."
+      }
+    }
   },
   "search": {
     "title": "Pretraga",
@@ -329,7 +414,34 @@
     "why": "Zašto",
     "against": "Šta govori protiv",
     "restart": "Ispočetka",
-    "askUs": "Pitajte nas za Vaš slučaj"
+    "askUs": "Pitajte nas za Vaš slučaj",
+    "employeesYes": "Da, planiram zaposlene",
+    "employeesNo": "Ne, radim sam",
+    "partnersYes": "Da, sa partnerom",
+    "partnersNo": "Ne, sam sam",
+    "change": "Promenite odgovor",
+    "yourAnswers": "Vaši odgovori",
+    "settledByRule": "Ovo nije procena. Po zakonu druge forme ne dolaze u obzir.",
+    "opinionNote": "Deo razloga je naše mišljenje, a ne pravilo. Za Vaš slučaj pitajte nas.",
+    "reasons": {
+      "partnersTwoOwners": "Preduzetnik je jedno lice. Kad u posao ulazite sa nekim, ostaje d.o.o.",
+      "revenueOverLimit": "Promet preko šest miliona dinara u godini izlazi iz paušala.",
+      "revenueUnderLimit": "Promet do šest miliona dinara staje u paušal.",
+      "revenueUnsure": "Dok promet nije poznat, paušal je najmanje posla, ali limit treba pratiti.",
+      "costsHigh": "Troškove koje možete da dokažete računima paušal ne priznaje. Knjige ih priznaju.",
+      "costsLow": "Bez većih troškova knjige uglavnom donose samo više posla.",
+      "employeesPlanned": "Sa zaposlenima dolaze obračun zarada i veća odgovornost.",
+      "employeesNone": "Bez zaposlenih administracija ostaje mala.",
+      "clientsForeign": "Strani klijenti češće traže pravno lice i PDV broj.",
+      "clientsDomestic": "Domaće firme rade i sa paušalcem i sa d.o.o.",
+      "clientsConsumers": "Rad sa fizičkim licima nosi fiskalizaciju, u svakoj formi.",
+      "liabilityOwnProperty": "Preduzetnik odgovara celom svojom imovinom, d.o.o. do visine kapitala."
+    },
+    "summaries": {
+      "pausal": "Najmanje administracije: porez i doprinosi su poznati unapred, knjige se ne vode, ali troškovi se ne priznaju.",
+      "knjige": "Troškovi se priznaju i nema limita od šest miliona, ali knjige se vode i odgovarate celom svojom imovinom.",
+      "doo": "Odgovornost je ograničena na kapital i lakše je sa partnerima i stranim klijentima, ali administracije je najviše."
+    }
   },
   "calculatorsPage": {
     "lead": "Pet kalkulatora na parametrima koji važe za izabranu godinu. Rezultat je informativan.",
@@ -489,5 +601,15 @@
     "anonymous": "Ime firme nije objavljeno",
     "others": "Druge studije",
     "empty": "Još nema objavljenih studija."
+  },
+  "newsletter": {
+    "title": "Bilten",
+    "confirmedTitle": "Prijava je potvrđena",
+    "confirmedBody": "Dobijate jednu poruku mesečno. Odjava je u svakoj poruci, jedan klik.",
+    "unsubscribedTitle": "Odjavljeni ste",
+    "unsubscribedBody": "Bilten Vam više ne šaljemo. Ako se predomislite, prijavite se ponovo u podnožju sajta.",
+    "failedTitle": "Link više ne važi",
+    "failedBody": "Prijavite se ponovo u podnožju sajta, pa potvrdite iz nove poruke.",
+    "unsubscribe": "Odjavite se"
   }
 }

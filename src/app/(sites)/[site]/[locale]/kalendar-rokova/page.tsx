@@ -1,0 +1,142 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { DeadlineCalendar } from '@/components/deadlines/calendar';
+import { CopyLink } from '@/components/ui/copy-link';
+import {
+  forProfile,
+  isDeadlineProfile,
+  occurrencesForYear,
+  parseRules,
+  upcoming,
+  type DeadlineProfile,
+} from '@/lib/deadlines';
+import { isLocale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
+import { applyScript } from '@/lib/i18n/script';
+import { deadlines as deadlinesGlobal } from '@/lib/payload/queries';
+import { requestContext } from '@/lib/request-context';
+import { requireRoute, serves } from '@/lib/routes';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { isSiteKey, siteOrigin } from '@/lib/site';
+
+export const revalidate = 3600;
+
+/** The years offered. This one and the next, which is as far as rules are known. */
+function offeredYears(): number[] {
+  const now = new Date().getUTCFullYear();
+  return [now, now + 1];
+}
+
+/**
+ * The filing calendar. The rules live in the `deadlines` global; this page
+ * turns them into dates for one year and one profile, and offers the same
+ * thing as a feed a calendar app can subscribe to.
+ */
+export default async function DeadlineCalendarPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ site: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { site, locale } = await params;
+  if (!isSiteKey(site) || !isLocale(locale)) notFound();
+  requireRoute(site, 'kalendar-rokova');
+
+  const query = await searchParams;
+  const { script } = await requestContext();
+  const t = await getTranslations('deadlines');
+  const common = await getTranslations('common');
+
+  const askedProfile = first(query.profil);
+  const profile: DeadlineProfile | null = isDeadlineProfile(askedProfile) ? askedProfile : null;
+
+  const years = offeredYears();
+  const askedYear = Number(first(query.godina));
+  const year = years.includes(askedYear) ? askedYear : (years[0] as number);
+
+  const global = await deadlinesGlobal(locale);
+  const rules = parseRules(applyScript(global.items, locale, script));
+  const all = occurrencesForYear(rules, year);
+  const forThisProfile = forProfile(all, profile);
+  const today = new Date().toISOString().slice(0, 10);
+
+  const feedUrl = `${siteOrigin(site)}/kalendar-rokova.ics${profile ? `?profil=${profile}` : ''}`;
+
+  return (
+    <DeadlineCalendar
+      occurrences={forThisProfile}
+      upcoming={upcoming(forThisProfile, today, 5)}
+      profile={profile}
+      year={year}
+      years={years}
+      hrefFor={({ profile: nextProfile, year: nextYear }) => {
+        const search = new URLSearchParams();
+        if (nextProfile) search.set('profil', nextProfile);
+        if (nextYear !== years[0]) search.set('godina', String(nextYear));
+        const rest = search.toString();
+        return `${localePath('/kalendar-rokova', locale)}${rest ? `?${rest}` : ''}`;
+      }}
+      labels={{
+        title: t('title'),
+        lead: t('lead'),
+        holidayNote: t('holidayNote'),
+        profileLabel: t('profileLabel'),
+        profileAll: t('profileAll'),
+        profileName: (option) => t(profileKey(option)),
+        yearLabel: t('yearLabel'),
+        upcoming: t('upcoming'),
+        movedNote: (from) => t('movedNote', { from }),
+        authority: t('authority'),
+        form: t('form'),
+        empty: t('empty'),
+        months: common('months'),
+      }}
+      subscribe={
+        <div className="measure">
+          <h2 className="text-lg">{t('subscribe')}</h2>
+          <p className="mt-2 text-sm text-muted">{t('subscribeNote')}</p>
+          <div className="mt-4">
+            <CopyLink
+              value={feedUrl}
+              label={t('copyLink')}
+              copiedLabel={common('copied')}
+              openLabel={t('subscribe')}
+            />
+          </div>
+        </div>
+      }
+    />
+  );
+}
+
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function profileKey(profile: DeadlineProfile): string {
+  const camel = profile
+    .split('-')
+    .map((part, index) => (index === 0 ? part : part[0]?.toUpperCase() + part.slice(1)))
+    .join('');
+  return `profile${camel[0]?.toUpperCase()}${camel.slice(1)}`;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string }>;
+}): Promise<Metadata> {
+  const { site, locale } = await params;
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'kalendar-rokova')) return {};
+  const t = await getTranslations({ locale, namespace: 'deadlines' });
+
+  return pageMetadata({
+    site,
+    locale,
+    path: '/kalendar-rokova',
+    title: t('title'),
+    description: t('lead'),
+  });
+}

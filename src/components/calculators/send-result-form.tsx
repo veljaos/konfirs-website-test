@@ -9,7 +9,8 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ConsentCheckbox } from '@/components/forms/consent-checkbox';
 import { Honeypot } from '@/components/forms/honeypot';
-import { emptyFormState, submitLead } from '@/lib/forms/actions';
+import { submitLead } from '@/lib/forms/actions';
+import { emptyFormState } from '@/lib/forms/state';
 import type { SiteKey } from '@/lib/site';
 import type { ResultRow } from './calculator-shell';
 

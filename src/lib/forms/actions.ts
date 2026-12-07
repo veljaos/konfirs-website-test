@@ -15,7 +15,7 @@ import {
 import { track } from '@/lib/events/track';
 import { siteOrigin, type SiteKey } from '@/lib/site';
 import { checkForAutomation, HONEYPOT_FIELD, STARTED_AT_FIELD } from './anti-spam';
-import { LEAD_KIND_META, isLeadKind, type LeadKind } from './kinds';
+import { isLeadKind, type LeadKind } from './kinds';
 import { checkPib } from './pib';
 import {
   calculatorResultSchema,
@@ -23,18 +23,7 @@ import {
   resultRowsSchema,
   schemaForKind,
 } from './schemas';
-
-export interface FormState {
-  status: 'idle' | 'success' | 'error';
-  /** Field name to message key, for the labels in messages/*.json. */
-  errors?: Record<string, string>;
-  /** A general message key when the whole submission failed. */
-  message?: string;
-  /** Set on success, so a confirmation can name what was sent. */
-  reference?: string;
-}
-
-export const emptyFormState: FormState = { status: 'idle' };
+import type { FormState } from './state';
 
 const LABELS: Record<string, string> = {
   name: 'Ime i prezime',
@@ -394,8 +383,4 @@ async function subscribeToNewsletter(
     text: mail.text,
     tag: 'newsletter-optin',
   });
-}
-
-export async function leadKindLabel(kind: LeadKind): Promise<string> {
-  return LEAD_KIND_META[kind].label;
 }

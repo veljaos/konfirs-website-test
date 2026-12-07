@@ -28,6 +28,7 @@ export const CODE_ROUTES = [
   'pretraga',
   'kursevi',
   'nalog',
+  'bilten',
 ] as const;
 
 export type CodeRoute = (typeof CODE_ROUTES)[number];
@@ -44,11 +45,12 @@ const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
     'pausal-ili-doo',
     'pretraga',
     'nalog',
+    'bilten',
   ],
-  liro: ['blog', 'pretraga', 'nalog'],
-  intelligence: ['blog', 'studije', 'upitnik', 'pretraga', 'nalog'],
-  insights: ['blog', 'recnik', 'upitnik', 'pretraga', 'nalog'],
-  akademija: ['blog', 'kursevi', 'pretraga', 'nalog'],
+  liro: ['blog', 'pretraga', 'nalog', 'bilten'],
+  intelligence: ['blog', 'studije', 'pretraga', 'nalog', 'bilten'],
+  insights: ['blog', 'recnik', 'pretraga', 'nalog', 'bilten'],
+  akademija: ['blog', 'kursevi', 'pretraga', 'nalog', 'bilten'],
 };
 
 export function serves(site: SiteKey, route: CodeRoute): boolean {

@@ -1,5 +1,6 @@
 import { cache } from 'react';
-import type { Where } from 'payload';
+import { draftMode } from 'next/headers';
+import type { BasePayload, Where } from 'payload';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import type { SiteKey } from '@/lib/site';
 import { payloadClient } from './client';
@@ -10,9 +11,51 @@ import { payloadClient } from './client';
  *
  * `cache` deduplicates within a single render. Page-level caching is the
  * route's business: the collections' afterChange hooks clear the tags.
+ *
+ * Every read here passes `overrideAccess`, because the public site reads on
+ * behalf of a visitor who is nobody in particular and must not be subject to
+ * the admin's rules. That makes the published-only rule this file's own
+ * responsibility rather than the collection's, which is what `publishedOnly`
+ * below is for: without it an unpublished draft would be served to anyone who
+ * guessed its address.
  */
 
 type Doc = Record<string, unknown> & { id: string | number };
+
+/**
+ * True while an editor is previewing, from the cookie Payload's live preview
+ * sets through /api/preview. Reading `isEnabled` does not count as dynamic
+ * access, so pages keep their revalidate; calling `enable()` would, which is
+ * why only the preview route does that.
+ *
+ * Outside a request, in the seed script or a test, there is no store at all
+ * and the answer is simply no.
+ */
+const previewing = cache(async (): Promise<boolean> => {
+  try {
+    return (await draftMode()).isEnabled;
+  } catch {
+    return false;
+  }
+});
+
+/** Whether a collection keeps drafts, read from the config rather than a list. */
+function hasDrafts(payload: BasePayload, collection: string): boolean {
+  // The slug is chosen at runtime here, which the generated map cannot type.
+  const collections = payload.collections as Record<string, { config: { versions?: unknown } }>;
+  const versions = collections[collection]?.config.versions as
+    { drafts?: unknown } | false | undefined;
+  return typeof versions === 'object' && versions !== null && Boolean(versions.drafts);
+}
+
+/**
+ * The condition that keeps unpublished work off the public site, and nothing
+ * at all while previewing.
+ */
+async function publishedOnly(payload: BasePayload, collection: string): Promise<Where[]> {
+  if (await previewing()) return [];
+  return hasDrafts(payload, collection) ? [{ _status: { equals: 'published' } }] : [];
+}
 
 export const siteSettings = cache(async (site: SiteKey, locale: Locale) => {
   const payload = await payloadClient();
@@ -49,7 +92,14 @@ export const siteSettings = cache(async (site: SiteKey, locale: Locale) => {
  */
 export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Locale) => {
   const payload = await payloadClient();
-  const where: Where = { and: [{ site: { equals: site } }, { slug: { equals: slug } }] };
+  const draft = await previewing();
+  const where: Where = {
+    and: [
+      { site: { equals: site } },
+      { slug: { equals: slug } },
+      ...(await publishedOnly(payload, 'pages')),
+    ],
+  };
 
   const found = await payload.find({
     collection: 'pages',
@@ -57,6 +107,7 @@ export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Loca
     locale,
     depth: 3,
     limit: 1,
+    draft,
     overrideAccess: true,
   });
   if (found.docs[0]) return found.docs[0] as unknown as Doc;
@@ -69,6 +120,7 @@ export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Loca
     locale: DEFAULT_LOCALE,
     depth: 0,
     limit: 1,
+    draft,
     overrideAccess: true,
   });
   const fallback = byDefault.docs[0] as { id: string | number } | undefined;
@@ -79,6 +131,7 @@ export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Loca
     id: fallback.id,
     locale,
     depth: 3,
+    draft,
     overrideAccess: true,
   });
   return (translated as unknown as Doc | undefined) ?? null;
@@ -88,10 +141,17 @@ export const postBySlug = cache(async (site: SiteKey, slug: string, locale: Loca
   const payload = await payloadClient();
   const found = await payload.find({
     collection: 'posts',
-    where: { and: [{ site: { equals: site } }, { slug: { equals: slug } }] },
+    where: {
+      and: [
+        { site: { equals: site } },
+        { slug: { equals: slug } },
+        ...(await publishedOnly(payload, 'posts')),
+      ],
+    },
     locale,
     depth: 2,
     limit: 1,
+    draft: await previewing(),
     overrideAccess: true,
   });
   return (found.docs[0] as Doc | undefined) ?? null;
@@ -112,6 +172,7 @@ export const listPosts = cache(async (options: PostListOptions) => {
   const conditions: Where[] = [
     { site: { equals: options.site } },
     { publishedAt: { less_than_equal: new Date().toISOString() } },
+    ...(await publishedOnly(payload, 'posts')),
   ];
   if (options.categorySlug) conditions.push({ 'category.slug': { equals: options.categorySlug } });
   if (options.seriesId) conditions.push({ series: { equals: options.seriesId } });
@@ -141,7 +202,7 @@ export const listByCollection = cache(
     },
   ) => {
     const payload = await payloadClient();
-    const conditions: Where[] = [];
+    const conditions: Where[] = [...(await publishedOnly(payload, collection))];
     if (options.site) conditions.push({ site: { equals: options.site } });
     if (options.where) conditions.push(options.where as Where);
 
@@ -152,6 +213,7 @@ export const listByCollection = cache(
       limit: options.limit ?? 24,
       sort: options.sort as never,
       depth: 2,
+      draft: await previewing(),
       overrideAccess: true,
     });
 
@@ -172,7 +234,10 @@ export const listByCollection = cache(
 export const docBySlug = cache(
   async (collection: string, slug: string, locale: Locale, site?: SiteKey) => {
     const payload = await payloadClient();
-    const conditions: Where[] = [{ slug: { equals: slug } }];
+    const conditions: Where[] = [
+      { slug: { equals: slug } },
+      ...(await publishedOnly(payload, collection)),
+    ];
     if (site) conditions.push({ site: { equals: site } });
 
     const found = await payload.find({
@@ -181,6 +246,7 @@ export const docBySlug = cache(
       locale,
       depth: 2,
       limit: 1,
+      draft: await previewing(),
       overrideAccess: true,
     });
     return (found.docs[0] as Doc | undefined) ?? null;

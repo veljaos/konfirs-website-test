@@ -1,21 +1,10 @@
 import type { CollectionConfig } from 'payload';
+import { EVENT_KINDS } from '@/lib/events/kinds';
 import { SITE_KEYS, SITES } from '@/lib/site';
 import { adminOnly, anyone, noOne, ownedByUser } from '../access';
 
-export const USER_EVENT_KINDS = [
-  'page_view',
-  'calculator_used',
-  'document_downloaded',
-  'kb_opened',
-  'form_submitted',
-  'cta_clicked',
-  'search',
-  'login',
-  '2fa_enrolled',
-  '2fa_failed',
-  'recovery_used',
-  'password_changed',
-] as const;
+/** The list lives in lib/events/kinds so that code and database agree. */
+export const USER_EVENT_KINDS = EVENT_KINDS;
 
 /**
  * The second analytics layer: what a signed-in person who consented did, and

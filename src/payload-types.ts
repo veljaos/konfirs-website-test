@@ -1802,6 +1802,10 @@ export interface PrivateUpload {
    */
   askedFor?: ('bruto-bilans' | 'bilans' | 'prijave' | 'ugovor' | 'kartice' | 'other') | null;
   /**
+   * What the sender called the file. The name on disk is random, so that nothing a browser sends ever reaches a path.
+   */
+  originalName?: string | null;
+  /**
    * The scan hook is a no-op in v1; the field is here so adding one changes nothing else.
    */
   scanStatus?: ('not-scanned' | 'clean' | 'infected' | 'failed') | null;
@@ -1956,7 +1960,9 @@ export interface UserEvent {
     | '2fa_enrolled'
     | '2fa_failed'
     | 'recovery_used'
-    | 'password_changed';
+    | 'password_changed'
+    | 'newsletter_confirmed'
+    | 'newsletter_unsubscribed';
   user?: (number | null) | User;
   /**
    * A hash of the visit, not of the person. Deleted after thirty days.
@@ -3150,6 +3156,7 @@ export interface PrivateUploadsSelect<T extends boolean = true> {
   lead?: T;
   owner?: T;
   askedFor?: T;
+  originalName?: T;
   scanStatus?: T;
   deleteAfter?: T;
   updatedAt?: T;

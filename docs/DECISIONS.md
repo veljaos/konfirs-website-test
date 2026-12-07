@@ -215,3 +215,115 @@ escape that produces a literal underscore in the URL. The page serves
 `@eslint/eslintrc` under ESLint 10. `eslint.config.mjs` now spreads
 `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`,
 which are already flat configs, and `FlatCompat` is gone.
+
+## A `'use server'` file may export only functions
+
+`src/lib/forms/actions.ts` exported `emptyFormState`, a plain object, beside
+the server actions. Next 16 refuses that at module evaluation
+(`A "use server" file can only export async functions, found object`), and it
+took down every page that imported it, questionnaire and short forms alike.
+`FormState` and `emptyFormState` now live in `src/lib/forms/state.ts`, which
+both the actions and the client components import. `leadKindLabel`, an async
+function that only read a constant, went with it: in a `'use server'` file
+that was a network endpoint for a lookup.
+
+## The questionnaire is one form, not five
+
+`/upitnik` keeps every field in the document whichever step is on screen, and
+hides the rest with the `hidden` attribute. One submission therefore carries
+all five steps, and with scripting switched off the same markup reads as five
+headings down a long page with one button at the bottom. Which of the two a
+reader gets is decided by `useHydrated` in `src/lib/use-hydrated.ts`, a
+`useSyncExternalStore` that answers `false` on the server and `true` in a
+browser: an effect would show the long form for a frame before folding it up,
+and the lint rule against setting state in an effect is right to forbid it.
+
+Answers are kept in `localStorage`, written on every change and restored by a
+ref callback on the form rather than by rendering them, because the server
+has no business knowing what is in a visitor's browser, and because rendering
+them would be a hydration mismatch. They are dropped when the confirmation
+appears: a form that greets the next visit pre-filled with a request already
+answered is a bug, not a convenience.
+
+## Uploads go up a megabyte at a time
+
+`/api/upload` takes `begin`, `append`, `finish` and `cancel`. The progress bar
+moves on the bytes the server confirms it holds, not on a guess, which is what
+a trial balance over a phone connection needs. There is no session: a visitor
+attaches documents before they have an account. What stands in for one is that
+the id is random and generated on the server, that nothing the browser sends is
+ever used to build a path (the name it gives is kept as a label in
+`originalName`), that the row is created with no owner until the form is
+submitted, and that nothing under the private directory is served without an
+access check.
+
+Two refusals are worth naming. A chunk that would take the file past the size
+declared at `begin` is refused, because a browser that contradicts itself is
+not to be believed. And Payload validates a PDF's structure, not only its
+name: a file whose xref table is missing comes back as 422 `rejected`, which
+the form reports as a damaged document rather than as a failure of ours.
+
+## The chooser counts reasons, and the law comes first
+
+`/pausal-ili-doo` is five links, not a form: the answers are in the address, so
+a recommendation can be sent to a partner or an accountant, the back button
+works, and the page needs no scripting at all.
+
+`src/lib/chooser` separates two kinds of rule. A partnership cannot be a sole
+trader and revenue above the flat-rate limit cannot be taxed at the flat rate:
+those are facts, and they are applied as exclusions before anything is
+weighed, so counting can never recommend something that is not permitted. The
+rest are Konfirs's opinion, marked `judgement: true`, and the page says so.
+Reasons that pointed the other way are always shown. On a tie the simpler form
+wins, because the cost of the wrong simple form is lower than the cost of the
+wrong complicated one.
+
+**The wording of every judgement is Veljko's to confirm.**
+
+## Drafts were readable by anyone who knew the address
+
+`pages._status` defaults to `draft`, and every public query passes
+`overrideAccess: true`, which skips the collection's `publishedOrStaff` rule.
+Unpublished work was therefore being served. `lib/payload/queries.ts` now owns
+the rule itself: `publishedOnly` adds `_status = published` to every read of a
+collection that keeps drafts, and adds nothing while an editor is previewing.
+Whether a collection keeps drafts is read from the Payload config at runtime
+rather than from a list here, so the two cannot drift.
+
+Preview is `draftMode()`, set by `/api/preview` after it has checked that the
+person asking is staff. Reading `isEnabled` is not dynamic access in Next 16
+(only `enable()` and `disable()` are), so the pages keep their `revalidate`.
+
+## The share image is drawn without the brand face
+
+`/api/og` renders with the layout engine's own font. The brand faces are web
+fonts loaded by `next/font`, which are not readable from a route handler, and
+fetching a font file at render time would put a third party in the path of
+every link preview. The colours are in `src/lib/og/palette.ts`, with a test
+that fails if they drift from `tokens.css`. **The face changes in that one
+file once Veljko supplies the brand font files.**
+
+## E-mails are Serbian only in v1
+
+`src/lib/email/templates.ts` and the summary labels in
+`src/lib/forms/actions.ts` are written in Serbian and take no locale. An
+English-speaking sender therefore gets a Serbian confirmation. The forms now
+record the sender's locale with the lead, so the fix is a translation pass
+over one file and a lookup by locale; it is not done yet because every
+sentence in those templates makes a promise about response times, and the
+wording is Veljko's to confirm before it is worth translating twice.
+
+## One list of event kinds
+
+`USER_EVENT_KINDS` in the collection and `EventKind` in `track.ts` were two
+lists of the same thing, and a kind recorded by code could be refused by the
+database. Both now import `EVENT_KINDS` from `src/lib/events/kinds.ts`.
+
+## The newsletter token does two jobs
+
+It confirms the double opt-in and then stays on the row to sign the one-click
+unsubscribe link. The footer promises that leaving takes one click, and a link
+in an e-mail cannot ask anybody to sign in first. It is compared in constant
+time. A confirmed subscriber is a `users` row with `newsletter` set, as the
+brief asks; an address with no account gets a dormant one whose password
+nobody knows, reachable only through a password reset.

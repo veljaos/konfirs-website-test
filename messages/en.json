@@ -84,7 +84,13 @@
     "uploading": "Uploading",
     "removeFile": "Remove document",
     "stepOf": "Step {current} of {total}",
-    "resumeNotice": "You are continuing a questionnaire you started. Your answers were kept."
+    "resumeNotice": "You are continuing a questionnaire you started. Your answers were kept.",
+    "chooseFiles": "Choose files",
+    "uploadFailed": "The upload failed. Try again.",
+    "uploaded": "Uploaded",
+    "fileCount": "{count, plural, one {# file} other {# files}}",
+    "optional": "optional",
+    "fileRejected": "The file is not valid or is damaged. Send another copy."
   },
   "intake": {
     "title": "Questionnaire",
@@ -102,7 +108,86 @@
     "vatStatus": "VAT",
     "payroll": "Payroll",
     "software": "Software you use",
-    "biggestProblem": "Biggest problem"
+    "biggestProblem": "Biggest problem",
+    "nextStep": "Next",
+    "previousStep": "Back",
+    "progress": "{percent} % complete",
+    "hint1": "This tells us which rules apply to you.",
+    "hint2": "So we know whether this is bookkeeping, a switch, a new company or consulting.",
+    "hint3": "So we can see where you stand and what needs sorting first.",
+    "hint4": "With a trial balance the answer is concrete. Without one it stays general.",
+    "hint5": "We answer in writing, to your e-mail address. We do not use the telephone.",
+    "allSteps": "All the steps are below, in one form.",
+    "savedLocally": "Your answers are kept in this browser only, so you can come back to them.",
+    "clearSaved": "Clear the saved answers",
+    "activityHint": "Start typing: the list suggests the activities we write about.",
+    "optionalStep": "Everything in this step is optional.",
+    "chooseOne": "Choose one",
+    "payrollYes": "We run payroll",
+    "problemText": "Describe the problem",
+    "documentsNote": "We accept PDF, XLSX, XLS, CSV, PNG and JPG, up to 25 MB per file and ten files in all.",
+    "uploadsNeedScript": "Attaching documents needs JavaScript. Without it, send the questionnaire and then the documents to office@konfirs.com.",
+    "legalFormOptions": {
+      "doo": "Limited company (d.o.o.)",
+      "pausal": "Sole trader, flat-rate tax",
+      "preduzetnik-knjige": "Sole trader, full books",
+      "other": "Something else"
+    },
+    "employeesOptions": {
+      "0": "No employees",
+      "1-5": "1 to 5",
+      "6-20": "6 to 20",
+      "21-50": "21 to 50",
+      "50+": "More than 50"
+    },
+    "needOptions": {
+      "knjigovodstvo": "Bookkeeping",
+      "prelazak": "Switching to you",
+      "osnivanje": "Setting up a company",
+      "konsalting": "Consulting",
+      "other": "Something else"
+    },
+    "accountantOptions": {
+      "none": "I have no accountant",
+      "in-house": "In house",
+      "agency": "An agency"
+    },
+    "vatOptions": {
+      "registered": "Registered for VAT",
+      "not-registered": "Not registered for VAT",
+      "unsure": "Not sure"
+    },
+    "problemOptions": {
+      "ne-znam-gde-stojim": "I do not know where I stand",
+      "kasne-informacije": "The figures arrive too late",
+      "strah-od-kazne": "Fear of penalties and mistakes",
+      "skupo-je": "It costs too much",
+      "ne-razumem-izvestaje": "I do not understand the reports",
+      "knjigovodja-ne-odgovara": "My accountant does not reply",
+      "other": "Something else"
+    },
+    "asks": {
+      "bruto-bilans": {
+        "label": "Trial balance",
+        "why": "Closing or the latest you have. It shows us where you stand without guessing."
+      },
+      "bilans": {
+        "label": "Balance sheet and profit and loss",
+        "why": "So we can compare last year with this one."
+      },
+      "prijave": {
+        "label": "Tax returns",
+        "why": "If you have them: so we can see what was filed, and how."
+      },
+      "ugovor": {
+        "label": "Contract with your current accountant",
+        "why": "If you are switching: so we know the notice periods and obligations."
+      },
+      "other": {
+        "label": "Something else",
+        "why": "Anything you think matters that does not fit the list above."
+      }
+    }
   },
   "search": {
     "title": "Search",
@@ -329,7 +414,34 @@
     "why": "Why",
     "against": "What argues against it",
     "restart": "Start again",
-    "askUs": "Ask us about your case"
+    "askUs": "Ask us about your case",
+    "employeesYes": "Yes, I plan to hire",
+    "employeesNo": "No, I work alone",
+    "partnersYes": "Yes, with a partner",
+    "partnersNo": "No, on my own",
+    "change": "Change this answer",
+    "yourAnswers": "Your answers",
+    "settledByRule": "This is not a judgement. In law, the other forms are not open to you.",
+    "opinionNote": "Some of these reasons are our opinion rather than a rule. Ask us about your own case.",
+    "reasons": {
+      "partnersTwoOwners": "A sole trader is one person. Going into business with someone else leaves the limited company.",
+      "revenueOverLimit": "Revenue above six million dinars a year takes you out of the flat-rate regime.",
+      "revenueUnderLimit": "Revenue up to six million dinars a year fits the flat-rate regime.",
+      "revenueUnsure": "Until the revenue is known, the flat rate is the least work, but the limit has to be watched.",
+      "costsHigh": "The flat rate allows no deduction for costs you can prove. Full books do.",
+      "costsLow": "Without substantial costs, keeping books mostly means more work and nothing else.",
+      "employeesPlanned": "Employees bring payroll and more responsibility with them.",
+      "employeesNone": "With no employees the administration stays small.",
+      "clientsForeign": "Clients abroad more often expect a company and a VAT number.",
+      "clientsDomestic": "Domestic companies work with flat-rate sole traders and with companies alike.",
+      "clientsConsumers": "Selling to consumers brings fiscalisation, whichever form you choose.",
+      "liabilityOwnProperty": "A sole trader answers with everything they own; a company answers up to its capital."
+    },
+    "summaries": {
+      "pausal": "The least administration: the tax and contributions are known in advance and no books are kept, but costs are not deductible.",
+      "knjige": "Costs are deductible and there is no six-million limit, but books are kept and you answer with everything you own.",
+      "doo": "Liability is limited to the capital and partners and foreign clients are easier, but the administration is the heaviest."
+    }
   },
   "calculatorsPage": {
     "lead": "Five calculators, on the parameters that apply to the chosen year. The result is informative.",
@@ -489,5 +601,15 @@
     "anonymous": "The company's name is not published",
     "others": "Other case studies",
     "empty": "No case studies published yet."
+  },
+  "newsletter": {
+    "title": "Newsletter",
+    "confirmedTitle": "Your subscription is confirmed",
+    "confirmedBody": "You will get one message a month. Every message carries a one-click unsubscribe.",
+    "unsubscribedTitle": "You are unsubscribed",
+    "unsubscribedBody": "We will not send you the newsletter again. If you change your mind, sign up in the footer.",
+    "failedTitle": "This link is no longer valid",
+    "failedBody": "Sign up again in the footer, then confirm from the new message.",
+    "unsubscribe": "Unsubscribe"
   }
 }

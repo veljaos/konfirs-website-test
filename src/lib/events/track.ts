@@ -1,3 +1,4 @@
+import { AGGREGATE_SAFE, type EventKind } from './kinds';
 import { createHash } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
 import { payloadClient } from '@/lib/payload/client';
@@ -15,29 +16,6 @@ import type { SiteKey } from '@/lib/site';
  *  - the hash is salted with the Payload secret, so it cannot be turned back
  *    into an address even by us.
  */
-
-export type EventKind =
-  | 'page_view'
-  | 'calculator_used'
-  | 'document_downloaded'
-  | 'kb_opened'
-  | 'form_submitted'
-  | 'cta_clicked'
-  | 'search'
-  | 'login'
-  | '2fa_enrolled'
-  | '2fa_failed'
-  | 'recovery_used'
-  | 'password_changed';
-
-/** Events that may be recorded for a visitor with no account. */
-const AGGREGATE_SAFE: ReadonlySet<EventKind> = new Set([
-  'page_view',
-  'calculator_used',
-  'form_submitted',
-  'search',
-  'cta_clicked',
-]);
 
 export const VISIT_COOKIE = 'konfirs_visit';
 

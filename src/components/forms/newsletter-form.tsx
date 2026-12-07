@@ -9,7 +9,8 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ConsentCheckbox } from './consent-checkbox';
 import { Honeypot } from './honeypot';
-import { emptyFormState, submitLead } from '@/lib/forms/actions';
+import { submitLead } from '@/lib/forms/actions';
+import { emptyFormState } from '@/lib/forms/state';
 import type { SiteKey } from '@/lib/site';
 
 /** An address and a consent. Confirmed by e-mail before anything is sent. */

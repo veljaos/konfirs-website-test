@@ -108,16 +108,24 @@ whether you missed one.
 
 ## What is not built yet
 
-Block A is the foundation: hosts, routing, both scripts, the design system,
-the content model, the sections, the calculators' arithmetic, the forms and
-the seed. These addresses are linked from the shell and the seeded pages but
-are routes still to be written:
+Block A laid the foundation and Block B is building the pages on top of it.
+These addresses are linked from the shell or the seeded pages and are still
+to be written:
 
-- `/blog`, `/blog/[category]`, `/blog/[slug]`, `/blog/serija/[slug]`
-- `/kalkulatori/[slug]`, `/dokumenti/[slug]`, `/baza-znanja/[slug]`
-- `/knjigovodstvo-za/[industry]`, `/recnik/[term]`, `/studije/[slug]`
-- `/upitnik`, `/kalendar-rokova` and its iCal feed, `/pretraga`
-- `/nalog/*`, the members area, and everything behind it
+- `/pretraga`, which waits on the Meilisearch index (brief section 9)
+- the pages of liro, intelligence, insights and akademija beyond their home
+  page and blog: `/kursevi`, `/poredjenje/[competitor]`, `/changelog`,
+  `/arhiva-pitanja`, `/primeri-izvestaja`, `/kako-citati-bilans`,
+  `/jedno-pitanje`, `/probni-izvestaj`
+- `/nalog/*`, the members area, two-factor enrolment, plans, orders, the pro
+  forma PDF and the IPS QR
+- the newsletter job that actually sends the monthly message
+
+What Block B has added so far: the blog and its feed, the five calculators,
+documents, the knowledge base, the glossary, industries, case studies, the
+filing calendar and its iCal feed, the intake questionnaire with chunked
+uploads, the paušal-or-d.o.o. chooser, the share images, newsletter
+confirmation and unsubscription, and draft preview.
 
 ## Things that are decisions, not oversights
 
@@ -130,6 +138,15 @@ are routes still to be written:
 - **Prices, testimonials, the team and the 2027 tax table are not filled in.**
   They are the things only Veljko can supply, and inventing them would be
   worse than leaving them visible as gaps.
+- **The chooser's judgements are drafts.** `/pausal-ili-doo` separates what
+  the law settles from what Konfirs thinks; the second kind is wording to be
+  confirmed, and the page tells the reader as much.
+- **E-mails are Serbian only.** The templates make promises about response
+  times, and translating them before the wording is confirmed would mean
+  writing them twice.
+- **Share images use the layout engine's font,** because the brand faces are
+  not readable from a route handler. One file changes when the font files
+  arrive.
 
 `docs/DECISIONS.md` has the rest, including the places where the
 implementation departs from the build brief and why.

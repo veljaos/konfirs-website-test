@@ -9,7 +9,8 @@ import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { ConsentCheckbox } from './consent-checkbox';
 import { Honeypot } from './honeypot';
-import { emptyFormState, submitLead } from '@/lib/forms/actions';
+import { submitLead } from '@/lib/forms/actions';
+import { emptyFormState } from '@/lib/forms/state';
 import type { LeadKind } from '@/lib/forms/kinds';
 import type { SiteKey } from '@/lib/site';
 

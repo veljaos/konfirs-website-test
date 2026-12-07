@@ -63,6 +63,15 @@ export const PrivateUploads: CollectionConfig = {
       admin: { description: 'Which of the asks this file answers.' },
     },
     {
+      name: 'originalName',
+      type: 'text',
+      admin: {
+        readOnly: true,
+        description:
+          'What the sender called the file. The name on disk is random, so that nothing a browser sends ever reaches a path.',
+      },
+    },
+    {
       name: 'scanStatus',
       type: 'select',
       defaultValue: 'not-scanned',
