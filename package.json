@@ -26,7 +26,8 @@
     "reindex": "payload run scripts/reindex.ts",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "smoke": "bash scripts/smoke.sh"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

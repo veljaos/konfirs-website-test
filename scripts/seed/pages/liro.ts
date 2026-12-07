@@ -561,18 +561,4 @@ export const liroPages: PageBuilder = (refs) => [
       }),
     ],
   },
-
-  {
-    site: 'liro',
-    slug: 'blog',
-    title: 'Blog',
-    blocks: [
-      hero({
-        heading: 'Blog',
-        lead: 'O proizvodu, o radu sa knjigovođom i o tome zašto neke stvari namerno ne radimo.',
-        primaryCta: { label: 'Probajte Liro', href: '/probni' },
-      }),
-      postList({ heading: 'Najnovije', count: 12 }),
-    ],
-  },
 ];

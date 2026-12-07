@@ -1,7 +1,6 @@
 import { placeholder } from '../helpers';
 import {
   calculator,
-  comparison,
   cta,
   documentList,
   faq,
@@ -1075,66 +1074,6 @@ export const wwwPages: PageBuilder = (refs) => [
           { value: placeholder('broj'), label: 'tema' },
           { value: placeholder('broj'), label: 'dokumenata za pretplatnike' },
         ],
-      }),
-    ],
-  },
-
-  {
-    site: 'www',
-    // The interactive chooser is a code route; until it exists this document
-    // answers the same question with a comparison an editor can keep current.
-    slug: 'pausal-ili-doo',
-    title: 'Paušal ili d.o.o.',
-    seo: {
-      description:
-        'Razlika između paušala, knjiga i d.o.o., u jednoj tabeli, sa onim na čemu se odluka zaista lomi.',
-    },
-    blocks: [
-      hero({
-        heading: 'Paušal, knjige ili d.o.o.?',
-        lead: 'Odluka se lomi na troškovima i na odgovornosti, a ne na tome šta je uobičajeno. Ispod je razlika u jednoj tabeli.',
-        primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
-        secondaryCta: { label: 'Izračunajte paušal', href: '/kalkulatori/pausalni-porez' },
-      }),
-      comparison({
-        heading: 'Razlika u jednoj tabeli',
-        columns: [
-          { label: 'Paušal', highlighted: false },
-          { label: 'Preduzetnik sa knjigama' },
-          { label: 'd.o.o.', highlighted: false },
-        ],
-        variant: 'multiColumn',
-        rows: [
-          {
-            label: 'Porez se plaća na',
-            cells: [
-              { value: 'propisanu osnovicu' },
-              { value: 'razliku prihoda i troškova' },
-              { value: 'dobit firme' },
-            ],
-          },
-          {
-            label: 'Knjige',
-            cells: [
-              { value: 'ne vode se', tone: 'good' },
-              { value: 'vode se' },
-              { value: 'vode se, dvojno' },
-            ],
-          },
-          {
-            label: 'Odgovornost',
-            cells: [
-              { value: 'celom imovinom', tone: 'bad' },
-              { value: 'celom imovinom', tone: 'bad' },
-              { value: 'ograničena na kapital', tone: 'good' },
-            ],
-          },
-          {
-            label: 'Limit prihoda',
-            cells: [{ value: placeholder('iznos') }, { value: 'nema' }, { value: 'nema' }],
-          },
-        ],
-        note: placeholder('datum poslednje provere tabele'),
       }),
     ],
   },

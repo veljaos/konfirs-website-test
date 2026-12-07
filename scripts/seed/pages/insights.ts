@@ -177,24 +177,6 @@ export const insightsPages: PageBuilder = (refs) => [
 
   {
     site: 'insights',
-    slug: 'recnik',
-    title: 'Rečnik',
-    seo: {
-      description:
-        'Rečnik knjigovodstvenih i poreskih pojmova, svaki objašnjen jednom rečenicom bez žargona.',
-    },
-    blocks: [
-      hero({
-        heading: 'Rečnik: svaki pojam u jednoj rečenici',
-        lead: 'Ako objašnjenje zahteva drugi nepoznat pojam, objašnjenje nije dobro. Zato je svaka definicija napisana bez žargona.',
-        primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
-      }),
-      glossaryList({ heading: 'Pojmovi', variant: 'alphabet', limit: 0 }),
-    ],
-  },
-
-  {
-    site: 'insights',
     slug: 'cenovnik',
     title: 'Cenovnik',
     blocks: [
@@ -265,20 +247,6 @@ export const insightsPages: PageBuilder = (refs) => [
         formKind: 'trial-report',
         whatHappensNext: `Potvrđujemo prijem i pišemo Vam kada izveštaj bude gotov. ${PROMISE}`,
       }),
-    ],
-  },
-
-  {
-    site: 'insights',
-    slug: 'blog',
-    title: 'Blog',
-    blocks: [
-      hero({
-        heading: 'Blog',
-        lead: 'O čitanju brojeva, i o razlici između dobrog bilansa i dobrog poslovanja.',
-        primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
-      }),
-      postList({ heading: 'Najnovije', count: 12 }),
     ],
   },
 ];

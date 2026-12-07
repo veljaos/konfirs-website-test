@@ -327,3 +327,20 @@ in an e-mail cannot ask anybody to sign in first. It is compared in constant
 time. A confirmed subscriber is a `users` row with `newsletter` set, as the
 brief asks; an address with no account gets a dormant one whose password
 nobody knows, reachable only through a password reset.
+
+## An address code answers at is refused to an editor
+
+Next matches a folder in the route tree before the catch-all that renders
+`pages`, so a document saved at `/upitnik` is never seen by anybody: the
+questionnaire answers instead. The seed had put five such documents in the
+database, at `liro/blog`, `intelligence/blog`, `insights/blog`,
+`insights/recnik` and `www/pausal-ili-doo`, and they were already invisible.
+They are gone from the seed and from the database, and `reservedSlug` on the
+`pages` collection now refuses the save with a message that says why.
+
+It refuses only what code really renders, which is not the same as the list
+of code routes. `/dokumenti` is an editor's page with an introduction on it
+over a code-rendered detail route, and so are `/kalkulatori`, `/baza-znanja`
+and `/studije`. The `RENDERED` table in `src/lib/routes.ts` says, per route,
+whether the index, the children, or both belong to code. `/kursevi` is false
+on both lines today and flips when the course routes are written.

@@ -69,3 +69,48 @@ export function sitesServing(route: CodeRoute): SiteKey[] {
 export function requireRoute(site: SiteKey, route: CodeRoute): void {
   if (!serves(site, route)) notFound();
 }
+
+/**
+ * Which part of a route the application renders itself.
+ *
+ * `index` is the route's own address, `children` everything under it. The
+ * distinction matters because several sections are an editor's page over a
+ * code-rendered detail route: `/dokumenti` is a `pages` document with an
+ * introduction on it, while `/dokumenti/ugovor-o-delu` is built from the
+ * collection. Next matches the folder in the route tree before the catch-all
+ * that renders pages, so a document saved where code already answers is never
+ * seen by anyone.
+ */
+const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
+  blog: { index: true, children: true },
+  kalkulatori: { index: false, children: true },
+  dokumenti: { index: false, children: true },
+  'baza-znanja': { index: false, children: true },
+  'knjigovodstvo-za': { index: false, children: true },
+  recnik: { index: true, children: true },
+  studije: { index: false, children: true },
+  'kalendar-rokova': { index: true, children: false },
+  upitnik: { index: true, children: false },
+  'pausal-ili-doo': { index: true, children: false },
+  pretraga: { index: true, children: false },
+  // The course index is still an editor's page; the detail route is not
+  // written yet either. Both flip to true together.
+  kursevi: { index: false, children: false },
+  nalog: { index: true, children: true },
+  bilten: { index: false, children: true },
+};
+
+/**
+ * Whether the application already answers at this path on this host, so that
+ * a `pages` document saved there would never be reached.
+ */
+export function isCodeRendered(site: SiteKey, slug: string): boolean {
+  const segments = slug.replace(/^\/+|\/+$/g, '').split('/');
+  const first = segments[0] ?? '';
+  if (!(CODE_ROUTES as readonly string[]).includes(first)) return false;
+
+  const route = first as CodeRoute;
+  if (!serves(site, route)) return false;
+
+  return segments.length === 1 ? RENDERED[route].index : RENDERED[route].children;
+}

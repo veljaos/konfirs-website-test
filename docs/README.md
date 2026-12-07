@@ -69,6 +69,7 @@ Two addresses worth knowing while building:
 | `pnpm verify`                          | Formatting, lint, types and tests. Run before committing.     |
 | `pnpm test`                            | Unit tests.                                                   |
 | `pnpm e2e`                             | Playwright tests.                                             |
+| `pnpm smoke`                           | Every address, against a running `pnpm dev`.                  |
 | `pnpm generate:types`                  | Regenerate `src/payload-types.ts` after a collection changes. |
 | `pnpm migrate:create` / `pnpm migrate` | Database migrations, for production.                          |
 

@@ -283,18 +283,4 @@ export const intelligencePages: PageBuilder = (refs) => [
       }),
     ],
   },
-
-  {
-    site: 'intelligence',
-    slug: 'blog',
-    title: 'Blog',
-    blocks: [
-      hero({
-        heading: 'Blog',
-        lead: 'O tome kako se brojevi prevode u odluku, i gde analiza najčešće omane.',
-        primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
-      }),
-      postList({ heading: 'Najnovije', count: 12 }),
-    ],
-  },
 ];

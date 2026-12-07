@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { anyone, editorForTheirSites, publishedOrStaff } from '../access';
 import { seoField, siteField, slugField, placeholderField } from '../fields/common';
 import { pageBlocks } from '../blocks';
+import { reservedSlug } from '../hooks/reserved-slug';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { revalidateAfterChange } from '../hooks/revalidate';
 
@@ -38,7 +39,7 @@ export const Pages: CollectionConfig = {
     readVersions: editorForTheirSites,
   },
   hooks: {
-    beforeValidate: [uniqueSlugPerSiteAndLocale('pages')],
+    beforeValidate: [reservedSlug, uniqueSlugPerSiteAndLocale('pages')],
     afterChange: [revalidateAfterChange('pages')],
   },
   fields: [
