@@ -470,5 +470,24 @@
     "intelligence": "An answer to one business question, in seven days",
     "insights": "Reports an owner understands",
     "akademija": "Courses and certificates"
+  },
+  "paywall": {
+    "loginTitle": "This needs an account",
+    "loginBody": "An account is free and takes two steps. After signing in we bring you back to this page.",
+    "loginAction": "Sign in",
+    "subscriptionTitle": "This part is for subscribers",
+    "subscriptionBody": "The summary is open to everyone. The full text, with its source and how it applies, opens with a subscription.",
+    "subscriptionAction": "Look at the subscription"
+  },
+  "caseStudies": {
+    "title": "Case studies",
+    "problem": "The problem",
+    "whatWeDid": "What we did",
+    "numbers": "Numbers",
+    "industry": "Trade",
+    "company": "Company",
+    "anonymous": "The company's name is not published",
+    "others": "Other case studies",
+    "empty": "No case studies published yet."
   }
 }

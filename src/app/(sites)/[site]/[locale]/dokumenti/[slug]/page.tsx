@@ -1,0 +1,171 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Download } from 'lucide-react';
+import { Paywall } from '@/components/access/paywall';
+import { ValidityBanner } from '@/components/blog/validity-banner';
+import { Section, SectionHeading } from '@/components/sections/section';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { accessVerdict } from '@/lib/access';
+import { currentViewer } from '@/lib/auth/viewer';
+import { isLocale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
+import { applyScript } from '@/lib/i18n/script';
+import { docBySlug, listByCollection } from '@/lib/payload/queries';
+import { requestContext } from '@/lib/request-context';
+import { requireRoute, serves } from '@/lib/routes';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { isSiteKey } from '@/lib/site';
+
+/**
+ * One document: what it is, who it is for, when it applies, and a button.
+ *
+ * The page itself is public even when the file is not, because a reader has
+ * to be able to find out that the thing exists and what it would cost them to
+ * reach it. The file is behind /api/download/[id], which asks the same
+ * function this page asks.
+ */
+export default async function DocumentPage({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string; slug: string }>;
+}) {
+  const { site, locale, slug } = await params;
+  if (!isSiteKey(site) || !isLocale(locale)) notFound();
+  requireRoute(site, 'dokumenti');
+  const { script } = await requestContext();
+
+  const found = await docBySlug('documents', slug, locale, site);
+  if (!found) notFound();
+
+  const row = applyScript(found, locale, script) as Record<string, unknown>;
+  const viewer = await currentViewer();
+  const verdict = accessVerdict(viewer, found as { access?: 'public' | 'email' | 'subscription' });
+
+  const t = await getTranslations('documents');
+  const blog = await getTranslations('blog');
+  const common = await getTranslations('common');
+  const wall = await getTranslations('paywall');
+
+  const category = typeof row.category === 'string' ? row.category : null;
+  const tags = (Array.isArray(row.tags) ? row.tags : []).map((entry) =>
+    String((entry as Record<string, unknown>).tag ?? ''),
+  );
+  const downloads = Number(row.downloadCount ?? 0);
+  const siblings = category
+    ? await listByCollection('documents', {
+        site,
+        locale,
+        limit: 8,
+        where: { category: { equals: found.category } },
+      })
+    : { docs: [] };
+
+  return (
+    <>
+      <Section spacing="tight">
+        <div className="mx-auto w-full max-w-[72ch]">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+            {category ? <Badge>{category}</Badge> : null}
+            {downloads > 0 ? <span>{t('downloadCount', { count: downloads })}</span> : null}
+            {typeof row.filesize === 'number' ? (
+              <span>
+                {t('fileSize')}: {Math.max(1, Math.round(row.filesize / 1024))} kB
+              </span>
+            ) : null}
+          </p>
+          <SectionHeading heading={String(row.title ?? '')} level={1} className="mt-3" />
+          <p className="measure text-lg text-muted">{String(row.description ?? '')}</p>
+
+          <div className="mt-6">
+            <ValidityBanner
+              validFrom={typeof row.validFrom === 'string' ? row.validFrom : null}
+              validUntil={typeof row.validUntil === 'string' ? row.validUntil : null}
+              labels={{
+                validFor: (year) => blog('validFor', { year }),
+                validUntil: (date) => blog('validUntil', { date }),
+              }}
+            />
+          </div>
+
+          <div className="mt-8">
+            {verdict.allowed ? (
+              <Button asChild size="lg">
+                <a href={`/api/download/${found.id}`} download>
+                  <Download aria-hidden />
+                  {common('download')}
+                </a>
+              </Button>
+            ) : (
+              <Paywall
+                verdict={verdict}
+                locale={locale}
+                labels={{
+                  loginTitle: wall('loginTitle'),
+                  loginBody: wall('loginBody'),
+                  loginAction: wall('loginAction'),
+                  subscriptionTitle: wall('subscriptionTitle'),
+                  subscriptionBody: wall('subscriptionBody'),
+                  subscriptionAction: wall('subscriptionAction'),
+                }}
+              />
+            )}
+          </div>
+
+          {tags.length ? (
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <li key={tag}>
+                  <Badge>{tag}</Badge>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </Section>
+
+      {siblings.docs.length > 1 ? (
+        <Section tone="sunken">
+          <h2 className="mb-6 text-xl">{t('related')}</h2>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {(applyScript(siblings.docs, locale, script) as Record<string, unknown>[])
+              .filter((other) => String(other.slug) !== slug)
+              .map((other) => (
+                <li key={String(other.id)}>
+                  <a
+                    href={localePath(`/dokumenti/${String(other.slug)}`, locale)}
+                    className="block h-full rounded-[var(--radius)] border border-border bg-bg-raised p-4 transition-colors hover:border-accent"
+                  >
+                    <span className="block font-medium">{String(other.title ?? '')}</span>
+                    <span className="mt-1 block text-sm text-muted">
+                      {String(other.description ?? '')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { site, locale, slug } = await params;
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'dokumenti')) return {};
+  const row = await docBySlug('documents', slug, locale, site);
+  if (!row) return {};
+
+  return pageMetadata({
+    site,
+    locale,
+    path: `/dokumenti/${slug}`,
+    title: String(row.title ?? ''),
+    description: typeof row.description === 'string' ? row.description : null,
+  });
+}

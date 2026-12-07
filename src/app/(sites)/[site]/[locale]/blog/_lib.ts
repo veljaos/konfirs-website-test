@@ -4,6 +4,7 @@ import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { applyScript } from '@/lib/i18n/script';
 import type { PostCard } from '@/components/sections/post-list';
 import { requestContext } from '@/lib/request-context';
+import { requireRoute } from '@/lib/routes';
 import { readingMinutes } from '@/lib/reading-time';
 import { isSiteKey, type SiteKey } from '@/lib/site';
 
@@ -12,10 +13,14 @@ import { isSiteKey, type SiteKey } from '@/lib/site';
  * checked, the reader's script known, and the two label functions the post
  * list takes. Kept here rather than repeated in four files.
  *
+ * It also decides whether this host has a blog at all, which is the one
+ * question every blog route has to ask before anything else.
+ *
  * This is a private folder by Next's rules (`_lib`), so it is not a route.
  */
 export async function blogContext(site: string, locale: string) {
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
+  requireRoute(site, 'blog');
   const { script } = await requestContext();
   const t = await getTranslations('blog');
   const index = await getTranslations('blogIndex');

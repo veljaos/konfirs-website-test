@@ -1,0 +1,221 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Download } from 'lucide-react';
+import { Paywall } from '@/components/access/paywall';
+import { ValidityBanner } from '@/components/blog/validity-banner';
+import { Prose } from '@/components/content/prose';
+import { Section, SectionHeading } from '@/components/sections/section';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { accessVerdict } from '@/lib/access';
+import { currentViewer } from '@/lib/auth/viewer';
+import { track } from '@/lib/events/track';
+import { formatDateLong, isoDate } from '@/lib/i18n/format';
+import { isLocale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
+import { applyScript } from '@/lib/i18n/script';
+import { docBySlug, listByCollection } from '@/lib/payload/queries';
+import { requestContext } from '@/lib/request-context';
+import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
+import { requireRoute, serves } from '@/lib/routes';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { isSiteKey } from '@/lib/site';
+
+/**
+ * One entry in the paid archive: an opinion, a ruling, and what it changes in
+ * practice.
+ *
+ * The summary, the source and the date are public and indexed, because that
+ * is what a search engine and a prospective subscriber should be able to see.
+ * The body is for subscribers. The split is not cosmetic: the body is not
+ * rendered at all for a reader who may not have it, so it is not in the page
+ * source either.
+ */
+export default async function KnowledgeBaseEntry({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string; slug: string }>;
+}) {
+  const { site, locale, slug } = await params;
+  if (!isSiteKey(site) || !isLocale(locale)) notFound();
+  requireRoute(site, 'baza-znanja');
+  const { script } = await requestContext();
+
+  const found = await docBySlug('knowledgeBase', slug, locale, site);
+  if (!found) notFound();
+
+  const row = applyScript(found, locale, script) as Record<string, unknown>;
+  const viewer = await currentViewer();
+  const verdict = accessVerdict(viewer, found as { access?: 'public' | 'email' | 'subscription' });
+
+  const t = await getTranslations('kb');
+  const blog = await getTranslations('blog');
+  const common = await getTranslations('common');
+  const wall = await getTranslations('paywall');
+
+  await track({
+    kind: 'kb_opened',
+    site,
+    path: `/baza-znanja/${slug}`,
+    meta: { entry: slug, allowed: verdict.allowed },
+    user: viewer ? { id: viewer.id, eventTrackingConsent: viewer.eventTrackingConsent } : null,
+  });
+
+  const topics = (Array.isArray(row.topics) ? row.topics : []).map((entry) =>
+    String((entry as Record<string, unknown>).topic ?? ''),
+  );
+  const file = asRow(row.file);
+  const related = await listByCollection('knowledgeBase', {
+    site,
+    locale,
+    limit: 6,
+    sort: '-date',
+  });
+
+  const summary = (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+        {t('summaryHeading')}
+      </p>
+      <p className="measure mt-2 text-lg">{String(row.summary ?? '')}</p>
+    </div>
+  );
+
+  return (
+    <>
+      <JsonLdScript
+        data={breadcrumbJsonLd(
+          [
+            { label: t('title'), path: '/baza-znanja' },
+            { label: String(row.title ?? ''), path: `/baza-znanja/${slug}` },
+          ],
+          site,
+          locale,
+        )}
+      />
+
+      <Section spacing="tight">
+        <div className="mx-auto w-full max-w-[72ch]">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            <span>
+              {t('source')}: {String(row.source ?? '')}
+            </span>
+            {row.date ? (
+              <time dateTime={isoDate(String(row.date))}>
+                {formatDateLong(String(row.date), locale)}
+              </time>
+            ) : null}
+          </p>
+          <SectionHeading heading={String(row.title ?? '')} level={1} className="mt-3" />
+
+          <div className="mb-8">
+            <ValidityBanner
+              validFrom={typeof row.validFrom === 'string' ? row.validFrom : null}
+              validUntil={typeof row.validUntil === 'string' ? row.validUntil : null}
+              labels={{
+                validFor: (year) => blog('validFor', { year }),
+                validUntil: (date) => blog('validUntil', { date }),
+              }}
+            />
+          </div>
+
+          {verdict.allowed ? (
+            <>
+              {summary}
+              <h2 className="mt-10 text-xl">{t('bodyHeading')}</h2>
+              <div className="mt-4">
+                <Prose content={row.body as never} />
+              </div>
+              {file?.id ? (
+                <p className="mt-8">
+                  <Button asChild variant="secondary">
+                    <a href={`/api/download/${String(file.id)}`} download>
+                      <Download aria-hidden />
+                      {t('attachment')}: {common('download')}
+                    </a>
+                  </Button>
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <Paywall
+              verdict={verdict}
+              locale={locale}
+              summary={summary}
+              labels={{
+                loginTitle: wall('loginTitle'),
+                loginBody: wall('loginBody'),
+                loginAction: wall('loginAction'),
+                subscriptionTitle: wall('subscriptionTitle'),
+                subscriptionBody: wall('subscriptionBody'),
+                subscriptionAction: wall('subscriptionAction'),
+              }}
+            />
+          )}
+
+          {topics.length ? (
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {topics.map((topic) => (
+                <li key={topic}>
+                  <Badge>{topic}</Badge>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </Section>
+
+      {related.docs.length > 1 ? (
+        <Section tone="sunken">
+          <h2 className="mb-6 text-xl">{t('related')}</h2>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {(applyScript(related.docs, locale, script) as Record<string, unknown>[])
+              .filter((other) => String(other.slug) !== slug)
+              .map((other) => (
+                <li key={String(other.id)}>
+                  <a
+                    href={localePath(`/baza-znanja/${String(other.slug)}`, locale)}
+                    className="block h-full rounded-[var(--radius)] border border-border bg-bg-raised p-4 transition-colors hover:border-accent"
+                  >
+                    <span className="block font-medium">{String(other.title ?? '')}</span>
+                    <span className="mt-1 block text-sm text-muted">
+                      {String(other.summary ?? '')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+function asRow(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { site, locale, slug } = await params;
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'baza-znanja')) return {};
+  const row = await docBySlug('knowledgeBase', slug, locale, site);
+  if (!row) return {};
+
+  return pageMetadata({
+    site,
+    locale,
+    path: `/baza-znanja/${slug}`,
+    title: String(row.title ?? ''),
+    description: typeof row.summary === 'string' ? row.summary : null,
+    type: 'article',
+    publishedAt: typeof row.date === 'string' ? row.date : null,
+  });
+}

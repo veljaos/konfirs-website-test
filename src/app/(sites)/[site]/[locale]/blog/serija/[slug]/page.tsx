@@ -7,6 +7,7 @@ import { Section, SectionHeading } from '@/components/sections/section';
 import { isLocale } from '@/lib/i18n/locales';
 import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listPosts } from '@/lib/payload/queries';
+import { serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
 import { blogContext, toCards } from '../../_lib';
@@ -64,7 +65,7 @@ export async function generateMetadata({
   params: Promise<{ site: string; locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { site, locale, slug } = await params;
-  if (!isSiteKey(site) || !isLocale(locale)) return {};
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'blog')) return {};
   const series = await docBySlug('series', slug, locale, site);
   if (!series) return {};
   const index = await getTranslations({ locale, namespace: 'blogIndex' });

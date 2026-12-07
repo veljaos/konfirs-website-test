@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import type { AccessLevel } from '@/lib/access';
 import { formatDate } from '@/lib/i18n/format';
 import type { Locale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
 
 export interface DocumentRow {
   id: string | number;
@@ -30,8 +31,11 @@ export interface DocumentListProps {
 
 /**
  * The list is the same for everyone: a locked document is shown with its
- * description and a word saying what it takes to open it. The file itself
- * goes through /api/download, which asks lib/access.
+ * description and a word saying what it takes to open it.
+ *
+ * The title goes to the document's own page, which explains what the thing is
+ * and, when it is locked, what it would take to open it. The arrow on the
+ * right is the file itself, through /api/download, which asks lib/access.
  */
 export function DocumentList({
   variant = 'list',
@@ -71,7 +75,7 @@ export function DocumentList({
               <div className="min-w-0 flex-1">
                 <h3 className="text-lg">
                   <a
-                    href={`/api/download/${document.id}`}
+                    href={localePath(`/dokumenti/${document.slug}`, locale)}
                     className="underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline"
                   >
                     {document.title}

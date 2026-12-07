@@ -1,0 +1,131 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Prose } from '@/components/content/prose';
+import { Section, SectionHeading } from '@/components/sections/section';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { isLocale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
+import { applyScript } from '@/lib/i18n/script';
+import { docBySlug } from '@/lib/payload/queries';
+import { requestContext } from '@/lib/request-context';
+import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
+import { requireRoute, serves } from '@/lib/routes';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { isSiteKey } from '@/lib/site';
+
+export const revalidate = 3600;
+
+/**
+ * One term. The sentence at the top is the definition rule 7 asks for: no
+ * jargon inside it, and short enough to be a tooltip elsewhere on the site.
+ */
+export default async function GlossaryTerm({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string; term: string }>;
+}) {
+  const { site, locale, term } = await params;
+  if (!isSiteKey(site) || !isLocale(locale)) notFound();
+  requireRoute(site, 'recnik');
+  const { script } = await requestContext();
+
+  const found = await docBySlug('glossary', term, locale, site);
+  if (!found) notFound();
+
+  const row = applyScript(found, locale, script) as Record<string, unknown>;
+  const t = await getTranslations('glossary');
+  const name = String(row.term ?? '');
+
+  const related = (Array.isArray(row.relatedTerms) ? row.relatedTerms : [])
+    .map((entry) => entry as Record<string, unknown>)
+    .filter((entry) => entry && typeof entry === 'object' && entry.term);
+
+  return (
+    <>
+      <JsonLdScript
+        data={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'DefinedTerm',
+            name,
+            description: String(row.oneLiner ?? ''),
+            inDefinedTermSet: {
+              '@type': 'DefinedTermSet',
+              name: t('title'),
+            },
+          },
+          breadcrumbJsonLd(
+            [
+              { label: t('title'), path: '/recnik' },
+              { label: name, path: `/recnik/${term}` },
+            ],
+            site,
+            locale,
+          ),
+        ]}
+      />
+
+      <Section spacing="tight">
+        <div className="mx-auto w-full max-w-[72ch]">
+          <SectionHeading heading={name} level={1} />
+          <p className="measure text-lg">{String(row.oneLiner ?? '')}</p>
+
+          {row.body ? (
+            <div className="mt-8">
+              <Prose content={row.body as never} />
+            </div>
+          ) : null}
+
+          {related.length ? (
+            <section className="mt-10 border-t border-border pt-6">
+              <h2 className="text-lg">{t('related')}</h2>
+              <ul className="mt-3 flex flex-col gap-2 text-sm">
+                {related.map((entry) => (
+                  <li key={String(entry.id)}>
+                    <a
+                      href={localePath(`/recnik/${String(entry.slug)}`, locale)}
+                      className="text-accent underline underline-offset-4"
+                    >
+                      {String(entry.term)}
+                    </a>
+                    <span className="ms-2 text-muted">{String(entry.oneLiner ?? '')}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <p className="mt-10">
+            <a
+              href={localePath('/recnik', locale)}
+              className="text-sm text-accent underline underline-offset-4"
+            >
+              {t('backToIndex')}
+            </a>
+          </p>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string; term: string }>;
+}): Promise<Metadata> {
+  const { site, locale, term } = await params;
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'recnik')) return {};
+  const row = await docBySlug('glossary', term, locale, site);
+  if (!row) return {};
+
+  return pageMetadata({
+    site,
+    locale,
+    path: `/recnik/${term}`,
+    title: String(row.term ?? ''),
+    description: typeof row.oneLiner === 'string' ? row.oneLiner : null,
+    seo: row.seo as Record<string, unknown> | undefined,
+  });
+}

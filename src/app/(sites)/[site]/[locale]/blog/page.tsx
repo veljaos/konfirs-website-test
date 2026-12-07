@@ -4,6 +4,7 @@ import { Section, SectionHeading } from '@/components/sections/section';
 import { Badge } from '@/components/ui/badge';
 import { localePath } from '@/lib/i18n/paths';
 import { listByCollection, listPosts } from '@/lib/payload/queries';
+import { serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isLocale } from '@/lib/i18n/locales';
 import { isSiteKey } from '@/lib/site';
@@ -117,7 +118,7 @@ export async function generateMetadata({
   params: Promise<{ site: string; locale: string }>;
 }): Promise<Metadata> {
   const { site, locale } = await params;
-  if (!isSiteKey(site) || !isLocale(locale)) return {};
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'blog')) return {};
   const { index } = await blogContext(site, locale);
   return pageMetadata({
     site,

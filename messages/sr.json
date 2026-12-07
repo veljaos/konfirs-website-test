@@ -470,5 +470,24 @@
     "intelligence": "Odgovor na jedno poslovno pitanje, u sedam dana",
     "insights": "Izveštaji koje vlasnik razume",
     "akademija": "Kursevi i sertifikati"
+  },
+  "paywall": {
+    "loginTitle": "Za ovo je potreban nalog",
+    "loginBody": "Nalog je besplatan i otvara se u dva koraka. Posle prijave Vas vraćamo na ovu stranu.",
+    "loginAction": "Prijavite se",
+    "subscriptionTitle": "Ovo je deo za pretplatnike",
+    "subscriptionBody": "Sažetak je dostupan svima. Ceo tekst, sa izvorom i primenom, otvara se uz pretplatu.",
+    "subscriptionAction": "Pogledajte pretplatu"
+  },
+  "caseStudies": {
+    "title": "Studije slučaja",
+    "problem": "Problem",
+    "whatWeDid": "Šta smo uradili",
+    "numbers": "Brojevi",
+    "industry": "Delatnost",
+    "company": "Firma",
+    "anonymous": "Ime firme nije objavljeno",
+    "others": "Druge studije",
+    "empty": "Još nema objavljenih studija."
   }
 }

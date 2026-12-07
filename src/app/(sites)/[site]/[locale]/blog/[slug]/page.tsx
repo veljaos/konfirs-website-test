@@ -23,6 +23,7 @@ import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listPosts, postBySlug } from '@/lib/payload/queries';
 import { needsTableOfContents, readingMinutes } from '@/lib/reading-time';
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/json-ld';
+import { serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { absoluteUrl } from '@/lib/i18n/paths';
 import { isSiteKey, type SiteKey } from '@/lib/site';
@@ -359,7 +360,7 @@ export async function generateMetadata({
   params: Promise<{ site: string; locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { site, locale, slug } = await params;
-  if (!isSiteKey(site) || !isLocale(locale)) return {};
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'blog')) return {};
 
   const category = await docBySlug('categories', slug, locale, site);
   if (category) {

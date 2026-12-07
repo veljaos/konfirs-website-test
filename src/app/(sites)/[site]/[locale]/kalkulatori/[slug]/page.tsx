@@ -12,6 +12,7 @@ import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
+import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
 
@@ -33,6 +34,7 @@ export default async function CalculatorPage({
   const { site, locale, slug } = await params;
   const query = await searchParams;
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
+  requireRoute(site, 'kalkulatori');
   const { script } = await requestContext();
 
   const found = await docBySlug('calculators', slug, locale, site);
@@ -111,7 +113,7 @@ export async function generateMetadata({
   params: Promise<{ site: string; locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { site, locale, slug } = await params;
-  if (!isSiteKey(site) || !isLocale(locale)) return {};
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'kalkulatori')) return {};
   const row = await docBySlug('calculators', slug, locale, site);
   if (!row) return {};
 
