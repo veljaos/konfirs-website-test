@@ -56,6 +56,7 @@ export const NEVER_CONVERTED_KEYS = new Set([
   // of "owners" turned into Cyrillic made a course for owners read as a
   // course for accountants.
   '_status',
+  'action',
   'audience',
   'chooseBy',
   'icon',

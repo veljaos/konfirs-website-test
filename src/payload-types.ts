@@ -92,6 +92,7 @@ export interface Config {
     orders: Order;
     newsletters: Newsletter;
     userEvents: UserEvent;
+    authAttempts: AuthAttempt;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -125,6 +126,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     userEvents: UserEventsSelect<false> | UserEventsSelect<true>;
+    authAttempts: AuthAttemptsSelect<false> | AuthAttemptsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -1982,6 +1984,21 @@ export interface UserEvent {
   at: string;
 }
 /**
+ * Failed sign-in attempts, counted. Written by the server, never by hand.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authAttempts".
+ */
+export interface AuthAttempt {
+  id: number;
+  action: 'login' | 'totp' | 'recovery' | 'reset' | 'register';
+  /**
+   * A hash. Not an address and not an e-mail.
+   */
+  key: string;
+  at: string;
+}
+/**
  * Old addresses that must keep working.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2125,6 +2142,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'userEvents';
         value: number | UserEvent;
+      } | null)
+    | ({
+        relationTo: 'authAttempts';
+        value: number | AuthAttempt;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -3266,6 +3287,15 @@ export interface UserEventsSelect<T extends boolean = true> {
   site?: T;
   path?: T;
   meta?: T;
+  at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authAttempts_select".
+ */
+export interface AuthAttemptsSelect<T extends boolean = true> {
+  action?: T;
+  key?: T;
   at?: T;
 }
 /**

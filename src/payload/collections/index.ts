@@ -22,6 +22,7 @@ import { Series } from './series';
 import { Services } from './services';
 import { Subscriptions } from './subscriptions';
 import { Testimonials } from './testimonials';
+import { AuthAttempts } from './auth-attempts';
 import { UserEvents } from './user-events';
 import { Users } from './users';
 
@@ -54,6 +55,7 @@ export const collections: CollectionConfig[] = [
   Orders,
   Newsletters,
   UserEvents,
+  AuthAttempts,
   // Settings
   Redirects,
 ];
