@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { adminOnly, ownedByUser } from '../access';
+import { proformaNumber } from '../hooks/proforma-number';
 
 /**
  * An order carries the pro forma invoice. The number is sequential within a
@@ -18,6 +19,7 @@ export const Orders: CollectionConfig = {
     defaultColumns: ['proformaNumber', 'user', 'amount', 'status', 'createdAt'],
   },
   access: { read: ownedByUser('user'), create: adminOnly, update: adminOnly, delete: adminOnly },
+  hooks: { beforeChange: [proformaNumber] },
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
     { name: 'plan', type: 'relationship', relationTo: 'plans', required: true },

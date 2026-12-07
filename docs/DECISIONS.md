@@ -469,3 +469,55 @@ expiry is part of the lookup now, so a spent or stale link is refused before
 anything else happens. Payload also empties the account's sessions when the
 password changes, which signs out every other device — the behaviour a reset
 should have.
+
+## The pro forma is a page, not a generated PDF
+
+A pro forma has somebody's name on it, and Serbian names have č, ć, š, ž and
+đ in them. The two ways to make a PDF here both cost something: a headless
+browser in production, or the hand-built writer the seed uses, which folds
+those letters to ASCII because Helvetica has no others. Neither is worth it
+when every browser prints a page to PDF with the letters intact and the
+layout already written.
+
+So `/nalog/pretplata/predracun/{number}` is the pro forma: a page the buyer
+reaches from their own account, with print rules that drop the header, the
+footer and the announcement bar. The `proformaPdf` field on the order is
+still there for the day an attached file is wanted, and nothing here is in
+its way.
+
+## The IPS QR code, and what is checked
+
+The code follows Annex 1 of the National Bank's decision on instant credit
+transfers and the bank's own validation note: `TAG:content` joined by a pipe
+that may never appear inside a field, an account as eighteen digits, an
+amount as `RSD3702,65`, a purpose of at most 35 characters on one line, and a
+reference under model 97 with its two control digits.
+
+The decision's English translation says "decimal point" and its own printed
+example says `I:RSD3702,65`. The comma is what the banks read, and the test
+suite builds that example back character for character — including its
+reference, whose control digits the model-97 calculation reproduces. That is
+the one example in the file this project did not write itself.
+
+What the tests cannot prove is that a particular banking application accepts
+a particular code. Scanning one with a real phone is the last check, and it
+needs a real account; `ipsProblems` says what is wrong with a string, never
+that a bank will take it.
+
+## Nothing is invoiced from an account nobody entered
+
+The billing settings start empty, because a bank account, a PIB and a matični
+broj are facts about a company and a pro forma with a guessed account on it
+is an instruction to send money to a stranger. With no account on file an
+order can still be placed and is still recorded, but the pro forma carries no
+QR code and no payment block, and both the subscription page and the pro
+forma say so in Serbian and point at `office@konfirs.com`. The server log
+says what is missing, in English, for whoever has to fill it in.
+
+## The locale is the second argument everywhere
+
+`formatMoney(total, locale)` printed `2.900 sr`, because money took the
+currency second and the locale third while every other function in that file
+took the locale second. The signature now matches the rest: value, locale,
+then currency. No call site passed a currency, so nothing else changed, and
+a test pins all three forms.

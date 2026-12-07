@@ -38,11 +38,17 @@ export function formatNumber(
   return negative ? `-${body}` : body;
 }
 
-/** Currency goes after the amount: `1.234,56 RSD`. */
+/**
+ * Currency goes after the amount: `1.234,56 RSD`.
+ *
+ * The locale is the second argument in every function here, currency last,
+ * so that `formatMoney(total, locale)` cannot quietly pass a language where a
+ * currency was meant and print `2.900 sr`.
+ */
 export function formatMoney(
   value: number,
-  currency = 'RSD',
   locale: Locale = DEFAULT_LOCALE,
+  currency = 'RSD',
 ): string {
   return `${formatNumber(value, { decimals: 2 }, locale)} ${currency}`;
 }
@@ -50,8 +56,8 @@ export function formatMoney(
 /** Whole dinars, the way a price is written on a page: `12.000 RSD`. */
 export function formatMoneyWhole(
   value: number,
-  currency = 'RSD',
   locale: Locale = DEFAULT_LOCALE,
+  currency = 'RSD',
 ): string {
   return `${formatNumber(value, { decimals: 0 }, locale)} ${currency}`;
 }

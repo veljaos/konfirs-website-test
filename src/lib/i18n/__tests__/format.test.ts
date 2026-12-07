@@ -27,6 +27,10 @@ describe('money', () => {
   it('puts the currency after the amount', () => {
     expect(formatMoney(1234.5)).toBe('1.234,50 RSD');
     expect(formatMoneyWhole(12000)).toBe('12.000 RSD');
+    // The locale is the second argument, as it is everywhere else here.
+    expect(formatMoney(1234.5, 'en')).toBe('1,234.50 RSD');
+    expect(formatMoneyWhole(12000, 'en')).toBe('12,000 RSD');
+    expect(formatMoneyWhole(12000, 'sr', 'EUR')).toBe('12.000 EUR');
   });
 });
 

@@ -291,3 +291,59 @@ export function verifyEmailMessage(verifyUrl: string): {
 
   return { subject, html, text };
 }
+
+/**
+ * The pro forma, as a message. The invoice itself stays on the site, behind
+ * the reader's own account, because it carries their PIB and their address
+ * and an e-mail is not a safe place for either.
+ */
+export function proformaEmail(options: {
+  number: string;
+  planName: string;
+  amount: string;
+  validUntil: string;
+  url: string;
+  payable: boolean;
+}): { subject: string; html: string; text: string } {
+  const subject = `Predračun ${options.number}`;
+  const rows: [string, string][] = [
+    ['Predračun', options.number],
+    ['Pretplata', options.planName],
+    ['Iznos', options.amount],
+    ['Plativo do', options.validUntil],
+  ];
+
+  const lines = options.payable
+    ? [
+        'Dobar dan,',
+        'predračun je spreman. Na njemu su podaci za uplatu i IPS QR kod, koji većina bankarskih aplikacija čita i sama popuni nalog.',
+        'Pretplatu uključujemo ručno, kada vidimo uplatu na računu. Javljamo se pisano kada bude aktivna.',
+      ]
+    : [
+        'Dobar dan,',
+        'predračun je zabeležen, ali podaci za uplatu još nisu spremni. Pišite nam na office@konfirs.com i poslaćemo ih.',
+      ];
+
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      definitionList(rows),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Otvorite predračun</a></p>`,
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+
+  const text = [
+    lines[0],
+    '',
+    lines[1],
+    '',
+    rows.map(([label, value]) => `${label}: ${value}`).join('\n'),
+    '',
+    options.url,
+    ...(lines[2] ? ['', lines[2]] : []),
+  ].join('\n');
+
+  return { subject, html, text };
+}

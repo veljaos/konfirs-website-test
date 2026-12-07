@@ -335,7 +335,48 @@
     "validUntil": "Valid until",
     "payByQr": "Pay by scanning",
     "gatedTitle": "This is part of the knowledge base",
-    "gatedBody": "The summary is open to everyone. The full text, with the source and how it applies, opens with a subscription."
+    "gatedBody": "The summary is open to everyone. The full text, with the source and how it applies, opens with a subscription.",
+    "now": "Now",
+    "status": "Status",
+    "plan": "Plan",
+    "statuses": {
+      "pending": "Waiting for payment",
+      "active": "Active",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "orderStatuses": {
+      "issued": "Issued, waiting for payment",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "howPaymentWorks": "Payment is by bank transfer. Once you choose a plan you get a pro forma invoice with an IPS QR code; the subscription is switched on by hand when the payment is seen. We take no card and store none.",
+    "notReadyTitle": "The payment details are not ready yet",
+    "notReadyBody": "You can still ask for a pro forma, but it cannot carry an account to pay into. Write to office@konfirs.com and we will send the details.",
+    "noPlansTitle": "The plans are not published yet",
+    "noPlansBody": "The prices are not confirmed, so there is nothing to choose. Write to office@konfirs.com if you need a subscription before then.",
+    "proformas": "Pro forma invoices",
+    "buyerName": "Buyer",
+    "buyerAddress": "Address",
+    "buyerCity": "City",
+    "buyerPib": "Tax number",
+    "buyerPibHint": "If you are a company or a sole trader. Without one we issue a fiscal receipt.",
+    "buyerMb": "Company number",
+    "optional": "optional",
+    "place": "Ask for a pro forma",
+    "placing": "Sending…",
+    "placed": "The pro forma has been issued and sent to your address.",
+    "alreadyOpen": "There is already a pro forma for this plan waiting to be paid.",
+    "openProforma": "Open pro forma {number}",
+    "errors": {
+      "signInFirst": "Sign in and try again.",
+      "checkTheForm": "Look at the marked fields.",
+      "planGone": "That plan is no longer on sale.",
+      "planNotPriced": "That plan has no price yet. Write to office@konfirs.com.",
+      "fieldInvalid": "This field is not right.",
+      "pibInvalid": "A tax number has nine digits.",
+      "mbInvalid": "A company number has eight digits."
+    }
   },
   "blog": {
     "readingTime": "{minutes} min read",
@@ -888,5 +929,36 @@
       "glossaryNote": "Every term in this example is explained in the glossary too, in one sentence.",
       "series": "The blog series: reading a balance sheet"
     }
+  },
+  "proforma": {
+    "title": "Pro forma",
+    "back": "Subscription",
+    "notAnInvoice": "A pro forma is not an invoice. The invoice follows the payment.",
+    "issued": "Issued",
+    "validUntil": "Payable until",
+    "payee": "Seller",
+    "buyer": "Buyer",
+    "pibIs": "Tax number {value}",
+    "mbIs": "Company number {value}",
+    "whatFor": "What is being paid for",
+    "description": "Description",
+    "amount": "Amount",
+    "perMonth": "monthly subscription",
+    "perYear": "yearly subscription",
+    "vat": "VAT {rate}%",
+    "total": "To pay",
+    "noVat": "The amount is without VAT. Konfirs is not registered for VAT.",
+    "howToPay": "How to pay",
+    "account": "Account",
+    "bank": "Bank",
+    "purpose": "Purpose",
+    "reference": "Reference",
+    "qrAlt": "IPS QR code carrying the payment details",
+    "qrNote": "Most banking applications read this code and fill in the payment order themselves. Check the amount and the account before you confirm.",
+    "paid": "The payment has been recorded. The subscription is switched on the same working day.",
+    "notPayableTitle": "The payment details are not filled in",
+    "notPayableBody": "The pro forma is recorded, but without an account to pay into we cannot collect it. Write to office@konfirs.com.",
+    "issuedBy": "Issued by {who}",
+    "writtenOnly": "We write, we do not call. office@konfirs.com"
   }
 }

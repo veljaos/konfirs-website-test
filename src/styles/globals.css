@@ -258,4 +258,16 @@
   body {
     background: #fff;
   }
+
+  /* A printed page is read on paper, where a link's colour means nothing and
+     a page break through a table of figures costs the reader the figures. */
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  table,
+  dl {
+    break-inside: avoid;
+  }
 }

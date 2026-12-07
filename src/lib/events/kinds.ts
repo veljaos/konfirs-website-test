@@ -21,6 +21,8 @@ export const EVENT_KINDS = [
   'password_changed',
   'newsletter_confirmed',
   'newsletter_unsubscribed',
+  'order_placed',
+  'subscription_activated',
 ] as const;
 
 export type EventKind = (typeof EVENT_KINDS)[number];

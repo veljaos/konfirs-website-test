@@ -141,11 +141,13 @@ export interface Config {
     siteSettings: SiteSetting;
     calculatorParameters: CalculatorParameter;
     deadlines: Deadline;
+    billing: Billing;
   };
   globalsSelect: {
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     calculatorParameters: CalculatorParametersSelect<false> | CalculatorParametersSelect<true>;
     deadlines: DeadlinesSelect<false> | DeadlinesSelect<true>;
+    billing: BillingSelect<false> | BillingSelect<true>;
   };
   locale: 'sr' | 'en';
   widgets: {
@@ -1968,7 +1970,9 @@ export interface UserEvent {
     | 'recovery_used'
     | 'password_changed'
     | 'newsletter_confirmed'
-    | 'newsletter_unsubscribed';
+    | 'newsletter_unsubscribed'
+    | 'order_placed'
+    | 'subscription_activated';
   user?: (number | null) | User;
   /**
    * A hash of the visit, not of the person. Deleted after thirty days.
@@ -3544,6 +3548,55 @@ export interface Deadline {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "billing".
+ */
+export interface Billing {
+  id: number;
+  companyName?: string | null;
+  /**
+   * Street and number.
+   */
+  address?: string | null;
+  city?: string | null;
+  pib?: string | null;
+  mb?: string | null;
+  /**
+   * Unticked, the pro forma says the amount is without VAT and why. Ticked, it adds the VAT line.
+   */
+  vatRegistered?: boolean | null;
+  /**
+   * The bank, as the reader would recognise it.
+   */
+  bankName?: string | null;
+  /**
+   * Either 840-955845-10 or the eighteen digits. The IPS QR code needs the eighteen.
+   */
+  bankAccount?: string | null;
+  /**
+   * Three digits. 221 is trade in goods and services, final use, which is what a subscription is.
+   */
+  paymentCode?: string | null;
+  /**
+   * How long a pro forma is good for.
+   */
+  validDays?: number | null;
+  /**
+   * What the payment is for, in the QR code. At most 35 characters, and the pro forma number is added to it.
+   */
+  purpose?: string | null;
+  /**
+   * Printed under the amount. Say here what a reader has to know before paying, in their own language.
+   */
+  note?: string | null;
+  /**
+   * Who issued it. Printed, not signed.
+   */
+  signatory?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -3698,6 +3751,28 @@ export interface DeadlinesSelect<T extends boolean = true> {
         link?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "billing_select".
+ */
+export interface BillingSelect<T extends boolean = true> {
+  companyName?: T;
+  address?: T;
+  city?: T;
+  pib?: T;
+  mb?: T;
+  vatRegistered?: T;
+  bankName?: T;
+  bankAccount?: T;
+  paymentCode?: T;
+  validDays?: T;
+  purpose?: T;
+  note?: T;
+  signatory?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

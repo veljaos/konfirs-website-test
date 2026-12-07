@@ -335,7 +335,48 @@
     "validUntil": "Važi do",
     "payByQr": "Platite skeniranjem",
     "gatedTitle": "Ovo je deo baze znanja",
-    "gatedBody": "Sažetak je dostupan svima. Ceo tekst, sa izvorom i primenom, otvara se uz pretplatu."
+    "gatedBody": "Sažetak je dostupan svima. Ceo tekst, sa izvorom i primenom, otvara se uz pretplatu.",
+    "now": "Sada",
+    "status": "Status",
+    "plan": "Paket",
+    "statuses": {
+      "pending": "Čeka uplatu",
+      "active": "Aktivna",
+      "expired": "Istekla",
+      "cancelled": "Otkazana"
+    },
+    "orderStatuses": {
+      "issued": "Izdat, čeka uplatu",
+      "paid": "Plaćen",
+      "cancelled": "Otkazan"
+    },
+    "howPaymentWorks": "Plaća se prenosom na račun. Posle izbora paketa dobijate predračun sa IPS QR kodom; pretplatu uključujemo ručno, kada vidimo uplatu. Karticu ne primamo i ne čuvamo.",
+    "notReadyTitle": "Podaci za uplatu još nisu spremni",
+    "notReadyBody": "Možete poslati zahtev, ali predračun još ne može da nosi račun za uplatu. Pišite nam na office@konfirs.com i poslaćemo podatke.",
+    "noPlansTitle": "Paketi još nisu objavljeni",
+    "noPlansBody": "Cene još nisu potvrđene, pa nema šta da se izabere. Pišite nam na office@konfirs.com ako Vam pretplata treba pre toga.",
+    "proformas": "Predračuni",
+    "buyerName": "Naziv kupca",
+    "buyerAddress": "Adresa",
+    "buyerCity": "Grad",
+    "buyerPib": "PIB",
+    "buyerPibHint": "Ako ste firma ili preduzetnik. Bez PIB-a izdajemo fiskalni račun.",
+    "buyerMb": "Matični broj",
+    "optional": "nije obavezno",
+    "place": "Zatražite predračun",
+    "placing": "Šaljemo…",
+    "placed": "Predračun je izdat i poslat na Vašu e-adresu.",
+    "alreadyOpen": "Za ovaj paket već imate predračun koji čeka uplatu.",
+    "openProforma": "Otvorite predračun {number}",
+    "errors": {
+      "signInFirst": "Prijavite se pa probajte ponovo.",
+      "checkTheForm": "Pogledajte označena polja.",
+      "planGone": "Taj paket više nije u prodaji.",
+      "planNotPriced": "Taj paket još nema cenu. Pišite nam na office@konfirs.com.",
+      "fieldInvalid": "Ovo polje nije ispravno.",
+      "pibInvalid": "PIB ima devet cifara.",
+      "mbInvalid": "Matični broj ima osam cifara."
+    }
   },
   "blog": {
     "readingTime": "{minutes} min čitanja",
@@ -888,5 +929,36 @@
       "glossaryNote": "Svaki pojam iz ovog primera je objašnjen i u rečniku, jednom rečenicom.",
       "series": "Serija na blogu: Čitanje bilansa"
     }
+  },
+  "proforma": {
+    "title": "Predračun",
+    "back": "Pretplata",
+    "notAnInvoice": "Predračun nije račun. Račun dobijate posle uplate.",
+    "issued": "Izdat",
+    "validUntil": "Plativo do",
+    "payee": "Prodavac",
+    "buyer": "Kupac",
+    "pibIs": "PIB {value}",
+    "mbIs": "Matični broj {value}",
+    "whatFor": "Šta se plaća",
+    "description": "Opis",
+    "amount": "Iznos",
+    "perMonth": "mesečna pretplata",
+    "perYear": "godišnja pretplata",
+    "vat": "PDV {rate}%",
+    "total": "Za uplatu",
+    "noVat": "Iznos je bez PDV-a. Konfirs nije u sistemu PDV-a.",
+    "howToPay": "Kako da platite",
+    "account": "Račun",
+    "bank": "Banka",
+    "purpose": "Svrha uplate",
+    "reference": "Poziv na broj",
+    "qrAlt": "IPS QR kod sa podacima za uplatu",
+    "qrNote": "Većina bankarskih aplikacija pročita ovaj kod i sama popuni nalog za plaćanje. Pre potvrde proverite iznos i račun.",
+    "paid": "Uplata je evidentirana. Pretplatu uključujemo istog radnog dana.",
+    "notPayableTitle": "Podaci za uplatu nisu upisani",
+    "notPayableBody": "Predračun je zabeležen, ali bez računa za uplatu ne možemo da ga naplatimo. Pišite nam na office@konfirs.com.",
+    "issuedBy": "Izdao: {who}",
+    "writtenOnly": "Pišemo, ne zovemo. office@konfirs.com"
   }
 }

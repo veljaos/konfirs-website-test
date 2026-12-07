@@ -47,7 +47,7 @@ export function Footer({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t border-border bg-bg-sunken">
+    <footer className="no-print mt-24 border-t border-border bg-bg-sunken">
       <div className="container-site grid gap-12 py-12 md:grid-cols-4">
         {columns.slice(0, 2).map((column) => (
           <nav key={column.heading} aria-label={column.heading}>

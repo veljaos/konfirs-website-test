@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { buildProforma, proformaReference, proformaReferenceDigits } from '../proforma';
+import { ipsProblems } from '../ips';
+
+const BUYER = {
+  name: 'Mala Firma d.o.o.',
+  address: 'Nekog 1',
+  city: 'Beograd',
+  pib: '100000000',
+  mb: '20000000',
+  email: 'kupac@primer.rs',
+};
+
+const FILLED = {
+  companyName: 'Konfirs d.o.o. Beograd',
+  address: 'Neka ulica 1',
+  city: 'Beograd',
+  pib: '111111111',
+  mb: '21111111',
+  bankAccount: '840-955845-10',
+  bankName: 'Neka banka',
+  paymentCode: '221',
+  validDays: 8,
+  purpose: 'Pretplata',
+  note: 'Platite do roka.',
+  signatory: 'Veljko Stanojević',
+  vatRegistered: false,
+};
+
+const input = (over: Record<string, unknown> = {}) => ({
+  number: 'PF-2027-0001',
+  issuedAt: '2027-01-10T09:00:00.000Z',
+  validUntil: '2027-01-18T09:00:00.000Z',
+  amount: 4800,
+  planName: 'Liro, mesečno',
+  period: 'month' as const,
+  buyer: BUYER,
+  billing: FILLED,
+  ...over,
+});
+
+describe('the reference', () => {
+  it('is the year and the number, under model 97', () => {
+    expect(proformaReferenceDigits('PF-2027-0001')).toBe('20270001');
+    const reference = proformaReference('PF-2027-0001') as string;
+    expect(reference.startsWith('97')).toBe(true);
+    expect(reference.endsWith('20270001')).toBe(true);
+    expect(reference).toHaveLength(12);
+  });
+
+  it('is nothing for a number that is not one of ours', () => {
+    expect(proformaReference('PF-27-1')).toBeNull();
+    expect(proformaReference('')).toBeNull();
+  });
+});
+
+describe('a pro forma that can be paid', () => {
+  const proforma = buildProforma(input());
+
+  it('carries a code with nothing wrong with it', () => {
+    expect(proforma.payable).toBe(true);
+    expect(ipsProblems(proforma.ips as string)).toEqual([]);
+  });
+
+  it('pads the account into the code and keeps the readable form for the page', () => {
+    expect(proforma.ips).toContain('R:840000000095584510');
+    expect(proforma.payee.account).toBe('840-955845-10');
+  });
+
+  it('asks for the amount it prints', () => {
+    expect(proforma.total).toBe(4800);
+    expect(proforma.vat).toBeNull();
+    expect(proforma.ips).toContain('I:RSD4800');
+  });
+
+  it('says what the payment is for, and what it is against', () => {
+    expect(proforma.ips).toContain('S:Pretplata PF-2027-0001');
+    expect(proforma.ips).toContain(`RO:${proforma.reference as string}`);
+  });
+});
+
+describe('VAT', () => {
+  it('is not added while the company is outside it', () => {
+    expect(buildProforma(input()).total).toBe(4800);
+  });
+
+  it('is twenty per cent once it is inside', () => {
+    const proforma = buildProforma(input({ billing: { ...FILLED, vatRegistered: true } }));
+    expect(proforma.vat).toEqual({ rate: 20, amount: 960 });
+    expect(proforma.total).toBe(5760);
+    expect(proforma.ips).toContain('I:RSD5760');
+  });
+});
+
+describe('a pro forma that cannot be paid', () => {
+  it('has no code at all when there is no account', () => {
+    const proforma = buildProforma(input({ billing: { ...FILLED, bankAccount: '' } }));
+    expect(proforma.payable).toBe(false);
+    expect(proforma.ips).toBeNull();
+    expect(proforma.purpose).toBeNull();
+  });
+
+  it('has no code at all when the account is a typo', () => {
+    const proforma = buildProforma(input({ billing: { ...FILLED, bankAccount: '840-9558' } }));
+    expect(proforma.payable).toBe(false);
+  });
+
+  it('still prints the buyer, the plan and the amount', () => {
+    const proforma = buildProforma(input({ billing: { bankAccount: '' } }));
+    expect(proforma.buyer.name).toBe('Mala Firma d.o.o.');
+    expect(proforma.planName).toBe('Liro, mesečno');
+    expect(proforma.total).toBe(4800);
+  });
+});
+
+describe('the purpose line', () => {
+  it('falls back to the number alone rather than running over 35 characters', () => {
+    const proforma = buildProforma(
+      input({ billing: { ...FILLED, purpose: 'Pretplata na Liro i sve ostalo uz to' } }),
+    );
+    expect(proforma.purpose).toBe('PF-2027-0001');
+  });
+});

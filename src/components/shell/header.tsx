@@ -50,7 +50,7 @@ export function Header({
   blurbOf: (site: SiteKey) => string;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-[2px]">
+    <header className="no-print sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-[2px]">
       <div className="container-site flex h-[var(--header-height)] items-center gap-4">
         <a
           href={localePath('/', locale)}
