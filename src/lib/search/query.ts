@@ -114,7 +114,8 @@ async function fromDatabase(
       const row = raw as Record<string, unknown>;
       if (typeof row.placeholderNote === 'string' && row.placeholderNote.trim() !== '') continue;
       const slug = typeof row.slug === 'string' ? row.slug : '';
-      const title = typeof row[source.titleField] === 'string' ? (row[source.titleField] as string) : '';
+      const title =
+        typeof row[source.titleField] === 'string' ? (row[source.titleField] as string) : '';
       if (!slug || !title) continue;
 
       hits.push({
@@ -125,11 +126,7 @@ async function fromDatabase(
           source.excerptFields
             .map((field) => (typeof row[field] === 'string' ? (row[field] as string) : ''))
             .find(Boolean) ?? '',
-        path: source.prefix
-          ? `${source.prefix}/${slug}`
-          : slug === 'home'
-            ? '/'
-            : `/${slug}`,
+        path: source.prefix ? `${source.prefix}/${slug}` : slug === 'home' ? '/' : `/${slug}`,
         access: (typeof row.access === 'string' ? row.access : 'public') as AccessLevel,
       });
     }

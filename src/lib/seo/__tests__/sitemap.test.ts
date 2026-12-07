@@ -11,13 +11,11 @@ const WWW = siteOrigin('www');
  */
 function fakePayload(rows: Record<string, Record<string, unknown>[]>) {
   return {
-    find: vi.fn(
-      async ({ collection, locale }: { collection: string; locale?: string }) => ({
-        docs: (rows[collection] ?? []).filter((row) =>
-          locale === 'en' ? row.english === true : true,
-        ),
-      }),
-    ),
+    find: vi.fn(async ({ collection, locale }: { collection: string; locale?: string }) => ({
+      docs: (rows[collection] ?? []).filter((row) =>
+        locale === 'en' ? row.english === true : true,
+      ),
+    })),
   };
 }
 
@@ -40,7 +38,10 @@ describe('what a host offers', () => {
   });
 
   it('never offers an account page', async () => {
-    const entries = await sitemapEntries(fakePayload({ pages: [page('nalog/nesto')] }) as never, 'www');
+    const entries = await sitemapEntries(
+      fakePayload({ pages: [page('nalog/nesto')] }) as never,
+      'www',
+    );
     expect(entries.every((entry) => !entry.path.startsWith('/nalog'))).toBe(true);
   });
 

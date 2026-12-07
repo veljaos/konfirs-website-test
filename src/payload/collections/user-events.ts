@@ -19,7 +19,7 @@ export const UserEvents: CollectionConfig = {
   slug: 'userEvents',
   labels: { singular: 'Event', plural: 'Events' },
   admin: {
-    group: 'Reports',
+    group: 'Log',
     useAsTitle: 'kind',
     defaultColumns: ['kind', 'user', 'site', 'path', 'at'],
     description: 'Read-only. Written by the server, never by hand.',

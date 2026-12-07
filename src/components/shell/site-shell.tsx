@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { Analytics } from './analytics';
 import { AnnouncementBar } from './announcement-bar';
 import { Footer, type FooterColumn } from './footer';
 import { Header } from './header';
@@ -119,6 +120,8 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           rights: t('footer.rights'),
         }}
       />
+
+      <Analytics path={path} />
     </>
   );
 }

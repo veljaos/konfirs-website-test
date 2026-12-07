@@ -46,12 +46,16 @@ describe('toDocument', () => {
   });
 
   it('leaves seeded copy out of the index', () => {
-    expect(toDocument(row({ placeholderNote: 'Waiting on real numbers' }), glossary!, 'sr')).toBeNull();
+    expect(
+      toDocument(row({ placeholderNote: 'Waiting on real numbers' }), glossary!, 'sr'),
+    ).toBeNull();
     expect(toDocument(row({ placeholderNote: '   ' }), glossary!, 'sr')).not.toBeNull();
   });
 
   it('treats a page slug as the whole address', () => {
-    expect(toDocument(row({ slug: 'o-nama', title: 'O nama' }), pages!, 'sr')?.path).toBe('/o-nama');
+    expect(toDocument(row({ slug: 'o-nama', title: 'O nama' }), pages!, 'sr')?.path).toBe(
+      '/o-nama',
+    );
     expect(toDocument(row({ slug: 'home', title: 'Konfirs' }), pages!, 'sr')?.path).toBe('/');
   });
 

@@ -19,7 +19,7 @@ export const AuthAttempts: CollectionConfig = {
   slug: 'authAttempts',
   labels: { singular: 'Auth attempt', plural: 'Auth attempts' },
   admin: {
-    group: 'Reports',
+    group: 'Log',
     useAsTitle: 'action',
     defaultColumns: ['action', 'key', 'at'],
     description: 'Failed sign-in attempts, counted. Written by the server, never by hand.',

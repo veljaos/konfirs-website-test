@@ -63,10 +63,7 @@ interface Row {
   seo?: { noindex?: boolean | null } | null;
 }
 
-export async function sitemapEntries(
-  payload: Payload,
-  site: SiteKey,
-): Promise<SitemapEntry[]> {
+export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = [{ path: '/', locales: [...LOCALES] }];
 
   for (const route of INDEXABLE_ROUTES) {

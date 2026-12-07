@@ -19,6 +19,16 @@ export default buildConfig({
     meta: {
       titleSuffix: ' · Konfirs',
     },
+    components: {
+      views: {
+        reports: {
+          Component: '@/payload/views/reports#default',
+          path: '/izvestaji',
+          exact: true,
+        },
+      },
+      afterNavLinks: ['@/payload/views/reports-link#ReportsLink'],
+    },
   },
   collections,
   globals,

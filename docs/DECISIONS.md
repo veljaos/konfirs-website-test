@@ -597,7 +597,7 @@ a count nobody earned.
 Publishing a correction and not finding it is the failure an editor notices,
 so every indexed collection syncs on save and on delete. The addition is the
 easy half. A row that has become a draft, or acquired a placeholder note, or
-whose host stopped serving its route has to *leave* the index, otherwise
+whose host stopped serving its route has to _leave_ the index, otherwise
 search becomes the one place where withdrawn copy still lives. So the sync
 always writes what qualifies and deletes what no longer does, in every
 language, rather than only writing.
@@ -623,3 +623,46 @@ they are already paying for.
 
 The search page itself is `noindex`: a crawler following its own query
 strings is how a site ends up with ten thousand near-identical pages.
+
+## Two layers of analytics, and neither one follows anybody
+
+Umami counts visits in aggregate. It is self-hosted and cookieless, which is
+why this site has no cookie banner to click away: there is nothing stored on
+the reader's machine and no identifier that follows them anywhere. The script
+loads only when both `NEXT_PUBLIC_UMAMI_*` variables are set, so a deployment
+without an analytics server has no analytics script either, rather than a 404
+in every page.
+
+It does not load on `/nalog` or `/preview`. A member's address carries their
+own pro forma number in it, and a preview address carries unpublished copy;
+neither belongs in a page-view table, however aggregate the rest of it is.
+
+The second layer is `lib/events`, which records what a signed-in person who
+consented did. The two are kept apart on purpose, and the reports page says
+so in as many words: a visit count and a row count put side by side in one
+table invite somebody to read one as the other.
+
+## Reports are rows this site wrote, counted in the admin
+
+`/admin/izvestaji` is one page of figures for whoever runs the business:
+enquiries by status, form and host; pro formas issued, paid and cancelled
+with the money in each; subscriptions; consents; and how much of the content
+is real.
+
+Administrators only. An editor can already see the collections they are
+allowed to see — a total across all of them is a different thing to know.
+
+The content table counts published rows and splits them in two: ready means
+no placeholder note on it. Today that reads nought ready against forty-eight
+placeholder pages, which is the honest number and the most useful line on the
+page: it is the list of what is still waiting on Veljko, counted.
+
+The figures come from `lib/reports/summary`, which returns plain data, so the
+arithmetic is tested without a database. Each figure is its own `count`
+query: thirty cheap counts beat one clever query nobody can read. A count
+Payload refuses — a field renamed out from under that file — is logged rather
+than swallowed, because a report that quietly prints zero is worse than one
+that prints zero and says why.
+
+The `Reports` admin group that held the event log is now called `Log`. Two
+different things in one sidebar called Reports is one too many.

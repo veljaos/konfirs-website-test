@@ -201,11 +201,7 @@ export function toDocument(
   if (!slug || !site || !title) return null;
 
   // A page's slug is its whole address; everything else sits under a prefix.
-  const path = source.prefix
-    ? `${source.prefix}/${slug}`
-    : slug === 'home'
-      ? '/'
-      : `/${slug}`;
+  const path = source.prefix ? `${source.prefix}/${slug}` : slug === 'home' ? '/' : `/${slug}`;
 
   // Seeded copy is not something to find. It says so in its own note.
   if (typeof row.placeholderNote === 'string' && row.placeholderNote.trim() !== '') return null;
