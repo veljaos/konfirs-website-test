@@ -23,8 +23,17 @@ export const AUTH_COOKIE = 'payload-token';
 export const PENDING_COOKIE = 'konfirs_cekanje';
 export const PENDING_MINUTES = 10;
 
-/** What the login still has to do before there is a session. */
-export type PendingStage = 'code' | 'enrol';
+/**
+ * What the login still has to do before there is a session.
+ *
+ * `done` is the odd one: enrolment finishes by signing the reader in, and
+ * Next then re-renders the enrolment page underneath the ten recovery codes
+ * the action handed back. If the cookie simply went, that page would decide
+ * nobody was signing in and navigate away, taking the codes with it — and
+ * they are shown exactly once. So the cookie stays for its last few minutes
+ * with the stage set to `done`, which means "stay where you are".
+ */
+export type PendingStage = 'code' | 'enrol' | 'done';
 
 export interface PendingLogin {
   userId: string;
@@ -74,7 +83,8 @@ export function readPending(
   const pending = parsed as Partial<PendingLogin>;
   if (typeof pending.userId !== 'string' || !pending.userId) return null;
   if (typeof pending.token !== 'string' || !pending.token) return null;
-  if (pending.stage !== 'code' && pending.stage !== 'enrol') return null;
+  if (pending.stage !== 'code' && pending.stage !== 'enrol' && pending.stage !== 'done')
+    return null;
   if (typeof pending.expiresAt !== 'number' || !Number.isSafeInteger(pending.expiresAt))
     return null;
   if (pending.expiresAt <= now) return null;

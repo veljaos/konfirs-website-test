@@ -1,8 +1,10 @@
 import type { CollectionConfig } from 'payload';
 import { LOCALES } from '@/lib/i18n/locales';
 import { ROLES } from '@/lib/access';
-import { SITE_KEYS, SITES } from '@/lib/site';
+import { SITE_KEYS, SITES, siteOrigin } from '@/lib/site';
+import { verifyEmailMessage } from '@/lib/email/templates';
 import { adminFieldOnly, adminOnly, anyone, selfOrAdmin } from '../access';
+import { signInThroughOurFlow } from '../hooks/sign-in';
 
 /**
  * Site users. Not Liro application users: those live in Liro. One account
@@ -15,7 +17,13 @@ export const Users: CollectionConfig = {
   slug: 'users',
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7,
-    verify: true,
+    verify: {
+      generateEmailSubject: () => verifyEmailMessage('').subject,
+      generateEmailHTML: ({ token }) =>
+        verifyEmailMessage(
+          `${siteOrigin('www')}/nalog/potvrda?token=${encodeURIComponent(String(token ?? ''))}`,
+        ).html,
+    },
     maxLoginAttempts: 8,
     lockTime: 15 * 60 * 1000,
     forgotPassword: {
@@ -128,6 +136,15 @@ export const Users: CollectionConfig = {
       fields: [
         { name: 'totpSecret', type: 'text', hidden: true },
         {
+          name: 'totpPendingSecret',
+          type: 'text',
+          hidden: true,
+          admin: {
+            description:
+              'A new key being set up. The live one keeps working until a code proves the app has this one.',
+          },
+        },
+        {
           name: 'totpEnrolledAt',
           type: 'date',
           admin: {
@@ -171,4 +188,7 @@ export const Users: CollectionConfig = {
       admin: { position: 'sidebar', readOnly: true },
     },
   ],
+  hooks: {
+    beforeLogin: [signInThroughOurFlow],
+  },
 };

@@ -439,3 +439,33 @@ The labels, the wordmark, the host switcher and the button no longer wrap, and
 the full nav appears from 1400px up; below that the menu button carries it,
 as it already did on a phone. 1400 is not a Tailwind breakpoint — it is the
 width this header needs, measured.
+
+## Payload's own login paths are closed
+
+The second factor is compulsory, and Payload ships three ways to trade a
+password for a full session without one: the admin login form,
+`POST /api/users/login` and the `login` mutation. A member who found the REST
+endpoint got a token for a password alone, which made the second factor a
+property of our forms rather than of the account.
+
+A `beforeLogin` hook on `users` now refuses every login our own flow did not
+make. The flow marks itself with a context flag passed in process by the
+server action; nothing a browser sends can set it. The admin panel needs no
+login screen of its own, because it accepts the session our flow sets — it is
+the same cookie — so staff sign in at `/nalog/prijava` and then open `/admin`.
+
+The same hook runs inside `payload.resetPassword`, which mints a session token
+on the way. Our reset passes the flag and drops that token: a reset does not
+sign anybody in. `POST /api/users/reset-password`, where there is no second
+factor to ask for, stays shut.
+
+## A reset link dies when it is used
+
+Payload expires a reset token by setting its expiry to the moment it was
+spent, and leaves the string in the row. Looking a user up by the token alone
+therefore found an account for a link that was already dead, asked for a
+second factor, spent a try against the rate limit and only then refused. The
+expiry is part of the lookup now, so a spent or stale link is refused before
+anything else happens. Payload also empties the account's sessions when the
+password changes, which signs out every other device — the behaviour a reset
+should have.

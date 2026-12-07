@@ -43,8 +43,15 @@ describe('the pending login', () => {
   });
 
   it('refuses a stage that is not one of ours', () => {
-    const odd = signPending({ ...pending(), stage: 'done' as never }, SECRET);
+    const odd = signPending({ ...pending(), stage: 'admin' as never }, SECRET);
     expect(readPending(odd, SECRET, NOW)).toBeNull();
+  });
+
+  it('carries all three of our stages', () => {
+    for (const stage of ['code', 'enrol', 'done'] as const) {
+      const signed = signPending({ ...pending(), stage }, SECRET);
+      expect(readPending(signed, SECRET, NOW)).toMatchObject({ stage });
+    }
   });
 
   it('refuses one that has run out', () => {

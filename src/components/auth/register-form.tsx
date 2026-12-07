@@ -1,0 +1,114 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Alert } from '@/components/ui/alert';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { register } from '@/lib/auth/actions';
+import { AuthForm } from './auth-form';
+
+/**
+ * Opening an account. No telephone field, here or anywhere: everything that
+ * follows happens in writing.
+ */
+export function RegisterForm({ locale, privacyHref }: { locale: string; privacyHref: string }) {
+  const t = useTranslations('auth');
+
+  return (
+    <AuthForm
+      action={register}
+      submitLabel={t('register')}
+      onSuccess={() => (
+        <Alert tone="success" title={t('verifyEmailTitle')} role="status">
+          <p>{t('notices.checkYourEmail')}</p>
+        </Alert>
+      )}
+    >
+      {({ error }) => (
+        <>
+          <input type="hidden" name="locale" value={locale} />
+
+          <Field id="register-name" label={t('name')} required error={error('name')}>
+            {(props) => <Input {...props} name="name" autoComplete="name" autoFocus />}
+          </Field>
+
+          <Field id="register-email" label={t('email')} required error={error('email')}>
+            {(props) => (
+              <Input
+                {...props}
+                name="email"
+                type="email"
+                autoComplete="username"
+                inputMode="email"
+              />
+            )}
+          </Field>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium">{t('customerType')}</legend>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="radio" name="customerType" value="company" defaultChecked />
+              {t('customerCompany')}
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="radio" name="customerType" value="individual" />
+              {t('customerIndividual')}
+            </label>
+          </fieldset>
+
+          <Field id="register-company" label={t('company')} error={error('company')}>
+            {(props) => <Input {...props} name="company" autoComplete="organization" />}
+          </Field>
+
+          <Field
+            id="register-password"
+            label={t('password')}
+            hint={t('passwordRule')}
+            required
+            error={error('password')}
+          >
+            {(props) => (
+              <Input {...props} name="password" type="password" autoComplete="new-password" />
+            )}
+          </Field>
+
+          <Field
+            id="register-password-again"
+            label={t('passwordAgain')}
+            required
+            error={error('passwordConfirm')}
+          >
+            {(props) => (
+              <Input
+                {...props}
+                name="passwordConfirm"
+                type="password"
+                autoComplete="new-password"
+              />
+            )}
+          </Field>
+
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="consent" value="on" required className="mt-1" />
+            <span>
+              {t.rich('consentLabel', {
+                privacy: (chunks) => (
+                  <a href={privacyHref} className="text-accent underline underline-offset-4">
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="newsletter" value="on" className="mt-1" />
+            <span>{t('newsletterOptIn')}</span>
+          </label>
+
+          <p className="text-sm text-muted">{t('whyTwoFactor')}</p>
+        </>
+      )}
+    </AuthForm>
+  );
+}

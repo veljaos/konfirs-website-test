@@ -1670,6 +1670,10 @@ export interface User {
   eventTrackingConsentAt?: string | null;
   totpSecret?: string | null;
   /**
+   * A new key being set up. The live one keeps working until a code proves the app has this one.
+   */
+  totpPendingSecret?: string | null;
+  /**
    * Empty means the account has not finished enrolment.
    */
   totpEnrolledAt?: string | null;
@@ -3081,6 +3085,7 @@ export interface UsersSelect<T extends boolean = true> {
   eventTrackingConsent?: T;
   eventTrackingConsentAt?: T;
   totpSecret?: T;
+  totpPendingSecret?: T;
   totpEnrolledAt?: T;
   totpLastStep?: T;
   recoveryCodes?:

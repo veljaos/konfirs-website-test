@@ -225,3 +225,69 @@ export function newsletterOptInEmail(confirmUrl: string): {
 
   return { subject, html, text };
 }
+
+/**
+ * Somebody has been trying to get past the second factor on an account, often
+ * enough that the attempt is now refused for a while. The account holder is
+ * the only person who can tell whether that was them.
+ *
+ * It names no address, no device and no browser: whoever receives it may be
+ * the attacker reading a stranger's mailbox, and the letter should not hand
+ * them anything they did not already have.
+ */
+export function lockoutNoticeEmail(options: { until: Date | null }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = 'Previše pokušaja prijave na Vaš nalog';
+  const when = options.until
+    ? `Prijava sa drugog koraka je privremeno zaključana, do ${options.until.toLocaleString('sr-RS')}.`
+    : 'Prijava sa drugog koraka je privremeno zaključana.';
+
+  const lines = [
+    'Dobar dan,',
+    `neko je više puta uneo pogrešan kôd za Vaš nalog. ${when}`,
+    'Ako ste to bili Vi, sačekajte i pokušajte ponovo, ili upotrebite jedan od kodova za oporavak.',
+    'Ako niste, promenite lozinku čim budete mogli. Dok drugi korak stoji, sama lozinka nikome nije dovoljna.',
+    'Ne odgovaramo telefonom; pišite nam na office@konfirs.com.',
+  ];
+
+  return {
+    subject,
+    html: layout(subject, paragraphs(lines)),
+    text: lines.join('\n\n'),
+  };
+}
+
+/**
+ * Confirm the address an account was opened with. The link goes to a page of
+ * ours rather than to Payload's own endpoint, so that the reader lands in
+ * the site, in their own language, and is told what to do next.
+ */
+export function verifyEmailMessage(verifyUrl: string): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = 'Potvrdite e-adresu za Konfirs nalog';
+  const lines = [
+    'Dobar dan,',
+    'otvoren je nalog sa ovom adresom. Ostalo je da potvrdite da je adresa Vaša.',
+    'Posle potvrde, pri prvoj prijavi postavljate drugi korak: kod iz aplikacije za autentifikaciju. Bez njega se nalog ne otvara.',
+    'Ako niste Vi otvarali nalog, nemojte ništa raditi. Bez potvrde nalog ostaje zatvoren.',
+  ];
+
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(verifyUrl)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Potvrdite adresu</a></p>`,
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+
+  const text = [lines[0], '', lines[1], '', verifyUrl, '', lines[2], '', lines[3]].join('\n');
+
+  return { subject, html, text };
+}
