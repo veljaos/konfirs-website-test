@@ -27,6 +27,7 @@ export interface FirstYearInput {
 }
 
 export interface CostLine {
+  /** A message key under `calc.lines`, translated by the component. */
   label: string;
   amount: number;
   /** One-off or repeated every month. */
@@ -40,6 +41,7 @@ export interface FirstYearResult {
   monthlyTotal: number;
   monthsCounted: number;
   total: number;
+  /** Message keys under `calc.assumptions`, not sentences. */
   assumptions: string[];
 }
 
@@ -54,12 +56,12 @@ export function calculateFirstYear(
 
   if (input.form === 'doo') {
     lines.push({
-      label: 'APR, osnivanje d.o.o.',
+      label: 'aprDoo',
       amount: parameters.formation.aprFeeDoo,
       cadence: 'once',
     });
     lines.push({
-      label: 'Osnovni kapital, uplaćeni deo',
+      label: 'capitalPaidIn',
       amount: Math.max(
         parameters.formation.minimumCapital,
         input.paidInCapital ?? parameters.formation.minimumCapital,
@@ -68,14 +70,14 @@ export function calculateFirstYear(
     });
   } else {
     lines.push({
-      label: 'APR, registracija preduzetnika',
+      label: 'aprEntrepreneur',
       amount: parameters.formation.aprFeeEntrepreneur,
       cadence: 'once',
     });
   }
 
   lines.push({
-    label: 'Pečat i otvaranje računa',
+    label: 'sealAndBank',
     amount: parameters.formation.sealAndBank,
     cadence: 'once',
   });
@@ -89,7 +91,7 @@ export function calculateFirstYear(
       parameters,
     );
     lines.push({
-      label: 'Paušalni porez i doprinosi',
+      label: 'flatTaxMonthly',
       amount: flat.monthlyTotal,
       cadence: 'monthly',
       months,
@@ -108,7 +110,7 @@ export function calculateFirstYear(
           parameters.salary.unemploymentEmployee)) /
       100;
     lines.push({
-      label: 'Doprinosi na najnižu osnovicu',
+      label: 'minimumContributions',
       amount: round(minimumContributions || founder.employer.total),
       cadence: 'monthly',
       months,
@@ -116,13 +118,13 @@ export function calculateFirstYear(
   }
 
   if (input.accountingFee > 0) {
-    lines.push({ label: 'Knjigovodstvo', amount: input.accountingFee, cadence: 'monthly', months });
+    lines.push({ label: 'accounting', amount: input.accountingFee, cadence: 'monthly', months });
   }
 
   if (input.employeeNetSalary && input.employeeNetSalary > 0) {
     const salary = fromNet(input.employeeNetSalary, parameters);
     lines.push({
-      label: 'Jedan zaposleni, ukupan trošak',
+      label: 'oneEmployee',
       amount: salary.employerCost,
       cadence: 'monthly',
       months,
@@ -142,10 +144,6 @@ export function calculateFirstYear(
     monthlyTotal: round(monthlyTotal),
     monthsCounted: months,
     total: round(oneOffTotal + monthlyTotal * months),
-    assumptions: [
-      'Računa se od meseca osnivanja do kraja kalendarske godine.',
-      'Ne uključuje zakup, opremu, softver ni lokalne takse.',
-      'Za d.o.o. i preduzetnika sa knjigama uzeta je najniža osnovica doprinosa.',
-    ],
+    assumptions: ['firstYearFromStartMonth', 'firstYearExcludes', 'firstYearMinimumBase'],
   };
 }

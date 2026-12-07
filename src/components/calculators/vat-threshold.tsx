@@ -4,14 +4,15 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { CalculatorShell, ResultLine } from './calculator-shell';
+import { CalculatorShell } from './calculator-shell';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateVatThreshold } from '@/lib/calculators/pdv-prag';
-import type { YearParameters } from '@/lib/calculators/parameters';
+import type { CalculatorProps } from './types';
 import { formatMoneyWhole } from '@/lib/i18n/format';
 
-export function VatThresholdCalculator({ parameters }: { parameters: YearParameters }) {
-  const t = useTranslations('calculators');
+export function VatThresholdCalculator({ parameters, sendResult }: CalculatorProps) {
+  const c = useTranslations('calc.vat');
+  const optional = useTranslations('calc');
   const [values, update, shareHref] = useUrlState({
     revenue: '3000000',
     months: '5',
@@ -40,7 +41,7 @@ export function VatThresholdCalculator({ parameters }: { parameters: YearParamet
       assumptions={result.assumptions}
       inputs={
         <>
-          <Field id="vat-revenue" label="Promet do sada" hint="Bez PDV-a, u dinarima." required>
+          <Field id="vat-revenue" label={c('revenue')} hint={c('revenueHint')} required>
             {(props) => (
               <Input
                 {...props}
@@ -52,7 +53,7 @@ export function VatThresholdCalculator({ parameters }: { parameters: YearParamet
             )}
           </Field>
 
-          <Field id="vat-months" label="Na koliko meseci se taj promet odnosi" required>
+          <Field id="vat-months" label={c('months')} required>
             {(props) => (
               <Input
                 {...props}
@@ -68,9 +69,9 @@ export function VatThresholdCalculator({ parameters }: { parameters: YearParamet
 
           <Field
             id="vat-expected"
-            label="Očekivani promet po mesecu"
-            hint="Ostavite prazno i uzećemo tempo do sada."
-            optionalLabel="nije obavezno"
+            label={c('expected')}
+            hint={c('expectedHint')}
+            optionalLabel={optional('optional')}
           >
             {(props) => (
               <Input
@@ -84,36 +85,33 @@ export function VatThresholdCalculator({ parameters }: { parameters: YearParamet
           </Field>
         </>
       }
-      result={
-        <>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-            {t('result')}
-          </h3>
-          {result.alreadyOver ? (
-            <p className="mb-3 rounded-[var(--radius-sm)] border border-warning bg-warning-soft p-3 text-sm">
-              Prag ste već prešli. Prijava za PDV je obavezna, rok je osam dana od prelaska.
-            </p>
-          ) : (
-            <ResultLine
-              label="Meseci do praga"
-              value={
-                result.monthsUntilThreshold === null
-                  ? 'ne dostiže se'
-                  : String(result.monthsUntilThreshold)
-              }
-              strong
-            />
-          )}
-          <ResultLine label="Prag" value={formatMoneyWhole(result.threshold)} />
-          <ResultLine label="Promet do sada" value={formatMoneyWhole(result.revenueSoFar)} />
-          <ResultLine label="Tempo po mesecu" value={formatMoneyWhole(result.monthlyRate)} />
-          <ResultLine
-            label="Projekcija za dvanaest meseci"
-            value={formatMoneyWhole(result.twelveMonthProjection)}
-          />
-          <ResultLine label="Ostalo do praga" value={formatMoneyWhole(result.remaining)} />
-        </>
+      rows={[
+        ...(result.alreadyOver
+          ? []
+          : [
+              {
+                label: c('monthsUntil'),
+                value:
+                  result.monthsUntilThreshold === null
+                    ? c('neverReached')
+                    : String(result.monthsUntilThreshold),
+                strong: true,
+              },
+            ]),
+        { label: c('threshold'), value: formatMoneyWhole(result.threshold) },
+        { label: c('revenueSoFar'), value: formatMoneyWhole(result.revenueSoFar) },
+        { label: c('monthlyRate'), value: formatMoneyWhole(result.monthlyRate) },
+        { label: c('projection'), value: formatMoneyWhole(result.twelveMonthProjection) },
+        { label: c('remaining'), value: formatMoneyWhole(result.remaining) },
+      ]}
+      resultExtra={
+        result.alreadyOver ? (
+          <p className="mt-3 rounded-[var(--radius-sm)] border border-warning bg-warning-soft p-3 text-sm">
+            {c('alreadyOver')}
+          </p>
+        ) : null
       }
+      sendResult={sendResult}
     />
   );
 }

@@ -45,6 +45,7 @@ export interface SideActivityResult {
   };
   better: 'flat-tax' | 'contract' | 'equal';
   differencePerYear: number;
+  /** Message keys under `calc.assumptions`, not sentences. */
   assumptions: string[];
 }
 
@@ -105,12 +106,10 @@ export function calculateSideActivity(
     better: Math.abs(difference) < 1200 ? 'equal' : difference > 0 ? 'flat-tax' : 'contract',
     differencePerYear: round(difference),
     assumptions: [
-      'Poredi se samo novac, mesečno, bez vrednosti vremena i administracije.',
-      'Za ugovor je uzet standardni normirani trošak od dvadeset odsto.',
-      'Paušal se gubi preko limita prihoda; proverite i taj red u rezultatu.',
-      input.employedElsewhere
-        ? 'Zdravstveni doprinos po ugovoru nije računat, jer ste osigurani kroz zaposlenje.'
-        : 'Zdravstveni doprinos po ugovoru je računat, jer nemate drugo osiguranje.',
+      'sideMoneyOnly',
+      'sideStandardDeduction',
+      'sideFlatTaxLimit',
+      input.employedElsewhere ? 'sideHealthSkipped' : 'sideHealthCounted',
     ],
   };
 }

@@ -1,5 +1,7 @@
 import type { CalculatorKind } from '@/lib/calculators/kinds';
 import type { YearParameters } from '@/lib/calculators/parameters';
+import type { SendResultTarget } from './calculator-shell';
+import type { CalculatorProps } from './types';
 import { FirstYearCalculator } from './first-year';
 import { FlatTaxCalculator } from './flat-tax';
 import { SalaryCalculator } from './salary';
@@ -10,7 +12,7 @@ import { VatThresholdCalculator } from './vat-threshold';
  * Kind to component. Adding a calculator is one function in lib/calculators,
  * one component beside this file, and one line here.
  */
-const COMPONENTS: Record<CalculatorKind, React.ComponentType<{ parameters: YearParameters }>> = {
+const COMPONENTS: Record<CalculatorKind, React.ComponentType<CalculatorProps>> = {
   'neto-bruto': SalaryCalculator,
   'pausalni-porez': FlatTaxCalculator,
   'pdv-prag': VatThresholdCalculator,
@@ -21,11 +23,13 @@ const COMPONENTS: Record<CalculatorKind, React.ComponentType<{ parameters: YearP
 export function CalculatorRuntime({
   kind,
   parameters,
+  sendResult,
 }: {
   kind: CalculatorKind;
   parameters: YearParameters;
+  sendResult?: SendResultTarget;
 }) {
   const Component = COMPONENTS[kind];
   if (!Component) return null;
-  return <Component parameters={parameters} />;
+  return <Component parameters={parameters} sendResult={sendResult} />;
 }

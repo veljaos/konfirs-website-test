@@ -103,7 +103,31 @@ export const oneQuestionSchema = baseLeadSchema.extend({
   uploadIds: z.array(z.string().max(64)).max(10).optional(),
 });
 
+/**
+ * "Send me this result." Not built on the base schema: there is no name to
+ * ask for and no message, only an address, a consent and the figures that
+ * were on the screen.
+ */
+export const calculatorResultSchema = z.object({
+  kind: z.literal('kalkulator'),
+  site: z.enum(SITE_KEYS),
+  email: emailSchema,
+  consent: z.union([z.literal('on'), z.literal('true'), z.boolean()]).transform(() => true),
+  calculator: trimmed.min(1).max(120),
+  calculatorName: trimmed.min(1).max(200),
+  year: z.coerce.number().int().min(2000).max(2100),
+  /** The rows the shell rendered, as JSON, so the e-mail cannot disagree with the screen. */
+  result: trimmed.max(4000),
+  sourceUrl: trimmed.max(500).optional(),
+  locale: z.string().max(8).optional(),
+});
+
+export const resultRowsSchema = z
+  .array(z.object({ label: trimmed.max(120), value: trimmed.max(80) }))
+  .max(40);
+
 export type ShortLead = z.infer<typeof shortLeadSchema>;
+export type CalculatorResultRequest = z.infer<typeof calculatorResultSchema>;
 export type IntakeLead = z.infer<typeof intakeSchema>;
 export type OneQuestionLead = z.infer<typeof oneQuestionSchema>;
 export type NewsletterSignup = z.infer<typeof newsletterSchema>;
@@ -113,6 +137,8 @@ export function schemaForKind(kind: string) {
   switch (kind) {
     case 'newsletter':
       return newsletterSchema;
+    case 'kalkulator':
+      return calculatorResultSchema;
     case 'intake':
     case 'prelazak':
     case 'books-review':

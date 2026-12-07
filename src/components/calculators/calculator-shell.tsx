@@ -6,37 +6,73 @@ import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { SendResultForm } from './send-result-form';
+import type { SiteKey } from '@/lib/site';
+
+/** One row of a result: the label a reader sees and the figure beside it. */
+export interface ResultRow {
+  label: string;
+  value: string;
+  note?: string;
+  /** The figure the whole calculator exists to produce. */
+  strong?: boolean;
+  /** A sub-heading inside the result, for a calculator that compares two things. */
+  group?: string;
+}
+
+/**
+ * What the "send me this result" form needs besides the rows. Plain data, not
+ * a render function: the page that knows these values runs on the server, and
+ * a function cannot cross that boundary.
+ */
+export interface SendResultTarget {
+  calculator: string;
+  calculatorName: string;
+  site: SiteKey;
+  privacyHref: string;
+}
 
 /**
  * The frame around every calculator: the inputs on one side, the result on
  * the other, the year the parameters belong to above them, and under them
  * what the result takes for granted.
  *
- * A result is never presented as a ruling. The disclaimer and the link to the
- * questionnaire are part of the frame, not something each calculator
- * remembers to add.
+ * A result is never presented as a ruling. The disclaimer is part of the
+ * frame, not something each calculator remembers to add.
  */
 export function CalculatorShell({
   year,
   confirmed,
   inputs,
-  result,
+  rows,
+  resultExtra,
   assumptions,
   shareHref,
   onReset,
+  sendResult,
   children,
 }: {
   year: number;
   confirmed: boolean;
   inputs: React.ReactNode;
-  result: React.ReactNode;
+  /**
+   * The result as data rather than as markup, so that the figures on the
+   * screen and the figures in the e-mail can never say different things.
+   */
+  rows: ResultRow[];
+  /** Anything that is not a row: a limit bar, a warning, a verdict. */
+  resultExtra?: React.ReactNode;
+  /** Message keys under `calc.assumptions`, as the pure functions return them. */
   assumptions?: string[];
   /** Reads the current address when the copy button is pressed. */
   shareHref?: () => string;
   onReset?: () => void;
+  /** Offer the result by e-mail. Left out, no form is shown. */
+  sendResult?: SendResultTarget;
   children?: React.ReactNode;
 }) {
   const t = useTranslations('calculators');
+  const assume = useTranslations('calc.assumptions');
   const [copied, setCopied] = React.useState(false);
 
   const copy = async () => {
@@ -58,7 +94,7 @@ export function CalculatorShell({
         {t('parametersValidFor', { year })}
         {!confirmed ? (
           <span className="ms-2 rounded-full border border-warning bg-warning-soft px-2 py-0.5 text-xs">
-            Parametri još nisu potvrđeni
+            {t('notConfirmed')}
           </span>
         ) : null}
       </p>
@@ -94,8 +130,34 @@ export function CalculatorShell({
             className="rounded-[var(--radius-lg)] border border-border bg-bg-raised p-5"
             aria-live="polite"
           >
-            {result}
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+              {t('result')}
+            </h3>
+            {rows.map((row, position) => (
+              <React.Fragment key={`${row.group ?? ''}-${row.label}`}>
+                {row.group && row.group !== rows[position - 1]?.group ? (
+                  <p
+                    className={cn(
+                      'text-xs font-semibold uppercase tracking-wide text-muted',
+                      position > 0 && 'mt-5',
+                    )}
+                  >
+                    {row.group}
+                  </p>
+                ) : null}
+                <ResultLine
+                  label={row.label}
+                  value={row.value}
+                  note={row.note}
+                  strong={row.strong}
+                />
+              </React.Fragment>
+            ))}
+            {resultExtra}
           </div>
+          {sendResult ? (
+            <SendResultForm rows={rows} year={year} shareHref={shareHref} {...sendResult} />
+          ) : null}
           {children}
         </div>
       </div>
@@ -106,8 +168,8 @@ export function CalculatorShell({
             {t('assumptions')}
           </h3>
           <ul className="mt-2 flex flex-col gap-1 text-sm text-muted">
-            {assumptions.map((item) => (
-              <li key={item}>{item}</li>
+            {assumptions.map((key) => (
+              <li key={key}>{assume(key)}</li>
             ))}
           </ul>
         </section>

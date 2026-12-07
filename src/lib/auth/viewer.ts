@@ -1,0 +1,62 @@
+import { headers } from 'next/headers';
+import { cache } from 'react';
+import type { Role } from '@/lib/access';
+import { payloadClient } from '@/lib/payload/client';
+import { subscriptionsOf } from '@/lib/payload/queries';
+
+/**
+ * Who is asking. One function, cached per request, used by every page that
+ * shows something to some people and not others.
+ *
+ * The viewer is deliberately a small shape rather than the whole user row:
+ * `lib/access` takes exactly this, and a page that wants more should say so
+ * by asking for it, not by inheriting a hundred fields it might print by
+ * accident.
+ */
+export interface Viewer {
+  id: number;
+  email: string;
+  name: string;
+  roles: Role[];
+  sites: string[];
+  eventTrackingConsent: boolean;
+  /** Empty until enrolment is finished; a half-enrolled account is not a viewer. */
+  totpEnrolledAt: string | null;
+  subscriptions: {
+    status: 'pending' | 'active' | 'expired' | 'cancelled';
+    validFrom?: string | null;
+    validUntil?: string | null;
+  }[];
+}
+
+export const currentViewer = cache(async (): Promise<Viewer | null> => {
+  const payload = await payloadClient();
+  const headerList = await headers();
+
+  let user: Record<string, unknown> | null = null;
+  try {
+    const result = await payload.auth({ headers: headerList });
+    user = (result.user as Record<string, unknown> | null) ?? null;
+  } catch {
+    // An expired or malformed token is not an error for a public page: it is
+    // simply nobody.
+    return null;
+  }
+  if (!user) return null;
+
+  const id = Number(user.id);
+  if (!Number.isFinite(id)) return null;
+
+  const subscriptions = await subscriptionsOf(id).catch(() => []);
+
+  return {
+    id,
+    email: String(user.email ?? ''),
+    name: String(user.name ?? ''),
+    roles: (Array.isArray(user.roles) ? user.roles : ['member']) as Role[],
+    sites: Array.isArray(user.sites) ? (user.sites as string[]) : [],
+    eventTrackingConsent: Boolean(user.eventTrackingConsent),
+    totpEnrolledAt: typeof user.totpEnrolledAt === 'string' ? user.totpEnrolledAt : null,
+    subscriptions: subscriptions as Viewer['subscriptions'],
+  };
+});

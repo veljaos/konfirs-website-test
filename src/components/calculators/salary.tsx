@@ -4,14 +4,14 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { CalculatorShell, ResultLine } from './calculator-shell';
+import { CalculatorShell } from './calculator-shell';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateSalary } from '@/lib/calculators/neto-bruto';
-import type { YearParameters } from '@/lib/calculators/parameters';
+import type { CalculatorProps } from './types';
 import { formatMoneyWhole, formatPercent } from '@/lib/i18n/format';
 
-export function SalaryCalculator({ parameters }: { parameters: YearParameters }) {
-  const t = useTranslations('calculators');
+export function SalaryCalculator({ parameters, sendResult }: CalculatorProps) {
+  const c = useTranslations('calc.salary');
   const [values, update, shareHref] = useUrlState({ amount: '100000', direction: 'gross-to-net' });
 
   const amount = parseSerbianNumber(values.amount);
@@ -28,20 +28,20 @@ export function SalaryCalculator({ parameters }: { parameters: YearParameters })
       shareHref={shareHref}
       onReset={() => update({ amount: '', direction: 'gross-to-net' })}
       assumptions={[
-        'Redovan radni odnos, bez poreskih olakšica i bez subvencija.',
-        'Doprinosi se računaju na osnovicu između najniže i najviše propisane.',
-        'Ne uključuje naknadu za prevoz, obroke ni druga primanja.',
+        'salaryRegularEmployment',
+        'salaryBaseBetweenLimits',
+        'salaryExcludesAllowances',
       ]}
       inputs={
         <>
           <fieldset className="flex flex-col gap-3">
-            <legend className="text-sm font-medium">Šta unosite</legend>
+            <legend className="text-sm font-medium">{c('whatYouEnter')}</legend>
             {(
               [
-                ['gross-to-net', 'Bruto, tražim neto'],
-                ['net-to-gross', 'Neto, tražim bruto'],
+                ['gross-to-net', 'grossToNet'],
+                ['net-to-gross', 'netToGross'],
               ] as const
-            ).map(([value, label]) => (
+            ).map(([value, key]) => (
               <label key={value} className="flex items-center gap-3 text-sm">
                 <input
                   type="radio"
@@ -51,15 +51,15 @@ export function SalaryCalculator({ parameters }: { parameters: YearParameters })
                   onChange={() => update({ direction: value })}
                   className="size-5 accent-[var(--accent)]"
                 />
-                {label}
+                {c(key)}
               </label>
             ))}
           </fieldset>
 
           <Field
             id="salary-amount"
-            label={direction === 'gross-to-net' ? 'Bruto zarada, mesečno' : 'Neto zarada, mesečno'}
-            hint="U dinarima. Unesite samo cifre."
+            label={direction === 'gross-to-net' ? c('grossLabel') : c('netLabel')}
+            hint={c('amountHint')}
             required
           >
             {(props) => (
@@ -74,49 +74,38 @@ export function SalaryCalculator({ parameters }: { parameters: YearParameters })
           </Field>
         </>
       }
-      result={
+      rows={[
+        { label: c('resultNet'), value: formatMoneyWhole(result.net), strong: true },
+        { label: c('resultGross'), value: formatMoneyWhole(result.gross) },
+        {
+          label: c('resultIncomeTax'),
+          value: formatMoneyWhole(result.incomeTax),
+          note: c('taxFreeNote', { amount: formatMoneyWhole(parameters.salary.taxFreeAmount) }),
+        },
+        { label: c('resultEmployee'), value: formatMoneyWhole(result.employee.total) },
+        { label: c('resultEmployer'), value: formatMoneyWhole(result.employer.total) },
+        {
+          label: c('resultEmployerCost'),
+          value: formatMoneyWhole(result.employerCost),
+          strong: true,
+        },
+        { label: c('resultNetShare'), value: formatPercent(result.netShareOfCost * 100) },
+      ]}
+      resultExtra={
         <>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-            {t('result')}
-          </h3>
-          <ResultLine label="Neto, na račun" value={formatMoneyWhole(result.net)} strong />
-          <ResultLine label="Bruto zarada" value={formatMoneyWhole(result.gross)} />
-          <ResultLine
-            label="Porez na zaradu"
-            value={formatMoneyWhole(result.incomeTax)}
-            note={`Neoporezivo: ${formatMoneyWhole(parameters.salary.taxFreeAmount)}`}
-          />
-          <ResultLine
-            label="Doprinosi, zaposleni"
-            value={formatMoneyWhole(result.employee.total)}
-          />
-          <ResultLine
-            label="Doprinosi, poslodavac"
-            value={formatMoneyWhole(result.employer.total)}
-          />
-          <ResultLine
-            label="Ukupan trošak poslodavca"
-            value={formatMoneyWhole(result.employerCost)}
-            strong
-          />
-          <ResultLine
-            label="Od toga stiže zaposlenom"
-            value={formatPercent(result.netShareOfCost * 100)}
-          />
           {result.notes.baseAtFloor ? (
             <p className="mt-3 text-sm text-muted">
-              Doprinosi su obračunati na najnižu osnovicu od{' '}
-              {formatMoneyWhole(parameters.salary.minimumBase)}, jer je zarada niža od nje.
+              {c('atFloor', { amount: formatMoneyWhole(parameters.salary.minimumBase) })}
             </p>
           ) : null}
           {result.notes.baseAtCeiling ? (
             <p className="mt-3 text-sm text-muted">
-              Doprinosi su obračunati na najvišu osnovicu od{' '}
-              {formatMoneyWhole(parameters.salary.maximumBase)}.
+              {c('atCeiling', { amount: formatMoneyWhole(parameters.salary.maximumBase) })}
             </p>
           ) : null}
         </>
       }
+      sendResult={sendResult}
     />
   );
 }

@@ -10,6 +10,7 @@ import { requestContext } from '@/lib/request-context';
 import { faqJsonLd, hostJsonLd } from '@/lib/seo/json-ld';
 import { isSiteKey, siteConfig, type SiteKey } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { getTranslations } from 'next-intl/server';
 
 /**
  * A marketing page: find the `pages` document for this host and slug, render
@@ -48,6 +49,7 @@ export async function renderPage({
     contact?: { email?: string } | null;
   } | null;
   const config = siteConfig(site);
+  const blurb = await getTranslations({ locale, namespace: 'siteBlurb' });
 
   const isHome = !slug || slug === 'pocetna';
 
@@ -63,7 +65,7 @@ export async function renderPage({
             ? hostJsonLd(site, {
                 contactEmail: settings?.contact?.email ?? 'office@konfirs.com',
                 name: config.name,
-                description: config.blurb,
+                description: blurb(site),
               })
             : []),
           faqJsonLd([...faqItems, ...pricingFaq]),

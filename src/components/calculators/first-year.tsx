@@ -4,42 +4,33 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
-import { CalculatorShell, ResultLine } from './calculator-shell';
+import { Select } from '@/components/ui/select';
+import { CalculatorShell } from './calculator-shell';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateFirstYear } from '@/lib/calculators/troskovi-prve-godine';
-import type { YearParameters } from '@/lib/calculators/parameters';
+import type { CalculatorProps } from './types';
 import { formatMoneyWhole } from '@/lib/i18n/format';
+import { monthNames } from '@/lib/i18n/months';
 
 const FORMS = [
-  ['doo', 'd.o.o.'],
-  ['pausal', 'Preduzetnik, paušal'],
-  ['preduzetnik-knjige', 'Preduzetnik, knjige'],
+  ['doo', 'formDoo'],
+  ['pausal', 'formPausal'],
+  ['preduzetnik-knjige', 'formKnjige'],
 ] as const;
 
-const MONTHS = [
-  'januar',
-  'februar',
-  'mart',
-  'april',
-  'maj',
-  'jun',
-  'jul',
-  'avgust',
-  'septembar',
-  'oktobar',
-  'novembar',
-  'decembar',
-];
+export function FirstYearCalculator({ parameters, sendResult }: CalculatorProps) {
+  const c = useTranslations('calc.firstYear');
+  const lines = useTranslations('calc.lines');
+  const optional = useTranslations('calc');
+  const common = useTranslations('common');
+  const months = monthNames(common('months'));
 
-export function FirstYearCalculator({ parameters }: { parameters: YearParameters }) {
-  const t = useTranslations('calculators');
   const [values, update, shareHref] = useUrlState({
     form: 'doo',
     month: '1',
     fee: '12000',
     activity: parameters.flatTax.activities[0]?.code ?? '',
-    group: 'I',
+    group: parameters.flatTax.municipalityGroups[0]?.group ?? 'I',
     salary: '',
   });
 
@@ -68,60 +59,62 @@ export function FirstYearCalculator({ parameters }: { parameters: YearParameters
       assumptions={result.assumptions}
       inputs={
         <>
-          <Field id="fy-form" label="Pravna forma" required>
+          <Field id="fy-form" label={c('form')} required>
             {(props) => (
-              <select
+              <Select
                 {...props}
                 value={values.form}
                 onChange={(event) => update({ form: event.target.value })}
-                className="min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3"
               >
-                {FORMS.map(([value, label]) => (
+                {FORMS.map(([value, key]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {c(key)}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
 
-          <Field id="fy-month" label="Mesec osnivanja" required>
+          <Field id="fy-month" label={c('startMonth')} required>
             {(props) => (
-              <select
+              <Select
                 {...props}
                 value={values.month}
                 onChange={(event) => update({ month: event.target.value })}
-                className="min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3"
               >
-                {MONTHS.map((label, index) => (
+                {months.map((label, index) => (
                   <option key={label} value={index + 1}>
                     {label}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
 
           {values.form === 'pausal' ? (
-            <Field id="fy-activity" label="Delatnost" required>
+            <Field id="fy-activity" label={c('activity')} required>
               {(props) => (
-                <select
+                <Select
                   {...props}
                   value={values.activity}
                   onChange={(event) => update({ activity: event.target.value })}
-                  className="min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3"
                 >
                   {parameters.flatTax.activities.map((activity) => (
                     <option key={activity.code} value={activity.code}>
                       {activity.code} · {activity.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </Field>
           ) : null}
 
-          <Field id="fy-fee" label="Knjigovodstvo, mesečno" optionalLabel="nije obavezno">
+          <Field
+            id="fy-fee"
+            label={c('fee')}
+            hint={c('feeHint')}
+            optionalLabel={optional('optional')}
+          >
             {(props) => (
               <Input
                 {...props}
@@ -135,9 +128,9 @@ export function FirstYearCalculator({ parameters }: { parameters: YearParameters
 
           <Field
             id="fy-salary"
-            label="Neto zarada jednog zaposlenog"
-            hint="Ostavite prazno ako nemate zaposlene."
-            optionalLabel="nije obavezno"
+            label={c('employeeNet')}
+            hint={c('employeeNetHint')}
+            optionalLabel={optional('optional')}
           >
             {(props) => (
               <Input
@@ -151,45 +144,25 @@ export function FirstYearCalculator({ parameters }: { parameters: YearParameters
           </Field>
         </>
       }
-      result={
-        <>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-            {t('result')}
-          </h3>
-          <ResultLine
-            label="Ukupno do kraja godine"
-            value={formatMoneyWhole(result.total)}
-            strong
-          />
-          <ResultLine label="Jednokratno" value={formatMoneyWhole(result.oneOffTotal)} />
-          <ResultLine
-            label="Mesečno"
-            value={formatMoneyWhole(result.monthlyTotal)}
-            note={`Računato za ${result.monthsCounted} meseci`}
-          />
-
-          <Table className="mt-5">
-            <THead>
-              <TR>
-                <TH>Stavka</TH>
-                <TH>Iznos</TH>
-                <TH>Kako</TH>
-              </TR>
-            </THead>
-            <TBody>
-              {result.lines.map((line) => (
-                <TR key={line.label}>
-                  <TD>{line.label}</TD>
-                  <TD className="tabular">{formatMoneyWhole(line.amount)}</TD>
-                  <TD className="text-muted">
-                    {line.cadence === 'once' ? 'jednokratno' : `mesečno × ${line.months}`}
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-        </>
-      }
+      rows={[
+        { label: c('resultTotal'), value: formatMoneyWhole(result.total), strong: true },
+        { label: c('resultOneOff'), value: formatMoneyWhole(result.oneOffTotal) },
+        {
+          label: c('resultMonthly'),
+          value: formatMoneyWhole(result.monthlyTotal),
+          note: c('monthsNote', { months: result.monthsCounted }),
+        },
+        ...result.lines.map((line) => ({
+          label: lines(line.label),
+          value: formatMoneyWhole(line.amount),
+          note:
+            line.cadence === 'once'
+              ? lines('once')
+              : lines('monthly', { months: line.months ?? result.monthsCounted }),
+          group: c('linesHeading'),
+        })),
+      ]}
+      sendResult={sendResult}
     />
   );
 }

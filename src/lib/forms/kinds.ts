@@ -6,6 +6,10 @@
  *
  * `prelazak` is the intake questionnaire entered from the switching page: the
  * same five steps, with the trial balance asked for by name (brief 7.1).
+ *
+ * `kalkulator` is the "send me this result" form under a calculator. It is a
+ * lead because it is an address someone gave us on purpose, and because the
+ * office should see which figures a visitor was looking at when they asked.
  */
 
 export const LEAD_KINDS = [
@@ -20,6 +24,7 @@ export const LEAD_KINDS = [
   'liro-partner',
   'academy-interest',
   'friday-question',
+  'kalkulator',
   'newsletter',
 ] as const;
 
@@ -109,6 +114,13 @@ export const LEAD_KIND_META: Record<LeadKind, LeadKindMeta> = {
   'friday-question': {
     kind: 'friday-question',
     label: 'Petak pitanja',
+    site: 'www',
+    takesFiles: false,
+    shape: 'short',
+  },
+  kalkulator: {
+    kind: 'kalkulator',
+    label: 'Rezultat kalkulatora',
     site: 'www',
     takesFiles: false,
     shape: 'short',

@@ -4,18 +4,21 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { CalculatorShell, ResultLine } from './calculator-shell';
+import { Select } from '@/components/ui/select';
+import { CalculatorShell } from './calculator-shell';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateFlatTax } from '@/lib/calculators/pausalni-porez';
-import type { YearParameters } from '@/lib/calculators/parameters';
+import type { CalculatorProps } from './types';
 import { formatMoneyWhole, formatNumber } from '@/lib/i18n/format';
 
-export function FlatTaxCalculator({ parameters }: { parameters: YearParameters }) {
-  const t = useTranslations('calculators');
+export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
+  const c = useTranslations('calc.flatTax');
+  const optional = useTranslations('calc');
   const firstActivity = parameters.flatTax.activities[0]?.code ?? '';
+  const firstGroup = parameters.flatTax.municipalityGroups[0]?.group ?? 'I';
   const [values, update, shareHref] = useUrlState({
     activity: firstActivity,
-    group: parameters.flatTax.municipalityGroups[0]?.group ?? 'I',
+    group: firstGroup,
     revenue: '',
   });
 
@@ -39,54 +42,50 @@ export function FlatTaxCalculator({ parameters }: { parameters: YearParameters }
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
-      onReset={() => update({ activity: firstActivity, group: 'I', revenue: '' })}
+      onReset={() => update({ activity: firstActivity, group: firstGroup, revenue: '' })}
       assumptions={result.assumptions}
       inputs={
         <>
-          <Field id="flat-activity" label="Delatnost" required>
+          <Field id="flat-activity" label={c('activity')} required>
             {(props) => (
-              <select
+              <Select
                 {...props}
                 value={values.activity}
                 onChange={(event) => update({ activity: event.target.value })}
-                className="min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3"
               >
                 {parameters.flatTax.activities.map((activity) => (
                   <option key={activity.code} value={activity.code}>
                     {activity.code} · {activity.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
 
-          <Field
-            id="flat-group"
-            label="Grupa opštine"
-            hint="Grupa u koju je opština razvrstana. Ako ne znate, pišite nam i proverićemo."
-            required
-          >
+          <Field id="flat-group" label={c('group')} hint={c('groupHint')} required>
             {(props) => (
-              <select
+              <Select
                 {...props}
                 value={values.group}
                 onChange={(event) => update({ group: event.target.value })}
-                className="min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3"
               >
                 {parameters.flatTax.municipalityGroups.map((group) => (
                   <option key={group.group} value={group.group}>
-                    {group.group} · koeficijent {formatNumber(group.coefficient, { decimals: 1 })}
+                    {c('groupOption', {
+                      group: group.group,
+                      coefficient: formatNumber(group.coefficient, { decimals: 1 }),
+                    })}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
 
           <Field
             id="flat-revenue"
-            label="Promet od početka godine"
-            hint="Za brojač limita. Ostavite prazno ako ne znate."
-            optionalLabel="nije obavezno"
+            label={c('revenue')}
+            hint={c('revenueHint')}
+            optionalLabel={optional('optional')}
           >
             {(props) => (
               <Input
@@ -100,27 +99,23 @@ export function FlatTaxCalculator({ parameters }: { parameters: YearParameters }
           </Field>
         </>
       }
-      result={
+      rows={[
+        { label: c('resultMonthly'), value: formatMoneyWhole(result.monthlyTotal), strong: true },
+        { label: c('resultBase'), value: formatMoneyWhole(result.base) },
+        { label: c('resultTax'), value: formatMoneyWhole(result.incomeTax) },
+        { label: c('resultPension'), value: formatMoneyWhole(result.pension) },
+        { label: c('resultHealth'), value: formatMoneyWhole(result.health) },
+        { label: c('resultYearly'), value: formatMoneyWhole(result.yearlyTotal) },
+      ]}
+      resultExtra={
         <>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-            {t('result')}
-          </h3>
-          <ResultLine
-            label="Mesečno, ukupno"
-            value={formatMoneyWhole(result.monthlyTotal)}
-            strong
-          />
-          <ResultLine label="Osnovica" value={formatMoneyWhole(result.base)} />
-          <ResultLine label="Porez" value={formatMoneyWhole(result.incomeTax)} />
-          <ResultLine label="PIO" value={formatMoneyWhole(result.pension)} />
-          <ResultLine label="Zdravstvo" value={formatMoneyWhole(result.health)} />
-          <ResultLine label="Godišnje" value={formatMoneyWhole(result.yearlyTotal)} />
-
           <div className="mt-5 border-t border-border pt-4">
-            <p className="text-sm font-medium">Limit prihoda</p>
+            <p className="text-sm font-medium">{c('limitHeading')}</p>
             <p className="mt-1 text-sm text-muted">
-              Ostalo do limita: {formatMoneyWhole(result.limit.remaining)} od{' '}
-              {formatMoneyWhole(result.limit.revenueLimit)}
+              {c('limitRemaining', {
+                remaining: formatMoneyWhole(result.limit.remaining),
+                limit: formatMoneyWhole(result.limit.revenueLimit),
+              })}
             </p>
             <div
               className="mt-2 h-2 w-full overflow-hidden rounded-full bg-bg-sunken"
@@ -128,7 +123,7 @@ export function FlatTaxCalculator({ parameters }: { parameters: YearParameters }
               aria-valuenow={usedPercent}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label="Iskorišćen deo limita"
+              aria-label={c('limitUsedLabel')}
             >
               <div
                 className={result.limit.exceeded ? 'h-full bg-danger' : 'h-full bg-accent'}
@@ -136,20 +131,15 @@ export function FlatTaxCalculator({ parameters }: { parameters: YearParameters }
               />
             </div>
             {result.limit.exceeded ? (
-              <p className="mt-2 text-sm font-medium text-danger">
-                Limit je prešao. Paušal se gubi, prelazi se na knjige.
-              </p>
+              <p className="mt-2 text-sm font-medium text-danger">{c('limitExceeded')}</p>
             ) : null}
           </div>
-
           {!result.found.activity ? (
-            <p className="mt-4 text-sm text-muted">
-              Za ovu delatnost nemamo polaznu osnovicu u tabeli. Pošaljite upitnik i reći ćemo tačan
-              iznos.
-            </p>
+            <p className="mt-4 text-sm text-muted">{c('activityMissing')}</p>
           ) : null}
         </>
       }
+      sendResult={sendResult}
     />
   );
 }

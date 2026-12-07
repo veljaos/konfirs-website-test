@@ -9,10 +9,15 @@ export function HostSwitcher({
   current,
   label,
   hint,
+  youAreHere,
+  blurbOf,
 }: {
   current: SiteKey;
   label: string;
   hint: string;
+  youAreHere: string;
+  /** One sentence per host, from the catalogue, so Cyrillic works. */
+  blurbOf: (site: SiteKey) => string;
 }) {
   return (
     <details className="group relative">
@@ -33,10 +38,10 @@ export function HostSwitcher({
                 <span className="text-sm font-medium">
                   {site.name}
                   {site.key === current ? (
-                    <span className="ms-2 text-xs text-muted">ovde ste</span>
+                    <span className="ms-2 text-xs text-muted">{youAreHere}</span>
                   ) : null}
                 </span>
-                <span className="text-xs text-muted">{site.blurb}</span>
+                <span className="text-xs text-muted">{blurbOf(site.key)}</span>
               </a>
             </li>
           ))}

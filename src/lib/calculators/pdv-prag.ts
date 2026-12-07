@@ -32,6 +32,7 @@ export interface VatThresholdResult {
   alreadyOver: boolean;
   standardRate: number;
   reducedRate: number;
+  /** Message keys under `calc.assumptions`, not sentences. */
   assumptions: string[];
 }
 
@@ -60,10 +61,6 @@ export function calculateVatThreshold(
     alreadyOver: remaining <= 0,
     standardRate: parameters.vat.standardRate,
     reducedRate: parameters.vat.reducedRate,
-    assumptions: [
-      'Prag se gleda na promet u poslednjih dvanaest meseci.',
-      'Projekcija pretpostavlja da promet nastavlja istim tempom.',
-      'Promet od opreme i nepokretnosti se u prag ne uračunava.',
-    ],
+    assumptions: ['vatTrailingTwelveMonths', 'vatSamePace', 'vatEquipmentExcluded'],
   };
 }

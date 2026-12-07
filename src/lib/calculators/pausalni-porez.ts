@@ -38,6 +38,7 @@ export interface FlatTaxResult {
     used: number;
     exceeded: boolean;
   };
+  /** Message keys under `calc.assumptions`, not sentences. See lib/calculators/README. */
   assumptions: string[];
   found: { activity: boolean; group: boolean };
 }
@@ -72,11 +73,7 @@ export function calculateFlatTax(input: FlatTaxInput, parameters: YearParameters
       used: flatTax.revenueLimit > 0 ? revenueSoFar / flatTax.revenueLimit : 0,
       exceeded: remaining < 0,
     },
-    assumptions: [
-      'Osnovica je polazna osnovica delatnosti pomnožena koeficijentom grupe opštine.',
-      'Koeficijenti za godine poslovanja i za starost preduzetnika nisu primenjeni.',
-      'Iznos ne uključuje članarinu privrednoj komori ni lokalne naknade.',
-    ],
+    assumptions: ['flatTaxBase', 'flatTaxNoAgeCoefficients', 'flatTaxNoChamberFee'],
     found: { activity: Boolean(activity), group: Boolean(group) },
   };
 }

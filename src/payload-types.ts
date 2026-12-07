@@ -534,6 +534,7 @@ export interface Page {
               | 'liro-partner'
               | 'academy-interest'
               | 'friday-question'
+              | 'kalkulator'
               | 'newsletter';
             /**
              * Shown above the button. What we do, and when we answer.
@@ -1736,6 +1737,7 @@ export interface Lead {
     | 'liro-partner'
     | 'academy-interest'
     | 'friday-question'
+    | 'kalkulator'
     | 'newsletter';
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   name: string;

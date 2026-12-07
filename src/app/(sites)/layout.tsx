@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { fontVariables } from '@/lib/fonts';
 import { LOCALE_META } from '@/lib/i18n/locales';
 import { requestContext } from '@/lib/request-context';
@@ -15,9 +15,13 @@ import '@/styles/globals.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { site, locale } = await requestContext();
   const config = siteConfig(site);
+  // The host's one-line description is in the catalogue, not in lib/site.ts,
+  // so it reads in the language the visitor asked for.
+  const t = await getTranslations({ locale, namespace: 'siteBlurb' });
+  const blurb = t(site);
   return {
-    title: { default: `${config.name} · ${config.blurb}`, template: `%s · ${config.name}` },
-    description: config.blurb,
+    title: { default: `${config.name} · ${blurb}`, template: `%s · ${config.name}` },
+    description: blurb,
     applicationName: config.name,
     formatDetection: { telephone: false },
     other: { 'x-locale': locale },

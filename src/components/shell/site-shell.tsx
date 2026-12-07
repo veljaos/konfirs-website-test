@@ -78,9 +78,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         nav={nav}
         primary={primary}
         showScriptSwitcher={SCRIPT_AWARE_LOCALES.includes(locale)}
+        blurbOf={(key) => t(`siteBlurb.${key}`)}
         labels={{
           switcherLabel: t('nav.switcherLabel'),
           switcherHint: t('nav.switcherHint'),
+          youAreHere: t('nav.youAreHere'),
           search: t('nav.openSearch'),
           account: t('nav.account'),
           menu: t('common.menu'),

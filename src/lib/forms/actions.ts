@@ -6,6 +6,7 @@ import { payloadClient } from '@/lib/payload/client';
 import { relationIds } from '@/lib/payload/ids';
 import { deliver, officeAddress } from '@/lib/email/transport';
 import {
+  calculatorResultEmail,
   confirmationEmail,
   newsletterOptInEmail,
   officeNotificationEmail,
@@ -16,7 +17,12 @@ import { siteOrigin, type SiteKey } from '@/lib/site';
 import { checkForAutomation, HONEYPOT_FIELD, STARTED_AT_FIELD } from './anti-spam';
 import { LEAD_KIND_META, isLeadKind, type LeadKind } from './kinds';
 import { checkPib } from './pib';
-import { newsletterSchema, schemaForKind } from './schemas';
+import {
+  calculatorResultSchema,
+  newsletterSchema,
+  resultRowsSchema,
+  schemaForKind,
+} from './schemas';
 
 export interface FormState {
   status: 'idle' | 'success' | 'error';
@@ -123,6 +129,8 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
     return { status: 'success' };
   }
 
+  if (kind === 'kalkulator') return sendCalculatorResult(values);
+
   const payload = await payloadClient();
   const headerList = await headers();
   const pib = typeof values.pib === 'string' ? checkPib(values.pib) : null;
@@ -221,6 +229,76 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
     site,
     path: typeof values.sourceUrl === 'string' ? values.sourceUrl : undefined,
     meta: { kind, leadId: lead.id, files: files.length },
+  });
+
+  return { status: 'success', reference: String(lead.id) };
+}
+
+/**
+ * "Send me this result." The figures come from the browser as the shell
+ * rendered them, so the e-mail and the screen cannot disagree; they are
+ * re-validated here all the same, because anything posted from a browser is
+ * a claim and not a fact.
+ */
+async function sendCalculatorResult(values: Record<string, unknown>): Promise<FormState> {
+  const request = calculatorResultSchema.parse(values);
+
+  let rows: LeadSummaryRow[] = [];
+  try {
+    rows = resultRowsSchema.parse(JSON.parse(request.result));
+  } catch {
+    return { status: 'error', message: 'errorBody' };
+  }
+  if (!rows.length) return { status: 'error', message: 'errorBody' };
+
+  const url =
+    request.sourceUrl && request.sourceUrl.startsWith(siteOrigin(request.site))
+      ? request.sourceUrl
+      : `${siteOrigin(request.site)}/kalkulatori/${request.calculator}`;
+
+  const payload = await payloadClient();
+  const lead = await payload.create({
+    collection: 'leads',
+    data: {
+      kind: 'kalkulator',
+      site: request.site,
+      name: request.email.split('@')[0] ?? request.email,
+      email: request.email,
+      payload: {
+        calculator: request.calculator,
+        calculatorName: request.calculatorName,
+        year: request.year,
+        rows,
+      },
+      status: 'new',
+      sourceUrl: request.sourceUrl,
+      consentAt: new Date().toISOString(),
+      newsletterOptIn: false,
+    },
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+  });
+
+  const mail = calculatorResultEmail({
+    calculatorName: request.calculatorName,
+    year: request.year,
+    rows,
+    url,
+  });
+
+  await deliver({
+    to: request.email,
+    subject: mail.subject,
+    html: mail.html,
+    text: mail.text,
+    tag: 'calculator-result',
+  });
+
+  await track({
+    kind: 'calculator_used',
+    site: request.site,
+    path: request.sourceUrl,
+    meta: { calculator: request.calculator, sentByEmail: true, year: request.year },
   });
 
   return { status: 'success', reference: String(lead.id) };

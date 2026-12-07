@@ -151,6 +151,48 @@ export function officeNotificationEmail(options: {
 }
 
 /** Double opt-in for the newsletter. One link, nothing else on the page. */
+/**
+ * A calculation someone asked us to send them. It is not a request for an
+ * answer, so it carries no reply promise: it is the figures they were looking
+ * at, the year the parameters belong to, and the link back.
+ */
+export function calculatorResultEmail(options: {
+  calculatorName: string;
+  year: number;
+  rows: LeadSummaryRow[];
+  url: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Izračun: ${options.calculatorName}`;
+  const intro = [
+    'Dobar dan,',
+    `ovo je izračun koji ste tražili. Parametri važe za ${options.year}.`,
+  ];
+  const closing =
+    'Izračun je informativan. Ako Vam treba obavezujući odgovor za Vaš slučaj, pošaljite upitnik.';
+
+  const html = layout(
+    subject,
+    [
+      paragraphs(intro),
+      definitionList(options.rows.map((row) => [row.label, row.value])),
+      `<p style="margin:16px 0 12px;"><a href="${escapeHtml(options.url)}" style="color:#1d4e3f;">Otvorite izračun sa istim vrednostima</a></p>`,
+      paragraphs([closing]),
+    ].join('\n'),
+  );
+
+  const text = [
+    ...intro,
+    '',
+    ...options.rows.map((row) => `${row.label}: ${row.value}`),
+    '',
+    options.url,
+    '',
+    closing,
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
 export function newsletterOptInEmail(confirmUrl: string): {
   subject: string;
   html: string;

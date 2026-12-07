@@ -1,11 +1,24 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 
-/** Tables carry numbers, so they are tabular by default and scroll on a phone. */
-export function Table({ className, ...props }: React.ComponentProps<'table'>) {
+/**
+ * Tables carry numbers, so they are tabular by default and scroll on a phone.
+ * A caption is offered rather than required, but a table of figures without
+ * one reads badly aloud, so pass it wherever the table is not already under a
+ * heading that says the same thing.
+ */
+export function Table({
+  className,
+  caption,
+  children,
+  ...props
+}: React.ComponentProps<'table'> & { caption?: string }) {
   return (
     <div className="w-full overflow-x-auto">
-      <table className={cn('w-full border-collapse text-sm tabular', className)} {...props} />
+      <table className={cn('w-full border-collapse text-sm tabular', className)} {...props}>
+        {caption ? <caption className="sr-only">{caption}</caption> : null}
+        {children}
+      </table>
     </div>
   );
 }

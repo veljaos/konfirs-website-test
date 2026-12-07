@@ -7,7 +7,7 @@ import { ScriptSwitcher } from './script-switcher';
 import { Wordmark } from './wordmark';
 import type { Locale, Script } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
-import type { SiteConfig } from '@/lib/site';
+import type { SiteConfig, SiteKey } from '@/lib/site';
 
 export interface HeaderLabels {
   switcherLabel: string;
@@ -20,6 +20,7 @@ export interface HeaderLabels {
   scriptLatin: string;
   scriptCyrillic: string;
   localeLabel: string;
+  youAreHere: string;
 }
 
 /**
@@ -35,6 +36,7 @@ export function Header({
   primary,
   labels,
   showScriptSwitcher,
+  blurbOf,
 }: {
   site: SiteConfig;
   locale: Locale;
@@ -44,6 +46,8 @@ export function Header({
   primary?: { label: string; href: string } | null;
   labels: HeaderLabels;
   showScriptSwitcher: boolean;
+  /** One sentence per host, from the catalogue. */
+  blurbOf: (site: SiteKey) => string;
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-[2px]">
@@ -107,6 +111,8 @@ export function Header({
               current={site.key}
               label={labels.switcherLabel}
               hint={labels.switcherHint}
+              youAreHere={labels.youAreHere}
+              blurbOf={blurbOf}
             />
           </div>
 
