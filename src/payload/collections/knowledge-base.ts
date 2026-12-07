@@ -8,6 +8,7 @@ import {
   validityFields,
 } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 
 /**
  * The paid archive: ministry opinions, rulings, the practice behind them.
@@ -30,7 +31,11 @@ export const KnowledgeBase: CollectionConfig = {
     update: editorForTheirSites,
     delete: editorForTheirSites,
   },
-  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('knowledgeBase')] },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('knowledgeBase')],
+    afterChange: [indexOnChange],
+    afterDelete: [dropFromIndex],
+  },
   fields: [
     siteField(),
     { name: 'title', type: 'text', localized: true, required: true },

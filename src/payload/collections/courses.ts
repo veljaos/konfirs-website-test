@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { accessField, placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 
 /**
  * Courses and lessons exist so the academy's content can be written now. The
@@ -22,7 +23,11 @@ export const Courses: CollectionConfig = {
     update: editorForTheirSites,
     delete: editorForTheirSites,
   },
-  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('courses')] },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('courses')],
+    afterChange: [indexOnChange],
+    afterDelete: [dropFromIndex],
+  },
   fields: [
     siteField({ defaultValue: 'akademija' }),
     { name: 'title', type: 'text', localized: true, required: true },

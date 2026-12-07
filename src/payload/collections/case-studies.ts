@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 
 export const CaseStudies: CollectionConfig = {
   slug: 'caseStudies',
@@ -18,7 +19,11 @@ export const CaseStudies: CollectionConfig = {
     update: editorForTheirSites,
     delete: editorForTheirSites,
   },
-  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('caseStudies')] },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('caseStudies')],
+    afterChange: [indexOnChange],
+    afterDelete: [dropFromIndex],
+  },
   fields: [
     siteField(),
     { name: 'title', type: 'text', localized: true, required: true },

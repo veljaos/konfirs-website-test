@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 
 /**
  * Rule 7 of the acceptance list: no jargon without one sentence of plain
@@ -18,7 +19,11 @@ export const Glossary: CollectionConfig = {
     update: editorForTheirSites,
     delete: editorForTheirSites,
   },
-  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('glossary')] },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('glossary')],
+    afterChange: [indexOnChange],
+    afterDelete: [dropFromIndex],
+  },
   fields: [
     siteField({ defaultValue: 'insights' }),
     { name: 'term', type: 'text', localized: true, required: true },

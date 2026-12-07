@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 
 /**
  * One page per trade, at /knjigovodstvo-za/[slug] on the main host: what is
@@ -18,7 +19,11 @@ export const Industries: CollectionConfig = {
     update: editorForTheirSites,
     delete: editorForTheirSites,
   },
-  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('industries')] },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('industries')],
+    afterChange: [indexOnChange],
+    afterDelete: [dropFromIndex],
+  },
   fields: [
     { name: 'name', type: 'text', localized: true, required: true },
     slugField('name'),

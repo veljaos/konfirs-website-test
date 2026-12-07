@@ -3,7 +3,8 @@ import { SITE_KEYS, SITES } from '@/lib/site';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField, validityFields } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
-import { revalidateAfterChange } from '../hooks/revalidate';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
 
 /**
  * An article. Rule 5 of the acceptance list applies here above all: author,
@@ -31,7 +32,8 @@ export const Posts: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [uniqueSlugPerSiteAndLocale('posts')],
-    afterChange: [revalidateAfterChange('posts')],
+    afterChange: [revalidateAfterChange('posts'), indexOnChange],
+    afterDelete: [revalidateAfterDelete('posts'), dropFromIndex],
   },
   fields: [
     siteField(),

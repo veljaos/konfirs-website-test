@@ -9,6 +9,7 @@ import {
   validityFields,
 } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { GENERATED_DIR } from '../upload-dirs';
 
 /**
@@ -39,7 +40,11 @@ export const Documents: CollectionConfig = {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ],
   },
-  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('documents')] },
+  hooks: {
+    beforeValidate: [uniqueSlugPerSiteAndLocale('documents')],
+    afterChange: [indexOnChange],
+    afterDelete: [dropFromIndex],
+  },
   fields: [
     siteField(),
     { name: 'title', type: 'text', localized: true, required: true },

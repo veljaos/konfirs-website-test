@@ -198,7 +198,23 @@
     "filterType": "Type",
     "filterSite": "Service",
     "gatedBody": "The full text is in the knowledge base, for subscribers.",
-    "searching": "Searching"
+    "searching": "Searching",
+    "types": {
+      "posts": "Article",
+      "knowledgeBase": "Knowledge base",
+      "glossary": "Glossary",
+      "documents": "Document",
+      "caseStudies": "Case study",
+      "courses": "Course",
+      "industries": "Industry",
+      "calculators": "Calculator",
+      "services": "Service",
+      "pages": "Page"
+    },
+    "locked": {
+      "account": "Needs an account",
+      "subscription": "Needs a subscription"
+    }
   },
   "calculators": {
     "title": "Calculators",

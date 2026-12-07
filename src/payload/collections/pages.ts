@@ -4,7 +4,8 @@ import { seoField, siteField, slugField, placeholderField } from '../fields/comm
 import { pageBlocks } from '../blocks';
 import { reservedSlug } from '../hooks/reserved-slug';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
-import { revalidateAfterChange } from '../hooks/revalidate';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
 
 /**
  * Every marketing page is one of these: a site, a slug and a list of
@@ -40,7 +41,8 @@ export const Pages: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [reservedSlug, uniqueSlugPerSiteAndLocale('pages')],
-    afterChange: [revalidateAfterChange('pages')],
+    afterChange: [revalidateAfterChange('pages'), indexOnChange],
+    afterDelete: [revalidateAfterDelete('pages'), dropFromIndex],
   },
   fields: [
     siteField(),

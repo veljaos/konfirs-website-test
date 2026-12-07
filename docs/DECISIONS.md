@@ -540,3 +540,86 @@ The settings are environment variables rather than command-line flags:
 `payload run` rewrites `process.argv`, dropping flags and turning a numeric
 argument into a number, so `--dry-run` typed on the command line is silently
 not there. That is the one mistake this script must not make.
+
+## The sitemap is generated from the site, not written beside it
+
+`/sitemap.xml` and `/robots.txt` are route handlers, one per host, built from
+the same two sources the site is: the code routes a host serves and the
+published rows that belong to it. A route taken out of `routes.ts`, or a
+document unpublished, leaves the sitemap on the next request. A hand-written
+list would be a second truth to keep in step, and it would lose.
+
+Three things never appear in it: anything under `/nalog`, because it is a
+page about one reader; anything still marked `[PLACEHOLDER]`, because
+inviting a search engine to copy seeded text is worse than not being indexed
+— which is why `liro` offers two addresses today and `insights` fifteen; and
+anything an editor marked noindex.
+
+A document is offered as English only when somebody has written English into
+it. Payload falls back to Serbian for a field nobody translated, so every
+page does answer at `/en/...`, but `hreflang` is a claim, and telling a
+search engine that the Serbian text is the English version of itself is not
+true. The code routes are the exception: their own words come from the
+message catalogues, which are complete in both.
+
+## Search works whether or not the search service is up
+
+The index is Meilisearch, because it tolerates a typo and Serbian is not a
+language anybody has tuned a stemmer for: `amortizcija` has to find
+`Amortizacija`, and a `LIKE` query never will.
+
+A service is something that can be absent, though — on a laptop before
+anybody started it, on a first deploy, in the minute it is being upgraded.
+So `lib/search/query` asks Meilisearch when there is one and falls back to a
+`LIKE` search over the same ten collections when there is not, and the answer
+says which engine served it. A search box that quietly returns nothing
+because a container is down is the one outcome worth engineering against.
+
+An environment variable that exists but is empty is not a value. A
+`.env.example` copied into place leaves `MEILI_SEARCH_KEY=` behind, and `??`
+hands that empty string on as if it were a key, so every search silently
+fell back to the database while the index sat there full. Empty is absent.
+
+## A batch Meilisearch refuses is not a batch it accepted
+
+Meilisearch takes documents and answers with a task id, so the refusal
+arrives later and nowhere near the call. `pnpm reindex` reported thirty
+documents into an empty index for exactly that reason: the key
+`glossary:10:sr` is invalid, because a primary key may hold only letters,
+digits, hyphens and underscores. The key is now `glossary_10_sr`, built in
+one place — `documentId` — so the hook that deletes a row cannot spell it
+differently from the script that wrote it, and every wait now reads the
+task's status and throws with Meilisearch's own message instead of returning
+a count nobody earned.
+
+## The index follows the editor, and removal is the hard half
+
+Publishing a correction and not finding it is the failure an editor notices,
+so every indexed collection syncs on save and on delete. The addition is the
+easy half. A row that has become a draft, or acquired a placeholder note, or
+whose host stopped serving its route has to *leave* the index, otherwise
+search becomes the one place where withdrawn copy still lives. So the sync
+always writes what qualifies and deletes what no longer does, in every
+language, rather than only writing.
+
+The read carries the request. A collection hook runs inside the save's
+transaction, and a read that does not carry `req` sees the row as it was
+before the save — a new document never reaches the index and an edit lands
+one save late. The price is that the index is written just before the commit,
+so a save that rolls back afterwards leaves one stale row until the next
+reindex. That is the cheaper of the two mistakes, and `pnpm reindex` fixes
+it.
+
+Both hooks swallow their own failures and log them. A stale index is a much
+smaller problem than an editor who cannot save because a container is down.
+
+## A locked document is still findable
+
+A result for a subscriber-only document is listed with its title, its kind
+and a word saying what it takes to open it, exactly as the document lists do.
+The body is indexed and never printed. Finding out that something exists is
+not the part anybody pays for, and a subscriber has to be able to find what
+they are already paying for.
+
+The search page itself is `noindex`: a crawler following its own query
+strings is how a site ends up with ten thousand near-identical pages.

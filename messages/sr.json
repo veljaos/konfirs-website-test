@@ -198,7 +198,23 @@
     "filterType": "Tip",
     "filterSite": "Servis",
     "gatedBody": "Ceo tekst je u bazi znanja, za pretplatnike.",
-    "searching": "Tražimo"
+    "searching": "Tražimo",
+    "types": {
+      "posts": "Tekst",
+      "knowledgeBase": "Baza znanja",
+      "glossary": "Rečnik",
+      "documents": "Dokument",
+      "caseStudies": "Studija slučaja",
+      "courses": "Kurs",
+      "industries": "Delatnost",
+      "calculators": "Kalkulator",
+      "services": "Usluga",
+      "pages": "Strana"
+    },
+    "locked": {
+      "account": "Potreban nalog",
+      "subscription": "Potrebna pretplata"
+    }
   },
   "calculators": {
     "title": "Kalkulatori",

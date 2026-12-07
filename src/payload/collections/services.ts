@@ -2,7 +2,8 @@ import type { CollectionConfig } from 'payload';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
-import { revalidateAfterChange } from '../hooks/revalidate';
+import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
 
 export const Services: CollectionConfig = {
   slug: 'services',
@@ -16,7 +17,8 @@ export const Services: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [uniqueSlugPerSiteAndLocale('services')],
-    afterChange: [revalidateAfterChange('services')],
+    afterChange: [revalidateAfterChange('services'), indexOnChange],
+    afterDelete: [revalidateAfterDelete('services'), dropFromIndex],
   },
   fields: [
     siteField(),
