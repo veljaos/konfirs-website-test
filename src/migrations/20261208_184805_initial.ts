@@ -3,15 +3,13 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."_locales" AS ENUM('sr', 'en');
-  CREATE TYPE "public"."enum_pages_blocks_hero_variant" AS ENUM('text', 'image', 'calculator');
+  CREATE TYPE "public"."enum_pages_blocks_value_cards_columns" AS ENUM('2', '3', '4');
+  CREATE TYPE "public"."enum_pages_blocks_timeline_cards_items_tone" AS ENUM('us', 'you');
+  CREATE TYPE "public"."enum_pages_blocks_module_section_side" AS ENUM('right', 'left');
+  CREATE TYPE "public"."enum_pages_blocks_asset_section_side" AS ENUM('right', 'left');
   CREATE TYPE "public"."enum_pages_blocks_rich_text_variant" AS ENUM('default', 'narrow', 'callout');
-  CREATE TYPE "public"."enum_pages_blocks_features_items_icon" AS ENUM('none', 'check', 'file', 'calendar', 'calculator', 'shield', 'chart', 'mail', 'clock', 'users');
-  CREATE TYPE "public"."enum_pages_blocks_features_variant" AS ENUM('grid', 'list', 'twoColumn');
-  CREATE TYPE "public"."enum_pages_blocks_steps_variant" AS ENUM('timeline', 'numbered', 'horizontal');
-  CREATE TYPE "public"."enum_pages_blocks_pricing_variant" AS ENUM('columns', 'comparison');
   CREATE TYPE "public"."enum_pages_blocks_faq_variant" AS ENUM('accordion', 'plain');
   CREATE TYPE "public"."enum_pages_blocks_proof_variant" AS ENUM('single', 'grid', 'quoteWithLogo');
-  CREATE TYPE "public"."enum_pages_blocks_cta_variant" AS ENUM('band', 'boxed', 'inline');
   CREATE TYPE "public"."enum_pages_blocks_calculator_variant" AS ENUM('embedded', 'linked');
   CREATE TYPE "public"."enum_pages_blocks_document_list_variant" AS ENUM('list', 'cards');
   CREATE TYPE "public"."enum_pages_blocks_document_list_choose_by" AS ENUM('manual', 'category');
@@ -23,20 +21,17 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_pages_blocks_comparison_table_variant" AS ENUM('twoColumn', 'multiColumn');
   CREATE TYPE "public"."enum_pages_blocks_stats_row_variant" AS ENUM('three', 'four', 'inline');
   CREATE TYPE "public"."enum_pages_blocks_logo_strip_variant" AS ENUM('static', 'grid');
-  CREATE TYPE "public"."enum_pages_blocks_team_variant" AS ENUM('cards', 'list');
   CREATE TYPE "public"."enum_pages_blocks_case_study_list_variant" AS ENUM('cards', 'list');
   CREATE TYPE "public"."enum_pages_blocks_kb_list_variant" AS ENUM('latest', 'topic');
   CREATE TYPE "public"."enum_pages_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_pages_status" AS ENUM('draft', 'published');
-  CREATE TYPE "public"."enum__pages_v_blocks_hero_variant" AS ENUM('text', 'image', 'calculator');
+  CREATE TYPE "public"."enum__pages_v_blocks_value_cards_columns" AS ENUM('2', '3', '4');
+  CREATE TYPE "public"."enum__pages_v_blocks_timeline_cards_items_tone" AS ENUM('us', 'you');
+  CREATE TYPE "public"."enum__pages_v_blocks_module_section_side" AS ENUM('right', 'left');
+  CREATE TYPE "public"."enum__pages_v_blocks_asset_section_side" AS ENUM('right', 'left');
   CREATE TYPE "public"."enum__pages_v_blocks_rich_text_variant" AS ENUM('default', 'narrow', 'callout');
-  CREATE TYPE "public"."enum__pages_v_blocks_features_items_icon" AS ENUM('none', 'check', 'file', 'calendar', 'calculator', 'shield', 'chart', 'mail', 'clock', 'users');
-  CREATE TYPE "public"."enum__pages_v_blocks_features_variant" AS ENUM('grid', 'list', 'twoColumn');
-  CREATE TYPE "public"."enum__pages_v_blocks_steps_variant" AS ENUM('timeline', 'numbered', 'horizontal');
-  CREATE TYPE "public"."enum__pages_v_blocks_pricing_variant" AS ENUM('columns', 'comparison');
   CREATE TYPE "public"."enum__pages_v_blocks_faq_variant" AS ENUM('accordion', 'plain');
   CREATE TYPE "public"."enum__pages_v_blocks_proof_variant" AS ENUM('single', 'grid', 'quoteWithLogo');
-  CREATE TYPE "public"."enum__pages_v_blocks_cta_variant" AS ENUM('band', 'boxed', 'inline');
   CREATE TYPE "public"."enum__pages_v_blocks_calculator_variant" AS ENUM('embedded', 'linked');
   CREATE TYPE "public"."enum__pages_v_blocks_document_list_variant" AS ENUM('list', 'cards');
   CREATE TYPE "public"."enum__pages_v_blocks_document_list_choose_by" AS ENUM('manual', 'category');
@@ -48,7 +43,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__pages_v_blocks_comparison_table_variant" AS ENUM('twoColumn', 'multiColumn');
   CREATE TYPE "public"."enum__pages_v_blocks_stats_row_variant" AS ENUM('three', 'four', 'inline');
   CREATE TYPE "public"."enum__pages_v_blocks_logo_strip_variant" AS ENUM('static', 'grid');
-  CREATE TYPE "public"."enum__pages_v_blocks_team_variant" AS ENUM('cards', 'list');
   CREATE TYPE "public"."enum__pages_v_blocks_case_study_list_variant" AS ENUM('cards', 'list');
   CREATE TYPE "public"."enum__pages_v_blocks_kb_list_variant" AS ENUM('latest', 'topic');
   CREATE TYPE "public"."enum__pages_v_version_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
@@ -84,6 +78,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__case_studies_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__case_studies_v_published_locale" AS ENUM('sr', 'en');
   CREATE TYPE "public"."enum_testimonials_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
+  CREATE TYPE "public"."enum_documents_engine_fields_kind" AS ENUM('text', 'textarea', 'date', 'number');
+  CREATE TYPE "public"."enum_documents_engine_body_kind" AS ENUM('preamble', 'title', 'text', 'point', 'dash', 'plain', 'signature');
   CREATE TYPE "public"."enum_documents_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_documents_access" AS ENUM('public', 'email', 'subscription');
   CREATE TYPE "public"."enum_knowledge_base_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
@@ -94,7 +90,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__knowledge_base_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__knowledge_base_v_published_locale" AS ENUM('sr', 'en');
   CREATE TYPE "public"."enum_calculators_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
-  CREATE TYPE "public"."enum_calculators_kind" AS ENUM('neto-bruto', 'pausalni-porez', 'troskovi-prve-godine', 'pdv-prag', 'isplati-li-se');
+  CREATE TYPE "public"."enum_calculators_kind" AS ENUM('neto-bruto', 'pausalni-porez', 'troskovi-prve-godine', 'pdv-prag', 'isplati-li-se', 'kursna-lista');
   CREATE TYPE "public"."enum_events_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_events_kind" AS ENUM('petak-pitanja', 'webinar', 'course-intake');
   CREATE TYPE "public"."enum_events_status" AS ENUM('draft', 'published');
@@ -134,31 +130,474 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_user_events_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_auth_attempts_action" AS ENUM('login', 'totp', 'recovery', 'reset', 'register');
   CREATE TYPE "public"."enum_redirects_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
+  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'exchange-rates', 'company-register');
+  CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
+  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'exchange-rates', 'company-register');
   CREATE TYPE "public"."enum_site_settings_sites_social_network" AS ENUM('linkedin', 'github', 'youtube');
   CREATE TYPE "public"."enum_site_settings_sites_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_deadlines_items_profiles" AS ENUM('pausalac', 'preduzetnik-knjige', 'doo', 'employer', 'vat');
   CREATE TYPE "public"."enum_deadlines_items_recurrence" AS ENUM('monthly', 'quarterly', 'yearly');
-  CREATE TABLE "pages_blocks_hero" (
+  CREATE TABLE "pages_blocks_hero_band" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"_path" text NOT NULL,
   	"id" varchar PRIMARY KEY NOT NULL,
-  	"variant" "enum_pages_blocks_hero_variant" DEFAULT 'text',
   	"primary_cta_href" varchar,
   	"secondary_cta_href" varchar,
-  	"image_id" integer,
-  	"calculator_id" integer,
+  	"asset" varchar,
   	"anchor" varchar,
   	"block_name" varchar
   );
   
-  CREATE TABLE "pages_blocks_hero_locales" (
-  	"eyebrow" varchar,
+  CREATE TABLE "pages_blocks_hero_band_locales" (
+  	"label" varchar,
   	"heading" varchar,
   	"lead" varchar,
   	"primary_cta_label" varchar,
   	"secondary_cta_label" varchar,
-  	"proof_line" varchar,
+  	"reassurance" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_value_cards_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"asset" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_value_cards_items_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_value_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"columns" "enum_pages_blocks_value_cards_columns" DEFAULT '3',
+  	"cta_href" varchar,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_value_cards_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"note" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_product_band" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"wordmark" boolean DEFAULT true,
+  	"cta_href" varchar,
+  	"asset" varchar,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_product_band_locales" (
+  	"heading" varchar,
+  	"lead" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_timeline_cards_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"tone" "enum_pages_blocks_timeline_cards_items_tone" DEFAULT 'us'
+  );
+  
+  CREATE TABLE "pages_blocks_timeline_cards_items_locales" (
+  	"when" varchar,
+  	"who" varchar,
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_timeline_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_timeline_cards_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"note" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_factor_list_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_factor_list_items_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_factor_list" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"cta_href" varchar,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_factor_list_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"cta_label" varchar,
+  	"list_heading" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_step_line_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_step_line_items_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_step_line" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_step_line_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_module_section_bullets" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_module_section_bullets_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_module_section" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"second_asset" varchar,
+  	"third_asset" varchar,
+  	"side" "enum_pages_blocks_module_section_side" DEFAULT 'right',
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_module_section_locales" (
+  	"label" varchar,
+  	"heading" varchar,
+  	"lead" varchar,
+  	"badge" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_price_list_plans_features" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_price_list_plans_features_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_price_list_plans" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"cta_href" varchar,
+  	"highlight" boolean DEFAULT false
+  );
+  
+  CREATE TABLE "pages_blocks_price_list_plans_locales" (
+  	"name" varchar,
+  	"price" varchar,
+  	"per" varchar,
+  	"note" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_price_list_extras_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_price_list_extras_items_locales" (
+  	"label" varchar,
+  	"price" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_price_list" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_price_list_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"extras_heading" varchar,
+  	"extras_note" varchar,
+  	"note" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_report_example_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"asset" varchar,
+  	"demo_url" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_report_example_cards_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"for_whom" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_report_example" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_report_example_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_compare_two_left_rows" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_compare_two_left_rows_locales" (
+  	"label" varchar,
+  	"value" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_compare_two_right_lines" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_compare_two_right_lines_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_compare_two" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_compare_two_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"left_title" varchar,
+  	"right_title" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_people_section_people" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_people_section_people_locales" (
+  	"name" varchar,
+  	"role" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_people_section" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_people_section_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_asset_section_bullets" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_asset_section_bullets_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_asset_section" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"cta_href" varchar,
+  	"side" "enum_pages_blocks_asset_section_side" DEFAULT 'right',
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_asset_section_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "pages_blocks_cta_panel" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"cta_href" varchar,
+  	"anchor" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "pages_blocks_cta_panel_locales" (
+  	"heading" varchar,
+  	"lead" varchar,
+  	"cta_label" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" varchar NOT NULL
@@ -177,156 +616,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "pages_blocks_rich_text_locales" (
   	"heading" varchar,
   	"content" jsonb,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_features_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"icon" "enum_pages_blocks_features_items_icon" DEFAULT 'none'
-  );
-  
-  CREATE TABLE "pages_blocks_features_items_locales" (
-  	"title" varchar,
-  	"text" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_features" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"variant" "enum_pages_blocks_features_variant" DEFAULT 'grid',
-  	"anchor" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "pages_blocks_features_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_steps_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_steps_items_locales" (
-  	"title" varchar,
-  	"text" varchar,
-  	"duration" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_steps" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"variant" "enum_pages_blocks_steps_variant" DEFAULT 'timeline',
-  	"cta_href" varchar,
-  	"anchor" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "pages_blocks_steps_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"cta_label" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_plans_includes" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_plans_includes_locales" (
-  	"item" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_plans_excludes" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_plans_excludes_locales" (
-  	"item" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_plans" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"cta_href" varchar,
-  	"highlighted" boolean DEFAULT false,
-  	"most_chosen" boolean DEFAULT false
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_plans_locales" (
-  	"name" varchar,
-  	"price" varchar,
-  	"period" varchar,
-  	"description" varchar,
-  	"cta_label" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_faq" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_faq_locales" (
-  	"question" varchar,
-  	"answer" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_pricing" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"variant" "enum_pages_blocks_pricing_variant" DEFAULT 'columns',
-  	"anchor" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "pages_blocks_pricing_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"note" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" varchar NOT NULL
@@ -379,28 +668,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "pages_blocks_proof_locales" (
   	"eyebrow" varchar,
   	"heading" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
-  CREATE TABLE "pages_blocks_cta" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"variant" "enum_pages_blocks_cta_variant" DEFAULT 'band',
-  	"primary_cta_href" varchar,
-  	"secondary_cta_href" varchar,
-  	"anchor" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "pages_blocks_cta_locales" (
-  	"heading" varchar,
-  	"text" varchar,
-  	"primary_cta_label" varchar,
-  	"secondary_cta_label" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" varchar NOT NULL
@@ -630,25 +897,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" varchar NOT NULL
   );
   
-  CREATE TABLE "pages_blocks_team" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"variant" "enum_pages_blocks_team_variant" DEFAULT 'cards',
-  	"anchor" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "pages_blocks_team_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" varchar NOT NULL
-  );
-  
   CREATE TABLE "pages_blocks_case_study_list" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -719,32 +967,496 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"testimonials_id" integer,
   	"documents_id" integer,
   	"posts_id" integer,
-  	"authors_id" integer,
   	"case_studies_id" integer
   );
   
-  CREATE TABLE "_pages_v_blocks_hero" (
+  CREATE TABLE "_pages_v_blocks_hero_band" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"_path" text NOT NULL,
   	"id" serial PRIMARY KEY NOT NULL,
-  	"variant" "enum__pages_v_blocks_hero_variant" DEFAULT 'text',
   	"primary_cta_href" varchar,
   	"secondary_cta_href" varchar,
-  	"image_id" integer,
-  	"calculator_id" integer,
+  	"asset" varchar,
   	"anchor" varchar,
   	"_uuid" varchar,
   	"block_name" varchar
   );
   
-  CREATE TABLE "_pages_v_blocks_hero_locales" (
-  	"eyebrow" varchar,
+  CREATE TABLE "_pages_v_blocks_hero_band_locales" (
+  	"label" varchar,
   	"heading" varchar,
   	"lead" varchar,
   	"primary_cta_label" varchar,
   	"secondary_cta_label" varchar,
-  	"proof_line" varchar,
+  	"reassurance" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_value_cards_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_value_cards_items_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_value_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"columns" "enum__pages_v_blocks_value_cards_columns" DEFAULT '3',
+  	"cta_href" varchar,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_value_cards_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"note" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_product_band" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"wordmark" boolean DEFAULT true,
+  	"cta_href" varchar,
+  	"asset" varchar,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_product_band_locales" (
+  	"heading" varchar,
+  	"lead" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_timeline_cards_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"tone" "enum__pages_v_blocks_timeline_cards_items_tone" DEFAULT 'us',
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_timeline_cards_items_locales" (
+  	"when" varchar,
+  	"who" varchar,
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_timeline_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_timeline_cards_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"note" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_factor_list_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_factor_list_items_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_factor_list" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"cta_href" varchar,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_factor_list_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"cta_label" varchar,
+  	"list_heading" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_step_line_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_step_line_items_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_step_line" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_step_line_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_module_section_bullets" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_module_section_bullets_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_module_section" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"second_asset" varchar,
+  	"third_asset" varchar,
+  	"side" "enum__pages_v_blocks_module_section_side" DEFAULT 'right',
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_module_section_locales" (
+  	"label" varchar,
+  	"heading" varchar,
+  	"lead" varchar,
+  	"badge" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list_plans_features" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list_plans_features_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list_plans" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"cta_href" varchar,
+  	"highlight" boolean DEFAULT false,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list_plans_locales" (
+  	"name" varchar,
+  	"price" varchar,
+  	"per" varchar,
+  	"note" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list_extras_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list_extras_items_locales" (
+  	"label" varchar,
+  	"price" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_price_list_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"extras_heading" varchar,
+  	"extras_note" varchar,
+  	"note" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_report_example_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"asset" varchar,
+  	"demo_url" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_report_example_cards_locales" (
+  	"title" varchar,
+  	"text" varchar,
+  	"for_whom" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_report_example" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_report_example_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_compare_two_left_rows" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_compare_two_left_rows_locales" (
+  	"label" varchar,
+  	"value" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_compare_two_right_lines" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_compare_two_right_lines_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_compare_two" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_compare_two_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"left_title" varchar,
+  	"right_title" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_people_section_people" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"key" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_people_section_people_locales" (
+  	"name" varchar,
+  	"role" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_people_section" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_people_section_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_asset_section_bullets" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_asset_section_bullets_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_asset_section" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"asset" varchar,
+  	"cta_href" varchar,
+  	"side" "enum__pages_v_blocks_asset_section_side" DEFAULT 'right',
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_asset_section_locales" (
+  	"eyebrow" varchar,
+  	"heading" varchar,
+  	"intro" varchar,
+  	"cta_label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_pages_v_blocks_cta_panel" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"cta_href" varchar,
+  	"anchor" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_pages_v_blocks_cta_panel_locales" (
+  	"heading" varchar,
+  	"lead" varchar,
+  	"cta_label" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" integer NOT NULL
@@ -764,165 +1476,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "_pages_v_blocks_rich_text_locales" (
   	"heading" varchar,
   	"content" jsonb,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_features_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"icon" "enum__pages_v_blocks_features_items_icon" DEFAULT 'none',
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_features_items_locales" (
-  	"title" varchar,
-  	"text" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_features" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"variant" "enum__pages_v_blocks_features_variant" DEFAULT 'grid',
-  	"anchor" varchar,
-  	"_uuid" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_features_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_steps_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_steps_items_locales" (
-  	"title" varchar,
-  	"text" varchar,
-  	"duration" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_steps" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"variant" "enum__pages_v_blocks_steps_variant" DEFAULT 'timeline',
-  	"cta_href" varchar,
-  	"anchor" varchar,
-  	"_uuid" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_steps_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"cta_label" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_plans_includes" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_plans_includes_locales" (
-  	"item" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_plans_excludes" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_plans_excludes_locales" (
-  	"item" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_plans" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"cta_href" varchar,
-  	"highlighted" boolean DEFAULT false,
-  	"most_chosen" boolean DEFAULT false,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_plans_locales" (
-  	"name" varchar,
-  	"price" varchar,
-  	"period" varchar,
-  	"description" varchar,
-  	"cta_label" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_faq" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_faq_locales" (
-  	"question" varchar,
-  	"answer" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"variant" "enum__pages_v_blocks_pricing_variant" DEFAULT 'columns',
-  	"anchor" varchar,
-  	"_uuid" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_pricing_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"note" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" integer NOT NULL
@@ -978,29 +1531,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "_pages_v_blocks_proof_locales" (
   	"eyebrow" varchar,
   	"heading" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "_pages_v_blocks_cta" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"variant" "enum__pages_v_blocks_cta_variant" DEFAULT 'band',
-  	"primary_cta_href" varchar,
-  	"secondary_cta_href" varchar,
-  	"anchor" varchar,
-  	"_uuid" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_cta_locales" (
-  	"heading" varchar,
-  	"text" varchar,
-  	"primary_cta_label" varchar,
-  	"secondary_cta_label" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" integer NOT NULL
@@ -1243,26 +1773,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" integer NOT NULL
   );
   
-  CREATE TABLE "_pages_v_blocks_team" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"variant" "enum__pages_v_blocks_team_variant" DEFAULT 'cards',
-  	"anchor" varchar,
-  	"_uuid" varchar,
-  	"block_name" varchar
-  );
-  
-  CREATE TABLE "_pages_v_blocks_team_locales" (
-  	"eyebrow" varchar,
-  	"heading" varchar,
-  	"intro" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" integer NOT NULL
-  );
-  
   CREATE TABLE "_pages_v_blocks_case_study_list" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -1341,7 +1851,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"testimonials_id" integer,
   	"documents_id" integer,
   	"posts_id" integer,
-  	"authors_id" integer,
   	"case_studies_id" integer
   );
   
@@ -2020,6 +2529,38 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" varchar NOT NULL
   );
   
+  CREATE TABLE "documents_engine_fields" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"name" varchar NOT NULL,
+  	"kind" "enum_documents_engine_fields_kind" DEFAULT 'text' NOT NULL,
+  	"required" boolean DEFAULT true
+  );
+  
+  CREATE TABLE "documents_engine_fields_locales" (
+  	"label" varchar NOT NULL,
+  	"hint" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "documents_engine_body" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"kind" "enum_documents_engine_body_kind" DEFAULT 'text' NOT NULL
+  );
+  
+  CREATE TABLE "documents_engine_body_locales" (
+  	"text" varchar NOT NULL,
+  	"role" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
   CREATE TABLE "documents" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"site" "enum_documents_site" DEFAULT 'www' NOT NULL,
@@ -2027,6 +2568,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"access" "enum_documents_access" DEFAULT 'public' NOT NULL,
   	"valid_from" timestamp(3) with time zone,
   	"valid_until" timestamp(3) with time zone,
+  	"engine_type" varchar,
+  	"engine_number" varchar,
+  	"engine_letterhead" boolean DEFAULT true,
   	"download_count" numeric DEFAULT 0,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -2705,6 +3249,36 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"data" jsonb NOT NULL
   );
   
+  CREATE TABLE "payload_jobs_log" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"executed_at" timestamp(3) with time zone NOT NULL,
+  	"completed_at" timestamp(3) with time zone NOT NULL,
+  	"task_slug" "enum_payload_jobs_log_task_slug" NOT NULL,
+  	"task_i_d" varchar NOT NULL,
+  	"input" jsonb,
+  	"output" jsonb,
+  	"state" "enum_payload_jobs_log_state" NOT NULL,
+  	"error" jsonb
+  );
+  
+  CREATE TABLE "payload_jobs" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"input" jsonb,
+  	"completed_at" timestamp(3) with time zone,
+  	"total_tried" numeric DEFAULT 0,
+  	"has_error" boolean DEFAULT false,
+  	"error" jsonb,
+  	"task_slug" "enum_payload_jobs_task_slug",
+  	"queue" varchar DEFAULT 'default',
+  	"wait_until" timestamp(3) with time zone,
+  	"processing" boolean DEFAULT false,
+  	"meta" jsonb,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
   CREATE TABLE "payload_locked_documents" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"global_slug" varchar,
@@ -2969,38 +3543,73 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" integer NOT NULL
   );
   
-  ALTER TABLE "pages_blocks_hero" ADD CONSTRAINT "pages_blocks_hero_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "pages_blocks_hero" ADD CONSTRAINT "pages_blocks_hero_calculator_id_calculators_id_fk" FOREIGN KEY ("calculator_id") REFERENCES "public"."calculators"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "pages_blocks_hero" ADD CONSTRAINT "pages_blocks_hero_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_hero_locales" ADD CONSTRAINT "pages_blocks_hero_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_hero"("id") ON DELETE cascade ON UPDATE no action;
+  CREATE TABLE "payload_jobs_stats" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"stats" jsonb,
+  	"updated_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone
+  );
+  
+  ALTER TABLE "pages_blocks_hero_band" ADD CONSTRAINT "pages_blocks_hero_band_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_hero_band_locales" ADD CONSTRAINT "pages_blocks_hero_band_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_hero_band"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_value_cards_items" ADD CONSTRAINT "pages_blocks_value_cards_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_value_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_value_cards_items_locales" ADD CONSTRAINT "pages_blocks_value_cards_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_value_cards_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_value_cards" ADD CONSTRAINT "pages_blocks_value_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_value_cards_locales" ADD CONSTRAINT "pages_blocks_value_cards_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_value_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_product_band" ADD CONSTRAINT "pages_blocks_product_band_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_product_band_locales" ADD CONSTRAINT "pages_blocks_product_band_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_product_band"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_timeline_cards_items" ADD CONSTRAINT "pages_blocks_timeline_cards_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_timeline_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_timeline_cards_items_locales" ADD CONSTRAINT "pages_blocks_timeline_cards_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_timeline_cards_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_timeline_cards" ADD CONSTRAINT "pages_blocks_timeline_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_timeline_cards_locales" ADD CONSTRAINT "pages_blocks_timeline_cards_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_timeline_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_factor_list_items" ADD CONSTRAINT "pages_blocks_factor_list_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_factor_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_factor_list_items_locales" ADD CONSTRAINT "pages_blocks_factor_list_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_factor_list_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_factor_list" ADD CONSTRAINT "pages_blocks_factor_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_factor_list_locales" ADD CONSTRAINT "pages_blocks_factor_list_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_factor_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_step_line_items" ADD CONSTRAINT "pages_blocks_step_line_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_step_line"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_step_line_items_locales" ADD CONSTRAINT "pages_blocks_step_line_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_step_line_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_step_line" ADD CONSTRAINT "pages_blocks_step_line_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_step_line_locales" ADD CONSTRAINT "pages_blocks_step_line_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_step_line"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_module_section_bullets" ADD CONSTRAINT "pages_blocks_module_section_bullets_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_module_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_module_section_bullets_locales" ADD CONSTRAINT "pages_blocks_module_section_bullets_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_module_section_bullets"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_module_section" ADD CONSTRAINT "pages_blocks_module_section_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_module_section_locales" ADD CONSTRAINT "pages_blocks_module_section_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_module_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list_plans_features" ADD CONSTRAINT "pages_blocks_price_list_plans_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_price_list_plans"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list_plans_features_locales" ADD CONSTRAINT "pages_blocks_price_list_plans_features_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_price_list_plans_features"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list_plans" ADD CONSTRAINT "pages_blocks_price_list_plans_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_price_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list_plans_locales" ADD CONSTRAINT "pages_blocks_price_list_plans_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_price_list_plans"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list_extras_items" ADD CONSTRAINT "pages_blocks_price_list_extras_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_price_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list_extras_items_locales" ADD CONSTRAINT "pages_blocks_price_list_extras_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_price_list_extras_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list" ADD CONSTRAINT "pages_blocks_price_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_price_list_locales" ADD CONSTRAINT "pages_blocks_price_list_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_price_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_report_example_cards" ADD CONSTRAINT "pages_blocks_report_example_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_report_example"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_report_example_cards_locales" ADD CONSTRAINT "pages_blocks_report_example_cards_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_report_example_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_report_example" ADD CONSTRAINT "pages_blocks_report_example_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_report_example_locales" ADD CONSTRAINT "pages_blocks_report_example_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_report_example"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_compare_two_left_rows" ADD CONSTRAINT "pages_blocks_compare_two_left_rows_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_compare_two"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_compare_two_left_rows_locales" ADD CONSTRAINT "pages_blocks_compare_two_left_rows_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_compare_two_left_rows"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_compare_two_right_lines" ADD CONSTRAINT "pages_blocks_compare_two_right_lines_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_compare_two"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_compare_two_right_lines_locales" ADD CONSTRAINT "pages_blocks_compare_two_right_lines_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_compare_two_right_lines"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_compare_two" ADD CONSTRAINT "pages_blocks_compare_two_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_compare_two_locales" ADD CONSTRAINT "pages_blocks_compare_two_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_compare_two"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_people_section_people" ADD CONSTRAINT "pages_blocks_people_section_people_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_people_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_people_section_people_locales" ADD CONSTRAINT "pages_blocks_people_section_people_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_people_section_people"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_people_section" ADD CONSTRAINT "pages_blocks_people_section_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_people_section_locales" ADD CONSTRAINT "pages_blocks_people_section_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_people_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_asset_section_bullets" ADD CONSTRAINT "pages_blocks_asset_section_bullets_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_asset_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_asset_section_bullets_locales" ADD CONSTRAINT "pages_blocks_asset_section_bullets_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_asset_section_bullets"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_asset_section" ADD CONSTRAINT "pages_blocks_asset_section_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_asset_section_locales" ADD CONSTRAINT "pages_blocks_asset_section_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_asset_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_cta_panel" ADD CONSTRAINT "pages_blocks_cta_panel_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_cta_panel_locales" ADD CONSTRAINT "pages_blocks_cta_panel_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_cta_panel"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_rich_text" ADD CONSTRAINT "pages_blocks_rich_text_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_rich_text_locales" ADD CONSTRAINT "pages_blocks_rich_text_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_rich_text"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_features_items" ADD CONSTRAINT "pages_blocks_features_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_features"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_features_items_locales" ADD CONSTRAINT "pages_blocks_features_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_features_items"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_features" ADD CONSTRAINT "pages_blocks_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_features_locales" ADD CONSTRAINT "pages_blocks_features_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_features"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_steps_items" ADD CONSTRAINT "pages_blocks_steps_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_steps"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_steps_items_locales" ADD CONSTRAINT "pages_blocks_steps_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_steps_items"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_steps" ADD CONSTRAINT "pages_blocks_steps_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_steps_locales" ADD CONSTRAINT "pages_blocks_steps_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_steps"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_plans_includes" ADD CONSTRAINT "pages_blocks_pricing_plans_includes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing_plans"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_plans_includes_locales" ADD CONSTRAINT "pages_blocks_pricing_plans_includes_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing_plans_includes"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_plans_excludes" ADD CONSTRAINT "pages_blocks_pricing_plans_excludes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing_plans"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_plans_excludes_locales" ADD CONSTRAINT "pages_blocks_pricing_plans_excludes_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing_plans_excludes"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_plans" ADD CONSTRAINT "pages_blocks_pricing_plans_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_plans_locales" ADD CONSTRAINT "pages_blocks_pricing_plans_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing_plans"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_faq" ADD CONSTRAINT "pages_blocks_pricing_faq_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_faq_locales" ADD CONSTRAINT "pages_blocks_pricing_faq_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing_faq"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing" ADD CONSTRAINT "pages_blocks_pricing_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_pricing_locales" ADD CONSTRAINT "pages_blocks_pricing_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_pricing"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_faq_items" ADD CONSTRAINT "pages_blocks_faq_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_faq"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_faq_items_locales" ADD CONSTRAINT "pages_blocks_faq_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_faq_items"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_faq" ADD CONSTRAINT "pages_blocks_faq_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_faq_locales" ADD CONSTRAINT "pages_blocks_faq_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_faq"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_proof" ADD CONSTRAINT "pages_blocks_proof_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_proof_locales" ADD CONSTRAINT "pages_blocks_proof_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_proof"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_cta" ADD CONSTRAINT "pages_blocks_cta_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_cta_locales" ADD CONSTRAINT "pages_blocks_cta_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_cta"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_calculator" ADD CONSTRAINT "pages_blocks_calculator_calculator_id_calculators_id_fk" FOREIGN KEY ("calculator_id") REFERENCES "public"."calculators"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_calculator" ADD CONSTRAINT "pages_blocks_calculator_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_calculator_locales" ADD CONSTRAINT "pages_blocks_calculator_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_calculator"("id") ON DELETE cascade ON UPDATE no action;
@@ -3030,8 +3639,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_blocks_logo_strip_logos" ADD CONSTRAINT "pages_blocks_logo_strip_logos_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_logo_strip"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_logo_strip" ADD CONSTRAINT "pages_blocks_logo_strip_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_logo_strip_locales" ADD CONSTRAINT "pages_blocks_logo_strip_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_logo_strip"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_team" ADD CONSTRAINT "pages_blocks_team_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_blocks_team_locales" ADD CONSTRAINT "pages_blocks_team_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_team"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_case_study_list" ADD CONSTRAINT "pages_blocks_case_study_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_case_study_list_locales" ADD CONSTRAINT "pages_blocks_case_study_list_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_case_study_list"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_kb_list" ADD CONSTRAINT "pages_blocks_kb_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
@@ -3042,40 +3649,67 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_testimonials_fk" FOREIGN KEY ("testimonials_id") REFERENCES "public"."testimonials"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_documents_fk" FOREIGN KEY ("documents_id") REFERENCES "public"."documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_authors_fk" FOREIGN KEY ("authors_id") REFERENCES "public"."authors"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_rels" ADD CONSTRAINT "pages_rels_case_studies_fk" FOREIGN KEY ("case_studies_id") REFERENCES "public"."case_studies"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_hero" ADD CONSTRAINT "_pages_v_blocks_hero_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_hero" ADD CONSTRAINT "_pages_v_blocks_hero_calculator_id_calculators_id_fk" FOREIGN KEY ("calculator_id") REFERENCES "public"."calculators"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_hero" ADD CONSTRAINT "_pages_v_blocks_hero_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_hero_locales" ADD CONSTRAINT "_pages_v_blocks_hero_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_hero"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_hero_band" ADD CONSTRAINT "_pages_v_blocks_hero_band_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_hero_band_locales" ADD CONSTRAINT "_pages_v_blocks_hero_band_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_hero_band"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_value_cards_items" ADD CONSTRAINT "_pages_v_blocks_value_cards_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_value_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_value_cards_items_locales" ADD CONSTRAINT "_pages_v_blocks_value_cards_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_value_cards_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_value_cards" ADD CONSTRAINT "_pages_v_blocks_value_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_value_cards_locales" ADD CONSTRAINT "_pages_v_blocks_value_cards_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_value_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_product_band" ADD CONSTRAINT "_pages_v_blocks_product_band_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_product_band_locales" ADD CONSTRAINT "_pages_v_blocks_product_band_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_product_band"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_timeline_cards_items" ADD CONSTRAINT "_pages_v_blocks_timeline_cards_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_timeline_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_timeline_cards_items_locales" ADD CONSTRAINT "_pages_v_blocks_timeline_cards_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_timeline_cards_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_timeline_cards" ADD CONSTRAINT "_pages_v_blocks_timeline_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_timeline_cards_locales" ADD CONSTRAINT "_pages_v_blocks_timeline_cards_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_timeline_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_factor_list_items" ADD CONSTRAINT "_pages_v_blocks_factor_list_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_factor_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_factor_list_items_locales" ADD CONSTRAINT "_pages_v_blocks_factor_list_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_factor_list_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_factor_list" ADD CONSTRAINT "_pages_v_blocks_factor_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_factor_list_locales" ADD CONSTRAINT "_pages_v_blocks_factor_list_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_factor_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_step_line_items" ADD CONSTRAINT "_pages_v_blocks_step_line_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_step_line"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_step_line_items_locales" ADD CONSTRAINT "_pages_v_blocks_step_line_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_step_line_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_step_line" ADD CONSTRAINT "_pages_v_blocks_step_line_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_step_line_locales" ADD CONSTRAINT "_pages_v_blocks_step_line_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_step_line"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_module_section_bullets" ADD CONSTRAINT "_pages_v_blocks_module_section_bullets_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_module_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_module_section_bullets_locales" ADD CONSTRAINT "_pages_v_blocks_module_section_bullets_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_module_section_bullets"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_module_section" ADD CONSTRAINT "_pages_v_blocks_module_section_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_module_section_locales" ADD CONSTRAINT "_pages_v_blocks_module_section_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_module_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list_plans_features" ADD CONSTRAINT "_pages_v_blocks_price_list_plans_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_price_list_plans"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list_plans_features_locales" ADD CONSTRAINT "_pages_v_blocks_price_list_plans_features_locales_parent__fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_price_list_plans_features"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list_plans" ADD CONSTRAINT "_pages_v_blocks_price_list_plans_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_price_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list_plans_locales" ADD CONSTRAINT "_pages_v_blocks_price_list_plans_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_price_list_plans"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list_extras_items" ADD CONSTRAINT "_pages_v_blocks_price_list_extras_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_price_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list_extras_items_locales" ADD CONSTRAINT "_pages_v_blocks_price_list_extras_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_price_list_extras_items"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list" ADD CONSTRAINT "_pages_v_blocks_price_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_price_list_locales" ADD CONSTRAINT "_pages_v_blocks_price_list_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_price_list"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_report_example_cards" ADD CONSTRAINT "_pages_v_blocks_report_example_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_report_example"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_report_example_cards_locales" ADD CONSTRAINT "_pages_v_blocks_report_example_cards_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_report_example_cards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_report_example" ADD CONSTRAINT "_pages_v_blocks_report_example_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_report_example_locales" ADD CONSTRAINT "_pages_v_blocks_report_example_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_report_example"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_compare_two_left_rows" ADD CONSTRAINT "_pages_v_blocks_compare_two_left_rows_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_compare_two"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_compare_two_left_rows_locales" ADD CONSTRAINT "_pages_v_blocks_compare_two_left_rows_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_compare_two_left_rows"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_compare_two_right_lines" ADD CONSTRAINT "_pages_v_blocks_compare_two_right_lines_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_compare_two"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_compare_two_right_lines_locales" ADD CONSTRAINT "_pages_v_blocks_compare_two_right_lines_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_compare_two_right_lines"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_compare_two" ADD CONSTRAINT "_pages_v_blocks_compare_two_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_compare_two_locales" ADD CONSTRAINT "_pages_v_blocks_compare_two_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_compare_two"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_people_section_people" ADD CONSTRAINT "_pages_v_blocks_people_section_people_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_people_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_people_section_people_locales" ADD CONSTRAINT "_pages_v_blocks_people_section_people_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_people_section_people"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_people_section" ADD CONSTRAINT "_pages_v_blocks_people_section_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_people_section_locales" ADD CONSTRAINT "_pages_v_blocks_people_section_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_people_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_asset_section_bullets" ADD CONSTRAINT "_pages_v_blocks_asset_section_bullets_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_asset_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_asset_section_bullets_locales" ADD CONSTRAINT "_pages_v_blocks_asset_section_bullets_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_asset_section_bullets"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_asset_section" ADD CONSTRAINT "_pages_v_blocks_asset_section_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_asset_section_locales" ADD CONSTRAINT "_pages_v_blocks_asset_section_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_asset_section"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_cta_panel" ADD CONSTRAINT "_pages_v_blocks_cta_panel_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_cta_panel_locales" ADD CONSTRAINT "_pages_v_blocks_cta_panel_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_cta_panel"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_rich_text" ADD CONSTRAINT "_pages_v_blocks_rich_text_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_rich_text_locales" ADD CONSTRAINT "_pages_v_blocks_rich_text_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_rich_text"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_features_items" ADD CONSTRAINT "_pages_v_blocks_features_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_features"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_features_items_locales" ADD CONSTRAINT "_pages_v_blocks_features_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_features_items"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_features" ADD CONSTRAINT "_pages_v_blocks_features_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_features_locales" ADD CONSTRAINT "_pages_v_blocks_features_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_features"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_steps_items" ADD CONSTRAINT "_pages_v_blocks_steps_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_steps"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_steps_items_locales" ADD CONSTRAINT "_pages_v_blocks_steps_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_steps_items"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_steps" ADD CONSTRAINT "_pages_v_blocks_steps_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_steps_locales" ADD CONSTRAINT "_pages_v_blocks_steps_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_steps"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_plans_includes" ADD CONSTRAINT "_pages_v_blocks_pricing_plans_includes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing_plans"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_plans_includes_locales" ADD CONSTRAINT "_pages_v_blocks_pricing_plans_includes_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing_plans_includes"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_plans_excludes" ADD CONSTRAINT "_pages_v_blocks_pricing_plans_excludes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing_plans"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_plans_excludes_locales" ADD CONSTRAINT "_pages_v_blocks_pricing_plans_excludes_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing_plans_excludes"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_plans" ADD CONSTRAINT "_pages_v_blocks_pricing_plans_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_plans_locales" ADD CONSTRAINT "_pages_v_blocks_pricing_plans_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing_plans"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_faq" ADD CONSTRAINT "_pages_v_blocks_pricing_faq_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_faq_locales" ADD CONSTRAINT "_pages_v_blocks_pricing_faq_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing_faq"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing" ADD CONSTRAINT "_pages_v_blocks_pricing_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_pricing_locales" ADD CONSTRAINT "_pages_v_blocks_pricing_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_pricing"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_faq_items" ADD CONSTRAINT "_pages_v_blocks_faq_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_faq"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_faq_items_locales" ADD CONSTRAINT "_pages_v_blocks_faq_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_faq_items"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_faq" ADD CONSTRAINT "_pages_v_blocks_faq_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_faq_locales" ADD CONSTRAINT "_pages_v_blocks_faq_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_faq"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_proof" ADD CONSTRAINT "_pages_v_blocks_proof_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_proof_locales" ADD CONSTRAINT "_pages_v_blocks_proof_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_proof"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_cta" ADD CONSTRAINT "_pages_v_blocks_cta_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_cta_locales" ADD CONSTRAINT "_pages_v_blocks_cta_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_cta"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_calculator" ADD CONSTRAINT "_pages_v_blocks_calculator_calculator_id_calculators_id_fk" FOREIGN KEY ("calculator_id") REFERENCES "public"."calculators"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_calculator" ADD CONSTRAINT "_pages_v_blocks_calculator_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_calculator_locales" ADD CONSTRAINT "_pages_v_blocks_calculator_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_calculator"("id") ON DELETE cascade ON UPDATE no action;
@@ -3105,8 +3739,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_pages_v_blocks_logo_strip_logos" ADD CONSTRAINT "_pages_v_blocks_logo_strip_logos_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_logo_strip"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_logo_strip" ADD CONSTRAINT "_pages_v_blocks_logo_strip_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_logo_strip_locales" ADD CONSTRAINT "_pages_v_blocks_logo_strip_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_logo_strip"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_team" ADD CONSTRAINT "_pages_v_blocks_team_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_blocks_team_locales" ADD CONSTRAINT "_pages_v_blocks_team_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_team"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_case_study_list" ADD CONSTRAINT "_pages_v_blocks_case_study_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_case_study_list_locales" ADD CONSTRAINT "_pages_v_blocks_case_study_list_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_case_study_list"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_kb_list" ADD CONSTRAINT "_pages_v_blocks_kb_list_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
@@ -3118,7 +3750,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_testimonials_fk" FOREIGN KEY ("testimonials_id") REFERENCES "public"."testimonials"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_documents_fk" FOREIGN KEY ("documents_id") REFERENCES "public"."documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_authors_fk" FOREIGN KEY ("authors_id") REFERENCES "public"."authors"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_case_studies_fk" FOREIGN KEY ("case_studies_id") REFERENCES "public"."case_studies"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "posts_tags" ADD CONSTRAINT "posts_tags_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "posts_tags_locales" ADD CONSTRAINT "posts_tags_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."posts_tags"("id") ON DELETE cascade ON UPDATE no action;
@@ -3210,6 +3841,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "testimonials_locales" ADD CONSTRAINT "testimonials_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."testimonials"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "documents_tags" ADD CONSTRAINT "documents_tags_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "documents_tags_locales" ADD CONSTRAINT "documents_tags_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."documents_tags"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "documents_engine_fields" ADD CONSTRAINT "documents_engine_fields_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."documents"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "documents_engine_fields_locales" ADD CONSTRAINT "documents_engine_fields_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."documents_engine_fields"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "documents_engine_body" ADD CONSTRAINT "documents_engine_body_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."documents"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "documents_engine_body_locales" ADD CONSTRAINT "documents_engine_body_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."documents_engine_body"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "documents_locales" ADD CONSTRAINT "documents_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "knowledge_base_topics" ADD CONSTRAINT "knowledge_base_topics_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."knowledge_base"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "knowledge_base_topics_locales" ADD CONSTRAINT "knowledge_base_topics_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."knowledge_base_topics"("id") ON DELETE cascade ON UPDATE no action;
@@ -3272,6 +3907,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "orders" ADD CONSTRAINT "orders_proforma_pdf_id_documents_id_fk" FOREIGN KEY ("proforma_pdf_id") REFERENCES "public"."documents"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "newsletters_locales" ADD CONSTRAINT "newsletters_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."newsletters"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "user_events" ADD CONSTRAINT "user_events_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payload_jobs_log" ADD CONSTRAINT "payload_jobs_log_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payload_jobs"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
@@ -3320,57 +3956,128 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "deadlines_items" ADD CONSTRAINT "deadlines_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."deadlines"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "deadlines_items_locales" ADD CONSTRAINT "deadlines_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."deadlines_items"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "billing_locales" ADD CONSTRAINT "billing_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."billing"("id") ON DELETE cascade ON UPDATE no action;
-  CREATE INDEX "pages_blocks_hero_order_idx" ON "pages_blocks_hero" USING btree ("_order");
-  CREATE INDEX "pages_blocks_hero_parent_id_idx" ON "pages_blocks_hero" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_hero_path_idx" ON "pages_blocks_hero" USING btree ("_path");
-  CREATE INDEX "pages_blocks_hero_image_idx" ON "pages_blocks_hero" USING btree ("image_id");
-  CREATE INDEX "pages_blocks_hero_calculator_idx" ON "pages_blocks_hero" USING btree ("calculator_id");
-  CREATE UNIQUE INDEX "pages_blocks_hero_locales_locale_parent_id_unique" ON "pages_blocks_hero_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_hero_locales_parent_id_idx" ON "pages_blocks_hero_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_hero_band_order_idx" ON "pages_blocks_hero_band" USING btree ("_order");
+  CREATE INDEX "pages_blocks_hero_band_parent_id_idx" ON "pages_blocks_hero_band" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_hero_band_path_idx" ON "pages_blocks_hero_band" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_hero_band_locales_locale_parent_id_unique" ON "pages_blocks_hero_band_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_hero_band_locales_parent_id_idx" ON "pages_blocks_hero_band_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_value_cards_items_order_idx" ON "pages_blocks_value_cards_items" USING btree ("_order");
+  CREATE INDEX "pages_blocks_value_cards_items_parent_id_idx" ON "pages_blocks_value_cards_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_value_cards_items_locales_locale_parent_id_uniq" ON "pages_blocks_value_cards_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_value_cards_items_locales_parent_id_idx" ON "pages_blocks_value_cards_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_value_cards_order_idx" ON "pages_blocks_value_cards" USING btree ("_order");
+  CREATE INDEX "pages_blocks_value_cards_parent_id_idx" ON "pages_blocks_value_cards" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_value_cards_path_idx" ON "pages_blocks_value_cards" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_value_cards_locales_locale_parent_id_unique" ON "pages_blocks_value_cards_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_value_cards_locales_parent_id_idx" ON "pages_blocks_value_cards_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_product_band_order_idx" ON "pages_blocks_product_band" USING btree ("_order");
+  CREATE INDEX "pages_blocks_product_band_parent_id_idx" ON "pages_blocks_product_band" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_product_band_path_idx" ON "pages_blocks_product_band" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_product_band_locales_locale_parent_id_unique" ON "pages_blocks_product_band_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_product_band_locales_parent_id_idx" ON "pages_blocks_product_band_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_timeline_cards_items_order_idx" ON "pages_blocks_timeline_cards_items" USING btree ("_order");
+  CREATE INDEX "pages_blocks_timeline_cards_items_parent_id_idx" ON "pages_blocks_timeline_cards_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_timeline_cards_items_locales_locale_parent_id_u" ON "pages_blocks_timeline_cards_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_timeline_cards_items_locales_parent_id_idx" ON "pages_blocks_timeline_cards_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_timeline_cards_order_idx" ON "pages_blocks_timeline_cards" USING btree ("_order");
+  CREATE INDEX "pages_blocks_timeline_cards_parent_id_idx" ON "pages_blocks_timeline_cards" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_timeline_cards_path_idx" ON "pages_blocks_timeline_cards" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_timeline_cards_locales_locale_parent_id_unique" ON "pages_blocks_timeline_cards_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_timeline_cards_locales_parent_id_idx" ON "pages_blocks_timeline_cards_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_factor_list_items_order_idx" ON "pages_blocks_factor_list_items" USING btree ("_order");
+  CREATE INDEX "pages_blocks_factor_list_items_parent_id_idx" ON "pages_blocks_factor_list_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_factor_list_items_locales_locale_parent_id_uniq" ON "pages_blocks_factor_list_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_factor_list_items_locales_parent_id_idx" ON "pages_blocks_factor_list_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_factor_list_order_idx" ON "pages_blocks_factor_list" USING btree ("_order");
+  CREATE INDEX "pages_blocks_factor_list_parent_id_idx" ON "pages_blocks_factor_list" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_factor_list_path_idx" ON "pages_blocks_factor_list" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_factor_list_locales_locale_parent_id_unique" ON "pages_blocks_factor_list_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_factor_list_locales_parent_id_idx" ON "pages_blocks_factor_list_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_step_line_items_order_idx" ON "pages_blocks_step_line_items" USING btree ("_order");
+  CREATE INDEX "pages_blocks_step_line_items_parent_id_idx" ON "pages_blocks_step_line_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_step_line_items_locales_locale_parent_id_unique" ON "pages_blocks_step_line_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_step_line_items_locales_parent_id_idx" ON "pages_blocks_step_line_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_step_line_order_idx" ON "pages_blocks_step_line" USING btree ("_order");
+  CREATE INDEX "pages_blocks_step_line_parent_id_idx" ON "pages_blocks_step_line" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_step_line_path_idx" ON "pages_blocks_step_line" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_step_line_locales_locale_parent_id_unique" ON "pages_blocks_step_line_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_step_line_locales_parent_id_idx" ON "pages_blocks_step_line_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_module_section_bullets_order_idx" ON "pages_blocks_module_section_bullets" USING btree ("_order");
+  CREATE INDEX "pages_blocks_module_section_bullets_parent_id_idx" ON "pages_blocks_module_section_bullets" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_module_section_bullets_locales_locale_parent_id" ON "pages_blocks_module_section_bullets_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_module_section_bullets_locales_parent_id_idx" ON "pages_blocks_module_section_bullets_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_module_section_order_idx" ON "pages_blocks_module_section" USING btree ("_order");
+  CREATE INDEX "pages_blocks_module_section_parent_id_idx" ON "pages_blocks_module_section" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_module_section_path_idx" ON "pages_blocks_module_section" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_module_section_locales_locale_parent_id_unique" ON "pages_blocks_module_section_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_module_section_locales_parent_id_idx" ON "pages_blocks_module_section_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_price_list_plans_features_order_idx" ON "pages_blocks_price_list_plans_features" USING btree ("_order");
+  CREATE INDEX "pages_blocks_price_list_plans_features_parent_id_idx" ON "pages_blocks_price_list_plans_features" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_price_list_plans_features_locales_locale_parent" ON "pages_blocks_price_list_plans_features_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_price_list_plans_features_locales_parent_id_idx" ON "pages_blocks_price_list_plans_features_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_price_list_plans_order_idx" ON "pages_blocks_price_list_plans" USING btree ("_order");
+  CREATE INDEX "pages_blocks_price_list_plans_parent_id_idx" ON "pages_blocks_price_list_plans" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_price_list_plans_locales_locale_parent_id_uniqu" ON "pages_blocks_price_list_plans_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_price_list_plans_locales_parent_id_idx" ON "pages_blocks_price_list_plans_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_price_list_extras_items_order_idx" ON "pages_blocks_price_list_extras_items" USING btree ("_order");
+  CREATE INDEX "pages_blocks_price_list_extras_items_parent_id_idx" ON "pages_blocks_price_list_extras_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_price_list_extras_items_locales_locale_parent_i" ON "pages_blocks_price_list_extras_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_price_list_extras_items_locales_parent_id_idx" ON "pages_blocks_price_list_extras_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_price_list_order_idx" ON "pages_blocks_price_list" USING btree ("_order");
+  CREATE INDEX "pages_blocks_price_list_parent_id_idx" ON "pages_blocks_price_list" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_price_list_path_idx" ON "pages_blocks_price_list" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_price_list_locales_locale_parent_id_unique" ON "pages_blocks_price_list_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_price_list_locales_parent_id_idx" ON "pages_blocks_price_list_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_report_example_cards_order_idx" ON "pages_blocks_report_example_cards" USING btree ("_order");
+  CREATE INDEX "pages_blocks_report_example_cards_parent_id_idx" ON "pages_blocks_report_example_cards" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_report_example_cards_locales_locale_parent_id_u" ON "pages_blocks_report_example_cards_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_report_example_cards_locales_parent_id_idx" ON "pages_blocks_report_example_cards_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_report_example_order_idx" ON "pages_blocks_report_example" USING btree ("_order");
+  CREATE INDEX "pages_blocks_report_example_parent_id_idx" ON "pages_blocks_report_example" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_report_example_path_idx" ON "pages_blocks_report_example" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_report_example_locales_locale_parent_id_unique" ON "pages_blocks_report_example_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_report_example_locales_parent_id_idx" ON "pages_blocks_report_example_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_compare_two_left_rows_order_idx" ON "pages_blocks_compare_two_left_rows" USING btree ("_order");
+  CREATE INDEX "pages_blocks_compare_two_left_rows_parent_id_idx" ON "pages_blocks_compare_two_left_rows" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_compare_two_left_rows_locales_locale_parent_id_" ON "pages_blocks_compare_two_left_rows_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_compare_two_left_rows_locales_parent_id_idx" ON "pages_blocks_compare_two_left_rows_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_compare_two_right_lines_order_idx" ON "pages_blocks_compare_two_right_lines" USING btree ("_order");
+  CREATE INDEX "pages_blocks_compare_two_right_lines_parent_id_idx" ON "pages_blocks_compare_two_right_lines" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_compare_two_right_lines_locales_locale_parent_i" ON "pages_blocks_compare_two_right_lines_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_compare_two_right_lines_locales_parent_id_idx" ON "pages_blocks_compare_two_right_lines_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_compare_two_order_idx" ON "pages_blocks_compare_two" USING btree ("_order");
+  CREATE INDEX "pages_blocks_compare_two_parent_id_idx" ON "pages_blocks_compare_two" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_compare_two_path_idx" ON "pages_blocks_compare_two" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_compare_two_locales_locale_parent_id_unique" ON "pages_blocks_compare_two_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_compare_two_locales_parent_id_idx" ON "pages_blocks_compare_two_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_people_section_people_order_idx" ON "pages_blocks_people_section_people" USING btree ("_order");
+  CREATE INDEX "pages_blocks_people_section_people_parent_id_idx" ON "pages_blocks_people_section_people" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_people_section_people_locales_locale_parent_id_" ON "pages_blocks_people_section_people_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_people_section_people_locales_parent_id_idx" ON "pages_blocks_people_section_people_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_people_section_order_idx" ON "pages_blocks_people_section" USING btree ("_order");
+  CREATE INDEX "pages_blocks_people_section_parent_id_idx" ON "pages_blocks_people_section" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_people_section_path_idx" ON "pages_blocks_people_section" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_people_section_locales_locale_parent_id_unique" ON "pages_blocks_people_section_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_people_section_locales_parent_id_idx" ON "pages_blocks_people_section_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_asset_section_bullets_order_idx" ON "pages_blocks_asset_section_bullets" USING btree ("_order");
+  CREATE INDEX "pages_blocks_asset_section_bullets_parent_id_idx" ON "pages_blocks_asset_section_bullets" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "pages_blocks_asset_section_bullets_locales_locale_parent_id_" ON "pages_blocks_asset_section_bullets_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_asset_section_bullets_locales_parent_id_idx" ON "pages_blocks_asset_section_bullets_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_asset_section_order_idx" ON "pages_blocks_asset_section" USING btree ("_order");
+  CREATE INDEX "pages_blocks_asset_section_parent_id_idx" ON "pages_blocks_asset_section" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_asset_section_path_idx" ON "pages_blocks_asset_section" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_asset_section_locales_locale_parent_id_unique" ON "pages_blocks_asset_section_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_asset_section_locales_parent_id_idx" ON "pages_blocks_asset_section_locales" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_cta_panel_order_idx" ON "pages_blocks_cta_panel" USING btree ("_order");
+  CREATE INDEX "pages_blocks_cta_panel_parent_id_idx" ON "pages_blocks_cta_panel" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_cta_panel_path_idx" ON "pages_blocks_cta_panel" USING btree ("_path");
+  CREATE UNIQUE INDEX "pages_blocks_cta_panel_locales_locale_parent_id_unique" ON "pages_blocks_cta_panel_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "pages_blocks_cta_panel_locales_parent_id_idx" ON "pages_blocks_cta_panel_locales" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_rich_text_order_idx" ON "pages_blocks_rich_text" USING btree ("_order");
   CREATE INDEX "pages_blocks_rich_text_parent_id_idx" ON "pages_blocks_rich_text" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_rich_text_path_idx" ON "pages_blocks_rich_text" USING btree ("_path");
   CREATE UNIQUE INDEX "pages_blocks_rich_text_locales_locale_parent_id_unique" ON "pages_blocks_rich_text_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "pages_blocks_rich_text_locales_parent_id_idx" ON "pages_blocks_rich_text_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_features_items_order_idx" ON "pages_blocks_features_items" USING btree ("_order");
-  CREATE INDEX "pages_blocks_features_items_parent_id_idx" ON "pages_blocks_features_items" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "pages_blocks_features_items_locales_locale_parent_id_unique" ON "pages_blocks_features_items_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_features_items_locales_parent_id_idx" ON "pages_blocks_features_items_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_features_order_idx" ON "pages_blocks_features" USING btree ("_order");
-  CREATE INDEX "pages_blocks_features_parent_id_idx" ON "pages_blocks_features" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_features_path_idx" ON "pages_blocks_features" USING btree ("_path");
-  CREATE UNIQUE INDEX "pages_blocks_features_locales_locale_parent_id_unique" ON "pages_blocks_features_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_features_locales_parent_id_idx" ON "pages_blocks_features_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_steps_items_order_idx" ON "pages_blocks_steps_items" USING btree ("_order");
-  CREATE INDEX "pages_blocks_steps_items_parent_id_idx" ON "pages_blocks_steps_items" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "pages_blocks_steps_items_locales_locale_parent_id_unique" ON "pages_blocks_steps_items_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_steps_items_locales_parent_id_idx" ON "pages_blocks_steps_items_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_steps_order_idx" ON "pages_blocks_steps" USING btree ("_order");
-  CREATE INDEX "pages_blocks_steps_parent_id_idx" ON "pages_blocks_steps" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_steps_path_idx" ON "pages_blocks_steps" USING btree ("_path");
-  CREATE UNIQUE INDEX "pages_blocks_steps_locales_locale_parent_id_unique" ON "pages_blocks_steps_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_steps_locales_parent_id_idx" ON "pages_blocks_steps_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_pricing_plans_includes_order_idx" ON "pages_blocks_pricing_plans_includes" USING btree ("_order");
-  CREATE INDEX "pages_blocks_pricing_plans_includes_parent_id_idx" ON "pages_blocks_pricing_plans_includes" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "pages_blocks_pricing_plans_includes_locales_locale_parent_id" ON "pages_blocks_pricing_plans_includes_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_pricing_plans_includes_locales_parent_id_idx" ON "pages_blocks_pricing_plans_includes_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_pricing_plans_excludes_order_idx" ON "pages_blocks_pricing_plans_excludes" USING btree ("_order");
-  CREATE INDEX "pages_blocks_pricing_plans_excludes_parent_id_idx" ON "pages_blocks_pricing_plans_excludes" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "pages_blocks_pricing_plans_excludes_locales_locale_parent_id" ON "pages_blocks_pricing_plans_excludes_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_pricing_plans_excludes_locales_parent_id_idx" ON "pages_blocks_pricing_plans_excludes_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_pricing_plans_order_idx" ON "pages_blocks_pricing_plans" USING btree ("_order");
-  CREATE INDEX "pages_blocks_pricing_plans_parent_id_idx" ON "pages_blocks_pricing_plans" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "pages_blocks_pricing_plans_locales_locale_parent_id_unique" ON "pages_blocks_pricing_plans_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_pricing_plans_locales_parent_id_idx" ON "pages_blocks_pricing_plans_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_pricing_faq_order_idx" ON "pages_blocks_pricing_faq" USING btree ("_order");
-  CREATE INDEX "pages_blocks_pricing_faq_parent_id_idx" ON "pages_blocks_pricing_faq" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "pages_blocks_pricing_faq_locales_locale_parent_id_unique" ON "pages_blocks_pricing_faq_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_pricing_faq_locales_parent_id_idx" ON "pages_blocks_pricing_faq_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_pricing_order_idx" ON "pages_blocks_pricing" USING btree ("_order");
-  CREATE INDEX "pages_blocks_pricing_parent_id_idx" ON "pages_blocks_pricing" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_pricing_path_idx" ON "pages_blocks_pricing" USING btree ("_path");
-  CREATE UNIQUE INDEX "pages_blocks_pricing_locales_locale_parent_id_unique" ON "pages_blocks_pricing_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_pricing_locales_parent_id_idx" ON "pages_blocks_pricing_locales" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_faq_items_order_idx" ON "pages_blocks_faq_items" USING btree ("_order");
   CREATE INDEX "pages_blocks_faq_items_parent_id_idx" ON "pages_blocks_faq_items" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "pages_blocks_faq_items_locales_locale_parent_id_unique" ON "pages_blocks_faq_items_locales" USING btree ("_locale","_parent_id");
@@ -3385,11 +4092,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_proof_path_idx" ON "pages_blocks_proof" USING btree ("_path");
   CREATE UNIQUE INDEX "pages_blocks_proof_locales_locale_parent_id_unique" ON "pages_blocks_proof_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "pages_blocks_proof_locales_parent_id_idx" ON "pages_blocks_proof_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_cta_order_idx" ON "pages_blocks_cta" USING btree ("_order");
-  CREATE INDEX "pages_blocks_cta_parent_id_idx" ON "pages_blocks_cta" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_cta_path_idx" ON "pages_blocks_cta" USING btree ("_path");
-  CREATE UNIQUE INDEX "pages_blocks_cta_locales_locale_parent_id_unique" ON "pages_blocks_cta_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_cta_locales_parent_id_idx" ON "pages_blocks_cta_locales" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_calculator_order_idx" ON "pages_blocks_calculator" USING btree ("_order");
   CREATE INDEX "pages_blocks_calculator_parent_id_idx" ON "pages_blocks_calculator" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_calculator_path_idx" ON "pages_blocks_calculator" USING btree ("_path");
@@ -3452,11 +4154,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_logo_strip_path_idx" ON "pages_blocks_logo_strip" USING btree ("_path");
   CREATE UNIQUE INDEX "pages_blocks_logo_strip_locales_locale_parent_id_unique" ON "pages_blocks_logo_strip_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "pages_blocks_logo_strip_locales_parent_id_idx" ON "pages_blocks_logo_strip_locales" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_team_order_idx" ON "pages_blocks_team" USING btree ("_order");
-  CREATE INDEX "pages_blocks_team_parent_id_idx" ON "pages_blocks_team" USING btree ("_parent_id");
-  CREATE INDEX "pages_blocks_team_path_idx" ON "pages_blocks_team" USING btree ("_path");
-  CREATE UNIQUE INDEX "pages_blocks_team_locales_locale_parent_id_unique" ON "pages_blocks_team_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "pages_blocks_team_locales_parent_id_idx" ON "pages_blocks_team_locales" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_case_study_list_order_idx" ON "pages_blocks_case_study_list" USING btree ("_order");
   CREATE INDEX "pages_blocks_case_study_list_parent_id_idx" ON "pages_blocks_case_study_list" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_case_study_list_path_idx" ON "pages_blocks_case_study_list" USING btree ("_path");
@@ -3481,59 +4178,129 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_rels_testimonials_id_idx" ON "pages_rels" USING btree ("testimonials_id");
   CREATE INDEX "pages_rels_documents_id_idx" ON "pages_rels" USING btree ("documents_id");
   CREATE INDEX "pages_rels_posts_id_idx" ON "pages_rels" USING btree ("posts_id");
-  CREATE INDEX "pages_rels_authors_id_idx" ON "pages_rels" USING btree ("authors_id");
   CREATE INDEX "pages_rels_case_studies_id_idx" ON "pages_rels" USING btree ("case_studies_id");
-  CREATE INDEX "_pages_v_blocks_hero_order_idx" ON "_pages_v_blocks_hero" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_hero_parent_id_idx" ON "_pages_v_blocks_hero" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_hero_path_idx" ON "_pages_v_blocks_hero" USING btree ("_path");
-  CREATE INDEX "_pages_v_blocks_hero_image_idx" ON "_pages_v_blocks_hero" USING btree ("image_id");
-  CREATE INDEX "_pages_v_blocks_hero_calculator_idx" ON "_pages_v_blocks_hero" USING btree ("calculator_id");
-  CREATE UNIQUE INDEX "_pages_v_blocks_hero_locales_locale_parent_id_unique" ON "_pages_v_blocks_hero_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_hero_locales_parent_id_idx" ON "_pages_v_blocks_hero_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_hero_band_order_idx" ON "_pages_v_blocks_hero_band" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_hero_band_parent_id_idx" ON "_pages_v_blocks_hero_band" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_hero_band_path_idx" ON "_pages_v_blocks_hero_band" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_hero_band_locales_locale_parent_id_unique" ON "_pages_v_blocks_hero_band_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_hero_band_locales_parent_id_idx" ON "_pages_v_blocks_hero_band_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_value_cards_items_order_idx" ON "_pages_v_blocks_value_cards_items" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_value_cards_items_parent_id_idx" ON "_pages_v_blocks_value_cards_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_value_cards_items_locales_locale_parent_id_u" ON "_pages_v_blocks_value_cards_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_value_cards_items_locales_parent_id_idx" ON "_pages_v_blocks_value_cards_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_value_cards_order_idx" ON "_pages_v_blocks_value_cards" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_value_cards_parent_id_idx" ON "_pages_v_blocks_value_cards" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_value_cards_path_idx" ON "_pages_v_blocks_value_cards" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_value_cards_locales_locale_parent_id_unique" ON "_pages_v_blocks_value_cards_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_value_cards_locales_parent_id_idx" ON "_pages_v_blocks_value_cards_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_product_band_order_idx" ON "_pages_v_blocks_product_band" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_product_band_parent_id_idx" ON "_pages_v_blocks_product_band" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_product_band_path_idx" ON "_pages_v_blocks_product_band" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_product_band_locales_locale_parent_id_unique" ON "_pages_v_blocks_product_band_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_product_band_locales_parent_id_idx" ON "_pages_v_blocks_product_band_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_timeline_cards_items_order_idx" ON "_pages_v_blocks_timeline_cards_items" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_timeline_cards_items_parent_id_idx" ON "_pages_v_blocks_timeline_cards_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_timeline_cards_items_locales_locale_parent_i" ON "_pages_v_blocks_timeline_cards_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_timeline_cards_items_locales_parent_id_idx" ON "_pages_v_blocks_timeline_cards_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_timeline_cards_order_idx" ON "_pages_v_blocks_timeline_cards" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_timeline_cards_parent_id_idx" ON "_pages_v_blocks_timeline_cards" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_timeline_cards_path_idx" ON "_pages_v_blocks_timeline_cards" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_timeline_cards_locales_locale_parent_id_uniq" ON "_pages_v_blocks_timeline_cards_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_timeline_cards_locales_parent_id_idx" ON "_pages_v_blocks_timeline_cards_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_factor_list_items_order_idx" ON "_pages_v_blocks_factor_list_items" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_factor_list_items_parent_id_idx" ON "_pages_v_blocks_factor_list_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_factor_list_items_locales_locale_parent_id_u" ON "_pages_v_blocks_factor_list_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_factor_list_items_locales_parent_id_idx" ON "_pages_v_blocks_factor_list_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_factor_list_order_idx" ON "_pages_v_blocks_factor_list" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_factor_list_parent_id_idx" ON "_pages_v_blocks_factor_list" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_factor_list_path_idx" ON "_pages_v_blocks_factor_list" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_factor_list_locales_locale_parent_id_unique" ON "_pages_v_blocks_factor_list_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_factor_list_locales_parent_id_idx" ON "_pages_v_blocks_factor_list_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_step_line_items_order_idx" ON "_pages_v_blocks_step_line_items" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_step_line_items_parent_id_idx" ON "_pages_v_blocks_step_line_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_step_line_items_locales_locale_parent_id_uni" ON "_pages_v_blocks_step_line_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_step_line_items_locales_parent_id_idx" ON "_pages_v_blocks_step_line_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_step_line_order_idx" ON "_pages_v_blocks_step_line" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_step_line_parent_id_idx" ON "_pages_v_blocks_step_line" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_step_line_path_idx" ON "_pages_v_blocks_step_line" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_step_line_locales_locale_parent_id_unique" ON "_pages_v_blocks_step_line_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_step_line_locales_parent_id_idx" ON "_pages_v_blocks_step_line_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_module_section_bullets_order_idx" ON "_pages_v_blocks_module_section_bullets" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_module_section_bullets_parent_id_idx" ON "_pages_v_blocks_module_section_bullets" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_module_section_bullets_locales_locale_parent" ON "_pages_v_blocks_module_section_bullets_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_module_section_bullets_locales_parent_id_idx" ON "_pages_v_blocks_module_section_bullets_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_module_section_order_idx" ON "_pages_v_blocks_module_section" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_module_section_parent_id_idx" ON "_pages_v_blocks_module_section" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_module_section_path_idx" ON "_pages_v_blocks_module_section" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_module_section_locales_locale_parent_id_uniq" ON "_pages_v_blocks_module_section_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_module_section_locales_parent_id_idx" ON "_pages_v_blocks_module_section_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_plans_features_order_idx" ON "_pages_v_blocks_price_list_plans_features" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_price_list_plans_features_parent_id_idx" ON "_pages_v_blocks_price_list_plans_features" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_price_list_plans_features_locales_locale_par" ON "_pages_v_blocks_price_list_plans_features_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_plans_features_locales_parent_idx" ON "_pages_v_blocks_price_list_plans_features_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_plans_order_idx" ON "_pages_v_blocks_price_list_plans" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_price_list_plans_parent_id_idx" ON "_pages_v_blocks_price_list_plans" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_price_list_plans_locales_locale_parent_id_un" ON "_pages_v_blocks_price_list_plans_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_plans_locales_parent_id_idx" ON "_pages_v_blocks_price_list_plans_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_extras_items_order_idx" ON "_pages_v_blocks_price_list_extras_items" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_price_list_extras_items_parent_id_idx" ON "_pages_v_blocks_price_list_extras_items" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_price_list_extras_items_locales_locale_paren" ON "_pages_v_blocks_price_list_extras_items_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_extras_items_locales_parent_i_idx" ON "_pages_v_blocks_price_list_extras_items_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_order_idx" ON "_pages_v_blocks_price_list" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_price_list_parent_id_idx" ON "_pages_v_blocks_price_list" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_path_idx" ON "_pages_v_blocks_price_list" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_price_list_locales_locale_parent_id_unique" ON "_pages_v_blocks_price_list_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_price_list_locales_parent_id_idx" ON "_pages_v_blocks_price_list_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_report_example_cards_order_idx" ON "_pages_v_blocks_report_example_cards" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_report_example_cards_parent_id_idx" ON "_pages_v_blocks_report_example_cards" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_report_example_cards_locales_locale_parent_i" ON "_pages_v_blocks_report_example_cards_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_report_example_cards_locales_parent_id_idx" ON "_pages_v_blocks_report_example_cards_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_report_example_order_idx" ON "_pages_v_blocks_report_example" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_report_example_parent_id_idx" ON "_pages_v_blocks_report_example" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_report_example_path_idx" ON "_pages_v_blocks_report_example" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_report_example_locales_locale_parent_id_uniq" ON "_pages_v_blocks_report_example_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_report_example_locales_parent_id_idx" ON "_pages_v_blocks_report_example_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_compare_two_left_rows_order_idx" ON "_pages_v_blocks_compare_two_left_rows" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_compare_two_left_rows_parent_id_idx" ON "_pages_v_blocks_compare_two_left_rows" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_compare_two_left_rows_locales_locale_parent_" ON "_pages_v_blocks_compare_two_left_rows_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_compare_two_left_rows_locales_parent_id_idx" ON "_pages_v_blocks_compare_two_left_rows_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_compare_two_right_lines_order_idx" ON "_pages_v_blocks_compare_two_right_lines" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_compare_two_right_lines_parent_id_idx" ON "_pages_v_blocks_compare_two_right_lines" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_compare_two_right_lines_locales_locale_paren" ON "_pages_v_blocks_compare_two_right_lines_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_compare_two_right_lines_locales_parent_i_idx" ON "_pages_v_blocks_compare_two_right_lines_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_compare_two_order_idx" ON "_pages_v_blocks_compare_two" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_compare_two_parent_id_idx" ON "_pages_v_blocks_compare_two" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_compare_two_path_idx" ON "_pages_v_blocks_compare_two" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_compare_two_locales_locale_parent_id_unique" ON "_pages_v_blocks_compare_two_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_compare_two_locales_parent_id_idx" ON "_pages_v_blocks_compare_two_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_people_section_people_order_idx" ON "_pages_v_blocks_people_section_people" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_people_section_people_parent_id_idx" ON "_pages_v_blocks_people_section_people" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_people_section_people_locales_locale_parent_" ON "_pages_v_blocks_people_section_people_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_people_section_people_locales_parent_id_idx" ON "_pages_v_blocks_people_section_people_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_people_section_order_idx" ON "_pages_v_blocks_people_section" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_people_section_parent_id_idx" ON "_pages_v_blocks_people_section" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_people_section_path_idx" ON "_pages_v_blocks_people_section" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_people_section_locales_locale_parent_id_uniq" ON "_pages_v_blocks_people_section_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_people_section_locales_parent_id_idx" ON "_pages_v_blocks_people_section_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_asset_section_bullets_order_idx" ON "_pages_v_blocks_asset_section_bullets" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_asset_section_bullets_parent_id_idx" ON "_pages_v_blocks_asset_section_bullets" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_pages_v_blocks_asset_section_bullets_locales_locale_parent_" ON "_pages_v_blocks_asset_section_bullets_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_asset_section_bullets_locales_parent_id_idx" ON "_pages_v_blocks_asset_section_bullets_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_asset_section_order_idx" ON "_pages_v_blocks_asset_section" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_asset_section_parent_id_idx" ON "_pages_v_blocks_asset_section" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_asset_section_path_idx" ON "_pages_v_blocks_asset_section" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_asset_section_locales_locale_parent_id_uniqu" ON "_pages_v_blocks_asset_section_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_asset_section_locales_parent_id_idx" ON "_pages_v_blocks_asset_section_locales" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_cta_panel_order_idx" ON "_pages_v_blocks_cta_panel" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_cta_panel_parent_id_idx" ON "_pages_v_blocks_cta_panel" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_cta_panel_path_idx" ON "_pages_v_blocks_cta_panel" USING btree ("_path");
+  CREATE UNIQUE INDEX "_pages_v_blocks_cta_panel_locales_locale_parent_id_unique" ON "_pages_v_blocks_cta_panel_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_pages_v_blocks_cta_panel_locales_parent_id_idx" ON "_pages_v_blocks_cta_panel_locales" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_rich_text_order_idx" ON "_pages_v_blocks_rich_text" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_rich_text_parent_id_idx" ON "_pages_v_blocks_rich_text" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_rich_text_path_idx" ON "_pages_v_blocks_rich_text" USING btree ("_path");
   CREATE UNIQUE INDEX "_pages_v_blocks_rich_text_locales_locale_parent_id_unique" ON "_pages_v_blocks_rich_text_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "_pages_v_blocks_rich_text_locales_parent_id_idx" ON "_pages_v_blocks_rich_text_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_features_items_order_idx" ON "_pages_v_blocks_features_items" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_features_items_parent_id_idx" ON "_pages_v_blocks_features_items" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_pages_v_blocks_features_items_locales_locale_parent_id_uniq" ON "_pages_v_blocks_features_items_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_features_items_locales_parent_id_idx" ON "_pages_v_blocks_features_items_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_features_order_idx" ON "_pages_v_blocks_features" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_features_parent_id_idx" ON "_pages_v_blocks_features" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_features_path_idx" ON "_pages_v_blocks_features" USING btree ("_path");
-  CREATE UNIQUE INDEX "_pages_v_blocks_features_locales_locale_parent_id_unique" ON "_pages_v_blocks_features_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_features_locales_parent_id_idx" ON "_pages_v_blocks_features_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_steps_items_order_idx" ON "_pages_v_blocks_steps_items" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_steps_items_parent_id_idx" ON "_pages_v_blocks_steps_items" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_pages_v_blocks_steps_items_locales_locale_parent_id_unique" ON "_pages_v_blocks_steps_items_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_steps_items_locales_parent_id_idx" ON "_pages_v_blocks_steps_items_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_steps_order_idx" ON "_pages_v_blocks_steps" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_steps_parent_id_idx" ON "_pages_v_blocks_steps" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_steps_path_idx" ON "_pages_v_blocks_steps" USING btree ("_path");
-  CREATE UNIQUE INDEX "_pages_v_blocks_steps_locales_locale_parent_id_unique" ON "_pages_v_blocks_steps_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_steps_locales_parent_id_idx" ON "_pages_v_blocks_steps_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_includes_order_idx" ON "_pages_v_blocks_pricing_plans_includes" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_includes_parent_id_idx" ON "_pages_v_blocks_pricing_plans_includes" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_pages_v_blocks_pricing_plans_includes_locales_locale_parent" ON "_pages_v_blocks_pricing_plans_includes_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_includes_locales_parent_id_idx" ON "_pages_v_blocks_pricing_plans_includes_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_excludes_order_idx" ON "_pages_v_blocks_pricing_plans_excludes" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_excludes_parent_id_idx" ON "_pages_v_blocks_pricing_plans_excludes" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_pages_v_blocks_pricing_plans_excludes_locales_locale_parent" ON "_pages_v_blocks_pricing_plans_excludes_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_excludes_locales_parent_id_idx" ON "_pages_v_blocks_pricing_plans_excludes_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_order_idx" ON "_pages_v_blocks_pricing_plans" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_parent_id_idx" ON "_pages_v_blocks_pricing_plans" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_pages_v_blocks_pricing_plans_locales_locale_parent_id_uniqu" ON "_pages_v_blocks_pricing_plans_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_plans_locales_parent_id_idx" ON "_pages_v_blocks_pricing_plans_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_faq_order_idx" ON "_pages_v_blocks_pricing_faq" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_pricing_faq_parent_id_idx" ON "_pages_v_blocks_pricing_faq" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_pages_v_blocks_pricing_faq_locales_locale_parent_id_unique" ON "_pages_v_blocks_pricing_faq_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_faq_locales_parent_id_idx" ON "_pages_v_blocks_pricing_faq_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_order_idx" ON "_pages_v_blocks_pricing" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_pricing_parent_id_idx" ON "_pages_v_blocks_pricing" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_path_idx" ON "_pages_v_blocks_pricing" USING btree ("_path");
-  CREATE UNIQUE INDEX "_pages_v_blocks_pricing_locales_locale_parent_id_unique" ON "_pages_v_blocks_pricing_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_pricing_locales_parent_id_idx" ON "_pages_v_blocks_pricing_locales" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_faq_items_order_idx" ON "_pages_v_blocks_faq_items" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_faq_items_parent_id_idx" ON "_pages_v_blocks_faq_items" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "_pages_v_blocks_faq_items_locales_locale_parent_id_unique" ON "_pages_v_blocks_faq_items_locales" USING btree ("_locale","_parent_id");
@@ -3548,11 +4315,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_proof_path_idx" ON "_pages_v_blocks_proof" USING btree ("_path");
   CREATE UNIQUE INDEX "_pages_v_blocks_proof_locales_locale_parent_id_unique" ON "_pages_v_blocks_proof_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "_pages_v_blocks_proof_locales_parent_id_idx" ON "_pages_v_blocks_proof_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_cta_order_idx" ON "_pages_v_blocks_cta" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_cta_parent_id_idx" ON "_pages_v_blocks_cta" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_cta_path_idx" ON "_pages_v_blocks_cta" USING btree ("_path");
-  CREATE UNIQUE INDEX "_pages_v_blocks_cta_locales_locale_parent_id_unique" ON "_pages_v_blocks_cta_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_cta_locales_parent_id_idx" ON "_pages_v_blocks_cta_locales" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_calculator_order_idx" ON "_pages_v_blocks_calculator" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_calculator_parent_id_idx" ON "_pages_v_blocks_calculator" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_calculator_path_idx" ON "_pages_v_blocks_calculator" USING btree ("_path");
@@ -3615,11 +4377,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_logo_strip_path_idx" ON "_pages_v_blocks_logo_strip" USING btree ("_path");
   CREATE UNIQUE INDEX "_pages_v_blocks_logo_strip_locales_locale_parent_id_unique" ON "_pages_v_blocks_logo_strip_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "_pages_v_blocks_logo_strip_locales_parent_id_idx" ON "_pages_v_blocks_logo_strip_locales" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_team_order_idx" ON "_pages_v_blocks_team" USING btree ("_order");
-  CREATE INDEX "_pages_v_blocks_team_parent_id_idx" ON "_pages_v_blocks_team" USING btree ("_parent_id");
-  CREATE INDEX "_pages_v_blocks_team_path_idx" ON "_pages_v_blocks_team" USING btree ("_path");
-  CREATE UNIQUE INDEX "_pages_v_blocks_team_locales_locale_parent_id_unique" ON "_pages_v_blocks_team_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_pages_v_blocks_team_locales_parent_id_idx" ON "_pages_v_blocks_team_locales" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_case_study_list_order_idx" ON "_pages_v_blocks_case_study_list" USING btree ("_order");
   CREATE INDEX "_pages_v_blocks_case_study_list_parent_id_idx" ON "_pages_v_blocks_case_study_list" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_case_study_list_path_idx" ON "_pages_v_blocks_case_study_list" USING btree ("_path");
@@ -3650,7 +4407,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_rels_testimonials_id_idx" ON "_pages_v_rels" USING btree ("testimonials_id");
   CREATE INDEX "_pages_v_rels_documents_id_idx" ON "_pages_v_rels" USING btree ("documents_id");
   CREATE INDEX "_pages_v_rels_posts_id_idx" ON "_pages_v_rels" USING btree ("posts_id");
-  CREATE INDEX "_pages_v_rels_authors_id_idx" ON "_pages_v_rels" USING btree ("authors_id");
   CREATE INDEX "_pages_v_rels_case_studies_id_idx" ON "_pages_v_rels" USING btree ("case_studies_id");
   CREATE INDEX "posts_tags_order_idx" ON "posts_tags" USING btree ("_order");
   CREATE INDEX "posts_tags_parent_id_idx" ON "posts_tags" USING btree ("_parent_id");
@@ -3891,6 +4647,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "documents_tags_parent_id_idx" ON "documents_tags" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "documents_tags_locales_locale_parent_id_unique" ON "documents_tags_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "documents_tags_locales_parent_id_idx" ON "documents_tags_locales" USING btree ("_parent_id");
+  CREATE INDEX "documents_engine_fields_order_idx" ON "documents_engine_fields" USING btree ("_order");
+  CREATE INDEX "documents_engine_fields_parent_id_idx" ON "documents_engine_fields" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "documents_engine_fields_locales_locale_parent_id_unique" ON "documents_engine_fields_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "documents_engine_fields_locales_parent_id_idx" ON "documents_engine_fields_locales" USING btree ("_parent_id");
+  CREATE INDEX "documents_engine_body_order_idx" ON "documents_engine_body" USING btree ("_order");
+  CREATE INDEX "documents_engine_body_parent_id_idx" ON "documents_engine_body" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "documents_engine_body_locales_locale_parent_id_unique" ON "documents_engine_body_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "documents_engine_body_locales_parent_id_idx" ON "documents_engine_body_locales" USING btree ("_parent_id");
   CREATE INDEX "documents_site_idx" ON "documents" USING btree ("site");
   CREATE INDEX "documents_access_idx" ON "documents" USING btree ("access");
   CREATE INDEX "documents_updated_at_idx" ON "documents" USING btree ("updated_at");
@@ -4111,6 +4875,17 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "redirects_updated_at_idx" ON "redirects" USING btree ("updated_at");
   CREATE INDEX "redirects_created_at_idx" ON "redirects" USING btree ("created_at");
   CREATE UNIQUE INDEX "payload_kv_key_idx" ON "payload_kv" USING btree ("key");
+  CREATE INDEX "payload_jobs_log_order_idx" ON "payload_jobs_log" USING btree ("_order");
+  CREATE INDEX "payload_jobs_log_parent_id_idx" ON "payload_jobs_log" USING btree ("_parent_id");
+  CREATE INDEX "payload_jobs_completed_at_idx" ON "payload_jobs" USING btree ("completed_at");
+  CREATE INDEX "payload_jobs_total_tried_idx" ON "payload_jobs" USING btree ("total_tried");
+  CREATE INDEX "payload_jobs_has_error_idx" ON "payload_jobs" USING btree ("has_error");
+  CREATE INDEX "payload_jobs_task_slug_idx" ON "payload_jobs" USING btree ("task_slug");
+  CREATE INDEX "payload_jobs_queue_idx" ON "payload_jobs" USING btree ("queue");
+  CREATE INDEX "payload_jobs_wait_until_idx" ON "payload_jobs" USING btree ("wait_until");
+  CREATE INDEX "payload_jobs_processing_idx" ON "payload_jobs" USING btree ("processing");
+  CREATE INDEX "payload_jobs_updated_at_idx" ON "payload_jobs" USING btree ("updated_at");
+  CREATE INDEX "payload_jobs_created_at_idx" ON "payload_jobs" USING btree ("created_at");
   CREATE INDEX "payload_locked_documents_global_slug_idx" ON "payload_locked_documents" USING btree ("global_slug");
   CREATE INDEX "payload_locked_documents_updated_at_idx" ON "payload_locked_documents" USING btree ("updated_at");
   CREATE INDEX "payload_locked_documents_created_at_idx" ON "payload_locked_documents" USING btree ("created_at");
@@ -4192,36 +4967,66 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
-   DROP TABLE "pages_blocks_hero" CASCADE;
-  DROP TABLE "pages_blocks_hero_locales" CASCADE;
+   DROP TABLE "pages_blocks_hero_band" CASCADE;
+  DROP TABLE "pages_blocks_hero_band_locales" CASCADE;
+  DROP TABLE "pages_blocks_value_cards_items" CASCADE;
+  DROP TABLE "pages_blocks_value_cards_items_locales" CASCADE;
+  DROP TABLE "pages_blocks_value_cards" CASCADE;
+  DROP TABLE "pages_blocks_value_cards_locales" CASCADE;
+  DROP TABLE "pages_blocks_product_band" CASCADE;
+  DROP TABLE "pages_blocks_product_band_locales" CASCADE;
+  DROP TABLE "pages_blocks_timeline_cards_items" CASCADE;
+  DROP TABLE "pages_blocks_timeline_cards_items_locales" CASCADE;
+  DROP TABLE "pages_blocks_timeline_cards" CASCADE;
+  DROP TABLE "pages_blocks_timeline_cards_locales" CASCADE;
+  DROP TABLE "pages_blocks_factor_list_items" CASCADE;
+  DROP TABLE "pages_blocks_factor_list_items_locales" CASCADE;
+  DROP TABLE "pages_blocks_factor_list" CASCADE;
+  DROP TABLE "pages_blocks_factor_list_locales" CASCADE;
+  DROP TABLE "pages_blocks_step_line_items" CASCADE;
+  DROP TABLE "pages_blocks_step_line_items_locales" CASCADE;
+  DROP TABLE "pages_blocks_step_line" CASCADE;
+  DROP TABLE "pages_blocks_step_line_locales" CASCADE;
+  DROP TABLE "pages_blocks_module_section_bullets" CASCADE;
+  DROP TABLE "pages_blocks_module_section_bullets_locales" CASCADE;
+  DROP TABLE "pages_blocks_module_section" CASCADE;
+  DROP TABLE "pages_blocks_module_section_locales" CASCADE;
+  DROP TABLE "pages_blocks_price_list_plans_features" CASCADE;
+  DROP TABLE "pages_blocks_price_list_plans_features_locales" CASCADE;
+  DROP TABLE "pages_blocks_price_list_plans" CASCADE;
+  DROP TABLE "pages_blocks_price_list_plans_locales" CASCADE;
+  DROP TABLE "pages_blocks_price_list_extras_items" CASCADE;
+  DROP TABLE "pages_blocks_price_list_extras_items_locales" CASCADE;
+  DROP TABLE "pages_blocks_price_list" CASCADE;
+  DROP TABLE "pages_blocks_price_list_locales" CASCADE;
+  DROP TABLE "pages_blocks_report_example_cards" CASCADE;
+  DROP TABLE "pages_blocks_report_example_cards_locales" CASCADE;
+  DROP TABLE "pages_blocks_report_example" CASCADE;
+  DROP TABLE "pages_blocks_report_example_locales" CASCADE;
+  DROP TABLE "pages_blocks_compare_two_left_rows" CASCADE;
+  DROP TABLE "pages_blocks_compare_two_left_rows_locales" CASCADE;
+  DROP TABLE "pages_blocks_compare_two_right_lines" CASCADE;
+  DROP TABLE "pages_blocks_compare_two_right_lines_locales" CASCADE;
+  DROP TABLE "pages_blocks_compare_two" CASCADE;
+  DROP TABLE "pages_blocks_compare_two_locales" CASCADE;
+  DROP TABLE "pages_blocks_people_section_people" CASCADE;
+  DROP TABLE "pages_blocks_people_section_people_locales" CASCADE;
+  DROP TABLE "pages_blocks_people_section" CASCADE;
+  DROP TABLE "pages_blocks_people_section_locales" CASCADE;
+  DROP TABLE "pages_blocks_asset_section_bullets" CASCADE;
+  DROP TABLE "pages_blocks_asset_section_bullets_locales" CASCADE;
+  DROP TABLE "pages_blocks_asset_section" CASCADE;
+  DROP TABLE "pages_blocks_asset_section_locales" CASCADE;
+  DROP TABLE "pages_blocks_cta_panel" CASCADE;
+  DROP TABLE "pages_blocks_cta_panel_locales" CASCADE;
   DROP TABLE "pages_blocks_rich_text" CASCADE;
   DROP TABLE "pages_blocks_rich_text_locales" CASCADE;
-  DROP TABLE "pages_blocks_features_items" CASCADE;
-  DROP TABLE "pages_blocks_features_items_locales" CASCADE;
-  DROP TABLE "pages_blocks_features" CASCADE;
-  DROP TABLE "pages_blocks_features_locales" CASCADE;
-  DROP TABLE "pages_blocks_steps_items" CASCADE;
-  DROP TABLE "pages_blocks_steps_items_locales" CASCADE;
-  DROP TABLE "pages_blocks_steps" CASCADE;
-  DROP TABLE "pages_blocks_steps_locales" CASCADE;
-  DROP TABLE "pages_blocks_pricing_plans_includes" CASCADE;
-  DROP TABLE "pages_blocks_pricing_plans_includes_locales" CASCADE;
-  DROP TABLE "pages_blocks_pricing_plans_excludes" CASCADE;
-  DROP TABLE "pages_blocks_pricing_plans_excludes_locales" CASCADE;
-  DROP TABLE "pages_blocks_pricing_plans" CASCADE;
-  DROP TABLE "pages_blocks_pricing_plans_locales" CASCADE;
-  DROP TABLE "pages_blocks_pricing_faq" CASCADE;
-  DROP TABLE "pages_blocks_pricing_faq_locales" CASCADE;
-  DROP TABLE "pages_blocks_pricing" CASCADE;
-  DROP TABLE "pages_blocks_pricing_locales" CASCADE;
   DROP TABLE "pages_blocks_faq_items" CASCADE;
   DROP TABLE "pages_blocks_faq_items_locales" CASCADE;
   DROP TABLE "pages_blocks_faq" CASCADE;
   DROP TABLE "pages_blocks_faq_locales" CASCADE;
   DROP TABLE "pages_blocks_proof" CASCADE;
   DROP TABLE "pages_blocks_proof_locales" CASCADE;
-  DROP TABLE "pages_blocks_cta" CASCADE;
-  DROP TABLE "pages_blocks_cta_locales" CASCADE;
   DROP TABLE "pages_blocks_calculator" CASCADE;
   DROP TABLE "pages_blocks_calculator_locales" CASCADE;
   DROP TABLE "pages_blocks_document_list" CASCADE;
@@ -4247,8 +5052,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "pages_blocks_logo_strip_logos" CASCADE;
   DROP TABLE "pages_blocks_logo_strip" CASCADE;
   DROP TABLE "pages_blocks_logo_strip_locales" CASCADE;
-  DROP TABLE "pages_blocks_team" CASCADE;
-  DROP TABLE "pages_blocks_team_locales" CASCADE;
   DROP TABLE "pages_blocks_case_study_list" CASCADE;
   DROP TABLE "pages_blocks_case_study_list_locales" CASCADE;
   DROP TABLE "pages_blocks_kb_list" CASCADE;
@@ -4256,36 +5059,66 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "pages" CASCADE;
   DROP TABLE "pages_locales" CASCADE;
   DROP TABLE "pages_rels" CASCADE;
-  DROP TABLE "_pages_v_blocks_hero" CASCADE;
-  DROP TABLE "_pages_v_blocks_hero_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_hero_band" CASCADE;
+  DROP TABLE "_pages_v_blocks_hero_band_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_value_cards_items" CASCADE;
+  DROP TABLE "_pages_v_blocks_value_cards_items_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_value_cards" CASCADE;
+  DROP TABLE "_pages_v_blocks_value_cards_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_product_band" CASCADE;
+  DROP TABLE "_pages_v_blocks_product_band_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_timeline_cards_items" CASCADE;
+  DROP TABLE "_pages_v_blocks_timeline_cards_items_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_timeline_cards" CASCADE;
+  DROP TABLE "_pages_v_blocks_timeline_cards_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_factor_list_items" CASCADE;
+  DROP TABLE "_pages_v_blocks_factor_list_items_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_factor_list" CASCADE;
+  DROP TABLE "_pages_v_blocks_factor_list_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_step_line_items" CASCADE;
+  DROP TABLE "_pages_v_blocks_step_line_items_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_step_line" CASCADE;
+  DROP TABLE "_pages_v_blocks_step_line_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_module_section_bullets" CASCADE;
+  DROP TABLE "_pages_v_blocks_module_section_bullets_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_module_section" CASCADE;
+  DROP TABLE "_pages_v_blocks_module_section_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list_plans_features" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list_plans_features_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list_plans" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list_plans_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list_extras_items" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list_extras_items_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list" CASCADE;
+  DROP TABLE "_pages_v_blocks_price_list_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_report_example_cards" CASCADE;
+  DROP TABLE "_pages_v_blocks_report_example_cards_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_report_example" CASCADE;
+  DROP TABLE "_pages_v_blocks_report_example_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_compare_two_left_rows" CASCADE;
+  DROP TABLE "_pages_v_blocks_compare_two_left_rows_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_compare_two_right_lines" CASCADE;
+  DROP TABLE "_pages_v_blocks_compare_two_right_lines_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_compare_two" CASCADE;
+  DROP TABLE "_pages_v_blocks_compare_two_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_people_section_people" CASCADE;
+  DROP TABLE "_pages_v_blocks_people_section_people_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_people_section" CASCADE;
+  DROP TABLE "_pages_v_blocks_people_section_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_asset_section_bullets" CASCADE;
+  DROP TABLE "_pages_v_blocks_asset_section_bullets_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_asset_section" CASCADE;
+  DROP TABLE "_pages_v_blocks_asset_section_locales" CASCADE;
+  DROP TABLE "_pages_v_blocks_cta_panel" CASCADE;
+  DROP TABLE "_pages_v_blocks_cta_panel_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_rich_text" CASCADE;
   DROP TABLE "_pages_v_blocks_rich_text_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_features_items" CASCADE;
-  DROP TABLE "_pages_v_blocks_features_items_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_features" CASCADE;
-  DROP TABLE "_pages_v_blocks_features_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_steps_items" CASCADE;
-  DROP TABLE "_pages_v_blocks_steps_items_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_steps" CASCADE;
-  DROP TABLE "_pages_v_blocks_steps_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_plans_includes" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_plans_includes_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_plans_excludes" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_plans_excludes_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_plans" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_plans_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_faq" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_faq_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing" CASCADE;
-  DROP TABLE "_pages_v_blocks_pricing_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_faq_items" CASCADE;
   DROP TABLE "_pages_v_blocks_faq_items_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_faq" CASCADE;
   DROP TABLE "_pages_v_blocks_faq_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_proof" CASCADE;
   DROP TABLE "_pages_v_blocks_proof_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_cta" CASCADE;
-  DROP TABLE "_pages_v_blocks_cta_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_calculator" CASCADE;
   DROP TABLE "_pages_v_blocks_calculator_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_document_list" CASCADE;
@@ -4311,8 +5144,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_pages_v_blocks_logo_strip_logos" CASCADE;
   DROP TABLE "_pages_v_blocks_logo_strip" CASCADE;
   DROP TABLE "_pages_v_blocks_logo_strip_locales" CASCADE;
-  DROP TABLE "_pages_v_blocks_team" CASCADE;
-  DROP TABLE "_pages_v_blocks_team_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_case_study_list" CASCADE;
   DROP TABLE "_pages_v_blocks_case_study_list_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_kb_list" CASCADE;
@@ -4390,6 +5221,10 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "testimonials_locales" CASCADE;
   DROP TABLE "documents_tags" CASCADE;
   DROP TABLE "documents_tags_locales" CASCADE;
+  DROP TABLE "documents_engine_fields" CASCADE;
+  DROP TABLE "documents_engine_fields_locales" CASCADE;
+  DROP TABLE "documents_engine_body" CASCADE;
+  DROP TABLE "documents_engine_body_locales" CASCADE;
   DROP TABLE "documents" CASCADE;
   DROP TABLE "documents_locales" CASCADE;
   DROP TABLE "knowledge_base_topics" CASCADE;
@@ -4446,6 +5281,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "auth_attempts" CASCADE;
   DROP TABLE "redirects" CASCADE;
   DROP TABLE "payload_kv" CASCADE;
+  DROP TABLE "payload_jobs_log" CASCADE;
+  DROP TABLE "payload_jobs" CASCADE;
   DROP TABLE "payload_locked_documents" CASCADE;
   DROP TABLE "payload_locked_documents_rels" CASCADE;
   DROP TABLE "payload_preferences" CASCADE;
@@ -4472,16 +5309,15 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "deadlines" CASCADE;
   DROP TABLE "billing" CASCADE;
   DROP TABLE "billing_locales" CASCADE;
+  DROP TABLE "payload_jobs_stats" CASCADE;
   DROP TYPE "public"."_locales";
-  DROP TYPE "public"."enum_pages_blocks_hero_variant";
+  DROP TYPE "public"."enum_pages_blocks_value_cards_columns";
+  DROP TYPE "public"."enum_pages_blocks_timeline_cards_items_tone";
+  DROP TYPE "public"."enum_pages_blocks_module_section_side";
+  DROP TYPE "public"."enum_pages_blocks_asset_section_side";
   DROP TYPE "public"."enum_pages_blocks_rich_text_variant";
-  DROP TYPE "public"."enum_pages_blocks_features_items_icon";
-  DROP TYPE "public"."enum_pages_blocks_features_variant";
-  DROP TYPE "public"."enum_pages_blocks_steps_variant";
-  DROP TYPE "public"."enum_pages_blocks_pricing_variant";
   DROP TYPE "public"."enum_pages_blocks_faq_variant";
   DROP TYPE "public"."enum_pages_blocks_proof_variant";
-  DROP TYPE "public"."enum_pages_blocks_cta_variant";
   DROP TYPE "public"."enum_pages_blocks_calculator_variant";
   DROP TYPE "public"."enum_pages_blocks_document_list_variant";
   DROP TYPE "public"."enum_pages_blocks_document_list_choose_by";
@@ -4493,20 +5329,17 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_pages_blocks_comparison_table_variant";
   DROP TYPE "public"."enum_pages_blocks_stats_row_variant";
   DROP TYPE "public"."enum_pages_blocks_logo_strip_variant";
-  DROP TYPE "public"."enum_pages_blocks_team_variant";
   DROP TYPE "public"."enum_pages_blocks_case_study_list_variant";
   DROP TYPE "public"."enum_pages_blocks_kb_list_variant";
   DROP TYPE "public"."enum_pages_site";
   DROP TYPE "public"."enum_pages_status";
-  DROP TYPE "public"."enum__pages_v_blocks_hero_variant";
+  DROP TYPE "public"."enum__pages_v_blocks_value_cards_columns";
+  DROP TYPE "public"."enum__pages_v_blocks_timeline_cards_items_tone";
+  DROP TYPE "public"."enum__pages_v_blocks_module_section_side";
+  DROP TYPE "public"."enum__pages_v_blocks_asset_section_side";
   DROP TYPE "public"."enum__pages_v_blocks_rich_text_variant";
-  DROP TYPE "public"."enum__pages_v_blocks_features_items_icon";
-  DROP TYPE "public"."enum__pages_v_blocks_features_variant";
-  DROP TYPE "public"."enum__pages_v_blocks_steps_variant";
-  DROP TYPE "public"."enum__pages_v_blocks_pricing_variant";
   DROP TYPE "public"."enum__pages_v_blocks_faq_variant";
   DROP TYPE "public"."enum__pages_v_blocks_proof_variant";
-  DROP TYPE "public"."enum__pages_v_blocks_cta_variant";
   DROP TYPE "public"."enum__pages_v_blocks_calculator_variant";
   DROP TYPE "public"."enum__pages_v_blocks_document_list_variant";
   DROP TYPE "public"."enum__pages_v_blocks_document_list_choose_by";
@@ -4518,7 +5351,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__pages_v_blocks_comparison_table_variant";
   DROP TYPE "public"."enum__pages_v_blocks_stats_row_variant";
   DROP TYPE "public"."enum__pages_v_blocks_logo_strip_variant";
-  DROP TYPE "public"."enum__pages_v_blocks_team_variant";
   DROP TYPE "public"."enum__pages_v_blocks_case_study_list_variant";
   DROP TYPE "public"."enum__pages_v_blocks_kb_list_variant";
   DROP TYPE "public"."enum__pages_v_version_site";
@@ -4554,6 +5386,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__case_studies_v_version_status";
   DROP TYPE "public"."enum__case_studies_v_published_locale";
   DROP TYPE "public"."enum_testimonials_site";
+  DROP TYPE "public"."enum_documents_engine_fields_kind";
+  DROP TYPE "public"."enum_documents_engine_body_kind";
   DROP TYPE "public"."enum_documents_site";
   DROP TYPE "public"."enum_documents_access";
   DROP TYPE "public"."enum_knowledge_base_site";
@@ -4604,6 +5438,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_user_events_site";
   DROP TYPE "public"."enum_auth_attempts_action";
   DROP TYPE "public"."enum_redirects_site";
+  DROP TYPE "public"."enum_payload_jobs_log_task_slug";
+  DROP TYPE "public"."enum_payload_jobs_log_state";
+  DROP TYPE "public"."enum_payload_jobs_task_slug";
   DROP TYPE "public"."enum_site_settings_sites_social_network";
   DROP TYPE "public"."enum_site_settings_sites_site";
   DROP TYPE "public"."enum_deadlines_items_profiles";

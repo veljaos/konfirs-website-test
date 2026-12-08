@@ -920,3 +920,21 @@ page but has no studies section, so the card's title there is read rather
 than followed. A card that links to a 404 is worse than a card that does
 not link, and the component asks `serves(site, 'studije')` rather than
 trusting that someone remembered.
+
+## The migration was regenerated rather than patched
+
+CI builds the schema from the committed migrations, not from Payload's
+development push, and the one migration in the repository was written
+before the redesign replaced the block set and before the document engine
+added its fields. So `pnpm seed` failed on a clean machine with `relation
+"documents_engine_fields" does not exist`, while every local checkout was
+fine: the push had quietly made the tables here.
+
+`payload migrate:create` could not write the difference without being asked,
+one prompt at a time, whether each renamed enum was a rename or a new type.
+There is no database in production yet and nothing to preserve, so the
+initial migration was thrown away and written again from the schema as it
+now stands. From the first deployment onwards a migration is added, never
+replaced.
+
+Proved the way CI does it: a new database, `pnpm migrate`, `pnpm seed`.
