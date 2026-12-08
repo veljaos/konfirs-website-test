@@ -1167,6 +1167,48 @@ export interface Document {
       }[]
     | null;
   /**
+   * The document engine's type key, such as act.decision or contract.standard. Copy it from the catalogue (pnpm folio:types); a key the engine does not know is refused when the document is drawn.
+   */
+  engineType?: string | null;
+  /**
+   * The number printed in the footer, such as OD-2027-0001.
+   */
+  engineNumber?: string | null;
+  /**
+   * An act, a decision and a letter carry both. A contract carries neither: it names itself in the footer and its parties in its own blocks, and the engine refuses a block the family does not take.
+   */
+  engineLetterhead?: boolean | null;
+  /**
+   * Each one becomes a field on the page. Use its name in the body as {{name}}.
+   */
+  engineFields?:
+    | {
+        /**
+         * Letters, digits and dashes. This is what {{name}} matches.
+         */
+        name: string;
+        label: string;
+        kind: 'text' | 'textarea' | 'date' | 'number';
+        required?: boolean | null;
+        hint?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * One block per line of the document, in order. The text may carry {{name}} for any field above.
+   */
+  engineBody?:
+    | {
+        kind: 'preamble' | 'title' | 'text' | 'point' | 'dash' | 'plain' | 'signature';
+        text: string;
+        /**
+         * For a signature block: who signs, such as Direktor.
+         */
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Counted from the download events, not typed in.
    */
   downloadCount?: number | null;
@@ -3318,6 +3360,27 @@ export interface DocumentsSelect<T extends boolean = true> {
     | T
     | {
         tag?: T;
+        id?: T;
+      };
+  engineType?: T;
+  engineNumber?: T;
+  engineLetterhead?: T;
+  engineFields?:
+    | T
+    | {
+        name?: T;
+        label?: T;
+        kind?: T;
+        required?: T;
+        hint?: T;
+        id?: T;
+      };
+  engineBody?:
+    | T
+    | {
+        kind?: T;
+        text?: T;
+        role?: T;
         id?: T;
       };
   downloadCount?: T;

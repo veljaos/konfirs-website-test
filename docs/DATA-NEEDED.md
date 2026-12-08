@@ -249,6 +249,22 @@ message if you can avoid it; put them straight on the machine.
 - **Postgres password**, **Payload secret**, **Meilisearch master key** —
   generated on the machine, not chosen by hand.
 - **Umami**: whether you want it, and if so where it will run.
+- **National Bank of Serbia**: the user name, the password and the licence id
+  for the exchange-rate service (`NBS_USERNAME`, `NBS_PASSWORD`,
+  `NBS_LICENCE_ID`). Until they are there the fetch job writes "waiting" in the
+  log and the currency calculator says no rate is available yet. Both states
+  were tested against the live service.
+- **liro-folio**: the licence activation token, and access to the repository or
+  the package so the image can be built. The engine is a service of its own in
+  the compose file and draws every generated document; without the licence it
+  starts and refuses to render, and the page says the document cannot be made
+  yet. `LIRO_FOLIO_API_KEY` is generated on the machine, not given by anyone.
+
+**One thing only the running engine can settle.** Each generated document
+carries the engine's own type key. One is mapped — `odluka-o-popisu` is
+`act.decision` — from the engine's catalogue in the source. The rest are to be
+mapped once the service runs and `pnpm folio:types` can be read: the keys are
+not guessed.
 
 ---
 

@@ -1,8 +1,9 @@
-# The production stack on the VPS. One file, four services, no orchestrator.
+# The production stack on the VPS. One file, five services, no orchestrator.
 #
 # Everything the platform needs runs here: the Next application that carries
-# Payload inside it, Postgres with pgvector, Meilisearch for search, and Caddy
-# in front doing TLS for all five hosts. Umami is a separate compose file
+# Payload inside it, Postgres with pgvector, Meilisearch for search, the
+# document engine that draws the PDFs, and Caddy in front doing TLS for all
+# five hosts. Umami is a separate compose file
 # because analytics going down must never take the site with it.
 #
 #   docker compose --env-file ../.env up -d --build
@@ -20,6 +21,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      documents:
+        condition: service_started
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -46,6 +49,9 @@ services:
       # The exchange-rate fetch and the monthly APR import run in this
       # container. One machine only: set false on a standby copy.
       RUN_JOBS: ${RUN_JOBS:-true}
+      # The document engine, on the internal network only.
+      LIRO_FOLIO_URL: http://documents:8080
+      LIRO_FOLIO_API_KEY: ${LIRO_FOLIO_API_KEY}
     volumes:
       # Uploads are the one thing on this box that cannot be rebuilt.
       - uploads:/data/uploads
@@ -85,6 +91,37 @@ services:
     expose:
       - '5432'
 
+  # The document engine. It draws every generated PDF and is reachable only
+  # from the application: no ports are published and Caddy does not proxy to
+  # it. It is built from the liro-folio checkout beside this repository,
+  # because the image is not published; set LIRO_FOLIO_PATH if it is
+  # somewhere else. It renders only under its licence (see docs/DATA-NEEDED).
+  documents:
+    build:
+      context: ${LIRO_FOLIO_PATH:-../../liro-folio}
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      LIRO_FOLIO_API_KEYS: ${LIRO_FOLIO_API_KEY:?set LIRO_FOLIO_API_KEY}
+    volumes:
+      # The engine's own home: its licence and usage ledger under
+      # .local/share, and the compiler it unpacks on first run under .cache.
+      # Both have to outlive the container — the licence is activated once,
+      # by hand, inside it, and losing this directory is losing the
+      # activation. The volume is mounted on the home directory the image
+      # already owns, so the engine, which is not root, can write to it.
+      #   docker compose exec documents liro-folio license activate <token>
+      #   docker compose exec documents liro-folio license status
+      - folio:/home/folio
+    expose:
+      - '8080'
+    healthcheck:
+      test: ['CMD', 'liro-folio', 'health', '--url', 'http://127.0.0.1:8080/health']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
   search:
     image: getmeili/meilisearch:v1.60
     restart: unless-stopped
@@ -118,5 +155,6 @@ volumes:
   db:
   uploads:
   search:
+  folio:
   caddy-data:
   caddy-config:

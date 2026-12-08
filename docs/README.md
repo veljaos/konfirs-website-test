@@ -74,6 +74,10 @@ Two addresses worth knowing while building:
 | `pnpm newsletter`                      | List what is waiting, or send one. See the runbook.           |
 | `pnpm generate:types`                  | Regenerate `src/payload-types.ts` after a collection changes. |
 | `pnpm migrate:create` / `pnpm migrate` | Database migrations, for production.                          |
+| `pnpm apr:import`                      | Import the APR company register by hand. Monthly on its own.  |
+| `pnpm nbs:fetch`                       | Fetch one exchange-rate list now. On a schedule on its own.   |
+| `pnpm nbs:probe`                       | Print what the National Bank's service actually answers.      |
+| `pnpm folio:types`                     | Print the document engine's catalogue of type keys.           |
 
 `pnpm e2e` runs against a server that is already up rather than starting one
 — see `e2e/README.md`, which also explains the two variables the signed-in
@@ -89,6 +93,37 @@ docker run -p 7700:7700 -e MEILI_MASTER_KEY=dev getmeili/meilisearch:v1.60
 
 Then put `MEILI_HOST` and `MEILI_MASTER_KEY` in `.env` and run
 `pnpm reindex`.
+
+## What comes from outside
+
+Three things are not written here, and none of them is fetched while a
+visitor waits. Each is imported on a schedule, stored in Postgres, and read
+from there, so a page always says the date of what it is showing and a bad
+afternoon at the other end is invisible.
+
+| What                    | Where from                   | How often               | Without it                                        |
+| ----------------------- | ---------------------------- | ----------------------- | ------------------------------------------------- |
+| The company register    | APR open data, one bulk file | 3rd of the month, 02h   | The questionnaire asks for the company name       |
+| The exchange rates      | NBS `ExchangeRateXmlService` | 07:30, 10:30, 13:30 UTC | The currency calculator says no rate is available |
+| The generated documents | liro-folio, its own service  | While the visitor waits | The page says the document cannot be made yet     |
+
+The first two are jobs on Payload's own queue (`src/payload/jobs`), so there
+is no crontab and no second container; the admin lists every run under Jobs,
+and the reports page counts what was imported and when. `RUN_JOBS=false`
+turns them off on a machine that is only a copy.
+
+The third is a service in the compose file, on the internal network only. It
+renders under its own licence, which is activated once inside the container
+and kept in a volume:
+
+```bash
+docker compose exec documents liro-folio license activate <token>
+docker compose exec documents liro-folio license status
+```
+
+A document type key is never invented: `pnpm folio:types` prints the
+catalogue, and the key is typed into the `documents` row in the admin beside
+the fields the visitor fills in.
 
 ## How it is put together
 

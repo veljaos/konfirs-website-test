@@ -11,6 +11,7 @@ import {
   richTextWithHeadings,
   upsert,
 } from './helpers';
+import type { BlockKind, FieldKind } from '@/lib/documents/envelope';
 import { placeholderPdf } from './pdf';
 import type { TaxonomyIds } from './taxonomy';
 
@@ -321,6 +322,25 @@ interface SeedDocument {
   access: 'public' | 'email' | 'subscription';
   tags: string[];
   lines: string[];
+  /**
+   * A document the engine draws when it is asked for, rather than a file.
+   * The type key is the engine's own, read out of its catalogue: see
+   * `pnpm folio:types`. The rest of the catalogue is mapped as the engine
+   * comes up on the server, because a key is never guessed.
+   */
+  engine?: {
+    type: string;
+    number: string;
+    letterhead: boolean;
+    fields: {
+      name: string;
+      label: string;
+      kind: FieldKind;
+      required: boolean;
+      hint?: string;
+    }[];
+    body: { kind: BlockKind; text: string; role?: string }[];
+  };
 }
 
 const DOCUMENTS: SeedDocument[] = [
@@ -337,6 +357,45 @@ const DOCUMENTS: SeedDocument[] = [
       'Pravi obrazac ce zameniti ovaj fajl pre objave sajta.',
       'Polja koja se popunjavaju: naziv firme, PIB, datum popisa, clanovi komisije, rok za izvestaj.',
     ],
+    engine: {
+      type: 'act.decision',
+      number: 'OD-POPIS-0001',
+      letterhead: true,
+      fields: [
+        {
+          name: 'firma',
+          label: 'Naziv firme',
+          kind: 'text',
+          required: true,
+          hint: 'Onako kako stoji u APR-u.',
+        },
+        { name: 'pocetak', label: 'Datum početka popisa', kind: 'date', required: true },
+        { name: 'rok', label: 'Rok za izveštaj komisije', kind: 'date', required: true },
+        {
+          name: 'komisija',
+          label: 'Članovi komisije',
+          kind: 'textarea',
+          required: true,
+          hint: 'Jedno ime u redu.',
+        },
+        { name: 'potpisnik', label: 'Ko potpisuje', kind: 'text', required: true },
+      ],
+      body: [
+        { kind: 'preamble', text: 'Zakonski zastupnik društva {{firma}} donosi' },
+        { kind: 'title', text: 'O D L U K U\nO POPISU IMOVINE I OBAVEZA' },
+        {
+          kind: 'point',
+          text: 'Popis imovine i obaveza društva {{firma}} počinje {{pocetak}} godine.',
+        },
+        { kind: 'point', text: 'Popis sprovodi komisija u sastavu:\n{{komisija}}' },
+        {
+          kind: 'point',
+          text: 'Komisija podnosi izveštaj o popisu najkasnije {{rok}} godine.',
+        },
+        { kind: 'point', text: 'Ova odluka stupa na snagu danom donošenja.' },
+        { kind: 'signature', text: '{{potpisnik}}', role: 'Zakonski zastupnik' },
+      ],
+    },
   },
   {
     slug: 'ugovor-o-delu',
@@ -385,7 +444,18 @@ async function seedDocuments(payload: Payload): Promise<void> {
         category: entry.category,
         access: entry.access,
         tags: entry.tags.map((tag) => ({ tag })),
-        placeholderNote: `${PLACEHOLDER} generisani fajl, zameniti pravim obrascem`,
+        placeholderNote: entry.engine
+          ? `${PLACEHOLDER} tekst odluke, pročitati pre objave`
+          : `${PLACEHOLDER} generisani fajl, zameniti pravim obrascem`,
+        ...(entry.engine
+          ? {
+              engineType: entry.engine.type,
+              engineNumber: entry.engine.number,
+              engineLetterhead: entry.engine.letterhead,
+              engineFields: entry.engine.fields,
+              engineBody: entry.engine.body,
+            }
+          : {}),
       };
 
       const existing = await payload.find({

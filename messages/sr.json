@@ -516,7 +516,14 @@
     "fileType": "Format",
     "related": "Iz iste grupe",
     "whatIsInside": "Šta je unutra",
-    "howToUse": "Kako se koristi"
+    "howToUse": "Kako se koristi",
+    "generateHeading": "Popunite i preuzmite",
+    "generateIntro": "Dokument se pravi u trenutku kada ga zatražite. Ništa od onoga što upišete ne ostaje kod nas.",
+    "generate": "Napravite i preuzmite",
+    "generating": "Pravimo dokument...",
+    "generateFailed": "Dokument nije mogao da se napravi. Pokušajte ponovo, a ako se ponovi, javite nam na office@konfirs.com.",
+    "generateUnavailable": "Pravljenje dokumenata još nije uključeno na ovom sajtu. Javite nam na office@konfirs.com i poslaćemo Vam obrazac.",
+    "generateMissing": "Proverite polja: nešto obavezno nije popunjeno ili nije u ispravnom obliku."
   },
   "kb": {
     "title": "Baza znanja",

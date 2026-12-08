@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Download } from 'lucide-react';
 import { Paywall } from '@/components/access/paywall';
+import { GenerateDocumentForm } from '@/components/documents/generate-form';
 import { ValidityBanner } from '@/components/blog/validity-banner';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { accessVerdict } from '@/lib/access';
+import { readFields } from '@/lib/documents/envelope';
 import { currentViewer } from '@/lib/auth/viewer';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
@@ -53,6 +55,11 @@ export default async function DocumentPage({
     String((entry as Record<string, unknown>).tag ?? ''),
   );
   const downloads = Number(row.downloadCount ?? 0);
+  // A row either carries a file or is drawn by the engine when it is asked
+  // for. The page is the same either way; only the button differs.
+  const engineType = String(row.engineType ?? '').trim();
+  const engineFields = readFields(row.engineFields);
+  const generated = engineType !== '' && engineFields.length > 0;
   const siblings = category
     ? await listByCollection('documents', {
         site,
@@ -69,7 +76,7 @@ export default async function DocumentPage({
           <p className="flex flex-wrap items-center gap-2 text-sm text-ink-body">
             {category ? <Badge>{category}</Badge> : null}
             {downloads > 0 ? <span>{t('downloadCount', { count: downloads })}</span> : null}
-            {typeof row.filesize === 'number' ? (
+            {typeof row.filesize === 'number' && !generated ? (
               <span>
                 {t('fileSize')}: {Math.max(1, Math.round(row.filesize / 1024))} kB
               </span>
@@ -90,7 +97,23 @@ export default async function DocumentPage({
           </div>
 
           <div className="mt-8">
-            {verdict.allowed ? (
+            {verdict.allowed && generated ? (
+              <>
+                <h2 className="text-h4 font-heading">{t('generateHeading')}</h2>
+                <p className="text-small text-ink-muted mt-1">{t('generateIntro')}</p>
+                <GenerateDocumentForm
+                  action={`/api/dokumenti/${String(found.id)}`}
+                  fields={engineFields}
+                  labels={{
+                    submit: t('generate'),
+                    working: t('generating'),
+                    failed: t('generateFailed'),
+                    unavailable: t('generateUnavailable'),
+                    required: t('generateMissing'),
+                  }}
+                />
+              </>
+            ) : verdict.allowed ? (
               <Button asChild size="hero">
                 <a href={`/api/download/${found.id}`} download>
                   <Download aria-hidden />

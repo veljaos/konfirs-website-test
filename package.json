@@ -31,7 +31,8 @@
     "smoke": "bash scripts/smoke.sh",
     "apr:import": "payload run scripts/apr/import.ts",
     "nbs:fetch": "payload run scripts/nbs/fetch.ts",
-    "nbs:probe": "payload run scripts/nbs/probe.ts"
+    "nbs:probe": "payload run scripts/nbs/probe.ts",
+    "folio:types": "payload run scripts/folio/types.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

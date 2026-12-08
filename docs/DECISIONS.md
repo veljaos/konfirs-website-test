@@ -811,3 +811,57 @@ free — every page view is a database read. The place to fix it is Caddy, in
 front, and it cannot be done naively: the script choice is a cookie, so a
 shared cache would happily serve a Cyrillic page to a Latin reader. It is
 written down here rather than half-done.
+
+## The exchange-rate parser reads by meaning, not by name
+
+The National Bank's WSDL declares every operation's result as a plain
+string, the sibling service carries no schema for it, and the service
+refuses every call that does not carry a licence. The envelope and the
+`SOAPAction` could be proved correct — the service answers them with
+`UserAuthenticationError 70` rather than a protocol error — but the names of
+the elements inside the answer could not be seen.
+
+So the parser matches a row's children against the names the bank is known
+to use, with case, spaces and underscores removed, prefers a three-letter
+value for the currency over a numeric code whatever the element is called,
+and keeps a list of the names it could not place. A row with no currency or
+no middle rate is dropped rather than stored as a zero: a wrong rate is
+worse than a missing one. `pnpm nbs:probe` prints the real answer once the
+licence is in `.env`, and the alias table is then narrowed to it.
+
+## Only one document type key is mapped
+
+The brief says to map each downloadable document to a liro-folio type key
+with `GET /v1/types`, and not to guess the keys. The engine needs a licence
+and is not running here, so the one key that could be read from the
+engine's own catalogue in its source was mapped — `odluka-o-popisu` is
+`act.decision` — and the rest wait for the service. The admin has the field,
+the catalogue script is written, and `pnpm folio:types` prints the keys the
+moment the engine answers.
+
+## A generated document is composed from blocks, not from a template file
+
+The engine draws a document from a list of blocks whose vocabulary each
+family defines. Rather than a template per document in the codebase, a
+`documents` row carries the type key, the fields the visitor fills in, and
+the body as a list of blocks whose text may name a field in double braces.
+A new document is then an admin entry, not a deployment.
+
+Two things the row has to say, because the families differ: whether the
+document opens with a letterhead and a number (an act does, a contract does
+not), and what kind each block is. A kind a family does not take is refused
+by the engine rather than quietly dropped here, so a mistake shows itself.
+
+A date is written out before it goes into a sentence. The engine writes
+dates itself, beautifully and in the document's own script, but only where a
+value stands alone — a meta row, a cell. Inside a sentence it would have to
+be a string, so `31.12.2026.` is written here, which is grammatical whatever
+the sentence does; the long declined form is left to the engine where it can
+be used.
+
+## Nothing a visitor types into a document is stored
+
+The answers go into the envelope, the engine draws the file, and the
+response ends. Only the fact that a document was made is recorded, as a
+download is. A decision about who will be on an inventory commission is not
+ours to keep.

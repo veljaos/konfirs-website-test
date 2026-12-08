@@ -516,7 +516,14 @@
     "fileType": "Format",
     "related": "From the same group",
     "whatIsInside": "What is inside",
-    "howToUse": "How to use it"
+    "howToUse": "How to use it",
+    "generateHeading": "Fill in and download",
+    "generateIntro": "The document is drawn the moment you ask for it. Nothing you type is kept here.",
+    "generate": "Make it and download",
+    "generating": "Making the document...",
+    "generateFailed": "The document could not be made. Try again, and if it happens twice write to office@konfirs.com.",
+    "generateUnavailable": "Document generation is not switched on yet. Write to office@konfirs.com and we will send you the form.",
+    "generateMissing": "Check the fields: something required is empty or not in the right form."
   },
   "kb": {
     "title": "Knowledge base",
