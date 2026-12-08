@@ -173,4 +173,7 @@ export const PARAMETERS_USED: Record<CalculatorKind, (keyof YearParameters)[]> =
   'troskovi-prve-godine': ['formation', 'flatTax', 'salary'],
   'pdv-prag': ['vat'],
   'isplati-li-se': ['salary', 'flatTax'],
+  // The exchange rate is not a parameter of the tax year: it comes from the
+  // National Bank's list, with the date that list applies to.
+  'kursna-lista': [],
 };

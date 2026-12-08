@@ -240,6 +240,7 @@
     "sendToEmailNote": "We send this calculation only. The newsletter does not come with it.",
     "shareLink": "Link with these values",
     "reset": "Clear the fields",
+    "print": "Print",
     "assumptions": "Assumptions",
     "disclaimer": "This is an estimate. For a binding answer, send the questionnaire.",
     "notConfirmed": "These parameters are not confirmed yet"
@@ -598,7 +599,7 @@
     }
   },
   "calculatorsPage": {
-    "lead": "Five calculators, on the parameters that apply to the chosen year. The result is informative.",
+    "lead": "The calculators run on the parameters for the year you choose. The result is indicative.",
     "parametersUnconfirmed": "The parameters for {year} are not confirmed yet and may change.",
     "printTitle": "Calculation",
     "openCalculator": "Open the calculator"
@@ -621,7 +622,8 @@
       "sideStandardDeduction": "For the contract, the standard twenty per cent deduction is used.",
       "sideFlatTaxLimit": "The flat rate is lost above the revenue limit; check that line in the result too.",
       "sideHealthSkipped": "Health contributions on the contract are not counted, because you are insured through employment.",
-      "sideHealthCounted": "Health contributions on the contract are counted, because you have no other insurance."
+      "sideHealthCounted": "Health contributions on the contract are counted, because you have no other insurance.",
+      "middleRate": "The National Bank of Serbia middle rate from the last stored list."
     },
     "lines": {
       "aprDoo": "Business registry, company incorporation",
@@ -728,7 +730,27 @@
     },
     "optional": "optional",
     "sendResultHeading": "Send the result to an email address",
-    "sendResultNote": "We send only this calculation, with the values you entered and the parameter year. The newsletter does not come with it."
+    "sendResultNote": "We send only this calculation, with the values you entered and the parameter year. The newsletter does not come with it.",
+    "currency": {
+      "currency": "Currency",
+      "direction": "Direction",
+      "toRsd": "{currency} to dinars",
+      "fromRsd": "Dinars to {currency}",
+      "amount": "Amount in {currency}",
+      "converted": "Amount in {currency}",
+      "middle": "Middle rate for {unit} {currency}",
+      "buying": "Buying",
+      "selling": "Selling",
+      "colCurrency": "Currency",
+      "colUnit": "Per",
+      "colMiddle": "Middle",
+      "listDate": "Rate list of",
+      "listNumber": "list number {number}",
+      "listHeading": "The whole rate list",
+      "listOn": "National Bank of Serbia rate list of {date}",
+      "noList": "No rate list yet. The fetch from the National Bank runs on a schedule, so a rate will appear here once the first list has been stored.",
+      "currencyMissing": "{currency} is not on the last stored list."
+    }
   },
   "siteBlurb": {
     "www": "Bookkeeping and administration for small companies",

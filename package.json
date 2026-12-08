@@ -29,7 +29,9 @@
     "format:check": "prettier . --check",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "smoke": "bash scripts/smoke.sh",
-    "apr:import": "payload run scripts/apr/import.ts"
+    "apr:import": "payload run scripts/apr/import.ts",
+    "nbs:fetch": "payload run scripts/nbs/fetch.ts",
+    "nbs:probe": "payload run scripts/nbs/probe.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

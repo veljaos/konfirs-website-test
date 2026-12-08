@@ -240,6 +240,7 @@
     "sendToEmailNote": "Šaljemo samo ovaj izračun. Bilten ne ide uz njega.",
     "shareLink": "Veza sa unetim vrednostima",
     "reset": "Ispraznite polja",
+    "print": "Odštampajte",
     "assumptions": "Pretpostavke",
     "disclaimer": "Izračun je informativan. Za obavezujući odgovor pošaljite upitnik.",
     "notConfirmed": "Parametri još nisu potvrđeni"
@@ -598,7 +599,7 @@
     }
   },
   "calculatorsPage": {
-    "lead": "Pet kalkulatora na parametrima koji važe za izabranu godinu. Rezultat je informativan.",
+    "lead": "Kalkulatori rade na parametrima koji važe za izabranu godinu. Rezultat je informativan.",
     "parametersUnconfirmed": "Parametri za {year} još nisu potvrđeni i mogu se promeniti.",
     "printTitle": "Izračun",
     "openCalculator": "Otvorite kalkulator"
@@ -621,7 +622,8 @@
       "sideStandardDeduction": "Za ugovor je uzet standardni normirani trošak od dvadeset odsto.",
       "sideFlatTaxLimit": "Paušal se gubi preko limita prihoda; proverite i taj red u rezultatu.",
       "sideHealthSkipped": "Zdravstveni doprinos po ugovoru nije računat, jer ste osigurani kroz zaposlenje.",
-      "sideHealthCounted": "Zdravstveni doprinos po ugovoru je računat, jer nemate drugo osiguranje."
+      "sideHealthCounted": "Zdravstveni doprinos po ugovoru je računat, jer nemate drugo osiguranje.",
+      "middleRate": "Srednji kurs Narodne banke Srbije sa poslednje preuzete liste."
     },
     "lines": {
       "aprDoo": "APR, osnivanje d.o.o.",
@@ -728,7 +730,27 @@
     },
     "optional": "nije obavezno",
     "sendResultHeading": "Pošaljite rezultat na e-adresu",
-    "sendResultNote": "Šaljemo samo ovaj izračun, sa unetim vrednostima i godinom parametara. Bilten ne ide uz njega."
+    "sendResultNote": "Šaljemo samo ovaj izračun, sa unetim vrednostima i godinom parametara. Bilten ne ide uz njega.",
+    "currency": {
+      "currency": "Valuta",
+      "direction": "Smer",
+      "toRsd": "{currency} u dinare",
+      "fromRsd": "Dinari u {currency}",
+      "amount": "Iznos u {currency}",
+      "converted": "Iznos u {currency}",
+      "middle": "Srednji kurs za {unit} {currency}",
+      "buying": "Kupovni",
+      "selling": "Prodajni",
+      "colCurrency": "Valuta",
+      "colUnit": "Za",
+      "colMiddle": "Srednji",
+      "listDate": "Kursna lista na dan",
+      "listNumber": "lista broj {number}",
+      "listHeading": "Cela kursna lista",
+      "listOn": "Kursna lista Narodne banke Srbije na dan {date}",
+      "noList": "Kursna lista još nije dostupna. Preuzimanje sa sajta Narodne banke Srbije radi na rasporedu, pa će se kurs pojaviti ovde kada prva lista bude preuzeta.",
+      "currencyMissing": "Valute {currency} nema na poslednjoj preuzetoj listi."
+    }
   },
   "siteBlurb": {
     "www": "Knjigovodstvo i administracija za male firme",

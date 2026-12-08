@@ -1,7 +1,9 @@
 import type { CalculatorKind } from '@/lib/calculators/kinds';
 import type { YearParameters } from '@/lib/calculators/parameters';
+import type { StoredList } from '@/lib/nbs/store';
 import type { SendResultTarget } from './calculator-shell';
 import type { CalculatorProps } from './types';
+import { CurrencyCalculator } from './currency';
 import { FirstYearCalculator } from './first-year';
 import { FlatTaxCalculator } from './flat-tax';
 import { SalaryCalculator } from './salary';
@@ -18,18 +20,21 @@ const COMPONENTS: Record<CalculatorKind, React.ComponentType<CalculatorProps>> =
   'pdv-prag': VatThresholdCalculator,
   'troskovi-prve-godine': FirstYearCalculator,
   'isplati-li-se': SideActivityCalculator,
+  'kursna-lista': CurrencyCalculator,
 };
 
 export function CalculatorRuntime({
   kind,
   parameters,
+  rates,
   sendResult,
 }: {
   kind: CalculatorKind;
   parameters: YearParameters;
+  rates?: StoredList | null;
   sendResult?: SendResultTarget;
 }) {
   const Component = COMPONENTS[kind];
   if (!Component) return null;
-  return <Component parameters={parameters} sendResult={sendResult} />;
+  return <Component parameters={parameters} rates={rates} sendResult={sendResult} />;
 }

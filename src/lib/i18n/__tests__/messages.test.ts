@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '../../../../messages/en.json';
 import sr from '../../../../messages/sr.json';
@@ -98,10 +100,45 @@ describe('message catalogues', () => {
     expect(english.get('common.months')?.split(',')).toHaveLength(12);
   });
 
+  it('has every key the components ask for', () => {
+    // `calculators.print` was missing for a while and only showed itself as a
+    // console error on a page nobody was watching, so this reads the source
+    // and asks the catalogue for every key it finds. It matches the ordinary
+    // form — a translator made with one namespace, then called with a plain
+    // string literal — which is how every component here is written.
+    const files: string[] = [];
+    const scan = (dir: string): void => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) scan(full);
+        else if (/\.tsx?$/.test(entry.name)) files.push(full);
+      }
+    };
+    scan(path.join(process.cwd(), 'src'));
+
+    const missing: string[] = [];
+    for (const file of files) {
+      const text = fs.readFileSync(file, 'utf8');
+      const namespaces = new Map<string, string>();
+      const declaration =
+        /(?:const|let)\s+(\w+)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\(\s*'([^']+)'\s*\)/g;
+      for (const found of text.matchAll(declaration)) {
+        if (found[1] && found[2]) namespaces.set(found[1], found[2]);
+      }
+      for (const [name, namespace] of namespaces) {
+        for (const call of text.matchAll(new RegExp(`\\b${name}\\(\\s*'([^']+)'`, 'g'))) {
+          const key = `${namespace}.${String(call[1])}`;
+          if (!serbian.has(key)) missing.push(`${path.relative(process.cwd(), file)}: ${key}`);
+        }
+      }
+    }
+    expect([...new Set(missing)]).toEqual([]);
+  });
+
   it('keeps a calculator kind list the pages can rely on', () => {
     expect(CALCULATOR_KINDS.length).toBeGreaterThan(0);
     // Every kind's own strings are grouped; the group names are these.
-    const groups = ['salary', 'flatTax', 'vat', 'firstYear', 'side'];
+    const groups = ['salary', 'flatTax', 'vat', 'firstYear', 'side', 'currency'];
     for (const group of groups) {
       expect(
         [...serbian.keys()].some((key) => key.startsWith(`calc.${group}.`)),

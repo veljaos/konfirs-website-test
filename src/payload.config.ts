@@ -8,6 +8,7 @@ import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/locales';
 import { resendAdapter } from '@/lib/email/adapter';
 import { collections } from '@/payload/collections';
 import { globals } from '@/payload/globals';
+import { jobs } from '@/payload/jobs';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -32,6 +33,7 @@ export default buildConfig({
   },
   collections,
   globals,
+  jobs,
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   db: postgresAdapter({

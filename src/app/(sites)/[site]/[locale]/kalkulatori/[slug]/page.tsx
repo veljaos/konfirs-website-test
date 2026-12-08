@@ -5,11 +5,13 @@ import { CalculatorRuntime } from '@/components/calculators/registry';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { Alert } from '@/components/ui/alert';
 import { isCalculatorKind } from '@/lib/calculators/kinds';
-import { currentYear } from '@/lib/calculators/parameters';
+import { currentYear, PARAMETERS_USED } from '@/lib/calculators/parameters';
 import { resolveParameters } from '@/lib/calculators/resolve';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
+import { latestList } from '@/lib/nbs/store';
+import { payloadClient } from '@/lib/payload/client';
 import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
@@ -48,6 +50,10 @@ export default async function CalculatorPage({
   const year = Number.isInteger(askedYear) ? askedYear : currentYear();
   const parameters = applyScript(await resolveParameters(locale, year), locale, script);
 
+  // Only the calculator that converts currency needs the bank's list, and it
+  // reads it from our own database: nothing here calls the National Bank.
+  const rates = kind === 'kursna-lista' ? await latestList(await payloadClient()) : null;
+
   const t = await getTranslations('calculatorsPage');
   const others = await listByCollection('calculators', { site, locale, limit: 12 });
   const name = String(row.name ?? '');
@@ -61,7 +67,7 @@ export default async function CalculatorPage({
           intro={typeof row.description === 'string' ? row.description : null}
           level={1}
         />
-        {!parameters.confirmed ? (
+        {!parameters.confirmed && PARAMETERS_USED[kind].length > 0 ? (
           <Alert tone="warning" className="measure">
             <p>{t('parametersUnconfirmed', { year: parameters.year })}</p>
           </Alert>
@@ -72,6 +78,7 @@ export default async function CalculatorPage({
         <CalculatorRuntime
           kind={kind}
           parameters={parameters}
+          rates={rates}
           sendResult={{
             calculator: slug,
             calculatorName: name,

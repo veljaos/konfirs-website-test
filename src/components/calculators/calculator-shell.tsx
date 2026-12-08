@@ -5,6 +5,7 @@ import { Printer, Link2, Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { currentYear } from '@/lib/calculators/parameters';
 import { cn } from '@/lib/cn';
 import { SendResultForm } from './send-result-form';
 import type { SiteKey } from '@/lib/site';
@@ -52,8 +53,9 @@ export function CalculatorShell({
   sendResult,
   children,
 }: {
-  year: number;
-  confirmed: boolean;
+  /** Left out by a calculator whose answer does not depend on the tax year. */
+  year?: number;
+  confirmed?: boolean;
   inputs: React.ReactNode;
   /**
    * The result as data rather than as markup, so that the figures on the
@@ -90,14 +92,16 @@ export function CalculatorShell({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-ink-body">
-        {t('parametersValidFor', { year })}
-        {!confirmed ? (
-          <span className="ms-2 rounded-full border border-warning bg-warning-soft px-2 py-0.5 text-xs">
-            {t('notConfirmed')}
-          </span>
-        ) : null}
-      </p>
+      {year === undefined ? null : (
+        <p className="text-sm text-ink-body">
+          {t('parametersValidFor', { year })}
+          {!confirmed ? (
+            <span className="ms-2 rounded-full border border-warning bg-warning-soft px-2 py-0.5 text-xs">
+              {t('notConfirmed')}
+            </span>
+          ) : null}
+        </p>
+      )}
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12">
         <form
@@ -156,7 +160,15 @@ export function CalculatorShell({
             {resultExtra}
           </div>
           {sendResult ? (
-            <SendResultForm rows={rows} year={year} shareHref={shareHref} {...sendResult} />
+            <SendResultForm
+              rows={rows}
+              // A calculator with no tax year of its own still records the
+              // year the result was produced in, so an e-mail read next
+              // spring says when it was worked out.
+              year={year ?? currentYear()}
+              shareHref={shareHref}
+              {...sendResult}
+            />
           ) : null}
           {children}
         </div>

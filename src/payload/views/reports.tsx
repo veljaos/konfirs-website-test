@@ -133,6 +133,36 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
       </section>
 
       <section>
+        <h2>Data from outside</h2>
+        <p style={{ opacity: 0.7, marginTop: 0 }}>
+          Both of these are imported on a schedule and read from our own database, never fetched
+          while a visitor waits. A date that has stopped moving means the job is failing: its runs
+          are under Jobs.
+        </p>
+        <Figures
+          rows={[
+            ['Companies in the register', summary.external.apr?.rows ?? 0],
+            ['Exchange-rate lists stored', summary.external.rates?.lists ?? 0],
+          ]}
+        />
+        <Table
+          caption="As of"
+          rows={[
+            {
+              key: `APR register, cut-off ${summary.external.apr?.snapshot ?? 'not imported yet'}`,
+              count: summary.external.apr?.rows ?? 0,
+            },
+            {
+              key: `Exchange rates, newest list ${
+                summary.external.rates?.latest ?? 'none stored yet'
+              }`,
+              count: summary.external.rates?.lists ?? 0,
+            },
+          ]}
+        />
+      </section>
+
+      <section>
         <h2>Content</h2>
         <p style={{ opacity: 0.7, marginTop: 0 }}>
           Published rows only, split in two: ready means no placeholder note on it. A row with a

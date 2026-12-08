@@ -10,6 +10,7 @@ export const CALCULATOR_KINDS = [
   'troskovi-prve-godine',
   'pdv-prag',
   'isplati-li-se',
+  'kursna-lista',
 ] as const;
 
 export type CalculatorKind = (typeof CALCULATOR_KINDS)[number];

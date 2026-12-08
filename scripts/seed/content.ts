@@ -555,6 +555,17 @@ async function seedCalculators(payload: Payload): Promise<void> {
         'Poređenje se radi na godišnjem nivou.',
       ],
     },
+    {
+      slug: 'kursna-lista',
+      name: 'Kursna lista i konverzija',
+      kind: 'kursna-lista',
+      description:
+        'Srednji kurs Narodne banke Srbije i konverzija u dinare. Prikazujemo listu sa datumom na koji važi, a ne kurs iz ovog trenutka.',
+      assumptions: [
+        'Računa se po srednjem kursu sa poslednje preuzete liste.',
+        'Za knjiženje važi kurs na dan nastanka poslovnog događaja.',
+      ],
+    },
   ];
 
   for (const entry of calculators) {

@@ -1,5 +1,7 @@
 import type { Payload, Where } from 'payload';
+import { aprSnapshot } from '@/lib/apr/companies';
 import { LEAD_KINDS, LEAD_STATUSES } from '@/lib/forms/kinds';
+import { nbsStatus } from '@/lib/nbs/store';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { SOURCES } from '@/lib/search/documents';
 
@@ -31,6 +33,16 @@ export interface ContentTally {
   placeholder: number;
 }
 
+/**
+ * The two things the platform imports from elsewhere, and how old each one
+ * is. A page that reads them cannot say when they were last refreshed, so
+ * this is where to look when a figure or a lookup is behind.
+ */
+export interface ExternalData {
+  apr: { rows: number; snapshot: string } | null;
+  rates: { lists: number; latest: string } | null;
+}
+
 export interface ReportSummary {
   generatedAt: string;
   /** The window the "recent" figures cover. */
@@ -54,6 +66,7 @@ export interface ReportSummary {
   subscriptions: { active: number; pending: number; expired: number; cancelled: number };
   people: { accounts: number; newsletter: number; trackingConsent: number; secondFactor: number };
   content: ContentTally[];
+  external: ExternalData;
   /** True when nothing has been written yet, so the view can say so. */
   empty: boolean;
 }
@@ -163,6 +176,8 @@ export async function reportSummary(
     count(payload, 'users', { totpEnrolledAt: { exists: true } }),
   ]);
 
+  const [apr, rates] = await Promise.all([aprSnapshot(payload), nbsStatus(payload)]);
+
   const content: ContentTally[] = [];
   for (const source of SOURCES) {
     // Only published rows are counted, and the two columns add up to that
@@ -206,6 +221,7 @@ export async function reportSummary(
     subscriptions: { active, pending, expired, cancelled: subsCancelled },
     people: { accounts, newsletter, trackingConsent, secondFactor },
     content,
+    external: { apr, rates },
     empty: leadsTotal === 0 && ordersTotal === 0,
   };
 }
