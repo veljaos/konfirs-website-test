@@ -21,7 +21,7 @@ export function InView({
 }: {
   as?: React.ElementType;
   className?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   threshold?: number;
 } & Omit<React.HTMLAttributes<HTMLElement>, 'className' | 'children'>) {
   const [seen, setSeen] = React.useState(false);

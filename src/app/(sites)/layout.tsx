@@ -23,6 +23,15 @@ export async function generateMetadata(): Promise<Metadata> {
     description: blurb,
     applicationName: config.name,
     formatDetection: { telephone: false },
+    // The symbol alone, never the wordmark, in a square space.
+    icons: {
+      icon: [
+        {
+          url: site === 'liro' ? '/brand/liro-icon.svg' : '/brand/konfirs-symbol-black.svg',
+          type: 'image/svg+xml',
+        },
+      ],
+    },
     other: { 'x-locale': locale },
   };
 }

@@ -456,19 +456,134 @@
     animation-delay: 2.8s;
   }
 
-  /* A line draws itself between two things. */
-  .in-view [data-draw],
-  .in-view#line,
-  .motion-draw.in-view [data-draw] {
+  /*
+   * The drawings carry ids, and the manifest says which of them move:
+   * `#line`, `#lane-top`, `#lane-bottom`, `#check`, `#dot-1`..`#dot-7`,
+   * `#bar-1`..`#bar-10`, `#doc-1`..`#doc-6`. The rules below are the only
+   * place those names appear, so a new drawing animates by carrying the
+   * same ids and nothing else.
+   *
+   * `.art` is the wrapper the Asset component puts around an inlined SVG;
+   * `--draw-length` is the path's own length, measured once and kept in the
+   * manifest, so a line draws itself in one even stroke.
+   */
+
+  .art.in-view #line,
+  .art.in-view #lane-top,
+  .art.in-view #lane-bottom {
     stroke-dasharray: var(--draw-length, 400);
     animation: draw var(--duration-draw) var(--ease) both;
   }
 
-  /* Bars in a chart grow in turn. */
-  .motion-bars.in-view [data-bar] {
+  .art.in-view #lane-bottom {
+    animation-delay: 200ms;
+  }
+
+  .art #check {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .art.in-view #check {
+    animation: pop var(--duration-pop) var(--ease) both;
+    animation-delay: var(--check-delay, var(--duration-draw));
+  }
+
+  .art.in-view [id^='dot-'] {
+    animation: fade var(--duration-pop) var(--ease) both;
+  }
+
+  .art.in-view #dot-1 {
+    animation-delay: 0ms;
+  }
+  .art.in-view #dot-2 {
+    animation-delay: 80ms;
+  }
+  .art.in-view #dot-3 {
+    animation-delay: 160ms;
+  }
+  .art.in-view #dot-4 {
+    animation-delay: 240ms;
+  }
+  .art.in-view #dot-5 {
+    animation-delay: 320ms;
+  }
+  .art.in-view #dot-6 {
+    animation-delay: 400ms;
+  }
+  .art.in-view #dot-7 {
+    animation-delay: 480ms;
+  }
+
+  .art.in-view [id^='bar-'] {
     transform-box: fill-box;
     transform-origin: bottom;
     animation: grow var(--duration-enter) var(--ease) both;
+  }
+
+  .art.in-view #bar-1 {
+    animation-delay: 0ms;
+  }
+  .art.in-view #bar-2 {
+    animation-delay: 80ms;
+  }
+  .art.in-view #bar-3 {
+    animation-delay: 160ms;
+  }
+  .art.in-view #bar-4 {
+    animation-delay: 240ms;
+  }
+  .art.in-view #bar-5 {
+    animation-delay: 320ms;
+  }
+  .art.in-view #bar-6 {
+    animation-delay: 400ms;
+  }
+  .art.in-view #bar-7 {
+    animation-delay: 480ms;
+  }
+  .art.in-view #bar-8 {
+    animation-delay: 560ms;
+  }
+  .art.in-view #bar-9 {
+    animation-delay: 640ms;
+  }
+  .art.in-view #bar-10 {
+    animation-delay: 720ms;
+  }
+
+  /* Documents travelling both ways between a company and its accountant:
+     the one loop the manifest asks for outside the gradient and the Liro
+     hero. */
+  .art.in-view #doc-1,
+  .art.in-view #doc-2,
+  .art.in-view #doc-3 {
+    animation: lane-right 7s linear infinite;
+  }
+
+  .art.in-view #doc-4,
+  .art.in-view #doc-5,
+  .art.in-view #doc-6 {
+    animation: lane-left 7s linear infinite;
+  }
+
+  .art.in-view #doc-2,
+  .art.in-view #doc-5 {
+    animation-delay: 2.3s;
+  }
+
+  .art.in-view #doc-3,
+  .art.in-view #doc-6 {
+    animation-delay: 4.6s;
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes grow {
@@ -480,35 +595,34 @@
     }
   }
 
-  .motion-bars.in-view [data-bar='1'] {
-    animation-delay: 0ms;
+  @keyframes lane-right {
+    0% {
+      opacity: 0;
+      transform: translateX(-70px);
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(70px);
+    }
   }
-  .motion-bars.in-view [data-bar='2'] {
-    animation-delay: 80ms;
-  }
-  .motion-bars.in-view [data-bar='3'] {
-    animation-delay: 160ms;
-  }
-  .motion-bars.in-view [data-bar='4'] {
-    animation-delay: 240ms;
-  }
-  .motion-bars.in-view [data-bar='5'] {
-    animation-delay: 320ms;
-  }
-  .motion-bars.in-view [data-bar='6'] {
-    animation-delay: 400ms;
-  }
-  .motion-bars.in-view [data-bar='7'] {
-    animation-delay: 480ms;
-  }
-  .motion-bars.in-view [data-bar='8'] {
-    animation-delay: 560ms;
-  }
-  .motion-bars.in-view [data-bar='9'] {
-    animation-delay: 640ms;
-  }
-  .motion-bars.in-view [data-bar='10'] {
-    animation-delay: 720ms;
+
+  @keyframes lane-left {
+    0% {
+      opacity: 0;
+      transform: translateX(70px);
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-70px);
+    }
   }
 
   /* A button answers a touch by lifting two pixels. */
