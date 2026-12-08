@@ -114,7 +114,7 @@ export function Footer({
                   className="text-small text-ink-body hover:text-accent-text no-underline"
                   aria-current={entry.key === site.key ? 'true' : undefined}
                 >
-                  {entry.key === 'www' ? 'Računovodstvo' : entry.name}
+                  {entry.key === 'www' ? 'Računovodstvo' : entry.name.replace(/^Konfirs /, '')}
                 </a>
               </li>
             ))}

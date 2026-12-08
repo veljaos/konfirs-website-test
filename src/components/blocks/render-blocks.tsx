@@ -139,6 +139,7 @@ async function RenderBlock({
             asset: asText(entry.asset),
             when: asText(entry.when),
             who: asText(entry.who),
+            tone: entry.tone === 'you' ? ('you' as const) : ('us' as const),
             title: text(entry.title),
             text: asText(entry.text),
           }))}

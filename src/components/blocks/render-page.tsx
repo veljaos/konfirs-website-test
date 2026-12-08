@@ -40,11 +40,6 @@ export async function renderPage({
     .flatMap((block) => (Array.isArray(block.items) ? block.items : []))
     .map((item) => item as { question: string; answer: string });
 
-  const pricingFaq = blocks
-    .filter((block) => block.blockType === 'pricing')
-    .flatMap((block) => (Array.isArray(block.faq) ? block.faq : []))
-    .map((item) => item as { question: string; answer: string });
-
   const settings = (await siteSettings(site, locale)) as {
     contact?: { email?: string } | null;
   } | null;
@@ -53,9 +48,9 @@ export async function renderPage({
 
   const isHome = !slug || slug === 'pocetna';
 
-  // A page with no hero has no h1 of its own, and every page needs exactly
-  // one. The document's title becomes it.
-  const hasHero = blocks.some((block) => block.blockType === 'hero');
+  // A page with no hero band has no h1 of its own, and every page needs
+  // exactly one. The document's title becomes it.
+  const hasHero = blocks.some((block) => block.blockType === 'heroBand');
 
   return (
     <>
@@ -68,7 +63,7 @@ export async function renderPage({
                 description: blurb(site),
               })
             : []),
-          faqJsonLd([...faqItems, ...pricingFaq]),
+          faqJsonLd(faqItems),
         ]}
       />
       {hasHero ? null : <PageTitle title={String(page.title ?? '')} />}

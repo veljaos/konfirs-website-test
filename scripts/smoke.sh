@@ -32,7 +32,10 @@ echo 'Home pages'
 for h in $W $L $I $N $A; do check "$h" / 200; done
 
 echo 'Pages an editor writes'
-check $W /cenovnik 200
+check $W /racunovodstvo 200
+check $W /administracija 200
+check $W /konsalting 200
+check $W /znanje 200
 check $W /prelazak 200
 check $W /kalkulatori 200
 check $W /dokumenti 200
@@ -66,6 +69,11 @@ check $I /upitnik 404
 check $W /recnik 404
 check $W /kako-citati-bilans 404
 check $L /kalkulatori/pausalni-porez 404
+
+echo 'Pages the redesign removed'
+check $W /cenovnik 404
+check $W /tim 404
+check $W /knjigovodstvo 404
 
 echo 'Endpoints'
 check $W /api/og 200

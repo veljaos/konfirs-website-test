@@ -42,11 +42,18 @@ export function Asset({
   priority = false,
   /** Override the alt text, or pass '' for a drawing that says nothing. */
   alt,
+  /**
+   * Fit the whole picture inside the box it is given, instead of taking the
+   * full width. A box of a fixed height holds pictures of every shape, and
+   * a tall one would otherwise run out of it and over the text below.
+   */
+  fit = false,
 }: {
   code: string;
   className?: string;
   priority?: boolean;
   alt?: string;
+  fit?: boolean;
 }) {
   const entry = asset(code);
   const label = alt ?? entry.alt;
@@ -59,12 +66,13 @@ export function Asset({
         height={entry.height || 320}
         note={entry.note}
         className={className}
+        fit={fit}
       />
     );
   }
 
   if (entry.kind === 'drawing') {
-    return <Drawing entry={entry} label={label} className={className} />;
+    return <Drawing entry={entry} label={label} className={className} fit={fit} />;
   }
 
   return (
@@ -75,8 +83,8 @@ export function Asset({
       height={entry.height}
       priority={priority}
       sizes={`(max-width: ${entry.width}px) 100vw, ${entry.width}px`}
-      className={cn('h-auto w-full', className)}
-      style={{ maxWidth: entry.width }}
+      className={cn(fit ? 'h-auto max-h-full w-auto' : 'h-auto w-full', className)}
+      style={{ maxWidth: fit ? `min(${entry.width}px, 100%)` : entry.width }}
     />
   );
 }
@@ -85,10 +93,12 @@ function Drawing({
   entry,
   label,
   className,
+  fit = false,
 }: {
   entry: AssetEntry;
   label: string;
   className?: string;
+  fit?: boolean;
 }) {
   const svg = readSvg(entry.file!);
   return (
@@ -97,7 +107,8 @@ function Drawing({
       className={cn('art m-0 w-full', className)}
       style={
         {
-          maxWidth: entry.width,
+          maxWidth: fit ? `min(${entry.width}px, 100%)` : entry.width,
+          ...(fit ? { maxHeight: '100%' } : {}),
           aspectRatio: `${entry.width} / ${entry.height}`,
           ...(entry.drawLength ? { '--draw-length': entry.drawLength } : {}),
         } as React.CSSProperties

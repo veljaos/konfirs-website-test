@@ -62,7 +62,14 @@ export function timelineCards(input: {
   eyebrow?: string;
   heading: string;
   intro?: string;
-  items: { asset?: string; when?: string; who?: string; title: string; text?: string }[];
+  items: {
+    asset?: string;
+    when?: string;
+    who?: string;
+    tone?: 'us' | 'you';
+    title: string;
+    text?: string;
+  }[];
   note?: string;
   anchor?: string;
 }): Block {
@@ -434,9 +441,11 @@ export function documentList(input: {
   documents?: (string | number)[];
   category?: string;
   limit?: number;
+  anchor?: string;
 }): Block {
   return {
     blockType: 'documentList',
+    anchor: input.anchor,
     variant: input.variant ?? 'list',
     heading: input.heading,
     intro: input.intro,
@@ -453,9 +462,11 @@ export function form(input: {
   formKind: string;
   whatHappensNext: string;
   variant?: 'inline' | 'boxed';
+  anchor?: string;
 }): Block {
   return {
     blockType: 'form',
+    anchor: input.anchor,
     variant: input.variant ?? 'boxed',
     heading: input.heading,
     intro: input.intro,

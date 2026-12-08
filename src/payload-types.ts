@@ -307,6 +307,10 @@ export interface Page {
                * Who does it: Konfirs, or Vi, u Liru.
                */
               who?: string | null;
+              /**
+               * The two steps the visitor takes are the ones that stand out.
+               */
+              tone?: ('us' | 'you') | null;
               title: string;
               text?: string | null;
               id?: string | null;
@@ -2480,6 +2484,7 @@ export interface PagesSelect<T extends boolean = true> {
                     asset?: T;
                     when?: T;
                     who?: T;
+                    tone?: T;
                     title?: T;
                     text?: T;
                     id?: T;

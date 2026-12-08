@@ -30,6 +30,16 @@ export const TimelineCardsBlock: Block = {
           localized: true,
           admin: { description: 'Who does it: Konfirs, or Vi, u Liru.' },
         },
+        {
+          name: 'tone',
+          type: 'select',
+          defaultValue: 'us',
+          options: [
+            { label: 'We do it', value: 'us' },
+            { label: 'The visitor does it', value: 'you' },
+          ],
+          admin: { description: 'The two steps the visitor takes are the ones that stand out.' },
+        },
         { name: 'title', type: 'text', localized: true, required: true },
         { name: 'text', type: 'textarea', localized: true },
       ],

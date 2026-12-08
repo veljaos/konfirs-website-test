@@ -15,52 +15,47 @@ export async function seedSettings(payload: Payload): Promise<void> {
       sites: [
         {
           site: 'www',
-          tagline: 'Knjigovodstvo i administracija za male firme',
+          tagline: 'Računovodstvo i administracija, sa aplikacijom uz uslugu',
+          // Four links and one action, as the board has it. Liro is not in
+          // the navigation: it has its own band on the home page.
           nav: [
-            { label: 'Knjigovodstvo', href: '/knjigovodstvo' },
-            { label: 'Osnivanje firme', href: '/osnivanje-firme' },
+            { label: 'Računovodstvo', href: '/racunovodstvo' },
+            { label: 'Administracija', href: '/administracija' },
             { label: 'Konsalting', href: '/konsalting' },
-            { label: 'Kalkulatori', href: '/kalkulatori' },
-            { label: 'Baza znanja', href: '/baza-znanja' },
-            { label: 'Cenovnik', href: '/cenovnik' },
-            { label: 'Blog', href: '/blog' },
+            { label: 'Znanje', href: '/znanje' },
           ],
           footerColumns: [
             {
               heading: 'Usluge',
               links: [
-                { label: 'Knjigovodstvo', href: '/knjigovodstvo' },
+                { label: 'Računovodstvo', href: '/racunovodstvo' },
+                { label: 'Administracija', href: '/administracija' },
                 { label: 'Osnivanje firme', href: '/osnivanje-firme' },
-                { label: 'Prelazak kod nas', href: '/prelazak' },
                 { label: 'Konsalting', href: '/konsalting' },
-                { label: 'Predaja portfelja', href: '/predaja-portfelja' },
-                { label: 'For foreigners', href: '/en/for-foreigners' },
+                { label: 'Prelazak kod nas', href: '/prelazak' },
               ],
             },
             {
-              heading: 'Besplatno',
+              heading: 'Znanje',
               links: [
+                { label: 'Blog', href: '/blog' },
                 { label: 'Kalkulatori', href: '/kalkulatori' },
                 { label: 'Dokumenti', href: '/dokumenti' },
                 { label: 'Kalendar rokova', href: '/kalendar-rokova' },
-                { label: 'Petak pitanja', href: '/petak-pitanja' },
-                { label: 'Open source', href: '/open-source' },
-                { label: 'Pretraga', href: '/pretraga' },
+                { label: 'Baza znanja', href: '/baza-znanja' },
               ],
             },
           ],
           contact: {
             email: 'office@konfirs.com',
             companyName: 'Konfirs d.o.o. Beograd',
-            address: 'Beograd, Srbija',
+            address: 'Timočka 22, Vračar, Beograd',
             note: 'Ne držimo telefon. Sve ide pisano, da ostane zapisano i da odgovor bude proveren.',
           },
           social: [{ network: 'linkedin', url: 'https://www.linkedin.com/company/konfirs' }],
-          announcement: {
-            enabled: true,
-            text: 'Upitnik je naš prvi korak. Sa bruto bilansom odgovor je konkretan.',
-            href: '/upitnik',
-          },
+          // No announcement bar: the boards do not have one, and the page
+          // opens with the heading, not with a strip above it.
+          announcement: { enabled: false },
           primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         },
         {
@@ -126,7 +121,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
             {
               heading: 'Konfirs',
               links: [
-                { label: 'Knjigovodstvo', href: 'https://konfirs.com/knjigovodstvo' },
+                { label: 'Računovodstvo', href: 'https://konfirs.com/racunovodstvo' },
                 { label: 'Insights', href: 'https://insights.konfirs.com' },
               ],
             },
@@ -146,7 +141,6 @@ export async function seedSettings(payload: Payload): Promise<void> {
             { label: 'Primeri izveštaja', href: '/primeri-izvestaja' },
             { label: 'Kako čitati bilans', href: '/kako-citati-bilans' },
             { label: 'Rečnik', href: '/recnik' },
-            { label: 'Cenovnik', href: '/cenovnik' },
             { label: 'Blog', href: '/blog' },
           ],
           footerColumns: [
@@ -155,7 +149,6 @@ export async function seedSettings(payload: Payload): Promise<void> {
               links: [
                 { label: 'Probni izveštaj', href: '/probni-izvestaj' },
                 { label: 'Primeri izveštaja', href: '/primeri-izvestaja' },
-                { label: 'Cenovnik', href: '/cenovnik' },
               ],
             },
             {
@@ -196,8 +189,8 @@ export async function seedSettings(payload: Payload): Promise<void> {
             {
               heading: 'Konfirs',
               links: [
-                { label: 'Knjigovodstvo', href: 'https://konfirs.com' },
-                { label: 'Liro', href: 'https://liro.konfirs.com' },
+                { label: 'Računovodstvo', href: 'https://konfirs.com' },
+                { label: 'Liro Business Apps', href: 'https://liro.konfirs.com' },
               ],
             },
           ],

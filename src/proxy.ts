@@ -103,6 +103,13 @@ export default function proxy(request: NextRequest): NextResponse {
   return response;
 }
 
+/*
+ * Every path but the ones the application answers itself. The exclusions are
+ * whole segments: without the `(?:/|$)`, `admin` also swallowed
+ * `/administracija`, which then fell through to Payload's admin tree and
+ * answered 404. A page whose slug begins with the name of an excluded route
+ * is an ordinary page, and must reach the rewrite.
+ */
 export const config = {
-  matcher: ['/((?!_next|admin|api|favicon.ico|robots.txt|sitemap.xml).*)'],
+  matcher: ['/((?!_next/|admin(?:/|$)|api(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)'],
 };

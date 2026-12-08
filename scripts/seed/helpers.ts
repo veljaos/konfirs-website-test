@@ -54,14 +54,33 @@ export async function upsert<T extends Record<string, unknown>>(
     return { id: (updated as { id: string | number }).id };
   }
 
-  const created = await payload.create({
-    collection: collection as never,
-    data: data as never,
-    overrideAccess: true,
-    context: { skipRevalidate: true },
-  });
+  const created = await payload
+    .create({
+      collection: collection as never,
+      data: data as never,
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    })
+    .catch((error: unknown) => {
+      // Payload's message says only that a field is invalid. Which field, and
+      // in which row, is in `data.errors`, and without it a seed failure is a
+      // guessing game.
+      throw new Error(`${collection}: ${describe(error, where)}`, { cause: error });
+    });
   record(collection, 'created');
   return { id: (created as { id: string | number }).id };
+}
+
+/** A validation failure, said in full: which record, which field, and why. */
+function describe(error: unknown, where: Where): string {
+  const entry = error as { message?: string; data?: { errors?: unknown[] } };
+  const fields = (entry.data?.errors ?? [])
+    .map((item) => {
+      const field = item as { path?: string; label?: string; message?: string };
+      return `${field.path ?? field.label ?? '?'} (${field.message ?? 'invalid'})`;
+    })
+    .join(', ');
+  return `${entry.message ?? String(error)} ${JSON.stringify(where)}${fields ? ` -> ${fields}` : ''}`;
 }
 
 /** A page, looked up by host and slug. */

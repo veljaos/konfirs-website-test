@@ -10,6 +10,8 @@ export interface TimelineCardItem {
   asset?: string | null;
   when?: string | null;
   who?: string | null;
+  /** `you` is a step the visitor takes, and it is the one that stands out. */
+  tone?: 'us' | 'you';
   title: string;
   text?: string | null;
 }
@@ -55,8 +57,8 @@ export function TimelineCards({
             padding="none"
             className="flex flex-col overflow-hidden"
           >
-            <div className="bg-surface-sunken flex h-[170px] items-center justify-center p-5">
-              {item.asset ? <Asset code={item.asset} alt="" /> : null}
+            <div className="bg-surface-sunken flex h-[190px] items-center justify-center overflow-hidden p-5">
+              {item.asset ? <Asset code={item.asset} alt="" fit /> : null}
             </div>
             <div className="flex flex-col gap-2 px-6 pt-5 pb-6">
               {item.when || item.who ? (
@@ -69,7 +71,14 @@ export function TimelineCards({
                     <span />
                   )}
                   {item.who ? (
-                    <span className="text-caption bg-accent-soft text-accent-text rounded-pill px-2.5 py-1 font-semibold">
+                    <span
+                      className={cn(
+                        'text-caption rounded-pill px-2.5 py-1 font-semibold',
+                        item.tone === 'you'
+                          ? 'bg-accent text-accent-ink'
+                          : 'bg-accent-soft text-accent-text',
+                      )}
+                    >
                       {item.who}
                     </span>
                   ) : null}
