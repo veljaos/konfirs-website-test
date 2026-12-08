@@ -114,7 +114,10 @@ export function Footer({
                   className="text-small text-ink-body hover:text-accent-text no-underline"
                   aria-current={entry.key === site.key ? 'true' : undefined}
                 >
-                  {entry.key === 'www' ? 'Računovodstvo' : entry.name.replace(/^Konfirs /, '')}
+                  {/* Full names, even under a heading that says Konfirs:
+                      a product name is never shortened. The main host is the
+                      exception, because there it names the service. */}
+                  {entry.key === 'www' ? 'Računovodstvo' : entry.name}
                 </a>
               </li>
             ))}

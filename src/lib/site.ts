@@ -61,7 +61,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     host: 'intelligence.konfirs.com',
     devHost: 'intelligence.konfirs.localhost',
     name: 'Konfirs Intelligence',
-    blurb: 'Odgovor na jedno poslovno pitanje, u sedam dana',
+    blurb: 'Operaciona istraživanja i statistika za poslovne odluke',
     theme: 'intelligence',
     schemaType: 'Service',
   },

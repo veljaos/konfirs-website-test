@@ -18,6 +18,7 @@ export const LEAD_KINDS = [
   'contact',
   'books-review',
   'one-question',
+  'cfo',
   'diagnostics',
   'trial-report',
   'liro-trial',
@@ -72,6 +73,19 @@ export const LEAD_KIND_META: Record<LeadKind, LeadKindMeta> = {
   'one-question': {
     kind: 'one-question',
     label: 'Jedno pitanje',
+    site: 'intelligence',
+    takesFiles: true,
+    shape: 'short',
+  },
+  /*
+   * The finance director service. It lives on the intelligence host and
+   * takes documents, but it is a short form rather than the five-step
+   * questionnaire: the questionnaire is served on konfirs.com only, and a
+   * host that does not serve it cannot link to its own copy.
+   */
+  cfo: {
+    kind: 'cfo',
+    label: 'Finansijski direktor',
     site: 'intelligence',
     takesFiles: true,
     shape: 'short',

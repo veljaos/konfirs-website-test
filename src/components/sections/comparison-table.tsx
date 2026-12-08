@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
 import { Section, SectionHeading } from './section';
 import { cn } from '@/lib/cn';
@@ -16,8 +17,11 @@ export interface ComparisonTableProps {
 /**
  * A comparison says who it is comparing and when it was checked. The tone of
  * a cell tints it, but the value itself always carries the meaning in words.
+ *
+ * The corner cell of the head row has nothing to say on screen, so it carries
+ * the name of what the rows are instead, read aloud only.
  */
-export function ComparisonTable({
+export async function ComparisonTable({
   eyebrow,
   heading,
   intro,
@@ -26,13 +30,16 @@ export function ComparisonTable({
   note,
   anchor,
 }: ComparisonTableProps) {
+  const t = await getTranslations('comparison');
   return (
     <Section anchor={anchor}>
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
-      <Table>
+      <Table caption={heading ?? t('caption')}>
         <THead>
           <TR>
-            <TH>{''}</TH>
+            <TH>
+              <span className="sr-only">{t('rowHeader')}</span>
+            </TH>
             {columns.map((column, index) => (
               <TH
                 key={`${String(index)}-${column.label}`}

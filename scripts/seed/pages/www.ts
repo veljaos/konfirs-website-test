@@ -388,6 +388,19 @@ export const wwwPages: PageBuilder = (refs) => [
           'Mišljenja i rešenja, sa objašnjenjem šta menjaju u praksi. Sažetak je otvoren, tekst je za pretplatnike.',
         limit: 4,
       }),
+      assetSection({
+        eyebrow: 'Kada je pitanje računsko',
+        heading: 'Oblik firme je pitanje propisa. Zaliha i raspored su pitanje računa.',
+        intro:
+          'Za odluke koje se rešavaju modelom, a ne propisom, postoji Konfirs Intelligence: raspored ljudi, nivo zaliha, cena i elastičnost, isplativost ulaganja kroz scenarije. Tamo je i usluga u kojoj posao finansijskog direktora radimo mi.',
+        bullets: [
+          'Operaciona istraživanja, statistika i simulacija',
+          'Model ostaje Vaš i može ponovo da se pusti',
+          'Finansijski direktor, mesečno i pisano',
+        ],
+        cta: { label: 'Konfirs Intelligence', href: 'https://intelligence.konfirs.com' },
+        side: 'left',
+      }),
       ctaPanel({
         heading: 'Postavite pitanje',
         lead: 'Jedno pitanje, sa podacima koje imate. Odgovor je pisan i ima izvore.',

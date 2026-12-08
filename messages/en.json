@@ -762,7 +762,7 @@
   "siteBlurb": {
     "www": "Accounting and administration for small companies",
     "liro": "Business applications for small companies",
-    "intelligence": "An answer to one business question, in seven days",
+    "intelligence": "Operations research and statistics for business decisions",
     "insights": "Reports an owner understands",
     "akademija": "Courses and certificates"
   },
@@ -1095,6 +1095,10 @@
     "title": "Bookkeeping by trade",
     "lead": "Every trade has its own rules, its own deadlines and its own recurring mistakes. This is what is particular about yours.",
     "empty": "No trades published yet."
+  },
+  "comparison": {
+    "rowHeader": "Item",
+    "caption": "Comparison"
   },
   "rates": {
     "title": "National Bank of Serbia middle rate",

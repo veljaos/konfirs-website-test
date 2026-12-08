@@ -14,7 +14,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_pages_blocks_document_list_variant" AS ENUM('list', 'cards');
   CREATE TYPE "public"."enum_pages_blocks_document_list_choose_by" AS ENUM('manual', 'category');
   CREATE TYPE "public"."enum_pages_blocks_form_variant" AS ENUM('inline', 'boxed');
-  CREATE TYPE "public"."enum_pages_blocks_form_form_kind" AS ENUM('intake', 'prelazak', 'contact', 'books-review', 'one-question', 'diagnostics', 'trial-report', 'liro-trial', 'liro-partner', 'academy-interest', 'friday-question', 'kalkulator', 'newsletter');
+  CREATE TYPE "public"."enum_pages_blocks_form_form_kind" AS ENUM('intake', 'prelazak', 'contact', 'books-review', 'one-question', 'cfo', 'diagnostics', 'trial-report', 'liro-trial', 'liro-partner', 'academy-interest', 'friday-question', 'kalkulator', 'newsletter');
   CREATE TYPE "public"."enum_pages_blocks_post_list_variant" AS ENUM('latest', 'featured', 'series');
   CREATE TYPE "public"."enum_pages_blocks_glossary_list_variant" AS ENUM('alphabet', 'compact');
   CREATE TYPE "public"."enum_pages_blocks_comparison_table_rows_cells_tone" AS ENUM('neutral', 'good', 'bad');
@@ -36,7 +36,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__pages_v_blocks_document_list_variant" AS ENUM('list', 'cards');
   CREATE TYPE "public"."enum__pages_v_blocks_document_list_choose_by" AS ENUM('manual', 'category');
   CREATE TYPE "public"."enum__pages_v_blocks_form_variant" AS ENUM('inline', 'boxed');
-  CREATE TYPE "public"."enum__pages_v_blocks_form_form_kind" AS ENUM('intake', 'prelazak', 'contact', 'books-review', 'one-question', 'diagnostics', 'trial-report', 'liro-trial', 'liro-partner', 'academy-interest', 'friday-question', 'kalkulator', 'newsletter');
+  CREATE TYPE "public"."enum__pages_v_blocks_form_form_kind" AS ENUM('intake', 'prelazak', 'contact', 'books-review', 'one-question', 'cfo', 'diagnostics', 'trial-report', 'liro-trial', 'liro-partner', 'academy-interest', 'friday-question', 'kalkulator', 'newsletter');
   CREATE TYPE "public"."enum__pages_v_blocks_post_list_variant" AS ENUM('latest', 'featured', 'series');
   CREATE TYPE "public"."enum__pages_v_blocks_glossary_list_variant" AS ENUM('alphabet', 'compact');
   CREATE TYPE "public"."enum__pages_v_blocks_comparison_table_rows_cells_tone" AS ENUM('neutral', 'good', 'bad');
@@ -121,7 +121,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_users_sites" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_users_customer_type" AS ENUM('company', 'individual');
   CREATE TYPE "public"."enum_users_locale" AS ENUM('sr', 'en');
-  CREATE TYPE "public"."enum_leads_kind" AS ENUM('intake', 'prelazak', 'contact', 'books-review', 'one-question', 'diagnostics', 'trial-report', 'liro-trial', 'liro-partner', 'academy-interest', 'friday-question', 'kalkulator', 'newsletter');
+  CREATE TYPE "public"."enum_leads_kind" AS ENUM('intake', 'prelazak', 'contact', 'books-review', 'one-question', 'cfo', 'diagnostics', 'trial-report', 'liro-trial', 'liro-partner', 'academy-interest', 'friday-question', 'kalkulator', 'newsletter');
   CREATE TYPE "public"."enum_leads_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_leads_status" AS ENUM('new', 'answered', 'won', 'lost');
   CREATE TYPE "public"."enum_private_uploads_asked_for" AS ENUM('bruto-bilans', 'bilans', 'prijave', 'ugovor', 'kartice', 'other');

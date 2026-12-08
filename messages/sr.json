@@ -762,7 +762,7 @@
   "siteBlurb": {
     "www": "Računovodstvo i administracija za male firme",
     "liro": "Poslovne aplikacije za male firme",
-    "intelligence": "Odgovor na jedno poslovno pitanje, u sedam dana",
+    "intelligence": "Operaciona istraživanja i statistika za poslovne odluke",
     "insights": "Izveštaji koje vlasnik razume",
     "akademija": "Kursevi i sertifikati"
   },
@@ -1095,6 +1095,10 @@
     "title": "Knjigovodstvo po delatnostima",
     "lead": "Svaka delatnost ima svoja pravila, svoje rokove i svoje greške koje se ponavljaju. Ovde pišemo šta je specifično za Vašu.",
     "empty": "Još nema objavljenih delatnosti."
+  },
+  "comparison": {
+    "rowHeader": "Stavka",
+    "caption": "Uporedni pregled"
   },
   "rates": {
     "title": "Srednji kurs Narodne banke Srbije",

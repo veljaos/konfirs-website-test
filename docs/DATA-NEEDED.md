@@ -267,7 +267,35 @@ invented code is worse than a missing one.
 
 ---
 
-## 12. English, if it is wanted at all
+## 12. Konfirs Intelligence: the CFO service and the method pages
+
+Three things, all small, all on `intelligence.konfirs.com`:
+
+**The terms of the CFO service.** `/finansijski-direktor` says what the
+work is, month by month, and deliberately says nothing about what it costs
+or how long it is signed for. The question is in the FAQ with a
+`[PLACEHOLDER]` on it: what is the shortest engagement you will take, and
+what notice does either side give. One sentence each. The price itself
+stays off the page on purpose, because it depends on the size of the books
+and we say so.
+
+**Who signs the analysis.** `/metode` lists the method families by name:
+linear and integer programming, queueing, Monte Carlo, decision trees,
+Bayesian updating. A page that names those has to be able to say who in the
+company stands behind them. One short paragraph: your education and the
+work that qualifies you. It is marked `[PLACEHOLDER]` on the page until it
+arrives. No photograph, as agreed.
+
+**The 30 % in the home-page drawing.** `BROJ-N01`, the illustration in the
+hero, shows three bars out of ten coloured in and reads "30 % of products
+were losing money". Nobody sourced that figure; it was drawn as an
+illustration. Either give it a source we can name in the caption, or say so
+and the drawing gets replaced with `BROJ-N02`, the outcome distribution,
+which makes a point without claiming a number.
+
+---
+
+## 13. English, if it is wanted at all
 
 Everything English needs is built: the `/en/...` routing, the interface
 catalogue, the Payload locale, and a sitemap that lists an English version
@@ -281,7 +309,7 @@ Liro and a contact route would be a sensible first set. Adding `'en'` to
 
 ---
 
-## 13. Five real PIB numbers
+## 14. Five real PIB numbers
 
 Any five publicly listed tax numbers of real companies. They go into a test
 that proves the control-digit check is right. Three are in there now and the
@@ -290,7 +318,7 @@ rule until you confirm them.
 
 ---
 
-## 14. Infrastructure — needed to deploy, never in the repository
+## 15. Infrastructure — needed to deploy, never in the repository
 
 These go in `.env` on the server, and nowhere else. Do not send them in a
 message if you can avoid it; put them straight on the machine.
@@ -338,6 +366,7 @@ Most of it is typed into the admin and needs no code at all. These do:
 | Five PIB numbers                     | the fixture in `src/lib/forms/__tests__/pib.test.ts`, and the control digit becomes a hard rule                          |
 | Public holidays                      | `src/lib/deadlines/index.ts`                                                                                             |
 | Response-time promise, if it changes | one string in the catalogue and one in the e-mail templates                                                              |
+| Source for the 30 % drawing          | the caption of `BROJ-N01`, or the hero asset becomes `BROJ-N02`                                                          |
 
 ---
 

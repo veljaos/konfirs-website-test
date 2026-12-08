@@ -86,6 +86,9 @@ export const WRONG_SHAPES: {
  */
 export const FOREIGN_NAMES = [
   'Microsoft Dynamics 365 Business Central',
+  // The name of the discipline Konfirs Intelligence sells, written the way
+  // the field writes it.
+  'Business Decision Intelligence',
   'Business Central',
   'PowerShell',
   'Power Query',

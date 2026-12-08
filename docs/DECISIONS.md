@@ -1099,3 +1099,75 @@ it belongs to the authority that published it.
 One list is seeded, the ISO 4217 currency codes: real, stable, and next to
 the exchange rate we already publish. The Serbian lists are not invented
 here. An invented code is worse than a missing one.
+
+## Konfirs Intelligence says what it computes
+
+Intelligence used to sell "one written answer to one business question" and
+left the method implied. That was the wrong half to leave out. The question
+a buyer actually has is not whether we will write the answer down, it is
+whether there is anything behind it that a spreadsheet does not already
+have. So the host now says what it is: Business Decision Intelligence,
+meaning operations research, statistics and probability, simulation, and
+decision analysis, run on the client's own numbers.
+
+The repositioning is almost entirely copy, but it is copy with a rule: no
+method is named on the site unless it is named precisely and paired with
+the question it answers. `/metode` lists linear and integer programming,
+scheduling, routing, inventory, queueing, regression, elasticity, time
+series, hypothesis tests, Bayesian updating, survival, control charts,
+Monte Carlo, discrete-event simulation, bootstrap, decision trees, value of
+information, multi-criteria, sensitivity and robustness -- each with one
+sentence saying when it is the right tool. A visitor who knows the field
+can check us; a visitor who does not gets a plain sentence either way.
+
+The home page carries a comparison called "Tabela naspram modela" because
+the real competitor is not another consultancy, it is a spreadsheet that
+already feels sufficient. The honest line is in the note under it: if a
+table answers your question, we will say so and not build a model.
+
+`/metode` ends with "Kako biramo metod", which says the simplest method
+that answers the question is the best one. Complexity belongs in the
+problem, not in the tool. A page that lists twenty methods has to say that
+out loud or it reads as a menu to be impressed by.
+
+The FAQ answers "is this artificial intelligence" with no, and says why:
+these are methods with a hundred years of literature behind them, they can
+be checked by hand, and a model that cannot be checked has no business
+deciding where money goes.
+
+## Konfirs is the finance director, for firms that cannot hire one
+
+`/finansijski-direktor` is a standing service rather than a one-off
+question: plan and budget, thirteen-week cash flow, prices and margins,
+investment appraisal, the numbers the bank asks for, and control and risk.
+A firm of ten to fifty people has every one of those decisions and almost
+never a person whose job they are.
+
+It is sold against the two things such a firm actually does instead -- hire
+somebody, or call an adviser now and then -- in a three-column comparison
+that admits what each is good at. Price is not on the page. It depends on
+the size of the books, we say so, and the first step (reading your numbers
+and writing what we would change first) is free, which is a smaller promise
+than a free consultation and a more useful one.
+
+The monthly rhythm is a timeline of four cards, and each card says who does
+that part: Konfirs three times, "Vi" once, on the card where the decision
+is made. That is the whole positioning in one word. We bring the basis for
+the decision; the owner decides.
+
+The service gets its own lead kind, `cfo`, rather than reusing `contact`,
+so the inbox can tell a standing-service enquiry from a question, and it
+takes file uploads because the first useful thing to send is a trial
+balance. It is a short form, not a questionnaire: a questionnaire kind
+links to `/upitnik`, which lives on `konfirs.com` and which Intelligence
+does not serve, and a cross-host link in the middle of a form is a worse
+answer than three fields and a text box.
+
+## A comparison table names its row column
+
+The comparison block prints an empty cell above the row labels, which is
+what a table of this shape looks like on paper. axe is right that it is an
+empty header, and a screen reader reading it aloud gets nothing where the
+other columns have names. The cell now carries a visually hidden word --
+"Stavka", "Item" -- and the table takes its caption from the section
+heading. Nothing changes on screen.

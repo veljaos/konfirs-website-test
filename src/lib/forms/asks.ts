@@ -52,6 +52,8 @@ export const ASKS_BY_KIND: Partial<Record<LeadKind, readonly UploadAsk[]>> = {
   diagnostics: ['bruto-bilans', 'bilans', 'other'],
   // One question comes with whatever the question is about.
   'one-question': ['other'],
+  // The finance director starts from the figures as they stand today.
+  cfo: ['bruto-bilans', 'bilans', 'other'],
   // A trial report is read off the statements, so that is all it asks for.
   'trial-report': ['bilans', 'bruto-bilans'],
 };

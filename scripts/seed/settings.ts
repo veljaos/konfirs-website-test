@@ -102,29 +102,38 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
         {
           site: 'intelligence',
-          tagline: 'Odgovor na jedno poslovno pitanje, u sedam dana',
+          tagline: 'Operaciona istraživanja i statistika za poslovne odluke',
           nav: [
+            { label: 'Finansijski direktor', href: '/finansijski-direktor' },
+            { label: 'Metode', href: '/metode' },
             { label: 'Kako radimo', href: '/kako-radimo' },
             { label: 'Studije', href: '/studije' },
-            { label: 'Arhiva pitanja', href: '/arhiva-pitanja' },
             { label: 'Cena', href: '/cena' },
-            { label: 'Blog', href: '/blog' },
           ],
           footerColumns: [
             {
-              heading: 'Usluga',
+              heading: 'Usluge',
               links: [
+                { label: 'Finansijski direktor', href: '/finansijski-direktor' },
                 { label: 'Jedno pitanje', href: '/jedno-pitanje' },
+                { label: 'Metode', href: '/metode' },
                 { label: 'Kako radimo', href: '/kako-radimo' },
                 { label: 'Cena', href: '/cena' },
+              ],
+            },
+            {
+              heading: 'Čitanje',
+              links: [
                 { label: 'Studije slučaja', href: '/studije' },
+                { label: 'Arhiva pitanja', href: '/arhiva-pitanja' },
+                { label: 'Blog', href: '/blog' },
               ],
             },
             {
               heading: 'Konfirs',
               links: [
                 { label: 'Računovodstvo', href: 'https://konfirs.com/racunovodstvo' },
-                { label: 'Insights', href: 'https://insights.konfirs.com' },
+                { label: 'Konfirs Insights', href: 'https://insights.konfirs.com' },
               ],
             },
           ],

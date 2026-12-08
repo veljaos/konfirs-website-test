@@ -153,6 +153,7 @@ export function schemaForKind(kind: string) {
       return intakeSchema;
     case 'one-question':
     case 'trial-report':
+    case 'cfo':
       return oneQuestionSchema;
     default:
       return shortLeadSchema;

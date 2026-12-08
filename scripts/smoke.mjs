@@ -83,6 +83,8 @@ const CHECKS = [
   [W, '/pravno/privatnost', 200],
   [L, '/poredjenje/excel', 200],
   [I, '/studije', 200],
+  [I, '/finansijski-direktor', 200],
+  [I, '/metode', 200],
   [N, '/kako-citati-bilans', 200],
   [A, '/kursevi', 200],
 
@@ -143,6 +145,8 @@ const CHECKS = [
   ['Routes a host does not serve'],
   [L, '/upitnik', 404],
   [I, '/upitnik', 404],
+  [W, '/finansijski-direktor', 404],
+  [W, '/metode', 404],
   [W, '/recnik', 404],
   [W, '/kako-citati-bilans', 404],
   [L, '/kalkulatori/pausalni-porez', 404],
