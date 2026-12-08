@@ -89,7 +89,7 @@ export default async function GlossaryTerm({
                     >
                       {String(entry.term)}
                     </a>
-                    <span className="ms-2 text-muted">{String(entry.oneLiner ?? '')}</span>
+                    <span className="ms-2 text-ink-body">{String(entry.oneLiner ?? '')}</span>
                   </li>
                 ))}
               </ul>

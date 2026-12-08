@@ -106,7 +106,7 @@ export function RegisterForm({ locale, privacyHref }: { locale: string; privacyH
             <span>{t('newsletterOptIn')}</span>
           </label>
 
-          <p className="text-sm text-muted">{t('whyTwoFactor')}</p>
+          <p className="text-sm text-ink-body">{t('whyTwoFactor')}</p>
         </>
       )}
     </AuthForm>

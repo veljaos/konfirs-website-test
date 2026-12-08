@@ -118,15 +118,15 @@ export default async function ProformaPage({
                 <h1 className="text-2xl md:text-3xl">
                   {t('title')} {proforma.number}
                 </h1>
-                <p className="mt-2 text-sm text-muted">{t('notAnInvoice')}</p>
+                <p className="mt-2 text-sm text-ink-body">{t('notAnInvoice')}</p>
               </div>
               <dl className="text-sm">
                 <div className="flex gap-2">
-                  <dt className="text-muted">{t('issued')}</dt>
+                  <dt className="text-ink-body">{t('issued')}</dt>
                   <dd>{formatDate(proforma.issuedAt, locale)}</dd>
                 </div>
                 <div className="flex gap-2">
-                  <dt className="text-muted">{t('validUntil')}</dt>
+                  <dt className="text-ink-body">{t('validUntil')}</dt>
                   <dd>{formatDate(proforma.validUntil, locale)}</dd>
                 </div>
               </dl>
@@ -140,7 +140,7 @@ export default async function ProformaPage({
             <table className="mt-10 w-full border-collapse text-start">
               <caption className="sr-only">{t('whatFor')}</caption>
               <thead>
-                <tr className="border-b border-border-strong text-start text-sm text-muted">
+                <tr className="border-b border-border-control text-start text-sm text-ink-body">
                   <th scope="col" className="py-2 text-start font-medium">
                     {t('description')}
                   </th>
@@ -153,7 +153,7 @@ export default async function ProformaPage({
                 <tr className="border-b border-border">
                   <td className="py-3">
                     {proforma.planName}
-                    <span className="block text-sm text-muted">
+                    <span className="block text-sm text-ink-body">
                       {proforma.period === 'year' ? t('perYear') : t('perMonth')}
                     </span>
                   </td>
@@ -178,30 +178,30 @@ export default async function ProformaPage({
               </tbody>
             </table>
 
-            {proforma.vat ? null : <p className="mt-3 text-sm text-muted">{t('noVat')}</p>}
+            {proforma.vat ? null : <p className="mt-3 text-sm text-ink-body">{t('noVat')}</p>}
 
             {proforma.payable ? (
               <section className="mt-10 border-t border-border pt-8">
                 <h2 className="text-lg">{t('howToPay')}</h2>
                 <div className="mt-4 flex flex-wrap items-start gap-8">
                   <dl className="grid min-w-64 flex-1 gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
-                    <dt className="text-muted">{t('account')}</dt>
+                    <dt className="text-ink-body">{t('account')}</dt>
                     <dd className="tabular-nums">{proforma.payee.account}</dd>
                     {proforma.payee.bankName ? (
                       <>
-                        <dt className="text-muted">{t('bank')}</dt>
+                        <dt className="text-ink-body">{t('bank')}</dt>
                         <dd>{proforma.payee.bankName}</dd>
                       </>
                     ) : null}
-                    <dt className="text-muted">{t('purpose')}</dt>
+                    <dt className="text-ink-body">{t('purpose')}</dt>
                     <dd>{proforma.purpose}</dd>
                     {proforma.reference ? (
                       <>
-                        <dt className="text-muted">{t('reference')}</dt>
+                        <dt className="text-ink-body">{t('reference')}</dt>
                         <dd className="tabular-nums">{proforma.reference}</dd>
                       </>
                     ) : null}
-                    <dt className="text-muted">{t('amount')}</dt>
+                    <dt className="text-ink-body">{t('amount')}</dt>
                     <dd className="tabular-nums">{formatMoney(proforma.total, locale)}</dd>
                   </dl>
                   {qr ? (
@@ -210,19 +210,19 @@ export default async function ProformaPage({
                           has no URL to fetch and the QR must stay exact. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={qr} alt={t('qrAlt')} width={160} height={160} className="size-40" />
-                      <figcaption className="text-xs text-muted">NBS IPS QR</figcaption>
+                      <figcaption className="text-xs text-ink-body">NBS IPS QR</figcaption>
                     </figure>
                   ) : null}
                 </div>
-                <p className="mt-4 measure text-sm text-muted">{t('qrNote')}</p>
+                <p className="mt-4 measure text-sm text-ink-body">{t('qrNote')}</p>
               </section>
             ) : null}
 
             {proforma.note ? (
-              <p className="mt-8 measure text-sm text-muted">{proforma.note}</p>
+              <p className="mt-8 measure text-sm text-ink-body">{proforma.note}</p>
             ) : null}
 
-            <footer className="mt-10 flex flex-wrap items-baseline justify-between gap-4 border-t border-border pt-6 text-sm text-muted">
+            <footer className="mt-10 flex flex-wrap items-baseline justify-between gap-4 border-t border-border pt-6 text-sm text-ink-body">
               <p>{t('issuedBy', { who: proforma.signatory ?? proforma.payee.name })}</p>
               <p>{t('writtenOnly')}</p>
             </footer>
@@ -236,7 +236,7 @@ export default async function ProformaPage({
 function Party({ heading, lines }: { heading: string; lines: string[] }) {
   return (
     <div>
-      <h2 className="text-sm font-medium text-muted">{heading}</h2>
+      <h2 className="text-sm font-medium text-ink-body">{heading}</h2>
       <address className="mt-2 not-italic">
         {lines.map((line) => (
           <span key={line} className="block">

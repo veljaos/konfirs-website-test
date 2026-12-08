@@ -55,7 +55,7 @@ export function DeadlineCalendar({
 
         <div className="flex flex-col gap-4">
           <nav aria-label={labels.profileLabel} className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted">{labels.profileLabel}:</span>
+            <span className="text-sm text-ink-body">{labels.profileLabel}:</span>
             <a href={hrefFor({ profile: null, year })} aria-current={!profile ? 'true' : undefined}>
               <Badge tone={profile ? 'neutral' : 'accent'}>{labels.profileAll}</Badge>
             </a>
@@ -73,7 +73,7 @@ export function DeadlineCalendar({
           </nav>
 
           <nav aria-label={labels.yearLabel} className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted">{labels.yearLabel}:</span>
+            <span className="text-sm text-ink-body">{labels.yearLabel}:</span>
             {years.map((option) => (
               <a
                 key={option}
@@ -125,7 +125,7 @@ export function DeadlineCalendar({
                         </span>
                         <span>{entry.title}</span>
                       </p>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-body">
                         {entry.formName ? (
                           <span>
                             {labels.form}: {entry.formName}
@@ -147,12 +147,12 @@ export function DeadlineCalendar({
                         ) : null}
                       </p>
                       {entry.moved ? (
-                        <p className="mt-1 text-xs text-muted">
+                        <p className="mt-1 text-xs text-ink-body">
                           {labels.movedNote(dayAndMonth(entry.nominal, labels.months))}
                         </p>
                       ) : null}
                       {entry.description ? (
-                        <p className="mt-1 text-sm text-muted">{entry.description}</p>
+                        <p className="mt-1 text-sm text-ink-body">{entry.description}</p>
                       ) : null}
                     </li>
                   ))}
@@ -161,7 +161,7 @@ export function DeadlineCalendar({
             ))}
           </div>
         ) : (
-          <p className="text-muted">{labels.empty}</p>
+          <p className="text-ink-body">{labels.empty}</p>
         )}
       </Section>
 

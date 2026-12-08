@@ -12,7 +12,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.ComponentProps<'
       <select
         ref={ref}
         className={cn(
-          'min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3',
+          'min-h-11 w-full rounded-[var(--radius-sm)] border border-border-control bg-surface px-3',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           className,
         )}

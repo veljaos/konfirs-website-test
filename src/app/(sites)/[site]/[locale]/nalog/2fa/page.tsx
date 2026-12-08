@@ -69,7 +69,7 @@ export default async function TwoFactorPage({
           </Link>
         </p>
         <PageHeading className="mt-3">{account('twoFactor')}</PageHeading>
-        <p className="mt-4 measure text-muted">
+        <p className="mt-4 measure text-ink-body">
           {t('enrolledAt', {
             date: viewer.totpEnrolledAt ? formatDate(viewer.totpEnrolledAt, locale) : '—',
           })}

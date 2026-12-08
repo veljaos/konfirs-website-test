@@ -90,7 +90,7 @@ export function CalculatorShell({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-muted">
+      <p className="text-sm text-ink-body">
         {t('parametersValidFor', { year })}
         {!confirmed ? (
           <span className="ms-2 rounded-full border border-warning bg-warning-soft px-2 py-0.5 text-xs">
@@ -127,10 +127,10 @@ export function CalculatorShell({
 
         <div className="flex flex-col gap-4">
           <div
-            className="rounded-[var(--radius-lg)] border border-border bg-bg-raised p-5"
+            className="rounded-[var(--radius-lg)] border border-border bg-surface p-5"
             aria-live="polite"
           >
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
               {t('result')}
             </h3>
             {rows.map((row, position) => (
@@ -138,7 +138,7 @@ export function CalculatorShell({
                 {row.group && row.group !== rows[position - 1]?.group ? (
                   <p
                     className={cn(
-                      'text-xs font-semibold uppercase tracking-wide text-muted',
+                      'text-xs font-semibold uppercase tracking-wide text-ink-body',
                       position > 0 && 'mt-5',
                     )}
                   >
@@ -164,10 +164,10 @@ export function CalculatorShell({
 
       {assumptions?.length ? (
         <section className="measure">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-body">
             {t('assumptions')}
           </h3>
-          <ul className="mt-2 flex flex-col gap-1 text-sm text-muted">
+          <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-body">
             {assumptions.map((key) => (
               <li key={key}>{assume(key)}</li>
             ))}
@@ -201,9 +201,9 @@ export function ResultLine({
         strong && 'border-b-0 pt-4',
       )}
     >
-      <span className={cn('text-sm', strong ? 'font-medium text-fg' : 'text-muted')}>
+      <span className={cn('text-sm', strong ? 'font-medium text-ink' : 'text-ink-body')}>
         {label}
-        {note ? <span className="block text-xs text-muted-fg">{note}</span> : null}
+        {note ? <span className="block text-xs text-ink-muted">{note}</span> : null}
       </span>
       <span className={cn('tabular', strong ? 'font-heading text-2xl' : 'text-base')} data-numeric>
         {value}

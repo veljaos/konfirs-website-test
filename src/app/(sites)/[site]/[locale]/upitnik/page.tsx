@@ -60,7 +60,7 @@ export default async function QuestionnairePage({
       <div className="container-site">
         <div className="measure">
           <PageHeading>{t('title')}</PageHeading>
-          <p className="mt-4 text-lg text-muted">{t('lead')}</p>
+          <p className="mt-4 text-lg text-ink-body">{t('lead')}</p>
         </div>
 
         <div className="mt-10 max-w-2xl">

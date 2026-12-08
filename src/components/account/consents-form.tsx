@@ -35,7 +35,7 @@ export function ConsentsForm({ newsletter, tracking }: { newsletter: boolean; tr
         />
         <span>
           <span className="font-medium">{t('newsletter')}</span>
-          <span className="block text-sm text-muted">{t('newsletterNote')}</span>
+          <span className="block text-sm text-ink-body">{t('newsletterNote')}</span>
         </span>
       </label>
 
@@ -48,7 +48,7 @@ export function ConsentsForm({ newsletter, tracking }: { newsletter: boolean; tr
         />
         <span>
           <span className="font-medium">{t('tracking')}</span>
-          <span className="block text-sm text-muted">{t('trackingNote')}</span>
+          <span className="block text-sm text-ink-body">{t('trackingNote')}</span>
         </span>
       </label>
 

@@ -57,8 +57,8 @@ export function Proof({ variant = 'single', eyebrow, heading, testimonials, anch
                 ) : null}
                 <span>
                   <span className="font-medium">{item.person}</span>
-                  {item.role ? <span className="text-muted">, {item.role}</span> : null}
-                  <span className="block text-muted">
+                  {item.role ? <span className="text-ink-body">, {item.role}</span> : null}
+                  <span className="block text-ink-body">
                     {item.company}
                     {item.industry ? ` · ${item.industry}` : ''}
                   </span>

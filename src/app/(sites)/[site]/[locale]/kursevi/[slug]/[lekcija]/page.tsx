@@ -106,11 +106,11 @@ export default async function LessonPage({
           </p>
           <PageHeading className="mt-2">{String(lesson.title ?? '')}</PageHeading>
           {at >= 0 ? (
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-sm text-ink-body">
               {t('lessonOf', { current: at + 1, total: order.length })}
             </p>
           ) : null}
-          {lesson.summary ? <p className="mt-4 text-lg text-muted">{lesson.summary}</p> : null}
+          {lesson.summary ? <p className="mt-4 text-lg text-ink-body">{lesson.summary}</p> : null}
         </div>
 
         <div className="mt-8">

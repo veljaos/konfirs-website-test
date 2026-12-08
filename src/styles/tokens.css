@@ -1,161 +1,259 @@
 /*
- * Every colour on the public site is defined here and nowhere else.
- * Components use the semantic names (--bg, --fg, --accent and the rest); a
- * component that reaches for a raw value is a component to fix.
+ * Every value of the Konfirs Design System, and nothing else. The names are
+ * the names in `design-system/tokens.json`, so a value in the brand book and
+ * a value here can be compared by reading. A component that reaches for a
+ * raw colour instead of a token is a component to fix.
  *
- * The scheme is monochrome with one accent per host. The accent appears on
- * primary actions, on links and on the focus ring. It is never decoration.
- *
- * Light only. There is no dark mode in v1 and no toggle to build.
+ * Colours come in four themes. `data-theme` is set on <html> from the host:
+ * konfirs.com and akademija are light, the three product sites are dark. A
+ * light page may carry one dark band, which takes the Liro values locally
+ * through `.band-dark`; the page around it stays light.
  */
 
 :root {
-  /* --- Neutrals: near-black text on a warm off-white ---------------------- */
-  --neutral-0: #ffffff;
-  --neutral-50: #faf9f7;
-  --neutral-100: #f1efec;
-  --neutral-200: #e3dfda;
-  --neutral-300: #c9c3bb;
-  --neutral-400: #8e8880;
-  --neutral-500: #5d5853;
-  --neutral-600: #3a3632;
-  --neutral-700: #22201d;
-  --neutral-900: #141210;
+  /* --- Brand constants: the same in every theme -------------------------- */
+  --brand-crna: #141413;
+  --brand-bela: #ffffff;
+  --brand-papir: #f4f3ee; /* documents drawn as objects, and print. Never a page ground. */
+  --brand-magla: #f6f8fa;
+  --brand-grafit: #6e6e69;
+  --brand-zelena: #2e7d4f;
+  --brand-plava: #2b59c3;
+  --brand-liro-plava: #0078d4;
+  --brand-liro-svetloplava: #3eaceb;
 
-  /* --- Accent candidates, for the sample page in docs/accent -------------- */
-  --accent-green-600: #1f5a48;
-  --accent-green-700: #184537;
-  --accent-green-100: #e4efe9;
+  /* The four tones the gradient is built from, and nothing else. */
+  --grad-zelena: #2e7d4f;
+  --grad-plava: #2b59c3;
+  --grad-mint: #6ecda0;
+  --grad-nebo: #7da5ff;
 
-  --accent-oxblood-600: #7b2d3b;
-  --accent-oxblood-700: #61232e;
-  --accent-oxblood-100: #f6e7e9;
+  --accent-ink: #ffffff; /* text on --accent, in every theme */
 
-  --accent-ink-600: #23506b;
-  --accent-ink-700: #1a3e53;
-  --accent-ink-100: #e4ecf2;
-
-  /* Liro's own blue. Veljko's value replaces this one. */
-  --accent-liro-600: #1d4ed8;
-  --accent-liro-700: #1740ae;
-  --accent-liro-100: #e5ebfb;
-
-  /* --- Semantic tokens: the only names a component may use ---------------- */
-  --bg: var(--neutral-50);
-  --bg-raised: var(--neutral-0);
-  --bg-sunken: var(--neutral-100);
-  --fg: var(--neutral-900);
-  --fg-strong: #000000;
-  --muted: var(--neutral-500);
-  --muted-fg: var(--neutral-400);
-  --border: var(--neutral-200);
-  --border-strong: var(--neutral-300);
-
-  --accent: var(--accent-green-600);
-  --accent-hover: var(--accent-green-700);
-  --accent-soft: var(--accent-green-100);
-  --accent-fg: var(--neutral-0);
-  --ring: var(--accent);
-
-  --success: #1d6b43;
-  --success-soft: #e6f1ea;
-  --danger: #9a2a24;
-  --danger-soft: #f8e8e7;
-  --warning: #8a5a12;
-  --warning-soft: #f8f0e0;
-
-  /* --- Type ------------------------------------------------------------- */
-  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* --- Type -------------------------------------------------------------- */
+  --font-sans: 'Outfit', 'Onest', Arial, Helvetica, sans-serif;
+  --font-liro: 'Space Grotesk', 'Onest', 'Outfit', Arial, sans-serif;
+  /* Headings are Outfit everywhere but the Liro site, which overrides it. */
+  --font-heading: var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Base 16 px on a phone, 17 px from the tablet up. Scale 1.25. */
-  --text-base: 1rem;
-  --text-sm: 0.875rem;
-  --text-xs: 0.78rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5625rem;
-  --text-3xl: 1.953rem;
-  --text-4xl: 2.441rem;
-  --text-5xl: 3.052rem;
+  /* Headings carry the page, so they are the sizes that move with the
+     viewport: 44 to 72, 36 to 56, 30 to 44, between a 360 px phone and the
+     1200 px content width. */
+  --text-display: clamp(2.75rem, 2rem + 3.333vw, 4.5rem);
+  --text-h1: clamp(2.25rem, 1.714rem + 2.381vw, 3.5rem);
+  --text-h2: clamp(1.875rem, 1.5rem + 1.667vw, 2.75rem);
+  --text-h3: 1.375rem; /* 22 */
+  --text-lead: clamp(1.125rem, 1.071rem + 0.238vw, 1.25rem); /* 18 to 20 */
+  --text-body: clamp(1rem, 0.973rem + 0.119vw, 1.0625rem); /* 16 to 17 */
+  --text-small: 0.9375rem; /* 15 */
+  --text-label: 0.9375rem; /* 15, weight 600, in --accent-text */
+  --text-caption: 0.8125rem; /* 13 */
+  --text-stat: clamp(2.5rem, 1.857rem + 2.857vw, 3.5rem); /* 40 to 56 */
+  --text-amount: 1.375rem; /* 22 */
+  --text-28: 1.75rem; /* the one step between a card title and a section heading */
 
+  --leading-display: 1.02;
+  --leading-h1: 1.06;
+  --leading-h2: 1.08;
+  --leading-h3: 1.25;
   --leading-body: 1.6;
-  --leading-heading: 1.15;
+  --leading-lead: 1.55;
+
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.02em;
+  --tracking-stat: -0.03em;
+
   --measure: 68ch;
 
-  /* --- Spacing: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 128 ----------- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-24: 6rem;
-  --space-32: 8rem;
+  /* --- Space ------------------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --content-max: 1200px;
 
-  /* --- Radii and the one shadow ----------------------------------------- */
+  /* The gap between sections. The Liro site overrides it to --space-10. */
+  --section-gap: var(--space-9);
+
+  /* --- Shape ------------------------------------------------------------- */
   --radius-sm: 8px;
-  --radius: 12px;
+  --radius-md: 12px;
   --radius-lg: 16px;
-  --shadow: 0 1px 2px rgb(20 18 16 / 0.04), 0 2px 8px rgb(20 18 16 / 0.06);
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
 
-  /* --- Motion: 200 ms for a control, 400 ms for a section --------------- */
-  --motion-micro: 200ms;
-  --motion-section: 400ms;
-  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+  /* --- Motion ------------------------------------------------------------ */
+  --duration-touch: 150ms;
+  --duration-enter: 400ms;
+  --duration-draw: 1000ms;
+  --duration-gradient: 14s;
+  --duration-arrive: 500ms;
+  --duration-pop: 300ms;
+  --duration-count: 800ms;
+  --duration-float: 6s;
+  --stagger: 80ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  /* --- Layout ----------------------------------------------------------- */
-  --container: 76rem;
-  --container-narrow: 48rem;
-  --header-height: 4rem;
+  /* --- Layout ------------------------------------------------------------ */
+  --header-height: 72px;
 }
 
-@media (min-width: 48rem) {
-  :root {
-    --text-base: 1.0625rem;
-  }
+/* --- Konfirs, light: Magla ground, white cards --------------------------- */
+
+[data-theme='konfirs'] {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-sunken: #f6f8fa;
+  --ink: #141413;
+  --ink-body: #4a4a46;
+  --ink-muted: #5c5c58;
+  --border: #e6e8ec;
+  --border-control: #8a9099;
+  --accent: #2e7d4f;
+  --accent-text: #2e7d4f;
+  --accent-soft: #eef7f1;
+  --focus: #2e7d4f;
+  --success: #2e7d4f;
+  --warning: #8a5a00;
+  --danger: #c0392b;
+  --accent-hover: #26653f;
+  --outline: rgb(20 20 19 / 0.25);
+  --outline-hover: rgb(20 20 19 / 0.55);
+  --success-soft: #eef7f1;
+  --warning-soft: #fbf3e3;
+  --danger-soft: #fbeceb;
+  --shadow-card: 0 20px 50px rgb(20 20 19 / 0.06);
+  --shadow-float: 0 20px 40px rgb(20 20 19 / 0.14);
+  color-scheme: light;
 }
 
-/* --- One accent per host. The data attribute is set on <html> by the shell. */
+/* --- Liro, dark: Konfirs black, Liro blue -------------------------------- */
 
-[data-site='www'],
-[data-site='intelligence'],
-[data-site='insights'],
-[data-site='akademija'] {
-  --accent: var(--accent-green-600);
-  --accent-hover: var(--accent-green-700);
-  --accent-soft: var(--accent-green-100);
+[data-theme='liro'] {
+  --bg: #141413;
+  --surface: #1c1c1b;
+  --surface-sunken: #252524;
+  --ink: #ffffff;
+  --ink-body: #c9c8c2;
+  --ink-muted: #9c9b95;
+  --border: #2c2c2a;
+  --border-control: #6b6b67;
+  --accent: #0078d4;
+  --accent-text: #8fd3ff;
+  --accent-soft: #13324a;
+  --focus: #3eaceb;
+  --success: #6ccb94;
+  --warning: #f5c451;
+  --danger: #f28b82;
+  --accent-hover: #1a8ae6;
+  --outline: rgb(255 255 255 / 0.4);
+  --outline-hover: rgb(255 255 255 / 0.7);
+  --success-soft: #16301f;
+  --warning-soft: #332a12;
+  --danger-soft: #3a1e1c;
+  --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  --font-heading: var(--font-liro);
+  --section-gap: var(--space-10);
+  color-scheme: dark;
 }
 
-[data-site='liro'] {
-  --accent: var(--accent-liro-600);
-  --accent-hover: var(--accent-liro-700);
-  --accent-soft: var(--accent-liro-100);
-  --font-heading: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+/* --- Insights, dark: Konfirs black, brand blue --------------------------- */
+
+[data-theme='insights'] {
+  --bg: #141413;
+  --surface: #1c1c1b;
+  --surface-sunken: #252524;
+  --ink: #ffffff;
+  --ink-body: #c9c8c2;
+  --ink-muted: #9c9b95;
+  --border: #2c2c2a;
+  --border-control: #6b6b67;
+  --accent: #2b59c3;
+  --accent-text: #8db0ff;
+  --accent-soft: #1b2747;
+  --focus: #8db0ff;
+  --success: #6ccb94;
+  --warning: #f5c451;
+  --danger: #f28b82;
+  --accent-hover: #3d6cd6;
+  --outline: rgb(255 255 255 / 0.4);
+  --outline-hover: rgb(255 255 255 / 0.7);
+  --success-soft: #16301f;
+  --warning-soft: #332a12;
+  --danger-soft: #3a1e1c;
+  --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+/* --- Intelligence, dark: Konfirs black, brand green ---------------------- */
+
+[data-theme='intelligence'] {
+  --bg: #141413;
+  --surface: #1c1c1b;
+  --surface-sunken: #252524;
+  --ink: #ffffff;
+  --ink-body: #c9c8c2;
+  --ink-muted: #9c9b95;
+  --border: #2c2c2a;
+  --border-control: #6b6b67;
+  --accent: #2e7d4f;
+  --accent-text: #6ccb94;
+  --accent-soft: #173826;
+  --focus: #6ccb94;
+  --success: #6ccb94;
+  --warning: #f5c451;
+  --danger: #f28b82;
+  --accent-hover: #38915c;
+  --outline: rgb(255 255 255 / 0.4);
+  --outline-hover: rgb(255 255 255 / 0.7);
+  --success-soft: #173826;
+  --warning-soft: #332a12;
+  --danger-soft: #3a1e1c;
+  --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
 }
 
 /*
- * The three candidates, for the sample page where Veljko picks one. Setting
- * data-accent on <html> overrides the host accent and nothing else, which is
- * the point: the decision is one line here, not a sweep through components.
+ * One dark band inside a light page: the Liro section on the Konfirs home
+ * page. It takes the Liro values for itself and leaves the page alone, which
+ * is why these are the same declarations and not a theme switch.
  */
-[data-accent='green'] {
-  --accent: var(--accent-green-600);
-  --accent-hover: var(--accent-green-700);
-  --accent-soft: var(--accent-green-100);
-}
-
-[data-accent='oxblood'] {
-  --accent: var(--accent-oxblood-600);
-  --accent-hover: var(--accent-oxblood-700);
-  --accent-soft: var(--accent-oxblood-100);
-}
-
-[data-accent='ink'] {
-  --accent: var(--accent-ink-600);
-  --accent-hover: var(--accent-ink-700);
-  --accent-soft: var(--accent-ink-100);
+.band-dark {
+  --bg: #141413;
+  --surface: #1c1c1b;
+  --surface-sunken: #252524;
+  --ink: #ffffff;
+  --ink-body: #c9c8c2;
+  --ink-muted: #9c9b95;
+  --border: #2c2c2a;
+  --border-control: #6b6b67;
+  --accent: #0078d4;
+  --accent-text: #8fd3ff;
+  --accent-soft: #13324a;
+  --focus: #3eaceb;
+  --success: #6ccb94;
+  --warning: #f5c451;
+  --danger: #f28b82;
+  --accent-hover: #1a8ae6;
+  --outline: rgb(255 255 255 / 0.4);
+  --outline-hover: rgb(255 255 255 / 0.7);
+  --success-soft: #16301f;
+  --warning-soft: #332a12;
+  --danger-soft: #3a1e1c;
+  --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
 }

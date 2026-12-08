@@ -29,8 +29,8 @@ export function Section({
 
   const tones = {
     default: '',
-    sunken: 'bg-bg-sunken',
-    accent: 'bg-accent text-accent-fg',
+    sunken: 'bg-surface-sunken',
+    accent: 'bg-accent text-accent-ink',
   }[tone];
 
   return (
@@ -77,7 +77,7 @@ export function SectionHeading({
         <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">{eyebrow}</p>
       ) : null}
       {heading ? <Heading className={sizes}>{heading}</Heading> : null}
-      {intro ? <p className="mt-4 text-lg text-muted">{intro}</p> : null}
+      {intro ? <p className="mt-4 text-lg text-ink-body">{intro}</p> : null}
     </div>
   );
 }

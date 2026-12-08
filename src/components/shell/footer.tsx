@@ -47,11 +47,11 @@ export function Footer({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="no-print mt-24 border-t border-border bg-bg-sunken">
+    <footer className="no-print mt-24 border-t border-border bg-surface-sunken">
       <div className="container-site grid gap-12 py-12 md:grid-cols-4">
         {columns.slice(0, 2).map((column) => (
           <nav key={column.heading} aria-label={column.heading}>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
               {column.heading}
             </h2>
             <ul className="flex flex-col gap-2">
@@ -67,7 +67,7 @@ export function Footer({
         ))}
 
         <div>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
             {labels.contactHeading}
           </h2>
           <ul className="flex flex-col gap-2 text-sm">
@@ -76,16 +76,16 @@ export function Footer({
                 {contact.email}
               </a>
             </li>
-            {contact.companyName ? <li className="text-muted">{contact.companyName}</li> : null}
-            {contact.address ? <li className="text-muted">{contact.address}</li> : null}
-            {contact.pib ? <li className="text-muted">PIB {contact.pib}</li> : null}
-            {contact.mb ? <li className="text-muted">MB {contact.mb}</li> : null}
+            {contact.companyName ? <li className="text-ink-body">{contact.companyName}</li> : null}
+            {contact.address ? <li className="text-ink-body">{contact.address}</li> : null}
+            {contact.pib ? <li className="text-ink-body">PIB {contact.pib}</li> : null}
+            {contact.mb ? <li className="text-ink-body">MB {contact.mb}</li> : null}
           </ul>
-          <p className="mt-3 text-sm text-muted">{contact.note ?? labels.contactNote}</p>
+          <p className="mt-3 text-sm text-ink-body">{contact.note ?? labels.contactNote}</p>
         </div>
 
         <nav aria-label={labels.sitesHeading}>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
             {labels.sitesHeading}
           </h2>
           <ul className="flex flex-col gap-2">
@@ -105,7 +105,7 @@ export function Footer({
       </div>
 
       <div className="border-t border-border">
-        <div className="container-site flex flex-col gap-3 py-6 text-sm text-muted md:flex-row md:items-center md:justify-between">
+        <div className="container-site flex flex-col gap-3 py-6 text-sm text-ink-body md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {contact.companyName ?? 'Konfirs d.o.o. Beograd'}. {labels.rights}
           </p>

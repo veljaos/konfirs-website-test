@@ -34,7 +34,7 @@ export default async function SignInPage({
       <div className="container-site">
         <div className="mx-auto max-w-md">
           <PageHeading>{t('loginTitle')}</PageHeading>
-          <p className="mt-4 text-muted">{t('whyTwoFactor')}</p>
+          <p className="mt-4 text-ink-body">{t('whyTwoFactor')}</p>
 
           <div className="mt-8">
             <SignInForm next={next} />
@@ -48,7 +48,7 @@ export default async function SignInPage({
               {t('forgotPassword')}
             </Link>
           </p>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-sm text-ink-body">
             {t('noAccount')}{' '}
             <Link
               href={localePath('/nalog/registracija', locale)}

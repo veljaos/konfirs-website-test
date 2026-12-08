@@ -56,7 +56,7 @@ export function Pricing({
             <TR>
               <TH>{''}</TH>
               {plans.map((plan) => (
-                <TH key={plan.name} className={plan.highlighted ? 'text-fg' : undefined}>
+                <TH key={plan.name} className={plan.highlighted ? 'text-ink' : undefined}>
                   {plan.name}
                   {plan.mostChosen ? (
                     <Badge tone="accent" className="ms-2">
@@ -74,7 +74,7 @@ export function Pricing({
                 <TD key={plan.name} className="font-heading text-xl">
                   {plan.price}
                   {plan.period ? (
-                    <span className="text-sm text-muted"> / {plan.period}</span>
+                    <span className="text-sm text-ink-body"> / {plan.period}</span>
                   ) : null}
                 </TD>
               ))}
@@ -90,7 +90,7 @@ export function Pricing({
                         {has ? (
                           <Check className="size-4 text-success" aria-hidden />
                         ) : (
-                          <Minus className="size-4 text-muted-fg" aria-hidden />
+                          <Minus className="size-4 text-ink-muted" aria-hidden />
                         )}
                         <span className="sr-only">{has ? labels.includes : labels.excludes}</span>
                       </span>
@@ -107,7 +107,7 @@ export function Pricing({
             <li
               key={plan.name}
               className={cn(
-                'flex h-full flex-col rounded-[var(--radius-lg)] border bg-bg-raised p-6',
+                'flex h-full flex-col rounded-[var(--radius-lg)] border bg-surface p-6',
                 plan.highlighted
                   ? 'border-accent shadow-[var(--shadow)] md:-mt-2 md:pb-8'
                   : 'border-border',
@@ -121,17 +121,17 @@ export function Pricing({
               <p className="mt-4 font-heading text-3xl tabular">
                 {plan.price}
                 {plan.period ? (
-                  <span className="text-base font-normal text-muted"> / {plan.period}</span>
+                  <span className="text-base font-normal text-ink-body"> / {plan.period}</span>
                 ) : null}
               </p>
 
               {plan.description ? (
-                <p className="mt-3 text-sm text-muted">{plan.description}</p>
+                <p className="mt-3 text-sm text-ink-body">{plan.description}</p>
               ) : null}
 
               {plan.includes?.length ? (
                 <>
-                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-muted">
+                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-ink-body">
                     {labels.includes}
                   </p>
                   <ul className="mt-2 flex flex-col gap-2 text-sm">
@@ -147,10 +147,10 @@ export function Pricing({
 
               {plan.excludes?.length ? (
                 <>
-                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-muted">
+                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-ink-body">
                     {labels.excludes}
                   </p>
-                  <ul className="mt-2 flex flex-col gap-2 text-sm text-muted">
+                  <ul className="mt-2 flex flex-col gap-2 text-sm text-ink-body">
                     {plan.excludes.map((entry) => (
                       <li key={entry.item} className="flex gap-2">
                         <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -176,14 +176,14 @@ export function Pricing({
         </ul>
       )}
 
-      {note ? <p className="measure mt-8 text-sm text-muted">{note}</p> : null}
+      {note ? <p className="measure mt-8 text-sm text-ink-body">{note}</p> : null}
 
       {faq?.length ? (
         <dl className="measure mt-12 flex flex-col gap-6 border-t border-border pt-8">
           {faq.map((item) => (
             <div key={item.question}>
               <dt className="font-medium">{item.question}</dt>
-              <dd className="mt-1 text-sm text-muted">{item.answer}</dd>
+              <dd className="mt-1 text-sm text-ink-body">{item.answer}</dd>
             </div>
           ))}
         </dl>

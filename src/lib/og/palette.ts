@@ -1,22 +1,27 @@
-import type { SiteKey } from '@/lib/site';
+import { siteConfig, type SiteKey, type ThemeKey } from '@/lib/site';
 
 /**
  * The colours the share image is drawn with.
  *
  * An ImageResponse is rendered outside the browser, so it cannot read
- * tokens.css: these values are the same hexes as the `--accent-*` tokens, and
- * the test beside this file fails if the two drift apart. That is the whole
+ * tokens.css: these are the same hexes as the tokens of each theme, and the
+ * test beside this file fails if the two drift apart. That is the whole
  * reason the duplication is tolerable.
  */
-export const OG_INK = '#101211';
-export const OG_PAPER = '#ffffff';
-export const OG_MUTED = '#5c6360';
+export interface OgPalette {
+  ground: string;
+  ink: string;
+  muted: string;
+  accent: string;
+}
 
-export const OG_ACCENTS = {
-  green: '#1f5a48',
-  liro: '#1d4ed8',
-} as const;
+export const OG_PALETTES: Record<ThemeKey, OgPalette> = {
+  konfirs: { ground: '#f6f8fa', ink: '#141413', muted: '#5c5c58', accent: '#2e7d4f' },
+  liro: { ground: '#141413', ink: '#ffffff', muted: '#9c9b95', accent: '#0078d4' },
+  insights: { ground: '#141413', ink: '#ffffff', muted: '#9c9b95', accent: '#2b59c3' },
+  intelligence: { ground: '#141413', ink: '#ffffff', muted: '#9c9b95', accent: '#2e7d4f' },
+};
 
-export function ogAccent(site: SiteKey): string {
-  return site === 'liro' ? OG_ACCENTS.liro : OG_ACCENTS.green;
+export function ogPalette(site: SiteKey): OgPalette {
+  return OG_PALETTES[siteConfig(site).theme];
 }

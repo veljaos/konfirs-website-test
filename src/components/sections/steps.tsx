@@ -31,9 +31,11 @@ export function Steps({
             <li key={item.title}>
               <p className="font-heading text-3xl text-accent tabular">{index + 1}</p>
               <h3 className="mt-2 text-lg">{item.title}</h3>
-              <p className="mt-2 text-sm text-muted">{item.text}</p>
+              <p className="mt-2 text-sm text-ink-body">{item.text}</p>
               {item.duration ? (
-                <p className="mt-2 text-xs uppercase tracking-wide text-muted">{item.duration}</p>
+                <p className="mt-2 text-xs uppercase tracking-wide text-ink-body">
+                  {item.duration}
+                </p>
               ) : null}
             </li>
           ))}
@@ -45,7 +47,7 @@ export function Steps({
               {variant === 'timeline' && index < items.length - 1 ? (
                 <span
                   aria-hidden
-                  className="absolute start-[0.9375rem] top-9 bottom-0 w-px bg-border-strong"
+                  className="absolute start-[0.9375rem] top-9 bottom-0 w-px bg-border-control"
                 />
               ) : null}
               <span className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border border-accent bg-bg text-sm font-semibold text-accent tabular">
@@ -53,9 +55,11 @@ export function Steps({
               </span>
               <div className="min-w-0">
                 <h3 className="text-lg">{item.title}</h3>
-                <p className="mt-1 text-muted">{item.text}</p>
+                <p className="mt-1 text-ink-body">{item.text}</p>
                 {item.duration ? (
-                  <p className="mt-2 text-xs uppercase tracking-wide text-muted">{item.duration}</p>
+                  <p className="mt-2 text-xs uppercase tracking-wide text-ink-body">
+                    {item.duration}
+                  </p>
                 ) : null}
               </div>
             </li>

@@ -51,7 +51,7 @@ export default async function InquiriesPage({
     <div className="section">
       <div className="container-site">
         <PageHeading>{account('inquiries')}</PageHeading>
-        <p className="mt-4 measure text-muted">{t('intro')}</p>
+        <p className="mt-4 measure text-ink-body">{t('intro')}</p>
 
         {leads.length === 0 ? (
           <Alert tone="info" className="mt-8 max-w-prose">
@@ -63,11 +63,11 @@ export default async function InquiriesPage({
               <li key={String(lead.id)} className="border-b border-border py-5 last:border-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                   <p className="font-medium">{labelOf(lead.kind)}</p>
-                  <p className="text-sm text-muted tabular-nums">
+                  <p className="text-sm text-ink-body tabular-nums">
                     {lead.createdAt ? formatDateTime(lead.createdAt, locale) : ''}
                   </p>
                 </div>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 text-sm text-ink-body">
                   {t(`statuses.${lead.status ?? 'new'}`)}
                   {lead.answeredAt
                     ? ` · ${t('answeredAt', { date: formatDateTime(lead.answeredAt, locale) })}`
@@ -81,7 +81,7 @@ export default async function InquiriesPage({
           </ul>
         )}
 
-        <p className="mt-12 measure text-sm text-muted">{t('writtenOnly')}</p>
+        <p className="mt-12 measure text-sm text-ink-body">{t('writtenOnly')}</p>
 
         <p className="mt-6">
           <Link

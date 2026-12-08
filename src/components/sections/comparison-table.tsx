@@ -34,7 +34,7 @@ export function ComparisonTable({
           <TR>
             <TH>{''}</TH>
             {columns.map((column) => (
-              <TH key={column.label} className={column.highlighted ? 'text-fg' : undefined}>
+              <TH key={column.label} className={column.highlighted ? 'text-ink' : undefined}>
                 {column.label}
               </TH>
             ))}
@@ -59,7 +59,7 @@ export function ComparisonTable({
           ))}
         </TBody>
       </Table>
-      {note ? <p className="mt-4 text-sm text-muted">{note}</p> : null}
+      {note ? <p className="mt-4 text-sm text-ink-body">{note}</p> : null}
     </Section>
   );
 }

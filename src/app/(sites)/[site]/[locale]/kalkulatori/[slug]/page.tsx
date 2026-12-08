@@ -91,10 +91,10 @@ export default async function CalculatorPage({
                 <li key={String(other.id)}>
                   <a
                     href={localePath(`/kalkulatori/${String(other.slug)}`, locale)}
-                    className="block h-full rounded-[var(--radius-lg)] border border-border bg-bg-raised p-5 transition-colors hover:border-accent"
+                    className="block h-full rounded-[var(--radius-lg)] border border-border bg-surface p-5 transition-colors hover:border-accent"
                   >
                     <span className="block font-heading">{String(other.name ?? '')}</span>
-                    <span className="mt-1 block text-sm text-muted">
+                    <span className="mt-1 block text-sm text-ink-body">
                       {String(other.description ?? '')}
                     </span>
                   </a>

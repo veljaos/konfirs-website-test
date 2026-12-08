@@ -67,7 +67,7 @@ export default async function CaseStudyPage({
 
       <Section spacing="tight">
         <div className="mx-auto w-full max-w-[72ch]">
-          <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-body">
             {row.industry ? <Badge>{String(row.industry)}</Badge> : null}
             <span>{row.company ? String(row.company) : t('anonymous')}</span>
           </p>
@@ -106,10 +106,10 @@ export default async function CaseStudyPage({
                 <li key={String(other.id)}>
                   <a
                     href={localePath(`/studije/${String(other.slug)}`, locale)}
-                    className="block h-full rounded-[var(--radius)] border border-border bg-bg-raised p-4 transition-colors hover:border-accent"
+                    className="block h-full rounded-[var(--radius)] border border-border bg-surface p-4 transition-colors hover:border-accent"
                   >
                     <span className="block font-medium">{String(other.title ?? '')}</span>
-                    <span className="mt-1 block text-sm text-muted">
+                    <span className="mt-1 block text-sm text-ink-body">
                       {String(other.problem ?? '')}
                     </span>
                   </a>

@@ -94,12 +94,12 @@ export function SalaryCalculator({ parameters, sendResult }: CalculatorProps) {
       resultExtra={
         <>
           {result.notes.baseAtFloor ? (
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-sm text-ink-body">
               {c('atFloor', { amount: formatMoneyWhole(parameters.salary.minimumBase) })}
             </p>
           ) : null}
           {result.notes.baseAtCeiling ? (
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-sm text-ink-body">
               {c('atCeiling', { amount: formatMoneyWhole(parameters.salary.maximumBase) })}
             </p>
           ) : null}

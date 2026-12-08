@@ -32,7 +32,7 @@ export function LogoStrip({ variant = 'static', heading, logos, anchor }: LogoSt
                 className="h-8 w-auto opacity-70 grayscale"
               />
             ) : (
-              <span className="text-sm text-muted">{logo.name}</span>
+              <span className="text-sm text-ink-body">{logo.name}</span>
             )}
           </li>
         ))}

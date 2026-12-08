@@ -183,10 +183,10 @@ export function FileDrop({ asks }: { asks: readonly string[] }) {
               accept={ACCEPT}
               onChange={onChoose(value)}
               className={cn(
-                'block w-full text-sm text-muted',
-                'file:me-3 file:min-h-10 file:rounded-[var(--radius-sm)] file:border file:border-border-strong',
-                'file:bg-bg-raised file:px-4 file:text-sm file:font-medium file:text-fg',
-                'hover:file:bg-bg-sunken',
+                'block w-full text-sm text-ink-body',
+                'file:me-3 file:min-h-10 file:rounded-[var(--radius-sm)] file:border file:border-border-control',
+                'file:bg-surface file:px-4 file:text-sm file:font-medium file:text-ink',
+                'hover:file:bg-surface-sunken',
               )}
             />
           )}
@@ -198,7 +198,7 @@ export function FileDrop({ asks }: { asks: readonly string[] }) {
           {files.map((file) => (
             <li
               key={file.key}
-              className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-border bg-bg-sunken px-3 py-2 text-sm"
+              className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-border bg-surface-sunken px-3 py-2 text-sm"
             >
               <span className="min-w-0 flex-1 truncate">{file.name || t('files')}</span>
               {file.status === 'uploading' ? (
@@ -209,7 +209,7 @@ export function FileDrop({ asks }: { asks: readonly string[] }) {
                     className="w-24"
                     aria-label={t('uploading')}
                   />
-                  <span className="text-muted tabular-nums">
+                  <span className="text-ink-body tabular-nums">
                     {Math.round(file.progress * 100)} %
                   </span>
                 </>
@@ -224,7 +224,7 @@ export function FileDrop({ asks }: { asks: readonly string[] }) {
                 type="button"
                 onClick={() => remove(file.key)}
                 aria-label={`${t('removeFile')}: ${file.name || t('files')}`}
-                className="rounded-[var(--radius-sm)] p-1 text-muted hover:bg-bg-raised hover:text-fg"
+                className="rounded-[var(--radius-sm)] p-1 text-ink-body hover:bg-surface hover:text-ink"
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -233,7 +233,7 @@ export function FileDrop({ asks }: { asks: readonly string[] }) {
         </ul>
       ) : null}
 
-      <p className="text-sm text-muted" role="status">
+      <p className="text-sm text-ink-body" role="status">
         {stored.length ? t('fileCount', { count: stored.length }) : null}
       </p>
     </div>

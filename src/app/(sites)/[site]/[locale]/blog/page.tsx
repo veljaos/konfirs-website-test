@@ -67,7 +67,7 @@ export default async function BlogIndex({
         <PostList posts={cards} locale={loc} labels={labels} />
       ) : (
         <Section>
-          <p className="text-muted">{index('empty')}</p>
+          <p className="text-ink-body">{index('empty')}</p>
         </Section>
       )}
 
@@ -88,7 +88,9 @@ export default async function BlogIndex({
             ) : (
               <span />
             )}
-            <span className="text-muted">{index('page', { page, total: posts.totalPages })}</span>
+            <span className="text-ink-body">
+              {index('page', { page, total: posts.totalPages })}
+            </span>
             {posts.hasNextPage ? (
               <a
                 href={pageHref(loc, page + 1)}

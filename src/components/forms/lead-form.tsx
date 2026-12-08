@@ -152,12 +152,12 @@ export function LeadForm({
         />
       ) : null}
 
-      <div className="rounded-[var(--radius-sm)] border border-border bg-bg-sunken p-4 text-sm">
+      <div className="rounded-[var(--radius-sm)] border border-border bg-surface-sunken p-4 text-sm">
         <p className="font-medium">{t('whatHappensNext')}</p>
-        <p className="mt-1 text-muted">{whatHappensNext ?? t('responsePromise')}</p>
+        <p className="mt-1 text-ink-body">{whatHappensNext ?? t('responsePromise')}</p>
       </div>
 
-      <Button type="submit" size="lg" disabled={pending} className="self-start">
+      <Button type="submit" size="hero" disabled={pending} className="self-start">
         {pending ? t('submitting') : (submitLabel ?? t('submit'))}
       </Button>
     </form>

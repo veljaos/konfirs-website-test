@@ -92,9 +92,9 @@ export default async function CoursePage({
             </Badge>
           </div>
           <PageHeading className="mt-4">{title}</PageHeading>
-          <p className="mt-4 text-lg text-muted">{String(course.summary ?? '')}</p>
+          <p className="mt-4 text-lg text-ink-body">{String(course.summary ?? '')}</p>
           <p className="mt-4 text-sm">
-            <span className="text-muted">{t('price')}: </span>
+            <span className="text-ink-body">{t('price')}: </span>
             {typeof course.price === 'string' && course.price ? course.price : t('priceUnknown')}
           </p>
         </div>
@@ -112,12 +112,12 @@ export default async function CoursePage({
               {units.map((unit, position) => (
                 <li
                   key={`${unit.title ?? ''}-${String(position)}`}
-                  className="border-s-2 border-border-strong ps-4"
+                  className="border-s-2 border-border-control ps-4"
                 >
                   <p className="font-medium">{unit.title}</p>
-                  {unit.text ? <p className="mt-1 text-sm text-muted">{unit.text}</p> : null}
+                  {unit.text ? <p className="mt-1 text-sm text-ink-body">{unit.text}</p> : null}
                   {unit.duration ? (
-                    <p className="mt-1 text-sm text-muted">
+                    <p className="mt-1 text-sm text-ink-body">
                       {t('duration')}: {unit.duration}
                     </p>
                   ) : null}
@@ -148,7 +148,7 @@ export default async function CoursePage({
                     ) : null}
                   </div>
                   {lesson.summary ? (
-                    <p className="mt-1 text-sm text-muted">{lesson.summary}</p>
+                    <p className="mt-1 text-sm text-ink-body">{lesson.summary}</p>
                   ) : null}
                 </li>
               ))}
@@ -157,8 +157,8 @@ export default async function CoursePage({
         ) : null}
 
         <div className="mt-12 measure">
-          <p className="text-sm text-muted">{t('notAnLms')}</p>
-          <Button asChild size="lg" className="mt-4">
+          <p className="text-sm text-ink-body">{t('notAnLms')}</p>
+          <Button asChild size="hero" className="mt-4">
             <Link href={localePath('/prijava', locale)}>{t('signUp')}</Link>
           </Button>
         </div>

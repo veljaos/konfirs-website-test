@@ -31,7 +31,7 @@ export default async function RecoveryPage({
       <div className="container-site">
         <div className="mx-auto max-w-md">
           <PageHeading>{t('recoveryTitle')}</PageHeading>
-          <p className="mt-4 text-muted">{t('recoveryBody')}</p>
+          <p className="mt-4 text-ink-body">{t('recoveryBody')}</p>
 
           <div className="mt-8">
             <RecoveryForm />

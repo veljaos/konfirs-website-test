@@ -48,15 +48,15 @@ export function Hero({
             </p>
           ) : null}
           <h1 className="text-4xl md:text-5xl">{heading}</h1>
-          {lead ? <p className="mt-6 text-lg text-muted md:text-xl">{lead}</p> : null}
+          {lead ? <p className="mt-6 text-lg text-ink-body md:text-xl">{lead}</p> : null}
 
           {primaryCta?.label && primaryCta.href ? (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button asChild size="lg">
+              <Button asChild size="hero">
                 <a href={primaryCta.href}>{primaryCta.label}</a>
               </Button>
               {secondaryCta?.label && secondaryCta.href ? (
-                <Button asChild variant="link" size="lg">
+                <Button asChild variant="link" size="hero">
                   <a href={secondaryCta.href}>{secondaryCta.label}</a>
                 </Button>
               ) : null}
@@ -64,7 +64,7 @@ export function Hero({
           ) : null}
 
           {proofLine ? (
-            <p className="mt-8 border-s-2 border-accent ps-4 text-sm text-muted">{proofLine}</p>
+            <p className="mt-8 border-s-2 border-accent ps-4 text-sm text-ink-body">{proofLine}</p>
           ) : null}
         </div>
 

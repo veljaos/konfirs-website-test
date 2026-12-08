@@ -20,7 +20,7 @@ export function RecoveryCodes({ codes, continueHref }: { codes: string[]; contin
         <p>{t('recoveryCodesBody')}</p>
       </Alert>
 
-      <ul className="grid grid-cols-2 gap-2 rounded-[var(--radius-sm)] border border-border bg-bg-sunken p-4 font-mono text-base tracking-widest">
+      <ul className="grid grid-cols-2 gap-2 rounded-[var(--radius-sm)] border border-border bg-surface-sunken p-4 font-mono text-base tracking-widest">
         {codes.map((code) => (
           <li key={code}>{code}</li>
         ))}

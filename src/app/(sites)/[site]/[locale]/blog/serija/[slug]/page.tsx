@@ -52,7 +52,7 @@ export default async function SeriesPage({
         <PostList variant="series" posts={cards} locale={loc} labels={labels} />
       ) : (
         <Section>
-          <p className="text-muted">{index('empty')}</p>
+          <p className="text-ink-body">{index('empty')}</p>
         </Section>
       )}
     </>

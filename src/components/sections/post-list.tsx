@@ -63,7 +63,7 @@ export function PostList({
                 />
               </a>
             ) : null}
-            <p className="text-xs uppercase tracking-wide text-muted">
+            <p className="text-xs uppercase tracking-wide text-ink-body">
               {[post.categoryName, post.publishedAt ? formatDate(post.publishedAt, locale) : null]
                 .filter(Boolean)
                 .join(' · ')}
@@ -73,8 +73,8 @@ export function PostList({
                 {post.title}
               </a>
             </CardTitle>
-            {post.excerpt ? <p className="mt-2 text-sm text-muted">{post.excerpt}</p> : null}
-            <p className="mt-3 text-xs text-muted">
+            {post.excerpt ? <p className="mt-2 text-sm text-ink-body">{post.excerpt}</p> : null}
+            <p className="mt-3 text-xs text-ink-body">
               {[
                 post.authorName,
                 post.readingMinutes ? labels.readingTime(post.readingMinutes) : null,

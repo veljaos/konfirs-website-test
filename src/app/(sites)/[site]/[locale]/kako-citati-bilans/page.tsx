@@ -60,10 +60,10 @@ export default async function BalanceGuidePage({
       <div className="container-site">
         <div className="measure">
           <PageHeading>{t('title')}</PageHeading>
-          <p className="mt-4 text-lg text-muted">{t('lead')}</p>
-          <p className="mt-6 text-sm text-muted">{t('exampleNote')}</p>
-          <p className="mt-1 text-sm text-muted">{t('currencyNote')}</p>
-          <p className="mt-1 text-sm text-muted">{t('openHint')}</p>
+          <p className="mt-4 text-lg text-ink-body">{t('lead')}</p>
+          <p className="mt-6 text-sm text-ink-body">{t('exampleNote')}</p>
+          <p className="mt-1 text-sm text-ink-body">{t('currencyNote')}</p>
+          <p className="mt-1 text-sm text-ink-body">{t('openHint')}</p>
         </div>
 
         {STATEMENTS.map((statement) => (
@@ -72,7 +72,7 @@ export default async function BalanceGuidePage({
 
         <section className="mt-16 measure">
           <h2 className="text-2xl">{t('readings.title')}</h2>
-          <p className="mt-3 text-muted">{t('readings.lead')}</p>
+          <p className="mt-3 text-ink-body">{t('readings.lead')}</p>
           <dl className="mt-6 flex flex-col gap-5">
             {readings().map((reading) => (
               <div key={reading.id}>
@@ -82,7 +82,9 @@ export default async function BalanceGuidePage({
                     {readingValue(reading, locale, t('readings.daysUnit'))}
                   </span>
                 </dt>
-                <dd className="mt-1 text-sm text-muted">{t(`readings.${reading.id}.meaning`)}</dd>
+                <dd className="mt-1 text-sm text-ink-body">
+                  {t(`readings.${reading.id}.meaning`)}
+                </dd>
               </div>
             ))}
           </dl>
@@ -90,7 +92,7 @@ export default async function BalanceGuidePage({
 
         <section className="mt-16 measure">
           <h2 className="text-2xl">{t('next.title')}</h2>
-          <p className="mt-3 text-muted">{t('next.glossaryNote')}</p>
+          <p className="mt-3 text-ink-body">{t('next.glossaryNote')}</p>
           <ul className="mt-3 flex flex-col gap-2">
             <li>
               <Link
@@ -127,14 +129,14 @@ function Sheet({ statement, locale, t }: { statement: Statement; locale: Locale;
   return (
     <section className="mt-14 measure">
       <h2 className="text-2xl">{t(`sheets.${statement.id}.title`)}</h2>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-1 text-sm text-ink-body">
         {statement.id === 'balance'
           ? t(`sheets.${statement.id}.subtitle`, {
               date: formatDate(EXAMPLE_PERIOD.day, locale),
             })
           : t(`sheets.${statement.id}.subtitle`, { year: EXAMPLE_PERIOD.year })}
       </p>
-      <p className="mt-3 text-muted">{t(`sheets.${statement.id}.intro`)}</p>
+      <p className="mt-3 text-ink-body">{t(`sheets.${statement.id}.intro`)}</p>
 
       <div className="mt-6 overflow-hidden rounded-[var(--radius-sm)] border border-border">
         {statement.groups.map((group) => (
@@ -144,7 +146,7 @@ function Sheet({ statement, locale, t }: { statement: Statement; locale: Locale;
               twice, once as the heading and once as the line.
             */}
             {group.lines.length > 1 ? (
-              <h3 className="bg-bg-sunken px-4 py-2 text-sm font-medium tracking-wide text-muted uppercase">
+              <h3 className="bg-surface-sunken px-4 py-2 text-sm font-medium tracking-wide text-ink-body uppercase">
                 {t(`groups.${group.id}`)}
               </h3>
             ) : null}
@@ -169,18 +171,20 @@ function Line({ line, locale, t }: { line: StatementLine; locale: Locale; t: Tra
 
   return (
     <details className="group">
-      <summary className="flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-x-4 px-4 py-3 hover:bg-bg-sunken">
+      <summary className="flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-x-4 px-4 py-3 hover:bg-surface-sunken">
         <span className={total ? 'font-semibold' : ''}>{t(`lines.${line.id}.label`)}</span>
         <span className={`tabular-nums ${total ? 'font-semibold' : ''}`}>
           {formatNumber(amount, { decimals: 0 }, locale)}
         </span>
       </summary>
-      <div className="border-t border-border bg-bg-sunken px-4 py-4 text-sm">
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">{t('whatItMeans')}</p>
+      <div className="border-t border-border bg-surface-sunken px-4 py-4 text-sm">
+        <p className="text-xs font-medium tracking-wide text-ink-body uppercase">
+          {t('whatItMeans')}
+        </p>
         <p className="mt-1">{t(`lines.${line.id}.meaning`)}</p>
         {watch ? (
           <>
-            <p className="mt-4 text-xs font-medium tracking-wide text-muted uppercase">
+            <p className="mt-4 text-xs font-medium tracking-wide text-ink-body uppercase">
               {t('whatToWatch')}
             </p>
             <p className="mt-1">{watch}</p>

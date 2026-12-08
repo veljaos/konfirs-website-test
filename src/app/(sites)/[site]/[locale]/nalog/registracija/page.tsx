@@ -33,7 +33,7 @@ export default async function RegisterPage({
             <RegisterForm locale={locale} privacyHref={localePath('/pravno/privatnost', locale)} />
           </div>
 
-          <p className="mt-6 text-sm text-muted">
+          <p className="mt-6 text-sm text-ink-body">
             {t('haveAccount')}{' '}
             <Link
               href={localePath('/nalog/prijava', locale)}

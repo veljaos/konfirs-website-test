@@ -48,10 +48,10 @@ export default async function BlockGallery({
   const groups = await sampleGroups(payload);
 
   return (
-    <div data-site={theme} data-accent={accent} className="bg-bg text-fg">
+    <div data-site={theme} data-accent={accent} className="bg-bg text-ink">
       <div className="container-site py-8">
         <h1 className="text-3xl font-semibold">Galerija sekcija</h1>
-        <p className="measure mt-2 text-muted">
+        <p className="measure mt-2 text-ink-body">
           Svaka sekcija, u svakoj varijanti, u temi izabranog hosta. Strana postoji samo u razvoju.
           Ako neki tekst na ovoj strani ne možete da promenite u Payloadu, sekcija ima tekst u
           komponenti i to je greška.
@@ -104,7 +104,7 @@ export default async function BlockGallery({
           <div className="container-site py-6">
             <h2 className="text-xl font-semibold">
               {group.label}{' '}
-              <code className="text-muted text-sm font-normal">{group.blockType}</code>
+              <code className="text-ink-body text-sm font-normal">{group.blockType}</code>
             </h2>
             {group.missing ? (
               <div className="mt-3">
@@ -118,7 +118,7 @@ export default async function BlockGallery({
           {group.variants.map(({ variant, block }) => (
             <div key={variant} className="border-t border-dashed border-border">
               <div className="container-site pt-4">
-                <p className="text-muted text-sm">
+                <p className="text-ink-body text-sm">
                   varijanta <code>{variant}</code>
                 </p>
               </div>

@@ -32,14 +32,16 @@ export function CalculatorEmbed({
       <Section anchor={anchor} spacing="tight">
         <a
           href={localePath(`/kalkulatori/${calculator.slug}`, locale)}
-          className="flex items-start gap-4 rounded-[var(--radius-lg)] border border-border bg-bg-raised p-6 transition-colors hover:border-accent"
+          className="flex items-start gap-4 rounded-[var(--radius-lg)] border border-border bg-surface p-6 transition-colors hover:border-accent"
         >
           <span className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
             <Calculator className="size-5" aria-hidden />
           </span>
           <span>
             <span className="block font-heading text-lg">{heading ?? calculator.name}</span>
-            <span className="mt-1 block text-sm text-muted">{intro ?? calculator.description}</span>
+            <span className="mt-1 block text-sm text-ink-body">
+              {intro ?? calculator.description}
+            </span>
           </span>
         </a>
       </Section>

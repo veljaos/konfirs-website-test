@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
-import { fontVariables } from '@/lib/fonts';
 import { LOCALE_META } from '@/lib/i18n/locales';
 import { requestContext } from '@/lib/request-context';
 import { siteConfig } from '@/lib/site';
@@ -35,7 +34,7 @@ export default async function SitesLayout({ children }: { children: React.ReactN
   const lang = locale === 'sr' && script === 'cir' ? 'sr-Cyrl-RS' : meta.htmlLang;
 
   return (
-    <html lang={lang} dir={meta.dir} data-site={site} className={fontVariables}>
+    <html lang={lang} dir={meta.dir} data-site={site} data-theme={siteConfig(site).theme}>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}

@@ -3,10 +3,10 @@ import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const TONES = {
-  info: { className: 'border-border-strong bg-bg-sunken text-fg', Icon: Info },
-  success: { className: 'border-success bg-success-soft text-fg', Icon: CheckCircle2 },
-  warning: { className: 'border-warning bg-warning-soft text-fg', Icon: AlertTriangle },
-  danger: { className: 'border-danger bg-danger-soft text-fg', Icon: XCircle },
+  info: { className: 'border-border-control bg-surface-sunken text-ink', Icon: Info },
+  success: { className: 'border-success bg-success-soft text-ink', Icon: CheckCircle2 },
+  warning: { className: 'border-warning bg-warning-soft text-ink', Icon: AlertTriangle },
+  danger: { className: 'border-danger bg-danger-soft text-ink', Icon: XCircle },
 } as const;
 
 export type AlertTone = keyof typeof TONES;
@@ -38,7 +38,7 @@ export function Alert({
       <div className="min-w-0">
         {title ? <p className="font-semibold">{title}</p> : null}
         {children ? (
-          <div className="text-sm text-muted [&>*:last-child]:mb-0">{children}</div>
+          <div className="text-sm text-ink-body [&>*:last-child]:mb-0">{children}</div>
         ) : null}
       </div>
     </div>

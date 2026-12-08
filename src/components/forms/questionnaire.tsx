@@ -242,12 +242,12 @@ export function Questionnaire({
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between text-sm">
             <span className="font-medium">{t('stepOf', { current: shown, total: TOTAL })}</span>
-            <span className="text-muted tabular-nums">{q('progress', { percent })}</span>
+            <span className="text-ink-body tabular-nums">{q('progress', { percent })}</span>
           </div>
           <progress max={100} value={percent} className="h-2 w-full" aria-hidden />
         </div>
       ) : (
-        <p className="text-sm text-muted">{q('allSteps')}</p>
+        <p className="text-sm text-ink-body">{q('allSteps')}</p>
       )}
 
       {restored ? (
@@ -384,7 +384,7 @@ export function Questionnaire({
       </Step>
 
       <Step n={4} title={q('step4')} hint={q('hint4')} shown={visible(4)}>
-        <p className="text-sm text-muted">{q('documentsNote')}</p>
+        <p className="text-sm text-ink-body">{q('documentsNote')}</p>
         {hydrated ? (
           <FileDrop asks={asks} />
         ) : (
@@ -416,9 +416,9 @@ export function Questionnaire({
           label={t('newsletterOptIn')}
           required={false}
         />
-        <div className="rounded-[var(--radius-sm)] border border-border bg-bg-sunken p-4 text-sm">
+        <div className="rounded-[var(--radius-sm)] border border-border bg-surface-sunken p-4 text-sm">
           <p className="font-medium">{t('whatHappensNext')}</p>
-          <p className="mt-1 text-muted">{t('responsePromise')}</p>
+          <p className="mt-1 text-ink-body">{t('responsePromise')}</p>
         </div>
       </Step>
 
@@ -434,7 +434,7 @@ export function Questionnaire({
           </Button>
         ) : null}
         {!hydrated || shown === TOTAL ? (
-          <Button type="submit" size="lg" disabled={pending}>
+          <Button type="submit" size="hero" disabled={pending}>
             {pending ? t('submitting') : t('submit')}
           </Button>
         ) : null}
@@ -466,7 +466,7 @@ function Step({
         <h2 id={`q-step-${String(n)}`} className="text-xl font-semibold">
           {title}
         </h2>
-        <p className="mt-1 text-sm text-muted">{hint}</p>
+        <p className="mt-1 text-sm text-ink-body">{hint}</p>
       </div>
       {children}
     </section>
@@ -486,13 +486,13 @@ function Choices<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium text-fg">{legend}</legend>
+      <legend className="mb-1 text-sm font-medium text-ink">{legend}</legend>
       {options.map((value) => (
         <label
           key={value}
           className={cn(
             'flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] border border-border',
-            'bg-bg-raised px-3 py-2 text-sm hover:bg-bg-sunken has-checked:border-accent',
+            'bg-surface px-3 py-2 text-sm hover:bg-surface-sunken has-checked:border-accent',
           )}
         >
           <input

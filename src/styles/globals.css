@@ -1,51 +1,87 @@
 @import 'tailwindcss';
+@import './fonts.css';
 @import './tokens.css';
 
 /*
- * Tailwind v4 reads its theme from CSS. The scale here is the same scale as
- * tokens.css: one source, two ways of reaching it.
+ * Tailwind v4 reads its theme from CSS, so the utilities and the tokens are
+ * the same values reached two ways. The names here are the design system's
+ * names: `text-ink-body`, `bg-surface`, `text-h2`.
  */
+/*
+ * `dark:` means one of the three dark themes, or a dark band inside a light
+ * page. It is not the reader's system setting: the theme follows the host.
+ */
+@custom-variant dark (&:where([data-theme='liro'] *, [data-theme='insights'] *, [data-theme='intelligence'] *, .band-dark *));
+
 @theme inline {
   --color-bg: var(--bg);
-  --color-bg-raised: var(--bg-raised);
-  --color-bg-sunken: var(--bg-sunken);
-  --color-fg: var(--fg);
-  --color-fg-strong: var(--fg-strong);
-  --color-muted: var(--muted);
-  --color-muted-fg: var(--muted-fg);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-body: var(--ink-body);
+  --color-ink-muted: var(--ink-muted);
   --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
+  --color-border-control: var(--border-control);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
-  --color-accent-fg: var(--accent-fg);
-  --color-ring: var(--ring);
+  --color-focus: var(--focus);
+  --color-outline: var(--outline);
+  --color-outline-hover: var(--outline-hover);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-brand-crna: var(--brand-crna);
+  --color-brand-papir: var(--brand-papir);
+  --color-brand-grafit: var(--brand-grafit);
 
   --font-heading: var(--font-heading);
-  --font-body: var(--font-body);
+  --font-body: var(--font-sans);
+  --font-liro: var(--font-liro);
 
-  --text-xs: var(--text-xs);
-  --text-sm: var(--text-sm);
-  --text-base: var(--text-base);
-  --text-lg: var(--text-lg);
-  --text-xl: var(--text-xl);
-  --text-2xl: var(--text-2xl);
-  --text-3xl: var(--text-3xl);
-  --text-4xl: var(--text-4xl);
-  --text-5xl: var(--text-5xl);
+  /* Tailwind's own size names, pointed at the brand scale, so a component
+     that still says `text-sm` lands on a brand value and not on Tailwind's. */
+  --text-xs: var(--text-caption);
+  --text-sm: var(--text-small);
+  --text-base: var(--text-body);
+  --text-lg: var(--text-lead);
+  --text-xl: var(--text-h3);
+  --text-2xl: var(--text-28);
+  --text-3xl: var(--text-h2);
+  --text-4xl: var(--text-h1);
+  --text-5xl: var(--text-display);
 
+  --text-caption: var(--text-caption);
+  --text-small: var(--text-small);
+  --text-label: var(--text-label);
+  --text-body: var(--text-body);
+  --text-lead: var(--text-lead);
+  --text-h3: var(--text-h3);
+  --text-28: var(--text-28);
+  --text-h2: var(--text-h2);
+  --text-h1: var(--text-h1);
+  --text-display: var(--text-display);
+  --text-stat: var(--text-stat);
+  --text-amount: var(--text-amount);
+
+  --radius: var(--radius-md);
   --radius-sm: var(--radius-sm);
-  --radius-DEFAULT: var(--radius);
+  --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-pill: var(--radius-pill);
 
-  --container-site: var(--container);
-  --container-narrow: var(--container-narrow);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+
+  --container-site: var(--content-max);
+  --container-narrow: 760px;
 }
 
 @layer base {
@@ -63,9 +99,9 @@
   body {
     margin: 0;
     background: var(--bg);
-    color: var(--fg);
-    font-family: var(--font-body);
-    font-size: var(--text-base);
+    color: var(--ink-body);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
     line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -78,9 +114,10 @@
   h5,
   h6 {
     font-family: var(--font-heading);
+    color: var(--ink);
     font-weight: 600;
-    line-height: var(--leading-heading);
-    letter-spacing: -0.015em;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-heading);
     margin: 0;
     text-wrap: balance;
   }
@@ -96,21 +133,20 @@
     text-underline-offset: 0.2em;
   }
 
-  /* Numbers line up in every table and every calculator. */
+  /* Numbers line up in every table, calculator and statistic. */
   table,
   [data-numeric],
   .tabular {
     font-variant-numeric: tabular-nums;
   }
 
+  /* Three pixels, always visible, in the theme's own focus colour. */
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
     border-radius: 2px;
   }
 
-  /* Colour is never the only signal: a disabled control also loses its label
-     weight, and an error also carries a word. */
   [aria-invalid='true'] {
     border-color: var(--danger);
   }
@@ -121,50 +157,34 @@
     max-width: 100%;
     height: auto;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
 }
 
 @layer components {
   .container-site {
     width: 100%;
-    max-width: var(--container);
+    max-width: var(--content-max);
     margin-inline: auto;
     padding-inline: var(--space-4);
   }
 
   @media (min-width: 48rem) {
     .container-site {
-      padding-inline: var(--space-8);
+      padding-inline: var(--space-6);
     }
   }
 
   /*
-   * The vertical rhythm of a page the application renders itself. A page
-   * built from blocks gets this from the Section component; a page written in
-   * code has no Section to get it from, and `section` is an element, not a
-   * utility, so a page that asked for it got no padding at all until this
-   * existed. Keep it in step with Section's `normal` spacing.
+   * The rhythm of the page: 96 px between sections, 128 px on the Liro site,
+   * and two thirds of that on a phone.
    */
   .section {
-    padding-block: var(--space-12);
+    position: relative; /* the gradient band paints over a static sibling */
+    padding-block: calc(var(--section-gap) * 0.66);
   }
 
   @media (min-width: 48rem) {
     .section {
-      padding-block: var(--space-16);
+      padding-block: var(--section-gap);
     }
   }
 
@@ -172,62 +192,15 @@
     max-width: var(--measure);
   }
 
-  .prose-konfirs {
-    max-width: var(--measure);
+  /* The label above a heading: sentence case, accent, never an uppercase eyebrow. */
+  .label {
+    display: block;
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--accent-text);
   }
 
-  .prose-konfirs h2 {
-    font-size: var(--text-2xl);
-    margin-block: var(--space-12) var(--space-4);
-  }
-
-  .prose-konfirs h3 {
-    font-size: var(--text-xl);
-    margin-block: var(--space-8) var(--space-3);
-  }
-
-  .prose-konfirs p,
-  .prose-konfirs ul,
-  .prose-konfirs ol {
-    margin-block: 0 var(--space-4);
-  }
-
-  .prose-konfirs ul,
-  .prose-konfirs ol {
-    padding-inline-start: var(--space-6);
-  }
-
-  .prose-konfirs li {
-    margin-block-end: var(--space-2);
-  }
-
-  .prose-konfirs a {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
-  .prose-konfirs blockquote {
-    margin: var(--space-6) 0;
-    padding-inline-start: var(--space-4);
-    border-inline-start: 2px solid var(--accent);
-    color: var(--muted);
-  }
-
-  .prose-konfirs table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: var(--space-6);
-    font-size: var(--text-sm);
-  }
-
-  .prose-konfirs th,
-  .prose-konfirs td {
-    text-align: start;
-    padding: var(--space-3);
-    border-bottom: 1px solid var(--border);
-  }
-
-  /* A tap target is never smaller than 44 px. */
   .tap {
     min-height: 44px;
     min-width: 44px;
@@ -239,14 +212,397 @@
     inset-block-start: calc(var(--space-4) * -4);
     z-index: 100;
     padding: var(--space-3) var(--space-4);
-    background: var(--bg-raised);
-    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-control);
     border-radius: var(--radius-sm);
-    transition: inset-block-start var(--motion-micro) var(--ease);
+    transition: inset-block-start var(--duration-touch) var(--ease);
   }
 
   .skip-link:focus {
     inset-block-start: var(--space-4);
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* The Konfirs gradient                                                      */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * Four radial gradients over the theme's ground, cut into a skewed band, with
+ * a wash of the ground from the text side so the copy never sits on strong
+ * colour. One per screen: the band at the top, or one panel further down.
+ *
+ * The band is absolutely positioned, so every section and the footer after it
+ * are `position: relative` (see `.section`) or it paints over them.
+ */
+
+@layer components {
+  .gradient-band {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--band-height, 760px);
+    pointer-events: none;
+    background:
+      linear-gradient(
+        100deg,
+        rgb(from var(--bg) r g b / 0.95) 0%,
+        rgb(from var(--bg) r g b / 0.8) 36%,
+        rgb(from var(--bg) r g b / 0) 60%
+      ),
+      radial-gradient(
+        38% 60% at 10% 20%,
+        rgb(from var(--grad-zelena) r g b / 0.62),
+        transparent 70%
+      ),
+      radial-gradient(42% 65% at 90% 10%, rgb(from var(--grad-plava) r g b / 0.6), transparent 70%),
+      radial-gradient(50% 70% at 65% 100%, rgb(from var(--grad-mint) r g b / 0.7), transparent 70%),
+      radial-gradient(40% 60% at 38% 55%, rgb(from var(--grad-nebo) r g b / 0.5), transparent 70%),
+      var(--bg);
+    background-size: 150% 150%;
+    clip-path: polygon(0 0, 100% 0, 100% 74%, 0 100%);
+    animation: band var(--duration-gradient) ease-in-out infinite;
+  }
+
+  /* The Liro site leads with its own blue; the dark grounds take stronger stops. */
+  [data-theme='liro'] .gradient-band {
+    background:
+      linear-gradient(
+        100deg,
+        rgb(from var(--bg) r g b / 0.92) 0%,
+        rgb(from var(--bg) r g b / 0.72) 36%,
+        rgb(from var(--bg) r g b / 0) 62%
+      ),
+      radial-gradient(
+        40% 62% at 8% 18%,
+        rgb(from var(--brand-liro-plava) r g b / 0.75),
+        transparent 70%
+      ),
+      radial-gradient(42% 65% at 88% 8%, rgb(from var(--grad-plava) r g b / 0.7), transparent 70%),
+      radial-gradient(
+        50% 70% at 62% 100%,
+        rgb(from var(--grad-zelena) r g b / 0.5),
+        transparent 70%
+      ),
+      var(--bg);
+    background-size: 150% 150%;
+  }
+
+  [data-theme='insights'] .gradient-band,
+  [data-theme='intelligence'] .gradient-band {
+    background:
+      linear-gradient(
+        100deg,
+        rgb(from var(--bg) r g b / 0.92) 0%,
+        rgb(from var(--bg) r g b / 0.72) 36%,
+        rgb(from var(--bg) r g b / 0) 62%
+      ),
+      radial-gradient(
+        38% 60% at 10% 20%,
+        rgb(from var(--grad-zelena) r g b / 0.7),
+        transparent 70%
+      ),
+      radial-gradient(
+        42% 65% at 90% 10%,
+        rgb(from var(--grad-plava) r g b / 0.72),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 70% at 65% 100%,
+        rgb(from var(--grad-nebo) r g b / 0.45),
+        transparent 70%
+      ),
+      var(--bg);
+    background-size: 150% 150%;
+  }
+
+  /* The closing call to action: the same light, in a rounded panel. */
+  .gradient-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background:
+      linear-gradient(
+        100deg,
+        rgb(from var(--surface) r g b / 0.95) 0%,
+        rgb(from var(--surface) r g b / 0.78) 38%,
+        rgb(from var(--surface) r g b / 0) 66%
+      ),
+      radial-gradient(
+        40% 70% at 12% 20%,
+        rgb(from var(--grad-zelena) r g b / 0.55),
+        transparent 70%
+      ),
+      radial-gradient(45% 75% at 92% 15%, rgb(from var(--grad-plava) r g b / 0.5), transparent 70%),
+      radial-gradient(55% 80% at 70% 105%, rgb(from var(--grad-mint) r g b / 0.6), transparent 70%),
+      var(--surface);
+    background-size: 150% 150%;
+    animation: band var(--duration-gradient) ease-in-out infinite;
+  }
+
+  @keyframes band {
+    50% {
+      background-position: 100% 60%;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Motion                                                                    */
+/* ------------------------------------------------------------------------ */
+
+/*
+ * Every animation shows how something works, runs once when it comes into
+ * view, and leaves the element readable before and after. The `in-view`
+ * class is added by the observer in `src/components/motion/in-view.tsx`;
+ * until it is, the element is already in its final state, so a page without
+ * JavaScript reads exactly the same.
+ */
+
+@layer components {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(24px) rotate(-1.5deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    60% {
+      transform: scale(1.08);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: var(--draw-length, 400);
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* A section rises into place, its children 80 ms apart. */
+  .motion-section.in-view > * {
+    animation: rise var(--duration-enter) var(--ease) both;
+  }
+
+  .motion-section.in-view > *:nth-child(2) {
+    animation-delay: calc(var(--stagger) * 1);
+  }
+  .motion-section.in-view > *:nth-child(3) {
+    animation-delay: calc(var(--stagger) * 2);
+  }
+  .motion-section.in-view > *:nth-child(4) {
+    animation-delay: calc(var(--stagger) * 3);
+  }
+  .motion-section.in-view > *:nth-child(5) {
+    animation-delay: calc(var(--stagger) * 4);
+  }
+  .motion-section.in-view > *:nth-child(n + 6) {
+    animation-delay: calc(var(--stagger) * 5);
+  }
+
+  .motion-arrive.in-view {
+    animation: arrive var(--duration-arrive) var(--ease) both;
+  }
+
+  .motion-pop.in-view {
+    animation: pop var(--duration-pop) var(--ease) both;
+    animation-delay: var(--duration-arrive);
+  }
+
+  /* The only two loops in the system: the gradient, and the Liro hero cards. */
+  .motion-float {
+    animation: float var(--duration-float) ease-in-out infinite;
+  }
+
+  .motion-float-2 {
+    animation: float var(--duration-float) ease-in-out infinite;
+    animation-delay: 1.4s;
+  }
+
+  .motion-float-3 {
+    animation: float var(--duration-float) ease-in-out infinite;
+    animation-delay: 2.8s;
+  }
+
+  /* A line draws itself between two things. */
+  .in-view [data-draw],
+  .in-view#line,
+  .motion-draw.in-view [data-draw] {
+    stroke-dasharray: var(--draw-length, 400);
+    animation: draw var(--duration-draw) var(--ease) both;
+  }
+
+  /* Bars in a chart grow in turn. */
+  .motion-bars.in-view [data-bar] {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grow var(--duration-enter) var(--ease) both;
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  .motion-bars.in-view [data-bar='1'] {
+    animation-delay: 0ms;
+  }
+  .motion-bars.in-view [data-bar='2'] {
+    animation-delay: 80ms;
+  }
+  .motion-bars.in-view [data-bar='3'] {
+    animation-delay: 160ms;
+  }
+  .motion-bars.in-view [data-bar='4'] {
+    animation-delay: 240ms;
+  }
+  .motion-bars.in-view [data-bar='5'] {
+    animation-delay: 320ms;
+  }
+  .motion-bars.in-view [data-bar='6'] {
+    animation-delay: 400ms;
+  }
+  .motion-bars.in-view [data-bar='7'] {
+    animation-delay: 480ms;
+  }
+  .motion-bars.in-view [data-bar='8'] {
+    animation-delay: 560ms;
+  }
+  .motion-bars.in-view [data-bar='9'] {
+    animation-delay: 640ms;
+  }
+  .motion-bars.in-view [data-bar='10'] {
+    animation-delay: 720ms;
+  }
+
+  /* A button answers a touch by lifting two pixels. */
+  .lift {
+    transition:
+      transform var(--duration-touch) var(--ease),
+      background-color var(--duration-touch) var(--ease),
+      border-color var(--duration-touch) var(--ease),
+      color var(--duration-touch) var(--ease);
+  }
+
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/*
+ * Reduced motion: everything is still and shows its final state. This is the
+ * single switch, so a new animation cannot forget it.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lift:hover {
+    transform: none;
+  }
+}
+
+@layer components {
+  .prose-konfirs {
+    max-width: var(--measure);
+    color: var(--ink-body);
+  }
+
+  .prose-konfirs h2 {
+    font-size: var(--text-28);
+    margin-block: var(--space-7) var(--space-4);
+  }
+
+  .prose-konfirs h3 {
+    font-size: var(--text-h3);
+    margin-block: var(--space-6) var(--space-3);
+  }
+
+  .prose-konfirs p,
+  .prose-konfirs ul,
+  .prose-konfirs ol {
+    margin-block: 0 var(--space-4);
+  }
+
+  .prose-konfirs ul,
+  .prose-konfirs ol {
+    padding-inline-start: var(--space-5);
+  }
+
+  .prose-konfirs li {
+    margin-block-end: var(--space-2);
+  }
+
+  .prose-konfirs a {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+
+  .prose-konfirs blockquote {
+    margin: var(--space-5) 0;
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--accent);
+    color: var(--ink-muted);
+  }
+
+  .prose-konfirs table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-5);
+    font-size: var(--text-small);
+  }
+
+  .prose-konfirs th,
+  .prose-konfirs td {
+    text-align: start;
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border);
   }
 }
 
@@ -259,8 +615,6 @@
     background: #fff;
   }
 
-  /* A printed page is read on paper, where a link's colour means nothing and
-     a page break through a table of figures costs the reader the figures. */
   a {
     text-decoration: none;
     color: inherit;

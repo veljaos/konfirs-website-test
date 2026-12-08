@@ -8,10 +8,10 @@ export const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'in
         ref={ref}
         type={type}
         className={cn(
-          'min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3 py-2 text-base text-fg',
-          'placeholder:text-muted-fg',
+          'min-h-11 w-full rounded-[var(--radius-sm)] border border-border-control bg-surface px-3 py-2 text-base text-ink',
+          'placeholder:text-ink-muted',
           'aria-[invalid=true]:border-danger',
-          'disabled:cursor-not-allowed disabled:bg-bg-sunken disabled:opacity-70',
+          'disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-70',
           className,
         )}
         {...props}
@@ -27,8 +27,8 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentPro
         ref={ref}
         rows={rows}
         className={cn(
-          'w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-3 py-2 text-base text-fg',
-          'placeholder:text-muted-fg aria-[invalid=true]:border-danger',
+          'w-full rounded-[var(--radius-sm)] border border-border-control bg-surface px-3 py-2 text-base text-ink',
+          'placeholder:text-ink-muted aria-[invalid=true]:border-danger',
           className,
         )}
         {...props}

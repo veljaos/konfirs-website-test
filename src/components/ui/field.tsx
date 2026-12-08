@@ -38,14 +38,14 @@ export function Field({
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={id} className="text-sm font-medium text-fg">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
         {!required && optionalLabel ? (
-          <span className="ms-2 font-normal text-muted">{optionalLabel}</span>
+          <span className="ms-2 font-normal text-ink-body">{optionalLabel}</span>
         ) : null}
       </label>
       {hint ? (
-        <p id={hintId} className="text-sm text-muted">
+        <p id={hintId} className="text-sm text-ink-body">
           {hint}
         </p>
       ) : null}

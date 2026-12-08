@@ -28,7 +28,7 @@ export function Faq({ variant = 'accordion', eyebrow, heading, intro, items, anc
           {items.map((item) => (
             <div key={item.question}>
               <dt className="text-lg font-medium">{item.question}</dt>
-              <dd className="mt-2 text-muted">{item.answer}</dd>
+              <dd className="mt-2 text-ink-body">{item.answer}</dd>
             </div>
           ))}
         </dl>

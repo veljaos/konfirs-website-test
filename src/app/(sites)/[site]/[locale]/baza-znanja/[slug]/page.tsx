@@ -76,7 +76,7 @@ export default async function KnowledgeBaseEntry({
 
   const summary = (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink-body">
         {t('summaryHeading')}
       </p>
       <p className="measure mt-2 text-lg">{String(row.summary ?? '')}</p>
@@ -98,7 +98,7 @@ export default async function KnowledgeBaseEntry({
 
       <Section spacing="tight">
         <div className="mx-auto w-full max-w-[72ch]">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-body">
             <span>
               {t('source')}: {String(row.source ?? '')}
             </span>
@@ -177,10 +177,10 @@ export default async function KnowledgeBaseEntry({
                 <li key={String(other.id)}>
                   <a
                     href={localePath(`/baza-znanja/${String(other.slug)}`, locale)}
-                    className="block h-full rounded-[var(--radius)] border border-border bg-bg-raised p-4 transition-colors hover:border-accent"
+                    className="block h-full rounded-[var(--radius)] border border-border bg-surface p-4 transition-colors hover:border-accent"
                   >
                     <span className="block font-medium">{String(other.title ?? '')}</span>
-                    <span className="mt-1 block text-sm text-muted">
+                    <span className="mt-1 block text-sm text-ink-body">
                       {String(other.summary ?? '')}
                     </span>
                   </a>

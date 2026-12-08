@@ -96,7 +96,7 @@ export default async function DeadlineCalendarPage({
       subscribe={
         <div className="measure">
           <h2 className="text-lg">{t('subscribe')}</h2>
-          <p className="mt-2 text-sm text-muted">{t('subscribeNote')}</p>
+          <p className="mt-2 text-sm text-ink-body">{t('subscribeNote')}</p>
           <div className="mt-4">
             <CopyLink
               value={feedUrl}

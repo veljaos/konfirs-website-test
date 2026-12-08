@@ -32,7 +32,7 @@ export function SeriesNav({
   return (
     <nav
       aria-label={seriesTitle}
-      className="grid gap-3 rounded-[var(--radius-lg)] border border-border bg-bg-raised p-5 md:grid-cols-2"
+      className="grid gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-5 md:grid-cols-2"
     >
       {previous ? (
         <a
@@ -42,7 +42,7 @@ export function SeriesNav({
         >
           <ArrowLeft className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           <span>
-            <span className="block text-xs uppercase tracking-wide text-muted">
+            <span className="block text-xs uppercase tracking-wide text-ink-body">
               {labels.previous}
             </span>
             <span className="group-hover:text-accent">{previous.title}</span>
@@ -58,13 +58,15 @@ export function SeriesNav({
           rel="next"
         >
           <span>
-            <span className="block text-xs uppercase tracking-wide text-muted">{labels.next}</span>
+            <span className="block text-xs uppercase tracking-wide text-ink-body">
+              {labels.next}
+            </span>
             <span className="group-hover:text-accent">{next.title}</span>
           </span>
           <ArrowRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
         </a>
       ) : null}
-      <p className="text-xs text-muted md:col-span-2">
+      <p className="text-xs text-ink-body md:col-span-2">
         <a
           href={localePath(`/blog/serija/${seriesSlug}`, locale)}
           className="underline underline-offset-4 hover:text-accent"

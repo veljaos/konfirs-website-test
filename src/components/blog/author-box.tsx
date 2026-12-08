@@ -25,7 +25,7 @@ export function AuthorBox({
 }) {
   return (
     <div className={className}>
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-body">{label}</p>
       <div className="flex gap-4">
         {author.photo?.url ? (
           <Image
@@ -38,10 +38,10 @@ export function AuthorBox({
         ) : null}
         <div className="min-w-0">
           <p className="font-heading text-base">{author.name}</p>
-          {author.title ? <p className="text-sm text-muted">{author.title}</p> : null}
+          {author.title ? <p className="text-sm text-ink-body">{author.title}</p> : null}
           {author.bio ? <p className="mt-2 text-sm">{author.bio}</p> : null}
           {author.licenses?.length ? (
-            <ul className="mt-2 space-y-0.5 text-xs text-muted">
+            <ul className="mt-2 space-y-0.5 text-xs text-ink-body">
               {author.licenses.map((licence) => (
                 <li key={`${licence.label}-${licence.number ?? ''}`}>
                   {licence.number ? `${licence.label}: ${licence.number}` : licence.label}

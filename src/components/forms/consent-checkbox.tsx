@@ -31,7 +31,7 @@ export function ConsentCheckbox({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
-            'mt-1 size-5 shrink-0 rounded-[4px] border border-border-strong accent-[var(--accent)]',
+            'mt-1 size-5 shrink-0 rounded-[4px] border border-border-control accent-[var(--accent)]',
             error && 'border-danger',
           )}
         />

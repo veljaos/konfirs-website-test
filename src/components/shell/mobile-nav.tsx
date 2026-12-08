@@ -67,7 +67,7 @@ export function MobileNav({
                   >
                     {link.label}
                     {link.description ? (
-                      <span className="text-sm text-muted">{link.description}</span>
+                      <span className="text-sm text-ink-body">{link.description}</span>
                     ) : null}
                   </a>
                 </li>
@@ -75,7 +75,7 @@ export function MobileNav({
             </ul>
           </nav>
           {primary ? (
-            <Button asChild size="lg" block className="mt-6">
+            <Button asChild size="hero" block className="mt-6">
               <a href={primary.href}>{primary.label}</a>
             </Button>
           ) : null}

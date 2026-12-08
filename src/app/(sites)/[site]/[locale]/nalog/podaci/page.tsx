@@ -46,11 +46,11 @@ export default async function DataPage({
     <div className="section">
       <div className="container-site">
         <PageHeading>{account('data')}</PageHeading>
-        <p className="mt-4 measure text-muted">{t('intro')}</p>
+        <p className="mt-4 measure text-ink-body">{t('intro')}</p>
 
         <section className="mt-10">
           <h2 className="text-xl">{t('copyTitle')}</h2>
-          <p className="mt-3 measure text-muted">{t('copyBody')}</p>
+          <p className="mt-3 measure text-ink-body">{t('copyBody')}</p>
           <p className="mt-4">
             {/* A file, not a page: next/link would prefetch a download and
                 the route sets its own content-disposition. */}
@@ -64,7 +64,7 @@ export default async function DataPage({
 
         <section className="mt-12">
           <h2 className="text-xl">{t('consentsTitle')}</h2>
-          <p className="mt-3 measure text-muted">{t('consentsBody')}</p>
+          <p className="mt-3 measure text-ink-body">{t('consentsBody')}</p>
           <div className="max-w-prose">
             <ConsentsForm
               newsletter={Boolean(row.newsletter)}
@@ -75,7 +75,7 @@ export default async function DataPage({
 
         <section className="mt-12">
           <h2 className="text-xl">{t('deleteTitle')}</h2>
-          <p className="mt-3 measure text-muted">{t('deleteBody')}</p>
+          <p className="mt-3 measure text-ink-body">{t('deleteBody')}</p>
           <DeletionForm requestedAt={requestedAt} />
         </section>
 

@@ -60,12 +60,12 @@ export function DocumentList({
             key={document.id}
             className={cn(
               variant === 'cards'
-                ? 'rounded-[var(--radius)] border border-border bg-bg-raised p-5'
+                ? 'rounded-[var(--radius)] border border-border bg-surface p-5'
                 : 'border-b border-border py-5 last:border-0',
             )}
           >
             <div className="flex items-start gap-4">
-              <span className="mt-1 text-muted">
+              <span className="mt-1 text-ink-body">
                 {document.access === 'public' ? (
                   <FileText className="size-5" aria-hidden />
                 ) : (
@@ -81,8 +81,8 @@ export function DocumentList({
                     {document.title}
                   </a>
                 </h3>
-                <p className="mt-1 text-sm text-muted">{document.description}</p>
-                <p className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
+                <p className="mt-1 text-sm text-ink-body">{document.description}</p>
+                <p className="mt-2 flex flex-wrap items-center gap-3 text-xs text-ink-body">
                   {document.category ? <Badge>{document.category}</Badge> : null}
                   {document.access === 'email' ? (
                     <Badge tone="warning">{labels.needsAccount}</Badge>
@@ -99,7 +99,7 @@ export function DocumentList({
               </div>
               <a
                 href={`/api/download/${document.id}`}
-                className="tap flex items-center justify-center rounded-[var(--radius-sm)] text-muted hover:text-accent"
+                className="tap flex items-center justify-center rounded-[var(--radius-sm)] text-ink-body hover:text-accent"
               >
                 <Download className="size-5" aria-hidden />
                 <span className="sr-only">

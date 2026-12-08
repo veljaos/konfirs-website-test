@@ -30,7 +30,7 @@ export const AccordionTrigger = React.forwardRef<
         ref={ref}
         className={cn(
           'flex min-h-11 flex-1 items-center justify-between gap-4 py-4 text-start text-lg font-medium',
-          'transition-colors duration-[var(--motion-micro)] hover:text-accent',
+          'transition-colors duration-[var(--duration-touch)] hover:text-accent',
           '[&[data-state=open]>svg]:rotate-180',
           className,
         )}
@@ -38,7 +38,7 @@ export const AccordionTrigger = React.forwardRef<
       >
         {children}
         <ChevronDown
-          className="shrink-0 text-muted transition-transform duration-[var(--motion-micro)]"
+          className="shrink-0 text-ink-body transition-transform duration-[var(--duration-touch)]"
           aria-hidden
         />
       </AccordionPrimitive.Trigger>
@@ -52,7 +52,7 @@ export const AccordionContent = React.forwardRef<
 >(function AccordionContent({ className, children, ...props }, ref) {
   return (
     <AccordionPrimitive.Content ref={ref} className="overflow-hidden" {...props}>
-      <div className={cn('measure pb-4 text-muted', className)}>{children}</div>
+      <div className={cn('measure pb-4 text-ink-body', className)}>{children}</div>
     </AccordionPrimitive.Content>
   );
 });

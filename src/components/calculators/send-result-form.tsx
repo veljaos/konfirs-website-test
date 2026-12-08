@@ -69,7 +69,7 @@ export function SendResultForm({
       className="relative flex flex-col gap-3 rounded-[var(--radius-lg)] border border-border p-5 no-print"
     >
       <p className="text-sm font-medium">{t('sendToEmail')}</p>
-      <p className="text-sm text-muted">{c('sendResultNote')}</p>
+      <p className="text-sm text-ink-body">{c('sendResultNote')}</p>
 
       <input type="hidden" name="kind" value="kalkulator" />
       <input type="hidden" name="site" value={site} />

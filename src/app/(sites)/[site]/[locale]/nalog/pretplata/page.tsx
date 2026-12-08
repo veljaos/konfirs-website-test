@@ -90,17 +90,17 @@ export default async function SubscriptionPage({
         <section className="mt-10">
           <h2 className="text-xl">{t('now')}</h2>
           <dl className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-[auto_1fr]">
-            <dt className="text-muted">{t('status')}</dt>
+            <dt className="text-ink-body">{t('status')}</dt>
             <dd>{current ? t(`statuses.${current.status}`) : account('statusNone')}</dd>
             {current?.plan && typeof current.plan === 'object' ? (
               <>
-                <dt className="text-muted">{t('plan')}</dt>
+                <dt className="text-ink-body">{t('plan')}</dt>
                 <dd>{String((current.plan as RawPlan).name ?? '')}</dd>
               </>
             ) : null}
             {current?.validUntil ? (
               <>
-                <dt className="text-muted">{t('validUntil')}</dt>
+                <dt className="text-ink-body">{t('validUntil')}</dt>
                 <dd>{formatDate(current.validUntil, locale)}</dd>
               </>
             ) : null}
@@ -109,7 +109,7 @@ export default async function SubscriptionPage({
 
         <section className="mt-12">
           <h2 className="text-xl">{t('choosePlan')}</h2>
-          <p className="mt-3 measure text-muted">{t('howPaymentWorks')}</p>
+          <p className="mt-3 measure text-ink-body">{t('howPaymentWorks')}</p>
 
           {!billing.bankAccount?.trim() ? (
             <Alert tone="warning" title={t('notReadyTitle')} className="mt-6 max-w-prose">
@@ -140,15 +140,17 @@ export default async function SubscriptionPage({
                 <li key={String(order.id)}>
                   <Link
                     href={`${localePath('/nalog/pretplata/predracun', locale)}/${String(order.proformaNumber ?? '')}`}
-                    className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-[var(--radius-sm)] border border-border p-4 hover:border-accent hover:bg-bg-sunken"
+                    className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-[var(--radius-sm)] border border-border p-4 hover:border-accent hover:bg-surface-sunken"
                   >
                     <span className="font-medium">{String(order.proformaNumber ?? '')}</span>
-                    <span className="text-sm text-muted">
+                    <span className="text-sm text-ink-body">
                       {typeof order.amount === 'number'
                         ? formatMoneyWhole(order.amount, locale)
                         : ''}
                     </span>
-                    <span className="text-sm text-muted">{t(`orderStatuses.${order.status}`)}</span>
+                    <span className="text-sm text-ink-body">
+                      {t(`orderStatuses.${order.status}`)}
+                    </span>
                   </Link>
                 </li>
               ))}

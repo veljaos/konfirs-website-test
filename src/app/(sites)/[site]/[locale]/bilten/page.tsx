@@ -34,7 +34,7 @@ export default async function NewsletterPage({
       <SectionHeading heading={t('title')} intro={t('lead')} level={1} />
       <div className="measure">
         <NewsletterForm site={site} />
-        <p className="mt-6 text-sm text-muted">{t('promise')}</p>
+        <p className="mt-6 text-sm text-ink-body">{t('promise')}</p>
       </div>
     </Section>
   );

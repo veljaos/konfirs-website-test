@@ -68,11 +68,11 @@ export function OrderForm({
       ) : null}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium text-fg">{t('choosePlan')}</legend>
+        <legend className="text-sm font-medium text-ink">{t('choosePlan')}</legend>
         {plans.map((plan, index) => (
           <label
             key={plan.slug}
-            className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-border p-4 has-checked:border-accent has-checked:bg-bg-sunken"
+            className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-border p-4 has-checked:border-accent has-checked:bg-surface-sunken"
           >
             <input
               type="radio"
@@ -84,7 +84,7 @@ export function OrderForm({
             />
             <span className="flex flex-wrap items-baseline gap-x-3">
               <span className="font-medium">{plan.name}</span>
-              <span className="text-sm text-muted">{plan.priceLabel}</span>
+              <span className="text-sm text-ink-body">{plan.priceLabel}</span>
             </span>
           </label>
         ))}

@@ -32,8 +32,8 @@ export function ScriptSwitcher({
           className={cn(
             'rounded-[var(--radius-sm)] px-2 py-1 text-xs',
             option.value === current
-              ? 'bg-bg-sunken font-semibold text-fg'
-              : 'text-muted hover:text-fg',
+              ? 'bg-surface-sunken font-semibold text-ink'
+              : 'text-ink-body hover:text-ink',
           )}
         >
           {option.text}

@@ -52,7 +52,7 @@ export default async function AccountPage({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="measure">
             <PageHeading>{t('title')}</PageHeading>
-            <p className="mt-4 text-muted">{viewer.email}</p>
+            <p className="mt-4 text-ink-body">{viewer.email}</p>
           </div>
           <SignOutButton />
         </div>
@@ -62,16 +62,18 @@ export default async function AccountPage({
             <li key={section.href}>
               <Link
                 href={localePath(section.href, locale)}
-                className="flex h-full flex-col gap-1 rounded-[var(--radius-sm)] border border-border p-5 hover:border-accent hover:bg-bg-sunken"
+                className="flex h-full flex-col gap-1 rounded-[var(--radius-sm)] border border-border p-5 hover:border-accent hover:bg-surface-sunken"
               >
                 <span className="font-medium">{section.label}</span>
-                {section.value ? <span className="text-sm text-muted">{section.value}</span> : null}
+                {section.value ? (
+                  <span className="text-sm text-ink-body">{section.value}</span>
+                ) : null}
               </Link>
             </li>
           ))}
         </ul>
 
-        <p className="mt-10 measure text-sm text-muted">
+        <p className="mt-10 measure text-sm text-ink-body">
           {auth('enrolledAt', {
             date: viewer.totpEnrolledAt ? formatDate(viewer.totpEnrolledAt, locale) : '—',
           })}

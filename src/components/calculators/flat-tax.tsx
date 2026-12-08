@@ -111,14 +111,14 @@ export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
         <>
           <div className="mt-5 border-t border-border pt-4">
             <p className="text-sm font-medium">{c('limitHeading')}</p>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-ink-body">
               {c('limitRemaining', {
                 remaining: formatMoneyWhole(result.limit.remaining),
                 limit: formatMoneyWhole(result.limit.revenueLimit),
               })}
             </p>
             <div
-              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-bg-sunken"
+              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-sunken"
               role="progressbar"
               aria-valuenow={usedPercent}
               aria-valuemin={0}
@@ -135,7 +135,7 @@ export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
             ) : null}
           </div>
           {!result.found.activity ? (
-            <p className="mt-4 text-sm text-muted">{c('activityMissing')}</p>
+            <p className="mt-4 text-sm text-ink-body">{c('activityMissing')}</p>
           ) : null}
         </>
       }

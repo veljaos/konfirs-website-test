@@ -66,7 +66,7 @@ export default async function CoursesPage({
       <div className="container-site">
         <div className="measure">
           <PageHeading>{t('title')}</PageHeading>
-          <p className="mt-4 text-lg text-muted">{t('lead')}</p>
+          <p className="mt-4 text-lg text-ink-body">{t('lead')}</p>
         </div>
 
         <nav className="mt-8 flex flex-wrap gap-2" aria-label={t('title')}>
@@ -88,7 +88,7 @@ export default async function CoursesPage({
               return (
                 <li
                   key={slug}
-                  className="flex flex-col rounded-[var(--radius-lg)] border border-border bg-bg-raised p-6"
+                  className="flex flex-col rounded-[var(--radius-lg)] border border-border bg-surface p-6"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge>
@@ -104,7 +104,7 @@ export default async function CoursesPage({
                       {String(course.title ?? '')}
                     </Link>
                   </h2>
-                  <p className="mt-2 text-muted">{String(course.summary ?? '')}</p>
+                  <p className="mt-2 text-ink-body">{String(course.summary ?? '')}</p>
                 </li>
               );
             })}
@@ -113,7 +113,7 @@ export default async function CoursesPage({
           <Alert tone="info" title={t('empty')} className="mt-10" />
         )}
 
-        <p className="mt-10 text-sm text-muted measure">{t('notAnLms')}</p>
+        <p className="mt-10 text-sm text-ink-body measure">{t('notAnLms')}</p>
       </div>
     </div>
   );
@@ -135,7 +135,7 @@ function Chip({
       className={
         active
           ? 'rounded-full border border-accent bg-accent-soft px-4 py-2 text-sm font-medium'
-          : 'rounded-full border border-border px-4 py-2 text-sm hover:bg-bg-sunken'
+          : 'rounded-full border border-border px-4 py-2 text-sm hover:bg-surface-sunken'
       }
     >
       {children}

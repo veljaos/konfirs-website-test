@@ -24,7 +24,7 @@ export function Table({
 }
 
 export function THead({ className, ...props }: React.ComponentProps<'thead'>) {
-  return <thead className={cn('border-b border-border-strong', className)} {...props} />;
+  return <thead className={cn('border-b border-border-control', className)} {...props} />;
 }
 
 export function TBody(props: React.ComponentProps<'tbody'>) {
@@ -40,7 +40,7 @@ export function TH({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       scope="col"
       className={cn(
-        'px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted',
+        'px-3 py-3 text-start text-xs font-semibold uppercase tracking-wide text-ink-body',
         className,
       )}
       {...props}

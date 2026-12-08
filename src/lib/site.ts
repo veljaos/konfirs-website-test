@@ -13,7 +13,13 @@ export const SITE_KEYS = ['www', 'liro', 'intelligence', 'insights', 'akademija'
 
 export type SiteKey = (typeof SITE_KEYS)[number];
 
-export type HeadingFont = 'outfit' | 'grotesk';
+/**
+ * The four themes of the design system. Several hosts can share one: the
+ * academy is dressed as Konfirs.
+ */
+export const THEME_KEYS = ['konfirs', 'liro', 'insights', 'intelligence'] as const;
+
+export type ThemeKey = (typeof THEME_KEYS)[number];
 
 export interface SiteConfig {
   key: SiteKey;
@@ -25,9 +31,8 @@ export interface SiteConfig {
   name: string;
   /** One line, used in the host switcher and in the default meta description. */
   blurb: string;
-  /** Value of the `data-site` attribute; tokens.css keys the accent off it. */
-  theme: SiteKey;
-  headingFont: HeadingFont;
+  /** Value of the `data-theme` attribute; tokens.css keys every colour off it. */
+  theme: ThemeKey;
   /** schema.org type used by the Organization-level JSON-LD of this host. */
   schemaType: string;
 }
@@ -39,18 +44,16 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     devHost: 'www.konfirs.localhost',
     name: 'Konfirs',
     blurb: 'Knjigovodstvo i administracija za male firme',
-    theme: 'www',
-    headingFont: 'outfit',
+    theme: 'konfirs',
     schemaType: 'AccountingService',
   },
   liro: {
     key: 'liro',
     host: 'liro.konfirs.com',
     devHost: 'liro.konfirs.localhost',
-    name: 'Liro',
+    name: 'Liro Business Apps',
     blurb: 'Poslovne aplikacije za male firme',
     theme: 'liro',
-    headingFont: 'grotesk',
     schemaType: 'SoftwareApplication',
   },
   intelligence: {
@@ -60,7 +63,6 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     name: 'Konfirs Intelligence',
     blurb: 'Odgovor na jedno poslovno pitanje, u sedam dana',
     theme: 'intelligence',
-    headingFont: 'outfit',
     schemaType: 'Service',
   },
   insights: {
@@ -70,7 +72,6 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     name: 'Konfirs Insights',
     blurb: 'Izveštaji koje vlasnik razume',
     theme: 'insights',
-    headingFont: 'outfit',
     schemaType: 'Service',
   },
   akademija: {
@@ -79,8 +80,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     devHost: 'akademija.konfirs.localhost',
     name: 'Konfirs Akademija',
     blurb: 'Kursevi i sertifikati',
-    theme: 'akademija',
-    headingFont: 'outfit',
+    theme: 'konfirs',
     schemaType: 'Course',
   },
 };

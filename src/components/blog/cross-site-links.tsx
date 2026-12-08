@@ -30,7 +30,7 @@ export function CrossSiteLinks({ links, heading }: { links: CrossSiteLink[]; hea
               <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
               <span>
                 {link.label}
-                <span className="ms-2 text-xs text-muted">
+                <span className="ms-2 text-xs text-ink-body">
                   {isSiteKey(link.site) ? siteConfig(link.site).name : link.site}
                 </span>
               </span>

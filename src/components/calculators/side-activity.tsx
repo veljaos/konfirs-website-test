@@ -162,7 +162,7 @@ export function SideActivityCalculator({ parameters, sendResult }: CalculatorPro
       resultExtra={
         <div className="mt-5 border-t border-border pt-4">
           <p className="font-heading text-xl">{verdict}</p>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-ink-body">
             {c('difference', { amount: formatMoneyWhole(Math.abs(result.differencePerYear)) })}
           </p>
         </div>

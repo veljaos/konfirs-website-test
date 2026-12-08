@@ -66,7 +66,7 @@ export default async function DocumentPage({
     <>
       <Section spacing="tight">
         <div className="mx-auto w-full max-w-[72ch]">
-          <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-body">
             {category ? <Badge>{category}</Badge> : null}
             {downloads > 0 ? <span>{t('downloadCount', { count: downloads })}</span> : null}
             {typeof row.filesize === 'number' ? (
@@ -76,7 +76,7 @@ export default async function DocumentPage({
             ) : null}
           </p>
           <SectionHeading heading={String(row.title ?? '')} level={1} className="mt-3" />
-          <p className="measure text-lg text-muted">{String(row.description ?? '')}</p>
+          <p className="measure text-lg text-ink-body">{String(row.description ?? '')}</p>
 
           <div className="mt-6">
             <ValidityBanner
@@ -91,7 +91,7 @@ export default async function DocumentPage({
 
           <div className="mt-8">
             {verdict.allowed ? (
-              <Button asChild size="lg">
+              <Button asChild size="hero">
                 <a href={`/api/download/${found.id}`} download>
                   <Download aria-hidden />
                   {common('download')}
@@ -135,10 +135,10 @@ export default async function DocumentPage({
                 <li key={String(other.id)}>
                   <a
                     href={localePath(`/dokumenti/${String(other.slug)}`, locale)}
-                    className="block h-full rounded-[var(--radius)] border border-border bg-bg-raised p-4 transition-colors hover:border-accent"
+                    className="block h-full rounded-[var(--radius)] border border-border bg-surface p-4 transition-colors hover:border-accent"
                   >
                     <span className="block font-medium">{String(other.title ?? '')}</span>
-                    <span className="mt-1 block text-sm text-muted">
+                    <span className="mt-1 block text-sm text-ink-body">
                       {String(other.description ?? '')}
                     </span>
                   </a>

@@ -69,7 +69,7 @@ export function Features({
               ) : null}
               <div className="min-w-0">
                 <h3 className="text-lg">{item.title}</h3>
-                <p className="mt-2 text-muted">{item.text}</p>
+                <p className="mt-2 text-ink-body">{item.text}</p>
               </div>
             </li>
           );

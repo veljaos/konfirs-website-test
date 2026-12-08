@@ -44,11 +44,11 @@ export function CaseStudyList({
             key={study.id}
             className={cn(
               variant === 'cards'
-                ? 'flex flex-col rounded-[var(--radius)] border border-border bg-bg-raised p-6'
+                ? 'flex flex-col rounded-[var(--radius)] border border-border bg-surface p-6'
                 : 'border-b border-border pb-8 last:border-0',
             )}
           >
-            <p className="text-xs uppercase tracking-wide text-muted">
+            <p className="text-xs uppercase tracking-wide text-ink-body">
               {[study.company, study.industry].filter(Boolean).join(' · ')}
             </p>
             <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
@@ -59,13 +59,13 @@ export function CaseStudyList({
                 {study.title}
               </a>
             </CardTitle>
-            <p className="mt-2 text-sm text-muted">{study.problem}</p>
+            <p className="mt-2 text-sm text-ink-body">{study.problem}</p>
             {study.numbers?.length ? (
               <dl className="mt-4 flex flex-wrap gap-6">
                 {study.numbers.slice(0, 2).map((number) => (
                   <div key={number.label}>
                     <dd className="font-heading text-xl tabular">{number.value}</dd>
-                    <dt className="text-xs text-muted">{number.label}</dt>
+                    <dt className="text-xs text-ink-body">{number.label}</dt>
                   </div>
                 ))}
               </dl>

@@ -1,36 +1,110 @@
+/* eslint-disable @next/next/no-img-element -- static SVG files; see the note below. */
+/*
+ * next/image neither optimises SVG nor serves it from a smaller source, so
+ * it would add a trip through the image pipeline and nothing else. A plain
+ * img with explicit dimensions is the cheaper and simpler thing here.
+ */
 import { cn } from '@/lib/cn';
-import type { SiteKey } from '@/lib/site';
+import { siteConfig, type SiteKey } from '@/lib/site';
 
 /**
- * The wordmark. Veljko's files replace this: for Konfirs, two linked rings in
- * place of the "O", either as part of the word or alone, never both at once.
- * Until then the word is set in the heading face and the symbol slot is
- * marked so nobody mistakes it for finished artwork.
+ * The logo, by the Brand Book's rules.
+ *
+ * Konfirs shows the wordmark, never the wordmark and the symbol together.
+ * Liro shows the Liro wordmark followed by "Business Apps" in Space Grotesk
+ * 500, because the product is always called Liro Business Apps. Insights,
+ * Intelligence and Akademija show the Konfirs wordmark, a one pixel divider
+ * and the product name in Outfit 500.
+ *
+ * The files are served as images rather than inlined: a logo neither carries
+ * page text nor animates, so one cached request beats five kilobytes of
+ * markup on every page. The dark themes take the white files.
  */
+
+const WORDMARK_RATIO = 483.5 / 80.698; // ~5.99
+const LIRO_RATIO = 173.5 / 72.1; // ~2.41
+
 export function Wordmark({
   site,
-  name,
   className,
+  height = 22,
 }: {
   site: SiteKey;
-  name: string;
+  /** Height of the mark in pixels. The width follows from the artwork. */
+  height?: number;
+  className?: string;
+}) {
+  const config = siteConfig(site);
+  const dark = config.theme !== 'konfirs';
+
+  if (site === 'liro') {
+    return (
+      <span className={cn('inline-flex items-center gap-2', className)}>
+        <img
+          src={dark ? '/brand/liro-wordmark-white.svg' : '/brand/liro-wordmark-blue.svg'}
+          alt="Liro"
+          width={Math.round(height * LIRO_RATIO)}
+          height={height}
+          style={{ height, width: 'auto' }}
+        />
+        <span
+          className="font-liro leading-none font-medium"
+          style={{ fontSize: Math.round(height * 0.62) }}
+        >
+          Business Apps
+        </span>
+      </span>
+    );
+  }
+
+  const konfirs = (
+    <img
+      src={dark ? '/brand/konfirs-wordmark-white.svg' : '/brand/konfirs-wordmark-black.svg'}
+      alt="Konfirs"
+      width={Math.round(height * WORDMARK_RATIO)}
+      height={height}
+      style={{ height, width: 'auto' }}
+    />
+  );
+
+  if (site === 'www') {
+    return <span className={cn('inline-flex items-center', className)}>{konfirs}</span>;
+  }
+
+  // Insights, Intelligence, Akademija: wordmark, divider, product name.
+  const product = config.name.replace(/^Konfirs\s+/, '');
+  return (
+    <span className={cn('inline-flex items-center gap-3', className)}>
+      {konfirs}
+      <span
+        aria-hidden
+        className="bg-border-control inline-block w-px self-stretch"
+        style={{ height }}
+      />
+      <span className="leading-none font-medium" style={{ fontSize: Math.round(height * 0.82) }}>
+        {product}
+      </span>
+    </span>
+  );
+}
+
+/** The symbol alone, for square spaces. Never beside the wordmark. */
+export function KonfirsSymbol({
+  size = 24,
+  dark = false,
+  className,
+}: {
+  size?: number;
+  dark?: boolean;
   className?: string;
 }) {
   return (
-    <span className={cn('inline-flex items-baseline gap-2', className)}>
-      <span
-        aria-hidden
-        data-placeholder="konfirs-symbol"
-        className="relative inline-block size-5 translate-y-0.5"
-        title="Placeholder symbol. Replace with the supplied mark."
-      >
-        <span className="absolute inset-y-0 start-0 w-3.5 rounded-full border-2 border-current" />
-        <span className="absolute inset-y-0 end-0 w-3.5 rounded-full border-2 border-current opacity-60" />
-      </span>
-      <span className="font-heading text-xl font-semibold tracking-tight whitespace-nowrap">
-        {name}
-      </span>
-      {site === 'liro' ? <span className="sr-only">Liro Business Apps</span> : null}
-    </span>
+    <img
+      src={dark ? '/brand/konfirs-symbol-white.svg' : '/brand/konfirs-symbol-black.svg'}
+      alt="Konfirs"
+      width={size}
+      height={size}
+      className={className}
+    />
   );
 }

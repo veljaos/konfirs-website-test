@@ -34,7 +34,7 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
       <ul className="flex flex-col">
         {entries.map((entry) => (
           <li key={entry.id} className="border-b border-border py-6 last:border-0">
-            <p className="flex flex-wrap items-center gap-3 text-xs text-muted">
+            <p className="flex flex-wrap items-center gap-3 text-xs text-ink-body">
               <span>{formatDate(entry.date, locale)}</span>
               <span>{entry.source}</span>
               <Badge tone="accent">
@@ -50,7 +50,7 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
                 {entry.title}
               </a>
             </CardTitle>
-            <p className="mt-2 measure text-sm text-muted">{entry.summary}</p>
+            <p className="mt-2 measure text-sm text-ink-body">{entry.summary}</p>
             {entry.topics?.length ? (
               <p className="mt-3 flex flex-wrap gap-2">
                 {entry.topics.map((topic) => (

@@ -55,8 +55,8 @@ export async function FormSection({
       <NewsletterForm site={site} />
     ) : meta.shape === 'questionnaire' ? (
       <div className="flex flex-col gap-4">
-        <p className="text-muted">{t('intakeText')}</p>
-        <Button asChild size="lg" className="self-start">
+        <p className="text-ink-body">{t('intakeText')}</p>
+        <Button asChild size="hero" className="self-start">
           <Link href={href}>{t('intakeLabel')}</Link>
         </Button>
       </div>
@@ -77,7 +77,7 @@ export async function FormSection({
         <div
           className={cn(
             variant === 'boxed' &&
-              'rounded-[var(--radius-lg)] border border-border bg-bg-raised p-6 shadow-[var(--shadow)] md:p-8',
+              'rounded-[var(--radius-lg)] border border-border bg-surface p-6 shadow-[var(--shadow)] md:p-8',
           )}
         >
           {form}

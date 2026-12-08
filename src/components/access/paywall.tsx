@@ -39,12 +39,12 @@ export function Paywall({
   return (
     <div className="flex flex-col gap-6">
       {summary}
-      <div className="rounded-[var(--radius-lg)] border border-border bg-bg-sunken p-6 md:p-8">
+      <div className="rounded-[var(--radius-lg)] border border-border bg-surface-sunken p-6 md:p-8">
         <p className="flex items-center gap-2 font-heading text-lg">
           <Lock className="size-5 text-accent" aria-hidden />
           {title}
         </p>
-        <p className="measure mt-3 text-muted">{body}</p>
+        <p className="measure mt-3 text-ink-body">{body}</p>
         <Button asChild className="mt-5">
           <a href={href}>{action}</a>
         </Button>

@@ -53,13 +53,13 @@ export default async function IndustriesIndex({
                 </a>
               </h2>
               {row.summary ? (
-                <p className="mt-1 text-sm text-muted">{String(row.summary)}</p>
+                <p className="mt-1 text-sm text-ink-body">{String(row.summary)}</p>
               ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-muted">{t('empty')}</p>
+        <p className="text-ink-body">{t('empty')}</p>
       )}
     </Section>
   );

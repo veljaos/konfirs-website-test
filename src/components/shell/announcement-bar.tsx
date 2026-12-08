@@ -20,7 +20,7 @@ export function AnnouncementBar({
   const body = <span className="text-sm">{text}</span>;
 
   return (
-    <aside aria-label={label} className="no-print border-b border-border bg-bg-sunken">
+    <aside aria-label={label} className="no-print border-b border-border bg-surface-sunken">
       <div className="container-site flex min-h-10 items-center justify-center py-2 text-center">
         {href ? (
           <a href={href} className="underline decoration-1 underline-offset-4 hover:no-underline">

@@ -48,7 +48,7 @@ export function NewsletterForm({ site, note }: { site: SiteKey; note?: string })
         error={state.errors?.consent ? t('consentRequired') : undefined}
       />
 
-      {note ? <p className="text-sm text-muted">{note}</p> : null}
+      {note ? <p className="text-sm text-ink-body">{note}</p> : null}
 
       <Button type="submit" disabled={pending} className="self-start">
         {pending ? t('submitting') : t('submit')}

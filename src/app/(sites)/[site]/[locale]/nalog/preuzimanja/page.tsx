@@ -65,7 +65,7 @@ export default async function DownloadsPage({
     <div className="section">
       <div className="container-site">
         <PageHeading>{account('downloads')}</PageHeading>
-        <p className="mt-4 measure text-muted">{t('intro')}</p>
+        <p className="mt-4 measure text-ink-body">{t('intro')}</p>
 
         <section className="mt-10">
           <h2 className="text-xl">{t('available')}</h2>
@@ -81,7 +81,7 @@ export default async function DownloadsPage({
                     <div className="min-w-0">
                       <p className="font-medium">{document.title}</p>
                       {document.category ? (
-                        <p className="text-sm text-muted">{document.category}</p>
+                        <p className="text-sm text-ink-body">{document.category}</p>
                       ) : null}
                     </div>
                     <a
@@ -113,12 +113,12 @@ export default async function DownloadsPage({
               </p>
             </Alert>
           ) : history.docs.length === 0 ? (
-            <p className="mt-4 text-muted">{t('historyEmpty')}</p>
+            <p className="mt-4 text-ink-body">{t('historyEmpty')}</p>
           ) : (
             <ul className="mt-4 flex flex-col gap-2">
               {(history.docs as unknown as RawEvent[]).map((event) => (
                 <li key={String(event.id)} className="flex flex-wrap gap-x-4 text-sm">
-                  <span className="text-muted tabular-nums">
+                  <span className="text-ink-body tabular-nums">
                     {event.at ? formatDate(event.at, locale) : ''}
                   </span>
                   <span className="min-w-0 break-all">{event.path ?? ''}</span>

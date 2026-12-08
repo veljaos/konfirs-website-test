@@ -9,11 +9,11 @@ export function Badge({
   tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 }) {
   const tones = {
-    neutral: 'border-border-strong bg-bg-sunken text-muted',
-    accent: 'border-accent bg-accent-soft text-fg',
-    success: 'border-success bg-success-soft text-fg',
-    warning: 'border-warning bg-warning-soft text-fg',
-    danger: 'border-danger bg-danger-soft text-fg',
+    neutral: 'border-border-control bg-surface-sunken text-ink-body',
+    accent: 'border-accent bg-accent-soft text-ink',
+    success: 'border-success bg-success-soft text-ink',
+    warning: 'border-warning bg-warning-soft text-ink',
+    danger: 'border-danger bg-danger-soft text-ink',
   } as const;
 
   return (

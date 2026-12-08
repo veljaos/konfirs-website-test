@@ -63,11 +63,11 @@ export default async function SearchPage({
               defaultValue={term}
               placeholder={t('placeholder')}
               autoFocus
-              className="min-h-11 w-full rounded-[var(--radius-sm)] border border-border-strong bg-bg px-4 text-base"
+              className="min-h-11 w-full rounded-[var(--radius-sm)] border border-border-control bg-bg px-4 text-base"
             />
             <button
               type="submit"
-              className="min-h-11 shrink-0 rounded-[var(--radius-sm)] bg-accent px-5 text-accent-fg"
+              className="min-h-11 shrink-0 rounded-[var(--radius-sm)] bg-accent px-5 text-accent-ink"
             >
               {t('title')}
             </button>
@@ -78,24 +78,24 @@ export default async function SearchPage({
           answer.hits.length === 0 ? (
             <div className="mt-10 measure">
               <p>{t('noResults', { query: term })}</p>
-              <p className="mt-2 text-muted">{t('noResultsHint')}</p>
+              <p className="mt-2 text-ink-body">{t('noResultsHint')}</p>
             </div>
           ) : (
             <>
-              <p className="mt-10 text-muted">{t('resultCount', { count: answer.total })}</p>
+              <p className="mt-10 text-ink-body">{t('resultCount', { count: answer.total })}</p>
               <ul className="mt-4 flex flex-col">
                 {answer.hits.map((hit) => (
                   <li key={hit.id} className="border-b border-border py-5 last:border-0">
                     <Link
                       href={localePath(hit.path, locale)}
-                      className="font-medium text-fg underline-offset-4 hover:underline"
+                      className="font-medium text-ink underline-offset-4 hover:underline"
                     >
                       {hit.title}
                     </Link>
                     {hit.excerpt ? (
-                      <p className="mt-1 measure text-sm text-muted">{hit.excerpt}</p>
+                      <p className="mt-1 measure text-sm text-ink-body">{hit.excerpt}</p>
                     ) : null}
-                    <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+                    <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-body">
                       <span>{t(`types.${hit.collection}`)}</span>
                       {locked(hit, viewer) ? (
                         <Badge tone="neutral">

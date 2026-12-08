@@ -21,11 +21,11 @@ export function TableOfContents({
     <nav
       aria-labelledby="sadrzaj-naslov"
       className={cn(
-        'rounded-[var(--radius-lg)] border border-border bg-bg-raised p-5 text-sm',
+        'rounded-[var(--radius-lg)] border border-border bg-surface p-5 text-sm',
         className,
       )}
     >
-      <p id="sadrzaj-naslov" className="mb-3 font-semibold uppercase tracking-wide text-muted">
+      <p id="sadrzaj-naslov" className="mb-3 font-semibold uppercase tracking-wide text-ink-body">
         {label}
       </p>
       <ol className="space-y-2">

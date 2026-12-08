@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { OG_INK, OG_MUTED, OG_PAPER, ogAccent } from '@/lib/og/palette';
+import { ogPalette } from '@/lib/og/palette';
 import { isSiteKey, SITES, type SiteKey } from '@/lib/site';
 
 /**
@@ -26,7 +26,8 @@ export async function GET(request: Request): Promise<Response> {
   const query = new URL(request.url).searchParams;
   const askedSite = query.get('site') ?? undefined;
   const site: SiteKey = isSiteKey(askedSite) ? askedSite : 'www';
-  const accent = ogAccent(site);
+  const palette = ogPalette(site);
+  const accent = palette.accent;
 
   const title = clamp(query.get('title') ?? SITES[site].name, MAX_TITLE);
   const author = clamp(query.get('author') ?? '', MAX_LINE);
@@ -40,8 +41,8 @@ export async function GET(request: Request): Promise<Response> {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background: OG_PAPER,
-        color: OG_INK,
+        background: palette.ground,
+        color: palette.ink,
         padding: '72px 80px',
         // A single rule of accent along the top edge, which is the whole of
         // the brand's colour on an otherwise monochrome page.
@@ -78,10 +79,10 @@ export async function GET(request: Request): Promise<Response> {
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ fontSize: 32, fontWeight: 600 }}>{SITES[site].name}</div>
-          <div style={{ fontSize: 24, color: OG_MUTED }}>{SITES[site].host}</div>
+          <div style={{ fontSize: 24, color: palette.muted }}>{SITES[site].host}</div>
         </div>
         {author ? (
-          <div style={{ fontSize: 24, color: OG_MUTED, display: 'flex' }}>{author}</div>
+          <div style={{ fontSize: 24, color: palette.muted, display: 'flex' }}>{author}</div>
         ) : null}
       </div>
     </div>,

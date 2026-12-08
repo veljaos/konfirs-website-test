@@ -68,7 +68,7 @@ export default async function GlossaryIndex({
                       {String(term.term ?? '')}
                     </a>
                   </dt>
-                  <dd className="mt-1 text-sm text-muted">{String(term.oneLiner ?? '')}</dd>
+                  <dd className="mt-1 text-sm text-ink-body">{String(term.oneLiner ?? '')}</dd>
                 </div>
               ))}
             </dl>
@@ -76,7 +76,7 @@ export default async function GlossaryIndex({
         ))
       ) : (
         <Section>
-          <p className="text-muted">{t('empty')}</p>
+          <p className="text-ink-body">{t('empty')}</p>
         </Section>
       )}
     </>

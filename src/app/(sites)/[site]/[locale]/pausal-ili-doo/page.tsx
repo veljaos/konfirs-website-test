@@ -58,7 +58,7 @@ export default async function ChooserPage({
       <div className="container-site">
         <div className="measure">
           <PageHeading>{t('title')}</PageHeading>
-          <p className="mt-4 text-lg text-muted">{t('lead')}</p>
+          <p className="mt-4 text-lg text-ink-body">{t('lead')}</p>
         </div>
 
         {step ? (
@@ -79,7 +79,7 @@ export default async function ChooserPage({
                 <li key={option}>
                   <Link
                     href={`${base}${withAnswer(answers, step, option)}`}
-                    className="flex min-h-12 items-center rounded-[var(--radius-sm)] border border-border-strong bg-bg-raised px-4 hover:border-accent hover:bg-bg-sunken"
+                    className="flex min-h-12 items-center rounded-[var(--radius-sm)] border border-border-control bg-surface px-4 hover:border-accent hover:bg-surface-sunken"
                   >
                     {t(optionKey(step, option))}
                   </Link>
@@ -102,11 +102,11 @@ export default async function ChooserPage({
 
         {result ? (
           <div className="mt-10 max-w-2xl">
-            <h2 className="text-sm font-medium tracking-wide text-muted uppercase">
+            <h2 className="text-sm font-medium tracking-wide text-ink-body uppercase">
               {t('result')}
             </h2>
             <p className="mt-2 text-3xl font-semibold">{t(formKey(result.form))}</p>
-            <p className="mt-3 text-lg text-muted">{t(`summaries.${result.form}`)}</p>
+            <p className="mt-3 text-lg text-ink-body">{t(`summaries.${result.form}`)}</p>
 
             {result.settledByRule ? (
               <Alert tone="info" title={t('settledByRule')} className="mt-6" />
@@ -126,7 +126,7 @@ export default async function ChooserPage({
                 <h3 className="mt-8 text-lg">{t('against')}</h3>
                 <ul className="mt-3 flex flex-col gap-2">
                   {result.against.map((reason) => (
-                    <li key={reason} className="border-s-2 border-border-strong ps-3 text-sm">
+                    <li key={reason} className="border-s-2 border-border-control ps-3 text-sm">
                       {t(`reasons.${reason}`)}
                     </li>
                   ))}
@@ -134,7 +134,7 @@ export default async function ChooserPage({
               </>
             ) : null}
 
-            <p className="mt-6 text-sm text-muted">{t('opinionNote')}</p>
+            <p className="mt-6 text-sm text-ink-body">{t('opinionNote')}</p>
 
             <h3 className="mt-8 text-lg">{t('yourAnswers')}</h3>
             <dl className="mt-3 flex flex-col gap-2 text-sm">
@@ -143,7 +143,7 @@ export default async function ChooserPage({
                 if (!value) return null;
                 return (
                   <div key={each} className="flex flex-wrap items-baseline gap-x-3">
-                    <dt className="text-muted">{t(each)}</dt>
+                    <dt className="text-ink-body">{t(each)}</dt>
                     <dd className="font-medium">{t(optionKey(each, value))}</dd>
                     <dd>
                       <Link

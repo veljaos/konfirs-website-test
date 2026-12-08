@@ -29,20 +29,20 @@ export function CtaBand({
       <div className="measure">
         <h2 className="text-2xl md:text-3xl">{heading}</h2>
         {text ? (
-          <p className={cn('mt-3', variant === 'band' ? 'opacity-90' : 'text-muted')}>{text}</p>
+          <p className={cn('mt-3', variant === 'band' ? 'opacity-90' : 'text-ink-body')}>{text}</p>
         ) : null}
       </div>
       {primaryCta?.label && primaryCta.href ? (
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
-          <Button asChild size="lg" variant={variant === 'band' ? 'secondary' : 'primary'}>
+          <Button asChild size="hero" variant={variant === 'band' ? 'secondary' : 'primary'}>
             <a href={primaryCta.href}>{primaryCta.label}</a>
           </Button>
           {secondaryCta?.label && secondaryCta.href ? (
             <Button
               asChild
               variant="link"
-              size="lg"
-              className={variant === 'band' ? 'text-accent-fg' : ''}
+              size="hero"
+              className={variant === 'band' ? 'text-accent-ink' : ''}
             >
               <a href={secondaryCta.href}>{secondaryCta.label}</a>
             </Button>
@@ -56,7 +56,7 @@ export function CtaBand({
     return (
       <section id={anchor ?? undefined} className="py-12 md:py-16">
         <div className="container-site">
-          <div className="rounded-[var(--radius-lg)] border border-border bg-bg-raised p-8 shadow-[var(--shadow)] md:p-12">
+          <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-8 shadow-[var(--shadow)] md:p-12">
             {body}
           </div>
         </div>
@@ -69,7 +69,7 @@ export function CtaBand({
       id={anchor ?? undefined}
       className={cn(
         'py-12 md:py-16',
-        variant === 'band' ? 'bg-accent text-accent-fg' : 'border-y border-border',
+        variant === 'band' ? 'bg-accent text-accent-ink' : 'border-y border-border',
       )}
     >
       <div className="container-site">{body}</div>

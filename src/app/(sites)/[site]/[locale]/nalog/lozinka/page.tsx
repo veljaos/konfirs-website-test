@@ -31,7 +31,7 @@ export default async function PasswordPage({
       <div className="container-site">
         <div className="mx-auto max-w-md">
           <PageHeading>{token ? t('resetTitle') : t('forgotTitle')}</PageHeading>
-          <p className="mt-4 text-muted">{token ? t('resetBody') : t('forgotBody')}</p>
+          <p className="mt-4 text-ink-body">{token ? t('resetBody') : t('forgotBody')}</p>
 
           <div className="mt-8">
             {token ? (

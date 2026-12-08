@@ -51,8 +51,8 @@ export function TwoFactorManager({
     <div className="flex flex-col gap-12">
       <section>
         <h2 className="text-xl">{t('recoveryCodesTitle')}</h2>
-        <p className="mt-2 text-muted">{t('codesLeft', { count: codesLeft })}</p>
-        <p className="mt-1 text-sm text-muted">{t('regenerateCodesBody')}</p>
+        <p className="mt-2 text-ink-body">{t('codesLeft', { count: codesLeft })}</p>
+        <p className="mt-1 text-sm text-ink-body">{t('regenerateCodesBody')}</p>
 
         <div className="mt-5 max-w-sm">
           <AuthForm
@@ -82,7 +82,7 @@ export function TwoFactorManager({
 
       <section>
         <h2 className="text-xl">{t('reEnrol')}</h2>
-        <p className="mt-2 text-sm text-muted">{t('reEnrolBody')}</p>
+        <p className="mt-2 text-sm text-ink-body">{t('reEnrolBody')}</p>
         <div className="mt-5 max-w-sm">
           <ReEnrol accountHref={accountHref} />
         </div>
@@ -99,7 +99,7 @@ export function TwoFactorManager({
               >
                 <div>
                   <p className="font-medium">{entry.label ?? t('unknownDevice')}</p>
-                  <p className="text-sm text-muted">
+                  <p className="text-sm text-ink-body">
                     {t('deviceTrustedAt', { date: entry.trustedAt })} ·{' '}
                     {t('deviceExpires', { date: entry.expiresAt })}
                   </p>
@@ -114,7 +114,7 @@ export function TwoFactorManager({
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-muted">{t('devicesEmpty')}</p>
+          <p className="mt-4 text-ink-body">{t('devicesEmpty')}</p>
         )}
       </section>
     </div>

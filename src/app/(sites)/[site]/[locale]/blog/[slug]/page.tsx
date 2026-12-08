@@ -77,7 +77,7 @@ export default async function PostOrCategory({
             intro={typeof topic.description === 'string' ? topic.description : null}
             level={1}
           />
-          <p className="text-sm text-muted">
+          <p className="text-sm text-ink-body">
             {index('page', { page, total: Math.max(1, posts.totalPages) })}
           </p>
         </Section>
@@ -85,7 +85,7 @@ export default async function PostOrCategory({
           <PostList posts={cards} locale={loc} labels={labels} />
         ) : (
           <Section>
-            <p className="text-muted">{index('empty')}</p>
+            <p className="text-ink-body">{index('empty')}</p>
           </Section>
         )}
       </>
@@ -174,7 +174,7 @@ export default async function PostOrCategory({
       <Section spacing="tight">
         <article className="mx-auto w-full max-w-[72ch]">
           <header>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-body">
               {categoryRow ? (
                 <a
                   href={localePath(`/blog/${String(categoryRow.slug ?? '')}`, loc)}
@@ -227,7 +227,7 @@ export default async function PostOrCategory({
 
           {typeof post.tldr === 'string' && post.tldr ? (
             <aside className="mt-8 rounded-[var(--radius-lg)] border-s-4 border-accent bg-accent-soft p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-body">
                 {t('tldr')}
               </p>
               <p className="mt-2">{post.tldr}</p>

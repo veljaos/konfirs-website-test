@@ -49,7 +49,7 @@ export function GlossaryList({
                   {entry.term}
                 </a>
               </dt>
-              <dd className="text-sm text-muted">{entry.oneLiner}</dd>
+              <dd className="text-sm text-ink-body">{entry.oneLiner}</dd>
             </div>
           ))}
         </dl>
@@ -73,7 +73,7 @@ export function GlossaryList({
                           {entry.term}
                         </a>
                       </dt>
-                      <dd className="text-sm text-muted">{entry.oneLiner}</dd>
+                      <dd className="text-sm text-ink-body">{entry.oneLiner}</dd>
                     </div>
                   ))}
                 </dl>

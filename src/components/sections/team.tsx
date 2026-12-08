@@ -51,16 +51,16 @@ export function Team({ variant = 'cards', eyebrow, heading, intro, people, ancho
             ) : (
               <span
                 aria-hidden
-                className="flex size-18 shrink-0 items-center justify-center rounded-full bg-bg-sunken font-heading text-xl text-muted"
+                className="flex size-18 shrink-0 items-center justify-center rounded-full bg-surface-sunken font-heading text-xl text-ink-body"
               >
                 {person.name.slice(0, 1)}
               </span>
             )}
             <div className="min-w-0">
               <h3 className="text-lg">{person.name}</h3>
-              {person.title ? <p className="text-sm text-muted">{person.title}</p> : null}
+              {person.title ? <p className="text-sm text-ink-body">{person.title}</p> : null}
               {person.licenses?.length ? (
-                <p className="mt-1 text-xs text-muted">
+                <p className="mt-1 text-xs text-ink-body">
                   {person.licenses
                     .map((licence) => [licence.name, licence.number].filter(Boolean).join(' '))
                     .join(' · ')}

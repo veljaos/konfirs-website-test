@@ -57,7 +57,7 @@ export function Header({
           className="flex shrink-0 items-center"
           aria-label={site.name}
         >
-          <Wordmark site={site.key} name={site.name} />
+          <Wordmark site={site.key} />
         </a>
 
         <nav className="hidden flex-1 min-[1400px]:block" aria-label={site.name}>
@@ -66,7 +66,7 @@ export function Header({
               <li key={`${link.href}-${link.label}`}>
                 <a
                   href={link.href}
-                  className="rounded-[var(--radius-sm)] px-3 py-2 text-sm whitespace-nowrap hover:bg-bg-sunken"
+                  className="rounded-[var(--radius-sm)] px-3 py-2 text-sm whitespace-nowrap hover:bg-surface-sunken"
                 >
                   {link.label}
                 </a>
@@ -96,7 +96,7 @@ export function Header({
 
           <a
             href={localePath('/pretraga', locale)}
-            className="tap hidden items-center justify-center rounded-[var(--radius-sm)] text-muted hover:text-fg sm:flex"
+            className="tap hidden items-center justify-center rounded-[var(--radius-sm)] text-ink-body hover:text-ink sm:flex"
           >
             <Search className="size-5" aria-hidden />
             <span className="sr-only">{labels.search}</span>
@@ -104,7 +104,7 @@ export function Header({
 
           <a
             href={localePath('/nalog', locale)}
-            className="tap hidden items-center justify-center rounded-[var(--radius-sm)] text-muted hover:text-fg sm:flex"
+            className="tap hidden items-center justify-center rounded-[var(--radius-sm)] text-ink-body hover:text-ink sm:flex"
           >
             <User className="size-5" aria-hidden />
             <span className="sr-only">{labels.account}</span>
