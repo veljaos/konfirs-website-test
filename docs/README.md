@@ -230,4 +230,6 @@ What is waiting, and all of it is waiting on Veljko rather than on code:
 `docs/DECISIONS.md` has the rest, including the places where the
 implementation departs from the build brief and why. `docs/RUNBOOK.md` is
 for the server: deploying, backups, restoring, and what to do when something
-is down.
+is down. `docs/DATA-NEEDED.md` is the complete list of what is still
+waiting — every figure, file and sentence only Veljko can supply, with
+where each one goes.
