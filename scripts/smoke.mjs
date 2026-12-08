@@ -125,6 +125,21 @@ const CHECKS = [
   [W, '/srednji-kurs.json?valuta=euro', 400],
   [W, '/srednji-kurs.json?datum=1999-01-04', 404],
 
+  // The code lists. The seeded example is one list; a site with none of
+  // its own answers an empty index rather than 404, because the section
+  // exists either way.
+  ['Code lists'],
+  [W, '/sifarnici', 200],
+  [W, '/sifarnici/sifre-valuta', [200, 404]],
+  [W, '/sifarnici/sifre-valuta?q=evro', [200, 404]],
+  [W, '/sifarnici.json', 200],
+  [W, '/sifarnici.xml', 200],
+  [W, '/sifarnici.csv', 200],
+  [W, '/sifarnici.json?lista=sifre-valuta', [200, 404]],
+  [W, '/sifarnici.json?lista=nema-ovoga', 404],
+  [W, '/sifarnici.csv?razdvojnik=abc', 400],
+  [L, '/sifarnici', 404],
+
   ['Routes a host does not serve'],
   [L, '/upitnik', 404],
   [I, '/upitnik', 404],

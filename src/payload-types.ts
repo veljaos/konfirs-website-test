@@ -79,6 +79,7 @@ export interface Config {
     documents: Document;
     knowledgeBase: KnowledgeBase;
     calculators: Calculator;
+    'code-lists': CodeList;
     events: Event;
     media: Media;
     courses: Course;
@@ -114,6 +115,7 @@ export interface Config {
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     knowledgeBase: KnowledgeBaseSelect<false> | KnowledgeBaseSelect<true>;
     calculators: CalculatorsSelect<false> | CalculatorsSelect<true>;
+    'code-lists': CodeListsSelect<false> | CodeListsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     courses: CoursesSelect<false> | CoursesSelect<true>;
@@ -1734,6 +1736,62 @@ export interface KnowledgeBase {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "code-lists".
+ */
+export interface CodeList {
+  id: number;
+  /**
+   * Which host this document belongs to.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  name: string;
+  /**
+   * The last part of the address. Lower case, words joined by hyphens.
+   */
+  slug: string;
+  /**
+   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   */
+  placeholderNote?: string | null;
+  /**
+   * One or two sentences: what this list is for and when it is used.
+   */
+  intro?: string | null;
+  /**
+   * Who publishes it, e.g. Narodna banka Srbije, Poreska uprava, RGZ.
+   */
+  authority?: string | null;
+  /**
+   * The page at the authority this was taken from.
+   */
+  authorityUrl?: string | null;
+  /**
+   * The day this version took effect.
+   */
+  validFrom?: string | null;
+  /**
+   * Paste the list. First line: the column names. Tab, semicolon, comma or pipe between columns, whichever you pasted. A line starting with # is a note, not a row.
+   */
+  data: string;
+  /**
+   * Anything a reader has to know before using it.
+   */
+  note?: string | null;
+  /**
+   * Left empty, the title and the first paragraph are used.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    noindex?: boolean | null;
+    ogImage?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
@@ -2457,6 +2515,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'calculators';
         value: number | Calculator;
+      } | null)
+    | ({
+        relationTo: 'code-lists';
+        value: number | CodeList;
       } | null)
     | ({
         relationTo: 'events';
@@ -3451,6 +3513,33 @@ export interface CalculatorsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "code-lists_select".
+ */
+export interface CodeListsSelect<T extends boolean = true> {
+  site?: T;
+  name?: T;
+  slug?: T;
+  placeholderNote?: T;
+  intro?: T;
+  authority?: T;
+  authorityUrl?: T;
+  validFrom?: T;
+  data?: T;
+  note?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        noindex?: T;
+        ogImage?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

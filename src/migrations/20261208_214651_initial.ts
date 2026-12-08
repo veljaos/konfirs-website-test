@@ -91,6 +91,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__knowledge_base_v_published_locale" AS ENUM('sr', 'en');
   CREATE TYPE "public"."enum_calculators_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_calculators_kind" AS ENUM('neto-bruto', 'pausalni-porez', 'troskovi-prve-godine', 'pdv-prag', 'isplati-li-se', 'kursna-lista');
+  CREATE TYPE "public"."enum_code_lists_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
+  CREATE TYPE "public"."enum_code_lists_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum__code_lists_v_version_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
+  CREATE TYPE "public"."enum__code_lists_v_version_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum__code_lists_v_published_locale" AS ENUM('sr', 'en');
   CREATE TYPE "public"."enum_events_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_events_kind" AS ENUM('petak-pitanja', 'webinar', 'course-intake');
   CREATE TYPE "public"."enum_events_status" AS ENUM('draft', 'published');
@@ -2714,6 +2719,66 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" integer NOT NULL
   );
   
+  CREATE TABLE "code_lists" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"site" "enum_code_lists_site" DEFAULT 'www',
+  	"placeholder_note" varchar,
+  	"authority" varchar,
+  	"authority_url" varchar,
+  	"valid_from" timestamp(3) with time zone,
+  	"data" varchar,
+  	"seo_noindex" boolean DEFAULT false,
+  	"seo_og_image_id" integer,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"_status" "enum_code_lists_status" DEFAULT 'draft'
+  );
+  
+  CREATE TABLE "code_lists_locales" (
+  	"name" varchar,
+  	"slug" varchar,
+  	"intro" varchar,
+  	"note" varchar,
+  	"seo_title" varchar,
+  	"seo_description" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_code_lists_v" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"parent_id" integer,
+  	"version_site" "enum__code_lists_v_version_site" DEFAULT 'www',
+  	"version_placeholder_note" varchar,
+  	"version_authority" varchar,
+  	"version_authority_url" varchar,
+  	"version_valid_from" timestamp(3) with time zone,
+  	"version_data" varchar,
+  	"version_seo_noindex" boolean DEFAULT false,
+  	"version_seo_og_image_id" integer,
+  	"version_updated_at" timestamp(3) with time zone,
+  	"version_created_at" timestamp(3) with time zone,
+  	"version__status" "enum__code_lists_v_version_status" DEFAULT 'draft',
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"snapshot" boolean,
+  	"published_locale" "enum__code_lists_v_published_locale",
+  	"latest" boolean
+  );
+  
+  CREATE TABLE "_code_lists_v_locales" (
+  	"version_name" varchar,
+  	"version_slug" varchar,
+  	"version_intro" varchar,
+  	"version_note" varchar,
+  	"version_seo_title" varchar,
+  	"version_seo_description" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
   CREATE TABLE "events" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"site" "enum_events_site" DEFAULT 'www',
@@ -3303,6 +3368,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"documents_id" integer,
   	"knowledge_base_id" integer,
   	"calculators_id" integer,
+  	"code_lists_id" integer,
   	"events_id" integer,
   	"media_id" integer,
   	"courses_id" integer,
@@ -3859,6 +3925,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "calculators_assumptions_locales" ADD CONSTRAINT "calculators_assumptions_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculators_assumptions"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "calculators" ADD CONSTRAINT "calculators_seo_og_image_id_media_id_fk" FOREIGN KEY ("seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "calculators_locales" ADD CONSTRAINT "calculators_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculators"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "code_lists" ADD CONSTRAINT "code_lists_seo_og_image_id_media_id_fk" FOREIGN KEY ("seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "code_lists_locales" ADD CONSTRAINT "code_lists_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."code_lists"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_code_lists_v" ADD CONSTRAINT "_code_lists_v_parent_id_code_lists_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."code_lists"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_code_lists_v" ADD CONSTRAINT "_code_lists_v_version_seo_og_image_id_media_id_fk" FOREIGN KEY ("version_seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_code_lists_v_locales" ADD CONSTRAINT "_code_lists_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_code_lists_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "events" ADD CONSTRAINT "events_seo_og_image_id_media_id_fk" FOREIGN KEY ("seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "events_locales" ADD CONSTRAINT "events_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_parent_id_events_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."events"("id") ON DELETE set null ON UPDATE no action;
@@ -3921,6 +3992,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_documents_fk" FOREIGN KEY ("documents_id") REFERENCES "public"."documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_knowledge_base_fk" FOREIGN KEY ("knowledge_base_id") REFERENCES "public"."knowledge_base"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_calculators_fk" FOREIGN KEY ("calculators_id") REFERENCES "public"."calculators"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_code_lists_fk" FOREIGN KEY ("code_lists_id") REFERENCES "public"."code_lists"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_events_fk" FOREIGN KEY ("events_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_courses_fk" FOREIGN KEY ("courses_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
@@ -4707,6 +4779,28 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "calculators_slug_idx" ON "calculators_locales" USING btree ("slug","_locale");
   CREATE UNIQUE INDEX "calculators_locales_locale_parent_id_unique" ON "calculators_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "calculators_locales_parent_id_idx" ON "calculators_locales" USING btree ("_parent_id");
+  CREATE INDEX "code_lists_site_idx" ON "code_lists" USING btree ("site");
+  CREATE INDEX "code_lists_seo_seo_og_image_idx" ON "code_lists" USING btree ("seo_og_image_id");
+  CREATE INDEX "code_lists_updated_at_idx" ON "code_lists" USING btree ("updated_at");
+  CREATE INDEX "code_lists_created_at_idx" ON "code_lists" USING btree ("created_at");
+  CREATE INDEX "code_lists__status_idx" ON "code_lists" USING btree ("_status");
+  CREATE INDEX "code_lists_slug_idx" ON "code_lists_locales" USING btree ("slug","_locale");
+  CREATE UNIQUE INDEX "code_lists_locales_locale_parent_id_unique" ON "code_lists_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "code_lists_locales_parent_id_idx" ON "code_lists_locales" USING btree ("_parent_id");
+  CREATE INDEX "_code_lists_v_parent_idx" ON "_code_lists_v" USING btree ("parent_id");
+  CREATE INDEX "_code_lists_v_version_version_site_idx" ON "_code_lists_v" USING btree ("version_site");
+  CREATE INDEX "_code_lists_v_version_seo_version_seo_og_image_idx" ON "_code_lists_v" USING btree ("version_seo_og_image_id");
+  CREATE INDEX "_code_lists_v_version_version_updated_at_idx" ON "_code_lists_v" USING btree ("version_updated_at");
+  CREATE INDEX "_code_lists_v_version_version_created_at_idx" ON "_code_lists_v" USING btree ("version_created_at");
+  CREATE INDEX "_code_lists_v_version_version__status_idx" ON "_code_lists_v" USING btree ("version__status");
+  CREATE INDEX "_code_lists_v_created_at_idx" ON "_code_lists_v" USING btree ("created_at");
+  CREATE INDEX "_code_lists_v_updated_at_idx" ON "_code_lists_v" USING btree ("updated_at");
+  CREATE INDEX "_code_lists_v_snapshot_idx" ON "_code_lists_v" USING btree ("snapshot");
+  CREATE INDEX "_code_lists_v_published_locale_idx" ON "_code_lists_v" USING btree ("published_locale");
+  CREATE INDEX "_code_lists_v_latest_idx" ON "_code_lists_v" USING btree ("latest");
+  CREATE INDEX "_code_lists_v_version_version_slug_idx" ON "_code_lists_v_locales" USING btree ("version_slug","_locale");
+  CREATE UNIQUE INDEX "_code_lists_v_locales_locale_parent_id_unique" ON "_code_lists_v_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_code_lists_v_locales_parent_id_idx" ON "_code_lists_v_locales" USING btree ("_parent_id");
   CREATE INDEX "events_site_idx" ON "events" USING btree ("site");
   CREATE INDEX "events_seo_seo_og_image_idx" ON "events" USING btree ("seo_og_image_id");
   CREATE INDEX "events_updated_at_idx" ON "events" USING btree ("updated_at");
@@ -4904,6 +4998,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_documents_id_idx" ON "payload_locked_documents_rels" USING btree ("documents_id");
   CREATE INDEX "payload_locked_documents_rels_knowledge_base_id_idx" ON "payload_locked_documents_rels" USING btree ("knowledge_base_id");
   CREATE INDEX "payload_locked_documents_rels_calculators_id_idx" ON "payload_locked_documents_rels" USING btree ("calculators_id");
+  CREATE INDEX "payload_locked_documents_rels_code_lists_id_idx" ON "payload_locked_documents_rels" USING btree ("code_lists_id");
   CREATE INDEX "payload_locked_documents_rels_events_id_idx" ON "payload_locked_documents_rels" USING btree ("events_id");
   CREATE INDEX "payload_locked_documents_rels_media_id_idx" ON "payload_locked_documents_rels" USING btree ("media_id");
   CREATE INDEX "payload_locked_documents_rels_courses_id_idx" ON "payload_locked_documents_rels" USING btree ("courses_id");
@@ -5239,6 +5334,10 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "calculators_assumptions_locales" CASCADE;
   DROP TABLE "calculators" CASCADE;
   DROP TABLE "calculators_locales" CASCADE;
+  DROP TABLE "code_lists" CASCADE;
+  DROP TABLE "code_lists_locales" CASCADE;
+  DROP TABLE "_code_lists_v" CASCADE;
+  DROP TABLE "_code_lists_v_locales" CASCADE;
   DROP TABLE "events" CASCADE;
   DROP TABLE "events_locales" CASCADE;
   DROP TABLE "_events_v" CASCADE;
@@ -5399,6 +5498,11 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__knowledge_base_v_published_locale";
   DROP TYPE "public"."enum_calculators_site";
   DROP TYPE "public"."enum_calculators_kind";
+  DROP TYPE "public"."enum_code_lists_site";
+  DROP TYPE "public"."enum_code_lists_status";
+  DROP TYPE "public"."enum__code_lists_v_version_site";
+  DROP TYPE "public"."enum__code_lists_v_version_status";
+  DROP TYPE "public"."enum__code_lists_v_published_locale";
   DROP TYPE "public"."enum_events_site";
   DROP TYPE "public"."enum_events_kind";
   DROP TYPE "public"."enum_events_status";

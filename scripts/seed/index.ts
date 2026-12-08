@@ -1,6 +1,7 @@
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { counts } from './helpers';
+import { seedCodeLists } from './code-lists';
 import { seedCommerce } from './commerce';
 import { seedContent } from './content';
 import { collectRefs } from './refs';
@@ -45,6 +46,9 @@ async function main(): Promise<void> {
   console.log(
     '  services, proof, documents, knowledge base, calculators, articles, events, courses',
   );
+
+  await seedCodeLists(payload);
+  console.log('  code lists');
 
   await seedCommerce(payload);
   console.log('  plans');

@@ -1,3 +1,5 @@
+import { toCsv as writeCsv, xmlAttribute } from '@/lib/table-export';
+
 import type { NbsListType, StoredList } from './store';
 
 /**
@@ -237,37 +239,24 @@ export function toJson(feed: Feed, query: FeedQuery): string {
   return JSON.stringify(body, null, query.pretty ? 2 : 0);
 }
 
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function attribute(name: string, value: string | number | null): string {
-  if (value === null) return '';
-  return ` ${name}="${escapeXml(String(value))}"`;
-}
-
 /** XML. Attributes rather than child elements: shorter, and easier to map. */
 export function toXml(feed: Feed, query: FeedQuery): string {
   const lines: string[] = ['<?xml version="1.0" encoding="UTF-8"?>'];
   lines.push(
-    `<exchangeRates${attribute('source', SOURCE)}${attribute('publisher', PUBLISHER)}` +
-      `${attribute('base', 'RSD')}${attribute('listType', query.listType)}` +
-      `${attribute('requestedDate', feed.requested)}>`,
+    `<exchangeRates${xmlAttribute('source', SOURCE)}${xmlAttribute('publisher', PUBLISHER)}` +
+      `${xmlAttribute('base', 'RSD')}${xmlAttribute('listType', query.listType)}` +
+      `${xmlAttribute('requestedDate', feed.requested)}>`,
   );
   for (const list of feed.lists) {
     lines.push(
-      `  <list${attribute('date', list.date)}${attribute('number', list.number)}` +
-        `${attribute('fetchedAt', list.fetchedAt)}>`,
+      `  <list${xmlAttribute('date', list.date)}${xmlAttribute('number', list.number)}` +
+        `${xmlAttribute('fetchedAt', list.fetchedAt)}>`,
     );
     for (const rate of list.rates) {
       lines.push(
-        `    <rate${attribute('currency', rate.currency)}${attribute('unit', rate.unit)}` +
-          `${attribute('buying', rate.buying)}${attribute('middle', rate.middle)}` +
-          `${attribute('selling', rate.selling)}/>`,
+        `    <rate${xmlAttribute('currency', rate.currency)}${xmlAttribute('unit', rate.unit)}` +
+          `${xmlAttribute('buying', rate.buying)}${xmlAttribute('middle', rate.middle)}` +
+          `${xmlAttribute('selling', rate.selling)}/>`,
       );
     }
     lines.push('  </list>');
@@ -278,38 +267,22 @@ export function toXml(feed: Feed, query: FeedQuery): string {
 
 const CSV_COLUMNS = ['date', 'currency', 'unit', 'buying', 'middle', 'selling'] as const;
 
-function csvCell(value: string, query: FeedQuery): string {
-  const written = query.decimal === ',' ? value.replace('.', ',') : value;
-  return written.includes(query.separator) || written.includes('"') || written.includes('\n')
-    ? `"${written.replace(/"/g, '""')}"`
-    : written;
-}
-
 /**
- * CSV, with CRLF line endings as RFC 4180 asks for, because the systems that
- * read it are on Windows and some of them treat a bare newline as part of
- * the field.
+ * CSV: one row per rate, with the list's date repeated on each, because a
+ * span has to be flat to be imported at all.
  */
 export function toCsv(feed: Feed, query: FeedQuery): string {
-  const lines: string[] = [];
-  if (query.header) lines.push(CSV_COLUMNS.join(query.separator));
-  for (const list of feed.lists) {
-    for (const rate of list.rates) {
-      lines.push(
-        [
-          list.date,
-          rate.currency,
-          String(rate.unit),
-          rate.buying ?? '',
-          rate.middle,
-          rate.selling ?? '',
-        ]
-          .map((cell) => csvCell(cell, query))
-          .join(query.separator),
-      );
-    }
-  }
-  return `${query.bom ? '﻿' : ''}${lines.join('\r\n')}\r\n`;
+  const rows = feed.lists.flatMap((list) =>
+    list.rates.map((rate) => [
+      list.date,
+      rate.currency,
+      String(rate.unit),
+      rate.buying ?? '',
+      rate.middle,
+      rate.selling ?? '',
+    ]),
+  );
+  return writeCsv([...CSV_COLUMNS], rows, query);
 }
 
 export function render(format: FeedFormat, feed: Feed, query: FeedQuery): string {

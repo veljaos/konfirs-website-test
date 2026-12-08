@@ -1151,5 +1151,30 @@
       "bom": "Samo CSV. bom=1 dodaje BOM, pa Excel na Windowsu odmah pročita naša slova.",
       "citko": "Samo JSON. citko=1 vraća uvučen tekst, čitljiv u pregledaču."
     }
+  },
+  "codeLists": {
+    "title": "Šifarnici",
+    "lead": "Šifre koje se stalno traže, na jednom mestu. Svaki šifarnik možete da pretražite ovde, a možete i da ga povučete u svoj program.",
+    "empty": "Nijedan šifarnik još nije objavljen.",
+    "rows": "{count, plural, one {# red} few {# reda} other {# redova}}",
+    "open": "Otvorite",
+    "authority": "Objavljuje {name}",
+    "validFrom": "Važi od {date}",
+    "sourceLink": "Stranica izdavaoca",
+    "searchLabel": "Pretraga po ovom šifarniku",
+    "searchButton": "Pretražite",
+    "clear": "Prikažite sve",
+    "found": "{count, plural, one {# red} few {# reda} other {# redova}} od ukupno {total}.",
+    "noMatch": "Nema reda koji odgovara pretrazi. Probajte sa manje reči.",
+    "emptyList": "Ovaj šifarnik još nema nijedan red.",
+    "downloadHeading": "Povucite ovaj šifarnik u svoj program",
+    "downloadLead": "Iste kolone, isti redovi, u obliku koji Vaš program ume da pročita. Adresa je stalna i otvorena je bez prijave.",
+    "downloadCopy": "Kopirajte adresu",
+    "downloadCopied": "Kopirano",
+    "downloadOpen": "Otvorite",
+    "downloadNote": "Dodajte q= da biste dobili samo redove koji sadrže tražene reči. Za CSV važe isti parametri kao za kursnu listu: razdvojnik, decimala, zaglavlje i bom.",
+    "allLists": "Spisak svih šifarnika: ",
+    "backToIndex": "Svi šifarnici",
+    "noteHeading": "Pre nego što je upotrebite"
   }
 }

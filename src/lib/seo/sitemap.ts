@@ -39,6 +39,7 @@ const INDEXABLE_ROUTES: CodeRoute[] = [
   'bilten',
   'kalendar-rokova',
   'srednji-kurs',
+  'sifarnici',
   'upitnik',
   'pausal-ili-doo',
   'kako-citati-bilans',
@@ -71,6 +72,7 @@ export const COLLECTION_PATHS: {
   { collection: 'courses', prefix: '/kursevi', route: 'kursevi' },
   { collection: 'industries', prefix: '/knjigovodstvo-za', route: 'knjigovodstvo-za', site: 'www' },
   { collection: 'calculators', prefix: '/kalkulatori', route: 'kalkulatori' },
+  { collection: 'code-lists', prefix: '/sifarnici', route: 'sifarnici' },
 ];
 
 interface Row {

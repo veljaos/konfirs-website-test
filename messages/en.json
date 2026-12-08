@@ -1151,5 +1151,30 @@
       "bom": "CSV only. `bom=1` adds a BOM, so Excel on Windows reads our letters right away.",
       "citko": "JSON only. `citko=1` indents the answer so it reads in a browser."
     }
+  },
+  "codeLists": {
+    "title": "Code lists",
+    "lead": "The codes people look up every day, in one place. Search a list here, or pull it into your own system.",
+    "empty": "No code list published yet.",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "open": "Open",
+    "authority": "Published by {name}",
+    "validFrom": "In force from {date}",
+    "sourceLink": "The publisher's page",
+    "searchLabel": "Search this list",
+    "searchButton": "Search",
+    "clear": "Show all",
+    "found": "{count, plural, one {# row} other {# rows}} of {total}.",
+    "noMatch": "No row matches. Try fewer words.",
+    "emptyList": "This list has no rows yet.",
+    "downloadHeading": "Pull this list into your own system",
+    "downloadLead": "The same columns and the same rows, in a shape your system can read. The address is permanent and open without a sign-in.",
+    "downloadCopy": "Copy the address",
+    "downloadCopied": "Copied",
+    "downloadOpen": "Open",
+    "downloadNote": "Add q= to get only the rows holding the words you give. The CSV takes the same parameters as the exchange rate feed: razdvojnik, decimala, zaglavlje and bom.",
+    "allLists": "Every list: ",
+    "backToIndex": "All code lists",
+    "noteHeading": "Before you use it"
   }
 }

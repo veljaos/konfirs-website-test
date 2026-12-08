@@ -191,6 +191,22 @@ Nothing is served until the bank's credentials are in `.env` and
 show a figure. To see the page with data on a development machine, put a
 list in by hand; nothing is seeded, on purpose.
 
+## Code lists
+
+`/sifarnici` is the index, `/sifarnici/<slug>` is one list with a search
+box, and `/sifarnici.json`, `.xml` and `.csv` are the same thing for a
+program: `?lista=<slug>` for one list, nothing for the index, `?q=` to
+filter, and the CSV switches from the exchange rate feed.
+
+A list lives in the `code-lists` collection, and its rows are one text
+field. The first line names the columns; the separator is sniffed from it,
+so a paste out of Excel, a semicolon-separated file from an authority and
+an ordinary CSV all work. A line starting with `#` is a note. The parsing
+is `src/lib/codelists/parse.ts` and is pure, so it is tested on its own.
+
+Adding a list is one document in the admin: a name, who publishes it, the
+day it took effect, and the rows pasted in.
+
 ## Writing the names
 
 `src/lib/names.ts` is the catalogue of product, service and component

@@ -125,6 +125,17 @@ export const SOURCES: Source[] = [
     bodyFields: [],
   },
   {
+    collection: 'code-lists',
+    prefix: '/sifarnici',
+    route: 'sifarnici',
+    titleField: 'name',
+    excerptFields: ['intro'],
+    // The rows themselves are indexed: somebody looking for a code is
+    // searching for the thing inside the list, not for the list's title.
+    bodyFields: ['data'],
+    drafts: true,
+  },
+  {
     collection: 'pages',
     prefix: '',
     titleField: 'title',

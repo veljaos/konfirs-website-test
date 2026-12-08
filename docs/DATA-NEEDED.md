@@ -248,7 +248,26 @@ Two things are open, and only one of them is data.
 
 ---
 
-## 11. English, if it is wanted at all
+## 11. The code lists themselves
+
+`/sifarnici` is built and holds one list, the ISO 4217 currency codes,
+which is there as an example of the shape. The lists a bookkeeper actually
+reaches for are yours to paste in:
+
+- šifre plaćanja,
+- šifre opština,
+- šifarnik delatnosti,
+- anything else you look up often enough to be tired of looking up.
+
+Each one is one document: a name, who publishes it, the day it took effect,
+and the rows pasted into the one text field. Paste straight out of Excel or
+out of the authority's file; the first line has to be the column names and
+the separator is worked out by itself. Nothing is invented here, because an
+invented code is worse than a missing one.
+
+---
+
+## 12. English, if it is wanted at all
 
 Everything English needs is built: the `/en/...` routing, the interface
 catalogue, the Payload locale, and a sitemap that lists an English version
@@ -262,7 +281,7 @@ Liro and a contact route would be a sensible first set. Adding `'en'` to
 
 ---
 
-## 12. Five real PIB numbers
+## 13. Five real PIB numbers
 
 Any five publicly listed tax numbers of real companies. They go into a test
 that proves the control-digit check is right. Three are in there now and the
@@ -271,7 +290,7 @@ rule until you confirm them.
 
 ---
 
-## 13. Infrastructure — needed to deploy, never in the repository
+## 14. Infrastructure — needed to deploy, never in the repository
 
 These go in `.env` on the server, and nowhere else. Do not send them in a
 message if you can avoid it; put them straight on the machine.

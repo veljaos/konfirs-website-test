@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { Authors } from './authors';
 import { Calculators } from './calculators';
+import { CodeLists } from './code-lists';
 import { CaseStudies } from './case-studies';
 import { Categories } from './categories';
 import { Courses, Lessons } from './courses';
@@ -40,6 +41,7 @@ export const collections: CollectionConfig[] = [
   Documents,
   KnowledgeBase,
   Calculators,
+  CodeLists,
   Events,
   Media,
   // Academy

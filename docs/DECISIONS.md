@@ -1060,3 +1060,42 @@ Currency codes are deliberately not on the list. A Cyrillic page writes the
 dinar as РСД, which is how Serbian writes it, and that was already the
 tested behaviour; copy that would read badly names the currency in words
 instead.
+
+## A code list is pasted, not typed
+
+Veljko asked for a šifarnici section and said he would add the content
+himself. That one sentence decided the shape of the collection.
+
+The lists that matter to a bookkeeper are long: payment codes, municipality
+codes, the activity classification. They already exist, as a file from the
+authority that publishes them or as a sheet in Excel. Nobody is going to
+retype six hundred rows into an array field in the admin, and nobody should
+have to. So a code list holds its rows in one text field: paste, save, done.
+
+The first line names the columns, and the separator is worked out from it
+rather than asked for, so a copy out of Excel (tabs), a file from a Serbian
+authority (semicolons) and an ordinary CSV all work without anybody
+choosing anything. A line starting with `#` is a note to whoever maintains
+the list, not a row. Short rows are padded and long ones cut, so the page
+never has to ask whether a cell exists.
+
+What that costs: no validation of a single cell, and no relationship from a
+code to anything else. Neither is worth an unusable admin screen. If a list
+ever has to be joined to something, it can become a real collection then,
+and the text field is the easiest thing in the world to import from.
+
+The rest follows the exchange-rate feed, because an accountant who has
+pulled one thing from us should not have to learn a second way to pull the
+next: `/sifarnici.json`, `.xml` and `.csv`, `?lista=<slug>` for one list,
+nothing for the index of all of them, `?q=` to filter, and the same CSV
+switches. The search on the page is a plain GET form running on the server,
+so it works without JavaScript, the result has an address that can be sent
+to somebody, and six hundred rows are not shipped to a browser to be
+filtered there.
+
+The rows are never transliterated. A code is a code, and the wording beside
+it belongs to the authority that published it.
+
+One list is seeded, the ISO 4217 currency codes: real, stable, and next to
+the exchange rate we already publish. The Serbian lists are not invented
+here. An invented code is worse than a missing one.
