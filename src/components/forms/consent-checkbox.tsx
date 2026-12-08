@@ -40,7 +40,7 @@ export function ConsentCheckbox({
           {privacyHref && privacyLabel ? (
             <>
               {' '}
-              <a href={privacyHref} className="text-accent underline underline-offset-4">
+              <a href={privacyHref} className="text-accent-text underline underline-offset-4">
                 {privacyLabel}
               </a>
             </>

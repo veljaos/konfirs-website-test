@@ -34,7 +34,7 @@ export function CalculatorEmbed({
           href={localePath(`/kalkulatori/${calculator.slug}`, locale)}
           className="flex items-start gap-4 rounded-[var(--radius-lg)] border border-border bg-surface p-6 transition-colors hover:border-accent"
         >
-          <span className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+          <span className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
             <Calculator className="size-5" aria-hidden />
           </span>
           <span>

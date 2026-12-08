@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LOCALES, LOCALE_META, type Locale } from '@/lib/i18n/locales';
+import { LOCALE_META, OFFERED_LOCALES, type Locale } from '@/lib/i18n/locales';
 import { absoluteUrl } from '@/lib/i18n/paths';
 import { siteConfig, type SiteKey } from '@/lib/site';
 
@@ -30,8 +30,10 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   const canonical = absoluteUrl(input.path, input.site, input.locale);
   const noindex = seo.noindex === true;
 
+  // Only the locales a reader is actually offered. An hreflang for a
+  // language with no content points a search engine at a 404.
   const languages: Record<string, string> = {};
-  for (const locale of LOCALES) {
+  for (const locale of OFFERED_LOCALES) {
     languages[LOCALE_META[locale].htmlLang] = absoluteUrl(input.path, input.site, locale);
   }
   const cyrillic = LOCALE_META[input.locale].cyrillicHrefLang;

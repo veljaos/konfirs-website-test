@@ -149,7 +149,7 @@ function ReEnrol({ accountHref }: { accountHref: string }) {
               className="rounded-[var(--radius-sm)] border border-border bg-white p-2"
             />
             <details className="text-sm">
-              <summary className="cursor-pointer text-accent underline underline-offset-4">
+              <summary className="cursor-pointer text-accent-text underline underline-offset-4">
                 {t('secretAsText')}
               </summary>
               <p className="mt-2 font-mono text-base tracking-widest break-all">

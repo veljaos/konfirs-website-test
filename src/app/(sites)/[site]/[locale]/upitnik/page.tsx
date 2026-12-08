@@ -6,7 +6,7 @@ import { FocusShell } from '@/components/shell/focus-shell';
 import { asksFor } from '@/lib/forms/asks';
 import { LEAD_KIND_META, isLeadKind, type LeadKind } from '@/lib/forms/kinds';
 import { isLocale } from '@/lib/i18n/locales';
-import { localePath } from '@/lib/i18n/paths';
+import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
@@ -49,7 +49,7 @@ export default async function QuestionnairePage({
         site={site}
         locale={locale}
         asks={asksFor(kind)}
-        privacyHref={localePath('/pravno/privatnost', locale)}
+        privacyHref={privacyUrl(site, locale)}
         accountHref={localePath('/nalog/upiti', locale)}
         sourceUrl={`${siteOrigin(site)}${localePath('/upitnik', locale)}`}
       />

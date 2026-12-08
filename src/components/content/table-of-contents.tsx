@@ -31,7 +31,7 @@ export function TableOfContents({
       <ol className="space-y-2">
         {entries.map((entry) => (
           <li key={entry.id} className={entry.level === 3 ? 'ps-4' : undefined}>
-            <a href={`#${entry.id}`} className="hover:text-accent hover:underline">
+            <a href={`#${entry.id}`} className="hover:text-accent-text hover:underline">
               {entry.text}
             </a>
           </li>

@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { RegisterForm } from '@/components/auth/register-form';
 import { currentViewer } from '@/lib/auth/viewer';
-import { localePath } from '@/lib/i18n/paths';
+import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { isLocale } from '@/lib/i18n/locales';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { serves } from '@/lib/routes';
@@ -19,14 +19,14 @@ export default async function RegisterPage({
 }: {
   params: Promise<{ site: string; locale: string }>;
 }) {
-  const { locale } = await accountContext(params);
+  const { site, locale } = await accountContext(params);
   if (await currentViewer()) redirect(localePath('/nalog', locale));
   const t = await getTranslations('auth');
 
   return (
     <AuthPanel>
       <AuthTitle lead={t('loginLead')}>{t('registerTitle')}</AuthTitle>
-      <RegisterForm locale={locale} privacyHref={localePath('/pravno/privatnost', locale)} />
+      <RegisterForm locale={locale} privacyHref={privacyUrl(site, locale)} />
       <p className="text-small text-ink-body mt-6">
         {t('haveAccount')}{' '}
         <Link

@@ -45,7 +45,7 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
             <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
               <a
                 href={localePath(`/baza-znanja/${entry.slug}`, locale)}
-                className="hover:text-accent"
+                className="hover:text-accent-text"
               >
                 {entry.title}
               </a>

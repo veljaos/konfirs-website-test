@@ -33,16 +33,19 @@ export function ComparisonTable({
         <THead>
           <TR>
             <TH>{''}</TH>
-            {columns.map((column) => (
-              <TH key={column.label} className={column.highlighted ? 'text-ink' : undefined}>
+            {columns.map((column, index) => (
+              <TH
+                key={`${String(index)}-${column.label}`}
+                className={column.highlighted ? 'text-ink' : undefined}
+              >
                 {column.label}
               </TH>
             ))}
           </TR>
         </THead>
         <TBody>
-          {rows.map((row) => (
-            <TR key={row.label}>
+          {rows.map((row, rowIndex) => (
+            <TR key={`${String(rowIndex)}-${row.label}`}>
               <TD className="font-medium">{row.label}</TD>
               {row.cells.map((cell, index) => (
                 <TD

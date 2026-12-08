@@ -1,4 +1,4 @@
-import { LOCALES, LOCALE_META, type Locale } from '@/lib/i18n/locales';
+import { LOCALES, LOCALE_META, OFFERED_LOCALES, type Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { cn } from '@/lib/cn';
 
@@ -11,6 +11,9 @@ export function LocaleSwitcher({
   path: string;
   label: string;
 }) {
+  // One language is no choice, so nothing is drawn. See OFFERED_LOCALES.
+  if (OFFERED_LOCALES.length < 2) return null;
+
   const bare = path.split('?')[0] ?? '/';
   const withoutLocale = LOCALES.reduce(
     (acc, code) => (acc === `/${code}` ? '/' : acc.replace(new RegExp(`^/${code}(?=/|$)`), '')),
@@ -19,7 +22,7 @@ export function LocaleSwitcher({
 
   return (
     <div className="flex items-center gap-1" role="group" aria-label={label}>
-      {LOCALES.map((code) => (
+      {OFFERED_LOCALES.map((code) => (
         <a
           key={code}
           href={localePath(withoutLocale || '/', code)}

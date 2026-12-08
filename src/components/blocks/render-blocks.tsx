@@ -561,6 +561,7 @@ async function RenderBlock({
             numbers: asPairs(entry.metrics),
           }))}
           locale={locale}
+          site={site}
           anchor={anchor}
         />
       );

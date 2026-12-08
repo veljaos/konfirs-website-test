@@ -94,7 +94,7 @@ export default async function ProformaPage({
           <p className="no-print">
             <Link
               href={localePath('/nalog/pretplata', locale)}
-              className="text-accent underline underline-offset-4"
+              className="text-accent-text underline underline-offset-4"
             >
               {t('back')}
             </Link>

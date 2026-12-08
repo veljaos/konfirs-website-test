@@ -76,7 +76,7 @@ export function DocumentList({
                 <h3 className="text-lg">
                   <a
                     href={localePath(`/dokumenti/${document.slug}`, locale)}
-                    className="underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline"
+                    className="underline decoration-1 underline-offset-4 hover:text-accent-text hover:no-underline"
                   >
                     {document.title}
                   </a>
@@ -99,7 +99,7 @@ export function DocumentList({
               </div>
               <a
                 href={`/api/download/${document.id}`}
-                className="tap flex items-center justify-center rounded-[var(--radius-sm)] text-ink-body hover:text-accent"
+                className="tap flex items-center justify-center rounded-[var(--radius-sm)] text-ink-body hover:text-accent-text"
               >
                 <Download className="size-5" aria-hidden />
                 <span className="sr-only">

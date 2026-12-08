@@ -31,8 +31,8 @@
   --accent-ink: #ffffff; /* text on --accent, in every theme */
 
   /* --- Type -------------------------------------------------------------- */
-  --font-sans: 'Outfit', 'Onest', Arial, Helvetica, sans-serif;
-  --font-liro: 'Space Grotesk', 'Onest', 'Outfit', Arial, sans-serif;
+  --font-sans: 'Outfit', 'Onest', 'Outfit Fallback', Arial, Helvetica, sans-serif;
+  --font-liro: 'Space Grotesk', 'Onest', 'Outfit', 'Space Grotesk Fallback', Arial, sans-serif;
   /* Headings are Outfit everywhere but the Liro site, which overrides it. */
   --font-heading: var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;

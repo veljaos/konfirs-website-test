@@ -25,9 +25,9 @@ export function CrossSiteLinks({ links, heading }: { links: CrossSiteLink[]; hea
           <li key={`${link.site}-${link.url}`}>
             <a
               href={link.url}
-              className="group inline-flex items-start gap-2 text-sm hover:text-accent"
+              className="group inline-flex items-start gap-2 text-sm hover:text-accent-text"
             >
-              <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+              <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden />
               <span>
                 {link.label}
                 <span className="ms-2 text-xs text-ink-body">

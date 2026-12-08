@@ -39,8 +39,11 @@ export function AssetSection({
           <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
           {bullets?.length ? (
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-              {bullets.map((text) => (
-                <li key={text} className="text-body text-ink-body flex items-start gap-2.5">
+              {bullets.map((text, index) => (
+                <li
+                  key={`${String(index)}-${text}`}
+                  className="text-body text-ink-body flex items-start gap-2.5"
+                >
                   <Check
                     aria-hidden
                     className="text-accent-text mt-1 size-4 shrink-0"

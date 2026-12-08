@@ -19,7 +19,7 @@ export function ResetForm({ token, signInHref }: { token: string; signInHref: st
         <div className="flex flex-col gap-4">
           <p>{t('notices.passwordChanged')}</p>
           <p>
-            <a href={signInHref} className="text-accent underline underline-offset-4">
+            <a href={signInHref} className="text-accent-text underline underline-offset-4">
               {t('signIn')}
             </a>
           </p>

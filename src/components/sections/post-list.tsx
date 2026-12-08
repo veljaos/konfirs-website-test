@@ -69,7 +69,7 @@ export function PostList({
                 .join(' · ')}
             </p>
             <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
-              <a href={localePath(`/blog/${post.slug}`, locale)} className="hover:text-accent">
+              <a href={localePath(`/blog/${post.slug}`, locale)} className="hover:text-accent-text">
                 {post.title}
               </a>
             </CardTitle>
@@ -88,7 +88,7 @@ export function PostList({
       </ul>
       {seeAllHref ? (
         <p className="mt-8">
-          <a href={seeAllHref} className="text-accent underline underline-offset-4">
+          <a href={seeAllHref} className="text-accent-text underline underline-offset-4">
             {labels.seeAll}
           </a>
         </p>

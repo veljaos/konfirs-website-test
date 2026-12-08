@@ -43,6 +43,12 @@ export function ReportExample({
   level?: 1 | 2;
   anchor?: string | null;
 }) {
+  // A card sits one step under the section's own heading, so a hero section
+  // (whose heading is the page's h1) gives its cards h2 and an ordinary
+  // section gives them h3. Skipping a level is the one accessibility fault
+  // Lighthouse still catches on a page that otherwise scores 100.
+  const CardHeading = level === 1 ? 'h2' : 'h3';
+
   return (
     <Section anchor={anchor}>
       <SectionHeading
@@ -79,7 +85,7 @@ export function ReportExample({
                 </div>
               ) : null}
               <div className="flex flex-1 flex-col gap-3 p-8">
-                <h3 className="text-h3 text-ink font-semibold">{card.title}</h3>
+                <CardHeading className="text-h3 text-ink font-semibold">{card.title}</CardHeading>
                 {card.text ? <p className="text-body text-ink-body">{card.text}</p> : null}
                 {card.forWhom ? <p className="text-small text-ink-muted">{card.forWhom}</p> : null}
                 {card.demoUrl && card.ctaLabel ? (

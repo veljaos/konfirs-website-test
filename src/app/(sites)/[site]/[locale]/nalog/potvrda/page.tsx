@@ -60,7 +60,7 @@ export default async function VerifyPage({
           <p className="mt-6">
             <Link
               href={localePath('/nalog/prijava', locale)}
-              className="text-accent underline underline-offset-4"
+              className="text-accent-text underline underline-offset-4"
             >
               {t('signIn')}
             </Link>

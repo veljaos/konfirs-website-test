@@ -84,7 +84,31 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'thirdAsset',
   'key',
   'demoUrl',
+  // A link inside rich text keeps its settings in a plain `fields` object,
+  // which carries no version number and so is not recognised as a node.
+  'linkType',
+  'relationTo',
+  'rel',
+  'target',
 ]);
+
+/**
+ * The only two keys in a rich-text node that hold reading matter. Everything
+ * else a node carries is machine vocabulary: the `tag` of a heading, the
+ * `listType` of a list, `direction`, `format`, `mode`, `style`, the
+ * `language` of a code block. A converted `h2` becomes `х2`, which is not a
+ * tag any renderer knows, and the page answers 500 -- which is exactly what
+ * every article did in Cyrillic until this was written.
+ */
+const LEXICAL_TEXT_KEYS = new Set(['text', 'altText']);
+
+/**
+ * A rich-text node, as the editor stores it: a kind and a format version.
+ * Payload documents have neither together, so nothing else is caught by it.
+ */
+function isLexicalNode(value: Record<string, unknown>): boolean {
+  return typeof value.type === 'string' && typeof value.version === 'number';
+}
 
 /**
  * A machine value is a single word, or a list of them. The key names above
@@ -110,8 +134,25 @@ function convert(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(convert);
   if (value && typeof value === 'object') {
     if (value instanceof Date) return value;
+    const record = value as Record<string, unknown>;
     const out: Record<string, unknown> = {};
-    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+
+    // A rich-text node is read the other way round: a string is machine
+    // vocabulary unless it is named as reading matter. A node can hold a
+    // Payload block in `fields`, so the walk carries on as usual beneath it.
+    if (isLexicalNode(record)) {
+      for (const [key, item] of Object.entries(record)) {
+        out[key] =
+          typeof item === 'string'
+            ? LEXICAL_TEXT_KEYS.has(key)
+              ? latinToCyrillic(item)
+              : item
+            : convert(item);
+      }
+      return out;
+    }
+
+    for (const [key, item] of Object.entries(record)) {
       out[key] = NEVER_CONVERTED_KEYS.has(key) && isMachineValue(item) ? item : convert(item);
     }
     return out;

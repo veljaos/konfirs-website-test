@@ -97,7 +97,7 @@ export default async function BalanceGuidePage({
             <li>
               <Link
                 href={localePath('/recnik', locale)}
-                className="text-accent underline underline-offset-4"
+                className="text-accent-text underline underline-offset-4"
               >
                 {t('next.glossary')}
               </Link>
@@ -106,7 +106,7 @@ export default async function BalanceGuidePage({
               <li>
                 <Link
                   href={localePath(`/blog/serija/${SERIES_SLUG}`, locale)}
-                  className="text-accent underline underline-offset-4"
+                  className="text-accent-text underline underline-offset-4"
                 >
                   {t('next.series')}
                 </Link>

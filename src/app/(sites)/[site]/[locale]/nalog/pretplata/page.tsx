@@ -161,7 +161,7 @@ export default async function SubscriptionPage({
         <p className="mt-12">
           <Link
             href={localePath('/nalog', locale)}
-            className="text-accent underline underline-offset-4"
+            className="text-accent-text underline underline-offset-4"
           >
             {account('overview')}
           </Link>

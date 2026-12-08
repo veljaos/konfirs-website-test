@@ -25,8 +25,8 @@ export function Faq({ variant = 'accordion', eyebrow, heading, intro, items, anc
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
       {variant === 'plain' ? (
         <dl className="measure flex flex-col gap-8">
-          {items.map((item) => (
-            <div key={item.question}>
+          {items.map((item, index) => (
+            <div key={`${String(index)}-${item.question}`}>
               <dt className="text-lg font-medium">{item.question}</dt>
               <dd className="mt-2 text-ink-body">{item.answer}</dd>
             </div>
@@ -35,7 +35,7 @@ export function Faq({ variant = 'accordion', eyebrow, heading, intro, items, anc
       ) : (
         <Accordion type="single" collapsible className="measure border-t border-border">
           {items.map((item, index) => (
-            <AccordionItem key={item.question} value={`item-${index}`}>
+            <AccordionItem key={`item-${String(index)}`} value={`item-${String(index)}`}>
               <AccordionTrigger>{item.question}</AccordionTrigger>
               <AccordionContent>{item.answer}</AccordionContent>
             </AccordionItem>

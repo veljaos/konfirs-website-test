@@ -19,6 +19,19 @@ const FOCUSED = [
   /^\/nalog\/lozinka$/,
 ];
 
+/**
+ * The path as the patterns above expect it: without the query.
+ *
+ * `requestContext` carries the whole address, query and all, because the
+ * script and language switchers have to put a reader back where they found
+ * them. Matched whole, `/nalog/registracija?pismo=cir` is not
+ * `/nalog/registracija`, so the Cyrillic sign-up page was wrapped in the
+ * site shell as well as its own, and answered with two main landmarks.
+ */
+function withoutQuery(path: string): string {
+  return path.split('?')[0] ?? '/';
+}
+
 export default async function SiteLayout({
   children,
   params,
@@ -31,7 +44,8 @@ export default async function SiteLayout({
   setRequestLocale(locale);
 
   const { path } = await requestContext();
-  if (FOCUSED.some((pattern) => pattern.test(path))) return <>{children}</>;
+  const bare = withoutQuery(path);
+  if (FOCUSED.some((pattern) => pattern.test(bare))) return <>{children}</>;
 
   return <SiteShell>{children}</SiteShell>;
 }

@@ -40,12 +40,12 @@ export function SeriesNav({
           className="group flex items-start gap-3 text-sm"
           rel="prev"
         >
-          <ArrowLeft className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+          <ArrowLeft className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden />
           <span>
             <span className="block text-xs uppercase tracking-wide text-ink-body">
               {labels.previous}
             </span>
-            <span className="group-hover:text-accent">{previous.title}</span>
+            <span className="group-hover:text-accent-text">{previous.title}</span>
           </span>
         </a>
       ) : (
@@ -61,15 +61,15 @@ export function SeriesNav({
             <span className="block text-xs uppercase tracking-wide text-ink-body">
               {labels.next}
             </span>
-            <span className="group-hover:text-accent">{next.title}</span>
+            <span className="group-hover:text-accent-text">{next.title}</span>
           </span>
-          <ArrowRight className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+          <ArrowRight className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden />
         </a>
       ) : null}
       <p className="text-xs text-ink-body md:col-span-2">
         <a
           href={localePath(`/blog/serija/${seriesSlug}`, locale)}
-          className="underline underline-offset-4 hover:text-accent"
+          className="underline underline-offset-4 hover:text-accent-text"
         >
           {labels.seeAll}: {seriesTitle}
         </a>

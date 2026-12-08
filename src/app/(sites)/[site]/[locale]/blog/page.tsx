@@ -81,7 +81,7 @@ export default async function BlogIndex({
               <a
                 href={pageHref(loc, page - 1)}
                 rel="prev"
-                className="text-accent underline underline-offset-4"
+                className="text-accent-text underline underline-offset-4"
               >
                 {index('newer')}
               </a>
@@ -95,7 +95,7 @@ export default async function BlogIndex({
               <a
                 href={pageHref(loc, page + 1)}
                 rel="next"
-                className="text-accent underline underline-offset-4"
+                className="text-accent-text underline underline-offset-4"
               >
                 {index('older')}
               </a>

@@ -50,7 +50,7 @@ export function OrderForm({
         <p>
           <a
             href={proformaHref.replace('{number}', state.number)}
-            className="text-accent underline underline-offset-4"
+            className="text-accent-text underline underline-offset-4"
           >
             {t('openProforma', { number: state.number })}
           </a>

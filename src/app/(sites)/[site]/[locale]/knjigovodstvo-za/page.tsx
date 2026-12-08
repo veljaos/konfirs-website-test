@@ -47,7 +47,7 @@ export default async function IndustriesIndex({
               <h2 className="text-lg">
                 <a
                   href={localePath(`/knjigovodstvo-za/${String(row.slug)}`, locale)}
-                  className="underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline"
+                  className="underline decoration-1 underline-offset-4 hover:text-accent-text hover:no-underline"
                 >
                   {String(row.name ?? '')}
                 </a>

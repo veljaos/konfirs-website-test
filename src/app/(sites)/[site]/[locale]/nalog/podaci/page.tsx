@@ -55,7 +55,7 @@ export default async function DataPage({
             {/* A file, not a page: next/link would prefetch a download and
                 the route sets its own content-disposition. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/api/moji-podaci" className="text-accent underline underline-offset-4">
+            <a href="/api/moji-podaci" className="text-accent-text underline underline-offset-4">
               <Download className="me-1 inline size-4" aria-hidden />
               {t('copyAction')}
             </a>
@@ -82,7 +82,7 @@ export default async function DataPage({
         <p className="mt-12">
           <Link
             href={localePath('/nalog', locale)}
-            className="text-accent underline underline-offset-4"
+            className="text-accent-text underline underline-offset-4"
           >
             {account('overview')}
           </Link>

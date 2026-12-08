@@ -56,14 +56,14 @@ export default async function GlossaryIndex({
       {groups.length ? (
         groups.map(([letter, terms]) => (
           <Section key={letter} spacing="tight" anchor={`slovo-${letter}`}>
-            <h2 className="mb-4 font-heading text-xl text-accent">{letter}</h2>
+            <h2 className="mb-4 font-heading text-xl text-accent-text">{letter}</h2>
             <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">
               {terms.map((term) => (
                 <div key={String(term.id)}>
                   <dt className="font-medium">
                     <a
                       href={localePath(`/recnik/${String(term.slug)}`, locale)}
-                      className="underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline"
+                      className="underline decoration-1 underline-offset-4 hover:text-accent-text hover:no-underline"
                     >
                       {String(term.term ?? '')}
                     </a>

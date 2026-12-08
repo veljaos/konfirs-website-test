@@ -85,7 +85,7 @@ export default async function GlossaryTerm({
                   <li key={String(entry.id)}>
                     <a
                       href={localePath(`/recnik/${String(entry.slug)}`, locale)}
-                      className="text-accent underline underline-offset-4"
+                      className="text-accent-text underline underline-offset-4"
                     >
                       {String(entry.term)}
                     </a>
@@ -99,7 +99,7 @@ export default async function GlossaryTerm({
           <p className="mt-10">
             <a
               href={localePath('/recnik', locale)}
-              className="text-sm text-accent underline underline-offset-4"
+              className="text-sm text-accent-text underline underline-offset-4"
             >
               {t('backToIndex')}
             </a>

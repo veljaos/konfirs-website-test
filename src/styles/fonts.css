@@ -88,3 +88,40 @@
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
 }
+
+/*
+ * Two faces nobody sees, and the reason a heading no longer jumps.
+ *
+ * Until Outfit arrives the browser sets the page in Arial, whose letters are
+ * a little wider and whose ascent is a little shorter. A long heading then
+ * wraps differently before and after the swap, the page below it moves, and
+ * Lighthouse records the move as layout shift. The numbers here were
+ * measured in the browser, at 100px, against this very page: Outfit sets the
+ * sample string 2.16% narrower than Arial, and its ascent and descent are
+ * 1.00em and 0.26em of the square.
+ *
+ * So Arial is re-described in Outfit's own measurements and put into the
+ * stack ahead of itself. The first paint is already the right size, the swap
+ * changes the shape of the letters and nothing else, and the shift is zero.
+ *
+ * `local(…)` means no file is fetched. If a machine has neither name the
+ * face is simply skipped and the stack falls through to the next entry.
+ */
+
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 97.84%;
+  ascent-override: 102.2%;
+  descent-override: 26.57%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 93.61%;
+  ascent-override: 95.07%;
+  descent-override: 23.5%;
+  line-gap-override: 0%;
+}

@@ -86,7 +86,7 @@ export default async function DownloadsPage({
                     </div>
                     <a
                       href={`/api/download/${String(document.id)}`}
-                      className="shrink-0 text-accent underline underline-offset-4"
+                      className="shrink-0 text-accent-text underline underline-offset-4"
                     >
                       <Download className="me-1 inline size-4" aria-hidden />
                       {t('download')}
@@ -106,7 +106,7 @@ export default async function DownloadsPage({
               <p className="mt-2">
                 <Link
                   href={localePath('/nalog/podaci', locale)}
-                  className="text-accent underline underline-offset-4"
+                  className="text-accent-text underline underline-offset-4"
                 >
                   {account('data')}
                 </Link>
@@ -131,7 +131,7 @@ export default async function DownloadsPage({
         <p className="mt-12">
           <Link
             href={localePath('/nalog', locale)}
-            className="text-accent underline underline-offset-4"
+            className="text-accent-text underline underline-offset-4"
           >
             {account('overview')}
           </Link>

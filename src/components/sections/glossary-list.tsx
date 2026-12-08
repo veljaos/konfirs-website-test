@@ -45,7 +45,10 @@ export function GlossaryList({
           {entries.map((entry) => (
             <div key={entry.id}>
               <dt className="font-medium">
-                <a href={localePath(`/recnik/${entry.slug}`, locale)} className="hover:text-accent">
+                <a
+                  href={localePath(`/recnik/${entry.slug}`, locale)}
+                  className="hover:text-accent-text"
+                >
                   {entry.term}
                 </a>
               </dt>
@@ -59,7 +62,7 @@ export function GlossaryList({
             .sort(([a], [b]) => a.localeCompare(b, 'sr-Latn'))
             .map(([letter, items]) => (
               <section key={letter}>
-                <h3 className="mb-4 border-b border-border pb-2 font-heading text-xl text-accent">
+                <h3 className="mb-4 border-b border-border pb-2 font-heading text-xl text-accent-text">
                   {letter}
                 </h3>
                 <dl className="grid gap-5 md:grid-cols-2">
@@ -68,7 +71,7 @@ export function GlossaryList({
                       <dt className="font-medium">
                         <a
                           href={localePath(`/recnik/${entry.slug}`, locale)}
-                          className="hover:text-accent"
+                          className="hover:text-accent-text"
                         >
                           {entry.term}
                         </a>

@@ -35,7 +35,7 @@ export interface QuestionnaireProps {
   locale: string;
   /** The things the office asks for by name; see lib/forms/asks. */
   asks: readonly string[];
-  privacyHref?: string;
+  privacyHref: string;
   accountHref?: string;
   sourceUrl?: string;
 }
@@ -103,7 +103,7 @@ export function Questionnaire({
   site,
   locale,
   asks,
-  privacyHref = '/pravno/privatnost',
+  privacyHref,
   accountHref = '/nalog/upiti',
   sourceUrl,
 }: QuestionnaireProps) {

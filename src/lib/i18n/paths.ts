@@ -19,6 +19,27 @@ export function absoluteUrl(path: string, site: SiteKey, locale: Locale = DEFAUL
   return `${siteOrigin(site)}${localePath(path, locale)}`;
 }
 
+/**
+ * One of the three legal pages, from wherever it is linked.
+ *
+ * The privacy policy, the terms and the cookie page are written once and
+ * live on konfirs.com. Five copies would drift apart, and a visitor who
+ * reads the policy on Liro and the policy on Insights has to find the same
+ * sentences. So a host that is not www links to them absolutely, and www
+ * links to them as it links to any of its own pages.
+ *
+ * Every consent line in every form goes through this. A form that built the
+ * path itself is how four hosts came to link to a page that answers 404.
+ */
+export function legalUrl(path: string, site: SiteKey, locale: Locale = DEFAULT_LOCALE): string {
+  return site === 'www' ? localePath(path, locale) : absoluteUrl(path, 'www', locale);
+}
+
+/** The path of the privacy policy, which is what the forms ask for. */
+export function privacyUrl(site: SiteKey, locale: Locale = DEFAULT_LOCALE): string {
+  return legalUrl('/pravno/privatnost', site, locale);
+}
+
 /** The same path with the script query added, for the script switcher. */
 export function withScript(path: string, script: Script): string {
   const [base = '/', query = ''] = path.split('?');

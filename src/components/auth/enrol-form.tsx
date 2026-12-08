@@ -54,7 +54,7 @@ export function EnrolForm({
           />
 
           <details className="text-small">
-            <summary className="text-accent cursor-pointer underline underline-offset-4">
+            <summary className="text-accent-text cursor-pointer underline underline-offset-4">
               {t('secretAsText')}
             </summary>
             <p className="text-ink mt-2 font-mono tracking-widest break-all">{secretText}</p>

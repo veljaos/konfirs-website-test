@@ -38,35 +38,52 @@ export async function AuthPanel({ children }: { children: React.ReactNode }) {
 
       <div className="grid min-h-dvh lg:grid-cols-2">
         <div className="bg-surface-sunken flex flex-col px-5 py-6 sm:px-10">
-          <Link
-            href={localePath('/', locale)}
-            className="inline-flex self-start"
-            aria-label="Konfirs"
-          >
-            <Wordmark site={site} height={22} />
-          </Link>
+          {/*
+            The wordmark and the Liro card are a header and a footer, not
+            two stray links: every piece of a page has to sit inside a
+            landmark, or a screen reader has no way to skip past it.
+          */}
+          <header>
+            <Link
+              href={localePath('/', locale)}
+              className="inline-flex self-start"
+              aria-label="Konfirs"
+            >
+              <Wordmark site={site} height={22} />
+            </Link>
+          </header>
 
           <main id="content" className="flex flex-1 items-center py-12">
             <div className="w-full max-w-[26rem]">{children}</div>
           </main>
 
-          <a
-            href={liro}
-            className="border-border bg-surface hover:border-outline-hover inline-flex max-w-[26rem] items-center gap-3 rounded-lg border p-3 no-underline"
-          >
-            <LiroMark />
-            <span>
-              <strong className="text-small text-ink block leading-snug font-medium">
-                {t('auth.liroCardTitle')}
-              </strong>
-              <span className="text-small text-ink-body block leading-snug">
-                {t('auth.liroCardBody')} →
+          <footer>
+            <a
+              href={liro}
+              className="border-border bg-surface hover:border-outline-hover inline-flex max-w-[26rem] items-center gap-3 rounded-lg border p-3 no-underline"
+            >
+              <LiroMark />
+              <span>
+                <strong className="text-small text-ink block leading-snug font-medium">
+                  {t('auth.liroCardTitle')}
+                </strong>
+                <span className="text-small text-ink-body block leading-snug">
+                  {t('auth.liroCardBody')} →
+                </span>
               </span>
-            </span>
-          </a>
+            </a>
+          </footer>
         </div>
 
-        <div className="gradient-mesh relative hidden items-center justify-center p-10 lg:flex">
+        {/*
+          Decoration, and invented decoration at that: the rows are a picture
+          of an office, not a reader's own work. It is kept out of the
+          accessibility tree rather than read out as if it meant something.
+        */}
+        <div
+          className="gradient-mesh relative hidden items-center justify-center p-10 lg:flex"
+          aria-hidden="true"
+        >
           <OfficeCard
             title={t('auth.illustrationTitle')}
             rows={[

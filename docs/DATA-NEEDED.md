@@ -225,7 +225,21 @@ The calendar and its iCal feed are built and empty of real dates.
 
 ---
 
-## 10. Five real PIB numbers
+## 10. English, if it is wanted at all
+
+Everything English needs is built: the `/en/...` routing, the interface
+catalogue, the Payload locale, and a sitemap that lists an English version
+of a page the moment one exists. Not one page, post, glossary entry or
+course has English text, so the language switch is not shown and no English
+`hreflang` is emitted -- a switch that leads to 404 is worse than no switch.
+
+Two questions, then: is English wanted, and for which pages? The home page,
+Liro and a contact route would be a sensible first set. Adding `'en'` to
+`OFFERED_LOCALES` is one line, on the day the first page is translated.
+
+---
+
+## 11. Five real PIB numbers
 
 Any five publicly listed tax numbers of real companies. They go into a test
 that proves the control-digit check is right. Three are in there now and the
@@ -234,7 +248,7 @@ rule until you confirm them.
 
 ---
 
-## 11. Infrastructure — needed to deploy, never in the repository
+## 12. Infrastructure — needed to deploy, never in the repository
 
 These go in `.env` on the server, and nowhere else. Do not send them in a
 message if you can avoid it; put them straight on the machine.

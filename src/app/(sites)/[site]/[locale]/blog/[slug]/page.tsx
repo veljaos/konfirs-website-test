@@ -178,7 +178,7 @@ export default async function PostOrCategory({
               {categoryRow ? (
                 <a
                   href={localePath(`/blog/${String(categoryRow.slug ?? '')}`, loc)}
-                  className="text-accent underline underline-offset-4"
+                  className="text-accent-text underline underline-offset-4"
                 >
                   {String(categoryRow.name ?? '')}
                 </a>

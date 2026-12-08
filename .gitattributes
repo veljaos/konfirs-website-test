@@ -1,0 +1,35 @@
+# Line endings.
+#
+# The server is Linux and the work is done on Windows, so the repository
+# decides rather than whichever machine last touched a file: everything is
+# stored with LF, and git checks out LF on Linux and macOS. A Windows
+# checkout also gets LF — every editor on Windows has read LF for years,
+# and a file that is LF in the repository and CRLF on disk is a file that
+# shows up as changed in every diff.
+* text=auto eol=lf
+
+# Files that are not text and must never be touched.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.zip   binary
+
+# A shell script with CRLF does not run. This is belt and braces beside the
+# rule above, because it is the one that breaks silently on the server.
+*.sh text eol=lf
+
+# A Windows batch file is the one thing that does need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# The lockfile is generated: a diff of it is noise in a review.
+pnpm-lock.yaml -diff linguist-generated

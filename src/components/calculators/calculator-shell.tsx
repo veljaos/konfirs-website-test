@@ -134,9 +134,9 @@ export function CalculatorShell({
             className="rounded-[var(--radius-lg)] border border-border bg-surface p-5"
             aria-live="polite"
           >
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
               {t('result')}
-            </h3>
+            </h2>
             {rows.map((row, position) => (
               <React.Fragment key={`${row.group ?? ''}-${row.label}`}>
                 {row.group && row.group !== rows[position - 1]?.group ? (
@@ -176,9 +176,9 @@ export function CalculatorShell({
 
       {assumptions?.length ? (
         <section className="measure">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-body">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-body">
             {t('assumptions')}
-          </h3>
+          </h2>
           <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-body">
             {assumptions.map((key) => (
               <li key={key}>{assume(key)}</li>

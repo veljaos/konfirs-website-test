@@ -7,20 +7,61 @@ and the courses (`akademija.konfirs.com`).
 
 ## Start here
 
-```bash
+You need Node 22 or newer, pnpm, and Docker Desktop (Windows) or Docker
+(Linux). The database is a container, so nothing is installed on the machine
+but Node.
+
+Every command below is one line. Nothing wraps, nothing continues onto the
+next line, and nothing needs a shell that is not the one you already have:
+they paste into PowerShell and into bash exactly as they are.
+
+**Windows, in PowerShell:**
+
+```powershell
 pnpm install
-cp .env.example .env
-createdb -O konfirs konfirs
-psql -d konfirs -c 'CREATE EXTENSION vector; CREATE EXTENSION pg_trgm; CREATE EXTENSION unaccent;'
+Copy-Item .env.example .env
+docker run --name konfirs-db -e POSTGRES_USER=konfirs -e POSTGRES_PASSWORD=konfirs -e POSTGRES_DB=konfirs -p 5432:5432 -d pgvector/pgvector:pg16
+```
+
+```powershell
+docker exec konfirs-db psql -U konfirs -d konfirs -c "CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent;"
+```
+
+```powershell
 pnpm seed
 pnpm dev
 ```
 
+**Linux or macOS, in bash:**
+
+```bash
+pnpm install
+cp .env.example .env
+docker run --name konfirs-db -e POSTGRES_USER=konfirs -e POSTGRES_PASSWORD=konfirs -e POSTGRES_DB=konfirs -p 5432:5432 -d pgvector/pgvector:pg16
+```
+
+```bash
+docker exec konfirs-db psql -U konfirs -d konfirs -c "CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent;"
+```
+
+```bash
+pnpm seed
+pnpm dev
+```
+
+The container keeps its data between restarts. After the first time, start it
+again with `docker start konfirs-db`; `docker rm -f konfirs-db` throws the
+database away and the steps above build it again from nothing.
+
 Then open http://www.konfirs.localhost:3000 — every `*.localhost` name
-resolves to 127.0.0.1 on its own, so the other four hosts need no setup
-either. The seed prints the administrator's e-mail, first password and TOTP
-secret once; put the secret into an authenticator app before the first
-login.
+resolves to 127.0.0.1 on its own, on Windows as on Linux, so the other four
+hosts need no setup either. The seed prints the administrator's e-mail, first
+password and TOTP secret once; put the secret into an authenticator app
+before the first login.
+
+`.env.example` is written for a machine you work on: `NEXT_PUBLIC_SITE_SCHEME`
+is `http` and `COOKIE_DOMAIN` is empty, which is what makes the local login
+work. Both change on the server, and the file says where.
 
 ## The documentation
 

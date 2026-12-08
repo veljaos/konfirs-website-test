@@ -30,7 +30,7 @@ export const AccordionTrigger = React.forwardRef<
         ref={ref}
         className={cn(
           'flex min-h-11 flex-1 items-center justify-between gap-4 py-4 text-start text-lg font-medium',
-          'transition-colors duration-[var(--duration-touch)] hover:text-accent',
+          'transition-colors duration-[var(--duration-touch)] hover:text-accent-text',
           '[&[data-state=open]>svg]:rotate-180',
           className,
         )}

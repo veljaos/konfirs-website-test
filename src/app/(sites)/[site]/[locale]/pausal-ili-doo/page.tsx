@@ -91,7 +91,7 @@ export default async function ChooserPage({
               <p className="mt-6 text-sm">
                 <Link
                   href={`${base}${withAnswer(answers, previousStep(step), null)}`}
-                  className="text-accent underline underline-offset-4"
+                  className="text-accent-text underline underline-offset-4"
                 >
                   {t('change')}
                 </Link>
@@ -148,7 +148,7 @@ export default async function ChooserPage({
                     <dd>
                       <Link
                         href={`${base}${withAnswer(answers, each, null)}`}
-                        className="text-accent underline underline-offset-4"
+                        className="text-accent-text underline underline-offset-4"
                       >
                         {t('change')}
                       </Link>

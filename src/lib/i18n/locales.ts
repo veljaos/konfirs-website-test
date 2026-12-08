@@ -54,5 +54,22 @@ export function isScript(value: string | undefined): value is Script {
   return !!value && (SCRIPTS as readonly string[]).includes(value);
 }
 
+/**
+ * The locales a reader is offered, which is not the same as the locales the
+ * platform can serve.
+ *
+ * Everything English needs is in place: the catalogue in `messages/en.json`,
+ * the `/en/...` routing, the Payload locale, and a sitemap that lists an
+ * English alternate for each document that has one. What is missing is the
+ * documents. Not one page, post, glossary entry or course has English text,
+ * so a language switch offered to a reader led to a 404 on every article and
+ * told a search engine about pages that are not there.
+ *
+ * So the switch is not shown and no English hreflang is emitted. Add `'en'`
+ * here on the day the first English document is published; nothing else has
+ * to change.
+ */
+export const OFFERED_LOCALES: readonly Locale[] = ['sr'];
+
 /** Locales other than the default carry their code as the first path segment. */
 export const PREFIXED_LOCALES: readonly Locale[] = LOCALES.filter((l) => l !== DEFAULT_LOCALE);

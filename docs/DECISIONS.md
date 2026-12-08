@@ -865,3 +865,58 @@ The answers go into the envelope, the engine draws the file, and the
 response ends. Only the fact that a document was made is recorded, as a
 download is. A decision about who will be on an inventory commission is not
 ours to keep.
+
+## Node stays on the Jod line, 22
+
+The brief asks for the latest Node LTS. Three lines are in LTS today: 26
+(Lithium), 24 (Krypton) and 22 (Jod). `.nvmrc` says 22, and `engines`
+accepts anything from 22.18.0 up, so a newer runtime is not refused.
+
+The reason is that 22 is the only line this repository has actually been
+run on: the whole suite, the production build and the end-to-end walk are
+green on 22.23.5, and this machine has no other runtime to try. Pinning CI
+to a line nobody here has built on would mean claiming a check that was
+never made. Moving up is one line in `.nvmrc`; it should be done on a
+machine where the build can be watched.
+
+## The fallback font is re-described in Outfit's measurements
+
+Until Outfit arrives the browser sets the page in Arial, whose letters are
+wider and whose ascent is shorter. A long heading wrapped one way before the
+swap and another way after it, so the page below moved: 0.043 of layout
+shift on every page, which is small but is not nothing.
+
+Two faces nobody sees now sit in the stack: `Outfit Fallback` and `Space
+Grotesk Fallback`, each a `local('Arial')` with `size-adjust`,
+`ascent-override` and `descent-override` set to the brand font's own
+measurements. The numbers were measured in the browser rather than guessed.
+The first paint is the right size, the swap changes the shape of the letters
+and nothing else, and layout shift is zero on every page.
+
+## A link is `--accent-text`, never `--accent`
+
+The two are the same colour in the light themes and different in the dark
+ones, which is the whole point of having both: `#2b59c3` on the Insights
+black is a contrast ratio of 2.9, and a reader has to work to see it.
+Sixty-five class names said `text-accent`; every one that colours text now
+says `text-accent-text`. Nothing changed on konfirs.com or the academy,
+because there the two values are equal.
+
+## English is built and not offered
+
+The routing, the catalogue, the Payload locale and the sitemap all handle
+English. What does not exist is a single English document. So the language
+switch pointed at `/en/...` addresses that answered 404, and the pages told
+a search engine the same thing through `hreflang`.
+
+`OFFERED_LOCALES` now holds only Serbian. The switch is not drawn and no
+English alternate is emitted. Add `'en'` to that one list on the day the
+first English page is published.
+
+## A card links only where the page it names exists
+
+Case studies belong to a host. Insights keeps one on its report-examples
+page but has no studies section, so the card's title there is read rather
+than followed. A card that links to a 404 is worse than a card that does
+not link, and the component asks `serves(site, 'studije')` rather than
+trusting that someone remembered.

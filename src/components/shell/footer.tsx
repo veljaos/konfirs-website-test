@@ -1,6 +1,6 @@
 import { ALL_SITES, siteOrigin, type SiteConfig } from '@/lib/site';
 import type { Locale, Script } from '@/lib/i18n/locales';
-import { localePath } from '@/lib/i18n/paths';
+import { legalUrl } from '@/lib/i18n/paths';
 import { Wordmark } from './wordmark';
 import { ScriptSwitcher } from './script-switcher';
 import { LocaleSwitcher } from './locale-switcher';
@@ -137,7 +137,7 @@ export function Footer({
                 ].map((entry) => (
                   <li key={entry.href}>
                     <a
-                      href={legalHref(entry.href, locale, site.key)}
+                      href={legalUrl(entry.href, site.key, locale)}
                       className="text-ink-muted hover:text-accent-text no-underline"
                     >
                       {entry.label}
@@ -163,14 +163,4 @@ export function Footer({
       </div>
     </footer>
   );
-}
-
-/**
- * The legal pages are written once and live on the main host; the other hosts
- * link to them there. One policy, one address, so a change cannot be made in
- * one place and forgotten in four.
- */
-function legalHref(path: string, locale: Locale, site: string): string {
-  const withLocale = localePath(path, locale);
-  return site === 'www' ? withLocale : `${siteOrigin('www')}${withLocale}`;
 }

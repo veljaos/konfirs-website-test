@@ -99,7 +99,7 @@ export function RegisterForm({ locale, privacyHref }: { locale: string; privacyH
             <span>
               {t.rich('consentLabel', {
                 privacy: (chunks) => (
-                  <a href={privacyHref} className="text-accent underline underline-offset-4">
+                  <a href={privacyHref} className="text-accent-text underline underline-offset-4">
                     {chunks}
                   </a>
                 ),

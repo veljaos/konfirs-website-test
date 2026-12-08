@@ -90,8 +90,8 @@ export function PriceList({
             ) : null}
             {plan.features?.length ? (
               <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-                {plan.features.map((text) => (
-                  <li key={text} className="text-small text-ink-body">
+                {plan.features.map((text, index) => (
+                  <li key={`${plan.key}-${String(index)}`} className="text-small text-ink-body">
                     {text}
                   </li>
                 ))}

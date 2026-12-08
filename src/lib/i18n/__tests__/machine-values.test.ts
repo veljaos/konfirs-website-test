@@ -66,4 +66,78 @@ describe('machine values survive transliteration', () => {
     expect(converted.access).toBe('public');
     expect(converted.title).toBe('Читање биланса');
   });
+  it('converts the words of a rich-text node and none of its vocabulary', () => {
+    interface Node {
+      type: string;
+      version: number;
+      children?: Node[];
+      fields?: Record<string, unknown>;
+      [key: string]: unknown;
+    }
+
+    const child = (node: Node, index: number): Node => {
+      const found = node.children?.[index];
+      if (!found) throw new Error(`no child ${String(index)}`);
+      return found;
+    };
+
+    const body: { root: Node } = {
+      root: {
+        type: 'root',
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        version: 1,
+        children: [
+          {
+            type: 'heading',
+            tag: 'h2',
+            direction: 'ltr',
+            format: '',
+            version: 1,
+            children: [{ type: 'text', text: 'Kada paušal pobeđuje', mode: 'normal', version: 1 }],
+          },
+          {
+            type: 'list',
+            listType: 'bullet',
+            tag: 'ul',
+            version: 1,
+            children: [
+              {
+                type: 'listitem',
+                version: 1,
+                children: [{ type: 'text', text: 'Mali troškovi', mode: 'normal', version: 1 }],
+              },
+            ],
+          },
+          {
+            type: 'link',
+            version: 3,
+            fields: { linkType: 'custom', url: '/upitnik', newTab: false },
+            children: [{ type: 'text', text: 'Upitnik', version: 1 }],
+          },
+        ],
+      },
+    };
+
+    const converted = applyScript(body, 'sr', 'cir');
+    const heading = child(converted.root, 0);
+    const list = child(converted.root, 1);
+    const link = child(converted.root, 2);
+
+    // The tag is what broke every article in Cyrillic: `h2` became `х2`,
+    // which is not a tag any renderer knows, and the page answered 500.
+    expect(heading.tag).toBe('h2');
+    expect(heading.direction).toBe('ltr');
+    expect(child(heading, 0).text).toBe('Када паушал побеђује');
+    expect(child(heading, 0).mode).toBe('normal');
+
+    expect(list.listType).toBe('bullet');
+    expect(list.tag).toBe('ul');
+    expect(child(child(list, 0), 0).text).toBe('Мали трошкови');
+
+    expect(link.fields?.linkType).toBe('custom');
+    expect(link.fields?.url).toBe('/upitnik');
+    expect(child(link, 0).text).toBe('Упитник');
+  });
 });

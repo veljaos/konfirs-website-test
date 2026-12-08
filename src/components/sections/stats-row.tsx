@@ -23,8 +23,8 @@ export function StatsRow({ variant = 'three', eyebrow, heading, stats, anchor }:
               : 'sm:grid-cols-3',
         )}
       >
-        {stats.map((stat) => (
-          <div key={stat.label} className="border-s-2 border-accent ps-4">
+        {stats.map((stat, index) => (
+          <div key={`${String(index)}-${stat.label}`} className="border-s-2 border-accent ps-4">
             <dt className="text-sm text-ink-body">{stat.label}</dt>
             {/* The note belongs inside the dd: a dl may hold only dt and dd
                 pairs, and a paragraph between them is not one. */}

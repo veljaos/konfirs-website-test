@@ -100,7 +100,7 @@ export default async function LessonPage({
 
         <div className="measure">
           <p className="text-sm">
-            <Link href={coursePath} className="text-accent underline underline-offset-4">
+            <Link href={coursePath} className="text-accent-text underline underline-offset-4">
               {String(courseRow.title ?? '')}
             </Link>
           </p>
@@ -140,19 +140,19 @@ export default async function LessonPage({
           {previous ? (
             <Link
               href={localePath(`/kursevi/${slug}/${previous}`, locale)}
-              className="text-accent underline underline-offset-4"
+              className="text-accent-text underline underline-offset-4"
             >
               {t('previousLesson')}
             </Link>
           ) : (
-            <Link href={coursePath} className="text-accent underline underline-offset-4">
+            <Link href={coursePath} className="text-accent-text underline underline-offset-4">
               {t('backToCourse')}
             </Link>
           )}
           {next ? (
             <Link
               href={localePath(`/kursevi/${slug}/${next}`, locale)}
-              className="text-accent underline underline-offset-4"
+              className="text-accent-text underline underline-offset-4"
             >
               {t('nextLesson')}
             </Link>

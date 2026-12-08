@@ -8,7 +8,7 @@ import { isCalculatorKind } from '@/lib/calculators/kinds';
 import { currentYear, PARAMETERS_USED } from '@/lib/calculators/parameters';
 import { resolveParameters } from '@/lib/calculators/resolve';
 import { isLocale } from '@/lib/i18n/locales';
-import { localePath } from '@/lib/i18n/paths';
+import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { latestList } from '@/lib/nbs/store';
 import { payloadClient } from '@/lib/payload/client';
@@ -57,7 +57,7 @@ export default async function CalculatorPage({
   const t = await getTranslations('calculatorsPage');
   const others = await listByCollection('calculators', { site, locale, limit: 12 });
   const name = String(row.name ?? '');
-  const privacyHref = localePath('/pravno/privatnost', locale);
+  const privacyHref = privacyUrl(site, locale);
 
   return (
     <>

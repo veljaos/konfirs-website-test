@@ -7,7 +7,7 @@ import { Section, SectionHeading } from './section';
 import { cn } from '@/lib/cn';
 import { LEAD_KIND_META, type LeadKind } from '@/lib/forms/kinds';
 import type { Locale } from '@/lib/i18n/locales';
-import { localePath } from '@/lib/i18n/paths';
+import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { siteOrigin, type SiteKey } from '@/lib/site';
 
 export interface FormSectionProps {
@@ -66,6 +66,7 @@ export async function FormSection({
         site={site}
         fields={['message']}
         whatHappensNext={whatHappensNext}
+        privacyHref={privacyUrl(site, locale)}
         offerNewsletter
       />
     );

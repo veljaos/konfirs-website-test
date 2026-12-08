@@ -11,27 +11,36 @@ that cannot be a document.
 
 ## Running it
 
-You need Node 22+, pnpm, and PostgreSQL 16 with `pgvector`, `pg_trgm` and
-`unaccent`.
+You need Node 22 or newer, pnpm, and PostgreSQL 16 with `pgvector`,
+`pg_trgm` and `unaccent`. The simplest way to all three is the container —
+the steps for Windows and for Linux are in the [README](../README.md), and
+they are the same steps on both.
+
+The short version, once Docker is running:
 
 ```bash
 pnpm install
 cp .env.example .env
-```
-
-Create the database and its extensions:
-
-```bash
-createdb -O konfirs konfirs
-psql -d konfirs -c 'CREATE EXTENSION vector; CREATE EXTENSION pg_trgm; CREATE EXTENSION unaccent;'
-```
-
-Fill the database and start the server:
-
-```bash
+docker run --name konfirs-db -e POSTGRES_USER=konfirs -e POSTGRES_PASSWORD=konfirs -e POSTGRES_DB=konfirs -p 5432:5432 -d pgvector/pgvector:pg16
+docker exec konfirs-db psql -U konfirs -d konfirs -c "CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent;"
 pnpm seed
 pnpm dev
 ```
+
+A Postgres already on the machine works just as well; point `DATABASE_URI`
+at it and create the three extensions in the database it serves.
+
+### On Windows
+
+Nothing here is bash. Every command in this repository is a Node script or
+a one-line call, and every path is built with `node:path`, so PowerShell
+needs no Git Bash and no WSL. Two things are worth knowing:
+
+- `.gitattributes` stores every text file with LF and checks it out with LF
+  on Windows too. An editor that insists on CRLF will show whole files as
+  changed; set it to keep the file's own endings.
+- `pnpm dev` and `pnpm smoke` are two terminals, not one: the smoke check
+  asks a server that is already up.
 
 The seed prints the administrator's e-mail, first password and TOTP secret
 once. Put the secret into an authenticator app before the first login: the
@@ -69,7 +78,7 @@ Two addresses worth knowing while building:
 | `pnpm verify`                          | Formatting, lint, types and tests. Run before committing.     |
 | `pnpm test`                            | Unit tests.                                                   |
 | `pnpm e2e`                             | Playwright: accessibility and smoke, against a running site.  |
-| `pnpm smoke`                           | Every address, with curl, against a running server.           |
+| `pnpm smoke`                           | Every address, against a running server. `--base` for a port. |
 | `pnpm reindex`                         | Rebuild the search index from the database.                   |
 | `pnpm newsletter`                      | List what is waiting, or send one. See the runbook.           |
 | `pnpm generate:types`                  | Regenerate `src/payload-types.ts` after a collection changes. |
@@ -182,8 +191,17 @@ checkout, seeing it serve `/sl` on every host, and taking it out again.
    locale as an enum value in every localized table and adds the new one on
    the next schema push, without asking anything.
 
+A sixth step is what makes it visible: **`OFFERED_LOCALES`**, beside
+`LOCALES` in the same file. A locale can be served long before it has
+anything to read, so the two lists are separate: `LOCALES` is what the
+platform can serve, `OFFERED_LOCALES` is what a reader is shown. Today it
+holds Serbian alone, because no document has English text; while that is so
+the language switch is not drawn and no English `hreflang` is emitted. Add
+the code there when the first page in that language is published, not when
+the plumbing is in place.
+
 Nothing else. The proxy, the prefix in the address, the language switcher,
-`hreflang`, the canonical and the Payload admin all read the same list. The
+`hreflang`, the canonical and the Payload admin all read the same lists. The
 Cyrillic rendering is not affected, because it is a script of `sr` rather
 than a locale of its own.
 

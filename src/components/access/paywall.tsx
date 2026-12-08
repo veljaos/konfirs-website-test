@@ -41,7 +41,7 @@ export function Paywall({
       {summary}
       <div className="rounded-[var(--radius-lg)] border border-border bg-surface-sunken p-6 md:p-8">
         <p className="flex items-center gap-2 font-heading text-lg">
-          <Lock className="size-5 text-accent" aria-hidden />
+          <Lock className="size-5 text-accent-text" aria-hidden />
           {title}
         </p>
         <p className="measure mt-3 text-ink-body">{body}</p>

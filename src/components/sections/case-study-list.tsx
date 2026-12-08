@@ -3,6 +3,8 @@ import { Section, SectionHeading } from './section';
 import { cn } from '@/lib/cn';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
+import { serves } from '@/lib/routes';
+import type { SiteKey } from '@/lib/site';
 
 export interface CaseStudyCard {
   id: string | number;
@@ -21,6 +23,7 @@ export interface CaseStudyListProps {
   intro?: string | null;
   caseStudies: CaseStudyCard[];
   locale: Locale;
+  site: SiteKey;
   basePath?: string;
   anchor?: string | null;
 }
@@ -32,9 +35,16 @@ export function CaseStudyList({
   intro,
   caseStudies,
   locale,
+  site,
   basePath = '/studije',
   anchor,
 }: CaseStudyListProps) {
+  // A case study has a page of its own only on a host that serves the route.
+  // Insights keeps one study on its report-examples page and has no studies
+  // section, so there the title is read rather than followed: a card that
+  // links to a 404 is worse than a card that does not link.
+  const linked = serves(site, 'studije');
+
   return (
     <Section anchor={anchor}>
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
@@ -52,18 +62,22 @@ export function CaseStudyList({
               {[study.company, study.industry].filter(Boolean).join(' · ')}
             </p>
             <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
-              <a
-                href={localePath(`${basePath}/${study.slug}`, locale)}
-                className="hover:text-accent"
-              >
-                {study.title}
-              </a>
+              {linked ? (
+                <a
+                  href={localePath(`${basePath}/${study.slug}`, locale)}
+                  className="hover:text-accent-text"
+                >
+                  {study.title}
+                </a>
+              ) : (
+                study.title
+              )}
             </CardTitle>
             <p className="mt-2 text-sm text-ink-body">{study.problem}</p>
             {study.numbers?.length ? (
               <dl className="mt-4 flex flex-wrap gap-6">
-                {study.numbers.slice(0, 2).map((number) => (
-                  <div key={number.label}>
+                {study.numbers.slice(0, 2).map((number, index) => (
+                  <div key={`${String(index)}-${number.label}`}>
                     <dd className="font-heading text-xl tabular">{number.value}</dd>
                     <dt className="text-xs text-ink-body">{number.label}</dt>
                   </div>

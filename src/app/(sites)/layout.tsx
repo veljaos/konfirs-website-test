@@ -44,6 +44,30 @@ export default async function SitesLayout({ children }: { children: React.ReactN
 
   return (
     <html lang={lang} dir={meta.dir} data-site={site} data-theme={siteConfig(site).theme}>
+      <head>
+        {/*
+         * The one font file the first screen cannot do without. Everything
+         * else -- Onest for Cyrillic, Space Grotesk for Liro headings -- is
+         * fetched only if the page needs it, which is what the unicode
+         * ranges are for.
+         */}
+        <link
+          rel="preload"
+          href="/fonts/outfit-variable.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        {site === 'liro' ? (
+          <link
+            rel="preload"
+            href="/fonts/space-grotesk-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ) : null}
+      </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}

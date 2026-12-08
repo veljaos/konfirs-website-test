@@ -24,7 +24,7 @@ export interface LeadFormProps {
   messageLabel?: string;
   whatHappensNext?: string | null;
   submitLabel?: string;
-  privacyHref?: string;
+  privacyHref: string;
   sourceUrl?: string;
   offerNewsletter?: boolean;
   /**
@@ -50,7 +50,7 @@ export function LeadForm({
   messageLabel,
   whatHappensNext,
   submitLabel,
-  privacyHref = '/pravno/privatnost',
+  privacyHref,
   sourceUrl,
   offerNewsletter = false,
   withFiles,

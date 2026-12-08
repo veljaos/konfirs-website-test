@@ -97,7 +97,7 @@ export function DeadlineCalendar({
           <ul className="flex flex-col gap-3">
             {upcoming.map((entry) => (
               <li key={`${entry.due}-${entry.title}`} className="flex items-start gap-3 text-sm">
-                <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden />
                 <span>
                   <strong className="font-medium">{dayAndMonth(entry.due, labels.months)}</strong>
                   <span className="ms-2">{entry.title}</span>
@@ -113,7 +113,7 @@ export function DeadlineCalendar({
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {[...months.entries()].map(([month, entries]) => (
               <section key={month} aria-labelledby={`mesec-${month}`}>
-                <h2 id={`mesec-${month}`} className="font-heading text-lg text-accent">
+                <h2 id={`mesec-${month}`} className="font-heading text-lg text-accent-text">
                   {monthName(labels.months, month)}
                 </h2>
                 <ul className="mt-3 flex flex-col divide-y divide-border border-t border-border">
@@ -139,7 +139,7 @@ export function DeadlineCalendar({
                         {entry.link ? (
                           <a
                             href={entry.link}
-                            className="inline-flex items-center gap-1 text-accent underline underline-offset-4"
+                            className="inline-flex items-center gap-1 text-accent-text underline underline-offset-4"
                           >
                             <ExternalLink className="size-3" aria-hidden />
                             {entry.formName ?? entry.title}
