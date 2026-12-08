@@ -62,7 +62,7 @@ export const wwwPages: PageBuilder = (refs) => [
       heroBand({
         label: 'Računovodstvo za privredna društva',
         heading: 'Vaše knjige su uredne. I to vidite u svakom trenutku.',
-        lead: 'Vodimo računovodstvo, zarade i prijave. Uz uslugu dobijate Liro, aplikaciju u kojoj svaku fakturu odobrite jednim dodirom. Sve ostalo radimo mi.',
+        lead: 'Vodimo računovodstvo, zarade i prijave. Uz uslugu dobijate Liro Business Apps, aplikaciju u kojoj svaku fakturu odobrite jednim dodirom. Sve ostalo radimo mi.',
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         secondaryCta: { label: 'Kako radimo', href: '/racunovodstvo' },
         reassurance: `Tri minuta, uz bruto bilans ako ga imate. ${ANSWER_PROMISE}`,
@@ -74,7 +74,7 @@ export const wwwPages: PageBuilder = (refs) => [
         items: [
           {
             asset: 'EKRAN-W01',
-            title: 'Liro je besplatan uz uslugu',
+            title: 'Liro Business Apps je besplatan uz uslugu',
             text: 'Telefon, tablet, računar. Fakturu odobrite jednim dodirom i platite iz aplikacije, povezane sa bankom.',
           },
           {
@@ -92,7 +92,7 @@ export const wwwPages: PageBuilder = (refs) => [
       productBand({
         heading: 'Cela firma na jednom mestu.',
         lead: 'Fakture, plaćanja, zarade i dokumenti, na telefonu i računaru. Klijentima Konfirsa uz uslugu, besplatno. Može i sa Vašim knjigovođom.',
-        cta: { label: 'Upoznajte Liro', href: LIRO },
+        cta: { label: 'Upoznajte Liro Business Apps', href: LIRO },
         asset: 'EKRAN-L02',
       }),
       peopleSection({
@@ -129,13 +129,13 @@ export const wwwPages: PageBuilder = (refs) => [
     title: 'Računovodstvo',
     seo: {
       description:
-        'Računovodstvo za privredna društva: knjige, PDV, zarade i završni račun, sa Liro aplikacijom uz uslugu. Ponuda se pravi po obimu posla.',
+        'Računovodstvo za privredna društva: knjige, PDV, zarade i završni račun, sa aplikacijom Liro Business Apps uz uslugu. Ponuda se pravi po obimu posla.',
     },
     blocks: [
       heroBand({
         label: 'Računovodstvo',
         heading: 'Računovodstvo za privredna društva, sa aplikacijom uz uslugu.',
-        lead: 'Vodimo knjige, PDV, zarade i završni račun. Vi u Liru samo odobrite fakturu i platite, a sve ostalo vidite kad god poželite.',
+        lead: 'Vodimo knjige, PDV, zarade i završni račun. Vi u Liro Business Apps samo odobrite fakturu i platite, a sve ostalo vidite kad god poželite.',
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         secondaryCta: { label: 'Kako izgleda jedan mesec', href: '#mesec' },
       }),
@@ -147,10 +147,10 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             asset: 'EKRAN-W03',
             when: 'Svaki dan',
-            who: 'Vi, u Liru',
+            who: 'Vi',
             tone: 'you',
             title: 'Stigne faktura',
-            text: 'Vidite je na telefonu i odobrite jednim dodirom. Platite iz aplikacije.',
+            text: 'Vidite je na telefonu, u Liro Business Apps, i odobrite jednim dodirom. Platite iz aplikacije.',
           },
           {
             asset: 'DOK-W01',
@@ -164,15 +164,15 @@ export const wwwPages: PageBuilder = (refs) => [
             when: 'Do 15.',
             who: 'Konfirs',
             title: 'PDV i prijave',
-            text: 'Prijave su spremne i predate pre roka. Status vidite u Liru.',
+            text: 'Prijave su spremne i predate pre roka. Status vidite u Liro Business Apps.',
           },
           {
             asset: 'EKRAN-W05',
             when: 'Pred isplatu',
-            who: 'Vi, u Liru',
+            who: 'Vi',
             tone: 'you',
             title: 'Potvrdite plate',
-            text: 'Obračun je gotov dva dana ranije. Vi samo potvrdite.',
+            text: 'Obračun je gotov dva dana ranije. Vi ga samo potvrdite u Liro Business Apps.',
           },
         ],
       }),
@@ -205,7 +205,7 @@ export const wwwPages: PageBuilder = (refs) => [
             text: 'Paket, cena i šta je uključeno. Ugovor potpisujete elektronski.',
           },
           {
-            title: 'Preuzimanje i Liro nalog',
+            title: 'Preuzimanje i nalog u Liro Business Apps',
             text: 'Starog knjigovođu kontaktiramo mi. Ništa se ne briše dok Vi ne potvrdite.',
           },
         ],
@@ -219,13 +219,13 @@ export const wwwPages: PageBuilder = (refs) => [
               'Može, to je uobičajeno. Preuzimamo stanje od dana prelaska i dogovaramo predaju sa prethodnim knjigovođom.',
           },
           {
-            question: 'Da li moram da koristim Liro?',
+            question: 'Da li moram da koristim Liro Business Apps?',
             answer:
-              'Ne morate. Liro ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na e-adresu.',
+              'Ne morate. Liro Business Apps ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na e-adresu.',
           },
           {
             question: 'Kako Vas kontaktiram kad imam pitanje?',
-            answer: `Pišete svom računovođi, iz Lira ili na e-adresu. ${ANSWER_PROMISE} Telefon nemamo, da bi svaki odgovor ostao zapisan.`,
+            answer: `Pišete svom računovođi, iz Liro Business Apps ili na e-adresu. ${ANSWER_PROMISE} Telefon nemamo, da bi svaki odgovor ostao zapisan.`,
           },
           {
             question: 'Kako se formira cena?',

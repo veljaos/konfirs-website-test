@@ -322,7 +322,7 @@ export interface Page {
                */
               when?: string | null;
               /**
-               * Who does it: Konfirs, or Vi, u Liru.
+               * Who does it: Konfirs, or Vi, u Liro Business Apps.
                */
               who?: string | null;
               /**

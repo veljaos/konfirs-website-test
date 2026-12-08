@@ -28,7 +28,7 @@ export const TimelineCardsBlock: Block = {
           name: 'who',
           type: 'text',
           localized: true,
-          admin: { description: 'Who does it: Konfirs, or Vi, u Liru.' },
+          admin: { description: 'Who does it: Konfirs, or Vi, u Liro Business Apps.' },
         },
         {
           name: 'tone',

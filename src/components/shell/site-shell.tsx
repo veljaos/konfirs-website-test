@@ -68,6 +68,8 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
    * Liro Business Apps has its own, inside the application: the site only
    * points at it, through LIRO_APP_URL, and never pretends to be it.
    */
+  // On the Liro site the lockup in the header already says the name in
+  // full, so the link beside it is just "Prijava", as the board draws it.
   const signIn =
     site === 'liro'
       ? liroAppUrl()

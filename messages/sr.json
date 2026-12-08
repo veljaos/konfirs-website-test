@@ -29,7 +29,7 @@
     "register": "Registracija",
     "logout": "Odjava",
     "signIn": "Prijava",
-    "signInLiro": "Prijava u Liro"
+    "signInLiro": "Prijava"
   },
   "script": {
     "label": "Pismo",
@@ -355,7 +355,7 @@
     "print": "Odštampajte",
     "currentCode": "Sadašnji kod iz aplikacije",
     "liroCardTitle": "Tražite Liro Business Apps?",
-    "liroCardBody": "Liro ima svoju prijavu",
+    "liroCardBody": "Liro Business Apps ima svoju prijavu",
     "illustrationTitle": "Vaša kancelarija, otvorena 24/7",
     "illustrationRow1": "PDV za decembar",
     "illustrationState1": "spremno",
@@ -475,7 +475,7 @@
     "oneQuestionHeading": "Imate jedno pitanje",
     "oneQuestionText": "Postavite ga sa podacima koje imate. Odgovor dobijate pisano, sa izvorom na koji se poziva.",
     "oneQuestionLabel": "Postavite pitanje",
-    "liroTrialHeading": "Probajte Liro",
+    "liroTrialHeading": "Probajte Liro Business Apps",
     "liroTrialText": "Bez ugovora i bez instalacije. Vaši podaci ostaju Vaši i možete ih izvesti u svakom trenutku.",
     "liroTrialLabel": "Zatražite probni period",
     "trialReportHeading": "Probni izveštaj na Vašim podacima",
@@ -639,7 +639,7 @@
       "sealAndBank": "Pečat i otvaranje računa",
       "flatTaxMonthly": "Paušalni porez i doprinosi",
       "minimumContributions": "Doprinosi na najnižu osnovicu",
-      "accounting": "Knjigovodstvo",
+      "accounting": "Računovodstvo",
       "oneEmployee": "Jedan zaposleni, ukupan trošak",
       "once": "jednokratno",
       "monthly": "mesečno × {months}"
@@ -704,7 +704,7 @@
       "startMonth": "Mesec osnivanja",
       "activity": "Delatnost",
       "group": "Grupa opštine",
-      "fee": "Knjigovodstvo, mesečno",
+      "fee": "Računovodstvo, mesečno",
       "feeHint": "Ako ste se već dogovorili za cenu, unesite je.",
       "employeeNet": "Neto zarada jednog zaposlenog",
       "employeeNetHint": "Ostavite prazno ako nemate zaposlene.",
@@ -722,7 +722,7 @@
       "costsHint": "Troškovi koje možete da dokažete.",
       "activity": "Delatnost",
       "group": "Grupa opštine",
-      "fee": "Knjigovodstvo, mesečno",
+      "fee": "Računovodstvo, mesečno",
       "employed": "Zaposlen sam i osiguran kroz zaposlenje",
       "flatTaxHeading": "Paušal",
       "contractHeading": "Ugovor",
@@ -760,7 +760,7 @@
     }
   },
   "siteBlurb": {
-    "www": "Knjigovodstvo i administracija za male firme",
+    "www": "Računovodstvo i administracija za male firme",
     "liro": "Poslovne aplikacije za male firme",
     "intelligence": "Odgovor na jedno poslovno pitanje, u sedam dana",
     "insights": "Izveštaji koje vlasnik razume",

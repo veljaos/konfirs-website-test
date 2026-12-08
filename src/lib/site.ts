@@ -43,7 +43,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     host: 'konfirs.com',
     devHost: 'www.konfirs.localhost',
     name: 'Konfirs',
-    blurb: 'Knjigovodstvo i administracija za male firme',
+    blurb: 'Računovodstvo i administracija za male firme',
     theme: 'konfirs',
     schemaType: 'AccountingService',
   },

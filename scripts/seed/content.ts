@@ -781,15 +781,15 @@ const POSTS: SeedPost[] = [
   {
     site: 'liro',
     slug: 'zasto-liro-ne-zamenjuje-knjigovodju',
-    title: 'Zašto Liro ne zamenjuje knjigovođu',
-    tldr: 'Liro vodi operativu: fakture, zalihe, naplatu. Knjige, prijave i odgovornost ostaju kod knjigovođe. Tako oba posla rade ono što najbolje umeju.',
+    title: 'Zašto Liro Business Apps ne zamenjuje knjigovođu',
+    tldr: 'Liro Business Apps vodi operativu: fakture, zalihe, naplatu. Knjige, prijave i odgovornost ostaju kod knjigovođe. Tako oba posla rade ono što najbolje umeju.',
     excerpt: 'Granica između softvera i kancelarije, i zašto je dobro što postoji.',
     category: 'liro/proizvod',
     cta: 'liro-trial',
     body: [
       {
         paragraphs: [
-          'Softver ne potpisuje prijavu i ne odgovara za nju. Zato Liro ne pokušava da bude knjigovođa: on sređuje podatke tako da knjigovođa ima manje posla i manje pitanja.',
+          'Softver ne potpisuje prijavu i ne odgovara za nju. Zato Liro Business Apps ne pokušava da bude knjigovođa: aplikacija sređuje podatke tako da knjigovođa ima manje posla i manje pitanja.',
         ],
       },
     ],
@@ -799,7 +799,7 @@ const POSTS: SeedPost[] = [
     slug: 'uvoz-iz-excela-bez-gubljenja-podataka',
     title: 'Uvoz iz Excela bez gubljenja podataka',
     tldr: 'Uvoz ide u tri koraka: mapiranje kolona, provera i potvrda. Ništa se ne upisuje pre nego što vidite šta će biti upisano.',
-    excerpt: 'Kako izgleda prelazak sa tabela na Liro, i šta se proverava pre upisa.',
+    excerpt: 'Kako izgleda prelazak sa tabela na Liro Business Apps, i šta se proverava pre upisa.',
     category: 'liro/proizvod',
     cta: 'liro-trial',
     body: [

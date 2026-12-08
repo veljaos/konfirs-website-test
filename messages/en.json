@@ -29,7 +29,7 @@
     "register": "Register",
     "logout": "Log out",
     "signIn": "Sign in",
-    "signInLiro": "Sign in to Liro"
+    "signInLiro": "Sign in"
   },
   "script": {
     "label": "Script",
@@ -355,7 +355,7 @@
     "print": "Print",
     "currentCode": "Current code from the app",
     "liroCardTitle": "Looking for Liro Business Apps?",
-    "liroCardBody": "Liro has its own sign-in",
+    "liroCardBody": "Liro Business Apps has its own sign-in",
     "illustrationTitle": "Your office, open 24/7",
     "illustrationRow1": "December VAT",
     "illustrationState1": "ready",
@@ -475,7 +475,7 @@
     "oneQuestionHeading": "You have one question",
     "oneQuestionText": "Ask it with whatever data you have. The answer comes in writing, citing the source it rests on.",
     "oneQuestionLabel": "Ask the question",
-    "liroTrialHeading": "Try Liro",
+    "liroTrialHeading": "Try Liro Business Apps",
     "liroTrialText": "No contract and nothing to install. Your data stays yours and you can export it at any time.",
     "liroTrialLabel": "Ask for a trial",
     "trialReportHeading": "A trial report on your own numbers",
@@ -639,7 +639,7 @@
       "sealAndBank": "Seal and opening a bank account",
       "flatTaxMonthly": "Flat-rate tax and contributions",
       "minimumContributions": "Contributions on the lowest base",
-      "accounting": "Bookkeeping",
+      "accounting": "Accounting",
       "oneEmployee": "One employee, total cost",
       "once": "one-off",
       "monthly": "monthly × {months}"
@@ -704,7 +704,7 @@
       "startMonth": "Month of registration",
       "activity": "Activity",
       "group": "Municipality group",
-      "fee": "Bookkeeping, monthly",
+      "fee": "Accounting, monthly",
       "feeHint": "If you have already agreed a price, enter it.",
       "employeeNet": "Net salary of one employee",
       "employeeNetHint": "Leave it empty if you have no employees.",
@@ -722,7 +722,7 @@
       "costsHint": "Costs you can prove.",
       "activity": "Activity",
       "group": "Municipality group",
-      "fee": "Bookkeeping, monthly",
+      "fee": "Accounting, monthly",
       "employed": "I am employed and insured through employment",
       "flatTaxHeading": "Flat rate",
       "contractHeading": "Contract",
@@ -760,7 +760,7 @@
     }
   },
   "siteBlurb": {
-    "www": "Bookkeeping and administration for small companies",
+    "www": "Accounting and administration for small companies",
     "liro": "Business applications for small companies",
     "intelligence": "An answer to one business question, in seven days",
     "insights": "Reports an owner understands",

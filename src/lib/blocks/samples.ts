@@ -157,8 +157,8 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
           variant: 'sa znakom',
           block: productBand({
             heading: 'Cela firma na jednom mestu.',
-            lead: 'Jedini tamni pojas koji svetla strana sme da ima. Uzima Liro boje za sebe, a strana ostaje svetla.',
-            cta: { label: 'Upoznajte Liro', href: '#' },
+            lead: 'Jedini tamni pojas koji svetla strana sme da ima. Uzima boje Liro Business Apps za sebe, a strana ostaje svetla.',
+            cta: { label: 'Upoznajte Liro Business Apps', href: '#' },
             asset: 'EKRAN-L02',
           }),
         },
@@ -177,9 +177,9 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
               {
                 asset: 'EKRAN-W04',
                 when: 'Svaki dan',
-                who: 'Vi, u Liru',
+                who: 'Vi',
                 title: 'Stigne faktura',
-                text: 'Vidite je na telefonu i odobrite jednim dodirom.',
+                text: 'Vidite je u Liro Business Apps i odobrite jednim dodirom.',
               },
               {
                 asset: 'DOK-W03',
@@ -198,9 +198,9 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
               {
                 asset: 'EKRAN-W02',
                 when: 'Pred isplatu',
-                who: 'Vi, u Liru',
+                who: 'Vi',
                 title: 'Zarade',
-                text: 'Obračun potvrđujete u aplikaciji.',
+                text: 'Obračun potvrđujete u Liro Business Apps.',
               },
             ],
           }),
@@ -277,7 +277,7 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
       label: 'Cenovnik',
       variants: [
         {
-          variant: 'Liro',
+          variant: 'Liro Business Apps',
           block: priceList({
             eyebrow: 'Cene',
             heading: 'Liro Business Apps',
@@ -321,7 +321,7 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
               {
                 key: 'liro',
                 asset: 'EKRAN-I03',
-                title: 'U Liru',
+                title: 'U Liro Business Apps',
                 text: 'Uz ostale brojeve firme.',
                 forWhom: 'Za vlasnika.',
                 ctaLabel: 'Otvorite demo',

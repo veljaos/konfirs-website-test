@@ -954,3 +954,42 @@ and the five hosts, built from `NEXT_PUBLIC_ROOT_DOMAIN`, so both addresses
 work. It is read in development only; the production server serves nothing
 of the sort. The host names are still the ones to use, because they are
 what tells the five sites apart.
+
+## A product name is written in full and never declined
+
+The copy had drifted. The app was "Liro" in a heading, "Liru" in a
+sentence, "Liro Apps" in one card and "Liro Business Apps" in the next;
+"Konfirs Insights" appeared as "Insightsa" and "Insightsu". Serbian
+grammar is what pulls a name apart: the language wants a case ending, and
+an English name has nowhere to put one.
+
+The rule now is the simplest one that survives that pressure:
+
+- A product name is written in full, every time: `Liro Business Apps`,
+  `Konfirs Insights`, `Konfirs Intelligence`, `Konfirs Akademija`.
+- A product name never takes a case ending. The sentence is rebuilt so a
+  Serbian noun carries the case instead: "u aplikaciji Liro Business
+  Apps", "u Liro Business Apps", never "u Liru".
+- `Konfirs` on its own is a company name that Serbian has taken in, so it
+  declines normally: "sa Konfirsom", "kod Konfirsa".
+- `liro-folio` and `liro-bridge` are repository and component names, not
+  products. They stay lowercase and hyphenated, in code and in prose about
+  code.
+
+`src/lib/names.ts` holds the catalogue and the shapes that are wrong, and
+`src/lib/__tests__/names.test.ts` reads every string literal in
+`scripts/seed/**` and fails on any of them. The test is the reason the
+rule will hold; a convention nobody checks goes back to drifting within a
+month.
+
+One exception is deliberate. `/knjigovodstvo-za` and the copy inside it
+keep the word _knjigovodstvo_ even though the service is named
+_Računovodstvo_ everywhere else. People search for a bookkeeper, not for
+an accountant, and the page exists to be found. The service name in
+navigation, in the footer and on the service page itself is
+_Računovodstvo_.
+
+Where the name did not fit, the layout gave way and not the name. The
+timeline card on `/racunovodstvo` had a short pill reading "Vi, u Liru";
+written in full it wrapped onto two lines and filled the card. The pill
+now reads "Vi" and the sentence under it names the app.

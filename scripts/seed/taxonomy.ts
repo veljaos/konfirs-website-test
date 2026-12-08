@@ -34,13 +34,13 @@ const CATEGORIES: { site: string; slug: string; name: string; description: strin
     site: 'liro',
     slug: 'proizvod',
     name: 'Proizvod',
-    description: 'Šta je novo u Liro aplikacijama.',
+    description: 'Šta je novo u Liro Business Apps.',
   },
   {
     site: 'liro',
     slug: 'za-knjigovodje',
     name: 'Za knjigovođe',
-    description: 'Kako Liro radi sa kancelarijom.',
+    description: 'Kako Liro Business Apps radi sa kancelarijom.',
   },
   {
     site: 'intelligence',

@@ -94,7 +94,7 @@ export function LiroLockup({
   className?: string;
 }) {
   return (
-    <span className={cn('inline-flex items-center gap-2', className)}>
+    <span className={cn('inline-flex items-center gap-2 whitespace-nowrap', className)}>
       <img
         src={white ? '/brand/liro-wordmark-white.svg' : '/brand/liro-wordmark-blue.svg'}
         alt="Liro"

@@ -64,7 +64,7 @@ const prices = () =>
         key: 'konfirs',
         name: 'Klijentima Konfirsa',
         price: 'Besplatno',
-        note: 'Uz računovodstvo kod Konfirsa, Liro dobijate kao deo usluge.',
+        note: 'Uz računovodstvo kod Konfirsa, Liro Business Apps dobijate kao deo usluge.',
         cta: { label: 'Računovodstvo kod Konfirsa', href: `${WWW}/racunovodstvo` },
       },
     ],
@@ -74,7 +74,7 @@ const prices = () =>
         { key: 'korisnik', label: 'Dodatni korisnik', price: '[CENA]' },
         { key: 'zarade', label: 'Zarade', price: '[CENA]' },
         { key: 'kasa', label: 'Prodaja i kasa', price: '[CENA]' },
-        { key: 'izvestaji', label: 'Izveštaji iz Insightsa', price: '[CENA]' },
+        { key: 'izvestaji', label: 'Izveštaji iz Konfirs Insights', price: '[CENA]' },
       ],
       note: 'Dodatke uključujete i isključujete kad hoćete.',
     },
@@ -172,7 +172,7 @@ export const liroPages: PageBuilder = (refs) => [
       moduleSection({
         label: 'Izveštaji',
         heading: 'Pet brojeva koji kažu kako ide.',
-        lead: 'Izveštaji iz Insightsa stižu u Liro: marža, naplata, novac, sa objašnjenjem i jednom preporukom za mesec.',
+        lead: 'Izveštaji iz Konfirs Insights stižu u Liro Business Apps: marža, naplata, novac, sa objašnjenjem i jednom preporukom za mesec.',
         bullets: ['Mesečni pregled', 'Poređenje sa prošlim mesecom', 'Preporuka šta uraditi'],
         asset: 'EKRAN-L10',
         side: 'right',
@@ -259,7 +259,7 @@ export const liroPages: PageBuilder = (refs) => [
           },
           {
             asset: 'EKRAN-L10',
-            title: 'Izveštaji iz Insightsa',
+            title: 'Izveštaji iz Konfirs Insights',
             text: 'Pet brojeva mesečno, sa objašnjenjem i jednom preporukom.',
           },
         ],
@@ -307,7 +307,7 @@ export const liroPages: PageBuilder = (refs) => [
             answer: placeholder('potvrditi uslove otkaza'),
           },
           {
-            question: 'Šta se dešava sa podacima ako prestanem da koristim Liro?',
+            question: 'Šta se dešava sa podacima ako prestanem da koristim Liro Business Apps?',
             answer:
               'Podatke izvozite u Excel i CSV u svakom trenutku, uključujući i period posle otkaza. Izvoz se ne naplaćuje.',
           },

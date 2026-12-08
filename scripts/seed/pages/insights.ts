@@ -52,8 +52,8 @@ export const insightsPages: PageBuilder = () => [
             asset: 'EKRAN-I02',
             title: 'U Liro Business Apps',
             text: 'Izveštaj stiže u aplikaciju koju već koristite za fakture i plaćanja. Pet brojeva, objašnjenje i jedna preporuka, na telefonu i računaru.',
-            forWhom: 'Za firme koje koriste Liro ili žele sve na jednom mestu.',
-            ctaLabel: 'Otvorite primer u Liru',
+            forWhom: 'Za firme koje koriste Liro Business Apps ili žele sve na jednom mestu.',
+            ctaLabel: 'Otvorite primer u Liro Business Apps',
           },
           {
             key: 'metabase',
@@ -80,7 +80,7 @@ export const insightsPages: PageBuilder = () => [
           ],
         },
         right: {
-          title: 'Isti bilans, u Insightsu',
+          title: 'Isti bilans, u Konfirs Insights',
           lines: [
             { key: 'dobit', text: 'Zaradili ste 4,25 miliona, više nego prošle godine.' },
             { key: 'materijal', text: 'Materijal je najveći trošak, 42 dinara od svakih 100.' },
@@ -104,7 +104,7 @@ export const insightsPages: PageBuilder = () => [
           },
           {
             title: 'Svakog meseca, ako želite',
-            text: 'Izveštaj stiže u nalog ili u Liro, sa poređenjem sa prethodnim mesecom.',
+            text: 'Izveštaj stiže u nalog ili u Liro Business Apps, sa poređenjem sa prethodnim mesecom.',
           },
         ],
       }),

@@ -168,6 +168,24 @@ Adding a section type is three places: a block config in
 in the map in `src/components/blocks/render-blocks.tsx`. `/_blocks` shows
 whether you missed one.
 
+## Writing the names
+
+`src/lib/names.ts` is the catalogue of product, service and component
+names, and of the shapes that are wrong. `pnpm test` reads every string
+literal under `scripts/seed/` and fails if one of them shortens or
+declines a name.
+
+The rule: a product name is written in full and never takes a Serbian
+case ending. It is `Liro Business Apps`, never `Liro`, `Liru` or
+`Liro Apps`; `Konfirs Insights`, never `Insightsa`. When a sentence needs
+a case, a Serbian noun carries it: "u aplikaciji Liro Business Apps".
+`Konfirs` on its own is the exception, because Serbian has taken the word
+in: "sa Konfirsom" is right. `liro-folio` and `liro-bridge` are code,
+lowercase and hyphenated.
+
+If you add a product, add it to `PRODUCT_NAMES` and add the shapes you do
+not want to `WRONG_SHAPES`. The test is what keeps the rule alive.
+
 ## Adding a language
 
 Five steps, in this order. They were found by adding `sl` to a working

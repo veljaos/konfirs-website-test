@@ -18,7 +18,7 @@ export interface TimelineCardItem {
 
 /**
  * A month told as cards: when it happens, who does it, and the screen it
- * happens on. "Vi, u Liru" is a pill in the accent, because the whole point
+ * happens on. "Vi, u Liro Business Apps" is a pill in the accent, because the whole point
  * of the section is how rarely it says Vi.
  */
 export function TimelineCards({
