@@ -1,6 +1,9 @@
 import { ALL_SITES, siteOrigin, type SiteConfig } from '@/lib/site';
-import type { Locale } from '@/lib/i18n/locales';
+import type { Locale, Script } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
+import { Wordmark } from './wordmark';
+import { ScriptSwitcher } from './script-switcher';
+import { LocaleSwitcher } from './locale-switcher';
 import type { NavLink } from './mobile-nav';
 
 export interface FooterColumn {
@@ -9,30 +12,42 @@ export interface FooterColumn {
 }
 
 export interface FooterLabels {
-  contactHeading: string;
-  contactNote: string;
   sitesHeading: string;
   legalHeading: string;
   privacy: string;
   terms: string;
   cookies: string;
   rights: string;
+  scriptLabel: string;
+  scriptLatin: string;
+  scriptCyrillic: string;
+  localeLabel: string;
 }
 
 /**
- * The footer carries the company, the e-mail address and the way out. There
- * is no telephone number anywhere, by decision, and the note says why in one
- * sentence rather than leaving a reader to wonder.
+ * The footer is the one dark band on a light page and the end of a dark one:
+ * the mark, the company, the e-mail address, the way to the rest of the
+ * group, and the small print.
+ *
+ * There is no telephone number anywhere, by decision. The script and the
+ * language are chosen here, in the bottom row, because that is where the
+ * layouts put them and because the header has room for four links and one
+ * action, not for six controls.
  */
 export function Footer({
   site,
   locale,
+  script,
+  path,
   columns,
   contact,
   labels,
+  showScriptSwitcher,
 }: {
   site: SiteConfig;
   locale: Locale;
+  script: Script;
+  path: string;
   columns: FooterColumn[];
   contact: {
     email: string;
@@ -43,21 +58,44 @@ export function Footer({
     note?: string | null;
   };
   labels: FooterLabels;
+  showScriptSwitcher: boolean;
 }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="no-print mt-24 border-t border-border bg-surface-sunken">
-      <div className="container-site grid gap-12 py-12 md:grid-cols-4">
+    <footer className="band-dark no-print relative">
+      <div className="container-site grid gap-10 py-16 md:grid-cols-[1.2fr_repeat(3,1fr)]">
+        <div className="flex flex-col gap-4">
+          <Wordmark site={site.key} height={22} />
+          <address className="text-small text-ink-body not-italic">
+            {contact.companyName ? <div>{contact.companyName}</div> : null}
+            {contact.address ? <div>{contact.address}</div> : null}
+            <div className="mt-2">
+              <a href={`mailto:${contact.email}`} className="text-ink-body hover:text-accent-text">
+                {contact.email}
+              </a>
+            </div>
+          </address>
+          {contact.pib || contact.mb ? (
+            <p className="text-caption text-ink-muted m-0">
+              {contact.pib ? `PIB ${contact.pib}` : null}
+              {contact.pib && contact.mb ? ' · ' : null}
+              {contact.mb ? `MB ${contact.mb}` : null}
+            </p>
+          ) : null}
+          {contact.note ? <p className="text-caption text-ink-muted m-0">{contact.note}</p> : null}
+        </div>
+
         {columns.slice(0, 2).map((column) => (
           <nav key={column.heading} aria-label={column.heading}>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
-              {column.heading}
-            </h2>
-            <ul className="flex flex-col gap-2">
+            <h2 className="text-small text-ink mb-3 font-semibold">{column.heading}</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {column.links.map((link) => (
                 <li key={`${link.href}-${link.label}`}>
-                  <a href={link.href} className="text-sm hover:text-accent">
+                  <a
+                    href={link.href}
+                    className="text-small text-ink-body hover:text-accent-text no-underline"
+                  >
                     {link.label}
                   </a>
                 </li>
@@ -66,37 +104,17 @@ export function Footer({
           </nav>
         ))}
 
-        <div>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
-            {labels.contactHeading}
-          </h2>
-          <ul className="flex flex-col gap-2 text-sm">
-            <li>
-              <a href={`mailto:${contact.email}`} className="hover:text-accent">
-                {contact.email}
-              </a>
-            </li>
-            {contact.companyName ? <li className="text-ink-body">{contact.companyName}</li> : null}
-            {contact.address ? <li className="text-ink-body">{contact.address}</li> : null}
-            {contact.pib ? <li className="text-ink-body">PIB {contact.pib}</li> : null}
-            {contact.mb ? <li className="text-ink-body">MB {contact.mb}</li> : null}
-          </ul>
-          <p className="mt-3 text-sm text-ink-body">{contact.note ?? labels.contactNote}</p>
-        </div>
-
         <nav aria-label={labels.sitesHeading}>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-body">
-            {labels.sitesHeading}
-          </h2>
-          <ul className="flex flex-col gap-2">
+          <h2 className="text-small text-ink mb-3 font-semibold">{labels.sitesHeading}</h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {ALL_SITES.map((entry) => (
               <li key={entry.key}>
                 <a
                   href={siteOrigin(entry.key)}
-                  className="text-sm hover:text-accent"
+                  className="text-small text-ink-body hover:text-accent-text no-underline"
                   aria-current={entry.key === site.key ? 'true' : undefined}
                 >
-                  {entry.name}
+                  {entry.key === 'www' ? 'Računovodstvo' : entry.name}
                 </a>
               </li>
             ))}
@@ -104,26 +122,43 @@ export function Footer({
         </nav>
       </div>
 
-      <div className="border-t border-border">
-        <div className="container-site flex flex-col gap-3 py-6 text-sm text-ink-body md:flex-row md:items-center md:justify-between">
-          <p>
+      <div className="border-border border-t">
+        <div className="container-site text-caption text-ink-muted flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
+          <p className="m-0">
             © {year} {contact.companyName ?? 'Konfirs d.o.o. Beograd'}. {labels.rights}
           </p>
-          <nav aria-label={labels.legalHeading}>
-            <ul className="flex flex-wrap gap-4">
-              {[
-                { href: '/pravno/privatnost', label: labels.privacy },
-                { href: '/pravno/uslovi', label: labels.terms },
-                { href: '/pravno/kolacici', label: labels.cookies },
-              ].map((entry) => (
-                <li key={entry.href}>
-                  <a href={legalHref(entry.href, locale, site.key)} className="hover:text-accent">
-                    {entry.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="flex flex-wrap items-center gap-4">
+            <nav aria-label={labels.legalHeading}>
+              <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
+                {[
+                  { href: '/pravno/privatnost', label: labels.privacy },
+                  { href: '/pravno/uslovi', label: labels.terms },
+                  { href: '/pravno/kolacici', label: labels.cookies },
+                ].map((entry) => (
+                  <li key={entry.href}>
+                    <a
+                      href={legalHref(entry.href, locale, site.key)}
+                      className="text-ink-muted hover:text-accent-text no-underline"
+                    >
+                      {entry.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            {showScriptSwitcher ? (
+              <ScriptSwitcher
+                current={script}
+                path={path}
+                labels={{
+                  label: labels.scriptLabel,
+                  latin: labels.scriptLatin,
+                  cyrillic: labels.scriptCyrillic,
+                }}
+              />
+            ) : null}
+            <LocaleSwitcher current={locale} path={path} label={labels.localeLabel} />
+          </div>
         </div>
       </div>
     </footer>

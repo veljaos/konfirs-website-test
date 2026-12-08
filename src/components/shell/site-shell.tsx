@@ -9,6 +9,8 @@ import { SCRIPT_AWARE_LOCALES } from '@/lib/i18n/locales';
 import { siteSettings } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { siteConfig } from '@/lib/site';
+import { liroAppUrl } from '@/lib/liro-app';
+import { localePath } from '@/lib/i18n/paths';
 
 type SettingsRow = {
   nav?: { label: string; href: string; description?: string }[] | null;
@@ -61,6 +63,18 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       ? { label: settings.primaryCta.label, href: settings.primaryCta.href }
       : null;
 
+  /*
+   * Konfirs has one account, for Znanje, downloads and your own enquiries.
+   * Liro Business Apps has its own, inside the application: the site only
+   * points at it, through LIRO_APP_URL, and never pretends to be it.
+   */
+  const signIn =
+    site === 'liro'
+      ? liroAppUrl()
+        ? { label: t('nav.signInLiro'), href: liroAppUrl()! }
+        : null
+      : { label: t('nav.signIn'), href: localePath('/nalog/prijava', locale) };
+
   return (
     <>
       <a href="#content" className="skip-link no-print">
@@ -78,24 +92,13 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       <Header
         site={config}
         locale={locale}
-        script={script}
-        path={path}
         nav={nav}
         primary={primary}
-        showScriptSwitcher={SCRIPT_AWARE_LOCALES.includes(locale)}
-        blurbOf={(key) => t(`siteBlurb.${key}`)}
+        signIn={signIn}
         labels={{
-          switcherLabel: t('nav.switcherLabel'),
-          switcherHint: t('nav.switcherHint'),
-          youAreHere: t('nav.youAreHere'),
-          search: t('nav.openSearch'),
-          account: t('nav.account'),
           menu: t('common.menu'),
           closeMenu: t('common.closeMenu'),
-          scriptLabel: t('script.label'),
-          scriptLatin: t('script.latin'),
-          scriptCyrillic: t('script.cyrillic'),
-          localeLabel: t('locale.label'),
+          signIn: t('nav.signIn'),
         }}
       />
 
@@ -104,6 +107,9 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       <Footer
         site={config}
         locale={locale}
+        script={script}
+        path={path}
+        showScriptSwitcher={SCRIPT_AWARE_LOCALES.includes(locale)}
         columns={columns}
         contact={{
           email: settings?.contact?.email ?? 'office@konfirs.com',
@@ -114,14 +120,16 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           note: settings?.contact?.note ?? null,
         }}
         labels={{
-          contactHeading: t('footer.contactHeading'),
-          contactNote: t('footer.contactNote'),
           sitesHeading: t('footer.sitesHeading'),
           legalHeading: t('footer.legalHeading'),
           privacy: t('legal.privacy'),
           terms: t('legal.terms'),
           cookies: t('legal.cookies'),
           rights: t('footer.rights'),
+          scriptLabel: t('script.label'),
+          scriptLatin: t('script.latin'),
+          scriptCyrillic: t('script.cyrillic'),
+          localeLabel: t('locale.label'),
         }}
       />
 

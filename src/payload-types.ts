@@ -200,21 +200,20 @@ export interface Page {
     | (
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Sentence case, in the accent colour. Not an uppercase eyebrow.
              */
-            variant: 'text' | 'image' | 'calculator';
-            eyebrow?: string | null;
+            label?: string | null;
             /**
              * One sentence that answers why the visitor came.
              */
             heading: string;
             lead?: string | null;
-            primaryCta: {
-              label: string;
+            primaryCta?: {
+              label?: string | null;
               /**
                * A path such as /upitnik, or a full address for another host.
                */
-              href: string;
+              href?: string | null;
             };
             secondaryCta?: {
               label?: string | null;
@@ -224,18 +223,395 @@ export interface Page {
               href?: string | null;
             };
             /**
-             * One line of proof, with a name or a number in it.
+             * One line under the buttons: how long it takes, what happens next.
              */
-            proofLine?: string | null;
-            image?: (number | null) | Media;
-            calculator?: (number | null) | Calculator;
+            reassurance?: string | null;
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            asset?: string | null;
             /**
              * Optional id, so a link can point straight at this section.
              */
             anchor?: string | null;
             id?: string | null;
             blockName?: string | null;
-            blockType: 'hero';
+            blockType: 'heroBand';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            columns?: ('2' | '3' | '4') | null;
+            items: {
+              /**
+               * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+               */
+              asset?: string | null;
+              title: string;
+              text?: string | null;
+              id?: string | null;
+            }[];
+            note?: string | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'valueCards';
+          }
+        | {
+            wordmark?: boolean | null;
+            heading: string;
+            lead?: string | null;
+            cta?: {
+              label?: string | null;
+              /**
+               * A path such as /upitnik, or a full address for another host.
+               */
+              href?: string | null;
+            };
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            asset?: string | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'productBand';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            items: {
+              /**
+               * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+               */
+              asset?: string | null;
+              /**
+               * Svaki dan, Tokom meseca, Do 15., Pred isplatu.
+               */
+              when?: string | null;
+              /**
+               * Who does it: Konfirs, or Vi, u Liru.
+               */
+              who?: string | null;
+              title: string;
+              text?: string | null;
+              id?: string | null;
+            }[];
+            note?: string | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timelineCards';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            cta?: {
+              label?: string | null;
+              /**
+               * A path such as /upitnik, or a full address for another host.
+               */
+              href?: string | null;
+            };
+            listHeading?: string | null;
+            items: {
+              title: string;
+              text?: string | null;
+              id?: string | null;
+            }[];
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'factorList';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            items: {
+              title: string;
+              text?: string | null;
+              id?: string | null;
+            }[];
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stepLine';
+          }
+        | {
+            label?: string | null;
+            heading: string;
+            lead?: string | null;
+            /**
+             * A short word beside the heading, for example "uskoro".
+             */
+            badge?: string | null;
+            bullets?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            asset?: string | null;
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            secondAsset?: string | null;
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            thirdAsset?: string | null;
+            side?: ('right' | 'left') | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'moduleSection';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            plans: {
+              /**
+               * A stable id, for the list key. Never shown.
+               */
+              key: string;
+              name: string;
+              /**
+               * The amount, or [CENA] while it is not decided.
+               */
+              price?: string | null;
+              /**
+               * RSD mesečno, po korisniku, and so on.
+               */
+              per?: string | null;
+              note?: string | null;
+              features?:
+                | {
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              cta?: {
+                label?: string | null;
+                /**
+                 * A path such as /upitnik, or a full address for another host.
+                 */
+                href?: string | null;
+              };
+              highlight?: boolean | null;
+              id?: string | null;
+            }[];
+            extras?: {
+              heading?: string | null;
+              items?:
+                | {
+                    key: string;
+                    label: string;
+                    price?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              note?: string | null;
+            };
+            note?: string | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'priceList';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            asset?: string | null;
+            cards?:
+              | {
+                  key: string;
+                  /**
+                   * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+                   */
+                  asset?: string | null;
+                  title: string;
+                  text?: string | null;
+                  forWhom?: string | null;
+                  ctaLabel?: string | null;
+                  /**
+                   * The public demo address. While this is empty the button is not shown at all.
+                   */
+                  demoUrl?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'reportExample';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            left: {
+              title: string;
+              rows?:
+                | {
+                    key: string;
+                    label: string;
+                    value?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            right: {
+              title: string;
+              lines?:
+                | {
+                    key: string;
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'compareTwo';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            asset?: string | null;
+            people?:
+              | {
+                  key: string;
+                  name: string;
+                  role?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'peopleSection';
+          }
+        | {
+            /**
+             * A short line above the heading. Leave empty if it adds nothing.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             */
+            asset?: string | null;
+            cta?: {
+              label?: string | null;
+              /**
+               * A path such as /upitnik, or a full address for another host.
+               */
+              href?: string | null;
+            };
+            bullets?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            side?: ('right' | 'left') | null;
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'assetSection';
+          }
+        | {
+            heading: string;
+            lead?: string | null;
+            cta: {
+              label: string;
+              /**
+               * A path such as /upitnik, or a full address for another host.
+               */
+              href: string;
+            };
+            /**
+             * Optional id, so a link can point straight at this section.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ctaPanel';
           }
         | {
             /**
@@ -265,143 +641,6 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'richText';
-          }
-        | {
-            /**
-             * The shape of this section. The copy is the same in each.
-             */
-            variant: 'grid' | 'list' | 'twoColumn';
-            /**
-             * A short line above the heading. Leave empty if it adds nothing.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            intro?: string | null;
-            items: {
-              title: string;
-              text: string;
-              icon?:
-                | (
-                    | 'none'
-                    | 'check'
-                    | 'file'
-                    | 'calendar'
-                    | 'calculator'
-                    | 'shield'
-                    | 'chart'
-                    | 'mail'
-                    | 'clock'
-                    | 'users'
-                  )
-                | null;
-              id?: string | null;
-            }[];
-            /**
-             * Optional id, so a link can point straight at this section.
-             */
-            anchor?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'features';
-          }
-        | {
-            /**
-             * The shape of this section. The copy is the same in each.
-             */
-            variant: 'timeline' | 'numbered' | 'horizontal';
-            /**
-             * A short line above the heading. Leave empty if it adds nothing.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            intro?: string | null;
-            items: {
-              title: string;
-              text: string;
-              /**
-               * How long this step takes, if it is known. "Dva radna dana".
-               */
-              duration?: string | null;
-              id?: string | null;
-            }[];
-            cta?: {
-              label?: string | null;
-              /**
-               * A path such as /upitnik, or a full address for another host.
-               */
-              href?: string | null;
-            };
-            /**
-             * Optional id, so a link can point straight at this section.
-             */
-            anchor?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'steps';
-          }
-        | {
-            /**
-             * The shape of this section. The copy is the same in each.
-             */
-            variant: 'columns' | 'comparison';
-            /**
-             * A short line above the heading. Leave empty if it adds nothing.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            intro?: string | null;
-            plans: {
-              name: string;
-              /**
-               * The number with its currency, or "Po dogovoru".
-               */
-              price: string;
-              /**
-               * "mesečno", "godišnje", "jednokratno".
-               */
-              period?: string | null;
-              description?: string | null;
-              includes?:
-                | {
-                    item: string;
-                    id?: string | null;
-                  }[]
-                | null;
-              excludes?:
-                | {
-                    item: string;
-                    id?: string | null;
-                  }[]
-                | null;
-              cta?: {
-                label?: string | null;
-                /**
-                 * A path such as /upitnik, or a full address for another host.
-                 */
-                href?: string | null;
-              };
-              highlighted?: boolean | null;
-              mostChosen?: boolean | null;
-              id?: string | null;
-            }[];
-            /**
-             * What the prices do not cover. Say it here, not in small print.
-             */
-            note?: string | null;
-            faq?:
-              | {
-                  question: string;
-                  answer: string;
-                  id?: string | null;
-                }[]
-              | null;
-            /**
-             * Optional id, so a link can point straight at this section.
-             */
-            anchor?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'pricing';
           }
         | {
             /**
@@ -446,35 +685,6 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'proof';
-          }
-        | {
-            /**
-             * The shape of this section. The copy is the same in each.
-             */
-            variant: 'band' | 'boxed' | 'inline';
-            heading: string;
-            text?: string | null;
-            primaryCta: {
-              label: string;
-              /**
-               * A path such as /upitnik, or a full address for another host.
-               */
-              href: string;
-            };
-            secondaryCta?: {
-              label?: string | null;
-              /**
-               * A path such as /upitnik, or a full address for another host.
-               */
-              href?: string | null;
-            };
-            /**
-             * Optional id, so a link can point straight at this section.
-             */
-            anchor?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'cta';
           }
         | {
             /**
@@ -696,26 +906,6 @@ export interface Page {
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
-            people: (number | Author)[];
-            /**
-             * Optional id, so a link can point straight at this section.
-             */
-            anchor?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'team';
-          }
-        | {
-            /**
-             * The shape of this section. The copy is the same in each.
-             */
-            variant: 'cards' | 'list';
-            /**
-             * A short line above the heading. Leave empty if it adds nothing.
-             */
-            eyebrow?: string | null;
-            heading: string;
-            intro?: string | null;
             caseStudies?: (number | CaseStudy)[] | null;
             limit?: number | null;
             /**
@@ -761,6 +951,35 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  /**
+   * Which host this document belongs to.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  company: string;
+  person: string;
+  role?: string | null;
+  industry?: string | null;
+  quote: string;
+  photo?: (number | null) | Media;
+  logo?: (number | null) | Media;
+  /**
+   * Nothing is shown on the site until this is ticked, with the consent on file.
+   */
+  consentGiven: boolean;
+  consentAt?: string | null;
+  /**
+   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   */
+  placeholderNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -889,35 +1108,6 @@ export interface Calculator {
     noindex?: boolean | null;
     ogImage?: (number | null) | Media;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "testimonials".
- */
-export interface Testimonial {
-  id: number;
-  /**
-   * Which host this document belongs to.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  company: string;
-  person: string;
-  role?: string | null;
-  industry?: string | null;
-  quote: string;
-  photo?: (number | null) | Media;
-  logo?: (number | null) | Media;
-  /**
-   * Nothing is shown on the site until this is ticked, with the consent on file.
-   */
-  consentGiven: boolean;
-  consentAt?: string | null;
-  /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
-   */
-  placeholderNote?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2217,11 +2407,10 @@ export interface PagesSelect<T extends boolean = true> {
   blocks?:
     | T
     | {
-        hero?:
+        heroBand?:
           | T
           | {
-              variant?: T;
-              eyebrow?: T;
+              label?: T;
               heading?: T;
               lead?: T;
               primaryCta?:
@@ -2236,27 +2425,97 @@ export interface PagesSelect<T extends boolean = true> {
                     label?: T;
                     href?: T;
                   };
-              proofLine?: T;
-              image?: T;
-              calculator?: T;
+              reassurance?: T;
+              asset?: T;
               anchor?: T;
               id?: T;
               blockName?: T;
             };
-        richText?:
+        valueCards?:
           | T
           | {
-              variant?: T;
+              eyebrow?: T;
               heading?: T;
-              content?: T;
+              intro?: T;
+              columns?: T;
+              items?:
+                | T
+                | {
+                    asset?: T;
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              note?: T;
               anchor?: T;
               id?: T;
               blockName?: T;
             };
-        features?:
+        productBand?:
           | T
           | {
-              variant?: T;
+              wordmark?: T;
+              heading?: T;
+              lead?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              asset?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        timelineCards?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              items?:
+                | T
+                | {
+                    asset?: T;
+                    when?: T;
+                    who?: T;
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              note?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        factorList?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              listHeading?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        stepLine?:
+          | T
+          | {
               eyebrow?: T;
               heading?: T;
               intro?: T;
@@ -2265,28 +2524,187 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     title?: T;
                     text?: T;
-                    icon?: T;
                     id?: T;
                   };
               anchor?: T;
               id?: T;
               blockName?: T;
             };
-        steps?:
+        moduleSection?:
           | T
           | {
-              variant?: T;
+              label?: T;
+              heading?: T;
+              lead?: T;
+              badge?: T;
+              bullets?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              asset?: T;
+              secondAsset?: T;
+              thirdAsset?: T;
+              side?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        priceList?:
+          | T
+          | {
               eyebrow?: T;
               heading?: T;
               intro?: T;
-              items?:
+              plans?:
+                | T
+                | {
+                    key?: T;
+                    name?: T;
+                    price?: T;
+                    per?: T;
+                    note?: T;
+                    features?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    cta?:
+                      | T
+                      | {
+                          label?: T;
+                          href?: T;
+                        };
+                    highlight?: T;
+                    id?: T;
+                  };
+              extras?:
+                | T
+                | {
+                    heading?: T;
+                    items?:
+                      | T
+                      | {
+                          key?: T;
+                          label?: T;
+                          price?: T;
+                          id?: T;
+                        };
+                    note?: T;
+                  };
+              note?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        reportExample?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              asset?: T;
+              cards?:
+                | T
+                | {
+                    key?: T;
+                    asset?: T;
+                    title?: T;
+                    text?: T;
+                    forWhom?: T;
+                    ctaLabel?: T;
+                    demoUrl?: T;
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        compareTwo?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              left?:
                 | T
                 | {
                     title?: T;
-                    text?: T;
-                    duration?: T;
+                    rows?:
+                      | T
+                      | {
+                          key?: T;
+                          label?: T;
+                          value?: T;
+                          id?: T;
+                        };
+                  };
+              right?:
+                | T
+                | {
+                    title?: T;
+                    lines?:
+                      | T
+                      | {
+                          key?: T;
+                          text?: T;
+                          id?: T;
+                        };
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        peopleSection?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              asset?: T;
+              people?:
+                | T
+                | {
+                    key?: T;
+                    name?: T;
+                    role?: T;
                     id?: T;
                   };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        assetSection?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              asset?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              bullets?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              side?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ctaPanel?:
+          | T
+          | {
+              heading?: T;
+              lead?: T;
               cta?:
                 | T
                 | {
@@ -2297,50 +2715,12 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        pricing?:
+        richText?:
           | T
           | {
               variant?: T;
-              eyebrow?: T;
               heading?: T;
-              intro?: T;
-              plans?:
-                | T
-                | {
-                    name?: T;
-                    price?: T;
-                    period?: T;
-                    description?: T;
-                    includes?:
-                      | T
-                      | {
-                          item?: T;
-                          id?: T;
-                        };
-                    excludes?:
-                      | T
-                      | {
-                          item?: T;
-                          id?: T;
-                        };
-                    cta?:
-                      | T
-                      | {
-                          label?: T;
-                          href?: T;
-                        };
-                    highlighted?: T;
-                    mostChosen?: T;
-                    id?: T;
-                  };
-              note?: T;
-              faq?:
-                | T
-                | {
-                    question?: T;
-                    answer?: T;
-                    id?: T;
-                  };
+              content?: T;
               anchor?: T;
               id?: T;
               blockName?: T;
@@ -2371,28 +2751,6 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               heading?: T;
               testimonials?: T;
-              anchor?: T;
-              id?: T;
-              blockName?: T;
-            };
-        cta?:
-          | T
-          | {
-              variant?: T;
-              heading?: T;
-              text?: T;
-              primaryCta?:
-                | T
-                | {
-                    label?: T;
-                    href?: T;
-                  };
-              secondaryCta?:
-                | T
-                | {
-                    label?: T;
-                    href?: T;
-                  };
               anchor?: T;
               id?: T;
               blockName?: T;
@@ -2526,18 +2884,6 @@ export interface PagesSelect<T extends boolean = true> {
                     image?: T;
                     id?: T;
                   };
-              anchor?: T;
-              id?: T;
-              blockName?: T;
-            };
-        team?:
-          | T
-          | {
-              variant?: T;
-              eyebrow?: T;
-              heading?: T;
-              intro?: T;
-              people?: T;
               anchor?: T;
               id?: T;
               blockName?: T;

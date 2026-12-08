@@ -1,23 +1,30 @@
 import type { Payload } from 'payload';
 import {
+  assetSection,
   calculator,
   caseStudyList,
+  compareTwo,
   comparison,
-  cta,
+  ctaPanel,
   documentList,
+  factorList,
   faq,
-  features,
   form,
   glossaryList,
-  hero,
+  heroBand,
   kbList,
+  moduleSection,
+  peopleSection,
   postList,
-  pricing,
+  priceList,
+  productBand,
   proof,
   prose,
+  reportExample,
   stats,
-  steps,
-  team,
+  stepLine,
+  timelineCards,
+  valueCards,
   type Block,
 } from './build';
 
@@ -47,7 +54,6 @@ interface Ids {
   calculator?: string | number;
   documents: (string | number)[];
   testimonials: (string | number)[];
-  authors: (string | number)[];
   caseStudies: (string | number)[];
 }
 
@@ -67,11 +73,10 @@ async function firstIds(payload: Payload): Promise<Ids> {
     }
   };
 
-  const [calculators, documents, testimonials, authors, caseStudies] = await Promise.all([
+  const [calculators, documents, testimonials, caseStudies] = await Promise.all([
     pick('calculators', 1),
     pick('documents'),
     pick('testimonials'),
-    pick('authors'),
     pick('caseStudies'),
   ]);
 
@@ -79,7 +84,6 @@ async function firstIds(payload: Payload): Promise<Ids> {
     calculator: calculators[0],
     documents,
     testimonials,
-    authors,
     caseStudies,
   };
 }
@@ -97,24 +101,325 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
 
   const groups: SampleGroup[] = [
     {
-      blockType: 'hero',
-      label: 'Hero',
-      variants: (['text', 'image', 'calculator'] as const).map((variant) => ({
-        variant,
-        block: hero({
-          variant,
-          eyebrow: 'Prvi ekran',
-          heading: 'Jedna rečenica koja odgovara zašto je posetilac došao',
-          lead: 'Ispod naslova stoji jedna misao više, i tačno jedna glavna akcija. Druga akcija je dopuštena, ali nije ravnopravna.',
-          primaryCta: { label: 'Glavna akcija', href: '#' },
-          secondaryCta: { label: 'Druga akcija', href: '#' },
-          proofLine: 'Jedan red dokaza, sa imenom ili brojem u sebi.',
-          calculator: variant === 'calculator' ? ids.calculator : undefined,
+      blockType: 'heroBand',
+      label: 'Hero pojas',
+      variants: [
+        {
+          variant: 'sa slikom',
+          block: heroBand({
+            label: 'Red iznad naslova, u akcentu',
+            heading: 'Jedna rečenica koja odgovara zašto je posetilac došao',
+            lead: 'Ispod naslova stoji jedna misao više i tačno jedna glavna akcija. Druga akcija je dopuštena, ali nije ravnopravna.',
+            primaryCta: { label: 'Glavna akcija', href: '#' },
+            secondaryCta: { label: 'Druga akcija', href: '#' },
+            reassurance: 'Red ispod dugmeta: koliko traje i šta se dešava posle.',
+            asset: 'HERO-01',
+          }),
+        },
+        {
+          variant: 'bez slike',
+          block: heroBand({
+            label: 'Unutrašnja strana',
+            heading: 'Naslov strane koja nema kompoziciju sa desne strane',
+            lead: 'Pojas sa gradijentom radi i bez slike; tekst onda ide preko cele širine.',
+            primaryCta: { label: 'Glavna akcija', href: '#' },
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'valueCards',
+      label: 'Kartice',
+      variants: (['2', '3', '4'] as const).map((columns) => ({
+        variant: `${columns} u redu`,
+        block: valueCards({
+          ...LOREM_FREE,
+          columns,
+          items: [
+            { asset: 'EKRAN-W04', title: 'Prva kartica', text: 'Jedna rečenica o tome šta je.' },
+            {
+              asset: 'DOK-W03',
+              title: 'Druga kartica',
+              text: 'Opis druge dužine, da se vidi poravnanje.',
+            },
+            { asset: 'LINIJA-W01', title: 'Treća kartica', text: 'Kratko.' },
+            { title: 'Četvrta, bez slike', text: 'Kartica bez slike mora da izgleda kao kartica.' },
+          ].slice(0, Number(columns)),
+          note: 'Red ispod kartica, u tišem tonu.',
         }),
       })),
-      missing: ids.calculator
-        ? undefined
-        : 'Nema kalkulatora u bazi, pa varijanta sa kalkulatorom nema šta da prikaže.',
+    },
+    {
+      blockType: 'productBand',
+      label: 'Tamni pojas',
+      variants: [
+        {
+          variant: 'sa znakom',
+          block: productBand({
+            heading: 'Cela firma na jednom mestu.',
+            lead: 'Jedini tamni pojas koji svetla strana sme da ima. Uzima Liro boje za sebe, a strana ostaje svetla.',
+            cta: { label: 'Upoznajte Liro', href: '#' },
+            asset: 'EKRAN-L02',
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'timelineCards',
+      label: 'Mesec u karticama',
+      variants: [
+        {
+          variant: 'četiri',
+          block: timelineCards({
+            eyebrow: 'Jedan mesec',
+            heading: 'Kada se šta dešava i ko to radi',
+            items: [
+              {
+                asset: 'EKRAN-W04',
+                when: 'Svaki dan',
+                who: 'Vi, u Liru',
+                title: 'Stigne faktura',
+                text: 'Vidite je na telefonu i odobrite jednim dodirom.',
+              },
+              {
+                asset: 'DOK-W03',
+                when: 'Tokom meseca',
+                who: 'Konfirs',
+                title: 'Knjiženje',
+                text: 'Dokumenti se knjiže kako stižu.',
+              },
+              {
+                asset: 'EKRAN-W05',
+                when: 'Do 15.',
+                who: 'Konfirs',
+                title: 'Prijave',
+                text: 'PDV i ostale prijave idu u rokovima.',
+              },
+              {
+                asset: 'EKRAN-W02',
+                when: 'Pred isplatu',
+                who: 'Vi, u Liru',
+                title: 'Zarade',
+                text: 'Obračun potvrđujete u aplikaciji.',
+              },
+            ],
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'factorList',
+      label: 'Faktori',
+      variants: [
+        {
+          variant: 'numerisano',
+          block: factorList({
+            eyebrow: 'Ponuda po meri',
+            heading: 'Svaka firma je drugačija, pa je i ponuda.',
+            intro:
+              'Levo naslov i akcija, desno numerisana lista. Brojevi su ono što listu čini metodom, a ne prodajnim tekstom.',
+            cta: { label: 'Zatražite ponudu', href: '#' },
+            listHeading: 'Šta gledamo',
+            items: [
+              {
+                title: 'Obim dokumenata',
+                text: 'Koliko faktura, izvoda i naloga mesečno prolazi kroz knjige.',
+              },
+              { title: 'Zaposleni', text: 'Broj zaposlenih, smene, putni nalozi i bolovanja.' },
+              {
+                title: 'Složenost',
+                text: 'Uvoz i izvoz, više delatnosti, magacin, povezana lica.',
+              },
+            ],
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'stepLine',
+      label: 'Koraci',
+      variants: [
+        {
+          variant: 'tri',
+          block: stepLine({
+            eyebrow: 'Kako počinje',
+            heading: 'Od upitnika do prvog meseca',
+            items: [
+              { title: 'Upitnik', text: 'Tri minuta. Uz bruto bilans dobijate tačnu ponudu.' },
+              { title: 'Pisana ponuda', text: 'Paket, cena i šta je uključeno, u 24 sata.' },
+              { title: 'Preuzimanje', text: 'Starog knjigovođu kontaktiramo mi.' },
+            ],
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'moduleSection',
+      label: 'Modul',
+      variants: (['right', 'left'] as const).map((side) => ({
+        variant: side === 'right' ? 'ekran desno' : 'ekran levo',
+        block: moduleSection({
+          label: 'Fakture',
+          heading: 'Faktura stigne. Vi je odobrite jednim dodirom.',
+          lead: 'Ulazne fakture sa SEF-a čekaju Vas u aplikaciji, a ne u mejlu.',
+          bullets: [
+            'Sve fakture na jednom mestu',
+            'Odobrenje sa telefona',
+            'Podsetnik pre dospeća',
+          ],
+          asset: 'EKRAN-L05',
+          side,
+        }),
+      })),
+    },
+    {
+      blockType: 'priceList',
+      label: 'Cenovnik',
+      variants: [
+        {
+          variant: 'Liro',
+          block: priceList({
+            eyebrow: 'Cene',
+            heading: 'Liro Business Apps',
+            intro:
+              'Jedini javni cenovnik na celoj platformi. Konfirsov posao se ceni po klijentu, posle upitnika.',
+            plans: [
+              {
+                key: 'core',
+                name: 'Liro Business Apps',
+                price: '[CENA]',
+                per: 'RSD mesečno',
+                features: ['2 korisnika', 'Fakture, plaćanja, dokumenti', 'Knjigovođa besplatno'],
+                cta: { label: 'Probajte 30 dana', href: '#' },
+                highlight: true,
+              },
+            ],
+            extras: {
+              heading: 'Dodaci',
+              items: [
+                { key: 'user', label: 'Dodatni korisnik', price: '[CENA]' },
+                { key: 'payroll', label: 'Zarade', price: '[CENA]' },
+                { key: 'pos', label: 'Prodaja i kasa', price: '[CENA]' },
+              ],
+              note: 'Dodatke uključujete i isključujete kad hoćete.',
+            },
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'reportExample',
+      label: 'Primer izveštaja',
+      variants: [
+        {
+          variant: 'dve kartice',
+          block: reportExample({
+            eyebrow: 'Primer',
+            heading: 'Izveštaj, pa dva mesta gde se čita',
+            asset: 'EKRAN-I02',
+            cards: [
+              {
+                key: 'liro',
+                asset: 'EKRAN-I03',
+                title: 'U Liru',
+                text: 'Uz ostale brojeve firme.',
+                forWhom: 'Za vlasnika.',
+                ctaLabel: 'Otvorite demo',
+              },
+              {
+                key: 'metabase',
+                title: 'U Metabejsu',
+                text: 'Kada hoćete da kopate dublje.',
+                forWhom: 'Za računovođu.',
+                ctaLabel: 'Otvorite demo',
+              },
+            ],
+          }),
+        },
+      ],
+      missing:
+        'Dugmad se ne prikazuju jer adrese demoa još nisu upisane. To je ispravno stanje: dugme koje ne vodi nikuda je gore od odsutnog dugmeta.',
+    },
+    {
+      blockType: 'compareTwo',
+      label: 'Dve kolone',
+      variants: [
+        {
+          variant: 'isti brojevi',
+          block: compareTwo({
+            eyebrow: 'Razlika',
+            heading: 'Isti brojevi, napisani za vlasnika.',
+            left: {
+              title: 'Bilans uspeha, kako stiže',
+              rows: [
+                { key: 'r1', label: 'AOP 1001 Poslovni prihodi', value: '50.620.200' },
+                { key: 'r2', label: 'AOP 1018 Troškovi materijala', value: '21.104.880' },
+                { key: 'r3', label: 'AOP 1064 Neto dobitak', value: '4.252.090' },
+              ],
+            },
+            right: {
+              title: 'Isti bilans, napisan',
+              lines: [
+                { key: 'l1', text: 'Zaradili ste 4,25 miliona, više nego prošle godine.' },
+                { key: 'l2', text: 'Materijal je najveći trošak, 42 dinara od svakih 100.' },
+                { key: 'l3', text: 'Kupci Vam plaćaju za 38 dana, a Vi dobavljačima za 21.' },
+              ],
+            },
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'peopleSection',
+      label: 'Ljudi',
+      variants: [
+        {
+          variant: 'fotografija i imena',
+          block: peopleSection({
+            eyebrow: 'Ko vodi Vaše knjige',
+            heading: 'Ovlašćeni računovođe, sa imenom i licencom.',
+            intro:
+              'Fotografija je ukras i nikada se ne predstavlja kao tim Konfirsa. Imena i licence su sadržaj.',
+            asset: 'FOTO-01',
+            people: [
+              {
+                key: 'p1',
+                name: '[IME PREZIME]',
+                role: 'Glavni računovođa · ovlašćeni računovođa',
+              },
+              { key: 'p2', name: '[IME PREZIME]', role: 'Knjigovođa' },
+            ],
+          }),
+        },
+      ],
+    },
+    {
+      blockType: 'assetSection',
+      label: 'Slika i tekst',
+      variants: (['right', 'left'] as const).map((side) => ({
+        variant: side === 'right' ? 'slika desno' : 'slika levo',
+        block: assetSection({
+          ...LOREM_FREE,
+          asset: 'EKRAN-W03',
+          bullets: ['Prva stavka', 'Druga stavka'],
+          cta: { label: 'Akcija', href: '#' },
+          side,
+        }),
+      })),
+    },
+    {
+      blockType: 'ctaPanel',
+      label: 'Završni panel',
+      variants: [
+        {
+          variant: 'jedna akcija',
+          block: ctaPanel({
+            heading: 'Jedna akcija, bez izmišljene hitnosti',
+            lead: 'Pod njom piše šta se dešava posle klika i kada odgovaramo.',
+            cta: { label: 'Popunite upitnik', href: '#' },
+          }),
+        },
+      ],
     },
     {
       blockType: 'richText',
@@ -127,104 +432,6 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
           paragraphs: [
             'Mera reda je ograničena na oko 70 znakova, zato što duži red otežava čitanje. Ovo je prvi pasus.',
             'Drugi pasus postoji da se vidi razmak između pasusa i da se proveri da li se nabrajanje i naglašavanje ponašaju isto u sve tri varijante.',
-          ],
-        }),
-      })),
-    },
-    {
-      blockType: 'features',
-      label: 'Šta radi',
-      variants: (['grid', 'list', 'twoColumn'] as const).map((variant) => ({
-        variant,
-        block: features({
-          variant,
-          ...LOREM_FREE,
-          items: [
-            {
-              title: 'Prva stvar',
-              text: 'Jedna rečenica o tome šta je i zašto je važna.',
-              icon: 'check',
-            },
-            {
-              title: 'Druga stvar',
-              text: 'Opis koji je namerno druge dužine, da se vidi poravnanje.',
-              icon: 'calendar',
-            },
-            { title: 'Treća stvar', text: 'Kratko.', icon: 'shield' },
-            {
-              title: 'Četvrta stvar',
-              text: 'Tekst koji je duži od ostalih, da se vidi kako se kartica ponaša kada jedan opis preraste druge i kada se red prelomi na više linija.',
-              icon: 'chart',
-            },
-          ],
-        }),
-      })),
-    },
-    {
-      blockType: 'steps',
-      label: 'Koraci',
-      variants: (['timeline', 'numbered', 'horizontal'] as const).map((variant) => ({
-        variant,
-        block: steps({
-          variant,
-          ...LOREM_FREE,
-          items: [
-            { title: 'Prvi korak', text: 'Šta posetilac radi prvo.', duration: '10 minuta' },
-            {
-              title: 'Drugi korak',
-              text: 'Šta radimo mi, i koliko to traje.',
-              duration: 'dva radna dana',
-            },
-            { title: 'Treći korak', text: 'Šta posetilac dobija na kraju.' },
-          ],
-          cta: { label: 'Akcija pod koracima', href: '#' },
-        }),
-      })),
-    },
-    {
-      blockType: 'pricing',
-      label: 'Cene',
-      variants: (['columns', 'comparison'] as const).map((variant) => ({
-        variant,
-        block: pricing({
-          variant,
-          heading: 'Cena je jedan klik od svake strane o usluzi',
-          intro:
-            'Cena ili opseg cene stoji napisan. „Kontaktirajte nas za cenu“ se ovde ne pojavljuje.',
-          note: 'Ono što cena ne pokriva piše ovde, ne u fusnoti sitnim slovima.',
-          plans: [
-            {
-              name: 'Osnovni',
-              price: '9.900 RSD',
-              period: 'mesečno',
-              description: 'Za firmu bez zaposlenih.',
-              includes: ['Prva stavka', 'Druga stavka', 'Treća stavka'],
-              excludes: ['Ono što nije uključeno'],
-              cta: { label: 'Izaberite', href: '#' },
-            },
-            {
-              name: 'Srednji',
-              price: '19.900 RSD',
-              period: 'mesečno',
-              description: 'Za firmu sa nekoliko zaposlenih.',
-              includes: ['Sve iz osnovnog', 'Obračun zarada', 'PDV prijave'],
-              cta: { label: 'Izaberite', href: '#' },
-              mostChosen: true,
-              highlighted: true,
-            },
-            {
-              name: 'Po dogovoru',
-              price: 'Po dogovoru',
-              description: 'Kada obim ne ulazi u pakete, cena se računa po obimu.',
-              includes: ['Procena obima pre ponude'],
-              cta: { label: 'Pišite nam', href: '#' },
-            },
-          ],
-          faq: [
-            {
-              question: 'Pitanje uz cenovnik',
-              answer: 'Odgovor koji stoji ispod tabele, bez sitnih slova.',
-            },
           ],
         }),
       })),
@@ -262,20 +469,6 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
       missing: ids.testimonials.length
         ? undefined
         : 'Nema preporuka u bazi. Na pravom sajtu se preporuka ne prikazuje bez upisane saglasnosti, pa je prazna sekcija ispravno stanje.',
-    },
-    {
-      blockType: 'cta',
-      label: 'Akcija',
-      variants: (['band', 'boxed', 'inline'] as const).map((variant) => ({
-        variant,
-        block: cta({
-          variant,
-          heading: 'Jedna akcija, bez izmišljene hitnosti',
-          text: 'Pod njom piše šta se dešava posle klika i kada odgovaramo.',
-          primaryCta: { label: 'Glavna akcija', href: '#' },
-          secondaryCta: { label: 'Druga akcija', href: '#' },
-        }),
-      })),
     },
     {
       blockType: 'calculator',
@@ -422,15 +615,6 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
       variants: [],
       missing:
         'Logo strip nema uzorak: logotip je tuđi znak i ne prikazuje se bez dozvole, pa ne postoji ni ovde. Dodajte prave logotipe u medije i blok u bazi.',
-    },
-    {
-      blockType: 'team',
-      label: 'Ljudi',
-      variants: (['cards', 'list'] as const).map((variant) => ({
-        variant,
-        block: team({ variant, heading: 'Ko stoji za odgovorima', people: ids.authors }),
-      })),
-      missing: ids.authors.length ? undefined : 'Nema autora u bazi. Pokrenite `pnpm seed`.',
     },
     {
       blockType: 'caseStudyList',

@@ -25,14 +25,11 @@
     "announcement": "Obaveštenje"
   },
   "nav": {
-    "switcherLabel": "Konfirs servisi",
-    "switcherHint": "Isti nalog važi na svim adresama.",
-    "openSearch": "Pretraga",
-    "account": "Nalog",
     "login": "Prijava",
     "register": "Registracija",
     "logout": "Odjava",
-    "youAreHere": "ovde ste"
+    "signIn": "Prijava",
+    "signInLiro": "Prijava u Liro"
   },
   "script": {
     "label": "Pismo",
@@ -47,8 +44,6 @@
   },
   "footer": {
     "company": "Konfirs d.o.o. Beograd",
-    "contactHeading": "Kontakt",
-    "contactNote": "Pišemo, ne zovemo. Odgovaramo na e-adresu.",
     "legalHeading": "Pravno",
     "sitesHeading": "Konfirs servisi",
     "newsletterHeading": "Bilten",

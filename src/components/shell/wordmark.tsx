@@ -38,23 +38,7 @@ export function Wordmark({
   const dark = config.theme !== 'konfirs';
 
   if (site === 'liro') {
-    return (
-      <span className={cn('inline-flex items-center gap-2', className)}>
-        <img
-          src={dark ? '/brand/liro-wordmark-white.svg' : '/brand/liro-wordmark-blue.svg'}
-          alt="Liro"
-          width={Math.round(height * LIRO_RATIO)}
-          height={height}
-          style={{ height, width: 'auto' }}
-        />
-        <span
-          className="font-liro leading-none font-medium"
-          style={{ fontSize: Math.round(height * 0.62) }}
-        >
-          Business Apps
-        </span>
-      </span>
-    );
+    return <LiroLockup height={height} white={dark} className={className} />;
   }
 
   const konfirs = (
@@ -83,6 +67,39 @@ export function Wordmark({
       />
       <span className="leading-none font-medium" style={{ fontSize: Math.round(height * 0.82) }}>
         {product}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * The Liro lockup: the wordmark and "Business Apps" in Space Grotesk 500.
+ * It is also what the dark Liro band on konfirs.com shows, which is why it
+ * takes its own colour rather than reading the page's theme.
+ */
+export function LiroLockup({
+  height = 22,
+  white = true,
+  className,
+}: {
+  height?: number;
+  white?: boolean;
+  className?: string;
+}) {
+  return (
+    <span className={cn('inline-flex items-center gap-2', className)}>
+      <img
+        src={white ? '/brand/liro-wordmark-white.svg' : '/brand/liro-wordmark-blue.svg'}
+        alt="Liro"
+        width={Math.round(height * LIRO_RATIO)}
+        height={height}
+        style={{ height, width: 'auto' }}
+      />
+      <span
+        className="font-liro leading-none font-medium"
+        style={{ fontSize: Math.round(height * 0.62) }}
+      >
+        Business Apps
       </span>
     </span>
   );

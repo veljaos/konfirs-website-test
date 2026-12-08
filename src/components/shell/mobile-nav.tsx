@@ -18,10 +18,12 @@ export function MobileNav({
   links,
   labels,
   primary,
+  signIn,
 }: {
   links: NavLink[];
   labels: { menu: string; close: string };
   primary?: { label: string; href: string } | null;
+  signIn?: { label: string; href: string } | null;
 }) {
   const [open, setOpen] = React.useState(false);
 
@@ -42,7 +44,7 @@ export function MobileNav({
     <>
       <button
         type="button"
-        className="tap flex items-center justify-center rounded-[var(--radius-sm)] max-[1399px]:flex min-[1400px]:hidden"
+        className="tap flex items-center justify-center rounded-[var(--radius-sm)] lg:hidden"
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen((value) => !value)}
@@ -54,7 +56,7 @@ export function MobileNav({
       {open ? (
         <div
           id="mobile-nav"
-          className="fixed inset-x-0 bottom-0 top-[var(--header-height)] z-40 flex flex-col overflow-y-auto border-t border-border bg-bg px-4 py-6 min-[1400px]:hidden"
+          className="border-border bg-bg fixed inset-x-0 top-[var(--header-height)] bottom-0 z-40 flex flex-col overflow-y-auto border-t px-4 py-6 lg:hidden"
         >
           <nav className="flex-1">
             <ul className="flex flex-col">
@@ -74,11 +76,18 @@ export function MobileNav({
               ))}
             </ul>
           </nav>
-          {primary ? (
-            <Button asChild size="hero" block className="mt-6">
-              <a href={primary.href}>{primary.label}</a>
-            </Button>
-          ) : null}
+          <div className="mt-6 flex flex-col gap-3">
+            {primary ? (
+              <Button asChild size="hero" block className="rounded-pill">
+                <a href={primary.href}>{primary.label}</a>
+              </Button>
+            ) : null}
+            {signIn ? (
+              <Button asChild size="hero" block variant="secondary">
+                <a href={signIn.href}>{signIn.label}</a>
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </>

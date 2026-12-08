@@ -5,6 +5,12 @@ import { richText, richTextWithHeadings } from '@/lib/payload/rich-text';
  * makes. Field names here must match the block definitions in
  * src/payload/blocks; a typo surfaces as a Payload validation error when the
  * seed runs, not as a silently empty section.
+ *
+ * The redesign replaced six section types. `hero`, `features`, `steps`,
+ * `pricing`, `cta` and `team` are gone from src/payload/blocks, and the
+ * builders for them at the bottom of this file are kept only until each
+ * host's pages are rebuilt on the new sections; a page that still calls one
+ * of them will not seed. The new sections are the ones directly below.
  */
 
 export type Block = Record<string, unknown>;
@@ -14,6 +20,204 @@ export interface Link {
   href: string;
 }
 
+/* --- The sections the redesign brought ---------------------------------- */
+
+export function heroBand(input: {
+  label?: string;
+  heading: string;
+  lead?: string;
+  primaryCta?: Link;
+  secondaryCta?: Link;
+  reassurance?: string;
+  asset?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'heroBand', ...input };
+}
+
+export function valueCards(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  columns?: '2' | '3' | '4';
+  items: { asset?: string; title: string; text?: string }[];
+  note?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'valueCards', ...input, columns: input.columns ?? '3' };
+}
+
+export function productBand(input: {
+  wordmark?: boolean;
+  heading: string;
+  lead?: string;
+  cta?: Link;
+  asset?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'productBand', ...input, wordmark: input.wordmark ?? true };
+}
+
+export function timelineCards(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  items: { asset?: string; when?: string; who?: string; title: string; text?: string }[];
+  note?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'timelineCards', ...input };
+}
+
+export function factorList(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  cta?: Link;
+  listHeading?: string;
+  items: { title: string; text?: string }[];
+  anchor?: string;
+}): Block {
+  return { blockType: 'factorList', ...input };
+}
+
+export function stepLine(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  items: { title: string; text?: string }[];
+  anchor?: string;
+}): Block {
+  return { blockType: 'stepLine', ...input };
+}
+
+export function moduleSection(input: {
+  label?: string;
+  heading: string;
+  lead?: string;
+  badge?: string;
+  bullets?: string[];
+  asset?: string;
+  secondAsset?: string;
+  thirdAsset?: string;
+  side?: 'left' | 'right';
+  anchor?: string;
+}): Block {
+  return {
+    blockType: 'moduleSection',
+    ...input,
+    bullets: (input.bullets ?? []).map((text) => ({ text })),
+    side: input.side ?? 'right',
+  };
+}
+
+export function priceList(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  plans: {
+    key: string;
+    name: string;
+    price?: string;
+    per?: string;
+    note?: string;
+    features?: string[];
+    cta?: Link;
+    highlight?: boolean;
+  }[];
+  extras?: {
+    heading?: string;
+    items: { key: string; label: string; price?: string }[];
+    note?: string;
+  };
+  note?: string;
+  anchor?: string;
+}): Block {
+  return {
+    blockType: 'priceList',
+    eyebrow: input.eyebrow,
+    heading: input.heading,
+    intro: input.intro,
+    plans: input.plans.map((plan) => ({
+      ...plan,
+      features: (plan.features ?? []).map((text) => ({ text })),
+      highlight: plan.highlight ?? false,
+    })),
+    extras: input.extras,
+    note: input.note,
+    anchor: input.anchor,
+  };
+}
+
+export function reportExample(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  asset?: string;
+  cards: {
+    key: string;
+    asset?: string;
+    title: string;
+    text?: string;
+    forWhom?: string;
+    ctaLabel?: string;
+    demoUrl?: string;
+  }[];
+  anchor?: string;
+}): Block {
+  return { blockType: 'reportExample', ...input };
+}
+
+export function compareTwo(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  left: { title: string; rows: { key: string; label: string; value?: string }[] };
+  right: { title: string; lines: { key: string; text: string }[] };
+  anchor?: string;
+}): Block {
+  return { blockType: 'compareTwo', ...input };
+}
+
+export function peopleSection(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  asset?: string;
+  people: { key: string; name: string; role?: string }[];
+  anchor?: string;
+}): Block {
+  return { blockType: 'peopleSection', ...input };
+}
+
+export function assetSection(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  asset?: string;
+  cta?: Link;
+  bullets?: string[];
+  side?: 'left' | 'right';
+  anchor?: string;
+}): Block {
+  return {
+    blockType: 'assetSection',
+    ...input,
+    bullets: (input.bullets ?? []).map((text) => ({ text })),
+    side: input.side ?? 'right',
+  };
+}
+
+export function ctaPanel(input: {
+  heading: string;
+  lead?: string;
+  cta: Link;
+  anchor?: string;
+}): Block {
+  return { blockType: 'ctaPanel', ...input };
+}
+
+/** Retired by the redesign: no block definition, so a page that seeds it fails. */
 export function hero(input: {
   heading: string;
   lead?: string;
@@ -75,6 +279,7 @@ export type FeatureIcon =
   | 'clock'
   | 'users';
 
+/** Retired by the redesign: no block definition, so a page that seeds it fails. */
 export function features(input: {
   heading: string;
   eyebrow?: string;
@@ -92,6 +297,7 @@ export function features(input: {
   };
 }
 
+/** Retired by the redesign: no block definition, so a page that seeds it fails. */
 export function steps(input: {
   heading: string;
   eyebrow?: string;
@@ -111,6 +317,7 @@ export function steps(input: {
   };
 }
 
+/** Retired by the redesign: no block definition, so a page that seeds it fails. */
 export function pricing(input: {
   heading: string;
   eyebrow?: string;
@@ -186,6 +393,7 @@ export function proof(input: {
   };
 }
 
+/** Retired by the redesign: no block definition, so a page that seeds it fails. */
 export function cta(input: {
   heading: string;
   text?: string;
@@ -330,6 +538,7 @@ export function stats(input: {
   };
 }
 
+/** Retired by the redesign: no block definition, so a page that seeds it fails. */
 export function team(input: {
   heading: string;
   intro?: string;

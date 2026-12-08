@@ -41,6 +41,24 @@ describe('machine values survive transliteration', () => {
     }
   });
 
+  it('tells a select called cta from a section whose action is called cta', () => {
+    const post = { cta: 'intake', title: 'Čitanje bilansa' };
+    expect(applyScript(post, 'sr', 'cir').cta).toBe('intake');
+
+    const section = { cta: { label: 'Popunite upitnik', href: '/upitnik' } };
+    const converted = applyScript(section, 'sr', 'cir');
+    expect(converted.cta.label).toBe('Попуните упитник');
+    expect(converted.cta.href).toBe('/upitnik');
+  });
+
+  it('leaves a manifest code and a row key as they are', () => {
+    const block = { asset: 'EKRAN-W01', key: 'core', title: 'Fakture' };
+    const converted = applyScript(block, 'sr', 'cir');
+    expect(converted.asset).toBe('EKRAN-W01');
+    expect(converted.key).toBe('core');
+    expect(converted.title).toBe('Фактуре');
+  });
+
   it('leaves the value alone and converts the prose beside it', () => {
     const course = { audience: 'owners', access: 'public', title: 'Čitanje bilansa' };
     const converted = applyScript(course, 'sr', 'cir');

@@ -340,6 +340,33 @@
     animation: band var(--duration-gradient) ease-in-out infinite;
   }
 
+  /*
+   * The same panel inside the one dark band a light page is allowed: the
+   * Liro tones, because the band belongs to the product and not to the page
+   * around it.
+   */
+  .band-dark.gradient-panel,
+  .band-dark .gradient-panel {
+    background:
+      radial-gradient(
+        40% 70% at 8% 10%,
+        rgb(from var(--brand-liro-plava) r g b / 0.7),
+        transparent 70%
+      ),
+      radial-gradient(
+        40% 70% at 92% 90%,
+        rgb(from var(--brand-liro-svetloplava) r g b / 0.45),
+        transparent 70%
+      ),
+      radial-gradient(
+        35% 60% at 55% 0%,
+        rgb(from var(--grad-zelena) r g b / 0.35),
+        transparent 70%
+      ),
+      var(--brand-crna);
+    background-size: 150% 150%;
+  }
+
   @keyframes band {
     50% {
       background-position: 100% 60%;

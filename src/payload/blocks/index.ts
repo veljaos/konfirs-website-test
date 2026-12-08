@@ -1,38 +1,59 @@
 import type { Block } from 'payload';
+import { AssetSectionBlock } from './asset-section';
 import { CalculatorBlock } from './calculator';
 import { CaseStudyList } from './case-study-list';
+import { CompareTwoBlock } from './compare-two';
 import { ComparisonTable } from './comparison-table';
-import { CtaBlock } from './cta';
+import { CtaPanelBlock } from './cta-panel';
 import { DocumentList } from './document-list';
+import { FactorListBlock } from './factor-list';
 import { Faq } from './faq';
-import { Features } from './features';
 import { FormBlock } from './form';
 import { GlossaryList } from './glossary-list';
-import { Hero } from './hero';
+import { HeroBandBlock } from './hero-band';
 import { KbList } from './kb-list';
 import { LogoStrip } from './logo-strip';
-import { Pricing } from './pricing';
+import { ModuleSectionBlock } from './module-section';
+import { PeopleSectionBlock } from './people-section';
 import { PostList } from './post-list';
+import { PriceListBlock } from './price-list';
+import { ProductBandBlock } from './product-band';
 import { Proof } from './proof';
+import { ReportExampleBlock } from './report-example';
 import { RichTextBlock } from './rich-text';
 import { StatsRow } from './stats-row';
-import { Steps } from './steps';
-import { Team } from './team';
+import { StepLineBlock } from './step-line';
+import { TimelineCardsBlock } from './timeline-cards';
+import { ValueCardsBlock } from './value-cards';
 
 /**
  * The section list. One section is one block here and one component in
  * components/sections, wired in components/blocks/render-blocks.tsx. Adding a
  * section type is those three places and nothing else.
+ *
+ * Three blocks from the first build are gone: `hero` (the hero band replaced
+ * it), `pricing` (Konfirs has no price list, and Liro has one of its own)
+ * and `team` (no portraits of staff anywhere). `steps` and `features` went
+ * with them: the step line and the value cards say the same thing in the
+ * shapes the layouts use.
  */
 export const pageBlocks: Block[] = [
-  Hero,
+  HeroBandBlock,
+  ValueCardsBlock,
+  ProductBandBlock,
+  TimelineCardsBlock,
+  FactorListBlock,
+  StepLineBlock,
+  ModuleSectionBlock,
+  PriceListBlock,
+  ReportExampleBlock,
+  CompareTwoBlock,
+  PeopleSectionBlock,
+  AssetSectionBlock,
+  CtaPanelBlock,
   RichTextBlock,
-  Features,
-  Steps,
-  Pricing,
   Faq,
   Proof,
-  CtaBlock,
   CalculatorBlock,
   DocumentList,
   FormBlock,
@@ -41,7 +62,6 @@ export const pageBlocks: Block[] = [
   ComparisonTable,
   StatsRow,
   LogoStrip,
-  Team,
   CaseStudyList,
   KbList,
 ];
@@ -49,23 +69,30 @@ export const pageBlocks: Block[] = [
 export const BLOCK_SLUGS = pageBlocks.map((block) => block.slug);
 
 export {
+  AssetSectionBlock,
   CalculatorBlock,
   CaseStudyList,
+  CompareTwoBlock,
   ComparisonTable,
-  CtaBlock,
+  CtaPanelBlock,
   DocumentList,
+  FactorListBlock,
   Faq,
-  Features,
   FormBlock,
   GlossaryList,
-  Hero,
+  HeroBandBlock,
   KbList,
   LogoStrip,
-  Pricing,
+  ModuleSectionBlock,
+  PeopleSectionBlock,
   PostList,
+  PriceListBlock,
+  ProductBandBlock,
   Proof,
+  ReportExampleBlock,
   RichTextBlock,
   StatsRow,
-  Steps,
-  Team,
+  StepLineBlock,
+  TimelineCardsBlock,
+  ValueCardsBlock,
 };

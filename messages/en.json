@@ -25,14 +25,11 @@
     "announcement": "Announcement"
   },
   "nav": {
-    "switcherLabel": "Konfirs services",
-    "switcherHint": "One account works on every address.",
-    "openSearch": "Search",
-    "account": "Account",
     "login": "Log in",
     "register": "Register",
     "logout": "Log out",
-    "youAreHere": "you are here"
+    "signIn": "Sign in",
+    "signInLiro": "Sign in to Liro"
   },
   "script": {
     "label": "Script",
@@ -47,8 +44,6 @@
   },
   "footer": {
     "company": "Konfirs d.o.o. Belgrade",
-    "contactHeading": "Contact",
-    "contactNote": "We write, we do not call. Replies go to your e-mail address.",
     "legalHeading": "Legal",
     "sitesHeading": "Konfirs services",
     "newsletterHeading": "Newsletter",

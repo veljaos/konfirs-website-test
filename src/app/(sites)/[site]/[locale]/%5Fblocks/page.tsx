@@ -4,36 +4,31 @@ import { Alert } from '@/components/ui/alert';
 import { sampleGroups } from '@/lib/blocks/samples';
 import { isLocale } from '@/lib/i18n/locales';
 import { payloadClient } from '@/lib/payload/client';
-import { isSiteKey, SITE_KEYS, SITES, type SiteKey } from '@/lib/site';
+import { isSiteKey, SITES, THEME_KEYS, type ThemeKey } from '@/lib/site';
 
 /**
- * The block gallery: every section type, in every variant, in every host's
- * theme. Development only — in production the route does not exist.
+ * The block gallery: every section type, in every shape, in each of the four
+ * themes. Development only — in production the route does not exist.
  *
  * The folder is named `%5Fblocks` because Next treats a folder beginning with
  * an underscore as private and would not route it at all; `%5F` is the escape
  * that gives the address its literal underscore, so the page is at
  * `/_blocks` as the brief asks.
  *
- * Why it exists: it is the only place where a section that hard-codes its own
- * copy, or a variant that was never styled, is visible without clicking
- * through the whole site. The accent chooser at the top is also how the
- * Konfirs accent gets picked.
+ * Why it exists: the block definitions in `payload/blocks` and the map in
+ * `components/blocks/render-blocks.tsx` are two halves of one list, and this
+ * is where a half-finished pair shows up. A section whose copy comes from its
+ * component rather than from its document shows up here too, because the
+ * sample text is deliberately about the section itself.
  */
 export const dynamic = 'force-dynamic';
-
-const ACCENTS = [
-  { value: 'green', label: 'Zelena' },
-  { value: 'oxblood', label: 'Bordo' },
-  { value: 'ink', label: 'Tamno plava' },
-] as const;
 
 export default async function BlockGallery({
   params,
   searchParams,
 }: {
   params: Promise<{ site: string; locale: string }>;
-  searchParams: Promise<{ tema?: string; akcenat?: string }>;
+  searchParams: Promise<{ tema?: string }>;
 }) {
   if (process.env.NODE_ENV === 'production') notFound();
 
@@ -41,51 +36,32 @@ export default async function BlockGallery({
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
 
   const query = await searchParams;
-  const theme: SiteKey = isSiteKey(query.tema) ? query.tema : site;
-  const accent = ACCENTS.find((entry) => entry.value === query.akcenat)?.value;
+  const theme: ThemeKey = (THEME_KEYS as readonly string[]).includes(query.tema ?? '')
+    ? (query.tema as ThemeKey)
+    : SITES[site].theme;
 
   const payload = await payloadClient();
   const groups = await sampleGroups(payload);
 
   return (
-    <div data-site={theme} data-accent={accent} className="bg-bg text-ink">
-      <div className="container-site py-8">
-        <h1 className="text-3xl font-semibold">Galerija sekcija</h1>
-        <p className="measure mt-2 text-ink-body">
-          Svaka sekcija, u svakoj varijanti, u temi izabranog hosta. Strana postoji samo u razvoju.
-          Ako neki tekst na ovoj strani ne možete da promenite u Payloadu, sekcija ima tekst u
+    <div data-theme={theme} className="bg-bg text-ink-body min-h-dvh">
+      <div className="container-site py-10">
+        <h1 className="text-h2 text-ink">Galerija sekcija</h1>
+        <p className="measure text-ink-body mt-2">
+          Svaka sekcija, u svakom obliku, u temi koju izaberete. Strana postoji samo u razvoju. Ako
+          neki tekst na ovoj strani ne možete da promenite u Payloadu, sekcija ima tekst u
           komponenti i to je greška.
         </p>
 
-        <nav aria-label="Tema hosta" className="mt-6 flex flex-wrap gap-2">
-          {SITE_KEYS.map((key) => (
+        <nav aria-label="Tema" className="mt-6 flex flex-wrap gap-2">
+          {THEME_KEYS.map((key) => (
             <a
               key={key}
-              href={`?tema=${key}${accent ? `&akcenat=${accent}` : ''}`}
+              href={`?tema=${key}`}
               aria-current={theme === key ? 'true' : undefined}
-              className="tap rounded-md border border-border px-3 py-2 text-sm aria-[current]:border-accent aria-[current]:text-accent"
+              className="rounded-pill border-border-control text-ink border px-4 py-2 text-sm aria-[current]:border-accent aria-[current]:border-2 aria-[current]:bg-accent-soft"
             >
-              {SITES[key].name}
-            </a>
-          ))}
-        </nav>
-
-        <nav aria-label="Akcenat" className="mt-3 flex flex-wrap gap-2">
-          <a
-            href={`?tema=${theme}`}
-            aria-current={accent ? undefined : 'true'}
-            className="tap rounded-md border border-border px-3 py-2 text-sm aria-[current]:border-accent aria-[current]:text-accent"
-          >
-            Tema hosta
-          </a>
-          {ACCENTS.map((entry) => (
-            <a
-              key={entry.value}
-              href={`?tema=${theme}&akcenat=${entry.value}`}
-              aria-current={accent === entry.value ? 'true' : undefined}
-              className="tap rounded-md border border-border px-3 py-2 text-sm aria-[current]:border-accent aria-[current]:text-accent"
-            >
-              {entry.label}
+              {key}
             </a>
           ))}
         </nav>
@@ -100,15 +76,15 @@ export default async function BlockGallery({
       </div>
 
       {groups.map((group) => (
-        <div key={group.blockType} id={group.blockType} className="border-t border-border">
+        <div key={group.blockType} id={group.blockType} className="border-border border-t">
           <div className="container-site py-6">
-            <h2 className="text-xl font-semibold">
+            <h2 className="text-h3 text-ink">
               {group.label}{' '}
-              <code className="text-ink-body text-sm font-normal">{group.blockType}</code>
+              <code className="text-ink-muted text-sm font-normal">{group.blockType}</code>
             </h2>
             {group.missing ? (
               <div className="mt-3">
-                <Alert tone="info" title="Nema uzorka">
+                <Alert tone="info" title="Napomena">
                   {group.missing}
                 </Alert>
               </div>
@@ -116,13 +92,13 @@ export default async function BlockGallery({
           </div>
 
           {group.variants.map(({ variant, block }) => (
-            <div key={variant} className="border-t border-dashed border-border">
+            <div key={variant} className="border-border border-t border-dashed">
               <div className="container-site pt-4">
-                <p className="text-ink-body text-sm">
-                  varijanta <code>{variant}</code>
+                <p className="text-ink-muted text-sm">
+                  oblik <code>{variant}</code>
                 </p>
               </div>
-              <RenderBlocks blocks={[block as never]} context={{ site: theme, locale }} />
+              <RenderBlocks blocks={[block as never]} context={{ site, locale }} />
             </div>
           ))}
         </div>

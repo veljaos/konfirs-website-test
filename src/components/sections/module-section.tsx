@@ -1,0 +1,76 @@
+import * as React from 'react';
+import { Check } from 'lucide-react';
+import { cn } from '@/lib/cn';
+import { Asset } from '@/components/media/asset';
+import { InView } from '@/components/motion/in-view';
+
+/**
+ * One module of Liro Business Apps: a label, a heading, a paragraph, a few
+ * ticked lines, and the screens beside them. The screens change sides down
+ * the page, which is the only thing keeping six of these from reading as one
+ * long column.
+ */
+export function ModuleSection({
+  label,
+  heading,
+  lead,
+  badge,
+  bullets,
+  assets,
+  side = 'right',
+  anchor,
+}: {
+  label?: string | null;
+  heading: string;
+  lead?: string | null;
+  badge?: string | null;
+  bullets?: string[];
+  assets: string[];
+  side?: 'left' | 'right';
+  anchor?: string | null;
+}) {
+  return (
+    <section id={anchor ?? undefined} className="section relative">
+      <div
+        className={cn(
+          'container-site flex flex-wrap items-center gap-10 md:gap-16',
+          side === 'left' && 'lg:flex-row-reverse',
+        )}
+      >
+        <InView className="motion-section flex min-w-0 flex-[1_1_400px] flex-col gap-4">
+          {label ? <span className="label">{label}</span> : null}
+          <h2 className="text-h2 text-ink flex flex-wrap items-center gap-3 font-semibold [letter-spacing:var(--tracking-heading)] [line-height:var(--leading-h2)]">
+            {heading}
+            {badge ? (
+              <span className="text-caption bg-accent-soft text-accent-text rounded-pill px-3 py-1 font-semibold">
+                {badge}
+              </span>
+            ) : null}
+          </h2>
+          {lead ? <p className="text-lead text-ink-body">{lead}</p> : null}
+          {bullets?.length ? (
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {bullets.map((text) => (
+                <li key={text} className="text-body text-ink-body flex items-start gap-2.5">
+                  <Check
+                    aria-hidden
+                    className="text-accent-text mt-1 size-4 shrink-0"
+                    strokeWidth={2.5}
+                  />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </InView>
+        {assets.length ? (
+          <div className="flex min-w-0 flex-[1_1_480px] flex-wrap items-center justify-center gap-5">
+            {assets.map((code) => (
+              <Asset key={code} code={code} alt="" />
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

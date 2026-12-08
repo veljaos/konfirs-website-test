@@ -29,7 +29,7 @@ export function HeroBand({
   bandHeight = 760,
   className,
 }: {
-  label?: string;
+  label?: string | null;
   heading: React.ReactNode;
   lead?: React.ReactNode;
   primary?: HeroAction;

@@ -1,24 +1,32 @@
 import { getTranslations } from 'next-intl/server';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
+import { Asset } from '@/components/media/asset';
+import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
 import { CaseStudyList } from '@/components/sections/case-study-list';
+import { CompareTwo } from '@/components/sections/compare-two';
 import { ComparisonTable } from '@/components/sections/comparison-table';
-import { CtaBand } from '@/components/sections/cta-band';
+import { CtaPanel } from '@/components/sections/cta-panel';
 import { DocumentList } from '@/components/sections/document-list';
+import { FactorList } from '@/components/sections/factor-list';
 import { Faq } from '@/components/sections/faq';
-import { Features } from '@/components/sections/features';
 import { FormSection } from '@/components/sections/form-section';
 import { GlossaryList } from '@/components/sections/glossary-list';
-import { Hero } from '@/components/sections/hero';
+import { HeroBand } from '@/components/sections/hero-band';
 import { KbList } from '@/components/sections/kb-list';
 import { LogoStrip } from '@/components/sections/logo-strip';
-import { Pricing } from '@/components/sections/pricing';
+import { ModuleSection } from '@/components/sections/module-section';
+import { PeopleSection } from '@/components/sections/people-section';
 import { PostList } from '@/components/sections/post-list';
+import { PriceList } from '@/components/sections/price-list';
+import { ProductBand } from '@/components/sections/product-band';
 import { Proof } from '@/components/sections/proof';
+import { ReportExample } from '@/components/sections/report-example';
 import { RichTextSection } from '@/components/sections/rich-text';
 import { StatsRow } from '@/components/sections/stats-row';
-import { Steps } from '@/components/sections/steps';
-import { Team } from '@/components/sections/team';
+import { StepLine } from '@/components/sections/step-line';
+import { TimelineCards } from '@/components/sections/timeline-cards';
+import { ValueCards } from '@/components/sections/value-cards';
 import { resolveParameters } from '@/lib/calculators/resolve';
 import type { LeadKind } from '@/lib/forms/kinds';
 import type { Locale } from '@/lib/i18n/locales';
@@ -77,32 +85,226 @@ async function RenderBlock({
   const variant = block.variant as never;
 
   switch (block.blockType) {
-    case 'hero': {
-      const calculator = asDoc(block.calculator);
-      const parameters = calculator ? await resolveParameters(locale) : null;
+    case 'heroBand':
       return (
-        <Hero
-          variant={variant}
-          eyebrow={asText(block.eyebrow)}
+        <HeroBand
+          label={asText(block.label)}
           heading={asText(block.heading) ?? ''}
           lead={asText(block.lead)}
-          primaryCta={asLink(block.primaryCta)}
-          secondaryCta={asLink(block.secondaryCta)}
-          proofLine={asText(block.proofLine)}
-          image={asMedia(block.image)}
-          aside={
-            calculator && parameters ? (
-              <CalculatorEmbed
-                variant="embedded"
-                calculator={asCalculator(calculator)}
-                parameters={parameters}
-                locale={locale}
-              />
-            ) : null
-          }
+          primary={asAction(block.primaryCta)}
+          secondary={asAction(block.secondaryCta)}
+          reassurance={asText(block.reassurance)}
+          media={asText(block.asset) ? <Asset code={asText(block.asset)!} priority alt="" /> : null}
+        />
+      );
+
+    case 'valueCards':
+      return (
+        <ValueCards
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          columns={asColumns(block.columns)}
+          items={asArray(block.items).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            asset: asText(entry.asset),
+            title: text(entry.title),
+            text: asText(entry.text),
+          }))}
+          note={asText(block.note)}
+          anchor={anchor}
+        />
+      );
+
+    case 'productBand':
+      return (
+        <ProductBand
+          wordmark={block.wordmark !== false}
+          heading={asText(block.heading) ?? ''}
+          lead={asText(block.lead)}
+          cta={asLink(block.cta)}
+          assetCode={asText(block.asset)}
+          anchor={anchor}
+        />
+      );
+
+    case 'timelineCards':
+      return (
+        <TimelineCards
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          items={asArray(block.items).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            asset: asText(entry.asset),
+            when: asText(entry.when),
+            who: asText(entry.who),
+            title: text(entry.title),
+            text: asText(entry.text),
+          }))}
+          note={asText(block.note)}
+          anchor={anchor}
+        />
+      );
+
+    case 'factorList':
+      return (
+        <FactorList
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          cta={asLink(block.cta)}
+          listHeading={asText(block.listHeading)}
+          items={asArray(block.items).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            title: text(entry.title),
+            text: asText(entry.text),
+          }))}
+          anchor={anchor}
+        />
+      );
+
+    case 'stepLine':
+      return (
+        <StepLine
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          items={asArray(block.items).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            title: text(entry.title),
+            text: asText(entry.text),
+          }))}
+          anchor={anchor}
+        />
+      );
+
+    case 'moduleSection':
+      return (
+        <ModuleSection
+          label={asText(block.label)}
+          heading={asText(block.heading) ?? ''}
+          lead={asText(block.lead)}
+          badge={asText(block.badge)}
+          bullets={asTexts(block.bullets)}
+          assets={[block.asset, block.secondAsset, block.thirdAsset]
+            .map((entry) => asText(entry))
+            .filter((entry): entry is string => Boolean(entry))}
+          side={block.side === 'left' ? 'left' : 'right'}
+          anchor={anchor}
+        />
+      );
+
+    case 'priceList':
+      return (
+        <PriceList
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          plans={asArray(block.plans).map((entry, position) => ({
+            key: text(entry.key) || String(idOf(entry.id, position)),
+            name: text(entry.name),
+            price: asText(entry.price),
+            per: asText(entry.per),
+            note: asText(entry.note),
+            features: asTexts(entry.features),
+            cta: asLink(entry.cta),
+            highlight: entry.highlight === true,
+          }))}
+          extras={asExtras(block.extras)}
+          note={asText(block.note)}
+          anchor={anchor}
+        />
+      );
+
+    case 'reportExample':
+      return (
+        <ReportExample
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          assetCode={asText(block.asset)}
+          cards={asArray(block.cards).map((entry, position) => ({
+            key: text(entry.key) || String(idOf(entry.id, position)),
+            asset: asText(entry.asset),
+            title: text(entry.title),
+            text: asText(entry.text),
+            forWhom: asText(entry.forWhom),
+            ctaLabel: asText(entry.ctaLabel),
+            demoUrl: asText(entry.demoUrl),
+          }))}
+          anchor={anchor}
+        />
+      );
+
+    case 'compareTwo': {
+      const left = asDoc(block.left);
+      const right = asDoc(block.right);
+      if (!left || !right) return null;
+      return (
+        <CompareTwo
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          left={{
+            title: text(left.title),
+            rows: asArray(left.rows).map((entry, position) => ({
+              key: text(entry.key) || String(idOf(entry.id, position)),
+              label: text(entry.label),
+              value: asText(entry.value),
+            })),
+          }}
+          right={{
+            title: text(right.title),
+            lines: asArray(right.lines).map((entry, position) => ({
+              key: text(entry.key) || String(idOf(entry.id, position)),
+              text: text(entry.text),
+            })),
+          }}
+          anchor={anchor}
         />
       );
     }
+
+    case 'peopleSection':
+      return (
+        <PeopleSection
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          assetCode={asText(block.asset)}
+          people={asArray(block.people).map((entry, position) => ({
+            key: text(entry.key) || String(idOf(entry.id, position)),
+            name: text(entry.name),
+            role: asText(entry.role),
+          }))}
+          anchor={anchor}
+        />
+      );
+
+    case 'assetSection':
+      return (
+        <AssetSection
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          assetCode={asText(block.asset)}
+          cta={asLink(block.cta)}
+          bullets={asTexts(block.bullets)}
+          side={block.side === 'left' ? 'left' : 'right'}
+          anchor={anchor}
+        />
+      );
+
+    case 'ctaPanel':
+      return (
+        <CtaPanel
+          heading={asText(block.heading) ?? ''}
+          lead={asText(block.lead)}
+          cta={asLink(block.cta)}
+          anchor={anchor}
+        />
+      );
 
     case 'richText':
       return (
@@ -110,50 +312,6 @@ async function RenderBlock({
           variant={variant}
           heading={asText(block.heading)}
           content={block.content as SerializedEditorState}
-          anchor={anchor}
-        />
-      );
-
-    case 'features':
-      return (
-        <Features
-          variant={variant}
-          eyebrow={asText(block.eyebrow)}
-          heading={asText(block.heading)}
-          intro={asText(block.intro)}
-          items={asArray<{ title: string; text: string; icon?: string | null }>(block.items)}
-          anchor={anchor}
-        />
-      );
-
-    case 'steps':
-      return (
-        <Steps
-          variant={variant}
-          eyebrow={asText(block.eyebrow)}
-          heading={asText(block.heading)}
-          intro={asText(block.intro)}
-          items={asArray<{ title: string; text: string; duration?: string | null }>(block.items)}
-          cta={asLink(block.cta)}
-          anchor={anchor}
-        />
-      );
-
-    case 'pricing':
-      return (
-        <Pricing
-          variant={variant}
-          eyebrow={asText(block.eyebrow)}
-          heading={asText(block.heading)}
-          intro={asText(block.intro)}
-          plans={asArray(block.plans)}
-          note={asText(block.note)}
-          faq={asArray(block.faq)}
-          labels={{
-            includes: t('subscription.includes'),
-            excludes: t('subscription.excludes'),
-            mostChosen: t('subscription.mostChosen'),
-          }}
           anchor={anchor}
         />
       );
@@ -186,18 +344,6 @@ async function RenderBlock({
             photo: asMedia(entry.photo),
             logo: asMedia(entry.logo),
           }))}
-          anchor={anchor}
-        />
-      );
-
-    case 'cta':
-      return (
-        <CtaBand
-          variant={variant}
-          heading={asText(block.heading) ?? ''}
-          text={asText(block.text)}
-          primaryCta={asLink(block.primaryCta)}
-          secondaryCta={asLink(block.secondaryCta)}
           anchor={anchor}
         />
       );
@@ -385,26 +531,6 @@ async function RenderBlock({
         />
       );
 
-    case 'team':
-      return (
-        <Team
-          variant={variant}
-          eyebrow={asText(block.eyebrow)}
-          heading={asText(block.heading)}
-          intro={asText(block.intro)}
-          people={asArray(block.people).map((entry, position) => ({
-            id: idOf(entry.id, position),
-            name: text(entry.name),
-            title: asText(entry.title),
-            bio: asText(entry.bio),
-            photo: asMedia(entry.photo),
-            licenses: asLicenses(entry.licenses),
-            linkedin: asText(entry.linkedin),
-          }))}
-          anchor={anchor}
-        />
-      );
-
     case 'caseStudyList': {
       const chosen = asArray(block.caseStudies);
       const studies = chosen.length
@@ -542,14 +668,39 @@ function asPairs(value: unknown): { label: string; value: string }[] {
   return asArray(value).map((entry) => ({ label: text(entry.label), value: text(entry.value) }));
 }
 
-function asLicenses(
-  value: unknown,
-): { name: string; number?: string | null; issuer?: string | null }[] {
-  return asArray(value).map((entry) => ({
-    name: text(entry.name),
-    number: asText(entry.number),
-    issuer: asText(entry.issuer),
+/** A hero action, which needs both halves or it is not an action. */
+function asAction(value: unknown): { label: string; href: string } | undefined {
+  const link = asLink(value);
+  if (!link?.label || !link.href) return undefined;
+  return { label: link.label, href: link.href };
+}
+
+/** Rows of `{ text }`, as the ticked lines and the feature lists want them. */
+function asTexts(value: unknown): string[] {
+  return asArray(value)
+    .map((entry) => text(entry.text))
+    .filter(Boolean);
+}
+
+function asColumns(value: unknown): '2' | '3' | '4' {
+  return value === '2' || value === '4' ? value : '3';
+}
+
+/** The extras group of a price list, or null when an editor left it empty. */
+function asExtras(value: unknown): {
+  heading?: string | null;
+  items: { key: string; label: string; price?: string | null }[];
+  note?: string | null;
+} | null {
+  const group = asDoc(value);
+  if (!group) return null;
+  const items = asArray(group.items).map((entry, position) => ({
+    key: text(entry.key) || String(idOf(entry.id, position)),
+    label: text(entry.label),
+    price: asText(entry.price),
   }));
+  if (!items.length) return null;
+  return { heading: asText(group.heading), items, note: asText(group.note) };
 }
 
 function asTopics(value: unknown): { topic: string }[] {

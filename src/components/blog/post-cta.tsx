@@ -1,4 +1,4 @@
-import { CtaBand } from '@/components/sections/cta-band';
+import { CtaPanel } from '@/components/sections/cta-panel';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { siteOrigin } from '@/lib/site';
@@ -77,11 +77,10 @@ export function PostCta({
   const href = destination.site === site ? path : `${siteOrigin(destination.site)}${path}`;
 
   return (
-    <CtaBand
-      variant="boxed"
+    <CtaPanel
       heading={t(`${key}Heading`)}
-      text={t(`${key}Text`)}
-      primaryCta={{ label: t(`${key}Label`), href }}
+      lead={t(`${key}Text`)}
+      cta={{ label: t(`${key}Label`), href }}
     />
   );
 }

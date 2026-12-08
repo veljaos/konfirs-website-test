@@ -5,6 +5,9 @@ import { cn } from '@/lib/cn';
  * The frame every section sits in. Vertical rhythm lives here, so sections
  * cannot drift apart from one another, and the anchor an editor types becomes
  * a real id a link can reach.
+ *
+ * Every section is `position: relative`, whatever its spacing: the hero's
+ * gradient band is absolutely positioned and paints over a static sibling.
  */
 export function Section({
   children,
@@ -17,30 +20,39 @@ export function Section({
   children: React.ReactNode;
   anchor?: string | null;
   spacing?: 'normal' | 'tight' | 'loose' | null;
-  tone?: 'default' | 'sunken' | 'accent';
+  tone?: 'default' | 'sunken' | 'surface' | 'accent';
   className?: string;
   as?: 'section' | 'div' | 'aside';
 }) {
   const padding = {
-    tight: 'py-8 md:py-12',
-    normal: 'py-12 md:py-16',
-    loose: 'py-16 md:py-24',
+    tight: 'py-10 md:py-14',
+    normal: 'section',
+    loose: 'py-16 md:py-32',
   }[spacing ?? 'normal'];
 
   const tones = {
     default: '',
     sunken: 'bg-surface-sunken',
+    /** A band of white between two light sections, marked by one pixel. */
+    surface: 'bg-surface border-border border-y',
     accent: 'bg-accent text-accent-ink',
   }[tone];
 
   return (
-    <Component id={anchor ?? undefined} className={cn(padding, tones, className)}>
+    <Component id={anchor ?? undefined} className={cn('relative', padding, tones, className)}>
       <div className="container-site">{children}</div>
     </Component>
   );
 }
 
-/** Eyebrow, heading and intro, set once so every section reads the same. */
+/**
+ * Label, heading and intro, set once so every section reads the same.
+ *
+ * The label is sentence case in the accent colour, never an uppercase
+ * eyebrow: the design system is explicit about that. The heading carries the
+ * display tracking and its own line height, because a 44 px heading set at
+ * the body's 1.6 falls apart.
+ */
 export function SectionHeading({
   eyebrow,
   heading,
@@ -48,36 +60,46 @@ export function SectionHeading({
   level = 2,
   align = 'start',
   className,
+  children,
 }: {
   eyebrow?: string | null;
-  heading?: string | null;
-  intro?: string | null;
+  heading?: React.ReactNode;
+  intro?: React.ReactNode;
   level?: 1 | 2 | 3;
   align?: 'start' | 'center';
   className?: string;
+  /** Anything that belongs under the intro: a button, a note. */
+  children?: React.ReactNode;
 }) {
-  if (!heading && !intro && !eyebrow) return null;
+  if (!heading && !intro && !eyebrow && !children) return null;
   const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
   const sizes = {
-    1: 'text-4xl md:text-5xl',
-    2: 'text-2xl md:text-3xl',
-    3: 'text-xl md:text-2xl',
+    1: 'text-h1 [line-height:var(--leading-h1)]',
+    2: 'text-h2 [line-height:var(--leading-h2)]',
+    3: 'text-28 [line-height:var(--leading-h3)]',
   }[level];
 
   return (
     <div
       className={cn(
-        'measure',
-        align === 'center' && 'mx-auto text-center',
-        heading || intro ? 'mb-8 md:mb-12' : '',
+        'flex max-w-[44rem] flex-col gap-3',
+        align === 'center' && 'mx-auto items-center text-center',
         className,
       )}
     >
-      {eyebrow ? (
-        <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">{eyebrow}</p>
+      {eyebrow ? <span className="label">{eyebrow}</span> : null}
+      {heading ? (
+        <Heading className={cn(sizes, 'text-ink font-semibold')}>{heading}</Heading>
       ) : null}
-      {heading ? <Heading className={sizes}>{heading}</Heading> : null}
-      {intro ? <p className="mt-4 text-lg text-ink-body">{intro}</p> : null}
+      {intro ? (
+        <p className="text-lead text-ink-body [line-height:var(--leading-lead)]">{intro}</p>
+      ) : null}
+      {children}
     </div>
   );
+}
+
+/** The one line under a section, in the muted ink: a caveat, a source. */
+export function SectionNote({ children }: { children: React.ReactNode }) {
+  return <p className="text-small text-ink-muted mt-8 max-w-[44rem]">{children}</p>;
 }

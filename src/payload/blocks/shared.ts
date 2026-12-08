@@ -60,6 +60,24 @@ export function headingFields(
   return fields;
 }
 
+/**
+ * A picture, by its code in the manifest. The codes are what the design
+ * package calls its files, so an editor picking EKRAN-W04 gets the file the
+ * designer meant, and a code whose file has not arrived gets a frame of the
+ * right size instead of a hole.
+ */
+export function assetField(name = 'asset', label = 'Picture'): Field {
+  return {
+    name,
+    type: 'text',
+    label,
+    admin: {
+      description:
+        'A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.',
+    },
+  };
+}
+
 /** Anchor, so a link can point at one section of a long page. */
 export const anchorField: Field = {
   name: 'anchor',

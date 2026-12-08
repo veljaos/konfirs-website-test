@@ -253,7 +253,13 @@
   --danger-soft: #3a1e1c;
   --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
   --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
-  background: var(--bg);
+  /*
+   * `background-color`, not the `background` shorthand. This file is outside
+   * Tailwind's cascade layers, so an unlayered declaration here beats every
+   * layered rule whatever its specificity: the shorthand would wipe out the
+   * gradient that `.gradient-panel` paints on a band that carries both.
+   */
+  background-color: var(--bg);
   color: var(--ink);
   color-scheme: dark;
 }

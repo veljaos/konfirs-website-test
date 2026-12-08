@@ -1,0 +1,77 @@
+import * as React from 'react';
+import { cn } from '@/lib/cn';
+import { Asset } from '@/components/media/asset';
+import { InView } from '@/components/motion/in-view';
+import { Card, CardText, CardTitle } from '@/components/ui/card';
+import { Section, SectionHeading, SectionNote } from './section';
+
+export interface ValueCardItem {
+  id?: string | number;
+  asset?: string | null;
+  title: string;
+  text?: string | null;
+}
+
+/**
+ * Two to four cards, each with one of the imagery elements above its title.
+ * The picture sits on the sunken surface with a border under it, so a card
+ * reads as a card whether its picture has arrived or is still a frame.
+ */
+export function ValueCards({
+  eyebrow,
+  heading,
+  intro,
+  items,
+  columns = '3',
+  note,
+  anchor,
+  headingLevel = 2,
+}: {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  items: ValueCardItem[];
+  columns?: '2' | '3' | '4';
+  note?: string | null;
+  anchor?: string | null;
+  headingLevel?: 2 | 3;
+}) {
+  if (!items.length) return null;
+  const grid = {
+    '2': 'sm:grid-cols-2',
+    '3': 'sm:grid-cols-2 lg:grid-cols-3',
+    '4': 'sm:grid-cols-2 lg:grid-cols-4',
+  }[columns];
+
+  return (
+    <Section anchor={anchor}>
+      <SectionHeading
+        eyebrow={eyebrow}
+        heading={heading}
+        intro={intro}
+        level={headingLevel}
+        className={heading || intro ? 'mb-10 md:mb-14' : undefined}
+      />
+      <InView className={cn('motion-section grid gap-5', grid)}>
+        {items.map((item, index) => (
+          <Card
+            key={String(item.id ?? `${item.title}-${index}`)}
+            as="article"
+            size="lg"
+            padding="md"
+            className="flex flex-col overflow-hidden"
+          >
+            {item.asset ? (
+              <div className="bg-surface-sunken border-border -m-6 mb-6 flex h-[150px] items-center justify-center overflow-hidden border-b p-6">
+                <Asset code={item.asset} alt="" />
+              </div>
+            ) : null}
+            <CardTitle as={headingLevel === 2 ? 'h3' : 'h4'}>{item.title}</CardTitle>
+            {item.text ? <CardText>{item.text}</CardText> : null}
+          </Card>
+        ))}
+      </InView>
+      {note ? <SectionNote>{note}</SectionNote> : null}
+    </Section>
+  );
+}

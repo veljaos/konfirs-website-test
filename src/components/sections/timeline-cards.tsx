@@ -1,0 +1,87 @@
+import * as React from 'react';
+import { cn } from '@/lib/cn';
+import { Asset } from '@/components/media/asset';
+import { InView } from '@/components/motion/in-view';
+import { Card, CardText, CardTitle } from '@/components/ui/card';
+import { Section, SectionHeading, SectionNote } from './section';
+
+export interface TimelineCardItem {
+  id?: string | number;
+  asset?: string | null;
+  when?: string | null;
+  who?: string | null;
+  title: string;
+  text?: string | null;
+}
+
+/**
+ * A month told as cards: when it happens, who does it, and the screen it
+ * happens on. "Vi, u Liru" is a pill in the accent, because the whole point
+ * of the section is how rarely it says Vi.
+ */
+export function TimelineCards({
+  eyebrow,
+  heading,
+  intro,
+  items,
+  note,
+  anchor,
+}: {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+  items: TimelineCardItem[];
+  note?: string | null;
+  anchor?: string | null;
+}) {
+  if (!items.length) return null;
+  const grid =
+    items.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3';
+
+  return (
+    <Section anchor={anchor}>
+      <SectionHeading
+        eyebrow={eyebrow}
+        heading={heading}
+        intro={intro}
+        className="mb-10 md:mb-12"
+      />
+      <InView className={cn('motion-section grid gap-4', grid)}>
+        {items.map((item, index) => (
+          <Card
+            key={String(item.id ?? `${item.title}-${index}`)}
+            as="article"
+            size="lg"
+            padding="none"
+            className="flex flex-col overflow-hidden"
+          >
+            <div className="bg-surface-sunken flex h-[170px] items-center justify-center p-5">
+              {item.asset ? <Asset code={item.asset} alt="" /> : null}
+            </div>
+            <div className="flex flex-col gap-2 px-6 pt-5 pb-6">
+              {item.when || item.who ? (
+                <div className="flex items-center justify-between gap-3">
+                  {item.when ? (
+                    <span className="text-small text-ink-muted font-semibold [font-variant-numeric:tabular-nums]">
+                      {item.when}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+                  {item.who ? (
+                    <span className="text-caption bg-accent-soft text-accent-text rounded-pill px-2.5 py-1 font-semibold">
+                      {item.who}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+              <CardTitle>{item.title}</CardTitle>
+              {item.text ? <CardText className="mt-0">{item.text}</CardText> : null}
+            </div>
+          </Card>
+        ))}
+      </InView>
+      {note ? <SectionNote>{note}</SectionNote> : null}
+    </Section>
+  );
+}

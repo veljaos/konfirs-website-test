@@ -75,7 +75,30 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'tone',
   'level',
   'type',
+  'columns',
+  'side',
+  // Codes, not words: a manifest code is the name of a file, and a row key
+  // is what keeps a list from re-keying itself on every render.
+  'asset',
+  'secondAsset',
+  'thirdAsset',
+  'key',
+  'demoUrl',
 ]);
+
+/**
+ * A machine value is a single word, or a list of them. The key names above
+ * are not unique to one field: `cta` is a select on a post and a group with
+ * a label on a section, and `columns` is a select on the cards and a list of
+ * table headings. So the key says what to leave alone only when the value
+ * beside it is the kind of thing a select holds; anything with structure in
+ * it is read as content and converted.
+ */
+function isMachineValue(value: unknown): boolean {
+  if (typeof value === 'string') return true;
+  if (Array.isArray(value)) return value.every((entry) => typeof entry === 'string');
+  return false;
+}
 
 export function applyScript<T>(value: T, locale: Locale, script: Script): T {
   if (!scriptApplies(locale, script)) return value;
@@ -89,7 +112,7 @@ function convert(value: unknown): unknown {
     if (value instanceof Date) return value;
     const out: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      out[key] = NEVER_CONVERTED_KEYS.has(key) ? item : convert(item);
+      out[key] = NEVER_CONVERTED_KEYS.has(key) && isMachineValue(item) ? item : convert(item);
     }
     return out;
   }
