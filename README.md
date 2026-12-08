@@ -55,7 +55,9 @@ database away and the steps above build it again from nothing.
 
 Then open http://www.konfirs.localhost:3000 — every `*.localhost` name
 resolves to 127.0.0.1 on its own, on Windows as on Linux, so the other four
-hosts need no setup either. The seed prints the administrator's e-mail, first
+hosts need no setup either. Use the host names rather than the number: a
+page opened as `127.0.0.1:3000` is served by whichever host the proxy
+settles on, and only the host names tell the five sites apart. The seed prints the administrator's e-mail, first
 password and TOTP secret once; put the secret into an authenticator app
 before the first login.
 

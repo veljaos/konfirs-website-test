@@ -938,3 +938,19 @@ now stands. From the first deployment onwards a migration is added, never
 replaced.
 
 Proved the way CI does it: a new database, `pnpm migrate`, `pnpm seed`.
+
+## The development server now answers to its own address as well
+
+Typing `127.0.0.1:3100` into the browser gave a page that looked finished
+and did nothing: no chip could be chosen, no registry looked up. The server
+was right and the page was right; the development server simply refuses to
+hand its own resources, the refresh socket and the client chunks among
+them, to an origin it was not told about, and the five hosts are
+`*.konfirs.localhost`, not `localhost`. Opening the site by host name
+always worked.
+
+`allowedDevOrigins` in `next.config.mjs` now lists `localhost`, `127.0.0.1`
+and the five hosts, built from `NEXT_PUBLIC_ROOT_DOMAIN`, so both addresses
+work. It is read in development only; the production server serves nothing
+of the sort. The host names are still the ones to use, because they are
+what tells the five sites apart.
