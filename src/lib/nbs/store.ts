@@ -1,6 +1,7 @@
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload } from 'payload';
 
+import { isoMoment } from './feed';
 import type { NbsList, NbsRate } from './parse';
 
 /**
@@ -119,12 +120,6 @@ function asDate(value: Date | string | null): string {
   return String(value).slice(0, 10);
 }
 
-function asMoment(value: Date | string | null): string {
-  if (value === null) return '';
-  if (value instanceof Date) return value.toISOString();
-  return String(value);
-}
-
 /**
  * The newest list we hold, or null when none has been stored yet — which is
  * the state of every checkout until the bank's credentials are in `.env`.
@@ -146,27 +141,7 @@ export async function latestList(
       `),
     )[0];
     if (!head) return null;
-    const date = asDate(head.list_date);
-    const rates = rows<RateRow>(
-      await payload.db.drizzle.execute(sql`
-        select currency, unit, buying, middle, selling
-        from nbs.rates where list_type = ${listType} and list_date = ${date}
-        order by currency
-      `),
-    );
-    return {
-      listType,
-      number: head.list_number,
-      date,
-      fetchedAt: asMoment(head.fetched_at),
-      rates: rates.map((row) => ({
-        currency: row.currency,
-        unit: Number(row.unit) || 1,
-        buying: row.buying === null ? null : String(row.buying),
-        middle: String(row.middle),
-        selling: row.selling === null ? null : String(row.selling),
-      })),
-    };
+    return await withRates(payload, head, listType);
   } catch {
     return null;
   }
@@ -199,4 +174,136 @@ export async function nbsStatus(
   } catch {
     return null;
   }
+}
+
+/**
+ * The list in force on a given day.
+ *
+ * Not "the list published that day": the bank publishes on working days, so
+ * a Sunday, a holiday or a day the job did not run has no list of its own.
+ * An accountant posting a document dated Sunday uses the last list published
+ * before it, and so does every ERP that asks us for one. The answer carries
+ * both dates, the one asked for and the one the list actually bears, so the
+ * caller can see which day's rate it got.
+ *
+ * A day before the first list we hold answers null rather than reaching
+ * forward to a later list, because a rate that did not exist yet is an
+ * invention.
+ */
+export async function listInForce(
+  payload: Payload,
+  date: string,
+  listType: NbsListType = 1,
+): Promise<StoredList | null> {
+  try {
+    const head = rows<ListRow>(
+      await payload.db.drizzle.execute(sql`
+        select list_date, list_type, list_number, fetched_at
+        from nbs.lists
+        where list_type = ${listType} and list_date <= ${date}
+        order by list_date desc limit 1
+      `),
+    )[0];
+    if (!head) return null;
+    return await withRates(payload, head, listType);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Every list published within a span of days, oldest first.
+ *
+ * This is what a system asks for when it has been offline and is catching
+ * up, so the span is capped by the caller rather than here; the route
+ * refuses a span wider than a year before it ever reaches this.
+ */
+export async function listsBetween(
+  payload: Payload,
+  from: string,
+  to: string,
+  listType: NbsListType = 1,
+): Promise<StoredList[]> {
+  try {
+    const heads = rows<ListRow>(
+      await payload.db.drizzle.execute(sql`
+        select list_date, list_type, list_number, fetched_at
+        from nbs.lists
+        where list_type = ${listType} and list_date >= ${from} and list_date <= ${to}
+        order by list_date asc
+      `),
+    );
+    const lists: StoredList[] = [];
+    for (const head of heads) lists.push(await withRates(payload, head, listType));
+    return lists;
+  } catch {
+    return [];
+  }
+}
+
+/** The days we hold a list for, newest first, for the date chips on the page. */
+export async function recentDates(
+  payload: Payload,
+  listType: NbsListType = 1,
+  limit = 10,
+): Promise<string[]> {
+  try {
+    const found = rows<{ list_date: Date | string }>(
+      await payload.db.drizzle.execute(sql`
+        select list_date from nbs.lists
+        where list_type = ${listType}
+        order by list_date desc limit ${limit}
+      `),
+    );
+    return found.map((row) => asDate(row.list_date));
+  } catch {
+    return [];
+  }
+}
+
+/** Every currency we have ever stored a rate for, for the currency chips. */
+export async function knownCurrencies(
+  payload: Payload,
+  listType: NbsListType = 1,
+): Promise<string[]> {
+  try {
+    const found = rows<{ currency: string }>(
+      await payload.db.drizzle.execute(sql`
+        select distinct currency from nbs.rates
+        where list_type = ${listType} order by currency
+      `),
+    );
+    return found.map((row) => row.currency);
+  } catch {
+    return [];
+  }
+}
+
+/** The rates belonging to one list head. */
+async function withRates(
+  payload: Payload,
+  head: ListRow,
+  listType: NbsListType,
+): Promise<StoredList> {
+  const date = asDate(head.list_date);
+  const rates = rows<RateRow>(
+    await payload.db.drizzle.execute(sql`
+      select currency, unit, buying, middle, selling
+      from nbs.rates where list_type = ${listType} and list_date = ${date}
+      order by currency
+    `),
+  );
+  return {
+    listType,
+    number: head.list_number,
+    date,
+    fetchedAt: isoMoment(head.fetched_at),
+    rates: rates.map((row) => ({
+      currency: row.currency,
+      unit: Number(row.unit) || 1,
+      buying: row.buying === null ? null : String(row.buying),
+      middle: String(row.middle),
+      selling: row.selling === null ? null : String(row.selling),
+    })),
+  };
 }

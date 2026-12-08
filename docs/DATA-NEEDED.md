@@ -225,7 +225,30 @@ The calendar and its iCal feed are built and empty of real dates.
 
 ---
 
-## 10. English, if it is wanted at all
+## 10. The exchange rate feed, and the right to publish it
+
+`/srednji-kurs` and the three feeds under it are built and work. They serve
+what the job has fetched from the National Bank, so until the licence is in
+`.env` they answer "no list yet", which is the honest answer and not a
+fault.
+
+Two things are open, and only one of them is data.
+
+- **A decision, and not mine to make:** may we republish the bank's list?
+  The service is licensed, and the licence is what we were given in order
+  to read rates, which is not obviously the same as the right to hand them
+  to anybody who asks. The page carries a `[PLACEHOLDER]` note saying we
+  are checking. Ask the bank in writing, and send me the answer. If the
+  answer is no, the page stays and the three feed addresses come out; it is
+  one route folder and one line in `routes.ts`.
+- Whether a list other than the official one (list 1, the middle rate) is
+  worth fetching. The code already stores and serves lists 2 and 3, the
+  bureau lists, and the job only asks for list 1. If you want the others,
+  say so and the job asks for all three.
+
+---
+
+## 11. English, if it is wanted at all
 
 Everything English needs is built: the `/en/...` routing, the interface
 catalogue, the Payload locale, and a sitemap that lists an English version
@@ -239,7 +262,7 @@ Liro and a contact route would be a sensible first set. Adding `'en'` to
 
 ---
 
-## 11. Five real PIB numbers
+## 12. Five real PIB numbers
 
 Any five publicly listed tax numbers of real companies. They go into a test
 that proves the control-digit check is right. Three are in there now and the
@@ -248,7 +271,7 @@ rule until you confirm them.
 
 ---
 
-## 12. Infrastructure — needed to deploy, never in the repository
+## 13. Infrastructure — needed to deploy, never in the repository
 
 These go in `.env` on the server, and nowhere else. Do not send them in a
 message if you can avoid it; put them straight on the machine.

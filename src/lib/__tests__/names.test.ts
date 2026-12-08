@@ -3,7 +3,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '../../../messages/en.json';
 import sr from '../../../messages/sr.json';
-import { PRODUCT_NAMES, WRONG_SHAPES } from '../names';
+import { latinToCyrillic } from '../i18n/transliterate';
+import { LATIN_IN_SERBIAN, PRODUCT_NAMES, WRONG_SHAPES } from '../names';
 
 /**
  * Five products share one platform and one visitor, and a product written
@@ -81,5 +82,27 @@ describe('the names of the five products', () => {
       PRODUCT_NAMES.some((name) => name !== 'Konfirs' && text.includes(name)),
     );
     expect(named.length).toBeGreaterThan(20);
+  });
+});
+
+describe('a name in Cyrillic', () => {
+  it('is not converted, whichever name it is', () => {
+    for (const name of LATIN_IN_SERBIAN) {
+      expect(latinToCyrillic(name)).toBe(name);
+    }
+  });
+
+  it('survives inside a Serbian sentence', () => {
+    expect(latinToCyrillic('Fakturu odobravate u Liro Business Apps, na telefonu.')).toBe(
+      'Фактуру одобравате у Liro Business Apps, на телефону.',
+    );
+    expect(latinToCyrillic('Izvoz ide u CSV, pa u Business Central.')).toBe(
+      'Извоз иде у CSV, па у Business Central.',
+    );
+  });
+
+  it('is listed longest first, or a short name would claim a long one', () => {
+    const lengths = LATIN_IN_SERBIAN.map((name) => name.length);
+    expect(lengths).toEqual([...lengths].sort((a, b) => b - a));
   });
 });

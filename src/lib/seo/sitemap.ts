@@ -38,6 +38,7 @@ const INDEXABLE_ROUTES: CodeRoute[] = [
   'knjigovodstvo-za',
   'bilten',
   'kalendar-rokova',
+  'srednji-kurs',
   'upitnik',
   'pausal-ili-doo',
   'kako-citati-bilans',

@@ -168,6 +168,29 @@ Adding a section type is three places: a block config in
 in the map in `src/components/blocks/render-blocks.tsx`. `/_blocks` shows
 whether you missed one.
 
+## The exchange rate feed
+
+`/srednji-kurs` is the page. The same list, for a machine, is at
+`/srednji-kurs.json`, `/srednji-kurs.xml` and `/srednji-kurs.csv`. They are
+open, need no key, allow any origin and are `noindex`.
+
+They live outside the `(sites)` tree, in `src/app/srednji-kurs.<format>/`,
+because the proxy passes any path with an extension through without
+rewriting the host into it. All three call `serveFeed` in
+`src/lib/nbs/respond.ts`; the shapes and the query parsing are pure
+functions in `src/lib/nbs/feed.ts` and are tested without a database.
+
+Parameters, each with a Serbian and an English spelling: `datum`/`date`,
+`od`/`from`, `do`/`to`, `valuta`/`currency`, `lista`/`type`, and for CSV
+`razdvojnik`/`sep`, `decimala`/`decimal`, `zaglavlje`/`header`, `bom`. JSON
+takes `citko`/`pretty`. A day with no list of its own answers the list in
+force on it, and the answer carries both dates.
+
+Nothing is served until the bank's credentials are in `.env` and
+`pnpm nbs:fetch` has run: both the page and the feed say so rather than
+show a figure. To see the page with data on a development machine, put a
+list in by hand; nothing is seeded, on purpose.
+
 ## Writing the names
 
 `src/lib/names.ts` is the catalogue of product, service and component

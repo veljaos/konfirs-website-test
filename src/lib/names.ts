@@ -75,3 +75,81 @@ export const WRONG_SHAPES: {
     why: "what Konfirs sells is Računovodstvo; knjigovodstvo is the reader's word for the trade",
   },
 ];
+
+/**
+ * Other people's product names that appear in our copy.
+ *
+ * They are here for one reason: Cyrillic. Serbian transliteration turns
+ * every Latin letter into a Cyrillic one, and "PowerShell" came out
+ * "ПоwерСхелл". A Serbian word gains nothing from staying Latin and a
+ * foreign product name loses everything by being converted.
+ */
+export const FOREIGN_NAMES = [
+  'Microsoft Dynamics 365 Business Central',
+  'Business Central',
+  'PowerShell',
+  'Power Query',
+  'Power BI',
+  'Windows',
+  'Excel',
+  'LinkedIn',
+  'JavaScript',
+  'Pantheon',
+  'Minimax',
+  'Outlook',
+  'Google',
+  'Apple',
+  'SAP',
+] as const;
+
+/**
+ * Formats, protocols, header names and currency codes. The same reason: a
+ * `last-modified` header spelled in Cyrillic is not a header any more.
+ */
+export const TECHNICAL_TOKENS = [
+  'if-none-match',
+  'last-modified',
+  'e-mail',
+  'IPS QR',
+  'HTTPS',
+  'XLSX',
+  'HTTP',
+  'JSON',
+  'etag',
+  'CSV',
+  'XML',
+  'PDF',
+  'PNG',
+  'JPG',
+  'XLS',
+  'RSS',
+  'API',
+  'URL',
+  'ERP',
+  'BOM',
+  'QR',
+] as const;
+
+/*
+ * Currency codes are deliberately not here. A Cyrillic page writes the dinar
+ * as РСД, which is how Serbian writes it, and a code the page prints from
+ * the database is never transliterated in the first place. Copy that would
+ * read badly in Cyrillic names the currency instead of its code.
+ */
+
+/**
+ * Everything that must survive a Serbian page being switched to Cyrillic,
+ * longest first.
+ *
+ * The order is not decoration. The transliterator hides these runs one after
+ * another before converting what is left, so if `Liro` were hidden first,
+ * `Liro Business Apps` would come out as `Liro Бусинесс Аппс`. Sorting by
+ * length means the longest name always claims its text first.
+ */
+export const LATIN_IN_SERBIAN: readonly string[] = [
+  ...PRODUCT_NAMES,
+  ...COMPONENT_NAMES,
+  ...FOREIGN_NAMES,
+  ...TECHNICAL_TOKENS,
+  'Liro',
+].sort((a, b) => b.length - a.length);

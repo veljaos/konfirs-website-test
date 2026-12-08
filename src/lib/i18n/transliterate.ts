@@ -1,3 +1,5 @@
+import { LATIN_IN_SERBIAN } from '@/lib/names';
+
 /**
  * Serbian script conversion. Serbian is one locale here, written in two
  * scripts: the content is authored in Latin and rendered in Cyrillic on
@@ -111,17 +113,13 @@ export const SPLIT_STEMS: readonly string[] = [
  * Words kept in Latin even in a Cyrillic rendering: wordmarks and product
  * names. A brand is a picture of a word, not a word.
  */
-export const LATIN_KEPT: readonly string[] = [
-  'Konfirs',
-  'Liro',
-  'Excel',
-  'LinkedIn',
-  'PDF',
-  'XML',
-  'CSV',
-  'e-mail',
-  'IPS QR',
-];
+/**
+ * Runs that stay Latin when a page is switched to Cyrillic: product names,
+ * formats and header names. The list itself lives in `names.ts`, with the
+ * rest of what the platform is allowed to call things, because that is where
+ * somebody adding a product will be looking.
+ */
+export const LATIN_KEPT: readonly string[] = LATIN_IN_SERBIAN;
 
 /**
  * Runs that are never letters of Serbian: URLs, e-mail addresses, HTML

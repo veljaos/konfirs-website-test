@@ -14,7 +14,10 @@ export function Table({
   ...props
 }: React.ComponentProps<'table'> & { caption?: string }) {
   return (
-    <div className="w-full overflow-x-auto">
+    // The wrapper takes focus: a table wider than a phone can only be
+    // scrolled sideways with a mouse or a finger unless something inside the
+    // scrolling box can be reached from the keyboard.
+    <div className="w-full overflow-x-auto" tabIndex={0}>
       <table className={cn('w-full border-collapse text-sm tabular', className)} {...props}>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         {children}

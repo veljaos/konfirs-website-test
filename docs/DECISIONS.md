@@ -993,3 +993,70 @@ Where the name did not fit, the layout gave way and not the name. The
 timeline card on `/racunovodstvo` had a short pill reading "Vi, u Liru";
 written in full it wrapped onto two lines and filled the card. The pill
 now reads "Vi" and the sentence under it names the app.
+
+## The exchange rate is a page and three feeds, not a calculator tab
+
+Veljko asked for a page of middle rates that any program can pull from, and
+named Dynamics and SAP. The rates were already being fetched and stored for
+the currency calculator, so the work was not fetching them; it was deciding
+what shape to hand them out in.
+
+`/srednji-kurs` is the page. `/srednji-kurs.json`, `.xml` and `.csv` are the
+same list for a machine. They sit outside the `(sites)` tree, next to the
+calendar feed and the RSS feed, because the proxy passes a path with an
+extension through without rewriting the host into it.
+
+The decisions inside that:
+
+- **Three formats rather than one.** JSON for anything written this decade,
+  XML because older importers want a file with a schema they can map, CSV
+  because an accountant with a spreadsheet beats an integration project.
+- **Every parameter has a Serbian and an English spelling.** `datum` and
+  `date` both work, `valuta` and `currency` both work. The reader is a
+  Serbian accountant's developer; neither spelling should be a guess.
+- **The address with nothing after it answers today's full list.** The
+  simplest possible call has to work, because the first thing anybody does
+  is paste the address into a browser.
+- **A day with no list answers the list in force on it.** Ask for a Sunday
+  and you get Friday's, with both dates in the answer. That is what an
+  accountant does by hand, and an importer that had to work out which
+  Friday would get it wrong at New Year.
+- **`etag`, `last-modified` and `304`.** A nightly job that polls us costs
+  nothing when nothing changed. A list in the past is cached for a day, a
+  list for today for a quarter of an hour, because the bank can still
+  correct it.
+- **CORS is open and the feed is `noindex`.** It is data, and a spreadsheet
+  add-in on somebody else's intranet is as legitimate a caller as a server.
+  It should not compete in search with the page that explains it.
+- **The CSV bends.** Separator, decimal mark, header row and BOM are all
+  arguments, because the thing on the other side is an importer written in
+  2009 and it will not bend. Choosing a comma as the decimal mark switches
+  the separator to a semicolon by itself, which is the combination Excel on
+  a Serbian Windows expects.
+- **A wrong rate is worse than no rate.** With no licence in `.env` nothing
+  is stored and both the page and the feed say so. Nothing is seeded, and
+  no figure is invented to make a demonstration look complete.
+
+What is not decided is whether we may republish the bank's list at all.
+That is a question for the bank, it is in `DATA-NEEDED.md`, and the page
+carries a `[PLACEHOLDER]` note until it is answered.
+
+## Names stay Latin when the page turns Cyrillic
+
+Switching a page to Cyrillic converts every Latin letter, and that is right
+for Serbian and wrong for a name. "PowerShell" came back as "ПоwерСхелл",
+and after the naming pass "Liro Business Apps" would have come back as
+"Liro Бусинесс Аппс", because the old list of protected words held `Liro`
+and nothing longer.
+
+The list of what stays Latin now lives in `src/lib/names.ts`, beside the
+names themselves, and `transliterate.ts` reads it from there. It is sorted
+longest first, and that is load-bearing: the transliterator hides each run
+in turn, so a short name listed first would claim the opening of a longer
+one and leave its tail to be converted. A test asserts both the sorting and
+that every name survives a conversion unchanged.
+
+Currency codes are deliberately not on the list. A Cyrillic page writes the
+dinar as РСД, which is how Serbian writes it, and that was already the
+tested behaviour; copy that would read badly names the currency in words
+instead.

@@ -42,6 +42,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
                 { label: 'Kalkulatori', href: '/kalkulatori' },
                 { label: 'Dokumenti', href: '/dokumenti' },
                 { label: 'Kalendar rokova', href: '/kalendar-rokova' },
+                { label: 'Srednji kurs', href: '/srednji-kurs' },
                 { label: 'Baza znanja', href: '/baza-znanja' },
               ],
             },

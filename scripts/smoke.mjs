@@ -12,7 +12,8 @@
  *
  * A route that answers 404 because its host does not serve it is as much a
  * part of the design as one that answers 200, so both are listed here and
- * both are checked.
+ * both are checked. Where the right answer depends on data that a fresh
+ * checkout does not have, the check names more than one status.
  *
  * It is Node rather than curl and bash: the server is Linux and the work is
  * done on Windows, and a script that only runs on one of them is a script
@@ -96,12 +97,33 @@ const CHECKS = [
   [W, '/knjigovodstvo-za/it-i-programiranje', 200],
   [W, '/kalendar-rokova', 200],
   [W, '/kalendar-rokova.ics', 200],
+  [W, '/srednji-kurs', 200],
+  [W, '/srednji-kurs?datum=2026-12-06', 200],
   [W, '/upitnik', 200],
   [W, '/upitnik?kind=prelazak', 200],
   [W, '/pausal-ili-doo', 200],
   [W, '/pausal-ili-doo?promet=under&klijenti=domestic&troskovi=low&zaposleni=no&partneri=no', 200],
   [W, '/bilten/potvrda', 200],
   [N, '/recnik', 200],
+
+  // The exchange-rate feed. It answers at an address with an extension, so
+  // the proxy lets it through without rewriting the host into the path, and
+  // the handler works the host out for itself.
+  //
+  // Two statuses are allowed where the answer depends on the data: until
+  // the bank's credentials are in `.env` and the job has run, there is no
+  // list to serve and 404 is the right answer. A malformed request is 400
+  // whether a list exists or not, so those are checked exactly.
+  ['The exchange rate feed'],
+  [W, '/srednji-kurs.json', [200, 404]],
+  [W, '/srednji-kurs.xml', [200, 404]],
+  [W, '/srednji-kurs.csv', [200, 404]],
+  [W, '/srednji-kurs.csv?valuta=EUR&decimala=,', [200, 404]],
+  [W, '/srednji-kurs.json?od=2026-12-01&do=2026-12-08', [200, 404]],
+  [W, '/srednji-kurs.json?datum=1.12.2026.', 400],
+  [W, '/srednji-kurs.json?datum=2026-12-01&od=2026-11-01', 400],
+  [W, '/srednji-kurs.json?valuta=euro', 400],
+  [W, '/srednji-kurs.json?datum=1999-01-04', 404],
 
   ['Routes a host does not serve'],
   [L, '/upitnik', 404],
@@ -157,6 +179,7 @@ for (const check of CHECKS) {
     continue;
   }
   const [host, path, want] = check;
+  const allowed = Array.isArray(want) ? want : [want];
   let code = 0;
   try {
     code = await ask(BASE, String(path), String(host));
@@ -167,10 +190,12 @@ for (const check of CHECKS) {
     continue;
   }
 
-  if (code === want) {
+  if (allowed.includes(code)) {
     console.log(`  ok  ${String(code)}  ${String(host)}${String(path)}`);
   } else {
-    console.log(`FAIL  ${String(code)}  (want ${String(want)}) ${String(host)}${String(path)}`);
+    console.log(
+      `FAIL  ${String(code)}  (want ${allowed.join(' or ')}) ${String(host)}${String(path)}`,
+    );
     failures += 1;
   }
 }
