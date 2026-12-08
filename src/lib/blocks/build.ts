@@ -7,10 +7,9 @@ import { richText, richTextWithHeadings } from '@/lib/payload/rich-text';
  * seed runs, not as a silently empty section.
  *
  * The redesign replaced six section types. `hero`, `features`, `steps`,
- * `pricing`, `cta` and `team` are gone from src/payload/blocks, and the
- * builders for them at the bottom of this file are kept only until each
- * host's pages are rebuilt on the new sections; a page that still calls one
- * of them will not seed. The new sections are the ones directly below.
+ * `pricing`, `cta` and `team` are gone, from the block definitions and from
+ * here: every host now builds its pages out of `heroBand`, `valueCards`,
+ * `stepLine`, `priceList`, `ctaPanel` and `peopleSection` instead.
  */
 
 export type Block = Record<string, unknown>;
@@ -19,8 +18,6 @@ export interface Link {
   label: string;
   href: string;
 }
-
-/* --- The sections the redesign brought ---------------------------------- */
 
 export function heroBand(input: {
   label?: string;
@@ -42,6 +39,7 @@ export function valueCards(input: {
   columns?: '2' | '3' | '4';
   items: { asset?: string; title: string; text?: string }[];
   note?: string;
+  cta?: Link;
   anchor?: string;
 }): Block {
   return { blockType: 'valueCards', ...input, columns: input.columns ?? '3' };
@@ -224,30 +222,6 @@ export function ctaPanel(input: {
   return { blockType: 'ctaPanel', ...input };
 }
 
-/** Retired by the redesign: no block definition, so a page that seeds it fails. */
-export function hero(input: {
-  heading: string;
-  lead?: string;
-  eyebrow?: string;
-  primaryCta: Link;
-  secondaryCta?: Link;
-  proofLine?: string;
-  variant?: 'text' | 'image' | 'calculator';
-  calculator?: string | number;
-}): Block {
-  return {
-    blockType: 'hero',
-    variant: input.variant ?? 'text',
-    eyebrow: input.eyebrow,
-    heading: input.heading,
-    lead: input.lead,
-    primaryCta: input.primaryCta,
-    secondaryCta: input.secondaryCta,
-    proofLine: input.proofLine,
-    calculator: input.calculator,
-  };
-}
-
 export function prose(input: {
   heading?: string;
   paragraphs: string[];
@@ -271,98 +245,6 @@ export function proseWithHeadings(input: {
     variant: input.variant ?? 'default',
     heading: input.heading,
     content: richTextWithHeadings(input.sections),
-  };
-}
-
-export type FeatureIcon =
-  | 'none'
-  | 'check'
-  | 'file'
-  | 'calendar'
-  | 'calculator'
-  | 'shield'
-  | 'chart'
-  | 'mail'
-  | 'clock'
-  | 'users';
-
-/** Retired by the redesign: no block definition, so a page that seeds it fails. */
-export function features(input: {
-  heading: string;
-  eyebrow?: string;
-  intro?: string;
-  variant?: 'grid' | 'list' | 'twoColumn';
-  items: { title: string; text: string; icon?: FeatureIcon }[];
-}): Block {
-  return {
-    blockType: 'features',
-    variant: input.variant ?? 'grid',
-    eyebrow: input.eyebrow,
-    heading: input.heading,
-    intro: input.intro,
-    items: input.items.map((item) => ({ ...item, icon: item.icon ?? 'none' })),
-  };
-}
-
-/** Retired by the redesign: no block definition, so a page that seeds it fails. */
-export function steps(input: {
-  heading: string;
-  eyebrow?: string;
-  intro?: string;
-  variant?: 'timeline' | 'numbered' | 'horizontal';
-  items: { title: string; text: string; duration?: string }[];
-  cta?: Link;
-}): Block {
-  return {
-    blockType: 'steps',
-    variant: input.variant ?? 'timeline',
-    eyebrow: input.eyebrow,
-    heading: input.heading,
-    intro: input.intro,
-    items: input.items,
-    cta: input.cta,
-  };
-}
-
-/** Retired by the redesign: no block definition, so a page that seeds it fails. */
-export function pricing(input: {
-  heading: string;
-  eyebrow?: string;
-  intro?: string;
-  variant?: 'columns' | 'comparison';
-  note?: string;
-  plans: {
-    name: string;
-    price: string;
-    period?: string;
-    description?: string;
-    includes?: string[];
-    excludes?: string[];
-    cta?: Link;
-    highlighted?: boolean;
-    mostChosen?: boolean;
-  }[];
-  faq?: { question: string; answer: string }[];
-}): Block {
-  return {
-    blockType: 'pricing',
-    variant: input.variant ?? 'columns',
-    eyebrow: input.eyebrow,
-    heading: input.heading,
-    intro: input.intro,
-    note: input.note,
-    plans: input.plans.map((plan) => ({
-      name: plan.name,
-      price: plan.price,
-      period: plan.period,
-      description: plan.description,
-      includes: (plan.includes ?? []).map((item) => ({ item })),
-      excludes: (plan.excludes ?? []).map((item) => ({ item })),
-      cta: plan.cta,
-      highlighted: plan.highlighted ?? false,
-      mostChosen: plan.mostChosen ?? false,
-    })),
-    faq: input.faq ?? [],
   };
 }
 
@@ -397,24 +279,6 @@ export function proof(input: {
     eyebrow: input.eyebrow,
     heading: input.heading,
     testimonials: input.testimonials,
-  };
-}
-
-/** Retired by the redesign: no block definition, so a page that seeds it fails. */
-export function cta(input: {
-  heading: string;
-  text?: string;
-  primaryCta: Link;
-  secondaryCta?: Link;
-  variant?: 'band' | 'boxed' | 'inline';
-}): Block {
-  return {
-    blockType: 'cta',
-    variant: input.variant ?? 'band',
-    heading: input.heading,
-    text: input.text,
-    primaryCta: input.primaryCta,
-    secondaryCta: input.secondaryCta,
   };
 }
 
@@ -546,22 +410,6 @@ export function stats(input: {
     variant: input.variant ?? 'three',
     heading: input.heading,
     stats: input.items,
-  };
-}
-
-/** Retired by the redesign: no block definition, so a page that seeds it fails. */
-export function team(input: {
-  heading: string;
-  intro?: string;
-  variant?: 'cards' | 'list';
-  people: (string | number)[];
-}): Block {
-  return {
-    blockType: 'team',
-    variant: input.variant ?? 'cards',
-    heading: input.heading,
-    intro: input.intro,
-    people: input.people,
   };
 }
 

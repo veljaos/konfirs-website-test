@@ -61,13 +61,13 @@ export async function seedSettings(payload: Payload): Promise<void> {
         {
           site: 'liro',
           tagline: 'Poslovne aplikacije koje rade sa Vašim knjigovođom',
+          // Board 8: four items, and the two buttons on the right are the
+          // Liro login (LIRO_APP_URL) and the trial.
           nav: [
             { label: 'Moduli', href: '/moduli' },
             { label: 'Cenovnik', href: '/cenovnik' },
             { label: 'Za knjigovođe', href: '/za-knjigovodje' },
-            { label: 'Nađi knjigovođu', href: '/nadji-knjigovodju' },
-            { label: 'Changelog', href: '/changelog' },
-            { label: 'Blog', href: '/blog' },
+            { label: 'Dokumentacija', href: '/dokumentacija' },
           ],
           footerColumns: [
             {
@@ -96,7 +96,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
             note: 'Podrška ide pisano, na e-adresu. Odgovaramo radnim danom u roku od 24 sata.',
           },
           announcement: { enabled: false },
-          primaryCta: { label: 'Probajte Liro', href: '/probni' },
+          primaryCta: { label: 'Probajte besplatno', href: '/probni' },
         },
         {
           site: 'intelligence',
@@ -137,11 +137,11 @@ export async function seedSettings(payload: Payload): Promise<void> {
         {
           site: 'insights',
           tagline: 'Izveštaji koje vlasnik razume',
+          // Board 9: three links and the trial button.
           nav: [
             { label: 'Primeri izveštaja', href: '/primeri-izvestaja' },
-            { label: 'Kako čitati bilans', href: '/kako-citati-bilans' },
             { label: 'Rečnik', href: '/recnik' },
-            { label: 'Blog', href: '/blog' },
+            { label: 'Cena', href: '/cenovnik' },
           ],
           footerColumns: [
             {
@@ -169,22 +169,14 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
         {
           site: 'akademija',
-          tagline: 'Kursevi i sertifikati, za vlasnike i za knjigovođe',
-          nav: [
-            { label: 'Kursevi', href: '/kursevi' },
-            { label: 'Za knjigovođe', href: '/za-knjigovodje' },
-            { label: 'Za vlasnike', href: '/za-vlasnike' },
-            { label: 'Prijava', href: '/prijava' },
-          ],
+          tagline: 'Kursevi za vlasnike i za knjigovođe, uskoro',
+          // The academy is one page until the first course exists, so the
+          // nav holds nothing that is not written yet.
+          nav: [{ label: 'Blog', href: '/blog' }],
           footerColumns: [
             {
               heading: 'Akademija',
-              links: [
-                { label: 'Svi kursevi', href: '/kursevi' },
-                { label: 'Za knjigovođe', href: '/za-knjigovodje' },
-                { label: 'Za vlasnike', href: '/za-vlasnike' },
-                { label: 'Prijava interesa', href: '/prijava' },
-              ],
+              links: [{ label: 'Javite mi kada počne', href: '/#prijava' }],
             },
             {
               heading: 'Konfirs',
@@ -200,7 +192,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
             note: 'Prijava i sva komunikacija idu pisano, na e-adresu.',
           },
           announcement: { enabled: false },
-          primaryCta: { label: 'Prijavite interes', href: '/prijava' },
+          primaryCta: { label: 'Javite mi kada počne', href: '/#prijava' },
         },
       ],
     },

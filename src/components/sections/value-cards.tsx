@@ -3,7 +3,9 @@ import { cn } from '@/lib/cn';
 import { Asset } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { Card, CardText, CardTitle } from '@/components/ui/card';
+import { Action } from './action';
 import { Section, SectionHeading, SectionNote } from './section';
+import type { LinkLike } from './types';
 
 export interface ValueCardItem {
   id?: string | number;
@@ -24,6 +26,7 @@ export function ValueCards({
   items,
   columns = '3',
   note,
+  cta,
   anchor,
   headingLevel = 2,
 }: {
@@ -33,6 +36,8 @@ export function ValueCards({
   items: ValueCardItem[];
   columns?: '2' | '3' | '4';
   note?: string | null;
+  /** A link beside the heading: the whole glossary, the whole list. */
+  cta?: LinkLike | null;
   anchor?: string | null;
   headingLevel?: 2 | 3;
 }) {
@@ -45,13 +50,21 @@ export function ValueCards({
 
   return (
     <Section anchor={anchor}>
-      <SectionHeading
-        eyebrow={eyebrow}
-        heading={heading}
-        intro={intro}
-        level={headingLevel}
-        className={heading || intro ? 'mb-10 md:mb-14' : undefined}
-      />
+      <div
+        className={cn(
+          'flex flex-wrap items-end justify-between gap-x-10 gap-y-4',
+          (heading || intro) && 'mb-10 md:mb-14',
+        )}
+      >
+        <SectionHeading
+          eyebrow={eyebrow}
+          heading={heading}
+          intro={intro}
+          level={headingLevel}
+          className="min-w-0 flex-1"
+        />
+        <Action cta={cta} variant="link" />
+      </div>
       <InView className={cn('motion-section grid gap-5', grid)}>
         {items.map((item, index) => (
           <Card

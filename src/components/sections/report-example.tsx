@@ -31,6 +31,7 @@ export function ReportExample({
   intro,
   assetCode,
   cards,
+  level = 2,
   anchor,
 }: {
   eyebrow?: string | null;
@@ -38,6 +39,8 @@ export function ReportExample({
   intro?: string | null;
   assetCode?: string | null;
   cards: ReportCard[];
+  /** 1 when this section opens the page and carries its only h1. */
+  level?: 1 | 2;
   anchor?: string | null;
 }) {
   return (
@@ -46,6 +49,8 @@ export function ReportExample({
         eyebrow={eyebrow}
         heading={heading}
         intro={intro}
+        level={level}
+        align="center"
         className="mb-10 md:mb-12"
       />
       {assetCode ? (
@@ -63,9 +68,14 @@ export function ReportExample({
               padding="none"
               className="flex flex-col overflow-hidden"
             >
+              {/*
+                A box of a fixed height, so two cards side by side line up
+                whatever shape the two pictures turn out to be, and nothing
+                moves when a frame is replaced by the real screen.
+              */}
               {card.asset ? (
-                <div className="bg-surface-sunken flex items-center justify-center p-6">
-                  <Asset code={card.asset} alt="" />
+                <div className="bg-surface-sunken flex h-[260px] items-center justify-center overflow-hidden p-6">
+                  <Asset code={card.asset} alt="" fit />
                 </div>
               ) : null}
               <div className="flex flex-1 flex-col gap-3 p-8">

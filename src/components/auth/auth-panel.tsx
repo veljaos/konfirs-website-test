@@ -2,6 +2,7 @@
    optimises SVG nor serves a smaller source, so it would add a trip through the
    image pipeline and nothing else. */
 import Link from 'next/link';
+import { OfficeCard } from '@/components/media/code-assets';
 import { getTranslations } from 'next-intl/server';
 import { Wordmark } from '@/components/shell/wordmark';
 import { localePath } from '@/lib/i18n/paths';
@@ -97,40 +98,6 @@ export async function AuthPanel({ children }: { children: React.ReactNode }) {
 function LiroMark() {
   return (
     <img src="/brand/liro-icon.svg" alt="" width={32} height={32} className="size-8 shrink-0" />
-  );
-}
-
-/**
- * SLIKA-P01, drawn in code until the illustration arrives: one card of the
- * kind the account actually shows, floating on the light. The figures in it
- * are invented and it says nothing that could be mistaken for a promise.
- */
-function OfficeCard({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: { label: string; status: string; tone: 'done' | 'waiting' }[];
-}) {
-  return (
-    <div aria-hidden className="shadow-float bg-surface w-full max-w-[26rem] rounded-xl p-6">
-      <p className="text-h3 text-ink m-0 font-semibold [line-height:var(--leading-h3)]">{title}</p>
-      <ul className="mt-5 flex list-none flex-col gap-3 p-0">
-        {rows.map((row) => (
-          <li key={row.label} className="text-small flex items-center gap-3">
-            <span
-              className={
-                row.tone === 'done'
-                  ? 'bg-success inline-block size-2 shrink-0 rounded-full'
-                  : 'bg-warning inline-block size-2 shrink-0 rounded-full'
-              }
-            />
-            <span className="text-ink flex-1">{row.label}</span>
-            <span className="text-ink-muted">{row.status}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 

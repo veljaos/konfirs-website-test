@@ -48,9 +48,15 @@ export async function renderPage({
 
   const isHome = !slug || slug === 'pocetna';
 
-  // A page with no hero band has no h1 of its own, and every page needs
-  // exactly one. The document's title becomes it.
-  const hasHero = blocks.some((block) => block.blockType === 'heroBand');
+  /*
+   * Every page needs exactly one h1. A hero band carries it, and so does a
+   * report example when the page opens with one, because on Insights the
+   * example is the page's own heading. Any other page has none of its own,
+   * and the document's title becomes it.
+   */
+  const ownsTitle =
+    blocks.some((block) => block.blockType === 'heroBand') ||
+    blocks[0]?.blockType === 'reportExample';
 
   return (
     <>
@@ -66,7 +72,7 @@ export async function renderPage({
           faqJsonLd(faqItems),
         ]}
       />
-      {hasHero ? null : <PageTitle title={String(page.title ?? '')} />}
+      {ownsTitle ? null : <PageTitle title={String(page.title ?? '')} />}
       <RenderBlocks blocks={blocks} context={{ site, locale }} />
     </>
   );

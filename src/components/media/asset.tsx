@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { asset, type AssetEntry } from '@/lib/assets/manifest';
 import { InView } from '@/components/motion/in-view';
 import { PlaceholderFrame } from './placeholder-frame';
+import { CODE_ASSETS } from './code-assets';
 
 /**
  * Draws one picture from the manifest, by its code.
@@ -16,6 +17,10 @@ import { PlaceholderFrame } from './placeholder-frame';
  * A drawing is inlined in the markup rather than loaded through an `img`,
  * for two reasons: an SVG inside an `img` cannot use the page's Outfit, and
  * the animations reach ids inside the file.
+ *
+ * A composition the manifest marks `kind: 'code'` is drawn by the component
+ * registered for it in code-assets.tsx, because it is built out of the
+ * product's own interface and no file of it would stay true.
  *
  * Anything that has not arrived becomes a frame of the same size.
  */
@@ -57,6 +62,12 @@ export function Asset({
 }) {
   const entry = asset(code);
   const label = alt ?? entry.alt;
+
+  const drawn = entry.kind === 'code' ? CODE_ASSETS[entry.code] : undefined;
+  if (drawn) {
+    const Composition = drawn;
+    return <Composition />;
+  }
 
   if (entry.status !== 'delivered' || !entry.file) {
     return (

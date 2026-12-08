@@ -256,6 +256,13 @@ export interface Page {
               id?: string | null;
             }[];
             note?: string | null;
+            cta?: {
+              label?: string | null;
+              /**
+               * A path such as /upitnik, or a full address for another host.
+               */
+              href?: string | null;
+            };
             /**
              * Optional id, so a link can point straight at this section.
              */
@@ -2451,6 +2458,12 @@ export interface PagesSelect<T extends boolean = true> {
                     id?: T;
                   };
               note?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
               anchor?: T;
               id?: T;
               blockName?: T;

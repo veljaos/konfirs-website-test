@@ -1,5 +1,5 @@
 import type { Block } from 'payload';
-import { anchorField, assetField, headingFields } from './shared';
+import { anchorField, assetField, ctaField, headingFields } from './shared';
 
 /** Two to four cards, each with a picture above its title. */
 export const ValueCardsBlock: Block = {
@@ -30,6 +30,7 @@ export const ValueCardsBlock: Block = {
       ],
     },
     { name: 'note', type: 'textarea', localized: true },
+    ctaField('cta', 'A link beside the heading, such as the whole glossary'),
     anchorField,
   ],
 };

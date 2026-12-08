@@ -25,8 +25,49 @@ export function allPages(refs: SeedRefs): PageSeed[] {
   ];
 }
 
+/**
+ * Pages the seed used to write and no longer does: the redesign dropped the
+ * Konfirs price list, the team page and three quarters of the academy, and
+ * a page left in the database would still answer on its address.
+ *
+ * Only a document that still carries the seed's own placeholder note is
+ * removed. One an editor has touched is left alone and reported, because
+ * deleting somebody's work to tidy up a script is never the right trade.
+ */
+async function retireSeedPages(payload: Payload, keep: PageSeed[]): Promise<void> {
+  const wanted = new Set(keep.map((page) => `${page.site}/${page.slug}`));
+
+  const existing = await payload.find({
+    collection: 'pages',
+    limit: 0,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  });
+
+  for (const doc of existing.docs) {
+    const key = `${String(doc.site)}/${String(doc.slug)}`;
+    if (wanted.has(key)) continue;
+
+    if (!String(doc.placeholderNote ?? '').startsWith(PLACEHOLDER)) {
+      console.warn(`  kept ${key}: edited since it was seeded, delete it in the admin`);
+      continue;
+    }
+
+    await payload.delete({
+      collection: 'pages',
+      id: doc.id,
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+    console.warn(`  removed ${key}: the seed no longer writes it`);
+  }
+}
+
 export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void> {
-  for (const page of allPages(refs)) {
+  const pages = allPages(refs);
+
+  for (const page of pages) {
     const { id } = await upsert(
       payload,
       'pages',
@@ -62,4 +103,6 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
       });
     }
   }
+
+  await retireSeedPages(payload, pages);
 }

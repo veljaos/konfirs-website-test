@@ -1,178 +1,85 @@
-import { placeholder } from '../helpers';
-import { cta, faq, features, form, hero, postList, proof, prose, steps } from '../blocks';
+import { ctaPanel, faq, form, heroBand, prose, valueCards } from '../blocks';
 import type { PageBuilder } from './types';
 
 /**
- * akademija.konfirs.com: courses for owners and for accountants. Brief 7.5:
- * no learning system in v1, so every page leads to the interest form rather
- * than to a checkout that does not exist.
+ * akademija.konfirs.com: later.
+ *
+ * The redesign says to build nothing here beyond the host route, so this is
+ * one page: what the academy will be, and a way to say you want to know
+ * when it starts. No course list, no price, no date. The four pages the
+ * first build seeded promised a curriculum that does not exist, and a page
+ * that describes lessons nobody has written is a promise, not a draft.
  */
 
-export const akademijaPages: PageBuilder = (refs) => [
+export const akademijaPages: PageBuilder = () => [
   {
     site: 'akademija',
     slug: 'pocetna',
     title: 'Konfirs Akademija',
     seo: {
-      title: 'Konfirs Akademija, kursevi za vlasnike i knjigovođe',
+      title: 'Konfirs Akademija, uskoro',
       description:
-        'Kursevi o čitanju bilansa za vlasnike i o poreskom postupku za knjigovođe. Prijava interesa, bez obaveze.',
+        'Kursevi o čitanju bilansa za vlasnike i o poreskom postupku za knjigovođe. Još ih pišemo. Ostavite e-adresu i javljamo kada počnu.',
     },
     blocks: [
-      hero({
-        heading: 'Kursevi za one koji odlučuju i za one koji knjiže',
-        lead: 'Vlasniku dajemo dovoljno da pročita svoje knjige. Knjigovođi dajemo praksu koja se ne uči iz propisa.',
-        primaryCta: { label: 'Prijavite interes', href: '/prijava' },
-        secondaryCta: { label: 'Vidite kurseve', href: '/kursevi' },
+      heroBand({
+        label: 'Konfirs Akademija',
+        heading: 'Još je pišemo.',
+        lead: 'Akademija će imati dva smera: čitanje sopstvenih knjiga za vlasnike i poreski postupak iz prakse za knjigovođe. Dok prvi kurs ne bude gotov, ovde nema ni spiska lekcija ni cene, zato što ih još nema.',
+        primaryCta: { label: 'Javite mi kada počne', href: '#prijava' },
+        reassurance: 'Pišemo Vam jednom, kada prvi kurs bude spreman. Ništa drugo.',
       }),
-      features({
-        heading: 'Dva smera',
-        variant: 'twoColumn',
+      valueCards({
+        eyebrow: 'Dva smera',
+        heading: 'Šta će u njoj biti.',
+        columns: '2',
         items: [
           {
             title: 'Za vlasnike',
-            text: 'Pet brojeva, čitanje bilansa i pitanja koja vredi postaviti knjigovođi.',
-            icon: 'users',
+            text: 'Pet brojeva, čitanje bilansa i pitanja koja vredi postaviti svom knjigovođi.',
           },
           {
             title: 'Za knjigovođe',
-            text: 'Poreski postupak, rokovi i kontrola, iz prakse. Sa sertifikatom.',
-            icon: 'shield',
+            text: 'Poreski postupak, rokovi i kontrola, iz prakse, a ne iz teksta propisa.',
           },
         ],
-      }),
-      steps({
-        heading: 'Kako to radi',
-        variant: 'numbered',
-        items: [
-          {
-            title: 'Prijava interesa',
-            text: 'Kažete koji smer Vas zanima. Bez plaćanja i bez obaveze.',
-          },
-          { title: 'Termin', text: 'Pišemo Vam kada grupa počinje i koliko traje.' },
-          { title: 'Rad', text: 'Materijali, zadaci i pitanja. Prva lekcija je otvorena za sve.' },
-        ],
-        cta: { label: 'Prijavite interes', href: '/prijava' },
+        note: 'Redosled, obim i cena nisu određeni. Kada budu, pisaće ovde.',
       }),
       prose({
-        heading: 'Šta Akademija nije',
+        heading: 'Zašto ovde još nema kursa',
         paragraphs: [
-          'Nije platforma sa video lekcijama i napretkom u procentima. U prvoj verziji su materijali, zadaci i rad sa grupom. Ako Vam treba sertifikat, kažemo unapred koji kurs ga nosi, a koji ne.',
+          'Kurs se piše jednom i onda ga ljudi gledaju godinama. Dok ne budemo sigurni da je tačan i da vredi vremena koje tražite od sebe, nećemo ga objaviti.',
         ],
         variant: 'callout',
       }),
-      proof({
-        heading: 'Iz prakse',
-        testimonials: [refs.testimonials['akademija']].filter(Boolean) as (string | number)[],
-      }),
-    ],
-  },
-
-  {
-    site: 'akademija',
-    slug: 'za-vlasnike',
-    title: 'Za vlasnike',
-    blocks: [
-      hero({
-        heading: 'Da razgovor sa knjigovođom ima smisla',
-        lead: 'Niko ne traži od Vas da knjižite. Traži se da znate gde da pogledate i šta da pitate, da odluka ne zavisi od osećaja.',
-        primaryCta: { label: 'Prijavite interes', href: '/prijava' },
-      }),
-      features({
-        heading: 'Šta ćete umeti',
-        variant: 'list',
-        items: [
-          {
-            title: 'Da pročitate bilans uspeha',
-            text: 'Od prihoda do rezultata, red po red, bez žargona.',
-          },
-          {
-            title: 'Da vidite gde je novac',
-            text: 'Razlika između profita i gotovine, i gde se ona krije.',
-          },
-          {
-            title: 'Da postavite pravo pitanje',
-            text: 'Pet pitanja koja knjigovođi govore da znate šta gledate.',
-          },
-        ],
-      }),
-      cta({
-        heading: 'Prijavite interes',
-        text: 'Pišemo Vam kada grupa počinje. Bez plaćanja i bez obaveze.',
-        primaryCta: { label: 'Prijavite interes', href: '/prijava' },
-        variant: 'boxed',
-      }),
-    ],
-  },
-
-  {
-    site: 'akademija',
-    slug: 'za-knjigovodje',
-    title: 'Za knjigovođe',
-    blocks: [
-      hero({
-        heading: 'Za knjigovođe: praksa i Liro sertifikacija',
-        lead: 'Poreski postupak iz prakse, i sertifikacija za rad sa Liro aplikacijama za kancelarije u partnerskom programu.',
-        primaryCta: { label: 'Prijavite interes', href: '/prijava' },
-        secondaryCta: {
-          label: 'Partnerski program',
-          href: 'https://liro.konfirs.com/za-knjigovodje',
-        },
-      }),
-      features({
-        heading: 'Dva dela',
-        items: [
-          {
-            title: 'Poreski postupak u praksi',
-            text: 'Rokovi, prijave i kontrola, sa primerima iz stvarnih slučajeva.',
-            icon: 'shield',
-          },
-          {
-            title: 'Liro sertifikacija',
-            text: 'Za kancelarije u partnerskom programu. Rad sa modulima i uvođenje klijenata.',
-            icon: 'check',
-          },
-        ],
+      form({
+        heading: 'Javite mi kada počne',
+        intro:
+          'Ostavite e-adresu i, ako želite, napišite koji smer Vas zanima. Pišemo Vam jednom, kada bude šta.',
+        formKind: 'academy-interest',
+        anchor: 'prijava',
+        whatHappensNext:
+          'Čuvamo samo ono što ovde napišete. Odjavljujete se jednim klikom iz te poruke.',
       }),
       faq({
         heading: 'Česta pitanja',
         items: [
           {
-            question: 'Da li sertifikat nešto znači pred Poreskom upravom?',
+            question: 'Kada počinje prvi kurs?',
             answer:
-              'Ne. Sertifikat je naš i govori da ste prošli naš program. To kažemo jasno, da ne bi bilo pogrešnog očekivanja.',
+              'Nemamo datum. Kada ga budemo imali, pisaće ovde i javićemo svima koji su ostavili e-adresu.',
           },
           {
-            question: 'Da li je sertifikacija obavezna za partnere?',
-            answer: placeholder('potvrditi da li je obavezna'),
+            question: 'Koliko će koštati?',
+            answer:
+              'Nije određeno. Cena će stajati na ovoj strani pre nego što se bilo šta bude moglo kupiti.',
           },
         ],
       }),
-    ],
-  },
-
-  {
-    site: 'akademija',
-    slug: 'prijava',
-    title: 'Prijava interesa',
-    blocks: [
-      hero({
-        heading: 'Prijava interesa',
-        lead: 'Kažete koji smer Vas zanima i pišemo Vam kada grupa počinje. Bez plaćanja i bez obaveze.',
-        primaryCta: { label: 'Prijavite se', href: '#prijava' },
-      }),
-      form({
-        heading: 'Prijava',
-        formKind: 'academy-interest',
-        whatHappensNext:
-          'Potvrđujemo prijem i pišemo Vam kada termin bude poznat. Odgovaramo pisano, radnim danom u roku od 24 sata.',
-      }),
-      postList({
-        heading: 'Dok čekate',
-        intro: 'Materijali koji se čitaju bez kursa.',
-        variant: 'latest',
-        category: refs.categories['akademija/ucenje'],
-        count: 3,
+      ctaPanel({
+        heading: 'Do tada, znanje je na konfirs.com.',
+        lead: 'Blog, kalkulatori, baza znanja i dokumenti za preuzimanje, bez naplate.',
+        cta: { label: 'Otvorite Znanje', href: 'https://konfirs.com/znanje' },
       }),
     ],
   },

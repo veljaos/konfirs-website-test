@@ -66,7 +66,7 @@ export function Footer({
     <footer className="band-dark no-print relative">
       <div className="container-site grid gap-10 py-16 md:grid-cols-[1.2fr_repeat(3,1fr)]">
         <div className="flex flex-col gap-4">
-          <Wordmark site={site.key} height={22} />
+          <Wordmark site={site.key} height={22} onDark />
           <address className="text-small text-ink-body not-italic">
             {contact.companyName ? <div>{contact.companyName}</div> : null}
             {contact.address ? <div>{contact.address}</div> : null}

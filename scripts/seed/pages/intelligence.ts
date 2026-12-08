@@ -1,25 +1,33 @@
 import { placeholder } from '../helpers';
 import {
+  assetSection,
   caseStudyList,
-  cta,
+  ctaPanel,
   faq,
-  features,
   form,
-  hero,
+  heroBand,
+  peopleSection,
   postList,
-  pricing,
-  proof,
   prose,
   stats,
-  steps,
-  team,
+  stepLine,
+  valueCards,
 } from '../blocks';
 import type { PageBuilder } from './types';
 
 /**
  * intelligence.konfirs.com: one business question, answered with data, in
- * seven days. Brief 7.3. The whole host exists to cause one action, so every
- * page's primary action is the same.
+ * seven days. The whole host exists to cause one action, so every page's
+ * primary action is the same one.
+ *
+ * There is no board for this host, so it is built on the Insights pattern:
+ * the thing itself first, in the dark theme, then the method, then the
+ * proof. BROJ-N01 opens the home page and DOK-N01 carries "Jedno pitanje,
+ * 7 dana", because the two drawings are what the service actually hands
+ * over: a decision and a written answer.
+ *
+ * No price here, and no price list. Konfirs prices each question after it
+ * has seen what the data can carry.
  */
 
 const DELIVERY =
@@ -36,70 +44,84 @@ export const intelligencePages: PageBuilder = (refs) => [
         'Postavljate jedno poslovno pitanje i dobijate pisani odgovor sa podacima, metodom i izvorima, u sedam dana.',
     },
     blocks: [
-      hero({
-        heading: 'Jedno poslovno pitanje, odgovor sa brojevima, u sedam dana',
+      heroBand({
+        label: 'Konfirs Intelligence',
+        heading: 'Jedno pitanje. Odgovor sa brojevima, za sedam dana.',
         lead: 'Ne prodajemo mišljenje. Uzimamo Vaše podatke, računamo, i pišemo odgovor koji sadrži i ono što bi ga oborilo.',
         primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
         secondaryCta: { label: 'Kako radimo', href: '/kako-radimo' },
-        proofLine: placeholder('jedna rečenica dokaza, sa brojem'),
+        reassurance: DELIVERY,
+        asset: 'BROJ-N01',
       }),
-      features({
-        heading: 'Pitanja na koja odgovaramo',
+      valueCards({
+        eyebrow: 'Pitanja',
+        heading: 'Na šta ovo liči u praksi.',
+        columns: '4',
         items: [
           {
             title: 'Da li se isplati drugi lokal',
             text: 'Sa doprinosom pokriću prvog lokala i projekcijom drugog.',
-            icon: 'chart',
           },
           {
             title: 'Koja usluga nosi profit',
             text: 'Razdvajanje prihoda i troškova po usluzi, ne po osećaju.',
-            icon: 'chart',
           },
           {
             title: 'Koliko sme da se podigne cena',
             text: 'Sa elastičnošću koju pokazuju Vaši podaci, ne tuđi.',
-            icon: 'chart',
           },
           {
             title: 'Da li se isplati zaposliti nekoga',
             text: 'Puna cena zaposlenog prema prihodu koji donosi.',
-            icon: 'users',
           },
         ],
       }),
-      steps({
-        heading: 'Kako to ide',
-        variant: 'numbered',
+      assetSection({
+        eyebrow: 'Šta dobijate',
+        heading: 'Jedno pitanje, sedam dana, pisani odgovor.',
+        intro:
+          'Odgovor počinje zaključkom, pa tek onda objašnjava kako se do njega došlo. Metod je ispisan, podaci su navedeni, a ograničenja stoje u istom dokumentu, a ne u fusnoti.',
+        bullets: [
+          'Zaključak na vrhu, u jednoj rečenici',
+          'Metod koji možete da ponovite',
+          'Ono što bi odgovor oborilo',
+        ],
+        cta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
+        asset: 'DOK-N01',
+        side: 'right',
+      }),
+      stepLine({
+        eyebrow: 'Kako to ide',
+        heading: 'Četiri koraka, svi pisani.',
         items: [
           {
             title: 'Pitanje i podaci',
-            text: 'Postavljate pitanje pisano i prilažete ono što imate.',
-            duration: '1 dan',
+            text: 'Postavljate pitanje pisano i prilažete ono što imate. Jedan dan.',
           },
           {
             title: 'Potvrda obima',
-            text: 'Kažemo šta možemo da odgovorimo sa tim podacima, i šta nam još treba.',
-            duration: '1 dan',
+            text: 'Kažemo šta možemo da odgovorimo sa tim podacima, i šta nam još treba. Jedan dan.',
           },
           {
             title: 'Analiza',
-            text: 'Računamo, proveravamo i tražimo ono što bi odgovor oborilo.',
-            duration: '5 dana',
+            text: 'Računamo, proveravamo i tražimo ono što bi odgovor oborilo. Pet dana.',
           },
           {
             title: 'Odgovor',
             text: 'Pisani odgovor sa podacima, metodom, rezultatom i ograničenjima.',
           },
         ],
-        cta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
       }),
+      /*
+       * Two numbers, not three. The third was "odgovorenih pitanja" with a
+       * placeholder in it, and a counter with no count is not a counter: it
+       * goes on the page when there is a real number to put in it.
+       */
       stats({
         heading: 'Šta odgovor sadrži',
         items: [
           { value: '7', label: 'dana do odgovora', note: 'od potvrde obima' },
           { value: '1', label: 'pitanje', note: 'celo, ne deo' },
-          { value: placeholder('broj'), label: 'odgovorenih pitanja' },
         ],
       }),
       caseStudyList({
@@ -107,15 +129,10 @@ export const intelligencePages: PageBuilder = (refs) => [
         intro: 'Šta je bilo pitanje, šta smo merili i kakva je odluka bila.',
         limit: 3,
       }),
-      proof({
-        heading: 'Iz prakse',
-        testimonials: [refs.testimonials['intelligence']].filter(Boolean) as (string | number)[],
-      }),
-      cta({
-        heading: 'Postavite pitanje',
-        text: DELIVERY,
-        primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
-        secondaryCta: { label: 'Cena', href: '/cena' },
+      ctaPanel({
+        heading: 'Postavite pitanje. Za sedam dana imate odgovor.',
+        lead: DELIVERY,
+        cta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
       }),
     ],
   },
@@ -125,13 +142,15 @@ export const intelligencePages: PageBuilder = (refs) => [
     slug: 'kako-radimo',
     title: 'Kako radimo',
     blocks: [
-      hero({
-        heading: 'Kako nastaje odgovor',
+      heroBand({
+        label: 'Metod',
+        heading: 'Kako nastaje odgovor.',
         lead: 'Metod je uvek ispisan. Ako ne možete da ponovite put od podataka do zaključka, odgovor nije završen.',
         primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
       }),
-      steps({
-        heading: 'Pet koraka',
+      stepLine({
+        eyebrow: 'Metod',
+        heading: 'Od pitanja do zaključka.',
         items: [
           {
             title: 'Pitanje se precizira',
@@ -143,13 +162,12 @@ export const intelligencePages: PageBuilder = (refs) => [
           },
           {
             title: 'Metod se bira i ispisuje',
-            text: 'Svaki korak računa je napisan, da može da se proveri.',
+            text: 'Svaki korak računa je napisan, da može da se proveri. Zatim aktivno tražimo ono što bi odgovor oborilo.',
           },
           {
-            title: 'Traži se protivdokaz',
-            text: 'Aktivno tražimo ono što bi odgovor oborilo, i to stavljamo u odgovor.',
+            title: 'Odgovor se piše',
+            text: 'Rezultat, metod, ograničenja i šta bi ga promenilo, uključujući i protivdokaz koji smo našli.',
           },
-          { title: 'Odgovor se piše', text: 'Rezultat, metod, ograničenja i šta bi ga promenilo.' },
         ],
       }),
       prose({
@@ -159,10 +177,18 @@ export const intelligencePages: PageBuilder = (refs) => [
         ],
         variant: 'callout',
       }),
-      team({
-        heading: 'Ko radi analizu',
-        people: [refs.authors['veljko']].filter(Boolean) as (string | number)[],
-        variant: 'list',
+      peopleSection({
+        eyebrow: 'Ko radi analizu',
+        heading: 'Analizu potpisuje osoba, ne firma.',
+        intro:
+          'Uz svaki odgovor stoji ko ga je napisao. Ako nešto u njemu nije jasno, pišete toj osobi, a ne na opštu adresu.',
+        people: [
+          {
+            key: 'analiticar',
+            name: placeholder('IME PREZIME'),
+            role: placeholder('potvrditi tačnu titulu'),
+          },
+        ],
       }),
     ],
   },
@@ -171,33 +197,59 @@ export const intelligencePages: PageBuilder = (refs) => [
     site: 'intelligence',
     slug: 'cena',
     title: 'Cena',
+    seo: {
+      description:
+        'Cena po pitanju, napisana pre nego što posao počne. Ako podaci ne mogu da nose odgovor, ne naplaćujemo.',
+    },
     blocks: [
-      hero({
-        heading: 'Jedna cena po pitanju',
-        lead: 'Cena se zna pre nego što počnemo. Ako podaci ne mogu da nose odgovor, to kažemo i ne naplaćujemo.',
+      heroBand({
+        label: 'Cena',
+        heading: 'Cena se zna pre nego što počnemo.',
+        lead: 'Cenu pišemo uz potvrdu obima, pošto vidimo pitanje i podatke. Ako podaci ne mogu da nose odgovor, to kažemo i ne naplaćujemo ništa.',
         primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
       }),
-      pricing({
-        heading: 'Cena',
-        plans: [
+      /*
+       * No figure and no price list: Konfirs prices each question after it
+       * has seen what the data can carry, and the only public price list on
+       * the platform is Liro Business Apps.
+       */
+      stepLine({
+        eyebrow: 'Kako se određuje cena',
+        heading: 'Prvo obim, pa cena.',
+        items: [
           {
-            name: 'Jedno pitanje',
-            price: placeholder('cena'),
-            period: 'po pitanju',
-            description:
-              'Odgovor sa podacima, metodom i ograničenjima, u sedam dana od potvrde obima.',
-            includes: [
-              'Precizirano pitanje',
-              'Analiza na Vašim podacima',
-              'Pisani odgovor sa metodom',
-              'Jedno dodatno pojašnjenje',
-            ],
-            excludes: ['Nastavak analize na novo pitanje', 'Prezentacije i sastanci'],
-            cta: { label: 'Postavite pitanje', href: '/jedno-pitanje' },
+            title: 'Pitanje i podaci',
+            text: 'Šaljete pitanje i ono što imate. Ovaj korak se ne naplaćuje.',
+          },
+          {
+            title: 'Potvrda obima i cena',
+            text: 'Pišemo šta može da se odgovori i koliko to košta. Bez obaveze.',
+          },
+          {
+            title: 'Posao počinje na Vašu potvrdu',
+            text: 'Cena se posle ne menja, osim ako Vi ne proširite pitanje.',
           },
         ],
-        note: 'Ako posle pregleda podataka ocenimo da pitanje ne može da se odgovori odgovorno, ne naplaćujemo ništa.',
-        faq: [
+      }),
+      valueCards({
+        heading: 'Šta je uključeno u jedno pitanje',
+        columns: '4',
+        items: [
+          { title: 'Precizirano pitanje', text: 'Dogovor šta se tačno pita, pisano.' },
+          { title: 'Analiza na Vašim podacima', text: 'Ne na prosecima iz tuđe grane.' },
+          { title: 'Pisani odgovor sa metodom', text: 'Zaključak, put do njega i ograničenja.' },
+          { title: 'Jedno dodatno pojašnjenje', text: 'Posle odgovora, bez dodatne naplate.' },
+        ],
+        note: 'Nastavak analize na novo pitanje je novi posao, sa svojom cenom. Prezentacije i sastanke ne držimo.',
+      }),
+      faq({
+        heading: 'Česta pitanja',
+        items: [
+          {
+            question: 'Zašto cena ne piše na sajtu?',
+            answer:
+              'Zato što zavisi od pitanja i od stanja podataka. Cena koju bismo stavili na sajt bila bi ili previsoka za jedne ili nerealna za druge.',
+          },
           {
             question: 'Šta ako mi trebaju dva pitanja?',
             answer: 'Dva pitanja su dva posla, sa dve cene. Tako svako dobije ceo odgovor.',
@@ -213,16 +265,19 @@ export const intelligencePages: PageBuilder = (refs) => [
     slug: 'jedno-pitanje',
     title: 'Postavite jedno pitanje',
     blocks: [
-      hero({
-        heading: 'Vaše pitanje',
-        lead: 'Napišite pitanje i priložite podatke koje imate. Dokumenti se čuvaju odvojeno i otvaramo ih samo mi.',
+      heroBand({
+        label: 'Vaše pitanje',
+        heading: 'Napišite pitanje i priložite podatke.',
+        lead: 'Dokumenti se čuvaju odvojeno i otvaramo ih samo mi. Brišemo ih po Vašem zahtevu.',
         primaryCta: { label: 'Napišite pitanje', href: '#pitanje' },
+        asset: 'DOK-N01',
       }),
       form({
         heading: 'Pitanje i podaci',
         intro:
           'Bruto bilans, izvodi ili tabela prodaje. Bez podataka odgovor je opšti, a opšti odgovor Vam ne treba.',
         formKind: 'one-question',
+        anchor: 'pitanje',
         whatHappensNext: `Potvrđujemo prijem i kažemo šta nam još treba. ${DELIVERY}`,
       }),
       faq({
@@ -248,9 +303,10 @@ export const intelligencePages: PageBuilder = (refs) => [
     slug: 'studije',
     title: 'Studije',
     blocks: [
-      hero({
-        heading: 'Studije slučaja',
-        lead: 'Pitanje, podaci, metod i odluka. Bez imena klijenta gde za njega nemamo pisanu saglasnost.',
+      heroBand({
+        label: 'Studije slučaja',
+        heading: 'Pitanje, podaci, metod i odluka.',
+        lead: 'Bez imena klijenta gde za njega nemamo pisanu saglasnost.',
         primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
       }),
       caseStudyList({ heading: 'Sve studije', variant: 'list', limit: 24 }),
@@ -262,9 +318,10 @@ export const intelligencePages: PageBuilder = (refs) => [
     slug: 'arhiva-pitanja',
     title: 'Arhiva pitanja',
     blocks: [
-      hero({
-        heading: 'Arhiva pitanja',
-        lead: 'Pitanja koja se ponavljaju, sa odgovorima u skraćenom obliku. Bez podataka klijenta i bez detalja po kojima bi se firma prepoznala.',
+      heroBand({
+        label: 'Arhiva',
+        heading: 'Pitanja koja se ponavljaju.',
+        lead: 'Odgovori u skraćenom obliku, bez podataka klijenta i bez detalja po kojima bi se firma prepoznala.',
         primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
       }),
       postList({

@@ -18,7 +18,11 @@ import { siteConfig, type SiteKey } from '@/lib/site';
  *
  * The files are served as images rather than inlined: a logo neither carries
  * page text nor animates, so one cached request beats five kilobytes of
- * markup on every page. The dark themes take the white files.
+ * markup on every page.
+ *
+ * Which file is used follows the ground the mark stands on, not the host:
+ * the footer is a dark band on every host, including the light ones, and a
+ * black wordmark on it is an invisible wordmark.
  */
 
 const WORDMARK_RATIO = 483.5 / 80.698; // ~5.99
@@ -28,14 +32,17 @@ export function Wordmark({
   site,
   className,
   height = 22,
+  onDark,
 }: {
   site: SiteKey;
   /** Height of the mark in pixels. The width follows from the artwork. */
   height?: number;
   className?: string;
+  /** The ground this mark stands on. Left out, the host's theme decides. */
+  onDark?: boolean;
 }) {
   const config = siteConfig(site);
-  const dark = config.theme !== 'konfirs';
+  const dark = onDark ?? config.theme !== 'konfirs';
 
   if (site === 'liro') {
     return <LiroLockup height={height} white={dark} className={className} />;

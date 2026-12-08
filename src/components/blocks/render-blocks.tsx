@@ -112,6 +112,7 @@ async function RenderBlock({
             text: asText(entry.text),
           }))}
           note={asText(block.note)}
+          cta={asLink(block.cta)}
           anchor={anchor}
         />
       );
@@ -234,6 +235,7 @@ async function RenderBlock({
             ctaLabel: asText(entry.ctaLabel),
             demoUrl: asText(entry.demoUrl),
           }))}
+          level={index === 0 ? 1 : 2}
           anchor={anchor}
         />
       );

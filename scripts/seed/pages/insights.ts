@@ -1,109 +1,139 @@
 import { placeholder } from '../helpers';
 import {
   caseStudyList,
-  cta,
+  compareTwo,
+  ctaPanel,
   faq,
-  features,
   form,
-  hero,
-  pricing,
-  proof,
+  heroBand,
   prose,
-  steps,
+  reportExample,
+  stepLine,
+  valueCards,
 } from '../blocks';
 import type { PageBuilder } from './types';
 
 /**
- * insights.konfirs.com: reports an owner can read. Brief 7.4. The glossary
- * lives on this host, because this is where jargon would otherwise appear.
+ * insights.konfirs.com, on board 9: the report first, then the two places it
+ * can be read, then why it reads the way it does.
+ *
+ * The home page opens with the example rather than with a promise, because
+ * the whole argument of this host is that the report is legible. A visitor
+ * who sees it needs no further persuading, and one who does not like it is
+ * not the buyer.
+ *
+ * The two "Otvorite primer" buttons take their addresses from the document.
+ * Those fields are empty until the demos exist, and an empty field renders
+ * no button at all.
  */
 
 const PROMISE = 'Pošaljete bilans, dobijete izveštaj. Bez poziva, bez prezentacije i bez sastanka.';
 
-export const insightsPages: PageBuilder = (refs) => [
+export const insightsPages: PageBuilder = () => [
   {
     site: 'insights',
     slug: 'pocetna',
-    title: 'Izveštaji koje vlasnik razume',
+    title: 'Izveštaj kakav dobija vlasnik firme',
     seo: {
       title: 'Konfirs Insights, izveštaji koje vlasnik razume',
       description:
-        'Mesečni izveštaj o poslovanju napisan za vlasnika, a ne za knjigovođu. Pošaljete bilans i dobijete probni izveštaj.',
+        'Pet brojeva, objašnjenje i jedna preporuka za mesec. Isti izveštaj gledate u Liro Business Apps ili u Metabaseu.',
     },
     blocks: [
-      hero({
-        heading: 'Izveštaj o poslovanju, napisan za vlasnika',
-        lead: 'Pet brojeva koji govore gde firma stoji, sa objašnjenjem svakog od njih. Bez žargona i bez tabela koje se ne čitaju.',
-        primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
-        secondaryCta: { label: 'Vidite primere', href: '/primeri-izvestaja' },
-        proofLine: placeholder('jedna rečenica dokaza'),
-      }),
-      features({
-        heading: 'Šta izveštaj pokazuje',
-        items: [
+      reportExample({
+        eyebrow: 'Konfirs Insights',
+        heading: 'Pogledajte izveštaj kakav dobija vlasnik firme.',
+        intro:
+          'Pet brojeva, objašnjenje i jedna preporuka za mesec. Isti izveštaj gledate u Liro Business Apps ili u Metabaseu, kako Vama više odgovara. Primer radi bez prijave.',
+        asset: 'BROJ-I01',
+        cards: [
           {
-            title: 'Rezultat perioda',
-            text: 'Prihod, trošak i rezultat, sa poređenjem sa prethodnim periodom.',
-            icon: 'chart',
+            key: 'liro',
+            asset: 'EKRAN-I02',
+            title: 'U Liro Business Apps',
+            text: 'Izveštaj stiže u aplikaciju koju već koristite za fakture i plaćanja. Pet brojeva, objašnjenje i jedna preporuka, na telefonu i računaru.',
+            forWhom: 'Za firme koje koriste Liro ili žele sve na jednom mestu.',
+            ctaLabel: 'Otvorite primer u Liru',
           },
           {
-            title: 'Gotovina',
-            text: 'Koliko ima, šta dospeva i da li će biti dovoljno.',
-            icon: 'clock',
-          },
-          {
-            title: 'Potraživanja',
-            text: 'Ko duguje, koliko dugo, i šta bi trebalo prvo da se naplati.',
-            icon: 'users',
-          },
-          {
-            title: 'Obaveze',
-            text: 'Šta dospeva ovog meseca, prema državi i prema dobavljačima.',
-            icon: 'calendar',
-          },
-          {
-            title: 'Objašnjenje uz svaki broj',
-            text: 'Jedna rečenica šta broj znači i zašto se promenio.',
-            icon: 'mail',
+            key: 'metabase',
+            asset: 'EKRAN-I03',
+            title: 'U Metabaseu',
+            text: 'Interaktivni pregled sa filterima: birate period, kupca ili proizvod i sami istražujete brojeve. Metabase je alat otvorenog koda, bez licence za Vas.',
+            forWhom: 'Za firme koje žele da finansijski ili prodajni tim sam istražuje.',
+            ctaLabel: 'Otvorite primer u Metabaseu',
           },
         ],
       }),
-      steps({
-        heading: 'Kako do izveštaja',
-        variant: 'numbered',
+
+      compareTwo({
+        eyebrow: 'Razlika',
+        heading: 'Isti brojevi, napisani za vlasnika.',
+        left: {
+          title: 'Bilans uspeha, kako stiže',
+          rows: [
+            { key: 'aop1001', label: 'AOP 1001 Poslovni prihodi', value: '50.620.200' },
+            { key: 'aop1018', label: 'AOP 1018 Troškovi materijala', value: '21.104.880' },
+            { key: 'aop1024', label: 'AOP 1024 Troškovi zarada', value: '12.880.000' },
+            { key: 'aop1031', label: 'AOP 1031 Ostali poslovni rashodi', value: '9.412.600' },
+            { key: 'aop1064', label: 'AOP 1064 Neto dobitak', value: '4.252.090' },
+          ],
+        },
+        right: {
+          title: 'Isti bilans, u Insightsu',
+          lines: [
+            { key: 'dobit', text: 'Zaradili ste 4,25 miliona, više nego prošle godine.' },
+            { key: 'materijal', text: 'Materijal je najveći trošak, 42 dinara od svakih 100.' },
+            { key: 'naplata', text: 'Kupci Vam plaćaju za 38 dana, a Vi dobavljačima za 21.' },
+            { key: 'preporuka', text: 'Ovog meseca vredi da naplatite dva najveća duga.' },
+          ],
+        },
+      }),
+
+      stepLine({
+        eyebrow: 'Kako do izveštaja',
+        heading: 'Tri koraka, bez sastanka.',
         items: [
           {
             title: 'Pošaljete bilans',
-            text: 'Bruto bilans ili izvoz iz programa koji koristi Vaš knjigovođa.',
+            text: 'Bruto bilans ili bilans stanja i uspeha. Klijenti Konfirsa ne šalju ništa, već ga imamo.',
           },
           {
-            title: 'Pripremimo izveštaj',
-            text: 'Prvi izveštaj je probni i besplatan, da vidite oblik pre nego što se odlučite.',
-            duration: placeholder('rok'),
+            title: 'Za 48 sati izveštaj',
+            text: 'Pet brojeva, svaki sa jednom rečenicom, i jedna stvar za ovaj mesec.',
           },
           {
-            title: 'Mesečni ritam',
-            text: 'Izveštaj dolazi svakog meseca, uvek u istom obliku, da se promene vide.',
+            title: 'Svakog meseca, ako želite',
+            text: 'Izveštaj stiže u nalog ili u Liro, sa poređenjem sa prethodnim mesecom.',
           },
         ],
+      }),
+
+      valueCards({
+        eyebrow: 'Rečnik',
+        heading: 'Svaki pojam u jednoj rečenici.',
+        columns: '3',
+        cta: { label: 'Ceo rečnik', href: '/recnik' },
+        items: [
+          {
+            title: 'Neto marža',
+            text: 'Koliko Vam ostane od svakih 100 dinara prodaje.',
+          },
+          {
+            title: 'Dani naplate',
+            text: 'Koliko dana prosečno čekate da Vam kupac plati.',
+          },
+          {
+            title: 'Tekuća likvidnost',
+            text: 'Da li imate dovoljno da platite ono što dospeva ove godine.',
+          },
+        ],
+      }),
+
+      ctaPanel({
+        heading: 'Pošaljite bilans, za 48 sati znate gde ste.',
+        lead: 'Prvi izveštaj je besplatan i ne obavezuje ni na šta.',
         cta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
-      }),
-      prose({
-        heading: 'Zašto ne držimo prezentacije',
-        paragraphs: [
-          PROMISE,
-          'Izveštaj koji mora da se objasni na sastanku nije dobar izveštaj. Ako nešto u njemu nije jasno, to je naša greška i ispravljamo je u izveštaju, ne u razgovoru.',
-        ],
-        variant: 'callout',
-      }),
-      proof({
-        heading: 'Iz prakse',
-        testimonials: [refs.testimonials['insights']].filter(Boolean) as (string | number)[],
-      }),
-      cta({
-        heading: 'Pošaljite bilans i vidite kako izgleda',
-        text: 'Prvi izveštaj je besplatan i ne obavezuje ni na šta.',
-        primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
       }),
     ],
   },
@@ -113,19 +143,24 @@ export const insightsPages: PageBuilder = (refs) => [
     slug: 'primeri-izvestaja',
     title: 'Primeri izveštaja',
     blocks: [
-      hero({
-        heading: 'Kako izveštaj izgleda',
+      heroBand({
+        label: 'Primeri',
+        heading: 'Kako izveštaj izgleda.',
         lead: 'Primeri na izmišljenim podacima, da se vidi oblik. Vaš izveštaj ima isti raspored, sa Vašim brojevima.',
         primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
       }),
-      features({
+      valueCards({
         heading: 'Tri primera',
+        columns: '3',
         items: [
           {
             title: 'Uslužna firma, bez zaliha',
             text: placeholder('opis primera i link na PDF primer'),
           },
-          { title: 'Trgovina sa zalihama', text: placeholder('opis primera i link na PDF primer') },
+          {
+            title: 'Trgovina sa zalihama',
+            text: placeholder('opis primera i link na PDF primer'),
+          },
           {
             title: 'Ugostiteljski objekat',
             text: placeholder('opis primera i link na PDF primer'),
@@ -139,44 +174,51 @@ export const insightsPages: PageBuilder = (refs) => [
   {
     site: 'insights',
     slug: 'cenovnik',
-    title: 'Cenovnik',
+    title: 'Cena',
+    seo: {
+      description:
+        'Probni izveštaj je besplatan. Mesečnu cenu pišemo u ponudi, posle probnog izveštaja.',
+    },
     blocks: [
-      hero({
-        heading: 'Cena izveštaja',
-        lead: 'Prvi izveštaj je besplatan. Dalje je mesečna cena, bez ugovorne obaveze.',
+      heroBand({
+        label: 'Cena',
+        heading: 'Prvi izveštaj je besplatan.',
+        lead: 'Cenu mesečnog izveštaja pišemo u ponudi, pošto vidimo Vaše knjige. Klijentima Konfirsa izveštaj je deo usluge i ne naplaćuje se posebno.',
         primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
+        reassurance: 'Bez ugovorne obaveze. Otkazujete kad hoćete.',
       }),
-      pricing({
-        heading: 'Cena',
-        plans: [
+      /*
+       * No price list here, and no figure. Konfirs prices each client after
+       * it has seen the work; the only public price list on the platform is
+       * Liro Business Apps. A page that quoted a number nobody confirmed
+       * would be worse than one that says how the price is set.
+       */
+      stepLine({
+        eyebrow: 'Kako se određuje cena',
+        heading: 'Prvo izveštaj, pa ponuda.',
+        items: [
           {
-            name: 'Probni izveštaj',
-            price: '0 RSD',
-            period: 'jednokratno',
-            description: 'Jedan izveštaj na Vašim podacima, da vidite oblik.',
-            includes: ['Rezultat perioda', 'Gotovina i potraživanja', 'Objašnjenje uz svaki broj'],
-            cta: { label: 'Pošaljite bilans', href: '/probni-izvestaj' },
+            title: 'Probni izveštaj, besplatno',
+            text: 'Jedan izveštaj na Vašim podacima, da vidite oblik pre nego što odlučite.',
           },
           {
-            name: 'Mesečni izveštaj',
-            price: placeholder('cena'),
-            period: 'mesečno',
-            description: 'Izveštaj svakog meseca, u istom obliku, da se promene vide.',
-            includes: [
-              'Sve iz probnog izveštaja',
-              'Poređenje sa prethodnim periodom',
-              'Projekcija gotovine',
-            ],
-            excludes: ['Vođenje knjiga', 'Poreske prijave'],
-            cta: { label: 'Počnite od probnog', href: '/probni-izvestaj' },
-            mostChosen: true,
+            title: 'Ponuda sa cenom',
+            text: 'Uz izveštaj stiže i cena mesečnog praćenja, pisana i bez obaveze.',
+          },
+          {
+            title: 'Mesečno, dok Vam treba',
+            text: 'Bez ugovorne obaveze. Otkazujete pisano, bez objašnjenja.',
           },
         ],
-        note: 'Izveštaj nije knjigovodstvena usluga. Knjige vodi Vaš knjigovođa, a mi čitamo ono što je u njima.',
       }),
       faq({
         heading: 'Česta pitanja',
         items: [
+          {
+            question: 'Zašto cena ne piše na sajtu?',
+            answer:
+              'Zato što zavisi od toga u kakvom su stanju knjige i koliko toga treba srediti pre prvog izveštaja. Cena koju bismo stavili na sajt bila bi ili previsoka za jedne ili nerealna za druge.',
+          },
           {
             question: 'Moram li da menjam knjigovođu?',
             answer: 'Ne. Izveštaj radimo iz onoga što Vaš knjigovođa već vodi.',
@@ -188,6 +230,12 @@ export const insightsPages: PageBuilder = (refs) => [
           },
         ],
       }),
+      prose({
+        paragraphs: [
+          'Izveštaj nije knjigovodstvena usluga. Knjige vodi Vaš knjigovođa, a mi čitamo ono što je u njima.',
+        ],
+        variant: 'callout',
+      }),
     ],
   },
 
@@ -196,17 +244,27 @@ export const insightsPages: PageBuilder = (refs) => [
     slug: 'probni-izvestaj',
     title: 'Probni izveštaj',
     blocks: [
-      hero({
-        heading: 'Pošaljite bilans, dobijate probni izveštaj',
+      heroBand({
+        label: 'Probni izveštaj',
+        heading: 'Pošaljite bilans, dobijate probni izveštaj.',
         lead: 'Besplatno i bez obaveze. Dokumenti se čuvaju odvojeno i brišemo ih po Vašem zahtevu.',
         primaryCta: { label: 'Pošaljite bilans', href: '#prijava' },
+        reassurance: PROMISE,
       }),
       form({
         heading: 'Vaši podaci',
         intro:
           'Bruto bilans je dovoljan. Ako imate i izvod i spisak potraživanja, izveštaj je potpuniji.',
         formKind: 'trial-report',
+        anchor: 'prijava',
         whatHappensNext: `Potvrđujemo prijem i pišemo Vam kada izveštaj bude gotov. ${PROMISE}`,
+      }),
+      prose({
+        heading: 'Zašto ne držimo prezentacije',
+        paragraphs: [
+          'Izveštaj koji mora da se objasni na sastanku nije dobar izveštaj. Ako nešto u njemu nije jasno, to je naša greška i ispravljamo je u izveštaju, ne u razgovoru.',
+        ],
+        variant: 'callout',
       }),
     ],
   },
