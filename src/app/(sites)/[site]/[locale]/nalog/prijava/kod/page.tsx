@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
+import { AuthPanel, AuthTitle } from '@/components/auth/auth-panel';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { PageHeading } from '@/components/content/page-heading';
 import { CodeForm } from '@/components/auth/code-form';
 import { PENDING_COOKIE, readPending } from '@/lib/auth/session';
 import { localePath } from '@/lib/i18n/paths';
@@ -32,27 +32,24 @@ export default async function CodePage({
   const { canTrustDevice } = await pendingUserRoles(pending.userId);
 
   return (
-    <div className="section">
-      <div className="container-site">
-        <div className="mx-auto max-w-md">
-          <PageHeading>{t('twoFactorTitle')}</PageHeading>
-          <p className="mt-4 text-ink-body">{t('twoFactorBody')}</p>
-
-          <div className="mt-8">
-            <CodeForm canTrustDevice={canTrustDevice} />
-          </div>
-
-          <p className="mt-6 text-sm">
-            <Link
-              href={localePath('/nalog/prijava/oporavak', locale)}
-              className="text-accent underline underline-offset-4"
-            >
-              {t('useRecovery')}
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthPanel>
+      <AuthTitle lead={t('twoFactorBody')}>{t('twoFactorTitle')}</AuthTitle>
+      <CodeForm canTrustDevice={canTrustDevice} />
+      <p className="text-small mt-6 flex flex-wrap justify-between gap-3">
+        <Link
+          href={localePath('/nalog/prijava', locale)}
+          className="text-ink-body underline underline-offset-4"
+        >
+          {t('backToSignIn')}
+        </Link>
+        <Link
+          href={localePath('/nalog/prijava/oporavak', locale)}
+          className="text-accent-text underline underline-offset-4"
+        >
+          {t('useRecovery')}
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }
 

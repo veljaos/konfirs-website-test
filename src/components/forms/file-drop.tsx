@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
-import { Field } from '@/components/ui/field';
+import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import {
   MAX_UPLOAD_BYTES,
@@ -160,82 +159,123 @@ export function FileDrop({ asks }: { asks: readonly string[] }) {
   };
 
   const stored = files.filter((file) => file.status === 'done' && file.rowId);
+  const recommended = asks[0];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       {stored.map((file) => (
         <input key={file.key} type="hidden" name="uploadIds" value={file.rowId} />
       ))}
 
-      {asks.map((value) => (
-        <Field
-          key={value}
-          id={`upload-${value}`}
-          label={ask(`${value}.label`)}
-          hint={ask(`${value}.why`)}
-          optionalLabel={t('optional')}
-        >
-          {(props) => (
-            <input
-              {...props}
-              type="file"
-              multiple
-              accept={ACCEPT}
-              onChange={onChoose(value)}
-              className={cn(
-                'block w-full text-sm text-ink-body',
-                'file:me-3 file:min-h-10 file:rounded-[var(--radius-sm)] file:border file:border-border-control',
-                'file:bg-surface file:px-4 file:text-sm file:font-medium file:text-ink',
-                'hover:file:bg-surface-sunken',
-              )}
-            />
-          )}
-        </Field>
-      ))}
-
-      {files.length ? (
-        <ul className="flex flex-col gap-2" aria-label={t('files')}>
-          {files.map((file) => (
-            <li
-              key={file.key}
-              className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-border bg-surface-sunken px-3 py-2 text-sm"
-            >
-              <span className="min-w-0 flex-1 truncate">{file.name || t('files')}</span>
-              {file.status === 'uploading' ? (
-                <>
-                  <progress
-                    max={100}
-                    value={Math.round(file.progress * 100)}
-                    className="w-24"
-                    aria-label={t('uploading')}
-                  />
-                  <span className="text-ink-body tabular-nums">
-                    {Math.round(file.progress * 100)} %
-                  </span>
-                </>
-              ) : null}
-              {file.status === 'done' ? (
-                <span className="text-success">{t('uploaded')}</span>
-              ) : null}
-              {file.status === 'error' ? (
-                <span className="text-danger">{t(file.error as 'uploadFailed')}</span>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => remove(file.key)}
-                aria-label={`${t('removeFile')}: ${file.name || t('files')}`}
-                className="rounded-[var(--radius-sm)] p-1 text-ink-body hover:bg-surface hover:text-ink"
+      {asks.map((value) => {
+        const mine = files.filter((file) => file.askedFor === value);
+        const filled = mine.some((file) => file.status !== 'error');
+        return (
+          <div
+            key={value}
+            className={cn(
+              'rounded-lg border p-4 transition-colors',
+              filled
+                ? 'border-accent bg-accent-soft border-2 p-[15px]'
+                : 'border-border bg-surface',
+            )}
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              {filled ? <Tick /> : null}
+              <div className="min-w-0 flex-1">
+                <p className="text-body text-ink m-0 font-medium">
+                  {ask(`${value}.label`)}
+                  {value === recommended ? (
+                    <span className="text-accent-text font-normal"> · {t('recommended')}</span>
+                  ) : null}
+                </p>
+                <p className="text-small text-ink-muted m-0 mt-0.5">{ask(`${value}.why`)}</p>
+              </div>
+              <label
+                className={cn(
+                  'border-outline text-ink hover:border-outline-hover bg-surface',
+                  'text-small inline-flex min-h-11 cursor-pointer items-center',
+                  'rounded-lg border px-4 font-medium',
+                  'has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-3',
+                  'has-[:focus-visible]:outline-offset-2',
+                )}
               >
-                <X className="size-4" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+                {t('addFile')}
+                <input
+                  type="file"
+                  multiple
+                  accept={ACCEPT}
+                  onChange={onChoose(value)}
+                  className="sr-only"
+                />
+              </label>
+            </div>
 
-      <p className="text-sm text-ink-body" role="status">
+            {mine.length ? (
+              <ul className="mt-3 flex flex-col gap-2" aria-label={t('files')}>
+                {mine.map((file) => (
+                  <li
+                    key={file.key}
+                    className="text-small text-ink-body flex items-center gap-3 leading-snug"
+                  >
+                    <span className="min-w-0 flex-1 truncate">
+                      {file.name || t('files')}
+                      {file.size ? ` · ${sizeOf(file.size)}` : ''}
+                    </span>
+                    {file.status === 'uploading' ? (
+                      <>
+                        <progress
+                          max={100}
+                          value={Math.round(file.progress * 100)}
+                          className="w-24"
+                          aria-label={t('uploading')}
+                        />
+                        <span className="text-ink-muted tabular-nums">
+                          {Math.round(file.progress * 100)} %
+                        </span>
+                      </>
+                    ) : null}
+                    {file.status === 'error' ? (
+                      <span className="text-danger">{t(file.error as 'uploadFailed')}</span>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => remove(file.key)}
+                      aria-label={`${t('removeFile')}: ${file.name || t('files')}`}
+                      className="text-ink-muted hover:text-ink inline-flex items-center gap-1 rounded-sm p-1"
+                    >
+                      <X className="size-4" aria-hidden />
+                      <span className="text-caption">{t('removeFile')}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
+
+      <p className="text-small text-ink-muted m-0" role="status">
         {stored.length ? t('fileCount', { count: stored.length }) : null}
       </p>
     </div>
+  );
+}
+
+/** Kilobytes until a file passes a megabyte, then megabytes. Never bytes. */
+function sizeOf(bytes: number): string {
+  return bytes < 1_000_000
+    ? `${Math.max(1, Math.round(bytes / 1000)).toString()} kB`
+    : `${(bytes / 1_000_000).toFixed(1)} MB`;
+}
+
+function Tick() {
+  return (
+    <span
+      aria-hidden
+      className="bg-accent text-accent-ink inline-flex size-7 shrink-0 items-center justify-center rounded-full"
+    >
+      <Check className="size-4" strokeWidth={3} />
+    </span>
   );
 }

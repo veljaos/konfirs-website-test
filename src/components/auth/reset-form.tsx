@@ -14,6 +14,7 @@ export function ResetForm({ token, signInHref }: { token: string; signInHref: st
     <AuthForm
       action={resetPassword}
       submitLabel={t('changePassword')}
+      block
       onSuccess={() => (
         <div className="flex flex-col gap-4">
           <p>{t('notices.passwordChanged')}</p>

@@ -11,7 +11,7 @@ export function ForgotForm() {
   const t = useTranslations('auth');
 
   return (
-    <AuthForm action={requestReset} submitLabel={t('sendLink')}>
+    <AuthForm action={requestReset} submitLabel={t('sendLink')} block>
       {({ error }) => (
         <Field id="forgot-email" label={t('email')} required error={error('email')}>
           {(props) => (

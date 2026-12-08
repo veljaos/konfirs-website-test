@@ -316,6 +316,46 @@
     background-size: 150% 150%;
   }
 
+  /*
+   * The six-digit code.
+   *
+   * The board draws six separate cells. This is one field, widely spaced,
+   * because one field can be pasted into whole, filled by a password
+   * manager, and announced by a screen reader as one labelled control.
+   * Six inputs buy a picture and cost all three.
+   */
+  .code-input {
+    height: 3.5rem;
+    padding-inline: 1rem;
+    font-family: var(--font-heading);
+    font-size: var(--text-28);
+    font-weight: 600;
+    letter-spacing: 0.5em;
+    text-indent: 0.25em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * A whole column of light, with nothing in front of it: the right half of
+   * the sign-in. The same four tones and the same slow drift as the band,
+   * without the wash that keeps copy readable, because no copy sits on it.
+   */
+  .gradient-mesh {
+    background:
+      radial-gradient(34% 42% at 22% 14%, rgb(from var(--grad-mint) r g b / 0.55), transparent 70%),
+      radial-gradient(40% 46% at 82% 26%, rgb(from var(--grad-nebo) r g b / 0.6), transparent 70%),
+      radial-gradient(
+        46% 50% at 30% 72%,
+        rgb(from var(--grad-zelena) r g b / 0.38),
+        transparent 72%
+      ),
+      radial-gradient(42% 46% at 88% 86%, rgb(from var(--grad-mint) r g b / 0.5), transparent 72%),
+      radial-gradient(36% 40% at 58% 48%, rgb(from var(--grad-plava) r g b / 0.3), transparent 72%),
+      var(--surface);
+    background-size: 160% 160%;
+    animation: band var(--duration-gradient) ease-in-out infinite;
+  }
+
   /* The closing call to action: the same light, in a rounded panel. */
   .gradient-panel {
     position: relative;

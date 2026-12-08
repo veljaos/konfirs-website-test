@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
+import { AuthPanel, AuthTitle } from '@/components/auth/auth-panel';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { PageHeading } from '@/components/content/page-heading';
 import { RegisterForm } from '@/components/auth/register-form';
 import { currentViewer } from '@/lib/auth/viewer';
 import { localePath } from '@/lib/i18n/paths';
@@ -24,27 +24,19 @@ export default async function RegisterPage({
   const t = await getTranslations('auth');
 
   return (
-    <div className="section">
-      <div className="container-site">
-        <div className="mx-auto max-w-md">
-          <PageHeading>{t('registerTitle')}</PageHeading>
-
-          <div className="mt-8">
-            <RegisterForm locale={locale} privacyHref={localePath('/pravno/privatnost', locale)} />
-          </div>
-
-          <p className="mt-6 text-sm text-ink-body">
-            {t('haveAccount')}{' '}
-            <Link
-              href={localePath('/nalog/prijava', locale)}
-              className="text-accent underline underline-offset-4"
-            >
-              {t('signIn')}
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthPanel>
+      <AuthTitle lead={t('loginLead')}>{t('registerTitle')}</AuthTitle>
+      <RegisterForm locale={locale} privacyHref={localePath('/pravno/privatnost', locale)} />
+      <p className="text-small text-ink-body mt-6">
+        {t('haveAccount')}{' '}
+        <Link
+          href={localePath('/nalog/prijava', locale)}
+          className="text-accent-text underline underline-offset-4"
+        >
+          {t('signIn')}
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }
 

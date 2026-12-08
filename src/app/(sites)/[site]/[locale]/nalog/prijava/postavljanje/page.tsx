@@ -1,9 +1,10 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
+import { AuthPanel, AuthTitle } from '@/components/auth/auth-panel';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import QRCode from 'qrcode';
-import { PageHeading } from '@/components/content/page-heading';
 import { EnrolForm } from '@/components/auth/enrol-form';
 import { beginEnrolment } from '@/lib/auth/actions';
 import { PENDING_COOKIE, readPending, safeNext } from '@/lib/auth/session';
@@ -67,23 +68,25 @@ export default async function EnrolPage({
   const t = await getTranslations('auth');
 
   return (
-    <div className="section">
-      <div className="container-site">
-        <div className="mx-auto max-w-md">
-          <PageHeading>{t('twoFactorEnrollTitle')}</PageHeading>
-          <p className="mt-4 text-ink-body">{t('twoFactorEnrollBody')}</p>
-
-          <div className="mt-8">
-            <EnrolForm
-              qr={qr}
-              secretText={started ? secretAsText(started.secret) : ''}
-              canTrustDevice={mayTrustDevice(Array.isArray(roles) ? (roles as string[]) : [])}
-              continueHref={localePath(safeNext(pending.next), locale)}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthPanel>
+      <AuthTitle eyebrow={t('enrollStep')} lead={t('twoFactorEnrollBody')}>
+        {t('twoFactorEnrollTitle')}
+      </AuthTitle>
+      <EnrolForm
+        qr={qr}
+        secretText={started ? secretAsText(started.secret) : ''}
+        canTrustDevice={mayTrustDevice(Array.isArray(roles) ? (roles as string[]) : [])}
+        continueHref={localePath(safeNext(pending.next), locale)}
+      />
+      <p className="text-small mt-6">
+        <Link
+          href={localePath('/nalog/prijava', locale)}
+          className="text-ink-body underline underline-offset-4"
+        >
+          {t('backToSignIn')}
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }
 

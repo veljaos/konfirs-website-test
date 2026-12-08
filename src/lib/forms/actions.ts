@@ -29,31 +29,30 @@ const LABELS: Record<string, string> = {
   name: 'Ime i prezime',
   email: 'E-adresa',
   company: 'Firma',
+  mb: 'Matični broj',
   pib: 'PIB',
-  legalForm: 'Pravna forma',
-  city: 'Grad',
   employees: 'Zaposleni',
-  activity: 'Delatnost',
+  activity: 'Čime se bavi',
   need: 'Šta treba',
   oneSentence: 'U jednoj rečenici',
-  currentAccountant: 'Trenutno knjigovodstvo',
+  currentAccountant: 'Ko vodi knjige',
   vatStatus: 'PDV',
-  payroll: 'Zarade',
-  software: 'Program',
-  problem: 'Najveći problem',
-  problemText: 'Problem, opis',
+  problems: 'Šta najviše muči',
   message: 'Poruka',
 };
+
+/** Fields a form may send more than once; they arrive as a list, not a string. */
+const MANY = new Set(['uploadIds', 'problems']);
 
 function toObject(formData: FormData): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of formData.entries()) {
     if (key === HONEYPOT_FIELD || key === STARTED_AT_FIELD) continue;
     if (typeof value !== 'string') continue;
-    if (key === 'uploadIds') {
-      const existing = Array.isArray(out.uploadIds) ? (out.uploadIds as string[]) : [];
+    if (MANY.has(key)) {
+      const existing = Array.isArray(out[key]) ? (out[key] as string[]) : [];
       if (value) existing.push(value);
-      out.uploadIds = existing;
+      out[key] = existing;
       continue;
     }
     if (value !== '') out[key] = value;
@@ -66,6 +65,9 @@ function summaryRows(values: Record<string, unknown>): LeadSummaryRow[] {
     .map(([key, label]) => {
       const value = values[key];
       if (value === undefined || value === null || value === '' || value === false) return null;
+      if (Array.isArray(value)) {
+        return value.length ? { label, value: value.join(', ') } : null;
+      }
       return { label, value: value === true ? 'da' : String(value) };
     })
     .filter((row): row is LeadSummaryRow => row !== null);

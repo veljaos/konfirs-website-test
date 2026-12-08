@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
+import { AuthPanel, AuthTitle } from '@/components/auth/auth-panel';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { PageHeading } from '@/components/content/page-heading';
 import { SignInForm } from '@/components/auth/sign-in-form';
 import { currentViewer } from '@/lib/auth/viewer';
 import { safeNext } from '@/lib/auth/session';
@@ -30,36 +30,19 @@ export default async function SignInPage({
   if (await currentViewer()) redirect(localePath(next, locale));
 
   return (
-    <div className="section">
-      <div className="container-site">
-        <div className="mx-auto max-w-md">
-          <PageHeading>{t('loginTitle')}</PageHeading>
-          <p className="mt-4 text-ink-body">{t('whyTwoFactor')}</p>
-
-          <div className="mt-8">
-            <SignInForm next={next} />
-          </div>
-
-          <p className="mt-6 text-sm">
-            <Link
-              href={localePath('/nalog/lozinka', locale)}
-              className="text-accent underline underline-offset-4"
-            >
-              {t('forgotPassword')}
-            </Link>
-          </p>
-          <p className="mt-2 text-sm text-ink-body">
-            {t('noAccount')}{' '}
-            <Link
-              href={localePath('/nalog/registracija', locale)}
-              className="text-accent underline underline-offset-4"
-            >
-              {t('register')}
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthPanel>
+      <AuthTitle lead={t('loginLead')}>{t('loginTitle')}</AuthTitle>
+      <SignInForm next={next} forgotHref={localePath('/nalog/lozinka', locale)} />
+      <p className="text-small text-ink-body mt-6">
+        {t('noAccount')}{' '}
+        <Link
+          href={localePath('/nalog/registracija', locale)}
+          className="text-accent-text underline underline-offset-4"
+        >
+          {t('register')}
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }
 

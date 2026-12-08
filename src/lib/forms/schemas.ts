@@ -63,35 +63,42 @@ export const NEED_KINDS = [
   'konsalting',
   'other',
 ] as const;
+/** "Šta Vas najviše muči": several may be true at once, so it is a list. */
 export const PROBLEMS = [
-  'ne-znam-gde-stojim',
-  'kasne-informacije',
-  'strah-od-kazne',
-  'skupo-je',
-  'ne-razumem-izvestaje',
-  'knjigovodja-ne-odgovara',
-  'other',
+  'ne-dobijam-odgovore',
+  'ne-znam-gde-mi-je-firma',
+  'kazne-i-rokovi',
+  'previse-papira',
+  'nesto-drugo',
 ] as const;
 
-/** The five-step questionnaire. Every answer but the contact step is optional. */
+/**
+ * The questionnaire, five steps and a confirmation.
+ *
+ * `registryNumber` is the one number the visitor types. Eight digits is a
+ * matični broj, which the APR register resolves into the company's name,
+ * seat and legal form; nine is a PIB, which APR's open data does not carry
+ * at all, so that path asks for the name instead. Whichever was typed is
+ * kept as it was given, and `company` holds the name, looked up or typed.
+ *
+ * Every answer but the contact step is optional: an incomplete
+ * questionnaire still tells the office more than an empty mailbox.
+ */
 export const intakeSchema = baseLeadSchema.extend({
-  company: trimmed.max(200).optional(),
+  company: trimmed.max(300).optional(),
+  registryNumber: trimmed.max(20).optional(),
   pib: pibSchema.optional(),
-  legalForm: z.enum(LEGAL_FORMS).optional(),
-  city: trimmed.max(120).optional(),
+  mb: trimmed
+    .max(20)
+    .optional()
+    .refine((value) => !value || /^\d{8}$/.test(value), { message: 'fieldInvalid' }),
   employees: z.enum(EMPLOYEE_BANDS).optional(),
-  activity: trimmed.max(200).optional(),
+  activity: trimmed.max(600).optional(),
   need: z.enum(NEED_KINDS).optional(),
   oneSentence: trimmed.max(400).optional(),
   currentAccountant: z.enum(CURRENT_ACCOUNTANT).optional(),
   vatStatus: z.enum(VAT_STATUS).optional(),
-  payroll: z
-    .union([z.literal('on'), z.literal('true'), z.literal(''), z.boolean()])
-    .optional()
-    .transform((value) => value === 'on' || value === 'true' || value === true),
-  software: trimmed.max(200).optional(),
-  problem: z.enum(PROBLEMS).optional(),
-  problemText: trimmed.max(1000).optional(),
+  problems: z.array(z.enum(PROBLEMS)).max(PROBLEMS.length).optional(),
   uploadIds: z.array(z.string().max(64)).max(10).optional(),
 });
 

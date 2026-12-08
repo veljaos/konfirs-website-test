@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
+import { AuthPanel, AuthTitle } from '@/components/auth/auth-panel';
 import { getTranslations } from 'next-intl/server';
-import { PageHeading } from '@/components/content/page-heading';
 import { ForgotForm } from '@/components/auth/forgot-form';
 import { ResetForm } from '@/components/auth/reset-form';
 import { localePath } from '@/lib/i18n/paths';
@@ -27,22 +28,24 @@ export default async function PasswordPage({
   const t = await getTranslations('auth');
 
   return (
-    <div className="section">
-      <div className="container-site">
-        <div className="mx-auto max-w-md">
-          <PageHeading>{token ? t('resetTitle') : t('forgotTitle')}</PageHeading>
-          <p className="mt-4 text-ink-body">{token ? t('resetBody') : t('forgotBody')}</p>
-
-          <div className="mt-8">
-            {token ? (
-              <ResetForm token={token} signInHref={localePath('/nalog/prijava', locale)} />
-            ) : (
-              <ForgotForm />
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthPanel>
+      <AuthTitle lead={token ? t('resetBody') : t('forgotBody')}>
+        {token ? t('resetTitle') : t('forgotTitle')}
+      </AuthTitle>
+      {token ? (
+        <ResetForm token={token} signInHref={localePath('/nalog/prijava', locale)} />
+      ) : (
+        <ForgotForm />
+      )}
+      <p className="text-small mt-6">
+        <Link
+          href={localePath('/nalog/prijava', locale)}
+          className="text-ink-body underline underline-offset-4"
+        >
+          {t('backToSignIn')}
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }
 

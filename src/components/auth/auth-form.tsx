@@ -24,9 +24,12 @@ export function AuthForm({
   children,
   footer,
   onSuccess,
+  block = false,
 }: {
   action: AuthAction;
   submitLabel: string;
+  /** A full-width button, as the sign-in screens have. */
+  block?: boolean;
   children: (args: {
     state: AuthState;
     pending: boolean;
@@ -68,8 +71,8 @@ export function AuthForm({
 
       {children({ state, pending, error })}
 
-      <div>
-        <Button type="submit" disabled={pending}>
+      <div className={block ? 'mt-1' : undefined}>
+        <Button type="submit" disabled={pending} block={block}>
           {submitLabel}
         </Button>
       </div>

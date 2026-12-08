@@ -18,6 +18,7 @@ export function ChoiceGroup({
   className,
   invalid,
   error,
+  hideLegend = false,
 }: {
   legend: string;
   hint?: string;
@@ -25,10 +26,14 @@ export function ChoiceGroup({
   className?: string;
   invalid?: boolean;
   error?: string;
+  /** The heading above already asks the question; keep it for screen readers. */
+  hideLegend?: boolean;
 }) {
   return (
     <fieldset className={cn('min-w-0 border-0 p-0', className)}>
-      <legend className="text-small text-ink mb-2 font-medium">{legend}</legend>
+      <legend className={cn('text-small text-ink mb-2 font-medium', hideLegend && 'sr-only')}>
+        {legend}
+      </legend>
       {hint ? <p className="text-small text-ink-muted mt-0 mb-2">{hint}</p> : null}
       <div className="flex flex-wrap gap-2">{children}</div>
       {invalid && error ? (

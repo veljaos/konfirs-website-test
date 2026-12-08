@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
+import { ChoiceChip, ChoiceGroup } from '@/components/ui/choice-chip';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { register } from '@/lib/auth/actions';
@@ -18,6 +19,7 @@ export function RegisterForm({ locale, privacyHref }: { locale: string; privacyH
     <AuthForm
       action={register}
       submitLabel={t('register')}
+      block
       onSuccess={() => (
         <Alert tone="success" title={t('verifyEmailTitle')} role="status">
           <p>{t('notices.checkYourEmail')}</p>
@@ -44,17 +46,15 @@ export function RegisterForm({ locale, privacyHref }: { locale: string; privacyH
             )}
           </Field>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm font-medium">{t('customerType')}</legend>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="radio" name="customerType" value="company" defaultChecked />
-              {t('customerCompany')}
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="radio" name="customerType" value="individual" />
-              {t('customerIndividual')}
-            </label>
-          </fieldset>
+          <ChoiceGroup legend={t('customerType')}>
+            <ChoiceChip
+              name="customerType"
+              value="company"
+              label={t('customerCompany')}
+              defaultChecked
+            />
+            <ChoiceChip name="customerType" value="individual" label={t('customerIndividual')} />
+          </ChoiceGroup>
 
           <Field id="register-company" label={t('company')} error={error('company')}>
             {(props) => <Input {...props} name="company" autoComplete="organization" />}
@@ -88,8 +88,14 @@ export function RegisterForm({ locale, privacyHref }: { locale: string; privacyH
             )}
           </Field>
 
-          <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" name="consent" value="on" required className="mt-1" />
+          <label className="text-small text-ink flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="consent"
+              value="on"
+              required
+              className="accent-accent mt-1 size-4 shrink-0"
+            />
             <span>
               {t.rich('consentLabel', {
                 privacy: (chunks) => (
@@ -101,12 +107,17 @@ export function RegisterForm({ locale, privacyHref }: { locale: string; privacyH
             </span>
           </label>
 
-          <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" name="newsletter" value="on" className="mt-1" />
+          <label className="text-small text-ink flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="newsletter"
+              value="on"
+              className="accent-accent mt-1 size-4 shrink-0"
+            />
             <span>{t('newsletterOptIn')}</span>
           </label>
 
-          <p className="text-sm text-ink-body">{t('whyTwoFactor')}</p>
+          <p className="text-small text-ink-muted">{t('whyTwoFactor')}</p>
         </>
       )}
     </AuthForm>

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
+import { AuthPanel, AuthTitle } from '@/components/auth/auth-panel';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { PageHeading } from '@/components/content/page-heading';
 import { RecoveryForm } from '@/components/auth/recovery-form';
 import { PENDING_COOKIE, readPending } from '@/lib/auth/session';
 import { localePath } from '@/lib/i18n/paths';
@@ -27,27 +27,18 @@ export default async function RecoveryPage({
   const t = await getTranslations('auth');
 
   return (
-    <div className="section">
-      <div className="container-site">
-        <div className="mx-auto max-w-md">
-          <PageHeading>{t('recoveryTitle')}</PageHeading>
-          <p className="mt-4 text-ink-body">{t('recoveryBody')}</p>
-
-          <div className="mt-8">
-            <RecoveryForm />
-          </div>
-
-          <p className="mt-6 text-sm">
-            <Link
-              href={localePath('/nalog/prijava/kod', locale)}
-              className="text-accent underline underline-offset-4"
-            >
-              {t('backToCode')}
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthPanel>
+      <AuthTitle lead={t('recoveryBody')}>{t('recoveryTitle')}</AuthTitle>
+      <RecoveryForm />
+      <p className="text-small mt-6">
+        <Link
+          href={localePath('/nalog/prijava/kod', locale)}
+          className="text-accent-text underline underline-offset-4"
+        >
+          {t('backToCode')}
+        </Link>
+      </p>
+    </AuthPanel>
   );
 }
 

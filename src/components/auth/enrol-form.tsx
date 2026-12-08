@@ -32,6 +32,7 @@ export function EnrolForm({
     <AuthForm
       action={confirmEnrolment}
       submitLabel={t('continue')}
+      block
       onSuccess={(state) => (
         <RecoveryCodes codes={state.recoveryCodes ?? []} continueHref={continueHref} />
       )}
@@ -49,14 +50,14 @@ export function EnrolForm({
             alt=""
             width={200}
             height={200}
-            className="rounded-[var(--radius-sm)] border border-border bg-white p-2"
+            className="rounded-md border border-border bg-white p-2"
           />
 
-          <details className="text-sm">
-            <summary className="cursor-pointer text-accent underline underline-offset-4">
+          <details className="text-small">
+            <summary className="text-accent cursor-pointer underline underline-offset-4">
               {t('secretAsText')}
             </summary>
-            <p className="mt-2 font-mono text-base tracking-widest break-all">{secretText}</p>
+            <p className="text-ink mt-2 font-mono tracking-widest break-all">{secretText}</p>
           </details>
 
           <Field
@@ -73,14 +74,19 @@ export function EnrolForm({
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={7}
-                className="max-w-40 text-lg tracking-[0.3em] tabular-nums"
+                className="code-input max-w-full"
               />
             )}
           </Field>
 
           {canTrustDevice ? (
-            <label className="flex items-start gap-3 text-sm">
-              <input type="checkbox" name="trustDevice" value="on" className="mt-1" />
+            <label className="text-small flex items-start gap-3">
+              <input
+                type="checkbox"
+                name="trustDevice"
+                value="on"
+                className="accent-accent mt-0.5 size-5 shrink-0"
+              />
               <span>{t('trustDevice')}</span>
             </label>
           ) : null}

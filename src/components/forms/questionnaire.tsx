@@ -3,21 +3,23 @@
 import * as React from 'react';
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { ChoiceChip, ChoiceGroup } from '@/components/ui/choice-chip';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { ConsentCheckbox } from './consent-checkbox';
 import { FileDrop } from './file-drop';
 import { Honeypot } from './honeypot';
+import { CompanyLookupField, type FoundCompany } from './company-lookup';
 import { submitLead } from '@/lib/forms/actions';
 import { emptyFormState } from '@/lib/forms/state';
 import type { LeadKind } from '@/lib/forms/kinds';
 import {
   CURRENT_ACCOUNTANT,
   EMPLOYEE_BANDS,
-  LEGAL_FORMS,
   NEED_KINDS,
   PROBLEMS,
   VAT_STATUS,
@@ -31,32 +33,36 @@ export interface QuestionnaireProps {
   site: SiteKey;
   /** Recorded with the lead, so the office knows which language was being read. */
   locale: string;
-  /** Names from `industries`, offered as suggestions on the activity field. */
-  activities: readonly string[];
   /** The things the office asks for by name; see lib/forms/asks. */
   asks: readonly string[];
   privacyHref?: string;
+  accountHref?: string;
   sourceUrl?: string;
 }
 
+/** The step names down the side, in order. */
+const STEP_LABELS = ['step1', 'step2', 'step3', 'step4', 'step5'] as const;
+
 const TOTAL = 5;
+
+/** The four on the board. `other` stays in the schema for older leads. */
+const NEEDS_OFFERED = NEED_KINDS.filter((value) => value !== 'other');
+/** Da and Ne. Somebody who is not sure leaves it alone; the field is optional. */
+const VAT_OFFERED = VAT_STATUS.filter((value) => value !== 'unsure');
 
 /** Which step a field belongs to, so a rejected answer is shown where it was given. */
 const STEP_OF_FIELD: Record<string, number> = {
   company: 1,
+  registryNumber: 1,
   pib: 1,
-  legalForm: 1,
-  city: 1,
+  mb: 1,
   employees: 1,
   activity: 1,
   need: 2,
   oneSentence: 2,
   currentAccountant: 3,
   vatStatus: 3,
-  payroll: 3,
-  software: 3,
-  problem: 3,
-  problemText: 3,
+  problems: 3,
   uploadIds: 4,
   name: 5,
   email: 5,
@@ -65,44 +71,40 @@ const STEP_OF_FIELD: Record<string, number> = {
 
 /** Fields whose value is worth keeping between visits. Not the consent, never a file. */
 const KEPT = [
+  'registryNumber',
   'company',
-  'pib',
-  'legalForm',
-  'city',
   'employees',
   'activity',
   'need',
   'oneSentence',
   'currentAccountant',
   'vatStatus',
-  'payroll',
-  'software',
-  'problem',
-  'problemText',
   'name',
   'email',
 ] as const;
 
 /**
- * The questionnaire, five steps.
+ * The questionnaire: five steps and a confirmation.
  *
  * It is one HTML form all the way through, and every field stays in the
- * document whichever step is on screen: that is what lets the whole thing post
- * in one request, and it is why the same code works with scripting switched
- * off, when the five steps simply read as five headings down a long page.
+ * document whichever step is on screen: that is what lets the whole thing
+ * post in one request, and it is why the same code works with scripting
+ * switched off, when the five steps simply read as five headings down a
+ * long page.
  *
- * Answers are kept in this browser's local storage, so somebody who leaves to
- * find a trial balance comes back to what they typed. They are restored by
- * writing them into the fields after hydration rather than by rendering them,
- * because the server has no business knowing what is in a visitor's browser.
+ * Answers are kept in this browser's local storage, so somebody who leaves
+ * to find a trial balance comes back to what they typed. They are restored
+ * by writing them into the fields after hydration rather than by rendering
+ * them, because the server has no business knowing what is in a visitor's
+ * browser.
  */
 export function Questionnaire({
   kind,
   site,
   locale,
-  activities,
   asks,
   privacyHref = '/pravno/privatnost',
+  accountHref = '/nalog/upiti',
   sourceUrl,
 }: QuestionnaireProps) {
   const t = useTranslations('forms');
@@ -113,6 +115,10 @@ export function Questionnaire({
   const [step, setStep] = React.useState(1);
   const [pinned, setPinned] = React.useState(true);
   const [restored, setRestored] = React.useState(false);
+  const [company, setCompany] = React.useState<FoundCompany | null>(null);
+  const [documents, setDocuments] = React.useState(0);
+  const [sentName, setSentName] = React.useState('');
+  const [sentEmail, setSentEmail] = React.useState('');
   const form = React.useRef<HTMLFormElement | null>(null);
   const storageKey = `konfirs:upitnik:${kind}`;
 
@@ -129,6 +135,7 @@ export function Questionnaire({
     const node = form.current;
     if (!node) return;
     const data = new FormData(node);
+    setDocuments(data.getAll('uploadIds').filter((value) => value !== '').length);
     const kept: Record<string, string> = {};
     for (const field of KEPT) {
       const value = data.get(field);
@@ -188,6 +195,7 @@ export function Questionnaire({
   const forget = (): void => {
     drop();
     form.current?.reset();
+    setCompany(null);
     setRestored(false);
   };
 
@@ -202,15 +210,31 @@ export function Questionnaire({
     goTo(shown + 1);
   };
 
+  const onSubmit = (): void => {
+    setPinned(true);
+    const data = form.current ? new FormData(form.current) : null;
+    setSentName(String(data?.get('name') ?? ''));
+    setSentEmail(String(data?.get('email') ?? ''));
+  };
+
   if (state.status === 'success') {
     // The answers are dropped as the confirmation appears: what was sent has
     // been sent, and a form that greets the next visit pre-filled with a
     // request already answered would be a bug, not a convenience.
     return (
-      <div ref={drop}>
-        <Alert tone="success" title={t('successTitle')} role="status">
-          <p>{t('successBody')}</p>
-        </Alert>
+      <div className="container-site pb-16">
+        <div className="bg-surface border-border mx-auto max-w-2xl rounded-xl border p-8 md:p-12">
+          <Done
+            ref={drop}
+            href={accountHref}
+            labels={{
+              title: q('doneTitle', { name: firstName(sentName) }),
+              body: q('doneBody', { email: sentEmail }),
+              steps: [q('doneStep1'), q('doneStep2'), q('doneStep3')],
+              link: q('doneLink'),
+            }}
+          />
+        </div>
       </div>
     );
   }
@@ -221,238 +245,367 @@ export function Questionnaire({
   };
 
   const visible = (which: number): boolean => !hydrated || which === shown;
-  const percent = Math.round((shown / TOTAL) * 100);
 
   return (
-    <form
-      ref={attach}
-      action={action}
-      onChange={save}
-      onKeyDown={onKeyDown}
-      onSubmit={() => setPinned(true)}
-      className="relative flex flex-col gap-8"
-    >
-      <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="site" value={site} />
-      <input type="hidden" name="locale" value={locale} />
-      {sourceUrl ? <input type="hidden" name="sourceUrl" value={sourceUrl} /> : null}
-      <Honeypot startedAt={startedAt} />
+    <div className="container-site grid gap-10 pb-16 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16">
+      <Aside
+        eyebrow={q('eyebrow')}
+        title={q('title')}
+        promise={q('lead')}
+        steps={STEP_LABELS.map((key) => q(key))}
+        current={hydrated ? shown : 0}
+      />
 
-      {hydrated ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="font-medium">{t('stepOf', { current: shown, total: TOTAL })}</span>
-            <span className="text-ink-body tabular-nums">{q('progress', { percent })}</span>
-          </div>
-          <progress max={100} value={percent} className="h-2 w-full" aria-hidden />
-        </div>
-      ) : (
-        <p className="text-sm text-ink-body">{q('allSteps')}</p>
-      )}
+      <form
+        ref={attach}
+        action={action}
+        onChange={save}
+        onKeyDown={onKeyDown}
+        onSubmit={onSubmit}
+        className="bg-surface border-border flex flex-col gap-8 rounded-xl border p-6 md:p-10"
+      >
+        <input type="hidden" name="kind" value={kind} />
+        <input type="hidden" name="site" value={site} />
+        <input type="hidden" name="locale" value={locale} />
+        {sourceUrl ? <input type="hidden" name="sourceUrl" value={sourceUrl} /> : null}
+        <Honeypot startedAt={startedAt} />
 
-      {restored ? (
-        <Alert tone="info" title={t('resumeNotice')} role="status">
-          <p>{q('savedLocally')}</p>
-          <p className="mt-2">
-            <button
-              type="button"
-              onClick={forget}
-              className="text-accent underline underline-offset-4"
-            >
-              {q('clearSaved')}
-            </button>
-          </p>
-        </Alert>
-      ) : null}
+        {!hydrated ? <p className="text-small text-ink-muted m-0">{q('allSteps')}</p> : null}
 
-      {state.status === 'error' && !state.errors ? (
-        <Alert tone="danger" title={t('errorTitle')} role="alert">
-          <p>{t('errorBody')}</p>
-        </Alert>
-      ) : null}
-
-      <Step n={1} title={q('step1')} hint={q('hint1')} shown={visible(1)}>
-        <Field
-          id="q-company"
-          label={t('company')}
-          optionalLabel={t('optional')}
-          error={errorFor('company')}
-        >
-          {(props) => <Input {...props} name="company" autoComplete="organization" />}
-        </Field>
-        <Field
-          id="q-pib"
-          label={t('pib')}
-          optionalLabel={t('optional')}
-          error={errorFor('pib')}
-          hint={q('whyWeAsk')}
-        >
-          {(props) => (
-            <Input {...props} name="pib" inputMode="numeric" maxLength={11} autoComplete="off" />
-          )}
-        </Field>
-        <Choices
-          name="legalForm"
-          legend={q('legalForm')}
-          options={LEGAL_FORMS}
-          labelOf={(value) => q(`legalFormOptions.${value}`)}
-        />
-        <Field id="q-city" label={t('city')} optionalLabel={t('optional')}>
-          {(props) => <Input {...props} name="city" autoComplete="address-level2" />}
-        </Field>
-        <Field id="q-employees" label={q('employees')} optionalLabel={t('optional')}>
-          {(props) => (
-            <Select {...props} name="employees" defaultValue="">
-              <option value="">{q('chooseOne')}</option>
-              {EMPLOYEE_BANDS.map((band) => (
-                <option key={band} value={band}>
-                  {q(`employeesOptions.${band}`)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field
-          id="q-activity"
-          label={q('activity')}
-          hint={q('activityHint')}
-          optionalLabel={t('optional')}
-        >
-          {(props) => (
-            <>
-              <Input {...props} name="activity" list="q-activities" autoComplete="off" />
-              <datalist id="q-activities">
-                {activities.map((name) => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
-            </>
-          )}
-        </Field>
-      </Step>
-
-      <Step n={2} title={q('step2')} hint={q('hint2')} shown={visible(2)}>
-        <Choices
-          name="need"
-          legend={q('step2')}
-          options={NEED_KINDS}
-          labelOf={(value) => q(`needOptions.${value}`)}
-        />
-        <Field id="q-one-sentence" label={t('oneSentence')} optionalLabel={t('optional')}>
-          {(props) => <Textarea {...props} name="oneSentence" rows={3} maxLength={400} />}
-        </Field>
-      </Step>
-
-      <Step n={3} title={q('step3')} hint={q('hint3')} shown={visible(3)}>
-        <Choices
-          name="currentAccountant"
-          legend={q('currentAccountant')}
-          options={CURRENT_ACCOUNTANT}
-          labelOf={(value) => q(`accountantOptions.${value}`)}
-        />
-        <Choices
-          name="vatStatus"
-          legend={q('vatStatus')}
-          options={VAT_STATUS}
-          labelOf={(value) => q(`vatOptions.${value}`)}
-        />
-        <ConsentCheckbox
-          id="q-payroll"
-          name="payroll"
-          label={q('payrollYes')}
-          required={false}
-          privacyHref={undefined}
-        />
-        <Field id="q-software" label={q('software')} optionalLabel={t('optional')}>
-          {(props) => <Input {...props} name="software" autoComplete="off" />}
-        </Field>
-        <Field id="q-problem" label={q('biggestProblem')} optionalLabel={t('optional')}>
-          {(props) => (
-            <Select {...props} name="problem" defaultValue="">
-              <option value="">{q('chooseOne')}</option>
-              {PROBLEMS.map((problem) => (
-                <option key={problem} value={problem}>
-                  {q(`problemOptions.${problem}`)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field id="q-problem-text" label={q('problemText')} optionalLabel={t('optional')}>
-          {(props) => <Textarea {...props} name="problemText" rows={3} maxLength={1000} />}
-        </Field>
-      </Step>
-
-      <Step n={4} title={q('step4')} hint={q('hint4')} shown={visible(4)}>
-        <p className="text-sm text-ink-body">{q('documentsNote')}</p>
-        {hydrated ? (
-          <FileDrop asks={asks} />
-        ) : (
-          <Alert tone="info" title={q('step4')}>
-            <p>{q('uploadsNeedScript')}</p>
+        {restored ? (
+          <Alert tone="info" role="status">
+            <p>{q('savedLocally')}</p>
+            <p className="mt-2">
+              <button
+                type="button"
+                onClick={forget}
+                className="text-accent-text underline underline-offset-4"
+              >
+                {q('clearSaved')}
+              </button>
+            </p>
           </Alert>
-        )}
-      </Step>
+        ) : null}
 
-      <Step n={5} title={q('step5')} hint={q('hint5')} shown={visible(5)}>
-        <Field id="q-name" label={t('name')} required error={errorFor('name')}>
-          {(props) => <Input {...props} name="name" autoComplete="name" />}
-        </Field>
-        <Field id="q-email" label={t('email')} required error={errorFor('email')}>
-          {(props) => (
-            <Input {...props} name="email" type="email" autoComplete="email" inputMode="email" />
+        {state.status === 'error' && !state.errors ? (
+          <Alert tone="danger" title={t('errorTitle')} role="alert">
+            <p>{t('errorBody')}</p>
+          </Alert>
+        ) : null}
+
+        <Step n={1} title={q('heading1')} shown={visible(1)}>
+          <p className="text-small text-ink-body bg-surface-sunken m-0 rounded-lg p-4">
+            {q('hint1')}
+          </p>
+          <CompanyLookupField
+            label={q('registryNumber')}
+            hint={q('registryNumberHint')}
+            companyLabel={q('companyName')}
+            optionalLabel={t('optional')}
+            messages={{
+              pending: q('lookupPending'),
+              notFound: q('notFound'),
+              pibOnly: q('pibOnly'),
+              invalid: q('invalidNumber'),
+              notActive: q('notActive'),
+            }}
+            onFound={setCompany}
+          />
+          <ChoiceGroup legend={q('employees')}>
+            {EMPLOYEE_BANDS.map((band) => (
+              <ChoiceChip
+                key={band}
+                name="employees"
+                value={band}
+                label={q(`employeesOptions.${band}`)}
+              />
+            ))}
+          </ChoiceGroup>
+          <Field id="q-activity" label={q('activity')} optionalLabel={t('optional')}>
+            {(props) => (
+              <Textarea
+                {...props}
+                name="activity"
+                rows={3}
+                maxLength={600}
+                placeholder={q('activityPlaceholder')}
+              />
+            )}
+          </Field>
+        </Step>
+
+        <Step n={2} title={q('heading2')} shown={visible(2)}>
+          <ChoiceGroup legend={q('heading2')} hideLegend>
+            <div className="grid w-full gap-3 sm:grid-cols-2">
+              {NEEDS_OFFERED.map((value) => (
+                <ChoiceChip
+                  key={value}
+                  name="need"
+                  value={value}
+                  label={q(`needOptions.${value}`)}
+                  description={q(`needDescriptions.${value}`)}
+                  className="w-full"
+                />
+              ))}
+            </div>
+          </ChoiceGroup>
+          <Field id="q-one-sentence" label={q('oneSentence')} optionalLabel={t('optional')}>
+            {(props) => (
+              <Textarea
+                {...props}
+                name="oneSentence"
+                rows={3}
+                maxLength={400}
+                placeholder={q('oneSentencePlaceholder')}
+              />
+            )}
+          </Field>
+        </Step>
+
+        <Step n={3} title={q('heading3')} shown={visible(3)}>
+          <ChoiceGroup legend={q('currentAccountant')}>
+            {CURRENT_ACCOUNTANT.map((value) => (
+              <ChoiceChip
+                key={value}
+                name="currentAccountant"
+                value={value}
+                label={q(`accountantOptions.${value}`)}
+              />
+            ))}
+          </ChoiceGroup>
+          <ChoiceGroup legend={q('vatStatus')}>
+            {VAT_OFFERED.map((value) => (
+              <ChoiceChip
+                key={value}
+                name="vatStatus"
+                value={value}
+                label={q(`vatOptions.${value}`)}
+              />
+            ))}
+          </ChoiceGroup>
+          <ChoiceGroup legend={q('problems')} hint={q('problemsHint')}>
+            {PROBLEMS.map((value) => (
+              <ChoiceChip
+                key={value}
+                type="checkbox"
+                name="problems"
+                value={value}
+                label={q(`problemOptions.${value}`)}
+              />
+            ))}
+          </ChoiceGroup>
+        </Step>
+
+        <Step n={4} title={q('heading4')} shown={visible(4)}>
+          <p className="text-small text-ink-body m-0">{q('hint4')}</p>
+          {hydrated ? (
+            <>
+              <FileDrop asks={asks} />
+              <p className="text-small text-ink-muted m-0">{q('documentsNote')}</p>
+            </>
+          ) : (
+            <Alert tone="info" role="status">
+              <p>{q('uploadsNeedScript')}</p>
+            </Alert>
           )}
-        </Field>
-        <ConsentCheckbox
-          id="q-consent"
-          label={t('consent')}
-          error={errorFor('consent')}
-          privacyHref={privacyHref}
-          privacyLabel={t('name') === 'Name' ? 'Privacy' : 'Privatnost'}
-        />
-        <ConsentCheckbox
-          id="q-newsletter"
-          name="newsletterOptIn"
-          label={t('newsletterOptIn')}
-          required={false}
-        />
-        <div className="rounded-[var(--radius-sm)] border border-border bg-surface-sunken p-4 text-sm">
-          <p className="font-medium">{t('whatHappensNext')}</p>
-          <p className="mt-1 text-ink-body">{t('responsePromise')}</p>
-        </div>
-      </Step>
+        </Step>
 
-      <div className="flex flex-wrap items-center gap-3">
-        {hydrated && shown > 1 ? (
-          <Button type="button" variant="secondary" onClick={() => goTo(shown - 1)}>
-            {q('previousStep')}
-          </Button>
-        ) : null}
-        {hydrated && shown < TOTAL ? (
-          <Button type="button" onClick={() => goTo(shown + 1)}>
-            {q('nextStep')}
-          </Button>
-        ) : null}
-        {!hydrated || shown === TOTAL ? (
-          <Button type="submit" size="hero" disabled={pending}>
-            {pending ? t('submitting') : t('submit')}
-          </Button>
-        ) : null}
-      </div>
-    </form>
+        <Step n={5} title={q('heading5')} shown={visible(5)}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="q-name" label={t('name')} required error={errorFor('name')}>
+              {(props) => <Input {...props} name="name" autoComplete="name" />}
+            </Field>
+            <Field id="q-email" label={t('email')} required error={errorFor('email')}>
+              {(props) => (
+                <Input
+                  {...props}
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                />
+              )}
+            </Field>
+          </div>
+
+          <Summary
+            heading={q('sending')}
+            company={company?.name ?? null}
+            documents={q('documentCount', { count: documents })}
+          />
+
+          <ConsentCheckbox
+            id="q-consent"
+            label={t('consent')}
+            error={errorFor('consent')}
+            privacyHref={privacyHref}
+            privacyLabel={locale === 'en' ? 'Privacy' : 'Privatnost'}
+          />
+          <ConsentCheckbox
+            id="q-newsletter"
+            name="newsletterOptIn"
+            label={t('newsletterOptIn')}
+            required={false}
+          />
+        </Step>
+
+        <div className="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-6">
+          {hydrated && shown > 1 ? (
+            <Button type="button" variant="secondary" onClick={() => goTo(shown - 1)}>
+              {q('previousStep')}
+            </Button>
+          ) : (
+            <span />
+          )}
+          {hydrated && shown < TOTAL ? (
+            <Button type="button" onClick={() => goTo(shown + 1)} arrow>
+              {q('nextStep')}
+            </Button>
+          ) : null}
+          {!hydrated || shown === TOTAL ? (
+            <Button type="submit" disabled={pending} arrow>
+              {pending ? t('submitting') : q('submit')}
+            </Button>
+          ) : null}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/**
+ * The column beside the form: what this is, how long it takes, which step
+ * is on screen, and what happens after. The step list is here and not in
+ * the page because only the form knows which step is showing; with
+ * scripting off there is no current step and the list is a contents page.
+ */
+function Aside({
+  eyebrow,
+  title,
+  promise,
+  steps,
+  current,
+}: {
+  eyebrow: string;
+  title: string;
+  promise: string;
+  steps: string[];
+  current: number;
+}) {
+  const percent = current ? Math.round((current / steps.length) * 100) : 0;
+  return (
+    <aside className="lg:sticky lg:top-8 lg:self-start">
+      <p className="label text-accent-text m-0">{eyebrow}</p>
+      <h1 className="text-h2 text-ink mt-3 [line-height:var(--leading-h2)]">{title}</h1>
+
+      {current ? (
+        <div className="bg-border mt-6 h-1 w-full overflow-hidden rounded-pill">
+          <div
+            className="bg-accent h-full rounded-pill transition-[width] duration-300"
+            style={{ width: `${String(percent)}%` }}
+          />
+        </div>
+      ) : null}
+
+      <ol className="mt-6 flex list-none flex-col gap-1 p-0">
+        {steps.map((label, index) => {
+          const n = index + 1;
+          const done = current > 0 && n < current;
+          const here = n === current;
+          return (
+            <li
+              key={label}
+              aria-current={here ? 'step' : undefined}
+              className={cn(
+                'text-small flex items-center gap-3 rounded-lg px-3 py-2',
+                here ? 'bg-surface text-ink font-medium' : 'text-ink-body',
+                !here && !done && current > 0 && 'text-ink-muted',
+              )}
+            >
+              <span
+                className={cn(
+                  'text-caption inline-flex size-6 shrink-0 items-center justify-center rounded-full font-semibold',
+                  done && 'bg-accent text-accent-ink',
+                  here && 'bg-ink text-bg',
+                  !done && !here && 'border-border text-ink-muted bg-surface border',
+                )}
+              >
+                {done ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : n}
+              </span>
+              {label}
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className="text-small text-ink-muted mt-8">{promise}</p>
+    </aside>
+  );
+}
+
+/**
+ * What the office is about to receive, in one line, so the last thing a
+ * visitor reads before sending is what they are sending.
+ */
+function Summary({
+  heading,
+  company,
+  documents,
+}: {
+  heading: string;
+  company: string | null;
+  documents: string;
+}) {
+  const parts = [company, documents].filter((part): part is string => Boolean(part));
+  return (
+    <div className="bg-surface-sunken rounded-lg p-4">
+      <p className="text-small text-ink m-0 font-medium">{heading}</p>
+      <p className="text-small text-ink-body m-0 mt-1">{parts.join(' · ')}</p>
+    </div>
+  );
+}
+
+function Done({
+  ref,
+  href,
+  labels,
+}: {
+  ref: (node: HTMLDivElement | null) => void;
+  href: string;
+  labels: { title: string; body: string; steps: string[]; link: string };
+}) {
+  return (
+    <div ref={ref} role="status">
+      <span
+        aria-hidden
+        className="bg-accent text-accent-ink mb-6 inline-flex size-14 items-center justify-center rounded-full"
+      >
+        <Check className="size-7" strokeWidth={2.6} />
+      </span>
+      <h2 className="text-h2 text-ink [line-height:var(--leading-h2)]">{labels.title}</h2>
+      <p className="text-lead text-ink-body mt-3">{labels.body}</p>
+      <ol className="text-body text-ink-body mt-6 flex list-decimal flex-col gap-2 ps-5">
+        {labels.steps.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ol>
+      <p className="mt-6">
+        <Link href={href} className="text-accent-text underline underline-offset-4">
+          {labels.link} →
+        </Link>
+      </p>
+    </div>
   );
 }
 
 function Step({
   n,
   title,
-  hint,
   shown,
   children,
 }: {
   n: number;
   title: string;
-  hint: string;
   shown: boolean;
   children: React.ReactNode;
 }) {
@@ -460,52 +613,19 @@ function Step({
     <section
       hidden={!shown}
       aria-labelledby={`q-step-${String(n)}`}
-      className="flex flex-col gap-5"
+      className={cn('flex flex-col gap-5', !shown && 'hidden')}
     >
-      <div>
-        <h2 id={`q-step-${String(n)}`} className="text-xl font-semibold">
-          {title}
-        </h2>
-        <p className="mt-1 text-sm text-ink-body">{hint}</p>
-      </div>
+      <h2 id={`q-step-${String(n)}`} className="text-28 text-ink [line-height:var(--leading-h3)]">
+        {title}
+      </h2>
       {children}
     </section>
   );
 }
 
-function Choices<T extends string>({
-  name,
-  legend,
-  options,
-  labelOf,
-}: {
-  name: string;
-  legend: string;
-  options: readonly T[];
-  labelOf: (value: T) => string;
-}) {
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium text-ink">{legend}</legend>
-      {options.map((value) => (
-        <label
-          key={value}
-          className={cn(
-            'flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] border border-border',
-            'bg-surface px-3 py-2 text-sm hover:bg-surface-sunken has-checked:border-accent',
-          )}
-        >
-          <input
-            type="radio"
-            name={name}
-            value={value}
-            className="size-4 shrink-0 accent-[var(--accent)]"
-          />
-          <span>{labelOf(value)}</span>
-        </label>
-      ))}
-    </fieldset>
-  );
+/** "Jelena Petrović" becomes "Jelena". An address with no name stays empty. */
+function firstName(value: string): string {
+  return value.trim().split(/\s+/)[0] ?? '';
 }
 
 function firstStepWithError(errors: Record<string, string> | undefined): number | null {

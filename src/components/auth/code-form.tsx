@@ -16,7 +16,7 @@ export function CodeForm({ canTrustDevice }: { canTrustDevice: boolean }) {
   const t = useTranslations('auth');
 
   return (
-    <AuthForm action={verifyCode} submitLabel={t('continue')}>
+    <AuthForm action={verifyCode} submitLabel={t('signIn')} block>
       {({ error }) => (
         <>
           <Field
@@ -33,15 +33,20 @@ export function CodeForm({ canTrustDevice }: { canTrustDevice: boolean }) {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={7}
-                className="max-w-40 text-lg tracking-[0.3em] tabular-nums"
+                className="code-input max-w-full"
                 autoFocus
               />
             )}
           </Field>
 
           {canTrustDevice ? (
-            <label className="flex items-start gap-3 text-sm">
-              <input type="checkbox" name="trustDevice" value="on" className="mt-1" />
+            <label className="text-small flex items-start gap-3">
+              <input
+                type="checkbox"
+                name="trustDevice"
+                value="on"
+                className="accent-accent mt-0.5 size-5 shrink-0"
+              />
               <span>{t('trustDevice')}</span>
             </label>
           ) : null}

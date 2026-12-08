@@ -48,7 +48,8 @@ describe('shortLeadSchema', () => {
 describe('intakeSchema', () => {
   it('needs only the contact step', () => {
     const parsed = intakeSchema.parse({ ...base, kind: 'intake' });
-    expect(parsed.payroll).toBe(false);
+    expect(parsed.company).toBeUndefined();
+    expect(parsed.problems).toBeUndefined();
     expect(parsed.uploadIds).toBeUndefined();
   });
 
@@ -57,17 +58,22 @@ describe('intakeSchema', () => {
       ...base,
       kind: 'prelazak',
       company: 'Primer d.o.o.',
-      legalForm: 'doo',
+      registryNumber: '08774633',
+      mb: '08774633',
       employees: '6-20',
       need: 'prelazak',
       vatStatus: 'registered',
-      payroll: 'on',
-      problem: 'knjigovodja-ne-odgovara',
+      problems: ['ne-dobijam-odgovore', 'kazne-i-rokovi'],
       uploadIds: ['u1', 'u2'],
     });
     expect(parsed.employees).toBe('6-20');
-    expect(parsed.payroll).toBe(true);
+    expect(parsed.mb).toBe('08774633');
+    expect(parsed.problems).toEqual(['ne-dobijam-odgovore', 'kazne-i-rokovi']);
     expect(parsed.uploadIds).toEqual(['u1', 'u2']);
+  });
+
+  it('refuses a registration number that is not eight digits', () => {
+    expect(() => intakeSchema.parse({ ...base, kind: 'intake', mb: '1234567' })).toThrow();
   });
 });
 

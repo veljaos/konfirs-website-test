@@ -11,7 +11,7 @@ export function RecoveryForm() {
   const t = useTranslations('auth');
 
   return (
-    <AuthForm action={useRecoveryCode} submitLabel={t('continue')}>
+    <AuthForm action={useRecoveryCode} submitLabel={t('continue')} block>
       {({ error }) => (
         <Field id="recovery-code" label={t('recoveryCode')} required error={error('code')}>
           {(props) => (
@@ -21,7 +21,7 @@ export function RecoveryForm() {
               autoComplete="off"
               spellCheck={false}
               maxLength={16}
-              className="max-w-56 text-lg tracking-widest uppercase"
+              className="text-h4 max-w-full font-heading tracking-[0.2em] uppercase"
               autoFocus
             />
           )}

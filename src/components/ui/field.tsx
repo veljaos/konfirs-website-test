@@ -13,6 +13,8 @@ export interface FieldProps {
   error?: string;
   required?: boolean;
   optionalLabel?: string;
+  /** A link opposite the label, such as "forgotten your password?". */
+  action?: React.ReactNode;
   children: (props: {
     id: string;
     'aria-describedby': string | undefined;
@@ -29,6 +31,7 @@ export function Field({
   error,
   required,
   optionalLabel,
+  action,
   children,
   className,
 }: FieldProps) {
@@ -38,14 +41,17 @@ export function Field({
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={id} className="text-sm font-medium text-ink">
-        {label}
-        {!required && optionalLabel ? (
-          <span className="ms-2 font-normal text-ink-body">{optionalLabel}</span>
-        ) : null}
-      </label>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <label htmlFor={id} className="text-small text-ink font-medium">
+          {label}
+          {!required && optionalLabel ? (
+            <span className="text-ink-muted ms-2 font-normal">{optionalLabel}</span>
+          ) : null}
+        </label>
+        {action ? <span className="text-small">{action}</span> : null}
+      </div>
       {hint ? (
-        <p id={hintId} className="text-sm text-ink-body">
+        <p id={hintId} className="text-small text-ink-muted m-0">
           {hint}
         </p>
       ) : null}
@@ -56,7 +62,7 @@ export function Field({
         required: required || undefined,
       })}
       {error ? (
-        <p id={errorId} className="text-sm font-medium text-danger" role="alert">
+        <p id={errorId} className="text-small text-danger m-0 font-medium" role="alert">
           {error}
         </p>
       ) : null}
