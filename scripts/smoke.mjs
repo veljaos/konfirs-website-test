@@ -82,6 +82,7 @@ const CHECKS = [
   [W, '/baza-znanja', 200],
   [W, '/pravno/privatnost', 200],
   [L, '/poredjenje/excel', 200],
+  [L, '/upit', 200],
   [I, '/studije', 200],
   [I, '/finansijski-direktor', 200],
   [I, '/metode', 200],
@@ -182,7 +183,11 @@ const CHECKS = [
   [W, '/en/upitnik', 200],
   [L, '/en/home', 200],
   [L, '/en/pricing', 200],
-  [L, '/en/demo', 200],
+  [L, '/en/enquiry', 200],
+  // While NEXT_PUBLIC_LIRO_DEMO_URL is empty there is no demo to show, so
+  // the address hands the visitor to the written enquiry.
+  [L, '/demo', 307],
+  [L, '/en/demo', 307],
   [N, '/en/home', 200],
   [N, '/en/trial-report', 200],
   [N, '/en/recnik', 200],

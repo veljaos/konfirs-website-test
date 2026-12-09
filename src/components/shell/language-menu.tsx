@@ -34,7 +34,7 @@ export function LanguageMenu({
         // The visible text is the language this page is in, so the accessible
         // name has to contain it: "Jezik: Srpski", not "Jezik". A name that
         // replaces the visible words is a name nobody can speak to.
-        aria-label={`${label}: ${current.short}`}
+        aria-label={`${label}: ${current.short} (${current.code})`}
         title={label}
       >
         <svg
@@ -48,7 +48,13 @@ export function LanguageMenu({
           <circle cx="12" cy="12" r="9" />
           <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" />
         </svg>
-        <span>{current.short}</span>
+        {/*
+         * The code in the header, the name in full where there is room for
+         * it. The accessible name below carries both, so the visible text is
+         * always part of what a screen reader announces.
+         */}
+        <span className="lg:hidden">{current.short}</span>
+        <span className="hidden lg:inline">{current.code}</span>
       </summary>
 
       <ul className="border-border bg-surface absolute end-0 z-40 mt-2 min-w-48 list-none rounded-[var(--radius)] border p-1 shadow-lg">

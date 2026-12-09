@@ -27,12 +27,24 @@ const docs: Record<
 
 vi.mock('@/lib/payload/client', () => ({
   payloadClient: async () => ({
-    find: async ({ collection, where }: { collection: string; where?: unknown }) => {
+    // Payload matches a localized slug in the locale it is asked for, and in
+    // no other. The mock used to match any locale's slug, which made a page
+    // findable by its Serbian address while reading in English: the bug this
+    // file is meant to catch would have passed.
+    find: async ({
+      collection,
+      where,
+      locale,
+    }: {
+      collection: string;
+      where?: unknown;
+      locale?: string;
+    }) => {
       const conditions = ((where as { and?: { slug?: { equals?: string } }[] } | undefined)?.and ??
         []) as { slug?: { equals?: string } }[];
       const wanted = conditions.find((entry) => entry.slug)?.slug?.equals;
-      const found = (docs[collection] ?? []).filter((row) =>
-        Object.values(row.slug).includes(String(wanted)),
+      const found = (docs[collection] ?? []).filter(
+        (row) => row.slug[String(locale ?? 'sr')] === String(wanted),
       );
       return { docs: found.map((row) => ({ id: row.id })) };
     },
@@ -108,5 +120,40 @@ describe('the language switch', () => {
       '/blog/pausal-ili-knjige?pismo=cir',
     ]);
     expect(options.some((option) => option.current)).toBe(false);
+  });
+});
+
+describe('an English reader on a Serbian address', () => {
+  it('is offered both Serbian scripts and the page it is on', async () => {
+    // `/en/konsalting`: the page has no English version, so Payload falls
+    // back and renders the Serbian text under the English prefix. The reader
+    // must still be able to get back.
+    const options = await languageOptions('www', 'en', 'lat', '/en/konsalting');
+    expect(options.map((option) => [option.key, option.href])).toEqual([
+      ['sr-lat', '/konsalting'],
+      ['sr-cir', '/konsalting?pismo=cir'],
+    ]);
+  });
+
+  it('is offered Serbian on a page it does have in English', async () => {
+    // `/en/za-strance` is the Serbian slug under the English prefix: the same
+    // document, whose English address is `/en/for-foreigners`.
+    const options = await languageOptions('www', 'en', 'lat', '/en/za-strance');
+    expect(options.map((option) => [option.key, option.href])).toEqual([
+      ['sr-lat', '/za-strance'],
+      ['sr-cir', '/za-strance?pismo=cir'],
+      ['en', '/en/for-foreigners'],
+    ]);
+    expect(options.find((option) => option.current)?.key).toBe('en');
+  });
+
+  it('is offered Serbian on the English home page', async () => {
+    const options = await languageOptions('www', 'en', 'lat', '/en');
+    expect(options.map((option) => [option.key, option.href])).toEqual([
+      ['sr-lat', '/'],
+      ['sr-cir', '/?pismo=cir'],
+      ['en', '/en'],
+    ]);
+    expect(options.find((option) => option.current)?.key).toBe('en');
   });
 });

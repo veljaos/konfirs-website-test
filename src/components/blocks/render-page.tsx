@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { PageTitle } from '@/components/sections/page-title';
 import { RenderBlocks } from './render-blocks';
@@ -10,6 +10,7 @@ import { requestContext } from '@/lib/request-context';
 import { faqJsonLd, hostJsonLd } from '@/lib/seo/json-ld';
 import { isSiteKey, siteConfig, type SiteKey } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { demoPageRedirects, enquiryPath } from '@/lib/liro';
 import { getTranslations } from 'next-intl/server';
 
 /**
@@ -28,6 +29,12 @@ export async function renderPage({
 }) {
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   const { script } = await requestContext();
+
+  // While there is no public demo, `/demo` has nothing to show: it takes the
+  // visitor to the written enquiry instead of describing a demo they cannot
+  // open. The address keeps working, and starts showing the demo the day the
+  // variable is set.
+  if (demoPageRedirects(site, slug)) redirect(enquiryPath(locale));
 
   const document = await pageBySlug(site, slug || 'pocetna', locale);
   if (!document) notFound();

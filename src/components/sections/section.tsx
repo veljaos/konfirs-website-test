@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
+import { SectionLabel } from '@/components/brand/product-mark';
 
 /**
  * The frame every section sits in. Vertical rhythm lives here, so sections
@@ -87,7 +88,7 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow ? <span className="label">{eyebrow}</span> : null}
+      {eyebrow ? <SectionLabel label={eyebrow} /> : null}
       {heading ? (
         <Heading className={cn(sizes, 'text-ink font-semibold')}>{heading}</Heading>
       ) : null}

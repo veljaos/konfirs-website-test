@@ -81,6 +81,7 @@ export const LANGUAGE_CHOICES = [
     script: 'lat',
     label: 'Srpski (latinica)',
     short: 'Srpski',
+    code: 'SR',
     hrefLang: 'sr-Latn-RS',
   },
   {
@@ -89,9 +90,18 @@ export const LANGUAGE_CHOICES = [
     script: 'cir',
     label: 'Српски (ћирилица)',
     short: 'Српски',
+    code: 'СР',
     hrefLang: 'sr-Cyrl-RS',
   },
-  { key: 'en', locale: 'en', script: 'lat', label: 'English', short: 'English', hrefLang: 'en' },
+  {
+    key: 'en',
+    locale: 'en',
+    script: 'lat',
+    label: 'English',
+    short: 'English',
+    code: 'EN',
+    hrefLang: 'en',
+  },
 ] as const satisfies readonly {
   key: string;
   locale: Locale;
@@ -100,6 +110,12 @@ export const LANGUAGE_CHOICES = [
   label: string;
   /** The name on the control itself, where there is less room. */
   short: string;
+  /**
+   * Two letters, for the header, where the control shares one row with the
+   * navigation and the buttons. The Intelligence header has five links and
+   * ran onto a second line at 1440 px with the name spelled out.
+   */
+  code: string;
   hrefLang: string;
 }[];
 

@@ -1338,13 +1338,71 @@ drawn in green. Its background is `#141413`, which is the Intelligence
 page's own colour, so anything drawn around it, a border, a shadow or a
 caption, would only show where the file ends.
 
-So the manifest marks it `bleed`, and that one flag decides three things:
-the hero draws it under the text across the whole column instead of beside
-the text, nothing is drawn around it, and it carries alt text instead of
-being hidden from a screen reader, because it is the picture rather than
-decoration around one. It is served from a `picture` element, WebP first
+So the manifest marks it `bleed`, and that one flag decides two things:
+nothing is drawn around it, and it carries alt text instead of being hidden
+from a screen reader, because it is the picture rather than decoration
+around one. It stands in the hero's right column, where every other host
+has its visual, at up to 640 px and centred against the text; on a phone it
+falls below the text at the width of the column. It is served from a `picture` element, WebP first
 with a JPEG behind it, at its own bytes: Next's image pipeline would
 re-encode a file that is already made for this.
 
 The old "30 %" drawing it replaces was never in the repository, because
 nobody had confirmed the number on it.
+
+## The site says nothing about a demo until there is one
+
+There is no trial account. The one thing a visitor can do before they buy
+is open the public demo, and that demo arrives after Liro Core, so its
+address is `NEXT_PUBLIC_LIRO_DEMO_URL` and is empty today.
+
+Every demo call to action on the platform is written as a link to `/demo`,
+in the admin and in the seed, and `src/lib/liro.ts` is the only place that
+decides what the link really is. Three things follow from one variable:
+
+- a button that points at `/demo` becomes the demo itself, in a new tab and
+  counted as `liro_demo_opened`, once the address exists, and the written
+  enquiry until then;
+- `/demo` itself redirects to the enquiry while there is no demo, so the
+  address keeps working and never describes something nobody can open, and
+  the sitemap leaves it out for as long as it redirects;
+- a line of copy that is only true once the demo exists carries `[DEMO]`,
+  and a visitor reads it from the day the demo opens. The mark works like
+  `[PLACEHOLDER]`: a rule, not a note. A marked heading takes its section
+  with it, because a section whose heading needs the demo has nothing left
+  to say without it.
+
+The enquiry is a page of its own, `/upit` and `/en/enquiry`, rather than a
+form on `/demo`: the ask has to exist whether or not there is a demo, and
+the form that was on `/demo` disappeared with the page.
+
+## The two products inside Liro Business Apps are Liro Folio and Liro Bridge
+
+In everything a visitor reads, the document engine is **Liro Folio** and the
+signing program is **Liro Bridge**: capitalised, two words, no hyphen. The
+lower-case hyphenated spelling is the repository, the Docker service, the
+package and the environment variable, and belongs nowhere else. The naming
+check in `src/lib/names.ts` fails the build on a lower-case form in copy,
+with any Serbian ending on it, because that is how "iz liro-folia" reached
+a page the first time. The check now reads the asset manifest too: alt text
+is copy, and a screen reader reads it out like any other sentence.
+
+Liro Bridge has a logo, its own turquoise `#038387`, taken from its own
+repository and never recoloured to the Liro accent. It is drawn at 44 px in
+front of the name wherever a section is named after the product.
+
+Liro Folio has no logo. Its name is written as text, and nothing is drawn
+in its place: a stand-in icon invented here would become its logo by
+accident.
+
+## The language control shows a code in the header
+
+The header is one row from 1280 px up on every host, and the Intelligence
+header has five links, a language control, a sign-in and a pill. With the
+language spelled out it ran onto a second line at 1440 px.
+
+So the control shows a globe and the two-letter code from `lg` up (SR, СР,
+EN) and the language's own name below that, where the menu has room. The
+accessible name carries both, "Jezik: Srpski (SR)", so the visible text is
+always part of what a screen reader announces: a name that replaces the
+visible words is a name nobody can speak to.

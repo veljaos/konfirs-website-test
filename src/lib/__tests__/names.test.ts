@@ -11,10 +11,11 @@ import { LATIN_IN_SERBIAN, PRODUCT_NAMES, WRONG_SHAPES } from '../names';
  * two ways reads as two products. The names live in `src/lib/names.ts`;
  * this reads everything a visitor can see against them.
  *
- * Two sources are checked: both message catalogues, and every string
- * literal in the seed, which is where the pages themselves are written.
- * Comments are left out, because a comment explaining the rule has to be
- * allowed to quote the shape the rule forbids.
+ * Three sources are checked: both message catalogues, every string literal
+ * in the seed, which is where the pages themselves are written, and the
+ * asset manifest, whose alt text a screen reader reads out like any other
+ * copy. Comments are left out, because a comment explaining the rule has to
+ * be allowed to quote the shape the rule forbids.
  */
 
 type Tree = { [key: string]: string | Tree };
@@ -59,6 +60,9 @@ const copy: [string, string][] = [
       path.relative(ROOT, file),
       text,
     ]),
+  ),
+  ...literals(fs.readFileSync(path.join(ROOT, 'src/lib/assets/manifest.ts'), 'utf8')).map(
+    (text): [string, string] => ['src/lib/assets/manifest.ts', text],
   ),
 ];
 

@@ -1,4 +1,5 @@
 import { CtaPanel } from '@/components/sections/cta-panel';
+import { DEMO_PATH, demoIsReady, enquiryPath } from '@/lib/liro';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { siteOrigin } from '@/lib/site';
@@ -29,7 +30,7 @@ const DESTINATIONS: Record<
   'books-review': { path: '/prelazak', site: 'www' },
   'one-question': { path: '/jedno-pitanje', site: 'intelligence' },
   preduzetnik: { path: '/za-preduzetnike', site: 'www' },
-  liro: { path: '/demo', site: 'liro' },
+  liro: { path: DEMO_PATH, site: 'liro' },
   'trial-report': { path: '/probni-izvestaj', site: 'insights' },
   newsletter: { path: '/#bilten', site: 'www' },
 };
@@ -77,14 +78,21 @@ export function PostCta({
 
   const destination = DESTINATIONS[kind];
   const key = KEYS[kind];
-  const path = localePath(destination.path, locale);
+  /*
+   * The Liro ask is written as the demo, like every other demo link on the
+   * platform. While there is no demo it is the written enquiry instead, and
+   * the button says so: a reader who clicks "Otvorite Liro Business Apps"
+   * and lands on a form has been told something untrue.
+   */
+  const demo = kind === 'liro' && !demoIsReady();
+  const path = demo ? enquiryPath(locale) : localePath(destination.path, locale);
   const href = destination.site === site ? path : `${siteOrigin(destination.site)}${path}`;
 
   return (
     <CtaPanel
       heading={t(`${key}Heading`)}
       lead={t(`${key}Text`)}
-      cta={{ label: t(`${key}Label`), href }}
+      cta={{ label: t(demo ? 'liroEnquiryLabel' : `${key}Label`), href }}
     />
   );
 }

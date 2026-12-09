@@ -22,7 +22,12 @@ export function MobileNav({
 }: {
   links: NavLink[];
   labels: { menu: string; close: string };
-  primary?: { label: string; href: string } | null;
+  primary?: {
+    label: string;
+    href: string;
+    external?: boolean;
+    event?: string;
+  } | null;
   signIn?: { label: string; href: string } | null;
 }) {
   const [open, setOpen] = React.useState(false);
@@ -79,7 +84,13 @@ export function MobileNav({
           <div className="mt-6 flex flex-col gap-3">
             {primary ? (
               <Button asChild size="hero" block className="rounded-pill">
-                <a href={primary.href}>{primary.label}</a>
+                <a
+                  href={primary.href}
+                  {...(primary.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  {...(primary.event ? { 'data-umami-event': primary.event } : {})}
+                >
+                  {primary.label}
+                </a>
               </Button>
             ) : null}
             {signIn ? (

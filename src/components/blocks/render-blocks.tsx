@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 import { Asset } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
-import { resolveDemoCta } from '@/lib/liro';
+import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { publicBlock } from '@/lib/blocks/placeholders';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
@@ -86,7 +86,11 @@ async function RenderBlock({
   // Copy the seed wrote to fill a page is marked, and the mark is a rule:
   // a visitor never reads it, the preview always does. See lib/blocks.
   const { isEnabled: preview } = await draftMode();
-  const block = publicBlock(stored, preview);
+  const cleaned = publicBlock(stored, preview);
+  // Copy that needs the demo is kept out of a visitor's way the same, and
+  // for the same reason, as copy that is still a placeholder. The preview
+  // shows both marks, because that screen is where the gaps belong.
+  const block = cleaned && !preview ? demoCopy(cleaned) : cleaned;
   if (!block) return null;
 
   const t = await getTranslations();
@@ -95,18 +99,22 @@ async function RenderBlock({
   const variant = block.variant as never;
   // Every call to action passes through here, which is the one place that
   // knows whether the Liro demo exists yet.
-  const labels = { demo: t('liro.demoCta'), enquiry: t('liro.enquiryCta') };
+  const labels = {
+    demo: t('liro.demoCta'),
+    enquiry: t('liro.enquiryCta'),
+    enquiryHref: enquiryPath(locale),
+  };
   const link = (value: unknown) => resolveDemoCta(asLink(value), labels);
   const action = (value: unknown) => resolveDemoCta(asAction(value), labels);
 
   switch (block.blockType) {
     case 'heroBand': {
       // Most hero pictures stand beside the text and say nothing, so they are
-      // marked decorative. One that the manifest marks `bleed` is the whole
-      // width of the column, under the text, and it carries its own alt text:
-      // it is the picture, not decoration around it.
+      // marked decorative. One that the manifest marks `bleed` brings its own
+      // background and carries its own alt text: it is the picture, not
+      // decoration around it, so it keeps its text and is not hidden.
       const heroAsset = asText(block.asset);
-      const wide = heroAsset ? asset(heroAsset).bleed === true : false;
+      const speaks = heroAsset ? asset(heroAsset).bleed === true : false;
       return (
         <HeroBand
           label={asText(block.label)}
@@ -116,9 +124,9 @@ async function RenderBlock({
           secondary={action(block.secondaryCta)}
           reassurance={asText(block.reassurance)}
           media={
-            heroAsset ? <Asset code={heroAsset} priority {...(wide ? {} : { alt: '' })} /> : null
+            heroAsset ? <Asset code={heroAsset} priority {...(speaks ? {} : { alt: '' })} /> : null
           }
-          mediaFull={wide}
+          mediaDecorative={!speaks}
         />
       );
     }

@@ -22,6 +22,8 @@
 export const PRODUCT_NAMES = [
   'Konfirs',
   'Liro Business Apps',
+  'Liro Folio',
+  'Liro Bridge',
   'Konfirs Insights',
   'Konfirs Intelligence',
   'Konfirs Akademija',
@@ -33,7 +35,14 @@ export const PRODUCT_NAMES = [
  */
 export const SERVICE_NAMES = ['Računovodstvo', 'Administracija', 'Konsalting', 'Znanje'] as const;
 
-/** Two pieces of Liro Business Apps, written in lower case, as their repositories are. */
+/**
+ * The same two products as their repositories, packages, Docker services and
+ * environment variables spell them. These are code, not copy: a visitor
+ * reads "Liro Folio" and "Liro Bridge", and the lower-case hyphenated form
+ * belongs nowhere a visitor can see it. They are listed here so Cyrillic
+ * leaves them alone where they do appear, which is in technical pages and in
+ * error messages.
+ */
 export const COMPONENT_NAMES = ['liro-folio', 'liro-bridge'] as const;
 
 /**
@@ -49,14 +58,14 @@ export const WRONG_SHAPES: {
   allow?: readonly string[];
 }[] = [
   {
-    pattern: /\bLiro\b(?!\s+Business\s+Apps)/,
+    pattern: /\bLiro\b(?!\s+(?:Business\s+Apps|Folio|Bridge))/,
     why: 'the product is "Liro Business Apps", never "Liro" on its own',
-    allow: [
-      // The lower-case repository names, and the wordmark's own alt text,
-      // which the lockup follows with "Business Apps".
-      'liro-folio',
-      'liro-bridge',
-    ],
+  },
+  {
+    // With any Serbian ending on it too: "iz liro-folia" was how the
+    // lower-case name reached a page the first time.
+    pattern: /\bliro-(?:folio|bridge|foli|bridg)[a-zšđčćž]*/,
+    why: 'a visitor reads "Liro Folio" and "Liro Bridge"; the lower-case name is the repository, not the product',
   },
   {
     pattern: /\b(?:Liru|Lirom|Lira|Lirov[a-zšđčćž]*)\b/,

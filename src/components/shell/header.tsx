@@ -7,6 +7,18 @@ import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import type { SiteConfig } from '@/lib/site';
 
+/**
+ * The one button in the header. It comes out of the admin, so it can be a
+ * link to the Liro demo, which opens in a new tab and is counted: see
+ * `src/lib/liro.ts`.
+ */
+export interface HeaderAction {
+  label: string;
+  href: string;
+  external?: boolean;
+  event?: string;
+}
+
 export interface HeaderLabels {
   menu: string;
   closeMenu: string;
@@ -39,14 +51,22 @@ export function Header({
   site: SiteConfig;
   locale: Locale;
   nav: NavLink[];
-  primary?: { label: string; href: string } | null;
+  primary?: HeaderAction | null;
   signIn?: { label: string; href: string } | null;
   languages: LanguageOption[];
   labels: HeaderLabels;
 }) {
   return (
     <header className="no-print relative z-30">
-      <div className="container-site flex min-h-[var(--header-height)] flex-wrap items-center gap-x-6 gap-y-3 py-5">
+      {/*
+       * One row from 1280 px up, on every host. The Intelligence header has
+       * five links, a language control, a sign-in and a pill, and with the
+       * language spelled out it ran onto a second line at 1440. So the
+       * spacing is tighter from `lg` up, the language shows its code there,
+       * and the row is not allowed to wrap: below `lg` the links are in the
+       * menu instead and there is nothing left to wrap.
+       */}
+      <div className="container-site flex min-h-[var(--header-height)] flex-wrap items-center gap-x-4 gap-y-3 py-5 lg:flex-nowrap xl:gap-x-6">
         <a
           href={localePath('/', locale)}
           className="flex shrink-0 items-center"
@@ -55,8 +75,8 @@ export function Header({
           <Wordmark site={site.key} height={site.key === 'www' ? 24 : 22} />
         </a>
 
-        <nav className="hidden flex-1 lg:block" aria-label={site.name}>
-          <ul className="m-0 flex list-none items-center gap-8 p-0 ps-4">
+        <nav className="hidden min-w-0 flex-1 lg:block" aria-label={site.name}>
+          <ul className="m-0 flex list-none items-center gap-5 p-0 ps-2 xl:gap-7">
             {nav.map((link) => (
               <li key={`${link.href}-${link.label}`}>
                 <a
@@ -70,7 +90,7 @@ export function Header({
           </ul>
         </nav>
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex shrink-0 items-center gap-1 xl:gap-2">
           <LanguageMenu options={languages} label={labels.language} />
 
           {signIn ? (
@@ -88,7 +108,13 @@ export function Header({
               size="sm"
               className="rounded-pill hidden whitespace-nowrap lg:inline-flex"
             >
-              <a href={primary.href}>{primary.label}</a>
+              <a
+                href={primary.href}
+                {...(primary.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                {...(primary.event ? { 'data-umami-event': primary.event } : {})}
+              >
+                {primary.label}
+              </a>
             </Button>
           ) : null}
 

@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Asset } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
+import { SectionLabel } from '@/components/brand/product-mark';
 
 /**
  * One module of Liro Business Apps: a label, a heading, a paragraph, a few
@@ -38,7 +39,7 @@ export function ModuleSection({
         )}
       >
         <InView className="motion-section flex min-w-0 flex-[1_1_400px] flex-col gap-4">
-          {label ? <span className="label">{label}</span> : null}
+          {label ? <SectionLabel label={label} /> : null}
           <h2 className="text-h2 text-ink flex flex-wrap items-center gap-3 font-semibold [letter-spacing:var(--tracking-heading)] [line-height:var(--leading-h2)]">
             {heading}
             {badge ? (

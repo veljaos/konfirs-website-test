@@ -219,10 +219,21 @@ Administracija, Za strance, the Upitnik, the Liro home with its price list
 and demo page, the Insights home with the trial report, and the
 Intelligence home with Metode, Jedno pitanje and Finansijski direktor.
 
+The Liro home now has an enquiry page in English as well, `/en/enquiry`,
+and the Liro demo page is only reachable once the demo exists.
+
 Nothing breaks while they are unread: they are live, and the language
 dropdown offers English only on a page that has it. But they are my
 English, not yours, and one read-through is worth doing before the site is
 announced.
+
+**One gap, and it is yours to fill or to tell me to fill.** The frame
+around those pages is still Serbian: the navigation labels, the footer
+columns and the header button come out of Admin → Settings, which has an
+English locale nobody has typed into, so an English reader sees "Popunite
+upitnik" above an English page. Either type the English labels in the admin
+(there is a language switch at the top of the settings screen) or say the
+word and I write them, with the same "draft" mark as the pages.
 
 ---
 

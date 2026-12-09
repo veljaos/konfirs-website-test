@@ -20,3 +20,20 @@ files shows only anti-aliasing.
 | `liro-icon.svg` | The Liro app icon. Icon use only. |
 
 The wordmark and the symbol are never shown together.
+
+## Liro Bridge
+
+From the Liro Bridge repository (`assets/signature-logo.js`,
+`internal/ui/assets/icon.ico`), unchanged.
+
+| File | Use |
+| --- | --- |
+| `liro-bridge/liro-bridge-znak-256.png` | The mark alone: a turquoise node graph on transparency. |
+| `liro-bridge/liro-bridge-ikonica-256.png` | The app icon: the mark in white on a turquoise rounded square. Shown at 44 px beside the name. |
+| `liro-bridge/liro-bridge-ikonica.ico` | The same icon for Windows. |
+
+The turquoise is `#038387`, Liro Bridge's own colour. It is never recoloured
+to the Liro accent.
+
+Liro Folio has no logo. Its name is written as text, and nothing is drawn in
+its place.

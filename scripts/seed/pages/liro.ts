@@ -43,6 +43,14 @@ const SUPPORT_PROMISE =
 const DEMO = '/demo';
 
 /**
+ * The written enquiry has a page of its own, in both languages, and is
+ * where every demo button goes while there is no demo. It is linked
+ * directly where the ask is the enquiry itself and not the demo.
+ */
+const ENQUIRY = '/upit';
+const ENQUIRY_EN = '/en/enquiry';
+
+/**
  * The one price list, on the home page and on /cenovnik. It is written once
  * so the two pages cannot drift apart, and every figure in it is `[CENA]`
  * until Veljko types the real one in the admin.
@@ -181,7 +189,7 @@ export const liroPages: PageBuilder = (refs) => [
           primaryCta: { label: 'Try the demo', href: DEMO },
           secondaryCta: { label: 'See the price list', href: '/en/pricing' },
           reassurance:
-            'The demo is a finished company with data in it: click anywhere, nothing is saved. Invoices come in from Excel in five minutes.',
+            '[DEMO] The demo is a finished company with data in it: click anywhere, nothing is saved. Invoices come in from Excel in five minutes.',
           asset: 'HERO-L01',
         }),
         moduleSection({
@@ -234,9 +242,9 @@ export const liroPages: PageBuilder = (refs) => [
           anchor: 'documents',
         }),
         moduleSection({
-          label: 'Signing with a card',
+          label: 'Liro Bridge',
           heading: 'A qualified signature from your own card.',
-          lead: 'liro-bridge is a small program on your computer that signs a document with the certificate on your card, without sending the key to anybody.',
+          lead: 'Liro Bridge is a small program on your computer that signs a document with the certificate on your card, without sending the key to anybody.',
           bullets: [
             'The card stays with you',
             'A signature under Serbian law',
@@ -280,9 +288,9 @@ export const liroPages: PageBuilder = (refs) => [
         }),
         pricesEn(),
         ctaPanel({
-          heading: 'See how it works, on a company that is already there.',
-          lead: 'The demo is the whole program with one company\u2019s data in it. Nothing is registered and nothing is saved.',
-          cta: { label: 'Try the demo', href: DEMO },
+          heading: 'Tell us what the company does.',
+          lead: 'We answer in writing, with a proposal for what to switch on and what it costs.',
+          cta: { label: 'Send an enquiry', href: ENQUIRY_EN },
         }),
       ],
     },
@@ -294,7 +302,7 @@ export const liroPages: PageBuilder = (refs) => [
         primaryCta: { label: 'Isprobajte demo', href: DEMO },
         secondaryCta: { label: 'Pogledajte cenovnik', href: '/cenovnik' },
         reassurance:
-          'Demo je gotova firma sa podacima: kliknite svuda, ništa se ne čuva. Fakture iz Excela uvozite za 5 minuta.',
+          '[DEMO] Demo je gotova firma sa podacima: kliknite svuda, ništa se ne čuva. Fakture iz Excela uvozite za 5 minuta.',
         asset: 'HERO-L01',
       }),
 
@@ -344,9 +352,9 @@ export const liroPages: PageBuilder = (refs) => [
         anchor: 'dokumenti',
       }),
       moduleSection({
-        label: 'Potpis karticom',
+        label: 'Liro Bridge',
         heading: 'Kvalifikovani potpis sa Vaše kartice.',
-        lead: 'liro-bridge je mali program na Vašem računaru koji potpisuje dokument sertifikatom sa kartice, bez slanja ključa bilo kome.',
+        lead: 'Liro Bridge je mali program na Vašem računaru koji potpisuje dokument sertifikatom sa kartice, bez slanja ključa bilo kome.',
         bullets: [
           'Kartica ostaje kod Vas',
           'Potpis po srpskom propisu',
@@ -394,9 +402,9 @@ export const liroPages: PageBuilder = (refs) => [
       prices(),
 
       ctaPanel({
-        heading: 'Pogledajte kako radi, na gotovoj firmi.',
-        lead: 'Demo je ceo program sa podacima jedne firme. Ništa se ne registruje i ništa se ne čuva.',
-        cta: { label: 'Isprobajte demo', href: DEMO },
+        heading: 'Napišite nam čime se firma bavi.',
+        lead: 'Odgovaramo pisano, sa predlogom šta biste uključili i koliko to košta.',
+        cta: { label: 'Pošaljite upit', href: ENQUIRY },
       }),
     ],
   },
@@ -459,7 +467,7 @@ export const liroPages: PageBuilder = (refs) => [
             text: 'Pet brojeva mesečno, sa objašnjenjem i jednom preporukom.',
           },
         ],
-        note: 'Svaki modul radi i odvojeno. Potpis karticom kroz liro-bridge je gotov i radi na Windowsu i na Linuxu.',
+        note: 'Svaki modul radi i odvojeno. Potpis karticom kroz Liro Bridge je gotov i radi na Windowsu i na Linuxu.',
       }),
       faq({
         heading: 'Česta pitanja',
@@ -887,14 +895,14 @@ export const liroPages: PageBuilder = (refs) => [
     title: 'Demo',
     seo: {
       description:
-        'Javni demo Liro Business Apps: gotova firma sa podacima, bez registracije. Dok demo ne bude otvoren, pitanje postavljate pisano.',
+        'Javni demo Liro Business Apps: gotova firma sa podacima, bez registracije i bez naloga.',
     },
     en: {
       slug: 'demo',
       title: 'Demo',
       seo: {
         description:
-          'The public Liro Business Apps demo: a finished company with data in it, no registration. Until the demo opens, you ask in writing.',
+          'The public Liro Business Apps demo: a finished company with data in it, no registration and no account.',
       },
       blocks: [
         heroBand({
@@ -902,17 +910,8 @@ export const liroPages: PageBuilder = (refs) => [
           heading: 'Click through the whole program, on a company that is already there.',
           lead: 'The demo is Liro Business Apps with the data of a made-up company, Dunavik Solutions d.o.o. No registration, no account, and nothing you do is saved.',
           primaryCta: { label: 'Try the demo', href: DEMO },
-          secondaryCta: { label: 'See the pricing', href: '/en/pricing' },
+          secondaryCta: { label: 'Send an enquiry', href: ENQUIRY_EN },
           reassurance: 'If it is easier to ask, write to us and we answer in writing.',
-        }),
-        form({
-          heading: 'Send an enquiry',
-          intro:
-            'Tell us what the company does and what your biggest problem is right now. We answer in writing, with a concrete proposal for what to switch on.',
-          formKind: 'liro',
-          anchor: 'upit',
-          whatHappensNext:
-            'We read the enquiry and write back. Support goes in writing, to office@konfirs.com, within 24 hours on working days.',
         }),
         faq({
           heading: 'Before you start',
@@ -942,16 +941,8 @@ export const liroPages: PageBuilder = (refs) => [
         heading: 'Kliknite kroz ceo program, na gotovoj firmi.',
         lead: 'Demo je Liro Business Apps sa podacima izmišljene firme Dunavik Solutions d.o.o. Nema registracije, nema naloga, i ništa što uradite se ne čuva.',
         primaryCta: { label: 'Isprobajte demo', href: DEMO },
-        secondaryCta: { label: 'Pogledajte cenovnik', href: '/cenovnik' },
+        secondaryCta: { label: 'Pošaljite upit', href: ENQUIRY },
         reassurance: 'Ako Vam je lakše da pitate, pišite nam i odgovaramo pisano.',
-      }),
-      form({
-        heading: 'Pošaljite upit',
-        intro:
-          'Napišite čime se firma bavi i šta Vam je sada najveći problem. Odgovaramo pisano, sa konkretnim predlogom šta biste uključili.',
-        formKind: 'liro',
-        anchor: 'upit',
-        whatHappensNext: `Čitamo upit i pišemo Vam odgovor. ${SUPPORT_PROMISE}`,
       }),
       faq({
         heading: 'Pre nego što počnete',
@@ -970,6 +961,99 @@ export const liroPages: PageBuilder = (refs) => [
             question: 'Gde se prijavljujem kad nalog bude otvoren?',
             answer:
               'Liro Business Apps ima svoju prijavu, u samoj aplikaciji. Adresu dobijate sa podacima za prijavu.',
+          },
+        ],
+      }),
+    ],
+  },
+
+  {
+    site: 'liro',
+    slug: 'upit',
+    title: 'Pošaljite upit',
+    seo: {
+      description:
+        'Napišite čime se firma bavi i šta Vam treba. Odgovaramo pisano, sa predlogom šta biste uključili u Liro Business Apps.',
+    },
+    en: {
+      slug: 'enquiry',
+      title: 'Send an enquiry',
+      seo: {
+        description:
+          'Tell us what the company does and what you need. We answer in writing, with a proposal for what to switch on in Liro Business Apps.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Liro Business Apps',
+          heading: 'Tell us what the company does.',
+          lead: 'We answer in writing, with a proposal for what to switch on and what it costs. No call, no meeting you have to find time for.',
+          primaryCta: { label: 'Send an enquiry', href: '#upit' },
+          secondaryCta: { label: 'See the pricing', href: '/en/pricing' },
+        }),
+        form({
+          heading: 'Send an enquiry',
+          intro:
+            'Tell us what the company does and what your biggest problem is right now. We answer in writing, with a concrete proposal for what to switch on.',
+          formKind: 'liro',
+          anchor: 'upit',
+          whatHappensNext:
+            'We read the enquiry and write back. Support goes in writing, to office@konfirs.com, within 24 hours on working days.',
+        }),
+        faq({
+          heading: 'Before you write',
+          items: [
+            {
+              question: 'Can I try it on my own data?',
+              answer:
+                'There is no trial account. Once you decide, we open a real account and move your data across, and invoices from Excel come in in five minutes.',
+            },
+            {
+              question: 'Where do I sign in once the account is open?',
+              answer:
+                'Liro Business Apps has its own sign-in, inside the application. You get the address together with your sign-in details.',
+            },
+            {
+              question: 'Does my accountant have to use it too?',
+              answer:
+                'No. Liro Bridge hands the documents over in the format your accountant already works with, whoever that is.',
+            },
+          ],
+        }),
+      ],
+    },
+    blocks: [
+      heroBand({
+        label: 'Liro Business Apps',
+        heading: 'Napišite nam čime se firma bavi.',
+        lead: 'Odgovaramo pisano, sa predlogom šta biste uključili i koliko to košta. Bez poziva i bez sastanka za koji morate da nađete vreme.',
+        primaryCta: { label: 'Pošaljite upit', href: '#upit' },
+        secondaryCta: { label: 'Pogledajte cenovnik', href: '/cenovnik' },
+      }),
+      form({
+        heading: 'Pošaljite upit',
+        intro:
+          'Napišite čime se firma bavi i šta Vam je sada najveći problem. Odgovaramo pisano, sa konkretnim predlogom šta biste uključili.',
+        formKind: 'liro',
+        anchor: 'upit',
+        whatHappensNext: `Čitamo upit i pišemo Vam odgovor. ${SUPPORT_PROMISE}`,
+      }),
+      faq({
+        heading: 'Pre nego što napišete',
+        items: [
+          {
+            question: 'Mogu li da probam na svojim podacima?',
+            answer:
+              'Probni nalog ne postoji. Kad se odlučite, otvaramo pravi nalog i prenosimo Vaše podatke, a fakture iz Excela uvozimo za pet minuta.',
+          },
+          {
+            question: 'Gde se prijavljujem kad nalog bude otvoren?',
+            answer:
+              'Liro Business Apps ima svoju prijavu, u samoj aplikaciji. Adresu dobijate sa podacima za prijavu.',
+          },
+          {
+            question: 'Mora li i moj knjigovođa da ga koristi?',
+            answer:
+              'Ne mora. Liro Bridge predaje dokumente u obliku u kom Vaš knjigovođa već radi, ko god to bio.',
           },
         ],
       }),

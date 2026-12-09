@@ -10,6 +10,7 @@ import { siteSettings } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { siteConfig } from '@/lib/site';
 import { liroAppUrl } from '@/lib/liro-app';
+import { enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { localePath } from '@/lib/i18n/paths';
 
 type SettingsRow = {
@@ -62,10 +63,21 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     links: (column.links ?? []).map((link) => ({ label: link.label, href: link.href })),
   }));
 
-  const primary =
+  /*
+   * The header's own button is written in the admin like any other call to
+   * action, so it goes through the one resolver too. Without this the Liro
+   * header offered "Isprobajte demo" while there was no demo to open.
+   */
+  const primary = resolveDemoCta(
     settings?.primaryCta?.label && settings?.primaryCta?.href
       ? { label: settings.primaryCta.label, href: settings.primaryCta.href }
-      : null;
+      : null,
+    {
+      demo: t('liro.demoCta'),
+      enquiry: t('liro.enquiryCta'),
+      enquiryHref: enquiryPath(locale),
+    },
+  );
 
   /*
    * Konfirs has one account, for Znanje, downloads and your own enquiries.

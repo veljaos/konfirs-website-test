@@ -42,6 +42,8 @@ export interface LanguageOption {
   key: string;
   label: string;
   short: string;
+  /** Two letters, for the control in the header. */
+  code: string;
   hrefLang: string;
   href: string;
   current: boolean;
@@ -107,18 +109,29 @@ async function documentLocales(
   const conditions: Record<string, unknown>[] = [{ slug: { equals: slug } }];
   if (site) conditions.push({ site: { equals: site } });
 
-  const found = await payload
-    .find({
-      collection: collection as never,
-      where: { and: conditions } as never,
-      locale,
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    })
-    .catch(() => null);
+  const idIn = async (readIn: Locale): Promise<string | number | undefined> => {
+    const found = await payload
+      .find({
+        collection: collection as never,
+        where: { and: conditions } as never,
+        locale: readIn,
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      .catch(() => null);
+    return (found?.docs[0] as { id?: string | number } | undefined)?.id;
+  };
 
-  const id = (found?.docs[0] as { id?: string | number } | undefined)?.id;
+  // A slug is localized, so a search in the reader's locale finds the page
+  // only when that locale has its own slug. An English reader is often on a
+  // Serbian address, because an untranslated page falls back and renders;
+  // then the page has to be found by the default locale's slug, or the
+  // switch would offer the reader only the language they are already in and
+  // no way back. This is the same fallback `pageBySlug` does when it serves
+  // the page.
+  const id =
+    (await idIn(locale)) ?? (locale === DEFAULT_LOCALE ? undefined : await idIn(DEFAULT_LOCALE));
   if (id === undefined) return null;
 
   const everyLocale = await payload
@@ -193,6 +206,7 @@ export const languageOptions = cache(
         key: choice.key,
         label: choice.label,
         short: choice.short,
+        code: choice.code,
         hrefLang: choice.hrefLang,
         href: choice.locale === 'sr' ? withScript(href, choice.script) : href,
         current: choice.locale === locale && (choice.locale !== 'sr' || choice.script === script),

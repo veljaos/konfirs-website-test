@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { absoluteUrl } from '@/lib/i18n/paths';
+import { demoPageRedirects } from '@/lib/liro';
 import { serves, type CodeRoute } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
 
@@ -115,6 +116,10 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
     // `/pocetna` too, and listing both invites a search engine to pick
     // between two addresses for one page.
     if (page.slug === 'pocetna') continue;
+    // An address that redirects is not a page to index. `/demo` hands the
+    // visitor to the enquiry while there is no demo, and comes back into the
+    // sitemap on the day the demo opens.
+    if (demoPageRedirects(site, page.slug)) continue;
     const byLocale = pageSlugs.get(String(page.id ?? '')) ?? { sr: page.slug };
     entries.push({
       path: `/${page.slug}`,

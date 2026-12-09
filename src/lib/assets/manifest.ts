@@ -62,8 +62,8 @@ const entries: AssetEntry[] = [
     site: 'www',
     width: 520,
     height: 420,
-    alt: 'Liro kartica ulazne fakture preko bruto bilansa, sa zelenom kvačicom',
-    note: 'Bruto bilans, Liro kartica koja stiže, kvačica i zelena linija',
+    alt: 'Kartica ulazne fakture iz Liro Business Apps preko bruto bilansa, sa zelenom kvačicom',
+    note: 'Bruto bilans, kartica iz Liro Business Apps koja stiže, kvačica i zelena linija',
   },
   {
     code: 'EKRAN-W01',
@@ -73,7 +73,7 @@ const entries: AssetEntry[] = [
     file: '/media/www/ekran-w01_www_red-fakture_2x.png',
     width: 398,
     height: 385,
-    alt: 'Ulazne fakture koje čekaju odobrenje u Liru',
+    alt: 'Ulazne fakture koje čekaju odobrenje u Liro Business Apps',
   },
   {
     code: 'EKRAN-W02',
@@ -83,7 +83,7 @@ const entries: AssetEntry[] = [
     file: '/media/www/ekran-w02_www_rokovi-status_2x.png',
     width: 872,
     height: 415,
-    alt: 'Provere obračuna zarada u Liru sa statusima',
+    alt: 'Provere obračuna zarada u Liro Business Apps, sa statusima',
   },
   {
     code: 'LINIJA-W01',
@@ -104,7 +104,7 @@ const entries: AssetEntry[] = [
     file: '/media/www/ekran-l02_www_pregled-meseca_2x.png',
     width: 1344,
     height: 788,
-    alt: 'Liro pregled: prihod, potraživanja, novac i PDV',
+    alt: 'Pregled u Liro Business Apps: prihod, potraživanja, novac i PDV',
   },
   {
     code: 'FOTO-01',
@@ -113,8 +113,8 @@ const entries: AssetEntry[] = [
     site: 'www',
     width: 640,
     height: 480,
-    alt: 'Dve osobe za stolom gledaju Liro na ekranu',
-    note: 'Fotografija: dve osobe za stolom, Liro na ekranu',
+    alt: 'Dve osobe za stolom gledaju Liro Business Apps na ekranu',
+    note: 'Fotografija: dve osobe za stolom, Liro Business Apps na ekranu',
   },
   {
     code: 'FOTO-03',
@@ -124,7 +124,7 @@ const entries: AssetEntry[] = [
     file: '/media/www/foto-03_www_ruke-i-liro_1536.jpg',
     width: 768,
     height: 512,
-    alt: 'Ruke na tastaturi, na laptopu i telefonu je Liro',
+    alt: 'Ruke na tastaturi, na laptopu i telefonu je Liro Business Apps',
   },
   {
     code: 'FOTO-04',
@@ -222,7 +222,7 @@ const entries: AssetEntry[] = [
     site: 'liro',
     width: 320,
     height: 660,
-    alt: 'Odobravanje ulazne fakture u Liru na telefonu',
+    alt: 'Odobravanje ulazne fakture u Liro Business Apps, na telefonu',
     note: 'Telefon: odobravanje ulazne fakture',
   },
   {
@@ -252,7 +252,7 @@ const entries: AssetEntry[] = [
     width: 1200,
     height: 620,
     alt: 'Nalog za plaćanje spreman za slanje banci',
-    note: 'Liro: nalog za plaćanje i izvod banke',
+    note: 'Liro Business Apps: nalog za plaćanje i izvod banke',
   },
   {
     code: 'EKRAN-L07',
@@ -262,7 +262,7 @@ const entries: AssetEntry[] = [
     width: 1200,
     height: 620,
     alt: 'Obračun zarada spreman za potvrdu',
-    note: 'Liro: obračun zarada na pregledu',
+    note: 'Liro Business Apps: obračun zarada na pregledu',
   },
   {
     code: 'EKRAN-L08',
@@ -271,8 +271,8 @@ const entries: AssetEntry[] = [
     site: 'liro',
     width: 1200,
     height: 620,
-    alt: 'Rešenje o godišnjem odmoru potpisano elektronski u Liru',
-    note: 'Liro: dokument iz liro-folia, potpisan kroz liro-bridge',
+    alt: 'Rešenje o godišnjem odmoru potpisano elektronski u Liro Business Apps',
+    note: 'Liro Business Apps: dokument iz Liro Folio, potpisan kroz Liro Bridge',
   },
   {
     code: 'EKRAN-L11',
@@ -281,8 +281,8 @@ const entries: AssetEntry[] = [
     site: 'liro',
     width: 900,
     height: 560,
-    alt: 'liro-bridge potpisuje PDF kvalifikovanim sertifikatom sa kartice',
-    note: 'liro-bridge: kartica prepoznata, dugme Potpiši',
+    alt: 'Liro Bridge potpisuje PDF kvalifikovanim sertifikatom sa kartice',
+    note: 'Liro Bridge: kartica prepoznata, dugme Potpiši',
   },
   {
     code: 'EKRAN-L12',
@@ -291,8 +291,8 @@ const entries: AssetEntry[] = [
     site: 'liro',
     width: 900,
     height: 600,
-    alt: 'Faktura, ugovor, obračunski list i fiskalni račun iz Lira',
-    note: 'Četiri strane iz liro-folia, razložene u lepezu',
+    alt: 'Faktura, ugovor, obračunski list i fiskalni račun iz Liro Business Apps',
+    note: 'Četiri strane iz Liro Folio, razložene u lepezu',
   },
   {
     code: 'EKRAN-L09',
@@ -301,8 +301,8 @@ const entries: AssetEntry[] = [
     site: 'liro',
     width: 1200,
     height: 620,
-    alt: 'Liro kasa sa računom',
-    note: 'Liro kasa',
+    alt: 'Kasa u Liro Business Apps, sa računom',
+    note: 'Kasa u Liro Business Apps',
   },
   {
     code: 'EKRAN-L10',
@@ -311,8 +311,8 @@ const entries: AssetEntry[] = [
     site: 'liro',
     width: 1200,
     height: 620,
-    alt: 'Mesečni izveštaj u Liru',
-    note: 'Liro: mesečni pregled',
+    alt: 'Mesečni izveštaj u Liro Business Apps',
+    note: 'Liro Business Apps: mesečni pregled',
   },
   {
     code: 'LINIJA-L01',
@@ -323,7 +323,7 @@ const entries: AssetEntry[] = [
     width: 640,
     height: 220,
     drawLength: 334,
-    alt: 'Liro povezuje firmu i knjigovođu u oba smera',
+    alt: 'Liro Business Apps povezuje firmu i knjigovođu u oba smera',
   },
   {
     code: 'BROJ-I01',
@@ -343,7 +343,7 @@ const entries: AssetEntry[] = [
     width: 1200,
     height: 620,
     alt: 'Primer mesečnog izveštaja u Liro Business Apps',
-    note: 'Liro: izveštaj sa preporukom',
+    note: 'Liro Business Apps: izveštaj sa preporukom',
   },
   {
     code: 'EKRAN-I03',
@@ -367,8 +367,11 @@ const entries: AssetEntry[] = [
     fallbackFile: '/media/intelligence/broj-n01_intelligence_putanje-odluke_2000.jpg',
     sourceWidth: 2000,
     bleed: true,
-    width: 1200,
-    height: 800,
+    // Drawn in the hero's right column, beside the text, so the display
+    // width is the column's, not the page's. The ratio is the file's own
+    // 2000x1333.
+    width: 640,
+    height: 427,
     alt: 'Od mnogo mogućih ishoda, jedan izračunat kao najbolji',
   },
   {
