@@ -1,3 +1,4 @@
+import { VELJKO, signedByConsultant } from '@/lib/people';
 import { placeholder } from '../helpers';
 import {
   assetSection,
@@ -9,13 +10,11 @@ import {
   form,
   heroBand,
   kbList,
-  peopleSection,
   postList,
   productBand,
   proof,
   prose,
   proseWithHeadings,
-  stats,
   stepLine,
   timelineCards,
   valueCards,
@@ -58,6 +57,71 @@ export const wwwPages: PageBuilder = (refs) => [
       description:
         'Vodimo računovodstvo, zarade i prijave. Uz uslugu dobijate Liro Business Apps, aplikaciju u kojoj fakturu odobrite jednim dodirom.',
     },
+    en: {
+      slug: 'home',
+      title: 'Accounting with the app included',
+      seo: {
+        description:
+          'We keep the books, the payroll and the filings. The service comes with Liro Business Apps, where you approve an invoice with one tap.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Accounting for companies',
+          heading: 'Your books are in order. And you can see it at any time.',
+          lead: 'We keep the books, the payroll and the filings. The service comes with Liro Business Apps, where you approve each invoice with one tap. We do the rest.',
+          primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
+          secondaryCta: { label: 'How we work', href: '/en/accounting' },
+          reassurance:
+            'Three minutes, with a trial balance if you have one. We answer in writing, to your e-mail address, on working days within 24 hours.',
+          asset: 'HERO-01',
+        }),
+        valueCards({
+          heading: 'Why Konfirs',
+          columns: '3',
+          items: [
+            {
+              asset: 'EKRAN-W01',
+              title: 'Liro Business Apps comes free with the service',
+              text: 'Phone, tablet, computer. Approve an invoice with one tap and pay from the app, which is connected to your bank.',
+            },
+            {
+              asset: 'EKRAN-W02',
+              title: 'An office that is open at any hour',
+              text: 'Documents, deadlines and the status of every item, whenever you need them. No waiting for an answer to know where you stand.',
+            },
+            {
+              asset: 'LINIJA-W01',
+              title: 'We handle the move ourselves',
+              text: 'We contact your current accountant. Nothing is deleted until you say so.',
+            },
+          ],
+        }),
+        productBand({
+          heading: 'The whole company in one place.',
+          lead: 'Invoices, payments, payroll and documents, on your phone and on your computer. Free for Konfirs clients, with the service. It also works with your own accountant.',
+          cta: { label: 'See Liro Business Apps', href: LIRO },
+          asset: 'EKRAN-L02',
+        }),
+        assetSection({
+          eyebrow: 'Who keeps your books',
+          heading: 'One company, one accountant who knows its numbers.',
+          intro:
+            'You are not writing to a shared inbox and not explaining yourself from the beginning every time. Your company has its own licensed accountant, and the answer comes in writing, on working days within 24 hours.',
+          bullets: [
+            'One accountant for your company, not a queue',
+            'Answers in writing, so they can be kept and checked',
+            'Expert texts are signed by a licensed accountant, with the membership number',
+          ],
+          asset: 'FOTO-01',
+          side: 'left',
+        }),
+        ctaPanel({
+          heading: 'Send a trial balance, get an offer within 24 hours.',
+          lead: 'No telephone call and no obligation. We answer in writing, to your e-mail address.',
+          cta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
+        }),
+      ],
+    },
     blocks: [
       heroBand({
         label: 'Računovodstvo za privredna društva',
@@ -95,20 +159,18 @@ export const wwwPages: PageBuilder = (refs) => [
         cta: { label: 'Upoznajte Liro Business Apps', href: LIRO },
         asset: 'EKRAN-L02',
       }),
-      peopleSection({
+      assetSection({
         eyebrow: 'Ko vodi Vaše knjige',
-        heading: 'Ovlašćeni računovođe, sa imenom i licencom.',
+        heading: 'Jedna firma, jedan računovođa koji zna njene brojeve.',
         intro:
-          'Svaka firma ima svog računovođu koji zna njene brojeve. Pišete jednoj osobi, a odgovor dobijate pisano, radnim danom u roku od 24 sata.',
-        asset: 'FOTO-01',
-        people: [
-          {
-            key: 'glavni',
-            name: placeholder('IME PREZIME'),
-            role: 'Glavni računovođa, ovlašćeni računovođa',
-          },
-          { key: 'knjigovodja', name: placeholder('IME PREZIME'), role: 'Knjigovođa' },
+          'Ne pišete u zajedničko sanduče i ne objašnjavate svaki put ispočetka. Vaša firma ima svog ovlašćenog računovođu, a odgovor dobijate pisano, radnim danom u roku od 24 sata.',
+        bullets: [
+          'Jedan računovođa za Vašu firmu, ne red čekanja',
+          'Odgovor pisano, da može da se sačuva i proveri',
+          'Stručne tekstove potpisuje ovlašćeni računovođa, sa članskim brojem',
         ],
+        asset: 'FOTO-01',
+        side: 'left',
       }),
       postList({
         heading: 'Iz bloga',
@@ -130,6 +192,116 @@ export const wwwPages: PageBuilder = (refs) => [
     seo: {
       description:
         'Računovodstvo za privredna društva: knjige, PDV, zarade i završni račun, sa aplikacijom Liro Business Apps uz uslugu. Ponuda se pravi po obimu posla.',
+    },
+    en: {
+      slug: 'accounting',
+      title: 'Accounting',
+      seo: {
+        description:
+          'Accounting for companies: books, VAT, payroll and the annual accounts, with Liro Business Apps included. The offer is made for the volume of work.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Accounting',
+          heading: 'Accounting for companies, with the app included.',
+          lead: 'We keep the books, the VAT, the payroll and the annual accounts. In Liro Business Apps you approve an invoice and pay it; everything else is there to look at whenever you want.',
+          primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
+          secondaryCta: { label: 'What one month looks like', href: '#month' },
+        }),
+        timelineCards({
+          anchor: 'month',
+          eyebrow: 'One month with Konfirs',
+          heading: 'You tap twice. The rest is ours.',
+          items: [
+            {
+              asset: 'EKRAN-W03',
+              when: 'Every day',
+              who: 'You',
+              tone: 'you',
+              title: 'An invoice arrives',
+              text: 'You see it on your phone, in Liro Business Apps, and approve it with one tap. You pay from the app.',
+            },
+            {
+              asset: 'DOK-W01',
+              when: 'Through the month',
+              who: 'Konfirs',
+              title: 'We post everything',
+              text: 'Invoices, bank statements and the cash book are posted without you asking or sending.',
+            },
+            {
+              asset: 'EKRAN-W04',
+              when: 'By the 15th',
+              who: 'Konfirs',
+              title: 'VAT and filings',
+              text: 'The filings are ready and submitted before the deadline. You see the status in Liro Business Apps.',
+            },
+            {
+              asset: 'EKRAN-W05',
+              when: 'Before payday',
+              who: 'You',
+              tone: 'you',
+              title: 'You confirm the payroll',
+              text: 'The calculation is finished two days early. You only confirm it in Liro Business Apps.',
+            },
+          ],
+        }),
+        factorList({
+          eyebrow: 'An offer made for you',
+          heading: 'Every company is different, and so is every offer.',
+          intro:
+            'After the questionnaire an accountant reads your trial balance and sends a written offer, on working days within 24 hours. For any work outside the regular bookkeeping you get the scope and the price in writing before it starts.',
+          cta: { label: 'Ask for an offer', href: '/en/upitnik' },
+          listHeading: 'What we look at when we make an offer',
+          items: [
+            {
+              title: 'Volume of documents',
+              text: 'How many invoices, statements and orders go through the books each month.',
+            },
+            {
+              title: 'Employees',
+              text: 'How many, their shifts, travel orders and sick leave.',
+            },
+            {
+              title: 'Complexity',
+              text: 'Imports and exports, several activities, a warehouse, related parties.',
+            },
+          ],
+        }),
+        faq({
+          heading: 'Frequent questions',
+          items: [
+            {
+              question: 'Can we move in the middle of the year?',
+              answer:
+                'Yes, and it is the usual case. We take over the position as at the day of the move and arrange the handover with your previous accountant.',
+            },
+            {
+              question: 'Do I have to use Liro Business Apps?',
+              answer:
+                'No. It comes free with the service, but we keep the books just as well if you send the documents by e-mail.',
+            },
+            {
+              question: 'How do I reach you with a question?',
+              answer:
+                'You write to your own accountant, from Liro Business Apps or by e-mail. We answer in writing, on working days within 24 hours. There is no telephone number, so that every answer stays on record.',
+            },
+            {
+              question: 'How is the price set?',
+              answer:
+                'By the volume of documents, the number of employees and the complexity of the business. You get the price in writing before we start, and it does not change without your written agreement.',
+            },
+            {
+              question: 'How does either side end the engagement?',
+              answer:
+                'With 30 days\u2019 notice, on both sides. In those 30 days we hand over every document and all the data, in a form your next accountant can read, and we charge nothing for the handover.',
+            },
+          ],
+        }),
+        ctaPanel({
+          heading: 'Send a trial balance, get an offer within 24 hours.',
+          cta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
+        }),
+      ],
     },
     blocks: [
       heroBand({
@@ -234,7 +406,14 @@ export const wwwPages: PageBuilder = (refs) => [
           },
           {
             question: 'Radite li sa preduzetnicima?',
-            answer: placeholder('potvrditi: da li se primaju preduzetnici i pod kojim uslovima'),
+            answer:
+              'Da, posebnom uslugom u kojoj sve radimo umesto Vas. Nije isto što i vođenje knjiga privrednom društvu, pa ima svoju stranu.',
+            link: { label: 'Za preduzetnike', href: '/za-preduzetnike' },
+          },
+          {
+            question: 'Kako se raskida saradnja?',
+            answer:
+              'Otkazni rok je 30 dana, sa obe strane. U tom roku predajemo svu dokumentaciju i podatke, u obliku koji novi knjigovođa čita, i za predaju ne naplaćujemo ništa.',
           },
         ],
       }),
@@ -252,11 +431,183 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
+    slug: 'za-preduzetnike',
+    title: 'Za preduzetnike',
+    seo: {
+      title: 'Za preduzetnike, paušalce i one sa knjigama',
+      description:
+        'Usluga u kojoj Konfirs radi sve umesto Vas: prijave, rokovi, limit i papiri. Vi samo odobrite u Liro Business Apps. Bez telefona, sve pisano.',
+    },
+    blocks: [
+      heroBand({
+        label: 'Za preduzetnike',
+        heading: 'Za preduzetnike koji ne žele da misle o knjigovodstvu.',
+        lead: 'Ne vodimo Vam knjige pa da Vas onda zovemo kad nešto treba. Radimo sve umesto Vas, a Vi u Liro Business Apps odobrite ono što samo Vi možete da odobrite.',
+        primaryCta: { label: 'Popunite upitnik', href: '/upitnik?entity=preduzetnik' },
+        secondaryCta: { label: 'Paušal ili knjige', href: '/pausal-ili-doo' },
+        reassurance:
+          'Bez telefona i bez zakazivanja. Sve ide pisano, a odgovor dobijate radnim danom u roku od 24 sata.',
+      }),
+      valueCards({
+        eyebrow: 'Podela posla',
+        heading: 'Mi radimo. Vi samo odobrite u Liro Business Apps.',
+        intro:
+          'Ovo je cela podela, bez sitnih slova. Sve sa leve strane je naš posao i naša odgovornost.',
+        columns: '2',
+        items: [
+          {
+            title: 'Mi radimo',
+            text: 'Knjigu prihoda ili poslovne knjige, poreske prijave i doprinose, rokove i uplatnice, praćenje limita, prijave i odjave radnika, putne naloge, dopise Poreskoj upravi, i komunikaciju sa Vašim starim knjigovođom pri prelasku.',
+          },
+          {
+            title: 'Vi radite',
+            text: 'Otvorite Liro Business Apps kad Vam javi i odobrite ono što samo Vi možete: fakturu, plaćanje, obračun. To je sve. Ako ništa ne treba, ne javljamo se.',
+          },
+        ],
+      }),
+      stepLine({
+        eyebrow: 'Kako počinjemo',
+        heading: 'Tri koraka, i preuzimamo.',
+        items: [
+          {
+            title: 'Upitnik',
+            text: 'Upišete PIB ili matični broj i čime se bavite. Traje par minuta, sa telefona.',
+          },
+          {
+            title: 'Pisana ponuda',
+            text: 'Radnim danom u roku od 24 sata pišemo šta preuzimamo i koliko to košta kod Vas.',
+          },
+          {
+            title: 'Prelazak preuzimamo mi',
+            text: 'Javljamo se starom knjigovođi, preuzimamo papire i otvaramo Vam Liro Business Apps.',
+          },
+        ],
+      }),
+      faq({
+        eyebrow: 'Česta pitanja',
+        heading: 'Ono što preduzetnici pitaju pre nego što pređu.',
+        items: [
+          {
+            question: 'Paušal ili knjige, šta je za mene?',
+            answer:
+              'Zavisi od prihoda, delatnosti i troškova koje imate. Na strani Paušal ili knjige stoji račun na Vašim brojevima, a u ponudi Vam pišemo šta bismo mi uzeli i zašto.',
+          },
+          {
+            question: 'Šta ako pređem limit?',
+            answer:
+              'Limit pratimo mi i javljamo pre nego što se pređe, a ne posle. U Liro Business Apps vidite koliko ste prihodovali i kojim tempom idete do kraja godine.',
+          },
+          {
+            question: 'Šta je test samostalnosti i da li me se tiče?',
+            answer:
+              'Tiče se Vas ako radite pretežno za jednog naručioca. Prolazimo kroz devet kriterijuma sa Vama i pišemo gde stojite, pre nego što to uradi Poreska uprava.',
+          },
+          {
+            question: 'Kako izgleda prelazak sa sadašnjeg knjigovođe?',
+            answer:
+              'Vi ne zovete nikoga. Tražimo od Vas jedno ovlašćenje, pa se mi javljamo njemu, preuzimamo knjige i prijave i proveravamo šta je predato. Ako nešto nedostaje, pišemo Vam šta smo našli.',
+          },
+          {
+            question: 'Da li ću morati da zovem telefonom?',
+            answer:
+              'Ne. Nemamo telefon za podršku i to je odluka. Sve ide pisano, pa odgovor možete da sačuvate i pročitate ponovo kroz godinu dana.',
+          },
+          {
+            question: 'Koliko to košta?',
+            answer:
+              'Cenovnik ne postoji, jer se preduzetnici jako razlikuju po broju faktura i po tome da li imaju zaposlene. Cenu pišemo u ponudi, pošto vidimo čime se bavite i koliki je obim.',
+          },
+        ],
+      }),
+      ctaPanel({
+        heading: 'Popunite upitnik i prestanite da mislite o ovome.',
+        lead: 'Par minuta sa telefona. Ponudu dobijate pisano, radnim danom u roku od 24 sata.',
+        cta: { label: 'Popunite upitnik', href: '/upitnik?entity=preduzetnik' },
+      }),
+    ],
+  },
+
+  {
+    site: 'www',
     slug: 'administracija',
     title: 'Administracija',
     seo: {
       description:
         'Osnivanje firme, registracije i prijave, kadrovska evidencija i papirologija koja ide uz poslovanje. Sve pisano, sa rokom koji se zna.',
+    },
+    en: {
+      slug: 'administration',
+      title: 'Administration and company formation',
+      seo: {
+        description:
+          'Company formation, registrations and filings, employment records and the paperwork a business carries. All in writing, with a date you can count on.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Administration',
+          heading: 'The paperwork a company carries, without you queueing for it.',
+          lead: 'Company formation, changes at the business register, employee registrations, employment records and the decisions a company has to hold. We do the work, you sign.',
+          primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
+          reassurance:
+            'We answer in writing, to your e-mail address, on working days within 24 hours.',
+        }),
+        valueCards({
+          heading: 'What we do',
+          columns: '3',
+          items: [
+            {
+              title: 'Formation and changes',
+              text: 'The founding act, registration at the business register, the tax number and the tax status. Later changes to the data and the activity.',
+            },
+            {
+              title: 'Employees',
+              text: 'Registrations and deregistrations, contracts, leave decisions and the records an inspection asks for.',
+            },
+            {
+              title: 'Decisions and acts',
+              text: 'The decisions a company has to hold, prepared for signature, each with what it is for.',
+            },
+          ],
+        }),
+        assetSection({
+          eyebrow: 'Company formation',
+          heading: 'From the choice of form to the registration decision.',
+          intro:
+            'The form and the tax status decide what you pay for years. So we talk about what you are planning first, and register afterwards.',
+          asset: 'DOK-W02',
+          side: 'right',
+          bullets: [
+            'The choice of form, with the numbers for your case',
+            'The founding act, the decisions and the filings',
+            'Registration at the business register and the tax status',
+            'Opening the bank account and the first outgoing document',
+          ],
+        }),
+        faq({
+          heading: 'Frequent questions',
+          items: [
+            {
+              question: 'How long does forming a company take?',
+              answer:
+                'It depends on the register and on whether the papers are complete. Tell us what you are planning and you get, in writing, how long your case takes in our experience and what usually holds it up. We tell you the day the application went in and the day the decision arrives.',
+            },
+            {
+              question: 'Can I form a company without coming here?',
+              answer:
+                'It depends on what you can sign with. Tell us where you are and whether you hold a qualified electronic certificate, and we will write back with the shortest route and exactly what you have to sign.',
+            },
+            {
+              question: 'Do I need a company stamp?',
+              answer:
+                'A stamp is not required by law. Some banks and public companies still ask for one in practice.',
+            },
+          ],
+        }),
+        ctaPanel({
+          heading: 'Tell us what you need, and get the date and the price in writing.',
+          cta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
+        }),
+      ],
     },
     blocks: [
       heroBand({
@@ -318,10 +669,15 @@ export const wwwPages: PageBuilder = (refs) => [
       faq({
         heading: 'Česta pitanja',
         items: [
-          { question: 'Koliko traje osnivanje?', answer: placeholder('rok, potvrditi') },
+          {
+            question: 'Koliko traje osnivanje?',
+            answer:
+              'Rok zavisi od APR-a i od toga da li je dokumentacija potpuna. Kad nam kažete šta planirate, dobijate pisano koliko po našem iskustvu traje Vaš slučaj i šta ga najčešće zadržava. Dan podnošenja prijave i rešenje javljamo Vam istog dana kad se dese.',
+          },
           {
             question: 'Mogu li da osnujem firmu bez dolaska?',
-            answer: placeholder('odgovor zavisi od načina potpisivanja, potvrditi'),
+            answer:
+              'Zavisi od toga čime možete da potpišete. Recite nam gde se nalazite i da li imate kvalifikovani elektronski sertifikat, pa Vam pisano kažemo koji je put najkraći i šta tačno treba da potpišete.',
           },
           {
             question: 'Da li mi treba pečat?',
@@ -472,6 +828,13 @@ export const wwwPages: PageBuilder = (refs) => [
           { title: 'Sa rokom', text: 'Kažite do kada Vam treba, da znamo da li možemo.' },
         ],
       }),
+      prose({
+        heading: 'Ko potpisuje odgovor',
+        paragraphs: [
+          `Odgovor potpisuje ${signedByConsultant}. Isti čovek je i ovlašćeni računovođa, članski broj ${VELJKO.membership}, pa iza odgovora stoji i knjigovodstvena strana, a ne samo mišljenje.`,
+        ],
+        variant: 'callout',
+      }),
       form({
         anchor: 'pitanje',
         heading: 'Vaše pitanje',
@@ -616,10 +979,15 @@ export const wwwPages: PageBuilder = (refs) => [
       faq({
         heading: 'Česta pitanja',
         items: [
-          { question: 'Koliko traje osnivanje?', answer: placeholder('rok, potvrditi') },
+          {
+            question: 'Koliko traje osnivanje?',
+            answer:
+              'Rok zavisi od APR-a i od toga da li je dokumentacija potpuna. Kad nam kažete šta planirate, dobijate pisano koliko po našem iskustvu traje Vaš slučaj i šta ga najčešće zadržava. Dan podnošenja prijave i rešenje javljamo Vam istog dana kad se dese.',
+          },
           {
             question: 'Mogu li da osnujem firmu bez dolaska?',
-            answer: placeholder('odgovor zavisi od načina potpisivanja, potvrditi'),
+            answer:
+              'Zavisi od toga čime možete da potpišete. Recite nam gde se nalazite i da li imate kvalifikovani elektronski sertifikat, pa Vam pisano kažemo koji je put najkraći i šta tačno treba da potpišete.',
           },
           {
             question: 'Šta posle registracije?',
@@ -729,8 +1097,12 @@ export const wwwPages: PageBuilder = (refs) => [
         ],
       }),
       prose({
+        heading: 'Uslovi',
         paragraphs: [
-          placeholder('Uslovi i naknada za predaju portfelja, potvrditi sa Veljkom pre objave.'),
+          'Uslove i naknadu za predaju portfelja dajemo pisano, na zahtev. Tako stoje na papiru pre nego što se bilo šta dogovori, i tako ih možete pokazati nekome kome verujete.',
+          placeholder(
+            'Tačni uslovi i naknada za predaju portfelja, koje Veljko potvrđuje pre nego što se upišu umesto ove rečenice.',
+          ),
         ],
         variant: 'callout',
       }),
@@ -841,6 +1213,11 @@ export const wwwPages: PageBuilder = (refs) => [
         series: refs.series['www/petak-pitanja'],
         count: 12,
       }),
+      prose({
+        heading: 'Ko potpisuje odgovor',
+        paragraphs: [`Svaki odgovor potpisuje ${signedByConsultant}.`],
+        variant: 'callout',
+      }),
     ],
   },
 
@@ -856,7 +1233,7 @@ export const wwwPages: PageBuilder = (refs) => [
       heroBand({
         label: 'Znanje',
         heading: 'Otvoreni alati koje preporučujemo.',
-        lead: 'Mala firma ne mora da plaća sve. Ovde su alati koje koristimo ili preporučujemo, sa onim za šta su dobri i gde im je granica.',
+        lead: 'Mala firma ne mora da plaća sve. Preporuku alata dajemo pisano, za Vaš slučaj: čemu služi, gde mu je granica i šta Vas čeka kad firma poraste.',
         primaryCta: { label: 'Pišite nam', href: '/kontakt' },
       }),
       valueCards({
@@ -875,6 +1252,12 @@ export const wwwPages: PageBuilder = (refs) => [
             title: placeholder('naziv alata'),
             text: placeholder('za šta služi i gde mu je granica'),
           },
+        ],
+      }),
+      prose({
+        heading: 'Kako do preporuke',
+        paragraphs: [
+          'Spisak alata ne objavljujemo dok ne stoji iza njega naše iskustvo sa svakim od njih. Dotle pitajte: opišite čime se firma bavi i šta Vam treba, pa dobijate predlog pisano, sa onim gde alat prestaje da bude dovoljan.',
         ],
       }),
       prose({
@@ -941,7 +1324,18 @@ export const wwwPages: PageBuilder = (refs) => [
           },
           {
             heading: 'Koliko ih čuvamo',
-            paragraphs: [placeholder('rokovi čuvanja po vrsti podatka, potvrditi')],
+            paragraphs: [
+              'Podatke čuvamo dok traje saradnja, a posle nje onoliko koliko nalažu poreski i računovodstveni propisi za tu vrstu dokumenta. Upite koji ne postanu saradnja brišemo kad prestanu da nam trebaju za odgovor.',
+              'Tačne rokove po vrsti podatka dajemo pisano, na zahtev, na office@konfirs.com.',
+            ],
+          },
+          {
+            heading: 'Rokovi čuvanja po vrsti podatka',
+            paragraphs: [
+              placeholder(
+                'Tabela rokova čuvanja po vrsti podatka, koju Veljko potvrđuje pre nego što stane na javnu stranicu umesto rečenice da rokove dajemo na zahtev.',
+              ),
+            ],
           },
           {
             heading: 'Vaša prava',
@@ -978,6 +1372,13 @@ export const wwwPages: PageBuilder = (refs) => [
             heading: 'Saradnja',
             paragraphs: [
               'Obaveze nastaju iz pisane ponude koju prihvatite, a ne iz sadržaja na sajtu.',
+            ],
+          },
+          {
+            heading: 'Trajanje i otkaz',
+            paragraphs: [
+              'Pretplate traju do kraja plaćenog perioda i tu prestaju. Nema otkaznog roka i nema automatskog produženja koje ne potvrdite.',
+              'Knjigovodstvo ima otkazni rok od 30 dana. U tom roku predajemo svu dokumentaciju i podatke, bez naknade za predaju.',
             ],
           },
         ],
@@ -1103,14 +1504,6 @@ export const wwwPages: PageBuilder = (refs) => [
         secondaryCta: { label: 'Pretražite bazu', href: '/pretraga' },
       }),
       kbList({ heading: 'Najnoviji unosi', limit: 12 }),
-      stats({
-        heading: 'Šta je unutra',
-        items: [
-          { value: placeholder('broj'), label: 'mišljenja i rešenja' },
-          { value: placeholder('broj'), label: 'tema' },
-          { value: placeholder('broj'), label: 'dokumenata za pretplatnike' },
-        ],
-      }),
       ctaPanel({
         heading: 'Pretplata na bazu znanja',
         lead: 'Otkazuje se u svakom trenutku. Bez automatskog obnavljanja bez Vaše potvrde.',

@@ -23,6 +23,12 @@ export const EVENT_KINDS = [
   'newsletter_unsubscribed',
   'order_placed',
   'subscription_activated',
+  // Liro Business Apps has no trial account; the public demo is what a
+  // visitor opens before they buy, and this is the click that says so.
+  'liro_demo_opened',
+  // The questionnaire is the only conversion on konfirs.com, so it is
+  // counted under its own name rather than among every other form.
+  'upitnik_submitted',
 ] as const;
 
 export type EventKind = (typeof EVENT_KINDS)[number];
@@ -42,4 +48,8 @@ export const AGGREGATE_SAFE: ReadonlySet<EventKind> = new Set([
   // where there is never a session; they carry no person, only a count.
   'newsletter_confirmed',
   'newsletter_unsubscribed',
+  // Both say what the site did, not who did it: one is a click on a public
+  // demo, the other a count of questionnaires by company type.
+  'liro_demo_opened',
+  'upitnik_submitted',
 ]);

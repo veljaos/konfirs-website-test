@@ -96,6 +96,10 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
           title: page.en.title,
           slug: page.en.slug,
           blocks: page.en.blocks as never,
+          seo: page.en.seo,
+          // Veljko reads the English before it counts as finished. The note
+          // is localized, so it marks the translation and not the page.
+          reviewNote: 'Draft, for Veljko\u2019s review.',
           _status: 'published',
         },
         overrideAccess: true,

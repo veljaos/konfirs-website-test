@@ -669,6 +669,8 @@ interface SeedPost {
   series?: string;
   seriesOrder?: number;
   cta: string;
+  /** 'answer' for Petak pitanja, Jedno pitanje and the Intelligence archive. */
+  signedAs?: 'expert' | 'answer';
   body: { heading?: string; paragraphs: string[] }[];
   faq?: { question: string; answer: string }[];
   validityNote?: string;
@@ -683,7 +685,7 @@ const POSTS: SeedPost[] = [
     excerpt:
       'Paušal nije uvek jeftiniji. Gde je granica, i koji podaci su potrebni da bi se odluka donela sa brojevima.',
     category: 'www/pausal',
-    cta: 'intake',
+    cta: 'preduzetnik',
     validityNote: 'Važi za 2027.',
     body: [
       {
@@ -785,7 +787,7 @@ const POSTS: SeedPost[] = [
     tldr: 'Liro Business Apps vodi operativu: fakture, zalihe, naplatu. Knjige, prijave i odgovornost ostaju kod knjigovođe. Tako oba posla rade ono što najbolje umeju.',
     excerpt: 'Granica između softvera i kancelarije, i zašto je dobro što postoji.',
     category: 'liro/proizvod',
-    cta: 'liro-trial',
+    cta: 'liro',
     body: [
       {
         paragraphs: [
@@ -801,7 +803,7 @@ const POSTS: SeedPost[] = [
     tldr: 'Uvoz ide u tri koraka: mapiranje kolona, provera i potvrda. Ništa se ne upisuje pre nego što vidite šta će biti upisano.',
     excerpt: 'Kako izgleda prelazak sa tabela na Liro Business Apps, i šta se proverava pre upisa.',
     category: 'liro/proizvod',
-    cta: 'liro-trial',
+    cta: 'liro',
     body: [
       {
         paragraphs: [
@@ -819,6 +821,7 @@ const POSTS: SeedPost[] = [
       'Zašto usluga ima oblik jednog pitanja, i kako se pitanje postavlja da bi odgovor bio upotrebljiv.',
     category: 'intelligence/analitika',
     cta: 'one-question',
+    signedAs: 'answer',
     body: [
       {
         paragraphs: [
@@ -887,6 +890,7 @@ async function seedPosts(payload: Payload, ids: TaxonomyIds): Promise<void> {
         series: post.series ? ids.series[post.series] : undefined,
         seriesOrder: post.seriesOrder,
         cta: post.cta,
+        signedAs: post.signedAs ?? 'expert',
         faq: post.faq ?? [],
         validityNote: post.validityNote,
         publishedAt: daysFromNow(-offset),

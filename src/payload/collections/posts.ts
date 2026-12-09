@@ -116,6 +116,23 @@ export const Posts: CollectionConfig = {
       ],
     },
     {
+      // Which capacity the author signed in. An expert text carries the
+      // licence number, which is the part a reader can check; an answer to a
+      // business question is not an accountant's opinion and does not.
+      name: 'signedAs',
+      type: 'select',
+      defaultValue: 'expert',
+      options: [
+        { label: 'Expert text, with the licence', value: 'expert' },
+        { label: 'Answer, signed as a consultant', value: 'answer' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'An answer is signed with the author\u2019s answer title and without the licence numbers. Petak pitanja, Jedno pitanje and the Intelligence archive are answers.',
+      },
+    },
+    {
       name: 'cta',
       type: 'select',
       defaultValue: 'intake',
@@ -123,7 +140,8 @@ export const Posts: CollectionConfig = {
         { label: 'Questionnaire', value: 'intake' },
         { label: 'Free books review', value: 'books-review' },
         { label: 'One question', value: 'one-question' },
-        { label: 'Liro trial', value: 'liro-trial' },
+        { label: 'Za preduzetnike', value: 'preduzetnik' },
+        { label: 'Liro Business Apps', value: 'liro' },
         { label: 'Trial report', value: 'trial-report' },
         { label: 'Newsletter', value: 'newsletter' },
         { label: 'None', value: 'none' },

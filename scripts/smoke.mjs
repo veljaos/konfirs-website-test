@@ -163,8 +163,35 @@ const CHECKS = [
   [W, '/upitnik?pismo=cir', 200],
   [L, '/?pismo=cir', 200],
   [N, '/recnik?pismo=cir', 200],
-  [I, '/studije/da-li-se-isplati-drugi-lokal?pismo=cir', 200],
+  // A seeded case study is not confirmed, so its own page answers 404 outside
+  // preview: an unconfirmed study is never shown to a visitor. The Cyrillic
+  // check that used to live here moves to an article that is published.
+  [I, '/studije/da-li-se-isplati-drugi-lokal?pismo=cir', 404],
+  [I, '/blog/jedno-pitanje-i-zasto-samo-jedno?pismo=cir', 200],
   [A, '/kursevi?pismo=cir', 200],
+
+  // English is offered page by page, so three things have to hold: a page that
+  // was translated answers on its English slug, a code route answers in
+  // English, and a document that was never translated still answers under
+  // `/en/` with its Serbian text rather than 404.
+  ['The same pages in English'],
+  [W, '/en/home', 200],
+  [W, '/en/accounting', 200],
+  [W, '/en/administration', 200],
+  [W, '/en/for-foreigners', 200],
+  [W, '/en/upitnik', 200],
+  [L, '/en/home', 200],
+  [L, '/en/pricing', 200],
+  [L, '/en/demo', 200],
+  [N, '/en/home', 200],
+  [N, '/en/trial-report', 200],
+  [N, '/en/recnik', 200],
+  [N, '/en/recnik/likvidnost', 200],
+  [I, '/en/home', 200],
+  [I, '/en/methods', 200],
+  [I, '/en/one-question', 200],
+  [I, '/en/finance-director', 200],
+  [L, '/en/pricing-in-serbian', 404],
 
   ['Pages the redesign removed'],
   [W, '/cenovnik', 404],

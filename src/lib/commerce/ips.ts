@@ -94,6 +94,32 @@ export function reference00(reference: string): string {
   return `00${reference.replace(/[\s|]/g, '')}`;
 }
 
+/**
+ * The purpose field, `S`, for a document that has a number.
+ *
+ * The decision gives `S` 35 characters on one line, and a sentence plus a
+ * document number is often longer than that. When both fit, both are written.
+ * When they do not, what is dropped depends on whether the number is written
+ * elsewhere in the same code: under `RO` it already is, so the words are kept
+ * and the number goes; with no reference the number is the only thing that
+ * lets a payment be recognised, so the number is kept and the words go.
+ *
+ * Trimming to 35 at the end is a last resort for a purpose that is long all
+ * by itself. It is not silent: `ipsProblems` would have flagged the untrimmed
+ * value, and the settings screen says so before an invoice is issued.
+ */
+export function ipsPurpose(
+  text: string,
+  documentNumber: string,
+  numberIsInReference: boolean,
+): string {
+  const words = text.trim();
+  const number = documentNumber.trim();
+  const both = `${words} ${number}`.trim();
+  if (both.length <= 35) return both;
+  return (numberIsInReference ? words : number).slice(0, 35);
+}
+
 const TAGS = ['K', 'V', 'C', 'R', 'N', 'I', 'P', 'SF', 'S', 'RO'] as const;
 
 /**

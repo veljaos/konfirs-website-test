@@ -1,4 +1,4 @@
-import { IPS_DEFAULT_PAYMENT_CODE, ipsAccount, ipsPayload, reference97 } from './ips';
+import { IPS_DEFAULT_PAYMENT_CODE, ipsAccount, ipsPayload, ipsPurpose, reference97 } from './ips';
 import type { BillingDetails } from '@/payload/globals/billing';
 
 /**
@@ -80,8 +80,7 @@ export function buildProforma(input: ProformaInput): Proforma {
   const accountDigits = billing.bankAccount ? ipsAccount(billing.bankAccount) : null;
   const reference = proformaReference(input.number);
 
-  const purposeText = `${(billing.purpose ?? 'Pretplata').trim()} ${input.number}`;
-  const purpose = purposeText.length <= 35 ? purposeText : input.number;
+  const purpose = ipsPurpose(billing.purpose ?? 'Pretplata', input.number, reference !== null);
 
   // The company is outside VAT until it says otherwise, so the amount on the
   // plan is the amount that is paid. When it is inside, the plan's price is

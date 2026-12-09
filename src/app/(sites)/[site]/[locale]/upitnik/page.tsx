@@ -5,6 +5,7 @@ import { Questionnaire } from '@/components/forms/questionnaire';
 import { FocusShell } from '@/components/shell/focus-shell';
 import { asksFor } from '@/lib/forms/asks';
 import { LEAD_KIND_META, isLeadKind, type LeadKind } from '@/lib/forms/kinds';
+import { isEntityKind, type EntityKind } from '@/lib/forms/schemas';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { requireRoute, serves } from '@/lib/routes';
@@ -41,6 +42,9 @@ export default async function QuestionnairePage({
   const query = await searchParams;
   const t = await getTranslations('intake');
   const kind = presetKind(first(query.kind));
+  // Za preduzetnike opens the form already knowing who is filling it in, so
+  // the first step is a confirmation rather than a question.
+  const entity = presetEntity(first(query.entity));
 
   return (
     <FocusShell note={t('kept')} className="bg-surface-sunken">
@@ -52,6 +56,7 @@ export default async function QuestionnairePage({
         privacyHref={privacyUrl(site, locale)}
         accountHref={localePath('/nalog/upiti', locale)}
         sourceUrl={`${siteOrigin(site)}${localePath('/upitnik', locale)}`}
+        entity={entity}
       />
     </FocusShell>
   );
@@ -66,6 +71,11 @@ function presetKind(asked: string | undefined): LeadKind {
   if (!isLeadKind(asked)) return 'intake';
   const meta = LEAD_KIND_META[asked];
   return meta.shape === 'questionnaire' && meta.site === 'www' ? asked : 'intake';
+}
+
+/** `?entity=` comes from a link too, so only a value we know is honoured. */
+function presetEntity(asked: string | undefined): EntityKind {
+  return isEntityKind(asked) ? asked : 'doo';
 }
 
 function first(value: string | string[] | undefined): string | undefined {

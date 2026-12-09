@@ -222,6 +222,23 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
     meta: { kind, leadId: lead.id, files: files.length },
   });
 
+  // The questionnaire is the only conversion on konfirs.com, so it is also
+  // counted under its own name, with what the offer will have to answer:
+  // who is asking, how big they are, and what they came for.
+  if (kind === 'intake') {
+    await track({
+      kind: 'upitnik_submitted',
+      site,
+      path: typeof values.sourceUrl === 'string' ? values.sourceUrl : undefined,
+      meta: {
+        entity: typeof values.entity === 'string' ? values.entity : 'doo',
+        employees: typeof values.employees === 'string' ? values.employees : null,
+        need: typeof values.need === 'string' ? values.need : null,
+        files: files.length,
+      },
+    });
+  }
+
   return { status: 'success', reference: String(lead.id) };
 }
 

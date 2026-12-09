@@ -21,7 +21,7 @@ export const LEAD_KINDS = [
   'cfo',
   'diagnostics',
   'trial-report',
-  'liro-trial',
+  'liro',
   'liro-partner',
   'academy-interest',
   'friday-question',
@@ -104,9 +104,9 @@ export const LEAD_KIND_META: Record<LeadKind, LeadKindMeta> = {
     takesFiles: true,
     shape: 'short',
   },
-  'liro-trial': {
-    kind: 'liro-trial',
-    label: 'Liro, probni period',
+  liro: {
+    kind: 'liro',
+    label: 'Liro Business Apps, upit',
     site: 'liro',
     takesFiles: false,
     shape: 'short',

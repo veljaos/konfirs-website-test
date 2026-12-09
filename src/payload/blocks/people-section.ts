@@ -19,6 +19,12 @@ export const PeopleSectionBlock: Block = {
         { name: 'key', type: 'text', required: true },
         { name: 'name', type: 'text', localized: true, required: true },
         { name: 'role', type: 'text', localized: true },
+        {
+          name: 'note',
+          type: 'textarea',
+          localized: true,
+          admin: { description: 'One or two sentences: education, and what qualifies them.' },
+        },
       ],
     },
     anchorField,

@@ -7,6 +7,8 @@ export interface PersonLine {
   key: string;
   name: string;
   role?: string | null;
+  /** What qualifies them, in a sentence or two. Absent until it is written. */
+  note?: string | null;
 }
 
 /**
@@ -45,10 +47,13 @@ export function PeopleSection({
           {people.length ? (
             <ul className="m-0 flex list-none flex-wrap gap-8 p-0 pt-2">
               {people.map((person) => (
-                <li key={person.key} className="flex flex-col gap-0.5">
+                <li key={person.key} className="flex max-w-[28rem] flex-col gap-0.5">
                   <span className="text-lead text-ink font-semibold">{person.name}</span>
                   {person.role ? (
                     <span className="text-small text-ink-muted">{person.role}</span>
+                  ) : null}
+                  {person.note ? (
+                    <span className="text-small text-ink-body pt-2">{person.note}</span>
                   ) : null}
                 </li>
               ))}

@@ -50,9 +50,27 @@ export const Pages: CollectionConfig = {
     slugField(),
     placeholderField(),
     {
+      // Per language, unlike `placeholderNote`: a page can be finished in
+      // Serbian and still be a draft translation in English. Shown in the
+      // admin only, never to a visitor.
+      name: 'reviewNote',
+      type: 'text',
+      localized: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'What is still open in this language. A translation nobody has read yet says so here.',
+      },
+    },
+    {
+      // Localized, because a translation is not the same sections with other
+      // words in them: an English page may carry fewer, and it has to be able
+      // to. Without this, writing the English version overwrote the Serbian
+      // one, since one set of rows would be shared by both languages.
       name: 'blocks',
       type: 'blocks',
       label: 'Sections',
+      localized: true,
       minRows: 1,
       blocks: pageBlocks,
       admin: { initCollapsed: false },

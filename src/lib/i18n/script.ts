@@ -72,6 +72,7 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'profile',
   'cadence',
   'cta',
+  'signedAs',
   'tone',
   'level',
   'type',

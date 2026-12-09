@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload';
 import { adminOnly, editorOrAdmin } from '../access';
-import { ipsAccount, ipsProblems, ipsPayload } from '../../lib/commerce/ips';
+import { ipsAccount, ipsProblems, ipsPayload, ipsPurpose } from '../../lib/commerce/ips';
 
 /**
  * What a pro forma invoice has to say, and the account it asks to be paid on.
@@ -165,7 +165,10 @@ export function billingProblems(billing: BillingDetails): string[] {
     payee: [billing.companyName, billing.city].filter(Boolean).join('\n'),
     amount: 4800,
     paymentCode: billing.paymentCode ?? undefined,
-    purpose: `${billing.purpose ?? 'Pretplata'} PF-2027-0001`,
+    // The same rule a real pro forma follows, so the check here agrees with
+    // what gets printed: a pro forma carries its number under RO as well.
+    purpose: ipsPurpose(billing.purpose ?? 'Pretplata', 'PF-2027-0001', true),
+    reference: '9716320270001',
   });
   if (missing.length === 0 && !example) {
     problems.push('An IPS QR code cannot be built from these details.');

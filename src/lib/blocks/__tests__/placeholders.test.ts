@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import {
+  hasPlaceholder,
+  publicBlock,
+  publicRichText,
+  publicRows,
+  publicText,
+  PLACEHOLDER_MARK,
+} from '../placeholders';
+
+const mark = (text: string): string => `${PLACEHOLDER_MARK} ${text}`;
+
+function doc(...paragraphs: string[]) {
+  return {
+    root: {
+      type: 'root',
+      children: paragraphs.map((text) => ({
+        type: 'paragraph',
+        children: [{ type: 'text', text }],
+      })),
+    },
+  } as never;
+}
+
+describe('hasPlaceholder', () => {
+  it('finds the mark however deep it is', () => {
+    expect(hasPlaceholder(mark('a price'))).toBe(true);
+    expect(hasPlaceholder({ a: { b: [{ c: mark('x') }] } })).toBe(true);
+    expect(hasPlaceholder({ a: 'Cena', b: [1, 2, null] })).toBe(false);
+  });
+});
+
+describe('publicText', () => {
+  it('keeps real copy and drops marked copy', () => {
+    expect(publicText('Cenovnik', false)).toBe('Cenovnik');
+    expect(publicText(mark('potvrditi'), false)).toBeNull();
+  });
+
+  it('shows everything in the preview', () => {
+    expect(publicText(mark('potvrditi'), true)).toBe(mark('potvrditi'));
+  });
+});
+
+describe('publicRows', () => {
+  it('drops the rows that are still placeholders', () => {
+    const rows = [{ title: 'Stvarno' }, { title: mark('ime klijenta') }];
+    expect(publicRows(rows, false)).toEqual([{ title: 'Stvarno' }]);
+    expect(publicRows(rows, true)).toHaveLength(2);
+  });
+});
+
+describe('publicRichText', () => {
+  it('drops a marked paragraph and keeps the rest', () => {
+    const out = publicRichText(doc('Prvi pasus.', mark('ovde ide primer')), false);
+    expect((out?.root as unknown as { children: unknown[] }).children).toHaveLength(1);
+  });
+
+  it('comes back empty when there was nothing else', () => {
+    expect(publicRichText(doc(mark('ceo tekst')), false)).toBeNull();
+  });
+
+  it('is the stored document when nothing is marked', () => {
+    const state = doc('Prvi pasus.');
+    expect(publicRichText(state, false)).toBe(state);
+  });
+});
+
+describe('publicBlock', () => {
+  it('quiets a marked field and keeps the section', () => {
+    const out = publicBlock(
+      { blockType: 'faq', heading: 'Pitanja', note: mark('proveriti') },
+      false,
+    );
+    expect(out).toEqual({ blockType: 'faq', heading: 'Pitanja' });
+  });
+
+  it('drops a section whose every row was a placeholder', () => {
+    const out = publicBlock(
+      { blockType: 'caseStudyList', caseStudies: [{ title: mark('ime firme') }] },
+      false,
+    );
+    expect(out).toBeNull();
+  });
+
+  it('keeps a section that still has one real row', () => {
+    const out = publicBlock(
+      { blockType: 'faq', items: [{ question: 'A?', answer: 'B.' }, { question: mark('x') }] },
+      false,
+    );
+    expect((out?.items as unknown[]).length).toBe(1);
+  });
+
+  it('drops a section whose article was nothing but placeholders', () => {
+    expect(publicBlock({ blockType: 'prose', content: doc(mark('tekst')) }, false)).toBeNull();
+  });
+
+  it('changes nothing in the preview', () => {
+    const block = { blockType: 'faq', heading: mark('x'), items: [] };
+    expect(publicBlock(block, true)).toBe(block);
+  });
+});

@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { draftMode } from 'next/headers';
 import type { BasePayload, Where } from 'payload';
+import { BUNDLED_TABLE, holidayTable, parseHolidays, type Holidays } from '@/lib/deadlines';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import type { SiteKey } from '@/lib/site';
 import { payloadClient } from './client';
@@ -31,7 +32,7 @@ type Doc = Record<string, unknown> & { id: string | number };
  * Outside a request, in the seed script or a test, there is no store at all
  * and the answer is simply no.
  */
-const previewing = cache(async (): Promise<boolean> => {
+export const previewing = cache(async (): Promise<boolean> => {
   try {
     return (await draftMode()).isEnabled;
   } catch {
@@ -80,32 +81,36 @@ export const siteSettings = cache(async (site: SiteKey, locale: Locale) => {
 });
 
 /**
- * A page by host and slug.
+ * One document by slug, in a locale that may not have been written.
  *
  * A slug is localized, so a document translated into English has an English
  * address. A document that has not been translated has no slug in that
  * locale, and asking for it by its Serbian address would find nothing. So the
  * lookup falls back: find it by the default locale's slug, then read it in
  * the locale asked for, where Payload fills the untranslated fields from the
- * default locale. Every address therefore works in every locale, which is
- * what the hreflang tags already promise.
+ * default locale.
+ *
+ * It is one function because every section needs the same answer. Pages had
+ * this fallback and the glossary did not, so `/en/recnik` listed its entries
+ * by their Serbian slugs and every one of those links answered 404. An
+ * English reader who follows a link into an untranslated section gets the
+ * Serbian text, which is the honest outcome and the one the hreflang tags
+ * already promise.
  */
-export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Locale) => {
+async function bySlugInLocale(
+  collection: string,
+  where: Where,
+  locale: Locale,
+  depth: number,
+): Promise<Doc | null> {
   const payload = await payloadClient();
   const draft = await previewing();
-  const where: Where = {
-    and: [
-      { site: { equals: site } },
-      { slug: { equals: slug } },
-      ...(await publishedOnly(payload, 'pages')),
-    ],
-  };
 
   const found = await payload.find({
-    collection: 'pages',
-    where,
+    collection: collection as never,
+    where: where as never,
     locale,
-    depth: 3,
+    depth,
     limit: 1,
     draft,
     overrideAccess: true,
@@ -115,8 +120,8 @@ export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Loca
   if (locale === DEFAULT_LOCALE) return null;
 
   const byDefault = await payload.find({
-    collection: 'pages',
-    where,
+    collection: collection as never,
+    where: where as never,
     locale: DEFAULT_LOCALE,
     depth: 0,
     limit: 1,
@@ -127,34 +132,39 @@ export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Loca
   if (!fallback) return null;
 
   const translated = await payload.findByID({
-    collection: 'pages',
+    collection: collection as never,
     id: fallback.id,
     locale,
-    depth: 3,
+    depth,
     draft,
     overrideAccess: true,
   });
   return (translated as unknown as Doc | undefined) ?? null;
+}
+
+/** A page by host and slug. */
+export const pageBySlug = cache(async (site: SiteKey, slug: string, locale: Locale) => {
+  const payload = await payloadClient();
+  const where: Where = {
+    and: [
+      { site: { equals: site } },
+      { slug: { equals: slug } },
+      ...(await publishedOnly(payload, 'pages')),
+    ],
+  };
+  return bySlugInLocale('pages', where, locale, 3);
 });
 
 export const postBySlug = cache(async (site: SiteKey, slug: string, locale: Locale) => {
   const payload = await payloadClient();
-  const found = await payload.find({
-    collection: 'posts',
-    where: {
-      and: [
-        { site: { equals: site } },
-        { slug: { equals: slug } },
-        ...(await publishedOnly(payload, 'posts')),
-      ],
-    },
-    locale,
-    depth: 2,
-    limit: 1,
-    draft: await previewing(),
-    overrideAccess: true,
-  });
-  return (found.docs[0] as Doc | undefined) ?? null;
+  const where: Where = {
+    and: [
+      { site: { equals: site } },
+      { slug: { equals: slug } },
+      ...(await publishedOnly(payload, 'posts')),
+    ],
+  };
+  return bySlugInLocale('posts', where, locale, 2);
 });
 
 export interface PostListOptions {
@@ -199,12 +209,25 @@ export const listByCollection = cache(
       limit?: number;
       sort?: string;
       where?: Record<string, unknown>;
+      /**
+       * Drop rows that are still seeded or unconfirmed, by their
+       * `placeholderNote`. Only for collections that carry one, and only
+       * where an unconfirmed row would be a claim to a visitor: testimonials
+       * and case studies. A page with one open sentence still has to exist,
+       * so this is never applied collection-wide.
+       */
+      confirmedOnly?: boolean;
     },
   ) => {
     const payload = await payloadClient();
     const conditions: Where[] = [...(await publishedOnly(payload, collection))];
     if (options.site) conditions.push({ site: { equals: options.site } });
     if (options.where) conditions.push(options.where as Where);
+    if (options.confirmedOnly && !(await previewing())) {
+      conditions.push({
+        or: [{ placeholderNote: { exists: false } }, { placeholderNote: { equals: '' } }],
+      } as Where);
+    }
 
     const found = await payload.find({
       collection: collection as never,
@@ -240,16 +263,7 @@ export const docBySlug = cache(
     ];
     if (site) conditions.push({ site: { equals: site } });
 
-    const found = await payload.find({
-      collection: collection as never,
-      where: { and: conditions } as never,
-      locale,
-      depth: 2,
-      limit: 1,
-      draft: await previewing(),
-      overrideAccess: true,
-    });
-    return (found.docs[0] as Doc | undefined) ?? null;
+    return bySlugInLocale(collection, { and: conditions } as Where, locale, 2);
   },
 );
 
@@ -261,6 +275,33 @@ export const calculatorParameters = cache(async (locale: Locale) => {
     depth: 0,
     overrideAccess: true,
   }) as Promise<{ years?: Array<Record<string, unknown>> }>;
+});
+
+/**
+ * The non-working days, from the admin, with the bundled list behind them.
+ *
+ * An empty collection is not the same as an unreachable one, but the answer
+ * is the same either way: fall back to the confirmed 2027 list, so the
+ * calendar keeps checking holidays rather than quietly stopping.
+ */
+export const holidayList = cache(async (locale: Locale): Promise<Holidays> => {
+  try {
+    const payload = await payloadClient();
+    const found = await payload.find({
+      collection: 'holidays',
+      locale,
+      limit: 0,
+      pagination: false,
+      sort: 'date',
+      depth: 0,
+      overrideAccess: true,
+    });
+    const entries = parseHolidays(found.docs);
+    if (entries.length) return holidayTable(entries);
+  } catch {
+    // Nothing to do but use the bundled list.
+  }
+  return BUNDLED_TABLE;
 });
 
 export const deadlines = cache(async (locale: Locale) => {

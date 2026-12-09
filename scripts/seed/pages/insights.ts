@@ -39,6 +39,114 @@ export const insightsPages: PageBuilder = () => [
       description:
         'Pet brojeva, objašnjenje i jedna preporuka za mesec. Isti izveštaj gledate u Liro Business Apps ili u Metabaseu.',
     },
+    en: {
+      slug: 'home',
+      title: 'The report an owner actually reads',
+      seo: {
+        description:
+          'Five numbers, an explanation and one recommendation for the month. The same report in Liro Business Apps or in Metabase.',
+      },
+      blocks: [
+        reportExample({
+          eyebrow: 'Konfirs Insights',
+          heading: 'Look at the report an owner gets.',
+          intro:
+            'Five numbers, an explanation and one recommendation for the month. You read the same report in Liro Business Apps or in Metabase, whichever suits you. The example needs no sign-in.',
+          asset: 'BROJ-I01',
+          cards: [
+            {
+              key: 'liro',
+              asset: 'EKRAN-I02',
+              title: 'In Liro Business Apps',
+              text: 'The report arrives in the app you already use for invoices and payments. Five numbers, an explanation and one recommendation, on your phone and on your computer.',
+              forWhom:
+                'For companies on Liro Business Apps, or anyone who wants it all in one place.',
+              ctaLabel: 'Open the example in Liro Business Apps',
+            },
+            {
+              key: 'metabase',
+              asset: 'EKRAN-I03',
+              title: 'In Metabase',
+              text: 'An interactive view with filters: choose the period, the customer or the product and go through the numbers yourself. Metabase is open source, with no licence for you to buy.',
+              forWhom: 'For companies whose finance or sales team wants to dig in.',
+              ctaLabel: 'Open the example in Metabase',
+            },
+          ],
+        }),
+        compareTwo({
+          eyebrow: 'The difference',
+          heading: 'The same numbers, written for the owner.',
+          left: {
+            title: 'The income statement, as it arrives',
+            rows: [
+              { key: 'aop1001', label: 'AOP 1001 Operating revenue', value: '50,620,200' },
+              { key: 'aop1018', label: 'AOP 1018 Cost of materials', value: '21,104,880' },
+              { key: 'aop1024', label: 'AOP 1024 Payroll costs', value: '12,880,000' },
+              { key: 'aop1031', label: 'AOP 1031 Other operating expenses', value: '9,412,600' },
+              { key: 'aop1064', label: 'AOP 1064 Net profit', value: '4,252,090' },
+            ],
+          },
+          right: {
+            title: 'The same statement, in Konfirs Insights',
+            lines: [
+              { key: 'dobit', text: 'You earned 4.25 million, more than last year.' },
+              {
+                key: 'materijal',
+                text: 'Materials are your largest cost, 42 dinars in every 100.',
+              },
+              { key: 'naplata', text: 'Customers pay you in 38 days; you pay suppliers in 21.' },
+              {
+                key: 'preporuka',
+                text: 'This month it is worth collecting your two largest debts.',
+              },
+            ],
+          },
+        }),
+        stepLine({
+          eyebrow: 'How the report happens',
+          heading: 'Three steps, no meeting.',
+          items: [
+            {
+              title: 'You send the trial balance',
+              text: 'A trial balance, or the balance sheet and income statement. Konfirs clients send nothing: we already have it.',
+            },
+            {
+              title: 'The report in 48 hours',
+              text: 'Five numbers, each with one sentence, and one thing to do this month.',
+            },
+            {
+              title: 'Every month, if you want',
+              text: 'The report arrives in your account or in Liro Business Apps, compared with the month before.',
+            },
+          ],
+        }),
+        valueCards({
+          eyebrow: 'Glossary',
+          heading: 'Every term in one sentence.',
+          columns: '3',
+          cta: { label: 'The whole glossary', href: '/en/recnik' },
+          items: [
+            {
+              title: 'Net margin',
+              text: 'How much is left to you out of every 100 dinars of sales.',
+            },
+            {
+              title: 'Days to collect',
+              text: 'How many days you wait, on average, for a customer to pay.',
+            },
+            {
+              title: 'Current ratio',
+              text: 'Whether you have enough to pay what falls due this year.',
+            },
+          ],
+        }),
+        ctaPanel({
+          heading: 'Send the trial balance; in 48 hours you know where you stand.',
+          lead: 'The first report is free and commits you to nothing.',
+          cta: { label: 'A trial report', href: '/en/trial-report' },
+        }),
+      ],
+    },
     blocks: [
       reportExample({
         eyebrow: 'Konfirs Insights',
@@ -155,17 +263,32 @@ export const insightsPages: PageBuilder = () => [
         items: [
           {
             title: 'Uslužna firma, bez zaliha',
-            text: placeholder('opis primera i link na PDF primer'),
+            text: 'Pet brojeva, naplata po kupcu i tok novca po mesecu. Bez zaliha, pa je težina na naplati i na troškovima rada.',
           },
           {
             title: 'Trgovina sa zalihama',
-            text: placeholder('opis primera i link na PDF primer'),
+            text: 'Isti raspored, uz obrt zaliha i maržu po grupi artikala. Tu se najčešće vidi gde je novac zaključan.',
           },
           {
             title: 'Ugostiteljski objekat',
-            text: placeholder('opis primera i link na PDF primer'),
+            text: 'Promet po danu i smeni, nabavna cena po jelu i udeo troška hrane u prometu.',
           },
         ],
+      }),
+      prose({
+        paragraphs: [
+          'Pun primer u PDF-u šaljemo na zahtev, na office@konfirs.com, dok ga ne postavimo ovde. Brojevi u njemu su izmišljeni, raspored je onaj koji dobijate.',
+        ],
+        variant: 'callout',
+      }),
+      prose({
+        heading: 'PDF primeri',
+        paragraphs: [
+          placeholder(
+            'Tri PDF primera izveštaja na izmišljenim podacima, koje Veljko potvrđuje pre objave, pa ovde idu kao linkovi za preuzimanje.',
+          ),
+        ],
+        variant: 'callout',
       }),
       caseStudyList({ heading: 'Iz prakse', limit: 3 }),
     ],
@@ -243,6 +366,40 @@ export const insightsPages: PageBuilder = () => [
     site: 'insights',
     slug: 'probni-izvestaj',
     title: 'Probni izveštaj',
+    en: {
+      slug: 'trial-report',
+      title: 'A trial report',
+      seo: {
+        description:
+          'Send a trial balance and get a trial report. Free, with no obligation, and the documents are deleted on request.',
+      },
+      blocks: [
+        heroBand({
+          label: 'A trial report',
+          heading: 'Send the trial balance, get a trial report.',
+          lead: 'Free and without obligation. Documents are kept separately and we delete them at your request.',
+          primaryCta: { label: 'Send the trial balance', href: '#prijava' },
+          reassurance:
+            'You send the balance and get the report. No calls, no presentation and no meeting.',
+        }),
+        form({
+          heading: 'Your details',
+          intro:
+            'A trial balance is enough. If you also have a bank statement and a list of receivables, the report is fuller.',
+          formKind: 'trial-report',
+          anchor: 'prijava',
+          whatHappensNext:
+            'We confirm that it arrived and write to you when the report is ready. You send the balance and get the report. No calls, no presentation and no meeting.',
+        }),
+        prose({
+          heading: 'Why we hold no presentations',
+          paragraphs: [
+            'A report that has to be explained in a meeting is not a good report. If something in it is unclear, that is our mistake and we correct it in the report, not in conversation.',
+          ],
+          variant: 'callout',
+        }),
+      ],
+    },
     blocks: [
       heroBand({
         label: 'Probni izveštaj',

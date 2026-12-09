@@ -189,7 +189,7 @@ export function peopleSection(input: {
   heading: string;
   intro?: string;
   asset?: string;
-  people: { key: string; name: string; role?: string }[];
+  people: { key: string; name: string; role?: string; note?: string }[];
   anchor?: string;
 }): Block {
   return { blockType: 'peopleSection', ...input };
@@ -253,7 +253,7 @@ export function faq(input: {
   eyebrow?: string;
   intro?: string;
   variant?: 'accordion' | 'plain';
-  items: { question: string; answer: string }[];
+  items: { question: string; answer: string; link?: { label: string; href: string } }[];
   emitJsonLd?: boolean;
 }): Block {
   return {

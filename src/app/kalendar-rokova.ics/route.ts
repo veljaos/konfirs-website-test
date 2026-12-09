@@ -10,7 +10,7 @@ import {
 } from '@/lib/deadlines';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { absoluteUrl } from '@/lib/i18n/paths';
-import { deadlines as deadlinesGlobal } from '@/lib/payload/queries';
+import { deadlines as deadlinesGlobal, holidayList } from '@/lib/payload/queries';
 import { serves } from '@/lib/routes';
 import { siteFromHost } from '@/lib/site';
 
@@ -41,9 +41,13 @@ export async function GET(request: Request): Promise<Response> {
   const global = await deadlinesGlobal(DEFAULT_LOCALE);
   const rules = parseRules(global.items);
 
+  const holidays = await holidayList(DEFAULT_LOCALE);
   const thisYear = new Date().getUTCFullYear();
   const occurrences = forProfile(
-    [...occurrencesForYear(rules, thisYear), ...occurrencesForYear(rules, thisYear + 1)],
+    [
+      ...occurrencesForYear(rules, thisYear, holidays),
+      ...occurrencesForYear(rules, thisYear + 1, holidays),
+    ],
     profile,
   );
 
@@ -56,6 +60,7 @@ export async function GET(request: Request): Promise<Response> {
     profile,
     calendarName: name,
     pageUrl: absoluteUrl('/kalendar-rokova', site, DEFAULT_LOCALE),
+    holidays,
   });
 
   return new Response(body, {

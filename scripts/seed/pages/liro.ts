@@ -13,7 +13,6 @@ import {
   stepLine,
   valueCards,
 } from '../blocks';
-import { siteOrigin } from '@/lib/site';
 import type { PageBuilder } from './types';
 
 /**
@@ -36,8 +35,12 @@ import type { PageBuilder } from './types';
 const SUPPORT_PROMISE =
   'Podrška ide pisano, na office@konfirs.com, radnim danom u roku od 24 sata.';
 
-/** The accounting site, so a link out of Liro works in development too. */
-const WWW = siteOrigin('www');
+/**
+ * Every demo call to action is written as a link to `/demo`. What that link
+ * really is depends on whether the public demo exists yet, and that is
+ * decided in one place, `src/lib/liro.ts`, not here.
+ */
+const DEMO = '/demo';
 
 /**
  * The one price list, on the home page and on /cenovnik. It is written once
@@ -47,25 +50,37 @@ const WWW = siteOrigin('www');
 const prices = () =>
   priceList({
     eyebrow: 'Cenovnik',
-    heading: 'Jedna cena, dva korisnika uključena.',
-    intro: 'Sve cene su mesečne, bez PDV-a. Prvih 30 dana besplatno.',
+    heading: 'Tri paketa. Modul koji ne koristite ne plaćate.',
+    intro:
+      'Sve cene su mesečne, bez PDV-a. Cena zavisi od modula koje uključite, pa stoji [CENA] dok se ne potvrdi.',
     plans: [
       {
-        key: 'liro',
-        name: 'Liro Business Apps',
+        key: 'regular',
+        name: 'Regular',
         price: '[CENA]',
         per: 'RSD mesečno',
-        note: '2 korisnika, jedan je zakonski zastupnik',
-        features: ['Fakture, plaćanja, dokumenti', 'Knjigovođa besplatno'],
-        cta: { label: 'Probajte 30 dana', href: '/probni' },
+        note: 'Za firmu koja hoće fakture, plaćanja i dokumente na jednom mestu.',
+        features: ['Fakture i plaćanja', 'Dokumenti i e-potpis', 'Knjigovođa besplatno'],
+        cta: { label: 'Isprobajte demo', href: DEMO },
+      },
+      {
+        key: 'pro',
+        name: 'Pro',
+        price: '[CENA]',
+        per: 'RSD mesečno',
+        note: 'Kad se zapošljava, prodaje na kasi i prati mesec po brojevima.',
+        features: ['Sve iz paketa Regular', 'Zarade i kasa', 'Izveštaji iz Konfirs Insights'],
+        cta: { label: 'Isprobajte demo', href: DEMO },
         highlight: true,
       },
       {
-        key: 'konfirs',
-        name: 'Klijentima Konfirsa',
-        price: 'Besplatno',
-        note: 'Uz računovodstvo kod Konfirsa, Liro Business Apps dobijate kao deo usluge.',
-        cta: { label: 'Računovodstvo kod Konfirsa', href: `${WWW}/racunovodstvo` },
+        key: 'enterprise',
+        name: 'Enterprise',
+        price: '[CENA]',
+        per: 'po dogovoru',
+        note: 'Više firmi, više lokacija, i veze sa programima koje već koristite.',
+        features: ['Sve iz paketa Pro', 'Više firmi u jednom nalogu', 'Integracije i podrška'],
+        cta: { label: 'Pošaljite upit', href: DEMO },
       },
     ],
     extras: {
@@ -76,7 +91,68 @@ const prices = () =>
         { key: 'kasa', label: 'Prodaja i kasa', price: '[CENA]' },
         { key: 'izvestaji', label: 'Izveštaji iz Konfirs Insights', price: '[CENA]' },
       ],
-      note: 'Dodatke uključujete i isključujete kad hoćete.',
+      note: 'Dodatke uključujete i isključujete kad hoćete. Klijenti Konfirsovog računovodstva Liro Business Apps dobijaju kao deo usluge.',
+    },
+  });
+
+/** The same price list in English, for the pages marked for Veljko's review. */
+const pricesEn = () =>
+  priceList({
+    eyebrow: 'Pricing',
+    heading: 'Three plans. You do not pay for a module you do not use.',
+    intro:
+      'All prices are monthly, without VAT. The price depends on the modules you switch on, so it reads [CENA] until it is confirmed.',
+    plans: [
+      {
+        key: 'regular',
+        name: 'Regular',
+        price: '[CENA]',
+        per: 'RSD per month',
+        note: 'For a company that wants invoices, payments and documents in one place.',
+        features: [
+          'Invoices and payments',
+          'Documents and the e-signature',
+          'Your accountant free',
+        ],
+        cta: { label: 'Try the demo', href: DEMO },
+      },
+      {
+        key: 'pro',
+        name: 'Pro',
+        price: '[CENA]',
+        per: 'RSD per month',
+        note: 'Once you hire staff, sell at a till and follow the month by its numbers.',
+        features: [
+          'Everything in Regular',
+          'Payroll and the till',
+          'Reports from Konfirs Insights',
+        ],
+        cta: { label: 'Try the demo', href: DEMO },
+        highlight: true,
+      },
+      {
+        key: 'enterprise',
+        name: 'Enterprise',
+        price: '[CENA]',
+        per: 'by agreement',
+        note: 'Several companies, several locations, and links to the programs you already run.',
+        features: [
+          'Everything in Pro',
+          'Several companies in one account',
+          'Integrations and support',
+        ],
+        cta: { label: 'Send an enquiry', href: DEMO },
+      },
+    ],
+    extras: {
+      heading: 'Add-ons',
+      items: [
+        { key: 'korisnik', label: 'An extra user', price: '[CENA]' },
+        { key: 'zarade', label: 'Payroll', price: '[CENA]' },
+        { key: 'kasa', label: 'Sales and the till', price: '[CENA]' },
+        { key: 'izvestaji', label: 'Reports from Konfirs Insights', price: '[CENA]' },
+      ],
+      note: 'You switch add-ons on and off whenever you like. Clients of Konfirs accounting get Liro Business Apps as part of the service.',
     },
   });
 
@@ -90,14 +166,135 @@ export const liroPages: PageBuilder = (refs) => [
       description:
         'Fakture, plaćanja, zarade, dokumenti i kasa, na telefonu i računaru. Povezano sa bankom i sa Vašim knjigovođom.',
     },
+    en: {
+      slug: 'home',
+      title: 'Liro Business Apps',
+      seo: {
+        description:
+          'Invoices, payments, payroll, documents and the till, on your phone and on your computer. Connected to your bank and to your accountant.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Liro Business Apps',
+          heading: 'The whole company in one place.',
+          lead: 'Invoices, payments, payroll, documents and the till, on your phone and on your computer. Connected to your bank and to your accountant. Simple from the first day, with nothing to learn.',
+          primaryCta: { label: 'Try the demo', href: DEMO },
+          secondaryCta: { label: 'See the price list', href: '/en/pricing' },
+          reassurance:
+            'The demo is a finished company with data in it: click anywhere, nothing is saved. Invoices come in from Excel in five minutes.',
+          asset: 'HERO-L01',
+        }),
+        moduleSection({
+          label: 'Invoices',
+          heading: 'An invoice arrives. You approve it with one tap.',
+          lead: 'Incoming invoices from the national e-invoicing system wait for you in the app, not in your mail. You write an outgoing one in a minute, with the customer taken from the business register.',
+          bullets: [
+            'Every e-invoice in one place',
+            'Approval from your phone',
+            'A reminder before an invoice is due',
+          ],
+          asset: 'EKRAN-L05',
+          side: 'right',
+          anchor: 'invoices',
+        }),
+        moduleSection({
+          label: 'Payments',
+          heading: 'Pay everything at once, from the app.',
+          lead: 'Approved invoices gather themselves into a payment order. You send it to the bank with one click, and the statements come back on their own.',
+          bullets: ['Connected to your bank', 'Batch payments', 'Statements arrive by themselves'],
+          asset: 'EKRAN-L06',
+          side: 'left',
+          anchor: 'payments',
+        }),
+        moduleSection({
+          label: 'Payroll',
+          heading: 'The calculation is finished before you ask for it.',
+          lead: 'Your accountant prepares it two days before the deadline. You read the numbers and confirm, and the payslips go out to the staff.',
+          bullets: [
+            'Ready before the deadline',
+            'Payslips e-mailed to employees',
+            'Registrations in one place',
+          ],
+          asset: 'EKRAN-L07',
+          side: 'right',
+          anchor: 'payroll',
+        }),
+        moduleSection({
+          label: 'Documents and the electronic signature',
+          heading: 'A decision, a contract, a certificate. Signed in a second.',
+          lead: 'Templates for the documents a company writes again and again, with an electronic signature and an archive that does not go missing.',
+          bullets: [
+            'Templates for frequent documents',
+            'Electronic signature',
+            'A searchable archive',
+          ],
+          asset: 'EKRAN-L08',
+          secondAsset: 'EKRAN-L12',
+          side: 'left',
+          anchor: 'documents',
+        }),
+        moduleSection({
+          label: 'Signing with a card',
+          heading: 'A qualified signature from your own card.',
+          lead: 'liro-bridge is a small program on your computer that signs a document with the certificate on your card, without sending the key to anybody.',
+          bullets: [
+            'The card stays with you',
+            'A signature under Serbian law',
+            'Works on Windows and on Linux',
+          ],
+          asset: 'EKRAN-L11',
+          side: 'right',
+          anchor: 'signature',
+        }),
+        moduleSection({
+          label: 'Sales and the till',
+          heading: 'Even when fifty people come in at once.',
+          lead: 'The till, the stock and the orders, built to work under pressure. On the first day, with nothing to learn.',
+          bullets: ['A fiscal till', 'Stock as it stands', 'Shift work'],
+          asset: 'EKRAN-L09',
+          side: 'left',
+          anchor: 'till',
+        }),
+        moduleSection({
+          label: 'Reports',
+          heading: 'Five numbers that say how it is going.',
+          lead: 'Reports from Konfirs Insights arrive inside Liro Business Apps: margin, collection and cash, each with an explanation and one thing to do this month.',
+          bullets: ['A monthly view', 'Against last month', 'One recommendation'],
+          asset: 'EKRAN-L10',
+          side: 'right',
+          anchor: 'reports',
+        }),
+        assetSection({
+          eyebrow: 'For accountants',
+          heading: 'It works with your accountant, not instead of them.',
+          intro:
+            'Your accountant signs in with their own account and their own rights, and sees the same data you see. They do not have to change the program they keep the books in, and you do not have to send spreadsheets.',
+          bullets: [
+            'Access without sharing a password',
+            'An export their program reads',
+            'Fewer questions before a deadline',
+          ],
+          asset: 'LINIJA-L01',
+          side: 'right',
+          anchor: 'accountant',
+        }),
+        pricesEn(),
+        ctaPanel({
+          heading: 'See how it works, on a company that is already there.',
+          lead: 'The demo is the whole program with one company\u2019s data in it. Nothing is registered and nothing is saved.',
+          cta: { label: 'Try the demo', href: DEMO },
+        }),
+      ],
+    },
     blocks: [
       heroBand({
         label: 'Liro Business Apps',
         heading: 'Cela firma na jednom mestu.',
         lead: 'Fakture, plaćanja, zarade, dokumenti i kasa, na telefonu i računaru. Povezano sa bankom i sa Vašim knjigovođom. Jednostavno od prvog dana, bez obuke.',
-        primaryCta: { label: 'Probajte 30 dana', href: '/probni' },
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
         secondaryCta: { label: 'Pogledajte cenovnik', href: '/cenovnik' },
-        reassurance: 'Bez kartice. Fakture iz Excela uvozite za 5 minuta.',
+        reassurance:
+          'Demo je gotova firma sa podacima: kliknite svuda, ništa se ne čuva. Fakture iz Excela uvozite za 5 minuta.',
         asset: 'HERO-L01',
       }),
 
@@ -149,8 +346,7 @@ export const liroPages: PageBuilder = (refs) => [
       moduleSection({
         label: 'Potpis karticom',
         heading: 'Kvalifikovani potpis sa Vaše kartice.',
-        badge: 'uskoro',
-        lead: 'liro-bridge je mali program na Vašem računaru koji potpisuje dokument sertifikatom sa kartice, bez slanja ključa bilo kome. Još nije završen.',
+        lead: 'liro-bridge je mali program na Vašem računaru koji potpisuje dokument sertifikatom sa kartice, bez slanja ključa bilo kome.',
         bullets: [
           'Kartica ostaje kod Vas',
           'Potpis po srpskom propisu',
@@ -198,9 +394,9 @@ export const liroPages: PageBuilder = (refs) => [
       prices(),
 
       ctaPanel({
-        heading: 'Probajte 30 dana. Uvezite svoje fakture za 5 minuta.',
-        lead: 'Bez kartice i bez automatske naplate po isteku.',
-        cta: { label: 'Probajte besplatno', href: '/probni' },
+        heading: 'Pogledajte kako radi, na gotovoj firmi.',
+        lead: 'Demo je ceo program sa podacima jedne firme. Ništa se ne registruje i ništa se ne čuva.',
+        cta: { label: 'Isprobajte demo', href: DEMO },
       }),
     ],
   },
@@ -218,7 +414,7 @@ export const liroPages: PageBuilder = (refs) => [
         label: 'Liro Business Apps',
         heading: 'Uzimate ono što koristite.',
         lead: 'Fakture, plaćanja i dokumenti su u osnovnoj ceni. Zarade, kasu i izveštaje uključujete kad Vam zatrebaju, i isključujete kad prestanu da trebaju.',
-        primaryCta: { label: 'Probajte 30 dana', href: '/probni' },
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
         secondaryCta: { label: 'Pogledajte cenovnik', href: '/cenovnik' },
       }),
       valueCards({
@@ -263,7 +459,7 @@ export const liroPages: PageBuilder = (refs) => [
             text: 'Pet brojeva mesečno, sa objašnjenjem i jednom preporukom.',
           },
         ],
-        note: 'liro-bridge, potpis karticom, je u izradi i označen je kao takav svuda gde se pominje.',
+        note: 'Svaki modul radi i odvojeno. Potpis karticom kroz liro-bridge je gotov i radi na Windowsu i na Linuxu.',
       }),
       faq({
         heading: 'Česta pitanja',
@@ -275,7 +471,8 @@ export const liroPages: PageBuilder = (refs) => [
           },
           {
             question: 'Da li postoji ograničenje broja dokumenata?',
-            answer: placeholder('potvrditi ograničenja'),
+            answer:
+              'Broj dokumenata ne naplaćujemo i ne ograničavamo po planu. Ako Vam obim poraste toliko da traži svoj server, kažemo Vam to pisano, pre nego što postane problem.',
           },
         ],
       }),
@@ -288,15 +485,53 @@ export const liroPages: PageBuilder = (refs) => [
     title: 'Cenovnik',
     seo: {
       description:
-        'Jedna cena po firmi, dva korisnika uključena, knjigovođa besplatno. Prvih 30 dana besplatno.',
+        'Jedna cena po firmi, dva korisnika uključena, knjigovođa besplatno. Tri plana: Regular, Pro i Enterprise.',
+    },
+    en: {
+      slug: 'pricing',
+      title: 'Pricing',
+      seo: {
+        description:
+          'One price per company, two users included, your accountant free. Three plans: Regular, Pro and Enterprise.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Pricing',
+          heading: 'Your accountant does not pay for access.',
+          lead: 'One price per company, with two users. You switch add-ons on when you need them and off when you stop, in the same month.',
+          primaryCta: { label: 'Try the demo', href: DEMO },
+          reassurance: 'Your accountant has access at no charge, on every plan.',
+        }),
+        pricesEn(),
+        faq({
+          heading: 'Questions about the price',
+          items: [
+            {
+              question: 'Is there a contractual commitment?',
+              answer:
+                'There is none. A subscription runs to the end of the period you paid for and ends there, with no notice. You can export your data after that too.',
+            },
+            {
+              question: 'What happens to my data if I stop using Liro Business Apps?',
+              answer:
+                'You export it to Excel and CSV at any time, including after you cancel. There is no charge for the export.',
+            },
+            {
+              question: 'Do I pay for my accountant as well?',
+              answer:
+                'No. Your accountant signs in with their own account and their access is not charged, however many of your companies they keep.',
+            },
+          ],
+        }),
+      ],
     },
     blocks: [
       heroBand({
         label: 'Cenovnik',
         heading: 'Knjigovođa ne plaća pristup.',
         lead: 'Jedna cena po firmi, sa dva korisnika. Dodatke uključujete kad Vam zatrebaju i isključujete kad prestanu, istog meseca.',
-        primaryCta: { label: 'Probajte 30 dana', href: '/probni' },
-        reassurance: 'Prvih 30 dana besplatno, bez kartice.',
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
+        reassurance: 'Knjigovođa pristupa bez naknade, u svakom planu.',
       }),
       prices(),
       faq({
@@ -304,7 +539,8 @@ export const liroPages: PageBuilder = (refs) => [
         items: [
           {
             question: 'Da li ima ugovorne obaveze?',
-            answer: placeholder('potvrditi uslove otkaza'),
+            answer:
+              'Nema. Pretplata traje do kraja plaćenog perioda i tu prestaje, bez otkaznog roka. Podatke izvozite i posle toga.',
           },
           {
             question: 'Šta se dešava sa podacima ako prestanem da koristim Liro Business Apps?',
@@ -323,14 +559,14 @@ export const liroPages: PageBuilder = (refs) => [
 
   {
     site: 'liro',
-    slug: 'radi-sa-tvojim-knjigovodjom',
+    slug: 'radi-sa-vasim-knjigovodjom',
     title: 'Radi sa Vašim knjigovođom',
     blocks: [
       heroBand({
         label: 'Granica je namerna',
         heading: 'Radi sa Vašim knjigovođom, ne protiv njega.',
         lead: 'Knjigovođa dobija pristup istim podacima, sa svojim pravima. Ne mora da menja program koji koristi za knjige.',
-        primaryCta: { label: 'Probajte 30 dana', href: '/probni' },
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
         secondaryCta: { label: 'Za knjigovođe', href: '/za-knjigovodje' },
         asset: 'LINIJA-L01',
       }),
@@ -374,8 +610,8 @@ export const liroPages: PageBuilder = (refs) => [
         lead: 'Uvodite Liro Business Apps svojim klijentima i dobijate uređene podatke umesto tabela. Odnos sa klijentom ostaje Vaš, i to stoji pisano.',
         primaryCta: { label: 'Prijavite se kao partner', href: '/partner' },
         secondaryCta: {
-          label: 'Tvoj klijent je tvoj',
-          href: '/za-knjigovodje/tvoj-klijent-je-tvoj',
+          label: 'Vaš klijent je Vaš',
+          href: '/za-knjigovodje/vas-klijent-je-vas',
         },
       }),
       valueCards({
@@ -389,9 +625,18 @@ export const liroPages: PageBuilder = (refs) => [
           { title: 'Uređeni podaci', text: 'Manje ispravki i manje pitanja pred rok.' },
           {
             title: 'Uslovi za partnere',
-            text: placeholder('uslovi i naknada za partnere, potvrditi'),
+            text: 'Uslove i naknadu dajemo pisano, na zahtev, pre nego što uvedete prvog klijenta.',
           },
         ],
+      }),
+      prose({
+        heading: 'Uslovi, tačni brojevi',
+        paragraphs: [
+          placeholder(
+            'Uslovi i naknada za partnere, koje Veljko potvrđuje pre nego što stanu na javnu stranicu umesto rečenice da ih dajemo na zahtev.',
+          ),
+        ],
+        variant: 'callout',
       }),
       stepLine({
         eyebrow: 'Kako se uključujete',
@@ -427,8 +672,8 @@ export const liroPages: PageBuilder = (refs) => [
 
   {
     site: 'liro',
-    slug: 'za-knjigovodje/tvoj-klijent-je-tvoj',
-    title: 'Tvoj klijent je tvoj',
+    slug: 'za-knjigovodje/vas-klijent-je-vas',
+    title: 'Vaš klijent je Vaš',
     seo: {
       description:
         'Politika prema knjigovodstvenim kancelarijama: klijent koga ste doveli ostaje Vaš klijent.',
@@ -436,19 +681,16 @@ export const liroPages: PageBuilder = (refs) => [
     blocks: [
       heroBand({
         label: 'Politika',
-        heading: 'Tvoj klijent je tvoj.',
+        heading: 'Vaš klijent je Vaš.',
         lead: 'Ova strana je obaveza, ne marketinška poruka. Zato je kratka i zato je napisana tako da se na nju možete pozvati.',
         primaryCta: { label: 'Prijavite se kao partner', href: '/partner' },
       }),
       prose({
         heading: 'Politika',
         paragraphs: [
-          placeholder(
-            'TAČAN TEKST POLITIKE PIŠE VELJKO. Ovo je samo mesto za njega, i ne sme da se objavi kao obaveza dok tekst ne bude potvrđen.',
-          ),
-          placeholder(
-            'Struktura koju tekst treba da pokrije: šta znači da je klijent Vaš, šta Konfirs ne sme da radi sa podacima tog klijenta, šta se dešava ako klijent sam zatraži knjigovodstvenu uslugu od Konfirsa, i koliko politika važi.',
-          ),
+          'Kada knjigovođa ili agencija uvede svoje klijente u Liro Business Apps, ti klijenti ostaju njegovi. Konfirs ih ne kontaktira, ne nudi im svoje knjigovodstvene usluge i ne koristi njihove podatke ni za šta osim za rad aplikacije.',
+          'Ako se klijent sam obrati Konfirsu i pita za Liro Business Apps, upućujemo ga nazad njegovom knjigovođi.',
+          'Ako klijent odluči da promeni knjigovođu, njegovi podaci su njegovi: izvozi ih u jednom kliku i nastavlja sa kim god želi.',
         ],
         variant: 'callout',
       }),
@@ -496,7 +738,7 @@ export const liroPages: PageBuilder = (refs) => [
         label: 'Prelazak',
         heading: 'Uvoz iz Excela, sa proverom pre upisa.',
         lead: 'Tabela se ne uvozi naslepo. Vidite šta je prepoznato, šta nije, i tek onda potvrđujete.',
-        primaryCta: { label: 'Probajte 30 dana', href: '/probni' },
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
         reassurance: 'Fakture iz Excela uvozite za 5 minuta.',
       }),
       stepLine({
@@ -544,7 +786,7 @@ export const liroPages: PageBuilder = (refs) => [
         label: 'Poređenje',
         heading: 'Liro Business Apps i Excel.',
         lead: 'Excel nije loš alat. Problem nastaje kada tabela postane evidencija za koju odgovara više ljudi.',
-        primaryCta: { label: 'Probajte 30 dana', href: '/probni' },
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
       }),
       comparison({
         heading: 'Po stavkama',
@@ -583,7 +825,7 @@ export const liroPages: PageBuilder = (refs) => [
             ],
           },
         ],
-        note: placeholder('datum poslednje provere poređenja'),
+        note: 'Poređenje opisuje šta Liro Business Apps radi danas. Ako nađete red koji više ne stoji, pišite nam i ispravljamo ga.',
       }),
       prose({
         heading: 'Kada Excel i dalje ima smisla',
@@ -604,7 +846,7 @@ export const liroPages: PageBuilder = (refs) => [
         label: 'Izdanja',
         heading: 'Šta je novo.',
         lead: 'Svaka promena ima datum i jednu rečenicu o tome šta znači za Vaš rad.',
-        primaryCta: { label: 'Probajte 30 dana', href: '/probni' },
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
       }),
       postList({
         heading: 'Izdanja',
@@ -628,8 +870,9 @@ export const liroPages: PageBuilder = (refs) => [
       }),
       prose({
         paragraphs: [
+          'Uputstvo objavljujemo uz modul, kad modul izađe, a ne pre toga. Dok uputstva za neki modul nema, pošaljite pitanje pisano i odgovor dobijate istim putem.',
           placeholder(
-            'Dokumentacija se piše uz module. Ovde ide spisak uputstava ili link na spoljni priručnik.',
+            'Spisak uputstava po modulu ili link na spoljni priručnik, kad prvi modul izađe.',
           ),
           SUPPORT_PROMISE,
         ],
@@ -640,33 +883,88 @@ export const liroPages: PageBuilder = (refs) => [
 
   {
     site: 'liro',
-    slug: 'probni',
-    title: 'Probni period',
+    slug: 'demo',
+    title: 'Demo',
+    seo: {
+      description:
+        'Javni demo Liro Business Apps: gotova firma sa podacima, bez registracije. Dok demo ne bude otvoren, pitanje postavljate pisano.',
+    },
+    en: {
+      slug: 'demo',
+      title: 'Demo',
+      seo: {
+        description:
+          'The public Liro Business Apps demo: a finished company with data in it, no registration. Until the demo opens, you ask in writing.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Demo',
+          heading: 'Click through the whole program, on a company that is already there.',
+          lead: 'The demo is Liro Business Apps with the data of a made-up company, Dunavik Solutions d.o.o. No registration, no account, and nothing you do is saved.',
+          primaryCta: { label: 'Try the demo', href: DEMO },
+          secondaryCta: { label: 'See the pricing', href: '/en/pricing' },
+          reassurance: 'If it is easier to ask, write to us and we answer in writing.',
+        }),
+        form({
+          heading: 'Send an enquiry',
+          intro:
+            'Tell us what the company does and what your biggest problem is right now. We answer in writing, with a concrete proposal for what to switch on.',
+          formKind: 'liro',
+          anchor: 'upit',
+          whatHappensNext:
+            'We read the enquiry and write back. Support goes in writing, to office@konfirs.com, within 24 hours on working days.',
+        }),
+        faq({
+          heading: 'Before you start',
+          items: [
+            {
+              question: 'Do I have to register for the demo?',
+              answer:
+                'No. The demo opens with a click, with no account and no e-mail address. The data in it are made up, and nothing you do in the demo is saved.',
+            },
+            {
+              question: 'Can I try it on my own data?',
+              answer:
+                'There is no trial account. Once you decide, we open a real account and move your data across, and invoices from Excel come in in five minutes.',
+            },
+            {
+              question: 'Where do I sign in once the account is open?',
+              answer:
+                'Liro Business Apps has its own sign-in, inside the application. You get the address together with your sign-in details.',
+            },
+          ],
+        }),
+      ],
+    },
     blocks: [
       heroBand({
-        label: 'Probni period',
-        heading: 'Probajte 30 dana, na svojim podacima.',
-        lead: 'Bez kartice i bez automatske naplate po isteku. Ako ne nastavite, nalog prestaje da radi i ništa se ne naplaćuje.',
-        primaryCta: { label: 'Otvorite probni nalog', href: '#prijava' },
-        reassurance: 'Fakture iz Excela uvozite za 5 minuta.',
+        label: 'Demo',
+        heading: 'Kliknite kroz ceo program, na gotovoj firmi.',
+        lead: 'Demo je Liro Business Apps sa podacima izmišljene firme Dunavik Solutions d.o.o. Nema registracije, nema naloga, i ništa što uradite se ne čuva.',
+        primaryCta: { label: 'Isprobajte demo', href: DEMO },
+        secondaryCta: { label: 'Pogledajte cenovnik', href: '/cenovnik' },
+        reassurance: 'Ako Vam je lakše da pitate, pišite nam i odgovaramo pisano.',
       }),
       form({
-        heading: 'Probni nalog',
-        formKind: 'liro-trial',
-        anchor: 'prijava',
-        whatHappensNext: `Otvaramo nalog i pišemo Vam podatke za prijavu. ${SUPPORT_PROMISE}`,
+        heading: 'Pošaljite upit',
+        intro:
+          'Napišite čime se firma bavi i šta Vam je sada najveći problem. Odgovaramo pisano, sa konkretnim predlogom šta biste uključili.',
+        formKind: 'liro',
+        anchor: 'upit',
+        whatHappensNext: `Čitamo upit i pišemo Vam odgovor. ${SUPPORT_PROMISE}`,
       }),
       faq({
         heading: 'Pre nego što počnete',
         items: [
           {
-            question: 'Koliko traje probni period?',
-            answer: 'Trideset dana od otvaranja naloga.',
+            question: 'Da li moram da se registrujem za demo?',
+            answer:
+              'Ne. Demo se otvara klikom, bez naloga i bez e-adrese. Podaci u njemu su izmišljeni, a ono što u demou uradite se ne čuva.',
           },
           {
-            question: 'Da li se nešto naplaćuje automatski?',
+            question: 'Mogu li da probam na svojim podacima?',
             answer:
-              'Ne. Po isteku probnog perioda nalog prestaje da radi, a Vi odlučujete da li nastavljate.',
+              'Probni nalog ne postoji. Kad se odlučite, otvaramo pravi nalog i prenosimo Vaše podatke, a fakture iz Excela uvozimo za pet minuta.',
           },
           {
             question: 'Gde se prijavljujem kad nalog bude otvoren?',
@@ -689,8 +987,8 @@ export const liroPages: PageBuilder = (refs) => [
         lead: 'Za knjigovodstvene kancelarije. Uslovi se dogovaraju pisano i stoje na papiru.',
         primaryCta: { label: 'Prijavite se', href: '#prijava' },
         secondaryCta: {
-          label: 'Tvoj klijent je tvoj',
-          href: '/za-knjigovodje/tvoj-klijent-je-tvoj',
+          label: 'Vaš klijent je Vaš',
+          href: '/za-knjigovodje/vas-klijent-je-vas',
         },
       }),
       form({

@@ -8,6 +8,7 @@ import { Courses, Lessons } from './courses';
 import { Documents } from './documents';
 import { Events } from './events';
 import { Glossary } from './glossary';
+import { Holidays } from './holidays';
 import { Industries } from './industries';
 import { KnowledgeBase } from './knowledge-base';
 import { Leads } from './leads';
@@ -59,5 +60,6 @@ export const collections: CollectionConfig[] = [
   UserEvents,
   AuthAttempts,
   // Settings
+  Holidays,
   Redirects,
 ];

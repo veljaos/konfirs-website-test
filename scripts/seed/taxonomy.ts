@@ -1,5 +1,6 @@
 import type { Payload } from 'payload';
 import { PLACEHOLDER, placeholder, richText, richTextWithHeadings, upsert } from './helpers';
+import { VELJKO } from '@/lib/people';
 
 export interface TaxonomyIds {
   categories: Record<string, string | number>;
@@ -339,22 +340,25 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
     ids.series[`${entry.site}/${entry.slug}`] = id;
   }
 
-  // Author names, titles and licence numbers are Veljko's to supply; the
-  // seeded author is him, with everything unverifiable left out rather than
-  // invented.
+  // One person is named on this platform and it is Veljko. An expert text is
+  // signed by the licensed accountant, an answer by the business consultant;
+  // see src/lib/people.ts. The biography is his to write, so it is still a
+  // placeholder, and a placeholder is shown in the preview and nowhere else.
   const veljko = await upsert(
     payload,
     'authors',
-    { name: { equals: 'Veljko Stanojević' } },
+    { name: { equals: VELJKO.name } },
     {
-      name: 'Veljko Stanojević',
-      title: placeholder('potvrditi tačnu titulu'),
+      name: VELJKO.name,
+      title: VELJKO.accountant,
+      answerTitle: VELJKO.consultant,
+      licenses: [{ name: 'Ovlašćeni računovođa', number: VELJKO.membership }],
       bio: richText([
         placeholder(
           'Kratka biografija, dve do tri rečenice, bez marketinga. Ovo je mesto za ono što čitaocu daje osnov da veruje tekstu.',
         ),
       ]),
-      email: 'office@konfirs.com',
+      email: VELJKO.email,
     },
   );
   ids.authors['veljko'] = veljko.id;

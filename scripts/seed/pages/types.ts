@@ -8,8 +8,11 @@ export interface PageSeed {
   title: string;
   blocks: Block[];
   seo?: { title?: string; description?: string; noindex?: boolean };
-  /** The English version of the same document, where there is one. */
-  en?: { slug: string; title: string; blocks: Block[] };
+  /**
+   * The English version of the same document, where there is one. It is a
+   * translation nobody has read yet, which `reviewNote` says in the admin.
+   */
+  en?: { slug: string; title: string; blocks: Block[]; seo?: { description?: string } };
 }
 
 export type PageBuilder = (refs: SeedRefs) => PageSeed[];

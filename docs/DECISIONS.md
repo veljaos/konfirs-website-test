@@ -866,18 +866,37 @@ response ends. Only the fact that a document was made is recorded, as a
 download is. A decision about who will be on an inventory commission is not
 ours to keep.
 
-## Node stays on the Jod line, 22
+## Node is pinned to the Lithium line, 26
 
-The brief asks for the latest Node LTS. Three lines are in LTS today: 26
-(Lithium), 24 (Krypton) and 22 (Jod). `.nvmrc` says 22, and `engines`
-accepts anything from 22.18.0 up, so a newer runtime is not refused.
+`.nvmrc` says 26, the newest LTS line (26.15.0 at the time of writing;
+Active LTS since 28 October 2026, end of life 30 April 2029). 24 is in
+maintenance, and 22 leaves support on 30 April 2027.
 
-The reason is that 22 is the only line this repository has actually been
-run on: the whole suite, the production build and the end-to-end walk are
-green on 22.23.5, and this machine has no other runtime to try. Pinning CI
-to a line nobody here has built on would mean claiming a check that was
-never made. Moving up is one line in `.nvmrc`; it should be done on a
-machine where the build can be watched.
+`engines` still accepts anything from 22.18.0 up, so a machine that has not
+moved yet is not refused. That is not a guess: CI runs `pnpm verify` twice,
+on 26 and on 22.18, so both ends of the range are a tested fact rather than
+a claim. The build and the test suite were run here on 26.15.0 before the
+pin changed.
+
+An earlier version of this entry said the repository stayed on 22 because no
+other runtime was on the machine. The runtime was fetched, the suite and the
+production build were watched on it, and the pin moved.
+
+## TypeScript stays on 6.0.3, and graphql on the 16 line
+
+Both are deliberate, and both are the newest version the rest of the
+toolchain accepts.
+
+TypeScript 7.0.2 is out and `tsc --noEmit` passes on this repository with
+it. `typescript-eslint` 8.75.0, the newest release, refuses to load against
+it: "typescript-eslint does not support TS 7.0". Lint runs with
+`--max-warnings 0` and is the gate that catches the mistakes types do not,
+so adopting TypeScript 7 today would mean switching linting off. 6.0.3 is
+the newest 6.x; the move waits for typescript-eslint.
+
+graphql 17.1.0 is out. Payload 3.95 asks for `graphql@^16.8.1` as a peer
+dependency, and Payload's GraphQL layer is not optional here: it is how the
+admin talks to itself. The pin is 16.15.0, the newest 16.x.
 
 ## The fallback font is re-described in Outfit's measurements
 
@@ -902,16 +921,61 @@ Sixty-five class names said `text-accent`; every one that colours text now
 says `text-accent-text`. Nothing changed on konfirs.com or the academy,
 because there the two values are equal.
 
-## English is built and not offered
+## English is offered, page by page
 
-The routing, the catalogue, the Payload locale and the sitemap all handle
-English. What does not exist is a single English document. So the language
-switch pointed at `/en/...` addresses that answered 404, and the pages told
-a search engine the same thing through `hreflang`.
+`OFFERED_LOCALES` now holds Serbian and English. What it does not do is
+promise that every page exists in English: the entry pages are written
+(the konfirs.com home, Računovodstvo, Administracija, Za strance, the
+Upitnik, the Liro home with its price list and its demo page, the Insights
+home with the trial report, the Intelligence home with Metode, Jedno
+pitanje and Finansijski direktor), and the rest of the site is Serbian.
 
-`OFFERED_LOCALES` now holds only Serbian. The switch is not drawn and no
-English alternate is emitted. Add `'en'` to that one list on the day the
-first English page is published.
+So the language list is computed per page rather than per site.
+`src/lib/i18n/available.ts` asks Payload for the document behind the
+address with `locale: 'all'`, and a locale counts as written only when both
+the slug and the title carry text in it. A code route counts in every
+offered locale, because its text comes from `messages/<locale>.json`. A
+language that has nothing for this page is not in the dropdown for this
+page, which is the only way to offer English without ever linking to a 404.
+
+Every English page is seeded with `reviewNote`, a sidebar field that says
+"Draft, for Veljko's review." It is never rendered to a visitor; it exists
+so the admin list shows at a glance which text has been read by a human and
+which has not.
+
+Links inside an English page point only to addresses that exist in English:
+another English page, a code route under `/en/`, an anchor on the page, or
+`mailto:`. That is a rule about writing the seed, and the smoke test checks
+it by crawling `/en/` on every host.
+
+## The language switch is one dropdown, in the header
+
+The footer used to carry two controls: Latinica / Ćirilica beside Srpski /
+English. Two controls for one question, and they would have had to grow a
+third the day a third language arrived.
+
+There is now one control, `LanguageMenu`, in the header on every host. It
+lists what this page actually has: Srpski (latinica), Српски (ћирилица),
+English. Serbian in two scripts is two entries rather than a separate
+toggle, because to a reader they are two ways to read the page, exactly
+like English. The control is a `<details>` element, so it opens without
+JavaScript, and it is not drawn at all when the page has fewer than two
+languages.
+
+## pnpm stays on 10.28.0 for one more day
+
+pnpm 12 applies a 24-hour `minimumReleaseAge` to the lockfile by default,
+and it applies it to `--frozen-lockfile` as well. Two packages this
+lockfile pins, `payload` 3.95.0 and `next-intl` 4.17.1, were published
+within that window, so pnpm 12 refuses to install today: locally and in
+CI, for the whole repository, until those versions are a day old.
+
+The policy is right and the versions are right, so the thing to change is
+neither. `packageManager` stays `pnpm@10.28.0`, and the bump to
+`pnpm@12.28.0` is one line in `package.json` plus a `pnpm install` once the
+newest dependency is older than a day. Every other dependency is already
+on its newest stable version, apart from `graphql` and `typescript`, which
+are held back for the reasons recorded above.
 
 ## A card links only where the page it names exists
 
@@ -1171,3 +1235,116 @@ empty header, and a screen reader reading it aloud gets nothing where the
 other columns have names. The cell now carries a visually hidden word --
 "Stavka", "Item" -- and the table takes its caption from the section
 heading. Nothing changes on screen.
+
+## The open APR register carries matični broj, not PIB
+
+The questionnaire's first step now asks for one number, "PIB ili matični
+broj", and tells them apart by length: nine digits is a PIB, eight is a
+matični broj.
+
+What the dataset actually holds was read from the register itself rather
+than assumed. The open APR dataset we import is keyed by matični broj. It
+carries the name, the address, the legal form and the status of a company,
+and it does not carry the PIB at all. There is no open register of
+entrepreneurs (preduzetnici) in it either.
+
+So: a matični broj is looked up and fills the name and the address. A PIB is
+accepted, kept with the enquiry and sent on, but it cannot be looked up, and
+the field falls back to a typed company name with no error tone -- nothing
+failed, the register simply does not answer that question. For a
+preduzetnik the typed name is not a fallback but the ordinary case.
+
+If the Poreska uprava ever publishes a PIB-to-matični-broj list we can
+reach, step 1 becomes a lookup for both numbers and nothing else changes.
+
+## A seeded row is shape for the admin, never a claim to a visitor
+
+Three rules, each enforced in one place rather than per page:
+
+`publicBlock` in `src/lib/blocks/placeholders.ts` runs over every block
+before it renders. Outside the preview, a field whose text carries
+`[PLACEHOLDER]` is dropped, a row that carries one is dropped, and a block
+whose every row was dropped renders nothing at all. In the admin preview the
+block is handed over untouched, so Veljko sees exactly what is still open.
+
+A testimonial is shown only when `consentGiven` is ticked, in the preview as
+well: consent is a legal fact about a real person, not copy to be drafted.
+The block comes back by itself the day a row is ticked.
+
+A case study is shown only when its `placeholderNote` is empty, which is
+what the seed fills with `[PLACEHOLDER]`. The list block hides itself when
+nothing is left, the detail page answers 404 outside the preview, and the
+sitemap already skipped such rows.
+
+Where a page would otherwise lose a section it needs, the public text says
+that the terms are given in writing on request, and the exact figures stay
+beside it as a placeholder paragraph only the preview shows. That is the
+case on `/predaja-portfelja`, Liro's `/partner`, and the retention periods
+in the privacy policy.
+
+## Every yearly figure lives in the admin, and the code keeps a safety net
+
+A deadline that falls on a Saturday, a Sunday or a public holiday moves to
+the next working day. The weekend half of that rule never changes. The
+holidays do: Orthodox Easter moves, and a holiday that falls on a Sunday is
+sometimes carried over by decision and sometimes not.
+
+A figure that changes every year is data, not code, so the holidays are a
+collection in the admin, "Neradni dani": one row per day, a date and a name.
+2027 is seeded from Veljko's own list, and 2028 is eleven rows typed in by
+whoever has the Službeni glasnik open, with no deployment and no developer.
+
+`BUNDLED_HOLIDAYS` in `src/lib/deadlines/index.ts` is the same list in code,
+and it is a safety net rather than a source: it is used only when the
+database cannot be reached, so a calendar never silently stops checking
+holidays. Everything that computes a date takes the table as an argument,
+which is also what makes it testable without a database.
+
+The calculator parameters work the same way and already did: one row per
+year in the `calculatorParameters` global, each with the day it starts
+applying from, and `src/lib/calculators/parameters.ts` as the net behind
+them. Two things were added with the holidays. Every field now carries the
+act its figure comes from, so whoever types next year's table in knows what
+to look up: Zakon o doprinosima for the bases and rates, Zakon o porezu na
+dohodak građana for the tax-free amount, the Uredba for the paušal groups
+and the starting bases, the APR's own tariff for the formation fees. And
+`parametersOn(day, rows)` reads the row that was in force on a day rather
+than the row for a year, so a figure that changes on 1 July is a second row
+for that year and a calculation for June still uses what applied in June.
+An unconfirmed row keeps the warning either way.
+
+`nextWorkingDay` steps forward one day at a time rather than jumping to
+Monday, because a holiday sits next to a weekend often enough: 30 April 2027
+is Veliki petak, and the first working day after it is 5 May. The loop is
+bounded at fourteen days so a mistake in a future table cannot hang a page.
+
+Two details that are easy to get wrong, and are tested:
+
+2 January 2027 is a Saturday and the law does not carry it over, so Monday
+4 January is an ordinary working day. The table holds the days nobody files
+on, not the holidays, which is what makes that work without a special case.
+
+A year the table does not know falls back to the weekend rule alone, and
+`holidaysKnown` is what the calendar page and the iCal feed read to say
+which of the two happened. A reader is never told a date is holiday-checked
+when it is not: for 2026, which nobody has entered, the page says so in a
+sentence and tells the reader to check near a holiday.
+
+## One picture is drawn edge to edge, and brings its own background
+
+BROJ-N01, the hero of intelligence.konfirs.com, is a photograph of a
+simulation: many faint paths from one point and one of them computed and
+drawn in green. Its background is `#141413`, which is the Intelligence
+page's own colour, so anything drawn around it, a border, a shadow or a
+caption, would only show where the file ends.
+
+So the manifest marks it `bleed`, and that one flag decides three things:
+the hero draws it under the text across the whole column instead of beside
+the text, nothing is drawn around it, and it carries alt text instead of
+being hidden from a screen reader, because it is the picture rather than
+decoration around one. It is served from a `picture` element, WebP first
+with a JPEG behind it, at its own bytes: Next's image pipeline would
+re-encode a file that is already made for this.
+
+The old "30 %" drawing it replaces was never in the repository, because
+nobody had confirmed the number on it.

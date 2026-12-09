@@ -15,7 +15,8 @@ export type PostCtaKind =
   | 'intake'
   | 'books-review'
   | 'one-question'
-  | 'liro-trial'
+  | 'preduzetnik'
+  | 'liro'
   | 'trial-report'
   | 'newsletter'
   | 'none';
@@ -27,7 +28,8 @@ const DESTINATIONS: Record<
   intake: { path: '/upitnik', site: 'www' },
   'books-review': { path: '/prelazak', site: 'www' },
   'one-question': { path: '/jedno-pitanje', site: 'intelligence' },
-  'liro-trial': { path: '/probni', site: 'liro' },
+  preduzetnik: { path: '/za-preduzetnike', site: 'www' },
+  liro: { path: '/demo', site: 'liro' },
   'trial-report': { path: '/probni-izvestaj', site: 'insights' },
   newsletter: { path: '/#bilten', site: 'www' },
 };
@@ -36,7 +38,8 @@ const KEYS: Record<Exclude<PostCtaKind, 'none'>, string> = {
   intake: 'intake',
   'books-review': 'booksReview',
   'one-question': 'oneQuestion',
-  'liro-trial': 'liroTrial',
+  preduzetnik: 'preduzetnik',
+  liro: 'liroDemo',
   'trial-report': 'trialReport',
   newsletter: 'newsletter',
 };
@@ -48,7 +51,8 @@ export function isPostCtaKind(value: unknown): value is PostCtaKind {
       'intake',
       'books-review',
       'one-question',
-      'liro-trial',
+      'preduzetnik',
+      'liro',
       'trial-report',
       'newsletter',
       'none',

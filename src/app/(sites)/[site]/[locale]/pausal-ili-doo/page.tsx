@@ -165,7 +165,7 @@ export default async function ChooserPage({
             </div>
 
             <div className="mt-10">
-              <PostCta kind="intake" site={site} locale={locale} t={cta} />
+              <PostCta kind="preduzetnik" site={site} locale={locale} t={cta} />
             </div>
           </div>
         ) : null}

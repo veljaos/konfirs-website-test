@@ -22,6 +22,15 @@ export const Authors: CollectionConfig = {
       admin: { description: 'What they do here. "Vlasnik i ovlašćeni računovođa".' },
     },
     {
+      name: 'answerTitle',
+      type: 'text',
+      localized: true,
+      admin: {
+        description:
+          'The title this person signs an answer with, when it is not the same as the one above. An expert text is signed by the licensed accountant, an answer to a business question by the consultant. Nothing is printed from the licences under an answer.',
+      },
+    },
+    {
       name: 'licenses',
       type: 'array',
       labels: { singular: 'Licence', plural: 'Licences' },

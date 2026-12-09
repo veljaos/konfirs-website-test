@@ -1,4 +1,7 @@
 import Image from 'next/image';
+import { draftMode } from 'next/headers';
+import { getTranslations } from 'next-intl/server';
+import { publicText } from '@/lib/blocks/placeholders';
 import type { MediaLike } from '@/components/sections/types';
 
 export interface AuthorLike {
@@ -13,8 +16,12 @@ export interface AuthorLike {
  * Who stands behind the text, and with what licence. Rule 5 again: a name
  * alone is an assertion, a name with a licence number is a fact a reader can
  * check. There is no telephone number here, and no "book a call".
+ *
+ * A biography nobody has written yet is a gap, not a sentence: until it is
+ * written the box shows the name, the title and the membership number, and
+ * the note to write it is visible only in the preview.
  */
-export function AuthorBox({
+export async function AuthorBox({
   author,
   label,
   className,
@@ -23,6 +30,10 @@ export function AuthorBox({
   label: string;
   className?: string;
 }) {
+  const { isEnabled: preview } = await draftMode();
+  const t = await getTranslations('blog');
+  const title = publicText(author.title, preview);
+  const bio = publicText(author.bio, preview);
   return (
     <div className={className}>
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-body">{label}</p>
@@ -38,13 +49,15 @@ export function AuthorBox({
         ) : null}
         <div className="min-w-0">
           <p className="font-heading text-base">{author.name}</p>
-          {author.title ? <p className="text-sm text-ink-body">{author.title}</p> : null}
-          {author.bio ? <p className="mt-2 text-sm">{author.bio}</p> : null}
+          {title ? <p className="text-sm text-ink-body">{title}</p> : null}
+          {bio ? <p className="mt-2 text-sm">{bio}</p> : null}
           {author.licenses?.length ? (
             <ul className="mt-2 space-y-0.5 text-xs text-ink-body">
               {author.licenses.map((licence) => (
                 <li key={`${licence.label}-${licence.number ?? ''}`}>
-                  {licence.number ? `${licence.label}: ${licence.number}` : licence.label}
+                  {licence.number
+                    ? `${licence.label}, ${t('membership', { number: licence.number })}`
+                    : licence.label}
                 </li>
               ))}
             </ul>

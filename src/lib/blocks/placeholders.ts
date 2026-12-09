@@ -1,0 +1,111 @@
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
+
+/**
+ * Seeded copy, and copy a visitor must never read.
+ *
+ * Every line the seed wrote to fill a page carries `[PLACEHOLDER]` and a
+ * note saying what has to replace it. That mark is for Veljko and for the
+ * admin, and it used to reach the public pages, which meant a visitor could
+ * read an invented figure, an invented client or a sentence addressed to
+ * the person building the site.
+ *
+ * So the mark is now also a rule: anything carrying it is shown in the
+ * preview, where the person writing the page needs to see what is still
+ * missing, and nowhere else. A heading goes quiet, a card drops out of its
+ * list, a paragraph disappears from an article. Nothing is rewritten and
+ * nothing is invented in its place: the page simply says less, truthfully,
+ * until the real copy arrives.
+ */
+export const PLACEHOLDER_MARK = '[PLACEHOLDER]';
+
+/** Does this value, or anything inside it, carry the mark? */
+export function hasPlaceholder(value: unknown): boolean {
+  if (typeof value === 'string') return value.includes(PLACEHOLDER_MARK);
+  if (Array.isArray(value)) return value.some(hasPlaceholder);
+  if (value && typeof value === 'object') return Object.values(value).some(hasPlaceholder);
+  return false;
+}
+
+/** A line of copy, or nothing where a visitor would have read the mark. */
+export function publicText(value: string | null | undefined, preview: boolean): string | null {
+  if (value === null || value === undefined) return null;
+  if (preview || !value.includes(PLACEHOLDER_MARK)) return value;
+  return null;
+}
+
+/** The rows of a list, without the ones that are still placeholders. */
+export function publicRows<T>(rows: readonly T[], preview: boolean): T[] {
+  if (preview) return [...rows];
+  return rows.filter((row) => !hasPlaceholder(row));
+}
+
+/**
+ * An article without its unwritten paragraphs. Each top-level block of the
+ * document is kept or dropped whole, so a sentence is never cut in half,
+ * and a document that was nothing but placeholders comes back empty.
+ */
+export function publicRichText(
+  state: SerializedEditorState | null | undefined,
+  preview: boolean,
+): SerializedEditorState | null {
+  if (!state) return null;
+  if (preview) return state;
+  const root = state.root as { children?: unknown[] } | undefined;
+  if (!Array.isArray(root?.children)) return state;
+  const children = root.children.filter((node) => !hasPlaceholder(node));
+  if (children.length === 0) return null;
+  if (children.length === root.children.length) return state;
+  return { ...state, root: { ...state.root, children } } as SerializedEditorState;
+}
+
+/** Does this look like a Payload rich-text document? */
+function isRichText(value: unknown): value is SerializedEditorState {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'root' in value &&
+    typeof (value as { root?: unknown }).root === 'object'
+  );
+}
+
+/**
+ * One section of a page, as a visitor may read it.
+ *
+ * A field that is still a placeholder is left out, a row that is still a
+ * placeholder drops out of its list, and a list that had rows and has none
+ * left takes the whole section with it: a heading over an empty space says
+ * less than nothing. In the preview everything is shown exactly as it is
+ * stored, because that is the screen where the gaps have to be visible.
+ */
+export function publicBlock<T extends Record<string, unknown>>(
+  block: T,
+  preview: boolean,
+): T | null {
+  if (preview) return block;
+
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(block)) {
+    if (typeof value === 'string') {
+      if (!value.includes(PLACEHOLDER_MARK)) out[key] = value;
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const rows = value.filter((row) => !hasPlaceholder(row));
+      if (value.length > 0 && rows.length === 0) return null;
+      out[key] = rows;
+      continue;
+    }
+    if (isRichText(value)) {
+      const cleaned = publicRichText(value, false);
+      if (!cleaned) return null;
+      out[key] = cleaned;
+      continue;
+    }
+    if (value && typeof value === 'object') {
+      if (!hasPlaceholder(value)) out[key] = value;
+      continue;
+    }
+    out[key] = value;
+  }
+  return out as T;
+}

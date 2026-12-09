@@ -7,6 +7,10 @@ import { InView } from '@/components/motion/in-view';
 export interface HeroAction {
   label: string;
   href: string;
+  /** Opens in a new tab: another product, not another page of this site. */
+  external?: boolean;
+  /** Name this click is counted under, for the aggregate counter. */
+  event?: string;
 }
 
 /**
@@ -26,6 +30,7 @@ export function HeroBand({
   secondary,
   reassurance,
   media,
+  mediaFull = false,
   bandHeight = 760,
   className,
 }: {
@@ -37,6 +42,12 @@ export function HeroBand({
   reassurance?: React.ReactNode;
   /** The composition on the right. Decorative: it carries no information. */
   media?: React.ReactNode;
+  /**
+   * Draw the picture under the text, across the whole column, instead of
+   * beside it. For a picture that is the point rather than the decoration,
+   * and that brings its own background: nothing is drawn around it.
+   */
+  mediaFull?: boolean;
   bandHeight?: number;
   className?: string;
 }) {
@@ -47,7 +58,7 @@ export function HeroBand({
     >
       <div className="gradient-band" aria-hidden />
       <div className="container-site relative pt-10 pb-16 md:pt-14 md:pb-24">
-        <div className="flex flex-wrap items-center gap-12">
+        <div className={cn('flex', mediaFull ? 'flex-col gap-6' : 'flex-wrap items-center gap-12')}>
           <InView className="motion-section flex min-w-0 flex-[1_1_520px] flex-col gap-6">
             {label ? <span className="label">{label}</span> : null}
             <h1 className="text-display text-ink font-semibold [letter-spacing:var(--tracking-display)] [line-height:var(--leading-display)]">
@@ -58,15 +69,15 @@ export function HeroBand({
               <div className="flex flex-wrap gap-3">
                 {primary ? (
                   <Button asChild size="hero" variant="primary">
-                    <Link href={primary.href}>
+                    <HeroLink action={primary}>
                       {primary.label}
                       <span aria-hidden>→</span>
-                    </Link>
+                    </HeroLink>
                   </Button>
                 ) : null}
                 {secondary ? (
                   <Button asChild size="hero" variant="secondary">
-                    <Link href={secondary.href}>{secondary.label}</Link>
+                    <HeroLink action={secondary}>{secondary.label}</HeroLink>
                   </Button>
                 ) : null}
               </div>
@@ -77,12 +88,37 @@ export function HeroBand({
           </InView>
 
           {media ? (
-            <div className="relative min-w-0 flex-[1_1_440px]" aria-hidden>
-              {media}
-            </div>
+            mediaFull ? (
+              <div className="relative w-full min-w-0">{media}</div>
+            ) : (
+              <div className="relative min-w-0 flex-[1_1_440px]" aria-hidden>
+                {media}
+              </div>
+            )
           ) : null}
         </div>
       </div>
     </section>
+  );
+}
+
+/** A hero button leaves the site only when it is marked as leaving it. */
+function HeroLink({ action, children }: { action: HeroAction; children: React.ReactNode }) {
+  if (action.external) {
+    return (
+      <a
+        href={action.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-umami-event={action.event ?? undefined}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={action.href} data-umami-event={action.event ?? undefined}>
+      {children}
+    </Link>
   );
 }

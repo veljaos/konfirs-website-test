@@ -1,9 +1,7 @@
 import { ALL_SITES, siteOrigin, type SiteConfig } from '@/lib/site';
-import type { Locale, Script } from '@/lib/i18n/locales';
+import type { Locale } from '@/lib/i18n/locales';
 import { legalUrl } from '@/lib/i18n/paths';
 import { Wordmark } from './wordmark';
-import { ScriptSwitcher } from './script-switcher';
-import { LocaleSwitcher } from './locale-switcher';
 import type { NavLink } from './mobile-nav';
 
 export interface FooterColumn {
@@ -18,10 +16,6 @@ export interface FooterLabels {
   terms: string;
   cookies: string;
   rights: string;
-  scriptLabel: string;
-  scriptLatin: string;
-  scriptCyrillic: string;
-  localeLabel: string;
 }
 
 /**
@@ -29,25 +23,19 @@ export interface FooterLabels {
  * the mark, the company, the e-mail address, the way to the rest of the
  * group, and the small print.
  *
- * There is no telephone number anywhere, by decision. The script and the
- * language are chosen here, in the bottom row, because that is where the
- * layouts put them and because the header has room for four links and one
- * action, not for six controls.
+ * There is no telephone number anywhere, by decision. The language and the
+ * script used to be chosen here, in two controls; they are now one menu in
+ * the header, where a reader who cannot read the page will look for it.
  */
 export function Footer({
   site,
   locale,
-  script,
-  path,
   columns,
   contact,
   labels,
-  showScriptSwitcher,
 }: {
   site: SiteConfig;
   locale: Locale;
-  script: Script;
-  path: string;
   columns: FooterColumn[];
   contact: {
     email: string;
@@ -58,7 +46,6 @@ export function Footer({
     note?: string | null;
   };
   labels: FooterLabels;
-  showScriptSwitcher: boolean;
 }) {
   const year = new Date().getFullYear();
 
@@ -149,18 +136,6 @@ export function Footer({
                 ))}
               </ul>
             </nav>
-            {showScriptSwitcher ? (
-              <ScriptSwitcher
-                current={script}
-                path={path}
-                labels={{
-                  label: labels.scriptLabel,
-                  latin: labels.scriptLatin,
-                  cyrillic: labels.scriptCyrillic,
-                }}
-              />
-            ) : null}
-            <LocaleSwitcher current={locale} path={path} label={labels.localeLabel} />
           </div>
         </div>
       </div>

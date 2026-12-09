@@ -1,6 +1,10 @@
+import { draftMode } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 import { Asset } from '@/components/media/asset';
+import { asset } from '@/lib/assets/manifest';
+import { resolveDemoCta } from '@/lib/liro';
+import { publicBlock } from '@/lib/blocks/placeholders';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
 import { CaseStudyList } from '@/components/sections/case-study-list';
@@ -71,7 +75,7 @@ export async function RenderBlocks({
 }
 
 async function RenderBlock({
-  block,
+  block: stored,
   context,
   index,
 }: {
@@ -79,24 +83,45 @@ async function RenderBlock({
   context: BlockContext;
   index: number;
 }) {
+  // Copy the seed wrote to fill a page is marked, and the mark is a rule:
+  // a visitor never reads it, the preview always does. See lib/blocks.
+  const { isEnabled: preview } = await draftMode();
+  const block = publicBlock(stored, preview);
+  if (!block) return null;
+
   const t = await getTranslations();
   const { site, locale } = context;
   const anchor = typeof block.anchor === 'string' ? block.anchor : null;
   const variant = block.variant as never;
+  // Every call to action passes through here, which is the one place that
+  // knows whether the Liro demo exists yet.
+  const labels = { demo: t('liro.demoCta'), enquiry: t('liro.enquiryCta') };
+  const link = (value: unknown) => resolveDemoCta(asLink(value), labels);
+  const action = (value: unknown) => resolveDemoCta(asAction(value), labels);
 
   switch (block.blockType) {
-    case 'heroBand':
+    case 'heroBand': {
+      // Most hero pictures stand beside the text and say nothing, so they are
+      // marked decorative. One that the manifest marks `bleed` is the whole
+      // width of the column, under the text, and it carries its own alt text:
+      // it is the picture, not decoration around it.
+      const heroAsset = asText(block.asset);
+      const wide = heroAsset ? asset(heroAsset).bleed === true : false;
       return (
         <HeroBand
           label={asText(block.label)}
           heading={asText(block.heading) ?? ''}
           lead={asText(block.lead)}
-          primary={asAction(block.primaryCta)}
-          secondary={asAction(block.secondaryCta)}
+          primary={action(block.primaryCta)}
+          secondary={action(block.secondaryCta)}
           reassurance={asText(block.reassurance)}
-          media={asText(block.asset) ? <Asset code={asText(block.asset)!} priority alt="" /> : null}
+          media={
+            heroAsset ? <Asset code={heroAsset} priority {...(wide ? {} : { alt: '' })} /> : null
+          }
+          mediaFull={wide}
         />
       );
+    }
 
     case 'valueCards':
       return (
@@ -112,7 +137,7 @@ async function RenderBlock({
             text: asText(entry.text),
           }))}
           note={asText(block.note)}
-          cta={asLink(block.cta)}
+          cta={link(block.cta)}
           anchor={anchor}
         />
       );
@@ -123,7 +148,7 @@ async function RenderBlock({
           wordmark={block.wordmark !== false}
           heading={asText(block.heading) ?? ''}
           lead={asText(block.lead)}
-          cta={asLink(block.cta)}
+          cta={link(block.cta)}
           assetCode={asText(block.asset)}
           anchor={anchor}
         />
@@ -155,7 +180,7 @@ async function RenderBlock({
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          cta={asLink(block.cta)}
+          cta={link(block.cta)}
           listHeading={asText(block.listHeading)}
           items={asArray(block.items).map((entry, position) => ({
             id: idOf(entry.id, position),
@@ -210,7 +235,7 @@ async function RenderBlock({
             per: asText(entry.per),
             note: asText(entry.note),
             features: asTexts(entry.features),
-            cta: asLink(entry.cta),
+            cta: link(entry.cta),
             highlight: entry.highlight === true,
           }))}
           extras={asExtras(block.extras)}
@@ -280,6 +305,7 @@ async function RenderBlock({
             key: text(entry.key) || String(idOf(entry.id, position)),
             name: text(entry.name),
             role: asText(entry.role),
+            note: asText(entry.note),
           }))}
           anchor={anchor}
         />
@@ -292,7 +318,7 @@ async function RenderBlock({
           heading={asText(block.heading)}
           intro={asText(block.intro)}
           assetCode={asText(block.asset)}
-          cta={asLink(block.cta)}
+          cta={link(block.cta)}
           bullets={asTexts(block.bullets)}
           side={block.side === 'left' ? 'left' : 'right'}
           anchor={anchor}
@@ -304,7 +330,7 @@ async function RenderBlock({
         <CtaPanel
           heading={asText(block.heading) ?? ''}
           lead={asText(block.lead)}
-          cta={asLink(block.cta)}
+          cta={link(block.cta)}
           anchor={anchor}
         />
       );
@@ -331,13 +357,18 @@ async function RenderBlock({
         />
       );
 
-    case 'proof':
+    case 'proof': {
+      // Consent is a legal fact, not copy: a quote whose consent is not on
+      // file is never shown, in the admin preview either. The block comes
+      // back on its own the day a row is ticked.
+      const quotes = asArray(block.testimonials).filter((entry) => entry.consentGiven === true);
+      if (!quotes.length) return null;
       return (
         <Proof
           variant={variant}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
-          testimonials={asArray(block.testimonials).map((entry, position) => ({
+          testimonials={quotes.map((entry, position) => ({
             id: idOf(entry.id, position),
             company: text(entry.company),
             person: text(entry.person),
@@ -350,6 +381,7 @@ async function RenderBlock({
           anchor={anchor}
         />
       );
+    }
 
     case 'calculator': {
       const calculator = asDoc(block.calculator);
@@ -543,8 +575,11 @@ async function RenderBlock({
               site,
               locale,
               limit: Number(block.limit ?? 3),
+              confirmedOnly: true,
             })
           ).docs;
+      // A heading over nothing reads as a promise, so the whole block goes.
+      if (!studies.length) return null;
       return (
         <CaseStudyList
           variant={variant}

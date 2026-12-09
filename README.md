@@ -7,7 +7,8 @@ and the courses (`akademija.konfirs.com`).
 
 ## Start here
 
-You need Node 22 or newer, pnpm, and Docker Desktop (Windows) or Docker
+You need Node 26, the line `.nvmrc` pins (22.18 or newer also works),
+pnpm, and Docker Desktop (Windows) or Docker
 (Linux). The database is a container, so nothing is installed on the machine
 but Node.
 

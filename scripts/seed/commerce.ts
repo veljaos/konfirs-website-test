@@ -2,11 +2,18 @@ import type { Payload } from 'payload';
 import { PLACEHOLDER, placeholder, upsert } from './helpers';
 
 /**
- * The plans a visitor can buy. Prices are Veljko's to set; the seeded figures
- * are marked as placeholders so a page never presents them as final.
+ * The knowledge-base subscription, which is the only thing on the platform a
+ * visitor buys with a card of their own. Konfirs has no price list, and the
+ * bookkeeping service is not a plan here: it is quoted in writing.
  *
- * The third plan is announced rather than sold: brief 11 says the firm
- * subscription comes later, and an announced plan has no button.
+ * Every price is 0, which is not a free plan but an unset one. Veljko has not
+ * set these, and an invented figure on a page is a promise nobody made, so
+ * the seed carries none. A plan whose price is not above zero is filtered out
+ * of the order form in nalog/pretplata, so it cannot be ordered until the
+ * figure is real.
+ *
+ * The third plan is announced rather than sold: the firm subscription comes
+ * later, and an announced plan has no button.
  */
 export async function seedCommerce(payload: Payload): Promise<void> {
   const plans: {
@@ -23,7 +30,7 @@ export async function seedCommerce(payload: Payload): Promise<void> {
     {
       slug: 'baza-znanja-mesecno',
       name: 'Baza znanja, mesečno',
-      price: 2_900,
+      price: 0,
       period: 'month',
       description:
         'Pristup arhivi mišljenja, rešenja i prakse, sa objašnjenjem šta svaki od njih menja u praksi. Otkazuje se u svakom trenutku.',
@@ -40,13 +47,13 @@ export async function seedCommerce(payload: Payload): Promise<void> {
     {
       slug: 'baza-znanja-godisnje',
       name: 'Baza znanja, godišnje',
-      price: 29_000,
+      price: 0,
       period: 'year',
       description:
         'Isti pristup, plaćen za godinu. Jedna pro forma, jedno plaćanje, bez mesečnog administriranja.',
       features: [
         'Sve iz mesečne pretplate',
-        'Dva meseca manje u odnosu na mesečno plaćanje',
+        'Jedno plaćanje za celu godinu, bez mesečnog administriranja',
         'Jedna pro forma za celu godinu',
       ],
       mostChosen: true,

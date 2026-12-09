@@ -69,6 +69,13 @@ export interface FormationParameters {
 export interface YearParameters {
   year: number;
   confirmed: boolean;
+  /**
+   * The day the figures start applying from, as `YYYY-MM-DD`. A row usually
+   * starts on 1 January, but not always: a rate changed in the middle of a
+   * year is a row of its own, and a calculation for a date before it still
+   * has to use the figures that were in force then.
+   */
+  validFrom?: string;
   salary: SalaryParameters;
   vat: VatParameters;
   flatTax: FlatTaxParameters;
@@ -126,6 +133,7 @@ export const BUNDLED_PARAMETERS: YearParameters[] = [
   {
     year: 2026,
     confirmed: false,
+    validFrom: '2026-01-01',
     salary: SALARY_2026,
     vat: VAT_2026,
     flatTax: FLAT_TAX_2026,
@@ -135,6 +143,7 @@ export const BUNDLED_PARAMETERS: YearParameters[] = [
     // Carried over from 2026 and awaiting the 2027 table.
     year: 2027,
     confirmed: false,
+    validFrom: '2027-01-01',
     salary: SALARY_2026,
     vat: VAT_2026,
     flatTax: FLAT_TAX_2026,
@@ -164,6 +173,38 @@ export function parametersFor(
 
 export function currentYear(now: Date = new Date()): number {
   return now.getFullYear();
+}
+
+/** The day a row starts applying from: its own, or 1 January of its year. */
+export function startOf(row: YearParameters): string {
+  return row.validFrom && /^\d{4}-\d{2}-\d{2}$/.test(row.validFrom)
+    ? row.validFrom
+    : `${row.year}-01-01`;
+}
+
+/**
+ * The parameters in force on a day.
+ *
+ * The year is not always enough. A contribution rate that changes on 1 July
+ * is a second row for that year, and a salary calculated for June has to be
+ * computed on the figures that were in force in June. So the row is chosen
+ * by the day asked about: the latest one that had already started. Before
+ * the first row there is nothing truer to use than that first row, and it
+ * names its own year, so the page still says which figures it used.
+ */
+export function parametersOn(
+  on: Date | string,
+  rows: YearParameters[] = BUNDLED_PARAMETERS,
+): YearParameters {
+  const day = typeof on === 'string' ? on.slice(0, 10) : on.toISOString().slice(0, 10);
+  const sorted = [...rows].sort((a, b) => startOf(a).localeCompare(startOf(b)));
+  if (!sorted.length) throw new Error('No calculator parameters are available.');
+
+  let chosen = sorted[0]!;
+  for (const row of sorted) {
+    if (startOf(row) <= day) chosen = row;
+  }
+  return chosen;
 }
 
 /** Which parameter groups a calculator reads, for the admin to show. */

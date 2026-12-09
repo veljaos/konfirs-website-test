@@ -20,9 +20,12 @@ import type { LeadKind } from '@/lib/forms/kinds';
 import {
   CURRENT_ACCOUNTANT,
   EMPLOYEE_BANDS,
-  NEED_KINDS,
-  PROBLEMS,
+  ENTITY_KINDS,
+  isEntityKind,
+  NEEDS_BY_ENTITY,
+  PROBLEMS_BY_ENTITY,
   VAT_STATUS,
+  type EntityKind,
 } from '@/lib/forms/schemas';
 import { useHydrated } from '@/lib/use-hydrated';
 import type { SiteKey } from '@/lib/site';
@@ -38,6 +41,8 @@ export interface QuestionnaireProps {
   privacyHref: string;
   accountHref?: string;
   sourceUrl?: string;
+  /** Where the visitor came from: Za preduzetnike opens the form as one. */
+  entity?: EntityKind;
 }
 
 /** The step names down the side, in order. */
@@ -45,13 +50,22 @@ const STEP_LABELS = ['step1', 'step2', 'step3', 'step4', 'step5'] as const;
 
 const TOTAL = 5;
 
-/** The four on the board. `other` stays in the schema for older leads. */
-const NEEDS_OFFERED = NEED_KINDS.filter((value) => value !== 'other');
 /** Da and Ne. Somebody who is not sure leaves it alone; the field is optional. */
 const VAT_OFFERED = VAT_STATUS.filter((value) => value !== 'unsure');
 
+/**
+ * What this visitor is asked to attach. A preduzetnik has no trial balance
+ * and no balance sheet, so asking for one reads as a demand for a document
+ * that does not exist.
+ */
+function asksFor(entity: EntityKind, asks: readonly string[]): readonly string[] {
+  if (entity !== 'preduzetnik') return asks;
+  return asks.filter((ask) => ask !== 'bruto-bilans' && ask !== 'bilans');
+}
+
 /** Which step a field belongs to, so a rejected answer is shown where it was given. */
 const STEP_OF_FIELD: Record<string, number> = {
+  entity: 1,
   company: 1,
   registryNumber: 1,
   pib: 1,
@@ -71,6 +85,7 @@ const STEP_OF_FIELD: Record<string, number> = {
 
 /** Fields whose value is worth keeping between visits. Not the consent, never a file. */
 const KEPT = [
+  'entity',
   'registryNumber',
   'company',
   'employees',
@@ -106,6 +121,7 @@ export function Questionnaire({
   privacyHref,
   accountHref = '/nalog/upiti',
   sourceUrl,
+  entity: openedAs = 'doo',
 }: QuestionnaireProps) {
   const t = useTranslations('forms');
   const q = useTranslations('intake');
@@ -116,6 +132,7 @@ export function Questionnaire({
   const [pinned, setPinned] = React.useState(true);
   const [restored, setRestored] = React.useState(false);
   const [company, setCompany] = React.useState<FoundCompany | null>(null);
+  const [entity, setEntity] = React.useState<EntityKind>(openedAs);
   const [documents, setDocuments] = React.useState(0);
   const [sentName, setSentName] = React.useState('');
   const [sentEmail, setSentEmail] = React.useState('');
@@ -230,7 +247,10 @@ export function Questionnaire({
             labels={{
               title: q('doneTitle', { name: firstName(sentName) }),
               body: q('doneBody', { email: sentEmail }),
-              steps: [q('doneStep1'), q('doneStep2'), q('doneStep3')],
+              steps:
+                entity === 'preduzetnik'
+                  ? [q('doneStep1'), q('donePreduzetnik'), q('doneStep3')]
+                  : [q('doneStep1'), q('doneStep2'), q('doneStep3')],
               link: q('doneLink'),
             }}
           />
@@ -295,22 +315,56 @@ export function Questionnaire({
 
         <Step n={1} title={q('heading1')} shown={visible(1)}>
           <p className="text-small text-ink-body bg-surface-sunken m-0 rounded-lg p-4">
-            {q('hint1')}
+            {q(entity === 'doo' ? 'hint1' : `hint1_${entity}`)}
           </p>
-          <CompanyLookupField
-            label={q('registryNumber')}
-            hint={q('registryNumberHint')}
-            companyLabel={q('companyName')}
-            optionalLabel={t('optional')}
-            messages={{
-              pending: q('lookupPending'),
-              notFound: q('notFound'),
-              pibOnly: q('pibOnly'),
-              invalid: q('invalidNumber'),
-              notActive: q('notActive'),
-            }}
-            onFound={setCompany}
-          />
+          <ChoiceGroup legend={q('entity')}>
+            {ENTITY_KINDS.map((value) => (
+              <ChoiceChip
+                key={value}
+                name="entity"
+                value={value}
+                label={q(`entityOptions.${value}`)}
+                defaultChecked={value === openedAs}
+                onChange={(event) => {
+                  if (event.target.checked && isEntityKind(value)) {
+                    setEntity(value);
+                    setCompany(null);
+                  }
+                }}
+              />
+            ))}
+          </ChoiceGroup>
+          {/*
+           * A d.o.o. is in APR's open register and is found by its number.
+           * A preduzetnik is not in it at all, and a company that does not
+           * exist yet has no number, so both simply type a name. Neither is
+           * a fallback here: it is the ordinary case for them.
+           */}
+          {entity === 'doo' ? (
+            <CompanyLookupField
+              label={q('registryNumber')}
+              hint={q('registryNumberHint')}
+              companyLabel={q('companyName')}
+              optionalLabel={t('optional')}
+              messages={{
+                pending: q('lookupPending'),
+                notFound: q('notFound'),
+                pibOnly: q('pibOnly'),
+                invalid: q('invalidNumber'),
+                notActive: q('notActive'),
+              }}
+              onFound={setCompany}
+            />
+          ) : (
+            <Field
+              id="q-company-typed"
+              label={q(entity === 'new' ? 'plannedName' : 'tradeName')}
+              hint={q(entity === 'new' ? 'plannedNameHint' : 'tradeNameHint')}
+              optionalLabel={t('optional')}
+            >
+              {(props) => <Input {...props} name="company" autoComplete="organization" />}
+            </Field>
+          )}
           <ChoiceGroup legend={q('employees')}>
             {EMPLOYEE_BANDS.map((band) => (
               <ChoiceChip
@@ -337,7 +391,7 @@ export function Questionnaire({
         <Step n={2} title={q('heading2')} shown={visible(2)}>
           <ChoiceGroup legend={q('heading2')} hideLegend>
             <div className="grid w-full gap-3 sm:grid-cols-2">
-              {NEEDS_OFFERED.map((value) => (
+              {NEEDS_BY_ENTITY[entity].map((value) => (
                 <ChoiceChip
                   key={value}
                   name="need"
@@ -384,7 +438,7 @@ export function Questionnaire({
             ))}
           </ChoiceGroup>
           <ChoiceGroup legend={q('problems')} hint={q('problemsHint')}>
-            {PROBLEMS.map((value) => (
+            {PROBLEMS_BY_ENTITY[entity].map((value) => (
               <ChoiceChip
                 key={value}
                 type="checkbox"
@@ -397,10 +451,12 @@ export function Questionnaire({
         </Step>
 
         <Step n={4} title={q('heading4')} shown={visible(4)}>
-          <p className="text-small text-ink-body m-0">{q('hint4')}</p>
+          <p className="text-small text-ink-body m-0">
+            {q(entity === 'preduzetnik' ? 'hint4_preduzetnik' : 'hint4')}
+          </p>
           {hydrated ? (
             <>
-              <FileDrop asks={asks} />
+              <FileDrop asks={asksFor(entity, asks)} />
               <p className="text-small text-ink-muted m-0">{q('documentsNote')}</p>
             </>
           ) : (

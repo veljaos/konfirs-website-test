@@ -8,6 +8,7 @@ import {
   fromGross,
   fromNet,
   parametersFor,
+  parametersOn,
 } from '../index';
 
 /**
@@ -222,5 +223,28 @@ describe('parametersFor', () => {
     expect(parametersFor(2030).year).toBe(2027);
     expect(parametersFor(2026).year).toBe(2026);
     expect(parametersFor(2000).year).toBe(2026);
+  });
+});
+
+describe('parameters in force on a day', () => {
+  const rows = [
+    { ...parametersFor(2026), year: 2026, validFrom: '2026-01-01' },
+    { ...parametersFor(2026), year: 2026, validFrom: '2026-07-01', confirmed: true },
+    { ...parametersFor(2027), year: 2027, validFrom: '2027-01-01' },
+  ];
+
+  it('reads the row that was in force, not the one for the year', () => {
+    expect(parametersOn('2026-06-30', rows).validFrom).toBe('2026-01-01');
+    expect(parametersOn('2026-07-01', rows).validFrom).toBe('2026-07-01');
+    expect(parametersOn('2027-03-01', rows).validFrom).toBe('2027-01-01');
+  });
+
+  it('uses the first row for a day before any of them', () => {
+    expect(parametersOn('2020-01-01', rows).validFrom).toBe('2026-01-01');
+  });
+
+  it('treats a row with no date as starting on 1 January of its year', () => {
+    const undated = [{ ...parametersFor(2027), year: 2027, validFrom: undefined }];
+    expect(parametersOn('2027-01-01', undated).year).toBe(2027);
   });
 });

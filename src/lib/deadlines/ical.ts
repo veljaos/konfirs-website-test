@@ -6,6 +6,7 @@
  * has subscribed before updates an event instead of adding a second copy.
  */
 
+import { holidaysKnown, BUNDLED_TABLE, type Holidays } from './index';
 import type { DeadlineOccurrence, DeadlineProfile } from './index';
 
 const CRLF = '\r\n';
@@ -62,6 +63,8 @@ export interface IcalInput {
   pageUrl: string;
   /** Fixed in tests; the current time otherwise. */
   now?: Date;
+  /** The non-working days, so an event can say whether they were counted. */
+  holidays?: Holidays;
 }
 
 export function buildIcal(input: IcalInput): string {
@@ -83,7 +86,9 @@ export function buildIcal(input: IcalInput): string {
       entry.description,
       entry.authority ? `Podnosi se: ${entry.authority}` : null,
       entry.moved ? `Rok pada u neradni dan, pa se pomera na ${entry.due}.` : null,
-      'Praznici nisu uračunati.',
+      holidaysKnown(Number(entry.nominal.slice(0, 4)), input.holidays ?? BUNDLED_TABLE)
+        ? 'Praznici su uračunati.'
+        : 'Praznici nisu uračunati.',
     ]
       .filter(Boolean)
       .join('\n');

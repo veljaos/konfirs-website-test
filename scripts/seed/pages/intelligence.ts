@@ -1,4 +1,5 @@
 import { placeholder } from '../helpers';
+import { VELJKO, signedByConsultant } from '@/lib/people';
 import {
   assetSection,
   caseStudyList,
@@ -59,6 +60,188 @@ export const intelligencePages: PageBuilder = (refs) => [
       title: 'Konfirs Intelligence, Business Decision Intelligence',
       description:
         'Operaciona istraživanja, statistika i simulacija na Vašim podacima. Prvo model odluke, pa odgovor, pa granice u kojima taj odgovor važi.',
+    },
+    en: {
+      slug: 'home',
+      title: 'Decisions that are calculated',
+      seo: {
+        description:
+          'Operations research, statistics and simulation on your own data. First a model of the decision, then the answer, then the limits within which it holds.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Konfirs Intelligence',
+          heading: 'Decisions that are calculated, not guessed.',
+          lead: 'Business Decision Intelligence. We turn your question into a model, compute the best course on your own data, and write down the limits within which it holds. Operations research, statistics and simulation.',
+          primaryCta: { label: 'Ask one question', href: '/en/one-question' },
+          secondaryCta: { label: 'Which methods', href: '/en/methods' },
+          reassurance:
+            'The answer comes in writing, with the data, the method and the sources. Seven days from the confirmed scope.',
+          asset: 'BROJ-N01',
+        }),
+        valueCards({
+          eyebrow: 'When you need this',
+          heading: 'Questions a spreadsheet does not settle.',
+          intro:
+            'Not because the arithmetic is hard, but because the decision carries constraints, uncertainty and more combinations than anyone can try one by one.',
+          columns: '4',
+          items: [
+            {
+              title: 'Staffing and shifts',
+              text: 'The law, what your staff want and the peaks in trade are the constraints. There are more combinations than there are seconds in a year.',
+            },
+            {
+              title: 'How much stock to hold',
+              text: 'Demand and lead time are both random. Stock answers both, at a service level you choose.',
+            },
+            {
+              title: 'How far a price can rise',
+              text: 'Elasticity is estimated from your own data, with a confidence interval, and only then is revenue computed.',
+            },
+            {
+              title: 'Whether an investment clears',
+              text: 'Not one scenario but ten thousand. The result is the probability that it fails, not a single number in a cell.',
+            },
+          ],
+        }),
+        factorList({
+          eyebrow: 'What it is done with',
+          heading: 'Four families of method.',
+          intro:
+            'The method follows the question, never the other way round. None of these families is new: all of them are taught at university and all of them can be checked.',
+          listHeading: 'Families',
+          cta: { label: 'Every method, beside the question it answers', href: '/en/methods' },
+          items: [
+            {
+              title: 'Operations research',
+              text: 'Optimisation under constraints: linear and integer programming, scheduling, routing, inventory, queueing.',
+            },
+            {
+              title: 'Statistics and probability',
+              text: 'Regression, time series, hypothesis testing, confidence intervals, Bayesian updating.',
+            },
+            {
+              title: 'Simulation',
+              text: 'Monte Carlo and discrete-event simulation, where no formula exists but the system can be described.',
+            },
+            {
+              title: 'Decision analysis',
+              text: 'Decision trees, the value of information, multiple criteria, sensitivity and robustness checks.',
+            },
+          ],
+        }),
+        comparison({
+          heading: 'A spreadsheet against a model',
+          intro:
+            'A spreadsheet is perfectly enough while there is one scenario and a few rows. A decision with constraints and uncertainty needs a model.',
+          columns: [{ label: 'Spreadsheet' }, { label: 'Decision model', highlighted: true }],
+          rows: [
+            {
+              label: 'Uncertainty',
+              cells: [
+                { value: 'One estimate per cell', tone: 'bad' },
+                { value: 'A distribution, then the probability of each outcome', tone: 'good' },
+              ],
+            },
+            {
+              label: 'Constraints',
+              cells: [
+                { value: 'Held in your head', tone: 'bad' },
+                { value: 'Written down, and none of them broken', tone: 'good' },
+              ],
+            },
+            {
+              label: 'Number of scenarios',
+              cells: [
+                { value: 'Three, as many as there is time for', tone: 'neutral' },
+                { value: 'As many as needed, usually tens of thousands', tone: 'good' },
+              ],
+            },
+            {
+              label: 'Checking',
+              cells: [
+                { value: 'The eye, and trust', tone: 'bad' },
+                { value: 'A test on data the model has not seen', tone: 'good' },
+              ],
+            },
+            {
+              label: 'When the numbers change',
+              cells: [
+                { value: 'Rebuilt from scratch', tone: 'neutral' },
+                { value: 'Run again', tone: 'good' },
+              ],
+            },
+          ],
+          note: 'If a spreadsheet settles your question, we will say so and build no model.',
+        }),
+        assetSection({
+          eyebrow: 'What you get',
+          heading: 'The answer, the model, and the limits it holds within.',
+          intro:
+            'The answer opens with the conclusion and only then explains how it was reached. The method is written out, the data are named, and the limits stand in the same document rather than in a footnote.',
+          bullets: [
+            'The conclusion at the top, in one sentence',
+            'The model and the data, so the computation can be repeated',
+            'Sensitivity analysis: what would have to change for the conclusion to fall',
+          ],
+          cta: { label: 'Ask one question', href: '/en/one-question' },
+          asset: 'DOK-N01',
+          side: 'right',
+        }),
+        assetSection({
+          eyebrow: 'The other service',
+          heading: 'Or we do that work continuously, as your finance director.',
+          intro:
+            'One question is one decision. The finance director is a standing job: the plan, cash flow, prices and margins, investment and the conversation with the bank, every month, on the same numbers.',
+          bullets: [
+            'A monthly review for the owner, in writing',
+            'Cash flow thirteen weeks ahead',
+            'A pricing and margin model that stays yours',
+          ],
+          cta: { label: 'Finance director', href: '/en/finance-director' },
+          asset: 'DOK-N02',
+          side: 'left',
+        }),
+        stepLine({
+          eyebrow: 'How it goes',
+          heading: 'Four steps, all of them written.',
+          items: [
+            {
+              title: 'The question and the data',
+              text: 'You ask in writing and attach what you have. One day.',
+            },
+            {
+              title: 'The scope confirmed',
+              text: 'We say what can be answered with those data and what else we need. One day.',
+            },
+            {
+              title: 'The model and the computation',
+              text: 'We write down what is a variable, what is a constraint and what is the criterion, then compute. The assumptions are visible. Five days.',
+            },
+            {
+              title: 'The check and the answer',
+              text: 'We look for what would overturn the conclusion, then write the answer with the model, the result and the limits.',
+            },
+          ],
+        }),
+        stats({
+          heading: 'What the answer contains',
+          items: [
+            { value: '7', label: 'days to the answer', note: 'from the confirmed scope' },
+            { value: '1', label: 'question', note: 'the whole of it, not a part' },
+            {
+              value: '0',
+              label: 'dinars for the first question',
+              note: 'the first question is free',
+            },
+          ],
+        }),
+        ctaPanel({
+          heading: 'Ask your question. In seven days you have the answer.',
+          lead: 'The answer comes in writing, with the data, the method and the sources. Seven days from the confirmed scope.',
+          cta: { label: 'Ask one question', href: '/en/one-question' },
+        }),
+      ],
     },
     blocks: [
       heroBand({
@@ -225,6 +408,7 @@ export const intelligencePages: PageBuilder = (refs) => [
         items: [
           { value: '7', label: 'dana do odgovora', note: 'od potvrde obima' },
           { value: '1', label: 'pitanje', note: 'celo, ne deo' },
+          { value: '0', label: 'dinara za prvo pitanje', note: 'prvo pitanje je besplatno' },
         ],
       }),
       caseStudyList({
@@ -248,6 +432,212 @@ export const intelligencePages: PageBuilder = (refs) => [
       title: 'Finansijski direktor za firmu koja ga ne može zaposliti',
       description:
         'Plan, novčani tok, cene i marže, ulaganja i razgovor sa bankom. Mesečno, pisano, na Vašim brojevima.',
+    },
+    en: {
+      slug: 'finance-director',
+      title: 'Your finance director',
+      seo: {
+        description:
+          'The plan, cash flow, prices and margins, investment and the conversation with the bank. Monthly, in writing, on your own numbers.',
+      },
+      blocks: [
+        heroBand({
+          label: 'The service',
+          heading: 'Your finance director, without hiring one.',
+          lead: 'We do the finance director\u2019s job: the plan and the budget, cash flow, prices and margins, investment, and the numbers for the bank. You take the decisions; we bring the ground to take them on.',
+          primaryCta: { label: 'Write and tell us what you need', href: '#razgovor' },
+          secondaryCta: { label: 'Which methods', href: '/en/methods' },
+          reassurance:
+            'The first step is a review of your numbers and a written opinion on what we would change first. That step is not charged.',
+          asset: 'DOK-N02',
+        }),
+        prose({
+          paragraphs: [
+            'A company of ten to fifty people can rarely employ a finance director, and yet the decisions such a person would carry exist there too: which service makes the profit, whether the price may rise, whether there will be money in March, whether the machine pays for itself, and what to tell the bank. Today the owner usually carries those decisions, in the evening, without numbers.',
+            'We do that job from outside, monthly and in writing, and we compute it with the same methods we use for a single question.',
+          ],
+          variant: 'narrow',
+        }),
+        factorList({
+          eyebrow: 'What we cover',
+          heading: 'The finance director\u2019s job, part by part.',
+          listHeading: 'The parts of the job',
+          items: [
+            {
+              title: 'The plan and the budget',
+              text: 'An annual plan compared with the real position every month, with the difference explained.',
+            },
+            {
+              title: 'Cash flow',
+              text: 'Thirteen weeks ahead, with collection, liabilities and taxes. A model, not a guess.',
+            },
+            {
+              title: 'Prices and margins',
+              text: 'Margin by service, by product and by customer. The full cost, including the costs that usually go unallocated.',
+            },
+            {
+              title: 'Investment',
+              text: 'Whether a machine, a shop or an employee pays for itself, computed through scenarios and probability rather than one number.',
+            },
+            {
+              title: 'Financing and the bank',
+              text: 'What the bank asks for, how the numbers stand before the conversation, and what can be put right before you ask.',
+            },
+            {
+              title: 'Control and risk',
+              text: 'Who approves what, where money can leak, and what is watched every month so that it shows up in time.',
+            },
+          ],
+        }),
+        timelineCards({
+          eyebrow: 'What a month looks like',
+          heading: 'What happens, and who does it.',
+          items: [
+            {
+              when: 'Every week',
+              who: 'Konfirs',
+              tone: 'us',
+              title: 'Cash flow is refreshed',
+              text: 'The thirteen-week model moves on by one week, with a note if something material has shifted.',
+            },
+            {
+              when: 'By the 15th',
+              who: 'Konfirs',
+              tone: 'us',
+              title: 'The monthly review',
+              text: 'One page: the result, plan against actual, margins, and three decisions we propose. In writing.',
+            },
+            {
+              when: 'Whenever needed',
+              who: 'You',
+              tone: 'you',
+              title: 'You ask and you decide',
+              text: 'Questions are asked in writing and answered in writing. The decision is yours.',
+            },
+            {
+              when: 'Quarterly',
+              who: 'Konfirs',
+              tone: 'us',
+              title: 'The plan is recomputed',
+              text: 'The model is run again with the new numbers and the plan for the rest of the year is corrected.',
+            },
+          ],
+          note: 'Everything goes in writing, so that it stays on record and the answer can be checked. We hold no presentations.',
+        }),
+        comparison({
+          heading: 'An employed director, an occasional adviser, or us',
+          intro: 'Three ways for a company to get this work done, and how they differ.',
+          variant: 'multiColumn',
+          columns: [
+            { label: 'Employed' },
+            { label: 'Occasional adviser' },
+            { label: 'Konfirs', highlighted: true },
+          ],
+          rows: [
+            {
+              label: 'When the work starts',
+              cells: [
+                { value: 'After a search and a notice period', tone: 'bad' },
+                { value: 'Quickly', tone: 'good' },
+                { value: 'After a review of the numbers', tone: 'good' },
+              ],
+            },
+            {
+              label: 'Knows your books',
+              cells: [
+                { value: 'In time', tone: 'neutral' },
+                { value: 'Rarely', tone: 'bad' },
+                { value: 'We keep the books too, if you want', tone: 'good' },
+              ],
+            },
+            {
+              label: 'Computes or estimates',
+              cells: [
+                { value: 'Depends on the person', tone: 'neutral' },
+                { value: 'Usually estimates', tone: 'bad' },
+                { value: 'A model, then the computation', tone: 'good' },
+              ],
+            },
+            {
+              label: 'Is there a record',
+              cells: [
+                { value: 'In their head and in spreadsheets', tone: 'neutral' },
+                { value: 'In a presentation', tone: 'bad' },
+                { value: 'In writing, with a model that is yours', tone: 'good' },
+              ],
+            },
+            {
+              label: 'When they leave',
+              cells: [
+                { value: 'The knowledge leaves with them', tone: 'bad' },
+                { value: 'Little stays behind', tone: 'bad' },
+                { value: 'The models and reviews stay with you', tone: 'good' },
+              ],
+            },
+          ],
+          note: 'Price is not compared here, because it depends on the scope. We write it once we have seen the numbers.',
+        }),
+        valueCards({
+          eyebrow: 'How it fits',
+          heading: 'With what you already have.',
+          columns: '3',
+          items: [
+            {
+              title: 'You have your own accountant',
+              text: 'We work with them. We need access to the reports, not a change of accountant.',
+            },
+            {
+              title: 'Konfirs keeps the books',
+              text: 'Then the numbers are already with us and the review runs without delay.',
+            },
+            {
+              title: 'You use Liro Business Apps',
+              text: 'Invoices, costs and payments are already in one place, so cash flow refreshes itself.',
+            },
+          ],
+        }),
+        prose({
+          heading: 'What this is not',
+          paragraphs: [
+            'We are not a signatory on your behalf and we do not represent you before a bank or the tax authority. We do not hold meetings in your place and we make no presentations. We do not tell you what to decide: we give the numbers, the model and the consequences of each option, and the decision is yours and stays yours.',
+          ],
+          variant: 'callout',
+        }),
+        faq({
+          heading: 'Frequent questions',
+          items: [
+            {
+              question: 'What does this cost?',
+              answer:
+                'It depends on the scope: how many companies, how many accounts, and whether we already keep the books. We write the price after reviewing the numbers, before anything starts, and it does not change by itself afterwards.',
+            },
+            {
+              question: 'How long does the arrangement run?',
+              answer:
+                'There is no minimum. Notice is 30 days, on both sides. Within those 30 days we hand over the models, the spreadsheets and everything we have built, at no charge for the handover.',
+            },
+            {
+              question: 'Do we have to change accountant?',
+              answer:
+                'You do not. If you want to move to us, that is a separate job and it is described on konfirs.com.',
+            },
+            {
+              question: 'What do you need from us at the start?',
+              answer:
+                'The latest trial balance, the balance sheet and income statement for last year, and one sentence on what troubles you most right now. We ask for the rest once we have seen that.',
+            },
+          ],
+        }),
+        form({
+          heading: 'Write and tell us what you need',
+          intro:
+            'Tell us what the company does, how many people it has and which decision is on your desk now. Attach the latest trial balance if you have it to hand.',
+          formKind: 'cfo',
+          anchor: 'razgovor',
+          whatHappensNext:
+            'We confirm it arrived, review the numbers and write what we would change first and what the work would cost. That first review is not charged.',
+        }),
+      ],
     },
     blocks: [
       heroBand({
@@ -422,7 +812,8 @@ export const intelligencePages: PageBuilder = (refs) => [
           },
           {
             question: 'Koliko dugo traje dogovor?',
-            answer: placeholder('minimalno trajanje i otkazni rok, potvrditi sa Veljkom'),
+            answer:
+              'Nema minimalnog trajanja. Otkazni rok je 30 dana, sa obe strane. U tih 30 dana predajemo modele, tabele i sve što smo napravili, bez naknade za predaju.',
           },
           {
             question: 'Da li menjamo knjigovođu?',
@@ -456,6 +847,124 @@ export const intelligencePages: PageBuilder = (refs) => [
       title: 'Metode: operaciona istraživanja, statistika, simulacija',
       description:
         'Koje metode koristimo i koje pitanje svaka od njih rešava. Linearno programiranje, redovi čekanja, vremenske serije, Monte Karlo, stabla odluke.',
+    },
+    en: {
+      slug: 'methods',
+      title: 'Methods',
+      seo: {
+        description:
+          'Which methods we use and which question each of them answers. Linear programming, queueing, time series, Monte Carlo, decision trees.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Methods',
+          heading: 'What exactly we compute.',
+          lead: 'This is not a list for the sake of having one. Beside every method stands the question it answers, because the method follows the question and not the other way round.',
+          primaryCta: { label: 'Ask one question', href: '/en/one-question' },
+          asset: 'BROJ-N02',
+        }),
+        moduleSection({
+          label: 'Family 1',
+          heading: 'Operations research',
+          lead: 'When a best solution exists but there are too many candidates to try one by one, and each of them has to respect constraints that must not be broken.',
+          bullets: [
+            'Linear programming: the best mix of products or services when capacity, people and materials are limited.',
+            'Integer and mixed programming: when a decision does not divide, because you cannot open half a shop or hire half a person.',
+            'Scheduling: shifts and jobs such that no rule is broken and overtime is as small as possible.',
+            'Routing: the order of deliveries and the split between vehicles, with delivery windows and capacity.',
+            'Inventory: the reorder point and the quantity, at a service level you choose, when demand and lead time are both uncertain.',
+            'Queueing: how many counters, tills or people on the phone it takes to keep waiting below an agreed limit.',
+            'Transportation and assignment: who does what, and what goes from where to where, at the lowest total cost.',
+          ],
+          side: 'right',
+          anchor: 'operations-research',
+        }),
+        moduleSection({
+          label: 'Family 2',
+          heading: 'Statistics and probability',
+          lead: 'When the question is whether something is real or a coincidence, and how sure one can be. The answer is never only a number: it comes with how wide it is.',
+          bullets: [
+            'Regression: how much each factor really explains revenue, cost or attrition, when all of them act at once.',
+            'Elasticity estimation: how far demand falls when the price rises, from your data rather than an industry average.',
+            'Time series: season, trend and a forecast of sales or collection, with an interval rather than a single line.',
+            'Hypothesis testing and confidence intervals: whether the difference between two months, two shops or two prices is real.',
+            'Bayesian updating: how an estimate changes as a new figure arrives, instead of being computed from scratch.',
+            'Survival analysis: how long a client stays and what moves that.',
+            'Control charts: when variation in a process is noise, and when it is a sign that something has broken.',
+          ],
+          side: 'left',
+          anchor: 'statistics',
+        }),
+        moduleSection({
+          label: 'Family 3',
+          heading: 'Simulation',
+          lead: 'When no formula exists but the system can be described step by step. Then one does not compute a single outcome but their distribution, and decides on probability rather than on the average.',
+          bullets: [
+            'Monte Carlo: ten thousand scenarios of cash flow or of an investment, and then the probability of falling below zero.',
+            'Discrete-event simulation: a queue, a production line or a warehouse through time, with stoppages and peaks.',
+            'Bootstrap: how reliable an estimate is when the data are few and the distributional assumption does not hold.',
+            'Scenarios and stress tests: what happens if your largest customer leaves, if the exchange rate jumps, if collection runs a month late.',
+          ],
+          side: 'right',
+          anchor: 'simulation',
+        }),
+        moduleSection({
+          label: 'Family 4',
+          heading: 'Decision analysis',
+          lead: 'When the computation exists but there are several goals and they conflict, or when the question is whether it is worth waiting to learn more at all.',
+          bullets: [
+            'Decision trees: the order of decisions and outcomes, with probabilities, down to the expected value of every branch.',
+            'The value of information: what a study, a test or a pilot is worth before the decision is taken.',
+            'Multiple criteria: when price, time and risk do not reduce to one number, so they are weighed in the open.',
+            'Sensitivity analysis: which assumption holds the conclusion up, and how far it may move before it falls.',
+            'Robustness: a solution that is good across most scenarios instead of best in one.',
+          ],
+          side: 'left',
+          anchor: 'decision-analysis',
+        }),
+        prose({
+          heading: 'How we choose a method',
+          paragraphs: [
+            'The question first, then the data, then the method. If the data cannot carry the method the question would call for, we choose a simpler one and write that down, rather than use a more elaborate method to produce a conclusion with no ground under it.',
+            'The simplest method that answers the question is the best method. The complexity is in the problem, not in the tool, and the job is to understand it rather than to impress anyone with it.',
+          ],
+          variant: 'callout',
+        }),
+        faq({
+          heading: 'Frequent questions',
+          items: [
+            {
+              question: 'Is this artificial intelligence?',
+              answer:
+                'It is not. These methods are older than all of us: they are taught, published and can be checked. Where a model learns from data, we write down which model it is, what it was trained on and how far it is wrong on data it has not seen.',
+            },
+            {
+              question: 'I have a small company. Is this too much for me?',
+              answer:
+                'The size of the company does not set the complexity of the decision. A roster for twelve people and stock of three hundred items are problems of the same kind as in a large company, only quicker to compute and cheaper.',
+            },
+            {
+              question: 'My data are not in order. Does this still make sense?',
+              answer:
+                'Send what you have. The first step is always a check of whether the data can carry a conclusion. If they cannot, we will tell you before anything starts and before anything is charged, and often the first job is to put the data in order.',
+            },
+            {
+              question: 'Do I get the model or only the answer?',
+              answer:
+                'You get both. The model is written out so the computation can be repeated, and the code and the spreadsheet stay yours. There is no locked tool you have to rent in order to see your own number.',
+            },
+            {
+              question: 'Who does this?',
+              answer: `The analysis is done and signed by ${VELJKO.name}, ${VELJKO.consultant}. The same person is a certified accountant, membership number ${VELJKO.membership}, so the books and the model are not two separate stories. Every answer carries a name, so a question about an answer goes straight to the person who wrote it.`,
+            },
+          ],
+        }),
+        ctaPanel({
+          heading: 'Have a decision that a spreadsheet does not settle?',
+          lead: 'The answer comes in writing, with the data, the method and the sources. Seven days from the confirmed scope.',
+          cta: { label: 'Ask one question', href: '/en/one-question' },
+        }),
+      ],
     },
     blocks: [
       heroBand({
@@ -558,7 +1067,8 @@ export const intelligencePages: PageBuilder = (refs) => [
           },
           {
             question: 'Ko ovo radi?',
-            answer: placeholder('kratka biografija i obrazovanje osobe koja potpisuje analizu'),
+            answer: `Analizu radi i potpisuje ${VELJKO.name}, ${VELJKO.consultant}. Isti čovek je i ovlašćeni računovođa, članski broj ${VELJKO.membership}, pa knjige i model nisu dve odvojene priče. Uz svaki odgovor stoji ime, pa pitanje o odgovoru ide direktno osobi koja ga je napisala.`,
+            link: { label: 'Kako radimo', href: '/kako-radimo' },
           },
         ],
       }),
@@ -655,9 +1165,12 @@ export const intelligencePages: PageBuilder = (refs) => [
           'Uz svaki odgovor stoji ko ga je napisao. Ako nešto u njemu nije jasno, pišete toj osobi, a ne na opštu adresu.',
         people: [
           {
-            key: 'analiticar',
-            name: placeholder('IME PREZIME'),
-            role: placeholder('potvrditi tačnu titulu'),
+            key: 'veljko',
+            name: VELJKO.name,
+            role: VELJKO.consultant,
+            note: placeholder(
+              'kratka biografija i obrazovanje osobe koja potpisuje analizu, dve do tri rečenice',
+            ),
           },
         ],
       }),
@@ -747,7 +1260,11 @@ export const intelligencePages: PageBuilder = (refs) => [
             answer:
               'Onda je to posao finansijskog direktora, a ne niz pojedinačnih pitanja, i naplaćuje se mesečno. Tako izlazi jeftinije i brže, jer se brojevi ne postavljaju iznova svaki put.',
           },
-          { question: 'Kada se plaća?', answer: placeholder('rok i način plaćanja, potvrditi') },
+          {
+            question: 'Kada se plaća?',
+            answer:
+              'Posle potvrde obima dobijate predračun koji važi 15 dana. Rad počinje kad uplata legne, a rok od sedam dana računa se od tog dana. Prvo pitanje ne plaćate.',
+          },
         ],
       }),
     ],
@@ -757,6 +1274,51 @@ export const intelligencePages: PageBuilder = (refs) => [
     site: 'intelligence',
     slug: 'jedno-pitanje',
     title: 'Postavite jedno pitanje',
+    en: {
+      slug: 'one-question',
+      title: 'Ask one question',
+      seo: {
+        description:
+          'Write the question and attach the data. The answer comes in writing, with the model and the sources, seven days from the confirmed scope.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Your question',
+          heading: 'Write the question and attach the data.',
+          lead: 'Documents are kept separately and only we open them. We delete them at your request.',
+          primaryCta: { label: 'Write your question', href: '#pitanje' },
+          asset: 'DOK-N01',
+        }),
+        form({
+          heading: 'The question and the data',
+          intro:
+            'A trial balance, bank statements or a sales table. Without data the answer is general, and a general answer is of no use to you.',
+          formKind: 'one-question',
+          anchor: 'pitanje',
+          whatHappensNext:
+            'We confirm it arrived and say what else we need. The answer comes in writing, with the data, the method and the sources. Seven days from the confirmed scope.',
+        }),
+        faq({
+          heading: 'About the data',
+          items: [
+            {
+              question: 'Are my data safe?',
+              answer:
+                'Documents are kept outside the public part of the site and are reachable only behind a sign-in. We share them with nobody and delete them at your request.',
+            },
+            {
+              question: 'What if my data are not in order?',
+              answer:
+                'Send what you have. If it cannot carry an answer, we will tell you so before we start and before anything is charged.',
+            },
+            {
+              question: 'Who signs the answer?',
+              answer: `${signedByConsultant}. The first question is free, and the deadline is seven days from the confirmed scope.`,
+            },
+          ],
+        }),
+      ],
+    },
     blocks: [
       heroBand({
         label: 'Vaše pitanje',
@@ -785,6 +1347,10 @@ export const intelligencePages: PageBuilder = (refs) => [
             question: 'Šta ako nemam uredne podatke?',
             answer:
               'Pošaljite šta imate. Ako ne može da nosi odgovor, reći ćemo Vam to pre nego što počnemo i pre nego što se bilo šta naplati.',
+          },
+          {
+            question: 'Ko potpisuje odgovor?',
+            answer: `${signedByConsultant}. Prvo pitanje ne plaćate, a rok je sedam dana od potvrde obima.`,
           },
         ],
       }),
@@ -825,9 +1391,7 @@ export const intelligencePages: PageBuilder = (refs) => [
       }),
       prose({
         paragraphs: [
-          placeholder(
-            'Arhiva se puni iz stvarnih pitanja, uz anonimizaciju. Dok ne bude unosa, ova strana ostaje kratka.',
-          ),
+          'Arhivu punimo iz stvarnih pitanja, uz anonimizaciju, i tek kad klijent na to pristane. Zato raste onoliko koliko pitanja stigne, a ne brže od toga.',
         ],
         variant: 'callout',
       }),

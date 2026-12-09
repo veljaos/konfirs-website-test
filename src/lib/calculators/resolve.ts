@@ -1,6 +1,12 @@
 import { calculatorParameters } from '@/lib/payload/queries';
 import type { Locale } from '@/lib/i18n/locales';
-import { BUNDLED_PARAMETERS, currentYear, parametersFor, type YearParameters } from './parameters';
+import {
+  BUNDLED_PARAMETERS,
+  currentYear,
+  parametersFor,
+  parametersOn,
+  type YearParameters,
+} from './parameters';
 
 /**
  * The parameters a calculator actually runs on: the rows an editor keeps in
@@ -10,19 +16,27 @@ import { BUNDLED_PARAMETERS, currentYear, parametersFor, type YearParameters } f
  */
 export async function resolveParameters(
   locale: Locale,
-  year: number = currentYear(),
+  /**
+   * A year, or the exact day being calculated. A day picks the row that was
+   * in force on it, which matters when a figure changes mid-year; a year
+   * picks that year's row, which is what a calculator page asks for.
+   */
+  on: number | Date | string = currentYear(),
 ): Promise<YearParameters> {
+  const pick = (rows: YearParameters[]): YearParameters =>
+    typeof on === 'number' ? parametersFor(on, rows) : parametersOn(on, rows);
+
   try {
     const global = await calculatorParameters(locale);
     const rows = (global.years ?? [])
       .map(fromGlobalRow)
       .filter((row): row is YearParameters => !!row);
-    if (rows.length) return parametersFor(year, rows);
+    if (rows.length) return pick(rows);
   } catch {
     // A database that is not reachable must not take a calculator down with
     // it: the bundled figures are a complete set.
   }
-  return parametersFor(year, BUNDLED_PARAMETERS);
+  return pick(BUNDLED_PARAMETERS);
 }
 
 function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
@@ -53,9 +67,12 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
       }))
     : fallback.flatTax.activities;
 
+  const validFrom = typeof row.validFrom === 'string' ? row.validFrom.slice(0, 10) : undefined;
+
   return {
     year,
     confirmed: Boolean(row.confirmed),
+    validFrom,
     salary: {
       minimumBase: pick(salary.minimumGross, fallback.salary.minimumBase),
       maximumBase: pick(salary.maximumBase, fallback.salary.maximumBase),

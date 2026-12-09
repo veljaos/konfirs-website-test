@@ -5,6 +5,7 @@ import { DeadlineCalendar } from '@/components/deadlines/calendar';
 import { CopyLink } from '@/components/ui/copy-link';
 import {
   forProfile,
+  holidaysKnown,
   isDeadlineProfile,
   occurrencesForYear,
   parseRules,
@@ -14,7 +15,7 @@ import {
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
-import { deadlines as deadlinesGlobal } from '@/lib/payload/queries';
+import { deadlines as deadlinesGlobal, holidayList } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -58,7 +59,10 @@ export default async function DeadlineCalendarPage({
 
   const global = await deadlinesGlobal(locale);
   const rules = parseRules(applyScript(global.items, locale, script));
-  const all = occurrencesForYear(rules, year);
+  // The non-working days come from the admin, so a new year is eleven rows
+  // typed in rather than a deployment.
+  const holidays = await holidayList(locale);
+  const all = occurrencesForYear(rules, year, holidays);
   const forThisProfile = forProfile(all, profile);
   const today = new Date().toISOString().slice(0, 10);
 
@@ -81,7 +85,9 @@ export default async function DeadlineCalendarPage({
       labels={{
         title: t('title'),
         lead: t('lead'),
-        holidayNote: t('holidayNote'),
+        holidayNote: holidaysKnown(year, holidays)
+          ? t('holidayNoteChecked', { year })
+          : t('holidayNote', { year }),
         profileLabel: t('profileLabel'),
         profileAll: t('profileAll'),
         profileName: (option) => t(profileKey(option)),

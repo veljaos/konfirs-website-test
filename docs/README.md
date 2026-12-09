@@ -11,7 +11,8 @@ that cannot be a document.
 
 ## Running it
 
-You need Node 22 or newer, pnpm, and PostgreSQL 16 with `pgvector`,
+You need Node 26, the line `.nvmrc` pins (22.18 or newer also works),
+pnpm, and PostgreSQL 16 with `pgvector`,
 `pg_trgm` and `unaccent`. The simplest way to all three is the container —
 the steps for Windows and for Linux are in the [README](../README.md), and
 they are the same steps on both.

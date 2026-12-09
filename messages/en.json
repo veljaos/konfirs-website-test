@@ -31,13 +31,6 @@
     "signIn": "Sign in",
     "signInLiro": "Sign in"
   },
-  "script": {
-    "label": "Script",
-    "latin": "Latin",
-    "cyrillic": "Cyrillic",
-    "switchToCyrillic": "Show in Cyrillic",
-    "switchToLatin": "Show in Latin"
-  },
   "locale": {
     "label": "Language",
     "notAvailable": "This page is not yet available in English, so it is shown in Serbian."
@@ -108,14 +101,14 @@
     "heading5": "Where to answer you",
     "hint1": "We take the name, legal form, seat and activity from the Serbian business register. All we need from you is the registration number and what the register does not say.",
     "hint4": "Not required, but with a trial balance the offer is exact and arrives faster. Only our team sees the files.",
-    "registryNumber": "Registration number",
-    "registryNumberHint": "The eight-digit number from the business register. If you only know the tax number, enter that and tell us the company's name.",
+    "registryNumber": "Tax number or registry number",
+    "registryNumberHint": "Nine digits is the PIB, eight is the matični broj. Type whichever you have to hand.",
     "lookupPending": "Looking the company up in the register.",
     "lookupAgain": "Check again",
     "fromApr": "from the business register",
     "notFound": "This registration number is not in the register's open data. It covers companies and is refreshed once a month, so new companies and sole traders are not in it. Please type the company's name.",
-    "pibOnly": "The register's open data holds no tax numbers, so we cannot find the company by one. We have noted it. Please type the company's name.",
-    "invalidNumber": "A registration number has eight digits, a tax number nine.",
+    "pibOnly": "We have noted the PIB. The public APR register is kept by registry number and carries no tax numbers, so the company cannot be found by it. Please also type the company name.",
+    "invalidNumber": "A PIB has nine digits, a registry number eight.",
     "companyName": "Company name",
     "notActive": "The register does not list this company as active. If that is wrong, tell us in the last step.",
     "employees": "Employees",
@@ -156,14 +149,18 @@
       "prelazak": "Moving from another accountant",
       "osnivanje": "Setting up a company",
       "konsalting": "Consulting",
-      "other": "Something else"
+      "other": "Something else",
+      "sve-umesto-mene": "All of it, for me",
+      "pausal-ili-knjige": "Flat rate or books"
     },
     "needDescriptions": {
       "knjigovodstvo": "Books, VAT, payroll",
       "prelazak": "We take it all over, mid-year too",
       "osnivanje": "Register, bank, first filings",
       "konsalting": "For medium and large companies",
-      "other": "Tell us in the next field"
+      "other": "Tell us in the next field",
+      "sve-umesto-mene": "We take the whole job, you approve",
+      "pausal-ili-knjige": "We work out which pays in your case"
     },
     "accountantOptions": {
       "none": "Nobody, a new company",
@@ -180,7 +177,9 @@
       "ne-znam-gde-mi-je-firma": "I do not know where the company stands",
       "kazne-i-rokovi": "Penalties and missed deadlines",
       "previse-papira": "Too much paper and e-mail",
-      "nesto-drugo": "Something else"
+      "nesto-drugo": "Something else",
+      "limit": "I am afraid of crossing the limit",
+      "test-samostalnosti": "The independence test worries me"
     },
     "asks": {
       "bruto-bilans": {
@@ -203,7 +202,21 @@
         "label": "Something else",
         "why": "Anything you think matters that does not fit the list above."
       }
-    }
+    },
+    "entity": "What you are now",
+    "entityOptions": {
+      "doo": "A company (d.o.o.)",
+      "preduzetnik": "Sole trader, flat-rate included",
+      "new": "The company does not exist yet"
+    },
+    "hint1_preduzetnik": "Sole traders are not in APR’s open data, so we do not look you up by number. Type the business name and what you do.",
+    "hint1_new": "There is no number and no decision yet, so we only need to know what you plan to found and what it will do.",
+    "tradeName": "Business name",
+    "tradeNameHint": "The name you trade under, as it stands in the decision.",
+    "plannedName": "Planned name",
+    "plannedNameHint": "Leave it empty if the name is not chosen yet.",
+    "hint4_preduzetnik": "Optional. If you have the last Tax Administration decision or the income book, attach them and the offer is more accurate.",
+    "donePreduzetnik": "We write what we take over for you and what it costs"
   },
   "search": {
     "title": "Search",
@@ -437,7 +450,8 @@
     "related": "Related",
     "alsoOn": "Also on other Konfirs addresses",
     "categories": "Topics",
-    "faq": "Common questions"
+    "faq": "Common questions",
+    "membership": "membership number {number}"
   },
   "errors": {
     "notFoundTitle": "This page is not here",
@@ -475,9 +489,12 @@
     "oneQuestionHeading": "You have one question",
     "oneQuestionText": "Ask it with whatever data you have. The answer comes in writing, citing the source it rests on.",
     "oneQuestionLabel": "Ask the question",
-    "liroTrialHeading": "Try Liro Business Apps",
-    "liroTrialText": "No contract and nothing to install. Your data stays yours and you can export it at any time.",
-    "liroTrialLabel": "Ask for a trial",
+    "preduzetnikHeading": "You would rather not think about this",
+    "preduzetnikText": "There is a service for sole traders in which Konfirs does all of it for you: filings, deadlines, the limit and the paperwork. You only approve in Liro Business Apps.",
+    "preduzetnikLabel": "See Za preduzetnike",
+    "liroDemoHeading": "See Liro Business Apps",
+    "liroDemoText": "Invoices, payments, payroll and documents in one place, with nothing to install. Your data stays yours and you can export it whenever you like.",
+    "liroDemoLabel": "Open Liro Business Apps",
     "trialReportHeading": "A trial report on your own numbers",
     "trialReportText": "Send a balance sheet and get one report built from your figures, so you can see it before deciding.",
     "trialReportLabel": "Ask for a trial report",
@@ -488,7 +505,7 @@
   "deadlines": {
     "title": "Filing calendar",
     "lead": "Deadlines by company profile. A deadline falling on a Saturday or Sunday moves to the next working day.",
-    "holidayNote": "Public holidays are not accounted for. If a deadline falls near one, check the Tax Administration's calendar.",
+    "holidayNote": "We have no confirmed list of public holidays for {year}, so only Saturdays and Sundays are accounted for. If a deadline falls near a holiday, check the Tax Administration’s calendar.",
     "profileLabel": "Profile",
     "profileAll": "All deadlines",
     "profilePausalac": "Flat-rate entrepreneur",
@@ -504,7 +521,8 @@
     "subscribe": "Add to your calendar",
     "subscribeNote": "The link works in Google Calendar, Outlook and Apple Calendar. When we add deadlines, your calendar refreshes itself.",
     "copyLink": "Copy the link",
-    "empty": "We have no deadlines recorded for this profile."
+    "empty": "We have no deadlines recorded for this profile.",
+    "holidayNoteChecked": "Public holidays are accounted for in {year}. A deadline that falls on a Saturday, a Sunday or a public holiday moves to the next working day."
   },
   "documents": {
     "title": "Documents",
@@ -1099,6 +1117,11 @@
   "comparison": {
     "rowHeader": "Item",
     "caption": "Comparison"
+  },
+  "liro": {
+    "demoCta": "Try the demo",
+    "enquiryCta": "Send an enquiry",
+    "demoNote": "The demo opens in a new tab."
   },
   "rates": {
     "title": "National Bank of Serbia middle rate",

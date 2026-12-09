@@ -1,11 +1,26 @@
 import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
+import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
+import { upsert } from './helpers';
 
 /**
  * The chrome of each host, and the two data globals. Everything here is
  * editable in the admin afterwards; this is the first state, not the only
  * one.
  */
+/**
+ * The company, as it is printed: Veljko's own answers, not a stand-in. The
+ * account number is on every invoice the company issues, so it belongs in
+ * the repository; nothing here is a secret.
+ */
+const COMPANY = {
+  email: 'office@konfirs.com',
+  companyName: 'Konfirs d.o.o. Beograd',
+  address: 'Timočka 22, 11118 Beograd',
+  pib: '114457216',
+  mb: '22026429',
+} as const;
+
 export async function seedSettings(payload: Payload): Promise<void> {
   await payload.updateGlobal({
     slug: 'siteSettings',
@@ -29,10 +44,12 @@ export async function seedSettings(payload: Payload): Promise<void> {
               heading: 'Usluge',
               links: [
                 { label: 'Računovodstvo', href: '/racunovodstvo' },
+                { label: 'Za preduzetnike', href: '/za-preduzetnike' },
                 { label: 'Administracija', href: '/administracija' },
                 { label: 'Osnivanje firme', href: '/osnivanje-firme' },
                 { label: 'Konsalting', href: '/konsalting' },
                 { label: 'Prelazak kod nas', href: '/prelazak' },
+                { label: 'Predaja portfelja', href: '/predaja-portfelja' },
               ],
             },
             {
@@ -49,9 +66,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
             },
           ],
           contact: {
-            email: 'office@konfirs.com',
-            companyName: 'Konfirs d.o.o. Beograd',
-            address: 'Timočka 22, Vračar, Beograd',
+            ...COMPANY,
             note: 'Ne držimo telefon. Sve ide pisano, da ostane zapisano i da odgovor bude proveren.',
           },
           social: [{ network: 'linkedin', url: 'https://www.linkedin.com/company/konfirs' }],
@@ -64,7 +79,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           site: 'liro',
           tagline: 'Poslovne aplikacije koje rade sa Vašim knjigovođom',
           // Board 8: four items, and the two buttons on the right are the
-          // Liro login (LIRO_APP_URL) and the trial.
+          // Liro login (LIRO_APP_URL) and the demo.
           nav: [
             { label: 'Moduli', href: '/moduli' },
             { label: 'Cenovnik', href: '/cenovnik' },
@@ -86,19 +101,18 @@ export async function seedSettings(payload: Payload): Promise<void> {
               heading: 'Za knjigovođe',
               links: [
                 { label: 'Partnerski program', href: '/za-knjigovodje' },
-                { label: 'Tvoj klijent je tvoj', href: '/za-knjigovodje/tvoj-klijent-je-tvoj' },
+                { label: 'Vaš klijent je Vaš', href: '/za-knjigovodje/vas-klijent-je-vas' },
                 { label: 'Nađi knjigovođu', href: '/nadji-knjigovodju' },
                 { label: 'Prijava partnera', href: '/partner' },
               ],
             },
           ],
           contact: {
-            email: 'office@konfirs.com',
-            companyName: 'Konfirs d.o.o. Beograd',
+            ...COMPANY,
             note: 'Podrška ide pisano, na e-adresu. Odgovaramo radnim danom u roku od 24 sata.',
           },
           announcement: { enabled: false },
-          primaryCta: { label: 'Probajte besplatno', href: '/probni' },
+          primaryCta: { label: 'Isprobajte demo', href: '/demo' },
         },
         {
           site: 'intelligence',
@@ -138,8 +152,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
             },
           ],
           contact: {
-            email: 'office@konfirs.com',
-            companyName: 'Konfirs d.o.o. Beograd',
+            ...COMPANY,
             note: 'Pitanje se postavlja pisano, zajedno sa podacima. Tako odgovor ima osnov.',
           },
           announcement: { enabled: false },
@@ -171,8 +184,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
             },
           ],
           contact: {
-            email: 'office@konfirs.com',
-            companyName: 'Konfirs d.o.o. Beograd',
+            ...COMPANY,
             note: 'Pošaljite bilans i dobijate izveštaj. Bez poziva i bez prezentacije.',
           },
           announcement: { enabled: false },
@@ -180,7 +192,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
         {
           site: 'akademija',
-          tagline: 'Kursevi za vlasnike i za knjigovođe, uskoro',
+          tagline: 'Kursevi za vlasnike i za knjigovođe',
           // The academy is one page until the first course exists, so the
           // nav holds nothing that is not written yet.
           nav: [{ label: 'Blog', href: '/blog' }],
@@ -198,14 +210,35 @@ export async function seedSettings(payload: Payload): Promise<void> {
             },
           ],
           contact: {
-            email: 'office@konfirs.com',
-            companyName: 'Konfirs d.o.o. Beograd',
+            ...COMPANY,
             note: 'Prijava i sva komunikacija idu pisano, na e-adresu.',
           },
           announcement: { enabled: false },
           primaryCta: { label: 'Javite mi kada počne', href: '/#prijava' },
         },
       ],
+    },
+  });
+
+  await payload.updateGlobal({
+    slug: 'billing',
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+    data: {
+      companyName: COMPANY.companyName,
+      pib: COMPANY.pib,
+      mb: COMPANY.mb,
+      address: 'Timočka 22',
+      city: '11118 Beograd',
+      vatRegistered: true,
+      bankName: 'Erste Bank a.d. Novi Sad',
+      // Bank code 340. Eighteen digits with the dashes in: the IPS QR code
+      // strips them itself.
+      bankAccount: '340-0001000152520-11',
+      paymentCode: '221',
+      validDays: 15,
+      purpose: 'Pretplata po predračunu',
+      signatory: 'Veljko Stanojević, direktor',
     },
   });
 
@@ -356,4 +389,16 @@ export async function seedSettings(payload: Payload): Promise<void> {
       ],
     },
   });
+
+  // Neradni dani. One row per day, so a new year is typed into the admin and
+  // nothing is deployed. The same list is bundled with the code as a safety
+  // net for a database that cannot be reached.
+  for (const holiday of BUNDLED_HOLIDAYS) {
+    await upsert(
+      payload,
+      'holidays',
+      { date: { equals: holiday.date } },
+      { date: holiday.date, name: holiday.name },
+    );
+  }
 }

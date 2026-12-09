@@ -3,6 +3,7 @@ import path from 'node:path';
 import Image from 'next/image';
 import { cn } from '@/lib/cn';
 import { asset, type AssetEntry } from '@/lib/assets/manifest';
+import { prepareSvg } from '@/lib/assets/svg';
 import { InView } from '@/components/motion/in-view';
 import { PlaceholderFrame } from './placeholder-frame';
 import { CODE_ASSETS } from './code-assets';
@@ -31,12 +32,9 @@ function readSvg(file: string): string {
   const cached = cache.get(file);
   if (cached) return cached;
   const full = path.join(process.cwd(), 'public', file.replace(/^\//, ''));
-  const raw = fs.readFileSync(full, 'utf8');
-  // The file carries its own width and height; the page decides the size.
-  const svg = raw
-    .replace(/<\?xml[^>]*\?>/g, '')
-    .replace(/\s(width|height)="[^"]*"/g, '')
-    .replace('<svg', '<svg width="100%" height="100%" preserveAspectRatio="xMidYMid meet"');
+  // The root element carries its own width and height; the page decides the
+  // size. Everything inside keeps the size it was drawn with.
+  const svg = prepareSvg(fs.readFileSync(full, 'utf8'));
   cache.set(file, svg);
   return svg;
 }
@@ -84,6 +82,34 @@ export function Asset({
 
   if (entry.kind === 'drawing') {
     return <Drawing entry={entry} label={label} className={className} fit={fit} />;
+  }
+
+  // A picture that carries its own background is served as it was made: one
+  // `picture` element, the modern format first and the older one behind it,
+  // nothing drawn around it and nothing re-encoded on the way out.
+  if (entry.bleed && entry.file) {
+    const sizes = `(max-width: ${entry.width}px) 100vw, ${entry.width}px`;
+    const srcSet = entry.sourceWidth ? `${entry.file} ${entry.sourceWidth}w` : undefined;
+    return (
+      <picture>
+        <source type="image/webp" srcSet={srcSet ?? entry.file} sizes={sizes} />
+        <img
+          src={entry.fallbackFile ?? entry.file}
+          srcSet={
+            entry.fallbackFile && entry.sourceWidth
+              ? `${entry.fallbackFile} ${entry.sourceWidth}w`
+              : undefined
+          }
+          sizes={sizes}
+          alt={label}
+          width={entry.width}
+          height={entry.height}
+          {...(priority ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
+          className={cn('block h-auto w-full', className)}
+          style={{ maxWidth: entry.width }}
+        />
+      </picture>
+    );
   }
 
   return (

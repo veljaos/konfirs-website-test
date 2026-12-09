@@ -100,7 +100,9 @@ export default async function PostOrCategory({
   const cta = await getTranslations('postCta');
   const common = await getTranslations('common');
 
-  const author = asAuthor(post.author);
+  // An answer is signed in an advisory capacity: the answer title, and no
+  // licence number under it. See src/lib/people.ts and the post's signedAs.
+  const author = asAuthor(post.author, post.signedAs === 'answer');
   const reviewer = asAuthor(post.reviewer);
   const categoryRow = asRow(post.category);
   const cover = asRow(post.cover);
@@ -303,16 +305,18 @@ function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-function asAuthor(value: unknown): AuthorLike | null {
+function asAuthor(value: unknown, asAnswer = false): AuthorLike | null {
   const row = asRow(value);
   if (!row?.name) return null;
   const photo = asRow(row.photo);
+  const answerTitle = typeof row.answerTitle === 'string' ? row.answerTitle : null;
+  const title = typeof row.title === 'string' ? row.title : null;
   return {
     name: String(row.name),
-    title: typeof row.title === 'string' ? row.title : null,
+    title: asAnswer ? (answerTitle ?? title) : title,
     bio: typeof row.bio === 'string' ? row.bio : null,
     photo: photo ? { url: photo.url as string | null, alt: photo.alt as string | null } : null,
-    licenses: asArray(row.licenses).map((item) => {
+    licenses: (asAnswer ? [] : asArray(row.licenses)).map((item) => {
       const licence = item as Row;
       return {
         label: String(licence.label ?? licence.name ?? ''),

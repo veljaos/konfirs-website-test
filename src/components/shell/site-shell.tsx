@@ -5,7 +5,7 @@ import { Footer, type FooterColumn } from './footer';
 import { Header } from './header';
 import type { NavLink } from './mobile-nav';
 import { applyScript } from '@/lib/i18n/script';
-import { SCRIPT_AWARE_LOCALES } from '@/lib/i18n/locales';
+import { languageOptions } from '@/lib/i18n/available';
 import { siteSettings } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { siteConfig } from '@/lib/site';
@@ -46,6 +46,10 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     locale,
     script,
   );
+
+  // Which languages this very page exists in. Asked per request, because it
+  // is a fact about the page and not about the platform.
+  const languages = await languageOptions(site, locale, script, path);
 
   const nav: NavLink[] = (settings?.nav ?? []).map((item) => ({
     label: item.label,
@@ -97,10 +101,12 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         nav={nav}
         primary={primary}
         signIn={signIn}
+        languages={languages}
         labels={{
           menu: t('common.menu'),
           closeMenu: t('common.closeMenu'),
           signIn: t('nav.signIn'),
+          language: t('locale.label'),
         }}
       />
 
@@ -109,9 +115,6 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       <Footer
         site={config}
         locale={locale}
-        script={script}
-        path={path}
-        showScriptSwitcher={SCRIPT_AWARE_LOCALES.includes(locale)}
         columns={columns}
         contact={{
           email: settings?.contact?.email ?? 'office@konfirs.com',
@@ -128,10 +131,6 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           terms: t('legal.terms'),
           cookies: t('legal.cookies'),
           rights: t('footer.rights'),
-          scriptLabel: t('script.label'),
-          scriptLatin: t('script.latin'),
-          scriptCyrillic: t('script.cyrillic'),
-          localeLabel: t('locale.label'),
         }}
       />
 

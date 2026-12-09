@@ -28,6 +28,18 @@ export interface AssetEntry {
   site: SiteKey;
   /** Served path, for an asset that has arrived. */
   file?: string;
+  /**
+   * An older format of the same picture, for a browser that cannot read the
+   * first. Served from a `picture` element, so nothing is converted twice.
+   */
+  fallbackFile?: string;
+  /** Pixel width of the file itself, where it is larger than the display size. */
+  sourceWidth?: number;
+  /**
+   * Drawn across the whole column, with nothing around it: no border, no
+   * shadow, no caption. For a picture whose own background is the page's.
+   */
+  bleed?: boolean;
   /** Display size in CSS pixels: half the file for a 2x screen. */
   width: number;
   height: number;
@@ -344,14 +356,20 @@ const entries: AssetEntry[] = [
     note: 'Metabase: interaktivni pregled',
   },
   {
+    // The one picture on the platform that is drawn edge to edge. Its own
+    // background is the Intelligence page colour, #141413, so a border, a
+    // shadow or a caption would only show where the file ends.
     code: 'BROJ-N01',
     status: 'delivered',
-    kind: 'drawing',
+    kind: 'photo',
     site: 'intelligence',
-    file: '/media/intelligence/broj-n01_intelligence_odluka.svg',
-    width: 560,
-    height: 380,
-    alt: 'Tri od deset proizvoda gube novac',
+    file: '/media/intelligence/broj-n01_intelligence_putanje-odluke_2000.webp',
+    fallbackFile: '/media/intelligence/broj-n01_intelligence_putanje-odluke_2000.jpg',
+    sourceWidth: 2000,
+    bleed: true,
+    width: 1200,
+    height: 800,
+    alt: 'Od mnogo mogućih ishoda, jedan izračunat kao najbolji',
   },
   {
     code: 'BROJ-N02',

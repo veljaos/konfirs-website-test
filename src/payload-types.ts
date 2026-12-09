@@ -94,6 +94,7 @@ export interface Config {
     newsletters: Newsletter;
     userEvents: UserEvent;
     authAttempts: AuthAttempt;
+    holidays: Holiday;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -130,6 +131,7 @@ export interface Config {
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     userEvents: UserEventsSelect<false> | UserEventsSelect<true>;
     authAttempts: AuthAttemptsSelect<false> | AuthAttemptsSelect<true>;
+    holidays: HolidaysSelect<false> | HolidaysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -209,6 +211,10 @@ export interface Page {
    * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
    */
   placeholderNote?: string | null;
+  /**
+   * What is still open in this language. A translation nobody has read yet says so here.
+   */
+  reviewNote?: string | null;
   blocks?:
     | (
         | {
@@ -575,6 +581,10 @@ export interface Page {
                   key: string;
                   name: string;
                   role?: string | null;
+                  /**
+                   * One or two sentences: education, and what qualifies them.
+                   */
+                  note?: string | null;
                   id?: string | null;
                 }[]
               | null;
@@ -680,6 +690,13 @@ export interface Page {
             items: {
               question: string;
               answer: string;
+              link?: {
+                label?: string | null;
+                /**
+                 * A path such as /upitnik, or a full address for another host.
+                 */
+                href?: string | null;
+              };
               id?: string | null;
             }[];
             emitJsonLd?: boolean | null;
@@ -769,7 +786,7 @@ export interface Page {
               | 'cfo'
               | 'diagnostics'
               | 'trial-report'
-              | 'liro-trial'
+              | 'liro'
               | 'liro-partner'
               | 'academy-interest'
               | 'friday-question'
@@ -1316,9 +1333,15 @@ export interface Post {
       }[]
     | null;
   /**
+   * An answer is signed with the author’s answer title and without the licence numbers. Petak pitanja, Jedno pitanje and the Intelligence archive are answers.
+   */
+  signedAs?: ('expert' | 'answer') | null;
+  /**
    * Which action closes the article.
    */
-  cta?: ('intake' | 'books-review' | 'one-question' | 'liro-trial' | 'trial-report' | 'newsletter' | 'none') | null;
+  cta?:
+    | ('intake' | 'books-review' | 'one-question' | 'preduzetnik' | 'liro' | 'trial-report' | 'newsletter' | 'none')
+    | null;
   faq?:
     | {
         question: string;
@@ -1358,6 +1381,10 @@ export interface Author {
    * What they do here. "Vlasnik i ovlašćeni računovođa".
    */
   title?: string | null;
+  /**
+   * The title this person signs an answer with, when it is not the same as the one above. An expert text is signed by the licensed accountant, an answer to a business question by the consultant. Nothing is printed from the licences under an answer.
+   */
+  answerTitle?: string | null;
   licenses?:
     | {
         name: string;
@@ -2055,7 +2082,7 @@ export interface Lead {
     | 'cfo'
     | 'diagnostics'
     | 'trial-report'
-    | 'liro-trial'
+    | 'liro'
     | 'liro-partner'
     | 'academy-interest'
     | 'friday-question'
@@ -2290,7 +2317,9 @@ export interface UserEvent {
     | 'newsletter_confirmed'
     | 'newsletter_unsubscribed'
     | 'order_placed'
-    | 'subscription_activated';
+    | 'subscription_activated'
+    | 'liro_demo_opened'
+    | 'upitnik_submitted';
   user?: (number | null) | User;
   /**
    * A hash of the visit, not of the person. Deleted after thirty days.
@@ -2323,6 +2352,25 @@ export interface AuthAttempt {
    */
   key: string;
   at: string;
+}
+/**
+ * Državni i drugi praznici. Rok koji padne na ovaj dan pomera se na prvi radni dan.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "holidays".
+ */
+export interface Holiday {
+  id: number;
+  /**
+   * Jedan dan po redu. Prenet dan je svoj red.
+   */
+  date: string;
+  /**
+   * Zakon o državnim i drugim praznicima u Republici Srbiji, uz odluku o prenosu kad je ima.
+   */
+  name: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Old addresses that must keep working.
@@ -2579,6 +2627,10 @@ export interface PayloadLockedDocument {
         value: number | AuthAttempt;
       } | null)
     | ({
+        relationTo: 'holidays';
+        value: number | Holiday;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null);
@@ -2633,6 +2685,7 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   placeholderNote?: T;
+  reviewNote?: T;
   blocks?:
     | T
     | {
@@ -2906,6 +2959,7 @@ export interface PagesSelect<T extends boolean = true> {
                     key?: T;
                     name?: T;
                     role?: T;
+                    note?: T;
                     id?: T;
                   };
               anchor?: T;
@@ -2973,6 +3027,12 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     question?: T;
                     answer?: T;
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          href?: T;
+                        };
                     id?: T;
                   };
               emitJsonLd?: T;
@@ -3199,6 +3259,7 @@ export interface PostsSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  signedAs?: T;
   cta?: T;
   faq?:
     | T
@@ -3771,6 +3832,7 @@ export interface AuthorsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   title?: T;
+  answerTitle?: T;
   licenses?:
     | T
     | {
@@ -3944,6 +4006,16 @@ export interface AuthAttemptsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "holidays_select".
+ */
+export interface HolidaysSelect<T extends boolean = true> {
+  date?: T;
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -4110,33 +4182,87 @@ export interface CalculatorParameter {
   id: number;
   years?:
     | {
+        /**
+         * The tax year these figures belong to.
+         */
         year: number;
+        /**
+         * The day these figures start applying from. A calculation for an earlier day reads the row before this one.
+         */
         validFrom: string;
         /**
          * Unconfirmed figures are shown with a warning on the calculator.
          */
         confirmed?: boolean | null;
         salary?: {
+          /**
+           * Zakon o doprinosima za obavezno socijalno osiguranje, član 37. Objavljuje se u Službenom glasniku za svaku godinu.
+           */
           minimumGross?: number | null;
+          /**
+           * Zakon o doprinosima za obavezno socijalno osiguranje, član 42. Petostruka prosečna zarada, objavljuje je RZS.
+           */
           maximumBase?: number | null;
+          /**
+           * Zakon o porezu na dohodak građana, član 15a. Usklađuje se godišnje i objavljuje u Službenom glasniku.
+           */
           taxFreeAmount?: number | null;
+          /**
+           * Zakon o porezu na dohodak građana, član 16.
+           */
           incomeTaxRate?: number | null;
+          /**
+           * Zakon o doprinosima, član 44.
+           */
           pensionEmployee?: number | null;
+          /**
+           * Zakon o doprinosima, član 44.
+           */
           pensionEmployer?: number | null;
+          /**
+           * Zakon o doprinosima, član 44.
+           */
           healthEmployee?: number | null;
+          /**
+           * Zakon o doprinosima, član 44.
+           */
           healthEmployer?: number | null;
+          /**
+           * Zakon o doprinosima, član 44.
+           */
           unemploymentEmployee?: number | null;
         };
         vat?: {
+          /**
+           * Zakon o porezu na dodatu vrednost, član 33.
+           */
           registrationThreshold?: number | null;
+          /**
+           * Zakon o PDV, član 23, stav 1.
+           */
           standardRate?: number | null;
+          /**
+           * Zakon o PDV, član 23, stav 2.
+           */
           reducedRate?: number | null;
         };
         flatTax?: {
+          /**
+           * Zakon o porezu na dohodak građana, član 40. Prihod preko kojeg se gubi pravo na paušal.
+           */
           revenueLimit?: number | null;
+          /**
+           * Uredba o bližim uslovima, kriterijumima i elementima za paušalno oporezivanje: grupe opština i njihovi koeficijenti.
+           */
           municipalityGroups?:
             | {
+                /**
+                 * Oznaka grupe iz Uredbe, na primer I, II, III ili IV.
+                 */
                 group: string;
+                /**
+                 * Koeficijent grupe iz Uredbe.
+                 */
                 coefficient: number;
                 /**
                  * One municipality per line.
@@ -4145,19 +4271,40 @@ export interface CalculatorParameter {
                 id?: string | null;
               }[]
             | null;
+          /**
+           * Uredba o paušalnom oporezivanju, prilog sa polaznim osnovicama po delatnosti. Šifre su iz Uredbe o klasifikaciji delatnosti.
+           */
           activityCoefficients?:
             | {
+                /**
+                 * Šifra delatnosti, na primer 62.01.
+                 */
                 code: string;
                 label?: string | null;
+                /**
+                 * Mesečna polazna osnovica za ovu delatnost, iz Uredbe.
+                 */
                 coefficient: number;
                 id?: string | null;
               }[]
             | null;
         };
         formation?: {
+          /**
+           * Odluka o naknadama za poslove registracije koje pruža Agencija za privredne registre, tarifa za osnivanje privrednog društva.
+           */
           aprFeeDoo?: number | null;
+          /**
+           * Odluka o naknadama APR, tarifa za registraciju preduzetnika.
+           */
           aprFeeEntrepreneur?: number | null;
+          /**
+           * Nije propisano: tržišna procena troška pečata i otvaranja računa. Zato je i označeno kao procena.
+           */
           sealAndBank?: number | null;
+          /**
+           * Zakon o privrednim društvima, član 145.
+           */
           minimumCapital?: number | null;
         };
         /**

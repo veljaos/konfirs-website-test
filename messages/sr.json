@@ -31,13 +31,6 @@
     "signIn": "Prijava",
     "signInLiro": "Prijava"
   },
-  "script": {
-    "label": "Pismo",
-    "latin": "Latinica",
-    "cyrillic": "Ćirilica",
-    "switchToCyrillic": "Prikaži ćirilicom",
-    "switchToLatin": "Prikaži latinicom"
-  },
   "locale": {
     "label": "Jezik",
     "notAvailable": "Ova strana još nije prevedena na izabrani jezik, pa je prikazana na srpskom."
@@ -108,14 +101,14 @@
     "heading5": "Gde da Vam odgovorimo",
     "hint1": "Naziv, pravni oblik, sedište i delatnost preuzimamo iz APR-a. Od Vas nam treba samo matični broj i ono što u registru ne piše.",
     "hint4": "Nije obavezno, ali sa bruto bilansom ponuda je tačna i stiže brže. Fajlove vidi samo naš tim.",
-    "registryNumber": "Matični broj",
-    "registryNumberHint": "Osmocifreni broj iz APR-a. Ako znate samo PIB, upišite njega, pa nam recite naziv firme.",
+    "registryNumber": "PIB ili matični broj",
+    "registryNumberHint": "Devet cifara je PIB, osam cifara je matični broj. Upišite onaj koji Vam je pri ruci.",
     "lookupPending": "Tražimo firmu u registru.",
     "lookupAgain": "Proverite ponovo",
     "fromApr": "podaci iz APR-a",
     "notFound": "Ovaj matični broj nije u javnim podacima APR-a. Registar sadrži privredna društva i osvežava se jednom mesečno, pa nove firme i preduzetnici nisu u njemu. Upišite naziv firme.",
-    "pibOnly": "Javni podaci APR-a ne sadrže PIB, pa po njemu ne možemo da pronađemo firmu. PIB smo zabeležili. Upišite naziv firme.",
-    "invalidNumber": "Matični broj ima osam cifara, PIB devet.",
+    "pibOnly": "PIB smo zapisali. Javni registar APR-a se vodi po matičnom broju i PIB u njemu ne stoji, pa firmu po njemu ne možemo da pronađemo. Upišite još i naziv firme.",
+    "invalidNumber": "PIB ima devet cifara, matični broj osam.",
     "companyName": "Naziv firme",
     "notActive": "Registar ovu firmu ne vodi kao aktivnu. Ako to nije tačno, napišite nam u poslednjem koraku.",
     "employees": "Broj zaposlenih",
@@ -156,14 +149,18 @@
       "prelazak": "Prelazak od drugog knjigovođe",
       "osnivanje": "Osnivanje firme",
       "konsalting": "Konsalting",
-      "other": "Nešto drugo"
+      "other": "Nešto drugo",
+      "sve-umesto-mene": "Sve umesto mene",
+      "pausal-ili-knjige": "Paušal ili knjige"
     },
     "needDescriptions": {
       "knjigovodstvo": "Vođenje knjiga, PDV, zarade",
       "prelazak": "Preuzimamo sve, i usred godine",
       "osnivanje": "APR, banka, prve prijave",
       "konsalting": "Za srednje i velike firme",
-      "other": "Recite nam u sledećem polju"
+      "other": "Recite nam u sledećem polju",
+      "sve-umesto-mene": "Preuzimamo ceo posao, Vi odobravate",
+      "pausal-ili-knjige": "Računamo šta se isplati u Vašem slučaju"
     },
     "accountantOptions": {
       "none": "Niko, nova firma",
@@ -180,7 +177,9 @@
       "ne-znam-gde-mi-je-firma": "Ne znam gde mi je firma",
       "kazne-i-rokovi": "Kazne i propušteni rokovi",
       "previse-papira": "Previše papira i mejlova",
-      "nesto-drugo": "Nešto drugo"
+      "nesto-drugo": "Nešto drugo",
+      "limit": "Bojim se da ću preći limit",
+      "test-samostalnosti": "Test samostalnosti me brine"
     },
     "asks": {
       "bruto-bilans": {
@@ -203,7 +202,21 @@
         "label": "Nešto drugo",
         "why": "Sve što mislite da je važno, a ne spada u gornje."
       }
-    }
+    },
+    "entity": "Šta ste sada",
+    "entityOptions": {
+      "doo": "Privredno društvo (d.o.o.)",
+      "preduzetnik": "Preduzetnik ili paušalac",
+      "new": "Firma još ne postoji"
+    },
+    "hint1_preduzetnik": "Preduzetnici nisu u javnim podacima APR-a, pa Vas ne tražimo po broju. Upišite poslovno ime i ono čime se bavite.",
+    "hint1_new": "Još nema broja ni rešenja, pa nas zanima samo šta planirate da otvorite i čime ćete se baviti.",
+    "tradeName": "Poslovno ime",
+    "tradeNameHint": "Ime pod kojim radite, onako kako stoji u rešenju.",
+    "plannedName": "Planirano ime",
+    "plannedNameHint": "Ako ime još nije izabrano, ostavite prazno.",
+    "hint4_preduzetnik": "Nije obavezno. Ako imate poslednje rešenje Poreske uprave ili knjigu prihoda, priložite ih i ponuda je tačnija.",
+    "donePreduzetnik": "Pišemo šta sve preuzimamo umesto Vas i koliko to košta"
   },
   "search": {
     "title": "Pretraga",
@@ -437,7 +450,8 @@
     "related": "Povezano",
     "alsoOn": "I na drugim Konfirs adresama",
     "categories": "Teme",
-    "faq": "Česta pitanja"
+    "faq": "Česta pitanja",
+    "membership": "članski broj {number}"
   },
   "errors": {
     "notFoundTitle": "Ove strane nema",
@@ -475,9 +489,12 @@
     "oneQuestionHeading": "Imate jedno pitanje",
     "oneQuestionText": "Postavite ga sa podacima koje imate. Odgovor dobijate pisano, sa izvorom na koji se poziva.",
     "oneQuestionLabel": "Postavite pitanje",
-    "liroTrialHeading": "Probajte Liro Business Apps",
-    "liroTrialText": "Bez ugovora i bez instalacije. Vaši podaci ostaju Vaši i možete ih izvesti u svakom trenutku.",
-    "liroTrialLabel": "Zatražite probni period",
+    "preduzetnikHeading": "Ne želite da mislite o ovome",
+    "preduzetnikText": "Za preduzetnike postoji usluga u kojoj Konfirs radi sve umesto Vas: prijave, rokovi, limit i papiri. Vi samo odobrite u Liro Business Apps.",
+    "preduzetnikLabel": "Pogledajte Za preduzetnike",
+    "liroDemoHeading": "Pogledajte Liro Business Apps",
+    "liroDemoText": "Fakture, plaćanja, zarade i dokumenti na jednom mestu, bez instalacije. Vaši podaci ostaju Vaši i izvozite ih kad hoćete.",
+    "liroDemoLabel": "Otvorite Liro Business Apps",
     "trialReportHeading": "Probni izveštaj na Vašim podacima",
     "trialReportText": "Pošaljite bilans i dobijate jedan izveštaj napravljen od Vaših brojeva, da vidite kako izgleda pre nego što se odlučite.",
     "trialReportLabel": "Zatražite probni izveštaj",
@@ -487,8 +504,8 @@
   },
   "deadlines": {
     "title": "Kalendar rokova",
-    "lead": "Rokovi po profilu firme. Rok koji padne u subotu ili nedelju pomeramo na prvi radni dan.",
-    "holidayNote": "Praznici nisu uračunati. Ako rok pada blizu praznika, proverite kalendar Poreske uprave.",
+    "lead": "Rokovi po profilu firme. Rok koji padne u subotu, nedelju ili na praznik pomeramo na prvi radni dan.",
+    "holidayNote": "Za {year} nemamo potvrđen spisak praznika, pa su uračunati samo subota i nedelja. Ako rok pada blizu praznika, proverite kalendar Poreske uprave.",
     "profileLabel": "Profil",
     "profileAll": "Svi rokovi",
     "profilePausalac": "Paušalac",
@@ -504,7 +521,8 @@
     "subscribe": "Dodajte u svoj kalendar",
     "subscribeNote": "Veza radi u Google kalendaru, Outlooku i Apple kalendaru. Kad dopunimo rokove, Vaš kalendar se sam osveži.",
     "copyLink": "Kopirajte vezu",
-    "empty": "Za ovaj profil nemamo upisane rokove."
+    "empty": "Za ovaj profil nemamo upisane rokove.",
+    "holidayNoteChecked": "Praznici su uračunati za {year}. Rok koji padne u subotu, nedelju ili na praznik pomeramo na prvi radni dan."
   },
   "documents": {
     "title": "Dokumenti",
@@ -1099,6 +1117,11 @@
   "comparison": {
     "rowHeader": "Stavka",
     "caption": "Uporedni pregled"
+  },
+  "liro": {
+    "demoCta": "Isprobajte demo",
+    "enquiryCta": "Pošaljite upit",
+    "demoNote": "Demo se otvara u novoj kartici."
   },
   "rates": {
     "title": "Srednji kurs Narodne banke Srbije",

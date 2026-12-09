@@ -6,17 +6,29 @@ import { COLLECTION_PATHS, sitemapEntries, sitemapXml } from '../sitemap';
 const WWW = siteOrigin('www');
 
 /**
- * A payload stand-in that answers with whatever rows a test gives it, and
- * remembers which locale it was asked in: the English pass is the one that
- * decides whether a page is offered as English at all.
+ * A payload stand-in that answers with whatever rows a test gives it.
+ *
+ * It answers `locale: 'all'` the way Payload does, with each localized field
+ * as a map of locale to value, because that pass is what decides whether a
+ * document is offered in English and under which address. A row marked
+ * `english: true` has English written into it, under its own slug.
  */
 function fakePayload(rows: Record<string, Record<string, unknown>[]>) {
   return {
-    find: vi.fn(async ({ collection, locale }: { collection: string; locale?: string }) => ({
-      docs: (rows[collection] ?? []).filter((row) =>
-        locale === 'en' ? row.english === true : true,
-      ),
-    })),
+    find: vi.fn(async ({ collection, locale }: { collection: string; locale?: string }) => {
+      const docs: Record<string, unknown>[] = (rows[collection] ?? []).map((row, index) => ({
+        ...row,
+        id: index + 1,
+      }));
+      if (locale !== 'all') return { docs };
+      return {
+        docs: docs.map((row) => ({
+          id: row.id,
+          slug: { sr: row.slug, ...(row.english ? { en: `${String(row.slug)}-en` } : {}) },
+          title: { sr: row.title, ...(row.english ? { en: `Title ${String(row.slug)}` } : {}) },
+        })),
+      };
+    }),
   };
 }
 
@@ -64,10 +76,10 @@ describe('what a host offers', () => {
     expect(paths).not.toContain('/skrivena');
   });
 
-  it('puts the home page at the root, not at /home', async () => {
-    const entries = await sitemapEntries(fakePayload({ pages: [page('home')] }) as never, 'www');
+  it('puts the home page at the root, and not a second time at its slug', async () => {
+    const entries = await sitemapEntries(fakePayload({ pages: [page('pocetna')] }) as never, 'www');
     expect(entries.filter((entry) => entry.path === '/')).toHaveLength(1);
-    expect(entries.map((entry) => entry.path)).not.toContain('/home');
+    expect(entries.map((entry) => entry.path)).not.toContain('/pocetna');
   });
 
   it('lists one address once, however many lists put it there', async () => {
@@ -93,6 +105,18 @@ describe('which languages a page is offered in', () => {
 
     expect(serbianOnly?.locales).toEqual(['sr']);
     expect(both?.locales).toEqual(['sr', 'en']);
+  });
+
+  it('points the English alternate at the English slug, not at the Serbian one', async () => {
+    const entries = await sitemapEntries(
+      fakePayload({ glossary: [page('bilans', { english: true })] }) as never,
+      'insights',
+    );
+    const entry = entries.find((row) => row.path === '/recnik/bilans');
+    expect(entry?.pathByLocale?.en).toBe('/recnik/bilans-en');
+
+    const xml = sitemapXml(entries, 'insights');
+    expect(xml).toContain(`hreflang="en" href="${siteOrigin('insights')}/en/recnik/bilans-en"`);
   });
 
   it('offers the code routes in both, because their words are in the catalogues', async () => {

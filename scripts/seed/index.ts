@@ -69,10 +69,12 @@ async function main(): Promise<void> {
   console.log(
     [
       '',
-      'Everything seeded is marked [PLACEHOLDER]. Before any of it is shown to a',
-      'visitor it has to be read and confirmed. The prices, the testimonials, the',
-      'team, the licences and the 2027 tax parameters are the ones that matter most:',
-      'they are promises, and nothing seeded here is one.',
+      'What is still seeded rather than confirmed shows as [PLACEHOLDER], and a',
+      'placeholder is never rendered to a visitor: it is read in the admin only.',
+      'The open ones are the Liro Business Apps prices, the 2027 tax parameters, the',
+      'biography, the partner and handover terms, and the retention periods.',
+      'Testimonials and case studies stay hidden until a row is marked confirmed.',
+      'docs/DATA-NEEDED.md is the whole list; nothing seeded here is a promise.',
       '',
     ].join('\n'),
   );

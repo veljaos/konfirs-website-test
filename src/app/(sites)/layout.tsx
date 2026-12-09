@@ -23,11 +23,19 @@ export async function generateMetadata(): Promise<Metadata> {
     description: blurb,
     applicationName: config.name,
     formatDetection: { telephone: false },
-    // The symbol alone, never the wordmark, in a square space.
+    // The symbol alone, never the wordmark, in a square space. The symbol is
+    // one colour, so it follows the host's own theme: black where the site
+    // is light, white where it is dark, which is also what the browser
+    // chrome around the tab is.
     icons: {
       icon: [
         {
-          url: site === 'liro' ? '/brand/liro-icon.svg' : '/brand/konfirs-symbol-black.svg',
+          url:
+            site === 'liro'
+              ? '/brand/liro-icon.svg'
+              : config.theme === 'konfirs'
+                ? '/brand/konfirs-symbol-black.svg'
+                : '/brand/konfirs-symbol-white.svg',
           type: 'image/svg+xml',
         },
       ],

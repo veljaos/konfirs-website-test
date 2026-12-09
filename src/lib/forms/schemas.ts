@@ -53,24 +53,70 @@ export const newsletterSchema = z.object({
 });
 
 export const LEGAL_FORMS = ['doo', 'pausal', 'preduzetnik-knjige', 'other'] as const;
+/**
+ * Who is asking. A d.o.o. is offered classic bookkeeping; a preduzetnik is
+ * offered one service in which Konfirs does all of it, and is never asked
+ * for a trial balance, because a paušalac has none; somebody whose company
+ * does not exist yet is asked what they are about to found.
+ */
+export const ENTITY_KINDS = ['doo', 'preduzetnik', 'new'] as const;
+export type EntityKind = (typeof ENTITY_KINDS)[number];
+
+export function isEntityKind(value: unknown): value is EntityKind {
+  return typeof value === 'string' && (ENTITY_KINDS as readonly string[]).includes(value);
+}
+
 export const EMPLOYEE_BANDS = ['0', '1-5', '6-20', '21-50', '50+'] as const;
 export const CURRENT_ACCOUNTANT = ['none', 'in-house', 'agency'] as const;
 export const VAT_STATUS = ['registered', 'not-registered', 'unsure'] as const;
 export const NEED_KINDS = [
   'knjigovodstvo',
+  // Only a preduzetnik is offered these two: the whole job taken over, and
+  // the one question every paušalac eventually asks.
+  'sve-umesto-mene',
+  'pausal-ili-knjige',
   'prelazak',
   'osnivanje',
   'konsalting',
   'other',
 ] as const;
+
+/** Which needs are offered to whom. The rest of the list stays valid data. */
+export const NEEDS_BY_ENTITY: Record<EntityKind, readonly (typeof NEED_KINDS)[number][]> = {
+  doo: ['knjigovodstvo', 'prelazak', 'osnivanje', 'konsalting'],
+  preduzetnik: ['sve-umesto-mene', 'pausal-ili-knjige', 'prelazak', 'konsalting'],
+  new: ['osnivanje', 'knjigovodstvo', 'sve-umesto-mene', 'konsalting'],
+};
 /** "Šta Vas najviše muči": several may be true at once, so it is a list. */
 export const PROBLEMS = [
   'ne-dobijam-odgovore',
   'ne-znam-gde-mi-je-firma',
   'kazne-i-rokovi',
   'previse-papira',
+  // The two a preduzetnik lies awake over, and nobody else.
+  'limit',
+  'test-samostalnosti',
   'nesto-drugo',
 ] as const;
+
+/** Which worries are offered to whom. */
+export const PROBLEMS_BY_ENTITY: Record<EntityKind, readonly (typeof PROBLEMS)[number][]> = {
+  doo: [
+    'ne-dobijam-odgovore',
+    'ne-znam-gde-mi-je-firma',
+    'kazne-i-rokovi',
+    'previse-papira',
+    'nesto-drugo',
+  ],
+  preduzetnik: [
+    'ne-dobijam-odgovore',
+    'limit',
+    'test-samostalnosti',
+    'previse-papira',
+    'nesto-drugo',
+  ],
+  new: ['ne-znam-gde-mi-je-firma', 'kazne-i-rokovi', 'previse-papira', 'nesto-drugo'],
+};
 
 /**
  * The questionnaire, five steps and a confirmation.
@@ -85,6 +131,7 @@ export const PROBLEMS = [
  * questionnaire still tells the office more than an empty mailbox.
  */
 export const intakeSchema = baseLeadSchema.extend({
+  entity: z.enum(ENTITY_KINDS).optional(),
   company: trimmed.max(300).optional(),
   registryNumber: trimmed.max(20).optional(),
   pib: pibSchema.optional(),

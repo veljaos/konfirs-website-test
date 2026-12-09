@@ -29,6 +29,14 @@ export interface SitemapEntry {
   lastModified?: string | null;
   /** Which locales this page really exists in. */
   locales: Locale[];
+  /**
+   * The address in each locale, where a locale spells it differently. A
+   * translated document carries its own slug: `/za-strance` is
+   * `/en/for-foreigners`, not `/en/za-strance`. Without this the alternate
+   * pointed at an address that answers 404, which is worse than no
+   * alternate at all.
+   */
+  pathByLocale?: Partial<Record<Locale, string>>;
 }
 
 /** The code routes whose own address is a page worth indexing. */
@@ -76,6 +84,7 @@ export const COLLECTION_PATHS: {
 ];
 
 interface Row {
+  id?: string | number;
   slug?: string;
   updatedAt?: string;
   placeholderNote?: string | null;
@@ -98,14 +107,20 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
     overrideAccess: true,
   });
 
-  const pagesInEnglish = await translated(payload, 'pages', site);
+  const pageSlugs = await slugsByLocale(payload, 'pages', site);
 
   for (const page of pages.docs as unknown as Row[]) {
     if (!page.slug || skip(page)) continue;
+    // The home page is already in the list, as `/`. Its document answers at
+    // `/pocetna` too, and listing both invites a search engine to pick
+    // between two addresses for one page.
+    if (page.slug === 'pocetna') continue;
+    const byLocale = pageSlugs.get(String(page.id ?? '')) ?? { sr: page.slug };
     entries.push({
-      path: page.slug === 'home' ? '/' : `/${page.slug}`,
+      path: `/${page.slug}`,
       lastModified: page.updatedAt,
-      locales: localesFor(page.slug, pagesInEnglish),
+      locales: Object.keys(byLocale) as Locale[],
+      pathByLocale: pathsFrom(byLocale, (slug) => `/${slug}`),
     });
   }
 
@@ -130,14 +145,16 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
       });
     if (!found) continue;
 
-    const inEnglish = await translated(payload, collection, fixed ? null : site);
+    const slugs = await slugsByLocale(payload, collection, fixed ? null : site);
 
     for (const row of found.docs as unknown as Row[]) {
       if (!row.slug || skip(row)) continue;
+      const byLocale = slugs.get(String(row.id ?? '')) ?? { sr: row.slug };
       entries.push({
         path: `${prefix}/${row.slug}`,
         lastModified: row.updatedAt,
-        locales: localesFor(row.slug, inEnglish),
+        locales: Object.keys(byLocale) as Locale[],
+        pathByLocale: pathsFrom(byLocale, (slug) => `${prefix}/${slug}`),
       });
     }
   }
@@ -152,35 +169,64 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
 }
 
 /**
- * The slugs of one collection that really have English in them, asked for
- * with the fallback switched off so an untranslated row comes back empty.
+ * Every document of one collection, with the slug it has in each locale.
+ *
+ * Asked for with `locale: 'all'`, which hands back each localized field as a
+ * map of locale to value instead of falling back to Serbian. A locale counts
+ * only when both the slug and the title are written in it: Payload will
+ * happily answer in English with Serbian words, and telling a search engine
+ * that the Serbian text is the English version of itself is not true.
+ *
+ * Keyed by id rather than by slug, because the slug is the thing that
+ * differs between locales.
  */
-async function translated(
+async function slugsByLocale(
   payload: Payload,
   collection: string,
   site: SiteKey | null,
-): Promise<Set<string>> {
+): Promise<Map<string, Partial<Record<Locale, string>>>> {
   const found = await payload
     .find({
       collection: collection as never,
       ...(site ? { where: { site: { equals: site } } } : {}),
-      locale: 'en',
-      fallbackLocale: false as never,
+      locale: 'all',
       limit: 1000,
       depth: 0,
       overrideAccess: true,
     })
     .catch(() => null);
 
-  const slugs = new Set<string>();
-  for (const row of (found?.docs ?? []) as unknown as (Row & { title?: string })[]) {
-    if (row.slug && typeof row.title === 'string' && row.title.trim() !== '') slugs.add(row.slug);
+  const out = new Map<string, Partial<Record<Locale, string>>>();
+  type Localized = Record<string, unknown> | undefined;
+  for (const row of (found?.docs ?? []) as unknown as {
+    id?: string | number;
+    slug?: Localized;
+    title?: Localized;
+    name?: Localized;
+  }[]) {
+    if (row.id === undefined) continue;
+    const byLocale: Partial<Record<Locale, string>> = {};
+    for (const locale of LOCALES) {
+      const slug = row.slug?.[locale];
+      const written = row.title?.[locale] ?? row.name?.[locale];
+      if (typeof slug !== 'string' || slug.trim() === '') continue;
+      if (typeof written !== 'string' || written.trim() === '') continue;
+      byLocale[locale] = slug;
+    }
+    if (Object.keys(byLocale).length > 0) out.set(String(row.id), byLocale);
   }
-  return slugs;
+  return out;
 }
 
-function localesFor(slug: string, inEnglish: Set<string>): Locale[] {
-  return inEnglish.has(slug) ? [...LOCALES] : ['sr'];
+function pathsFrom(
+  byLocale: Partial<Record<Locale, string>>,
+  toPath: (slug: string) => string,
+): Partial<Record<Locale, string>> {
+  const out: Partial<Record<Locale, string>> = {};
+  for (const [locale, slug] of Object.entries(byLocale)) {
+    if (slug) out[locale as Locale] = toPath(slug);
+  }
+  return out;
 }
 
 function skip(row: Row): boolean {
@@ -193,10 +239,10 @@ export function sitemapXml(entries: SitemapEntry[], site: SiteKey): string {
   const urls = entries
     .map((entry) => {
       const alternates = entry.locales
-        .map(
-          (locale) =>
-            `    <xhtml:link rel="alternate" hreflang="${locale}" href="${escapeXml(absoluteUrl(entry.path, site, locale))}"/>`,
-        )
+        .map((locale) => {
+          const path = entry.pathByLocale?.[locale] ?? entry.path;
+          return `    <xhtml:link rel="alternate" hreflang="${locale}" href="${escapeXml(absoluteUrl(path, site, locale))}"/>`;
+        })
         .join('\n');
 
       return [

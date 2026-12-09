@@ -9,4 +9,8 @@ export interface MediaLike {
 export interface LinkLike {
   label?: string | null;
   href?: string | null;
+  /** Opens in a new tab: another product, not another page of this site. */
+  external?: boolean;
+  /** Name this click is counted under, for the aggregate counter. */
+  event?: string;
 }

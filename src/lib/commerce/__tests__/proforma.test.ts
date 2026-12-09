@@ -114,10 +114,39 @@ describe('a pro forma that cannot be paid', () => {
 });
 
 describe('the purpose line', () => {
-  it('falls back to the number alone rather than running over 35 characters', () => {
+  it('writes the words and the number when both fit in 35 characters', () => {
+    const proforma = buildProforma(input({ billing: { ...FILLED, purpose: 'Pretplata' } }));
+    expect(proforma.purpose).toBe('Pretplata PF-2027-0001');
+  });
+
+  it('keeps the words and drops the number, which the reference already carries', () => {
     const proforma = buildProforma(
-      input({ billing: { ...FILLED, purpose: 'Pretplata na Liro i sve ostalo uz to' } }),
+      input({ billing: { ...FILLED, purpose: 'Pretplata po predračunu' } }),
     );
-    expect(proforma.purpose).toBe('PF-2027-0001');
+    expect(proforma.purpose).toBe('Pretplata po predračunu');
+    expect(proforma.reference).toBe('977420270001');
+  });
+
+  it('keeps the number instead when there is no reference to carry it', () => {
+    const proforma = buildProforma(
+      input({
+        number: 'PREDRACUN-2027-000001',
+        billing: { ...FILLED, purpose: 'Pretplata po predračunu' },
+      }),
+    );
+    expect(proforma.reference).toBeNull();
+    expect(proforma.purpose).toBe('PREDRACUN-2027-000001');
+  });
+
+  it('trims a purpose that is too long on its own', () => {
+    const proforma = buildProforma(
+      input({
+        billing: {
+          ...FILLED,
+          purpose: 'Pretplata na uslugu koja se plaća po predračunu svakog meseca',
+        },
+      }),
+    );
+    expect(proforma.purpose).toHaveLength(35);
   });
 });

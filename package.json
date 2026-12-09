@@ -50,7 +50,7 @@
     "@radix-ui/react-tooltip": "1.4.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "graphql": "16.12.0",
+    "graphql": "16.15.0",
     "lucide-react": "1.89.0",
     "meilisearch": "0.63.0",
     "motion": "15.0.2",

@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   byMonth,
   forProfile,
+  holidayOn,
+  holidayTable,
+  holidaysKnown,
   nextWorkingDay,
   occurrencesForYear,
+  parseHolidays,
   parseRules,
   upcoming,
   type DeadlineRule,
@@ -72,6 +76,41 @@ describe('nextWorkingDay', () => {
       '2027-01-15',
     );
   });
+
+  it('steps over a holiday that falls on a working day', () => {
+    // 7 January 2027, Božić, is a Thursday.
+    expect(nextWorkingDay(new Date('2027-01-07T00:00:00Z')).toISOString().slice(0, 10)).toBe(
+      '2027-01-08',
+    );
+  });
+
+  it('steps over a run of holidays and a weekend together', () => {
+    // 30 April is Veliki petak, then the weekend, then 3 and 4 May.
+    expect(nextWorkingDay(new Date('2027-04-30T00:00:00Z')).toISOString().slice(0, 10)).toBe(
+      '2027-05-05',
+    );
+  });
+
+  it('does not treat the Monday after a Saturday holiday as non-working', () => {
+    // 2 January 2027 is a Saturday and is not carried over, so the 4th works.
+    expect(nextWorkingDay(new Date('2027-01-02T00:00:00Z')).toISOString().slice(0, 10)).toBe(
+      '2027-01-04',
+    );
+  });
+
+  it('knows which years it can check and which it cannot', () => {
+    expect(holidaysKnown(2027)).toBe(true);
+    expect(holidaysKnown(2029)).toBe(false);
+    expect(holidayOn('2027-02-15')?.name).toBe('Dan državnosti (Sretenje)');
+    expect(holidayOn('2027-02-18')).toBeNull();
+  });
+
+  it('leaves a year it does not know to the weekend rule alone', () => {
+    // 7 January 2029 is a Sunday: it moves, but as a weekend, not a holiday.
+    expect(nextWorkingDay(new Date('2029-01-08T00:00:00Z')).toISOString().slice(0, 10)).toBe(
+      '2029-01-08',
+    );
+  });
 });
 
 describe('occurrencesForYear', () => {
@@ -89,9 +128,11 @@ describe('occurrencesForYear', () => {
     expect(only?.nominal).toBe('2027-06-30');
   });
 
-  it('marks the ones a weekend moved', () => {
+  it('marks the ones a weekend or a holiday moved', () => {
     const moved = occurrencesForYear([monthly], 2027).filter((entry) => entry.moved);
     expect(moved.map((entry) => `${entry.nominal} -> ${entry.due}`)).toEqual([
+      // 15 and 16 February are Dan državnosti, so the 15th lands on the 17th.
+      '2027-02-15 -> 2027-02-17',
       '2027-05-15 -> 2027-05-17',
       '2027-08-15 -> 2027-08-16',
     ]);
@@ -205,7 +246,36 @@ describe('buildIcal', () => {
     );
   });
 
-  it('says that holidays are not accounted for', () => {
-    expect(ics.replace(/\r\n /g, '')).toContain('Praznici nisu uračunati.');
+  it('says whether holidays were accounted for', () => {
+    expect(ics.replace(/\r\n /g, '')).toContain('Praznici su uračunati.');
+  });
+});
+
+describe('the holidays an editor keeps', () => {
+  it('reads rows out of the admin, whatever shape the date arrives in', () => {
+    const rows = [
+      { date: '2028-01-01T00:00:00.000Z', name: 'Nova godina' },
+      { date: new Date('2028-01-07T00:00:00.000Z'), name: 'Božić' },
+      { date: 'not a date', name: 'Ignored' },
+      { date: '2028-02-15', name: '   ' },
+    ];
+    expect(parseHolidays(rows)).toEqual([
+      { date: '2028-01-01', name: 'Nova godina' },
+      { date: '2028-01-07', name: 'Božić' },
+    ]);
+  });
+
+  it('moves a deadline over a holiday the admin knows and the code does not', () => {
+    const table = holidayTable(parseHolidays([{ date: '2029-01-08', name: 'Izmišljen praznik' }]));
+    expect(holidaysKnown(2029, table)).toBe(true);
+    expect(holidayOn('2029-01-08', table)?.name).toBe('Izmišljen praznik');
+    expect(nextWorkingDay(new Date('2029-01-08T00:00:00Z'), table).toISOString().slice(0, 10)).toBe(
+      '2029-01-09',
+    );
+  });
+
+  it('says a year is unknown when the table holds nothing for it', () => {
+    const table = holidayTable(parseHolidays([{ date: '2028-01-01', name: 'Nova godina' }]));
+    expect(holidaysKnown(2027, table)).toBe(false);
   });
 });

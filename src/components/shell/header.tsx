@@ -1,6 +1,8 @@
 import { Button } from '@/components/ui/button';
+import { LanguageMenu } from './language-menu';
 import { MobileNav, type NavLink } from './mobile-nav';
 import { Wordmark } from './wordmark';
+import type { LanguageOption } from '@/lib/i18n/available';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import type { SiteConfig } from '@/lib/site';
@@ -9,12 +11,17 @@ export interface HeaderLabels {
   menu: string;
   closeMenu: string;
   signIn: string;
+  language: string;
 }
 
 /**
- * Logo, a short row of links, a quiet sign-in and one pill. Nothing else:
- * the script and the language are chosen in the footer, where the boards put
- * them, and the other hosts are reached from the footer too.
+ * Logo, a short row of links, a quiet sign-in, the language and one pill.
+ * Nothing else: the other hosts are reached from the footer.
+ *
+ * The language is one control here rather than two links in the footer. A
+ * reader who cannot read the page has to find it without reading the page,
+ * and the bottom of a long article is not where they look. It lists the
+ * languages this page exists in and nothing else.
  *
  * The header does not stick. It sits on the gradient band with no border,
  * which is what the layouts show, and a page whose navigation also stands at
@@ -26,6 +33,7 @@ export function Header({
   nav,
   primary,
   signIn,
+  languages,
   labels,
 }: {
   site: SiteConfig;
@@ -33,6 +41,7 @@ export function Header({
   nav: NavLink[];
   primary?: { label: string; href: string } | null;
   signIn?: { label: string; href: string } | null;
+  languages: LanguageOption[];
   labels: HeaderLabels;
 }) {
   return (
@@ -62,6 +71,8 @@ export function Header({
         </nav>
 
         <div className="ms-auto flex items-center gap-2">
+          <LanguageMenu options={languages} label={labels.language} />
+
           {signIn ? (
             <a
               href={signIn.href}

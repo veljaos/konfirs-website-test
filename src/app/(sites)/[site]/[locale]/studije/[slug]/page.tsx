@@ -10,7 +10,7 @@ import { JsonLdScript } from '@/components/seo/json-ld';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
-import { docBySlug, listByCollection } from '@/lib/payload/queries';
+import { docBySlug, listByCollection, previewing } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { requireRoute, serves } from '@/lib/routes';
@@ -39,6 +39,11 @@ export default async function CaseStudyPage({
 
   const found = await docBySlug('caseStudies', slug, locale, site);
   if (!found) notFound();
+  // A seeded study is shape for the admin, not a client's story: outside the
+  // preview the page does not exist until the numbers and the name are
+  // confirmed and `placeholderNote` is cleared.
+  const note = (found as { placeholderNote?: string | null }).placeholderNote;
+  if (note && note.trim() !== '' && !(await previewing())) notFound();
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const t = await getTranslations('caseStudies');
@@ -49,7 +54,12 @@ export default async function CaseStudyPage({
     return { label: String(metric.label ?? ''), value: String(metric.value ?? '') };
   });
 
-  const others = await listByCollection('caseStudies', { site, locale, limit: 6 });
+  const others = await listByCollection('caseStudies', {
+    site,
+    locale,
+    limit: 6,
+    confirmedOnly: true,
+  });
   const title = String(row.title ?? '');
 
   return (

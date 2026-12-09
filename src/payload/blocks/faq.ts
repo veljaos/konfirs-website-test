@@ -1,5 +1,5 @@
 import type { Block } from 'payload';
-import { anchorField, headingFields, variantField } from './shared';
+import { anchorField, ctaField, headingFields, variantField } from './shared';
 
 export const Faq: Block = {
   slug: 'faq',
@@ -19,6 +19,11 @@ export const Faq: Block = {
       fields: [
         { name: 'question', type: 'text', localized: true, required: true },
         { name: 'answer', type: 'textarea', localized: true, required: true },
+        // Some answers are "yes, and it has a page of its own". The link is
+        // a field rather than an address typed into the answer, so it can be
+        // changed without rewriting the sentence, and so the answer that
+        // search engines are given stays a sentence.
+        ctaField('link', 'Where this answer leads, if anywhere'),
       ],
     },
     {
