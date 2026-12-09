@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@payloadcms/ui';
 import { decideAttempt } from '@/lib/academy/proctor/review';
 
 /**
@@ -50,22 +51,24 @@ export function ReviewActions({ attemptId }: { attemptId: number }) {
         style={{ maxWidth: '40rem', padding: '0.5rem' }}
       />
       <div style={{ display: 'flex', gap: '0.75rem' }}>
-        <button
-          type="button"
-          className="btn btn--style-secondary"
+        <Button
+          buttonStyle="secondary"
           disabled={busy}
           onClick={() => void decide('accepted')}
+          size="medium"
+          type="button"
         >
           Accept the attempt
-        </button>
-        <button
-          type="button"
-          className="btn btn--style-secondary"
+        </Button>
+        <Button
+          buttonStyle="secondary"
           disabled={busy}
           onClick={() => void decide('annulled')}
+          size="medium"
+          type="button"
         >
           Annul the attempt
-        </button>
+        </Button>
       </div>
     </div>
   );

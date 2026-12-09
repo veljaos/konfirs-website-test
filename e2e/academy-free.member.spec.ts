@@ -46,6 +46,19 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // Every lesson is behind us; the test is what is left.
   expect(await progressOf(page, FREE_SLUG)).toBeGreaterThanOrEqual(60);
 
+  // On a database an earlier run has already been through, the attempts this
+  // test allows are spent and its page offers no way in. The run clears its
+  // own attempts rather than assuming a fresh seed.
+  const course = await findOne<Row>(page, 'courses', `where[slug][equals]=${FREE_SLUG}`);
+  const quiz = await findOne<Row>(page, 'tests', `where[course][equals]=${String(course?.id)}`);
+  const spent = await api<{ docs: { id: number }[] }>(
+    page,
+    `/testAttempts?where[test][equals]=${String(quiz?.id)}&limit=50&depth=0`,
+  );
+  for (const row of spent.docs) {
+    await api(page, `/testAttempts/${String(row.id)}`, { method: 'DELETE' });
+  }
+
   // The test. The questions are drawn and shuffled per attempt, so each one
   // is answered by reading it rather than by its position.
   await page.goto(academy(`/ispit/${FREE_SLUG}`));

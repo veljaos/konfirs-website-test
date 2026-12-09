@@ -241,7 +241,7 @@ function Attempt({
         </figure>
       ) : null}
 
-      <h2>What was noted</h2>
+      <h2 style={{ marginTop: '2rem', marginBottom: '0.75rem' }}>What was noted</h2>
       {events.length ? (
         <ol
           style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingLeft: '1rem' }}
