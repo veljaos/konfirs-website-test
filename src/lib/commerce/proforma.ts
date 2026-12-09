@@ -25,9 +25,19 @@ export interface ProformaInput {
   validUntil: string;
   amount: number;
   planName: string;
-  period: 'month' | 'year';
+  /**
+   * A subscription is per month or per year. A training is bought once, and
+   * passes null: the pro forma then prints no period at all.
+   */
+  period: 'month' | 'year' | null;
   buyer: ProformaBuyer;
   billing: BillingDetails;
+  /** Seats on a training. One, or absent, prints no quantity column. */
+  quantity?: number | null;
+  /** The price of one seat, when there is more than one. */
+  unitAmount?: number | null;
+  /** Replaces the purpose from the billing settings, for a training. */
+  purpose?: string | null;
 }
 
 export interface Proforma {
@@ -46,7 +56,9 @@ export interface Proforma {
   };
   buyer: ProformaBuyer;
   planName: string;
-  period: 'month' | 'year';
+  period: 'month' | 'year' | null;
+  quantity: number | null;
+  unitAmount: number | null;
   /** Without VAT, which is the only figure when the company is not in VAT. */
   amount: number;
   vat: { rate: number; amount: number } | null;
@@ -80,7 +92,11 @@ export function buildProforma(input: ProformaInput): Proforma {
   const accountDigits = billing.bankAccount ? ipsAccount(billing.bankAccount) : null;
   const reference = proformaReference(input.number);
 
-  const purpose = ipsPurpose(billing.purpose ?? 'Pretplata', input.number, reference !== null);
+  const purpose = ipsPurpose(
+    input.purpose ?? billing.purpose ?? 'Pretplata',
+    input.number,
+    reference !== null,
+  );
 
   // The company is outside VAT until it says otherwise, so the amount on the
   // plan is the amount that is paid. When it is inside, the plan's price is
@@ -119,6 +135,8 @@ export function buildProforma(input: ProformaInput): Proforma {
     buyer: input.buyer,
     planName: input.planName,
     period: input.period,
+    quantity: input.quantity && input.quantity > 1 ? input.quantity : null,
+    unitAmount: input.quantity && input.quantity > 1 ? (input.unitAmount ?? null) : null,
     amount: input.amount,
     vat,
     total,

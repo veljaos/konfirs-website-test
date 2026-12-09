@@ -1,0 +1,63 @@
+import { cache } from 'react';
+import { payloadClient } from '@/lib/payload/client';
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
+
+/**
+ * Akademija's settings, read once per render.
+ *
+ * Every text here is Veljko's and may be empty. A caller that shows one to a
+ * visitor gets null rather than a `[PLACEHOLDER]` string, because a
+ * placeholder on a public page is a sentence nobody wrote; the admin preview
+ * is the one place the marker itself is useful.
+ */
+export interface AcademySettings {
+  proctoringConsent: string | null;
+  proctoringPrivacy: string | null;
+  refundTerms: string | null;
+  retentionDays: number | null;
+  signerSubject: string | null;
+  signerSerial: string | null;
+  signatureName: string;
+  signatureTitle: string;
+  membershipNumber: string | null;
+  numberPrefix: string;
+  linkedinOrganisationId: string | null;
+}
+
+function visible(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  if (!text || text.includes('[PLACEHOLDER]')) return null;
+  return text;
+}
+
+export const academySettings = cache(
+  async (locale: Locale = DEFAULT_LOCALE): Promise<AcademySettings> => {
+    const payload = await payloadClient();
+    const global = (await payload
+      .findGlobal({ slug: 'academy', locale, depth: 0, overrideAccess: true })
+      .catch(() => null)) as Record<string, unknown> | null;
+
+    return {
+      proctoringConsent: visible(global?.proctoringConsent),
+      proctoringPrivacy: visible(global?.proctoringPrivacy),
+      refundTerms: visible(global?.refundTerms),
+      retentionDays:
+        typeof global?.retentionDays === 'number' && global.retentionDays > 0
+          ? global.retentionDays
+          : null,
+      signerSubject: visible(global?.signerSubject),
+      signerSerial: visible(global?.signerSerial),
+      signatureName: visible(global?.signatureName) ?? 'Veljko Stanojević',
+      signatureTitle: visible(global?.signatureTitle) ?? 'ovlašćeni računovođa',
+      membershipNumber: visible(global?.membershipNumber),
+      numberPrefix: visible(global?.numberPrefix) ?? 'KA',
+      linkedinOrganisationId: visible(global?.linkedinOrganisationId),
+    };
+  },
+);
+
+/** Whether a watched test may be published at all. */
+export function proctoringReady(settings: AcademySettings): boolean {
+  return settings.proctoringConsent !== null && settings.retentionDays !== null;
+}

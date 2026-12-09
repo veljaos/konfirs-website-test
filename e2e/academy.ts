@@ -1,0 +1,145 @@
+import type { Page } from '@playwright/test';
+import { url } from './pages';
+
+/**
+ * What the three Akademija paths share.
+ *
+ * The admin steps go through Payload's REST API rather than its screens: the
+ * learner's journey is what these tests are about, and "Veljko ticks a box"
+ * is one call, not six clicks through a CMS that has its own tests.
+ */
+
+export const FREE_SLUG = 'citanje-bilansa-za-vlasnike';
+export const PAID_SLUG = 'poreski-postupak-u-praksi';
+
+export function academy(path: string): string {
+  return url({ site: 'akademija', path });
+}
+
+/**
+ * A Payload REST call with the signed-in session, as an administrator.
+ *
+ * It is made from inside the page rather than from Node, for two reasons:
+ * Node does not resolve `*.konfirs.localhost`, and the session cookie belongs
+ * to that name. So the page has to be on an Akademija address when it is
+ * called, which every one of these tests is.
+ */
+export async function api<T = unknown>(
+  page: Page,
+  path: string,
+  init?: { method?: string; data?: unknown },
+): Promise<T> {
+  const origin = new URL(page.url()).origin;
+  if (!origin.includes('akademija')) {
+    throw new Error(`api() was called while the page was on ${origin}.`);
+  }
+
+  const result = await page.evaluate(
+    async ({ url, method, body }) => {
+      const response = await fetch(url, {
+        method,
+        headers: { 'content-type': 'application/json' },
+        ...(body === null ? {} : { body }),
+      });
+      return { status: response.status, text: await response.text() };
+    },
+    {
+      url: `/api${path}`,
+      method: init?.method ?? 'GET',
+      body: init?.data === undefined ? null : JSON.stringify(init.data),
+    },
+  );
+
+  if (result.status >= 400) {
+    throw new Error(
+      `${init?.method ?? 'GET'} ${path} answered ${String(result.status)}: ${result.text.slice(0, 300)}`,
+    );
+  }
+  return JSON.parse(result.text) as T;
+}
+
+interface Found<T> {
+  docs: T[];
+}
+
+export async function findOne<T>(
+  page: Page,
+  collection: string,
+  query: string,
+): Promise<T | undefined> {
+  const found = await api<Found<T>>(page, `/${collection}?${query}&limit=1&depth=0`);
+  return found.docs[0];
+}
+
+/**
+ * Click through a training's lessons, marking each one finished.
+ *
+ * A lesson already marked has no button, which happens when the suite is run
+ * twice against the same database. That is not a pass by itself, so the
+ * caller checks the enrolment's own progress afterwards.
+ */
+export async function finishEveryLesson(page: Page, slug: string): Promise<void> {
+  await page.goto(academy(`/kursevi/${slug}`));
+  const links = await page
+    .locator(`a[href*="/kursevi/${slug}/"]`)
+    .evaluateAll((nodes) => [
+      ...new Set(nodes.map((node) => (node as HTMLAnchorElement).pathname)),
+    ]);
+
+  if (links.length === 0) throw new Error(`No lesson links on the page of ${slug}.`);
+
+  for (const path of links) {
+    await page.goto(academy(path));
+    const mark = page.getByRole('button', { name: 'Označite kao završeno' });
+    if (await mark.count()) {
+      await mark.first().click();
+      // The button becomes the word, in place, once the server has it.
+      await page.getByText('Završeno', { exact: true }).first().waitFor();
+    }
+  }
+}
+
+/** What the enrolment itself says, which is the only honest answer. */
+export async function progressOf(page: Page, slug: string): Promise<number> {
+  const course = await findOne<{ id: number }>(page, 'courses', `where[slug][equals]=${slug}`);
+  const enrolment = await findOne<{ progress?: number }>(
+    page,
+    'enrolments',
+    `where[course][equals]=${String(course?.id)}&sort=-createdAt`,
+  );
+  return Number(enrolment?.progress ?? 0);
+}
+
+/**
+ * A POST to one of the application's own routes, from inside the page, with
+ * its status: for the routes the watched runner itself calls, where what is
+ * being checked is the answer rather than a screen.
+ */
+export async function post(
+  page: Page,
+  path: string,
+  data: unknown,
+): Promise<{ status: number; body: unknown }> {
+  const origin = new URL(page.url()).origin;
+  if (!origin.includes('akademija')) {
+    throw new Error(`post() was called while the page was on ${origin}.`);
+  }
+  return page.evaluate(
+    async ({ url, body }) => {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body,
+      });
+      const text = await response.text();
+      let parsed: unknown = text;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        // Not JSON: the text itself is the answer worth seeing.
+      }
+      return { status: response.status, body: parsed };
+    },
+    { url: path, body: JSON.stringify(data) },
+  );
+}

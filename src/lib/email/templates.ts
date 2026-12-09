@@ -380,3 +380,174 @@ export function newsletterEmail(options: {
 
   return { subject: options.subject, html, text };
 }
+
+/* ---------------------------------------------------------------------------
+ * Konfirs Akademija
+ *
+ * Six messages. They are written in the same plain voice as the rest: what
+ * happened, what it means, and the one link that does the next thing.
+ * ------------------------------------------------------------------------ */
+
+/** Someone on the waitlist is told a training is open. */
+export function waitlistEmail(options: { title: string; url: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = `Počinje: ${options.title}`;
+  const lines = [
+    'Dobar dan,',
+    `obuka „${options.title}" je objavljena na Konfirs Akademiji. Ostavili ste nam adresu da Vam javimo kada počne, pa Vam javljamo.`,
+    'Ako Vas više ne zanima, samo nemojte otvarati link. Nema ničega što treba da otkažete.',
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Pogledajte obuku</a></p>`,
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines.slice(0, 2), '', options.url, '', lines[2]].join('\n') };
+}
+
+/** A learner is enrolled and can start. */
+export function enrolmentEmail(options: {
+  title: string;
+  url: string;
+  startsOn?: string | null;
+  seatFrom?: string | null;
+}): { subject: string; html: string; text: string } {
+  const subject = `Prijavljeni ste: ${options.title}`;
+  const lines = [
+    'Dobar dan,',
+    options.seatFrom
+      ? `prijavljeni ste na obuku „${options.title}". Mesto je platio ${options.seatFrom}.`
+      : `prijavljeni ste na obuku „${options.title}".`,
+    options.startsOn
+      ? `Počinje ${options.startsOn}. Do tada možete da pogledate program.`
+      : 'Možete da počnete odmah: gradivo je otvoreno.',
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Otvorite obuku</a></p>`,
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines.slice(0, 2), '', options.url, '', lines[2]].join('\n') };
+}
+
+/** A seat is offered to somebody by the company that bought it. */
+export function seatInviteEmail(options: { title: string; buyer: string; url: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = `Mesto na obuci: ${options.title}`;
+  const lines = [
+    'Dobar dan,',
+    `${options.buyer} Vam je platio mesto na obuci „${options.title}" na Konfirs Akademiji.`,
+    'Mesto se preuzima jednim klikom. Ako već imate Konfirs nalog, prijavite se; ako ne, napravićete ga u istom koraku.',
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Preuzmite mesto</a></p>`,
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines.slice(0, 2), '', options.url, '', lines[2]].join('\n') };
+}
+
+/** A completion document is in the learner's hands. */
+export function certificateEmail(options: {
+  kind: 'potvrda' | 'sertifikat';
+  number: string;
+  title: string;
+  url: string;
+  verifyUrl: string;
+}): { subject: string; html: string; text: string } {
+  const name = options.kind === 'potvrda' ? 'Potvrda' : 'Sertifikat';
+  const subject = `${name} ${options.number}: ${options.title}`;
+  const lines = [
+    'Dobar dan,',
+    `${options.kind === 'potvrda' ? 'potvrda' : 'sertifikat'} o završenoj obuci „${options.title}" je izdat pod brojem ${options.number}.`,
+    `Svako kome ga pokažete može da proveri da je pravi na adresi ${options.verifyUrl}, bez naloga i bez prijave.`,
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Preuzmite dokument</a></p>`,
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines.slice(0, 2), '', options.url, '', lines[2]].join('\n') };
+}
+
+/** The answer to a question a learner asked under a lesson. */
+export function lessonAnswerEmail(options: {
+  lessonTitle: string;
+  question: string;
+  answer: string;
+  url: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Odgovor na pitanje uz lekciju „${options.lessonTitle}"`;
+  const html = layout(
+    subject,
+    [
+      paragraphs(['Dobar dan,', 'odgovor na Vaše pitanje:']),
+      `<blockquote style="margin:0 0 12px;padding:0 0 0 12px;border-left:3px solid #e3dfda;color:#5d5853;">${escapeHtml(options.question)}</blockquote>`,
+      paragraphs([options.answer]),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Otvorite lekciju</a></p>`,
+    ].join('\n'),
+  );
+  const text = [
+    'Dobar dan,',
+    '',
+    'odgovor na Vaše pitanje:',
+    '',
+    `> ${options.question}`,
+    '',
+    options.answer,
+    '',
+    options.url,
+  ].join('\n');
+  return { subject, html, text };
+}
+
+/** The fiscal receipt for a card payment, attached or by its number. */
+export function fiscalReceiptEmail(options: {
+  number: string;
+  reference: string | null;
+  url: string | null;
+}): { subject: string; html: string; text: string } {
+  const subject = `Fiskalni račun za uplatu ${options.number}`;
+  const lines = [
+    'Dobar dan,',
+    options.reference
+      ? `fiskalni račun za Vašu uplatu nosi broj ${options.reference}.`
+      : 'fiskalni račun za Vašu uplatu je u prilogu.',
+    'Pristup obuci ste dobili kada je uplata evidentirana i ne zavisi od ovog računa.',
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      options.url
+        ? `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Preuzmite račun</a></p>`
+        : '',
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+  return {
+    subject,
+    html,
+    text: [...lines.slice(0, 2), ...(options.url ? ['', options.url] : []), '', lines[2]].join(
+      '\n',
+    ),
+  };
+}

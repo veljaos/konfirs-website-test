@@ -1,0 +1,301 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { PageHeading } from '@/components/content/page-heading';
+import { currentViewer } from '@/lib/auth/viewer';
+import { certificatesOf, courseOrdersOf, enrolmentsOf, liveSessionsOf } from '@/lib/academy/data';
+import { academySettings } from '@/lib/academy/settings';
+import { linkedInAddUrl } from '@/lib/academy/linkedin';
+import { formatDate } from '@/lib/i18n/format';
+import { localePath } from '@/lib/i18n/paths';
+import { refId } from '@/lib/payload/ids';
+import { siteOrigin } from '@/lib/site';
+import { currentInstant } from '@/lib/time/day';
+import { accountContext } from '../_lib';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * "Moje obuke": what is in progress, what is finished, what was earned.
+ *
+ * The documents are here rather than on a page of their own because this is
+ * where somebody comes looking for them, and each one carries the three
+ * things a document is for: the file, the public address that proves it, and
+ * the one click that puts it on a LinkedIn profile.
+ */
+export default async function MyTrainingsPage({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string }>;
+}) {
+  const { locale } = await accountContext(params);
+  const viewer = await currentViewer();
+  if (!viewer) {
+    redirect(`${localePath('/nalog/prijava', locale)}?dalje=${encodeURIComponent('/nalog/obuke')}`);
+  }
+
+  const t = await getTranslations('academy');
+  const settings = await academySettings(locale);
+  const enrolments = await enrolmentsOf(viewer.id, locale);
+  const orders = await courseOrdersOf(viewer.id, locale);
+  const documents = await certificatesOf(viewer.id);
+
+  const active = enrolments.filter((row) => row.status !== 'completed');
+  const finished = enrolments.filter((row) => row.status === 'completed');
+
+  const now = currentInstant();
+  const sessionsByCourse = new Map<string, Awaited<ReturnType<typeof liveSessionsOf>>>();
+  for (const row of enrolments) {
+    const courseId = refId(row.course);
+    if (!sessionsByCourse.has(String(courseId))) {
+      sessionsByCourse.set(String(courseId), await liveSessionsOf(courseId));
+    }
+  }
+
+  return (
+    <div className="section">
+      <div className="container-site">
+        <PageHeading>{t('myTrainings')}</PageHeading>
+
+        {!enrolments.length ? (
+          <Alert tone="info" className="mt-8">
+            <p>{t('noTrainings')}</p>
+          </Alert>
+        ) : null}
+
+        {active.length ? (
+          <section className="mt-10">
+            <h2 className="text-2xl">{t('inProgress')}</h2>
+            <ul className="mt-4 flex flex-col gap-4">
+              {active.map((row) => (
+                <EnrolmentRow
+                  key={String(row.id)}
+                  row={row}
+                  locale={locale}
+                  labels={{
+                    progress: t('progress'),
+                    open: t('open'),
+                    upcoming: t('upcomingSessions'),
+                  }}
+                  sessions={sessionsByCourse.get(String(refId(row.course))) ?? []}
+                  now={now}
+                />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {finished.length ? (
+          <section className="mt-10">
+            <h2 className="text-2xl">{t('finished')}</h2>
+            <ul className="mt-4 flex flex-col gap-4">
+              {finished.map((row) => (
+                <EnrolmentRow
+                  key={String(row.id)}
+                  row={row}
+                  locale={locale}
+                  labels={{
+                    progress: t('progress'),
+                    open: t('open'),
+                    upcoming: t('upcomingSessions'),
+                  }}
+                  sessions={[]}
+                  now={now}
+                />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {orders.length ? (
+          <section className="mt-10">
+            <h2 className="text-2xl">{t('seatManager')}</h2>
+            <ul className="mt-4 flex flex-col gap-3">
+              {orders.map((order) => {
+                const course = (typeof order.course === 'object' ? order.course : null) as Record<
+                  string,
+                  unknown
+                > | null;
+                const paid = order.status === 'paid';
+                return (
+                  <li
+                    key={String(order.id)}
+                    className="border-border flex flex-wrap items-center justify-between gap-3 rounded-sm border p-4"
+                  >
+                    <div>
+                      <p className="font-medium">{String(course?.title ?? '')}</p>
+                      <p className="text-small text-ink-body mt-1">
+                        {String(order.proformaNumber ?? '')} ·{' '}
+                        {t('seatsBought', { count: Number(order.seats ?? 1) })} ·{' '}
+                        {paid ? t('orderPaid') : t('orderWaiting')}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      {paid ? (
+                        <Button asChild variant="secondary" size="sm">
+                          <Link href={localePath(`/nalog/obuke/mesta/${String(order.id)}`, locale)}>
+                            {t('seatManager')}
+                          </Link>
+                        </Button>
+                      ) : null}
+                      {order.proformaNumber ? (
+                        <Button asChild variant="secondary" size="sm">
+                          <Link
+                            href={localePath(
+                              `/nalog/predracun/${String(order.proformaNumber)}`,
+                              locale,
+                            )}
+                          >
+                            {t('openProforma')}
+                          </Link>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        <section className="mt-10">
+          <h2 className="text-2xl">{t('myDocuments')}</h2>
+          {documents.length ? (
+            <ul className="mt-4 flex flex-col gap-3">
+              {documents.map((document) => {
+                const number = String(document.number ?? '');
+                const verifyUrl = `${siteOrigin('akademija')}/provera/${number}`;
+                const revoked = document.status === 'revoked';
+                return (
+                  <li
+                    key={number}
+                    className="border-border flex flex-wrap items-center justify-between gap-3 rounded-sm border p-4"
+                  >
+                    <div>
+                      <p className="font-medium">
+                        {String(document.courseTitle ?? '')}{' '}
+                        {revoked ? <Badge tone="danger">{t('revoked')}</Badge> : null}
+                      </p>
+                      <p className="text-small text-ink-body mt-1">
+                        {number} ·{' '}
+                        {document.issuedAt
+                          ? t('issuedOn', {
+                              date: formatDate(String(document.issuedAt), locale),
+                            })
+                          : ''}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {!revoked ? (
+                        <Button asChild variant="secondary" size="sm">
+                          <a href={`/api/akademija/dokument/${number}`}>{t('download')}</a>
+                        </Button>
+                      ) : null}
+                      <Button asChild variant="secondary" size="sm">
+                        <a href={verifyUrl}>{t('verify')}</a>
+                      </Button>
+                      {!revoked ? (
+                        <Button asChild variant="secondary" size="sm">
+                          <a
+                            href={linkedInAddUrl({
+                              name: String(document.courseTitle ?? ''),
+                              number,
+                              issuedAt: String(document.issuedAt ?? ''),
+                              verifyUrl,
+                              organisationId: settings.linkedinOrganisationId,
+                            })}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
+                            {t('addToLinkedIn')}
+                          </a>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Alert tone="info" className="mt-4">
+              <p>{t('noDocuments')}</p>
+            </Alert>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function EnrolmentRow({
+  row,
+  locale,
+  labels,
+  sessions,
+  now,
+}: {
+  row: Record<string, unknown> & { id: string | number };
+  locale: string;
+  labels: { progress: string; open: string; upcoming: string };
+  sessions: Record<string, unknown>[];
+  now: number;
+}) {
+  const course = (typeof row.course === 'object' ? row.course : null) as Record<
+    string,
+    unknown
+  > | null;
+  const slug = String(course?.slug ?? '');
+  const percent = Number(row.progress ?? 0);
+  const soon = sessions.filter((session) => {
+    const at = new Date(String(session.startsAt ?? '')).getTime();
+    return Number.isFinite(at) && at > now;
+  });
+
+  return (
+    <li className="border-border rounded-lg border p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium">{String(course?.title ?? '')}</p>
+          <div className="mt-3 flex items-center gap-3">
+            <div
+              className="bg-surface-sunken h-2 w-40 overflow-hidden rounded-full"
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={labels.progress}
+            >
+              <div className="bg-accent h-full" style={{ width: `${String(percent)}%` }} />
+            </div>
+            <span className="text-small text-ink-body">{percent}%</span>
+          </div>
+        </div>
+        <Button asChild size="sm">
+          <Link href={localePath(`/kursevi/${slug}`, locale as never)}>{labels.open}</Link>
+        </Button>
+      </div>
+
+      {soon.length ? (
+        <div className="mt-4">
+          <p className="text-small text-ink-muted">{labels.upcoming}</p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {soon.map((session) => (
+              <li key={String(session.id)} className="text-small">
+                {String(session.title ?? '')} ·{' '}
+                {formatDate(String(session.startsAt ?? ''), locale as never)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { robots: { index: false, follow: false } };
+}

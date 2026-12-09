@@ -1,0 +1,113 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Alert } from '@/components/ui/alert';
+import { PageHeading } from '@/components/content/page-heading';
+import { VerifyUpload } from '@/components/academy/verify-upload';
+import { verifyNumber } from '@/lib/academy/documents/verify';
+import { formatDate } from '@/lib/i18n/format';
+import { isLocale } from '@/lib/i18n/locales';
+import { requireRoute } from '@/lib/routes';
+import { isSiteKey } from '@/lib/site';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ number: string }>;
+}): Promise<Metadata> {
+  const { number } = await params;
+  const t = await getTranslations('academy');
+  return {
+    title: `${t('verifyTitle')}: ${number}`,
+    // A document number is somebody's record. It is checkable by anybody who
+    // has it and findable by nobody who does not.
+    robots: { index: false, follow: false },
+  };
+}
+
+/**
+ * Checking one document, by its number.
+ *
+ * This is the page the QR on every Potvrda and Sertifikat points at. It
+ * answers without an account and without a sign-in, because the person
+ * checking is usually an employer who has neither.
+ */
+export default async function VerifyPage({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string; number: string }>;
+}) {
+  const { site, locale, number } = await params;
+  if (!isSiteKey(site) || !isLocale(locale)) notFound();
+  requireRoute(site, 'provera');
+
+  const t = await getTranslations('academy');
+  const found = await verifyNumber(number);
+
+  return (
+    <div className="section">
+      <div className="container-site measure">
+        <PageHeading>{t('verifyTitle')}</PageHeading>
+
+        {!found ? (
+          <Alert tone="warning" className="mt-6" role="status">
+            <p>{t('verifyUnknown')}</p>
+          </Alert>
+        ) : (
+          <>
+            <Alert
+              tone={found.status === 'valid' ? 'success' : 'warning'}
+              className="mt-6"
+              role="status"
+            >
+              <p>
+                {found.status === 'valid'
+                  ? t('verifyValid')
+                  : found.status === 'revoked'
+                    ? t('verifyRevoked', {
+                        date: found.revokedOn
+                          ? formatDate(`${found.revokedOn}T00:00:00.000Z`, locale)
+                          : '',
+                      })
+                    : t('verifyUnknown')}
+              </p>
+            </Alert>
+
+            <dl className="mt-8 flex flex-col gap-4">
+              <Pair label={t('verifyNumber')} value={found.number} />
+              <Pair label={t('verifyHolder')} value={found.holderName} />
+              <Pair label={t('verifyTraining')} value={found.trainingTitle} />
+              <Pair
+                label={t('verifyKind')}
+                value={found.kind === 'potvrda' ? t('documentPotvrda') : t('documentSertifikat')}
+              />
+              <Pair
+                label={t('verifyIssued')}
+                value={found.issuedOn ? formatDate(`${found.issuedOn}T00:00:00.000Z`, locale) : ''}
+              />
+            </dl>
+          </>
+        )}
+
+        <section className="mt-12">
+          <h2 className="text-xl">{t('verifyUpload')}</h2>
+          <p className="text-ink-body mt-2">{t('verifyUploadHint')}</p>
+          <div className="mt-4">
+            <VerifyUpload />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Pair({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-small text-ink-muted">{label}</dt>
+      <dd className="text-ink mt-1">{value || '-'}</dd>
+    </div>
+  );
+}

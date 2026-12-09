@@ -106,19 +106,59 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__events_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__events_v_published_locale" AS ENUM('sr', 'en');
   CREATE TYPE "public"."enum_courses_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
-  CREATE TYPE "public"."enum_courses_audience" AS ENUM('owners', 'accountants');
+  CREATE TYPE "public"."enum_courses_kind" AS ENUM('obuka', 'seminar', 'kurs');
+  CREATE TYPE "public"."enum_courses_audience" AS ENUM('owners', 'accountants', 'everyone');
+  CREATE TYPE "public"."enum_courses_format" AS ENUM('self-paced', 'cohort');
+  CREATE TYPE "public"."enum_courses_pricing" AS ENUM('free', 'paid');
+  CREATE TYPE "public"."enum_courses_lesson_order" AS ENUM('free', 'sequential');
+  CREATE TYPE "public"."enum_courses_completion_rule" AS ENUM('lessons', 'test', 'attendance', 'combination');
+  CREATE TYPE "public"."enum_courses_document_kind" AS ENUM('none', 'potvrda', 'sertifikat');
   CREATE TYPE "public"."enum_courses_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__courses_v_version_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
-  CREATE TYPE "public"."enum__courses_v_version_audience" AS ENUM('owners', 'accountants');
+  CREATE TYPE "public"."enum__courses_v_version_kind" AS ENUM('obuka', 'seminar', 'kurs');
+  CREATE TYPE "public"."enum__courses_v_version_audience" AS ENUM('owners', 'accountants', 'everyone');
+  CREATE TYPE "public"."enum__courses_v_version_format" AS ENUM('self-paced', 'cohort');
+  CREATE TYPE "public"."enum__courses_v_version_pricing" AS ENUM('free', 'paid');
+  CREATE TYPE "public"."enum__courses_v_version_lesson_order" AS ENUM('free', 'sequential');
+  CREATE TYPE "public"."enum__courses_v_version_completion_rule" AS ENUM('lessons', 'test', 'attendance', 'combination');
+  CREATE TYPE "public"."enum__courses_v_version_document_kind" AS ENUM('none', 'potvrda', 'sertifikat');
   CREATE TYPE "public"."enum__courses_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__courses_v_published_locale" AS ENUM('sr', 'en');
+  CREATE TYPE "public"."enum_lessons_blocks_lesson_image_layout" AS ENUM('single', 'grid');
+  CREATE TYPE "public"."enum_lessons_blocks_lesson_animation_source" AS ENUM('lottie', 'rive', 'video');
+  CREATE TYPE "public"."enum_lessons_blocks_lesson_note_tone" AS ENUM('info', 'warning', 'example');
+  CREATE TYPE "public"."enum_lessons_blocks_lesson_check_kind" AS ENUM('single', 'multiple');
+  CREATE TYPE "public"."enum_lessons_blocks_lesson_embed_ratio" AS ENUM('16-9', '4-3', '1-1');
   CREATE TYPE "public"."enum_lessons_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_lessons_access" AS ENUM('public', 'email', 'subscription');
   CREATE TYPE "public"."enum_lessons_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum__lessons_v_blocks_lesson_image_layout" AS ENUM('single', 'grid');
+  CREATE TYPE "public"."enum__lessons_v_blocks_lesson_animation_source" AS ENUM('lottie', 'rive', 'video');
+  CREATE TYPE "public"."enum__lessons_v_blocks_lesson_note_tone" AS ENUM('info', 'warning', 'example');
+  CREATE TYPE "public"."enum__lessons_v_blocks_lesson_check_kind" AS ENUM('single', 'multiple');
+  CREATE TYPE "public"."enum__lessons_v_blocks_lesson_embed_ratio" AS ENUM('16-9', '4-3', '1-1');
   CREATE TYPE "public"."enum__lessons_v_version_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum__lessons_v_version_access" AS ENUM('public', 'email', 'subscription');
   CREATE TYPE "public"."enum__lessons_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__lessons_v_published_locale" AS ENUM('sr', 'en');
+  CREATE TYPE "public"."enum_tests_questions_type" AS ENUM('single', 'multiple', 'number', 'text');
+  CREATE TYPE "public"."enum_tests_proctoring" AS ENUM('0', '1', '2');
+  CREATE TYPE "public"."enum_tests_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum__tests_v_version_questions_type" AS ENUM('single', 'multiple', 'number', 'text');
+  CREATE TYPE "public"."enum__tests_v_version_proctoring" AS ENUM('0', '1', '2');
+  CREATE TYPE "public"."enum__tests_v_version_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum__tests_v_published_locale" AS ENUM('sr', 'en');
+  CREATE TYPE "public"."enum_test_attempts_events_flag" AS ENUM('no-face', 'many-faces', 'looking-away', 'left-fullscreen', 'window-hidden', 'focus-lost', 'copy', 'paste', 'context-menu', 'screen-share-stopped', 'second-screen', 'analysis-unavailable', 'reloaded');
+  CREATE TYPE "public"."enum_test_attempts_status" AS ENUM('started', 'submitted', 'review', 'accepted', 'annulled');
+  CREATE TYPE "public"."enum_test_attempts_proctoring_level" AS ENUM('0', '1', '2');
+  CREATE TYPE "public"."enum_enrolments_source" AS ENUM('free', 'order', 'seat', 'manual');
+  CREATE TYPE "public"."enum_enrolments_status" AS ENUM('active', 'completed', 'cancelled');
+  CREATE TYPE "public"."enum_lesson_progress_status" AS ENUM('started', 'completed');
+  CREATE TYPE "public"."enum_course_seats_status" AS ENUM('free', 'invited', 'accepted', 'revoked');
+  CREATE TYPE "public"."enum_certificates_kind" AS ENUM('potvrda', 'sertifikat');
+  CREATE TYPE "public"."enum_certificates_status" AS ENUM('queued', 'issued', 'revoked', 'replaced', 'failed');
+  CREATE TYPE "public"."enum_certificate_templates_kind" AS ENUM('potvrda', 'sertifikat');
+  CREATE TYPE "public"."enum_proctor_recordings_stream" AS ENUM('camera', 'screen', 'face');
   CREATE TYPE "public"."enum_users_roles" AS ENUM('member', 'editor', 'admin');
   CREATE TYPE "public"."enum_users_sites" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_users_customer_type" AS ENUM('company', 'individual');
@@ -130,16 +170,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_private_uploads_scan_status" AS ENUM('not-scanned', 'clean', 'infected', 'failed');
   CREATE TYPE "public"."enum_plans_period" AS ENUM('month', 'year');
   CREATE TYPE "public"."enum_subscriptions_status" AS ENUM('pending', 'active', 'expired', 'cancelled');
+  CREATE TYPE "public"."enum_orders_kind" AS ENUM('subscription', 'course');
   CREATE TYPE "public"."enum_orders_status" AS ENUM('issued', 'paid', 'cancelled');
+  CREATE TYPE "public"."enum_orders_method" AS ENUM('transfer', 'card');
+  CREATE TYPE "public"."enum_orders_payment_status" AS ENUM('none', 'pending', 'authorised', 'captured', 'refused', 'cancelled', 'refunded');
   CREATE TYPE "public"."enum_newsletters_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_newsletters_status" AS ENUM('draft', 'sending', 'sent');
-  CREATE TYPE "public"."enum_user_events_kind" AS ENUM('page_view', 'calculator_used', 'document_downloaded', 'kb_opened', 'form_submitted', 'cta_clicked', 'search', 'login', '2fa_enrolled', '2fa_failed', 'recovery_used', 'password_changed', 'newsletter_confirmed', 'newsletter_unsubscribed', 'order_placed', 'subscription_activated', 'liro_demo_opened', 'upitnik_submitted');
+  CREATE TYPE "public"."enum_user_events_kind" AS ENUM('page_view', 'calculator_used', 'document_downloaded', 'kb_opened', 'form_submitted', 'cta_clicked', 'search', 'login', '2fa_enrolled', '2fa_failed', 'recovery_used', 'password_changed', 'newsletter_confirmed', 'newsletter_unsubscribed', 'order_placed', 'subscription_activated', 'liro_demo_opened', 'upitnik_submitted', 'course_enrolled', 'lesson_started', 'lesson_completed', 'video_progress', 'test_started', 'test_submitted', 'certificate_issued');
   CREATE TYPE "public"."enum_user_events_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_auth_attempts_action" AS ENUM('login', 'totp', 'recovery', 'reset', 'register');
   CREATE TYPE "public"."enum_redirects_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
-  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'exchange-rates', 'company-register');
+  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'exchange-rates', 'company-register', 'proctor-cleanup', 'exam-sweep');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
-  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'exchange-rates', 'company-register');
+  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'exchange-rates', 'company-register', 'proctor-cleanup', 'exam-sweep');
   CREATE TYPE "public"."enum_site_settings_sites_social_network" AS ENUM('linkedin', 'github', 'youtube');
   CREATE TYPE "public"."enum_site_settings_sites_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_deadlines_items_profiles" AS ENUM('pausalac', 'preduzetnik-knjige', 'doo', 'employer', 'vat');
@@ -2472,16 +2515,27 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" integer NOT NULL
   );
   
-  CREATE TABLE "courses_syllabus" (
+  CREATE TABLE "courses_outcomes" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"id" varchar PRIMARY KEY NOT NULL
   );
   
-  CREATE TABLE "courses_syllabus_locales" (
-  	"title" varchar,
+  CREATE TABLE "courses_outcomes_locales" (
   	"text" varchar,
-  	"duration" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "courses_topics" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "courses_topics_locales" (
+  	"text" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" varchar NOT NULL
@@ -2491,9 +2545,29 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"site" "enum_courses_site" DEFAULT 'akademija',
   	"placeholder_note" varchar,
+  	"sample" boolean DEFAULT false,
+  	"kind" "enum_courses_kind" DEFAULT 'kurs',
   	"audience" "enum_courses_audience" DEFAULT 'owners',
-  	"certificate" boolean DEFAULT false,
   	"cover_id" integer,
+  	"trailer_video_id" varchar,
+  	"author_id" integer,
+  	"format" "enum_courses_format" DEFAULT 'self-paced',
+  	"starts_on" timestamp(3) with time zone,
+  	"ends_on" timestamp(3) with time zone,
+  	"seat_limit" numeric,
+  	"hours" numeric,
+  	"pricing" "enum_courses_pricing" DEFAULT 'free',
+  	"price_net" numeric,
+  	"lesson_order" "enum_courses_lesson_order" DEFAULT 'free',
+  	"completion_rule" "enum_courses_completion_rule" DEFAULT 'lessons',
+  	"completion_min_score" numeric DEFAULT 70,
+  	"completion_needs_lessons" boolean DEFAULT true,
+  	"completion_needs_test" boolean DEFAULT true,
+  	"completion_needs_attendance" boolean DEFAULT false,
+  	"final_test_id" integer,
+  	"document_kind" "enum_courses_document_kind" DEFAULT 'none',
+  	"certificate_template_id" integer,
+  	"require_signature" boolean DEFAULT false,
   	"seo_noindex" boolean DEFAULT false,
   	"seo_og_image_id" integer,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -2502,11 +2576,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "courses_locales" (
-  	"title" varchar,
   	"slug" varchar,
+  	"title" varchar,
   	"summary" varchar,
+  	"for_whom" varchar,
   	"body" jsonb,
-  	"price" varchar,
   	"seo_title" varchar,
   	"seo_description" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
@@ -2514,17 +2588,29 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" integer NOT NULL
   );
   
-  CREATE TABLE "_courses_v_version_syllabus" (
+  CREATE TABLE "_courses_v_version_outcomes" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_uuid" varchar
   );
   
-  CREATE TABLE "_courses_v_version_syllabus_locales" (
-  	"title" varchar,
+  CREATE TABLE "_courses_v_version_outcomes_locales" (
   	"text" varchar,
-  	"duration" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_courses_v_version_topics" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_courses_v_version_topics_locales" (
+  	"text" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" integer NOT NULL
@@ -2535,9 +2621,29 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"parent_id" integer,
   	"version_site" "enum__courses_v_version_site" DEFAULT 'akademija',
   	"version_placeholder_note" varchar,
+  	"version_sample" boolean DEFAULT false,
+  	"version_kind" "enum__courses_v_version_kind" DEFAULT 'kurs',
   	"version_audience" "enum__courses_v_version_audience" DEFAULT 'owners',
-  	"version_certificate" boolean DEFAULT false,
   	"version_cover_id" integer,
+  	"version_trailer_video_id" varchar,
+  	"version_author_id" integer,
+  	"version_format" "enum__courses_v_version_format" DEFAULT 'self-paced',
+  	"version_starts_on" timestamp(3) with time zone,
+  	"version_ends_on" timestamp(3) with time zone,
+  	"version_seat_limit" numeric,
+  	"version_hours" numeric,
+  	"version_pricing" "enum__courses_v_version_pricing" DEFAULT 'free',
+  	"version_price_net" numeric,
+  	"version_lesson_order" "enum__courses_v_version_lesson_order" DEFAULT 'free',
+  	"version_completion_rule" "enum__courses_v_version_completion_rule" DEFAULT 'lessons',
+  	"version_completion_min_score" numeric DEFAULT 70,
+  	"version_completion_needs_lessons" boolean DEFAULT true,
+  	"version_completion_needs_test" boolean DEFAULT true,
+  	"version_completion_needs_attendance" boolean DEFAULT false,
+  	"version_final_test_id" integer,
+  	"version_document_kind" "enum__courses_v_version_document_kind" DEFAULT 'none',
+  	"version_certificate_template_id" integer,
+  	"version_require_signature" boolean DEFAULT false,
   	"version_seo_noindex" boolean DEFAULT false,
   	"version_seo_og_image_id" integer,
   	"version_updated_at" timestamp(3) with time zone,
@@ -2551,11 +2657,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "_courses_v_locales" (
-  	"version_title" varchar,
   	"version_slug" varchar,
+  	"version_title" varchar,
   	"version_summary" varchar,
+  	"version_for_whom" varchar,
   	"version_body" jsonb,
-  	"version_price" varchar,
   	"version_seo_title" varchar,
   	"version_seo_description" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
@@ -2563,26 +2669,371 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" integer NOT NULL
   );
   
+  CREATE TABLE "course_modules" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"course_id" integer NOT NULL,
+  	"order" numeric DEFAULT 1 NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "course_modules_locales" (
+  	"title" varchar NOT NULL,
+  	"summary" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_text" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"body" jsonb,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_image_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"image_id" integer,
+  	"caption" varchar,
+  	"alt" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_image" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"layout" "enum_lessons_blocks_lesson_image_layout" DEFAULT 'single',
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_animation" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"source" "enum_lessons_blocks_lesson_animation_source" DEFAULT 'lottie',
+  	"file_id" integer,
+  	"poster_id" integer,
+  	"alt" varchar,
+  	"caption" varchar,
+  	"loop" boolean DEFAULT true,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_note" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"tone" "enum_lessons_blocks_lesson_note_tone" DEFAULT 'info',
+  	"title" varchar,
+  	"body" jsonb,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_check_options" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"text" varchar,
+  	"correct" boolean DEFAULT false,
+  	"feedback" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_check" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"prompt" varchar,
+  	"kind" "enum_lessons_blocks_lesson_check_kind" DEFAULT 'single',
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_flashcards_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"front" varchar,
+  	"back" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_flashcards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_file" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"file_id" integer,
+  	"label" varchar,
+  	"note" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_embed" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"url" varchar,
+  	"title" varchar,
+  	"caption" varchar,
+  	"ratio" "enum_lessons_blocks_lesson_embed_ratio" DEFAULT '16-9',
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_video_chapters" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"at" numeric,
+  	"title" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_video" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"video_id" varchar,
+  	"title" varchar,
+  	"duration_seconds" numeric,
+  	"transcript" varchar,
+  	"counts_for_completion" boolean DEFAULT true,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "lessons_blocks_lesson_live_session" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"session_id" integer,
+  	"note" varchar,
+  	"block_name" varchar
+  );
+  
   CREATE TABLE "lessons" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"site" "enum_lessons_site" DEFAULT 'akademija',
   	"placeholder_note" varchar,
   	"course_id" integer,
+  	"module_id" integer,
   	"order" numeric DEFAULT 1,
-  	"access" "enum_lessons_access" DEFAULT 'public',
+  	"duration_minutes" numeric,
+  	"preview" boolean DEFAULT false,
+  	"access" "enum_lessons_access" DEFAULT 'email',
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"_status" "enum_lessons_status" DEFAULT 'draft'
   );
   
   CREATE TABLE "lessons_locales" (
-  	"title" varchar,
   	"slug" varchar,
+  	"title" varchar,
   	"summary" varchar,
-  	"body" jsonb,
+  	"notes" jsonb,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_text" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"body" jsonb,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_image_items" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"image_id" integer,
+  	"caption" varchar,
+  	"alt" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_image" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"layout" "enum__lessons_v_blocks_lesson_image_layout" DEFAULT 'single',
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_animation" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"source" "enum__lessons_v_blocks_lesson_animation_source" DEFAULT 'lottie',
+  	"file_id" integer,
+  	"poster_id" integer,
+  	"alt" varchar,
+  	"caption" varchar,
+  	"loop" boolean DEFAULT true,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_note" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"tone" "enum__lessons_v_blocks_lesson_note_tone" DEFAULT 'info',
+  	"title" varchar,
+  	"body" jsonb,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_check_options" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"text" varchar,
+  	"correct" boolean DEFAULT false,
+  	"feedback" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_check" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"prompt" varchar,
+  	"kind" "enum__lessons_v_blocks_lesson_check_kind" DEFAULT 'single',
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_flashcards_cards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"front" varchar,
+  	"back" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_flashcards" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_file" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"file_id" integer,
+  	"label" varchar,
+  	"note" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_embed" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"url" varchar,
+  	"title" varchar,
+  	"caption" varchar,
+  	"ratio" "enum__lessons_v_blocks_lesson_embed_ratio" DEFAULT '16-9',
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_video_chapters" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"at" numeric,
+  	"title" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_video" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"video_id" varchar,
+  	"title" varchar,
+  	"duration_seconds" numeric,
+  	"transcript" varchar,
+  	"counts_for_completion" boolean DEFAULT true,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
+  CREATE TABLE "_lessons_v_blocks_lesson_live_session" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"_path" text NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"session_id" integer,
+  	"note" varchar,
+  	"_uuid" varchar,
+  	"block_name" varchar
   );
   
   CREATE TABLE "_lessons_v" (
@@ -2591,8 +3042,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_site" "enum__lessons_v_version_site" DEFAULT 'akademija',
   	"version_placeholder_note" varchar,
   	"version_course_id" integer,
+  	"version_module_id" integer,
   	"version_order" numeric DEFAULT 1,
-  	"version_access" "enum__lessons_v_version_access" DEFAULT 'public',
+  	"version_duration_minutes" numeric,
+  	"version_preview" boolean DEFAULT false,
+  	"version_access" "enum__lessons_v_version_access" DEFAULT 'email',
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"version__status" "enum__lessons_v_version_status" DEFAULT 'draft',
@@ -2604,13 +3058,413 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "_lessons_v_locales" (
-  	"version_title" varchar,
   	"version_slug" varchar,
+  	"version_title" varchar,
   	"version_summary" varchar,
-  	"version_body" jsonb,
+  	"version_notes" jsonb,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "live_sessions_attendance" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"user_id" integer NOT NULL,
+  	"present" boolean DEFAULT true,
+  	"note" varchar
+  );
+  
+  CREATE TABLE "live_sessions" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"course_id" integer NOT NULL,
+  	"starts_at" timestamp(3) with time zone NOT NULL,
+  	"ends_at" timestamp(3) with time zone,
+  	"join_link" varchar,
+  	"meet_event_id" varchar,
+  	"recording_lesson_id" integer,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "live_sessions_locales" (
+  	"title" varchar NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "tests_browser_exam_keys" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"platform" varchar,
+  	"key" varchar
+  );
+  
+  CREATE TABLE "tests_questions_options" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"correct" boolean DEFAULT false
+  );
+  
+  CREATE TABLE "tests_questions_options_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "tests_questions_accepted" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"text" varchar
+  );
+  
+  CREATE TABLE "tests_questions" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"type" "enum_tests_questions_type" DEFAULT 'single',
+  	"points" numeric DEFAULT 1,
+  	"answer_number" numeric,
+  	"tolerance" numeric DEFAULT 0
+  );
+  
+  CREATE TABLE "tests_questions_locales" (
+  	"prompt" varchar,
+  	"explanation" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "tests" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"course_id" integer,
+  	"proctoring" "enum_tests_proctoring" DEFAULT '0',
+  	"pass_mark" numeric DEFAULT 70,
+  	"time_limit_minutes" numeric,
+  	"attempts_allowed" numeric DEFAULT 2,
+  	"draw_count" numeric,
+  	"show_answers" boolean DEFAULT false,
+  	"one_at_a_time" boolean DEFAULT false,
+  	"quit_password" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"_status" "enum_tests_status" DEFAULT 'draft'
+  );
+  
+  CREATE TABLE "tests_locales" (
+  	"title" varchar,
+  	"intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_tests_v_version_browser_exam_keys" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"platform" varchar,
+  	"key" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_tests_v_version_questions_options" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"correct" boolean DEFAULT false,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_tests_v_version_questions_options_locales" (
+  	"text" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_tests_v_version_questions_accepted" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"text" varchar,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_tests_v_version_questions" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"type" "enum__tests_v_version_questions_type" DEFAULT 'single',
+  	"points" numeric DEFAULT 1,
+  	"answer_number" numeric,
+  	"tolerance" numeric DEFAULT 0,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_tests_v_version_questions_locales" (
+  	"prompt" varchar,
+  	"explanation" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "_tests_v" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"parent_id" integer,
+  	"version_course_id" integer,
+  	"version_proctoring" "enum__tests_v_version_proctoring" DEFAULT '0',
+  	"version_pass_mark" numeric DEFAULT 70,
+  	"version_time_limit_minutes" numeric,
+  	"version_attempts_allowed" numeric DEFAULT 2,
+  	"version_draw_count" numeric,
+  	"version_show_answers" boolean DEFAULT false,
+  	"version_one_at_a_time" boolean DEFAULT false,
+  	"version_quit_password" varchar,
+  	"version_updated_at" timestamp(3) with time zone,
+  	"version_created_at" timestamp(3) with time zone,
+  	"version__status" "enum__tests_v_version_status" DEFAULT 'draft',
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"snapshot" boolean,
+  	"published_locale" "enum__tests_v_published_locale",
+  	"latest" boolean
+  );
+  
+  CREATE TABLE "_tests_v_locales" (
+  	"version_title" varchar,
+  	"version_intro" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "test_attempts_events" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"at" numeric NOT NULL,
+  	"flag" "enum_test_attempts_events_flag" NOT NULL,
+  	"seconds" numeric,
+  	"detail" varchar
+  );
+  
+  CREATE TABLE "test_attempts" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"user_id" integer NOT NULL,
+  	"test_id" integer NOT NULL,
+  	"enrolment_id" integer,
+  	"status" "enum_test_attempts_status" DEFAULT 'started' NOT NULL,
+  	"started_at" timestamp(3) with time zone NOT NULL,
+  	"due_at" timestamp(3) with time zone,
+  	"submitted_at" timestamp(3) with time zone,
+  	"drawn" jsonb,
+  	"answers" jsonb,
+  	"score" numeric,
+  	"passed" boolean DEFAULT false,
+  	"proctoring_level" "enum_test_attempts_proctoring_level" DEFAULT '0',
+  	"proctoring_consent_at" timestamp(3) with time zone,
+  	"proctoring_consent_text" varchar,
+  	"proctoring_user_agent" varchar,
+  	"proctoring_screens" numeric,
+  	"proctoring_display_surface" varchar,
+  	"proctoring_seb_verified" boolean DEFAULT false,
+  	"review_decided_by_id" integer,
+  	"review_decided_at" timestamp(3) with time zone,
+  	"review_reason" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "enrolments" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"user_id" integer NOT NULL,
+  	"course_id" integer NOT NULL,
+  	"source" "enum_enrolments_source" DEFAULT 'free' NOT NULL,
+  	"order_id" integer,
+  	"seat_id" integer,
+  	"status" "enum_enrolments_status" DEFAULT 'active' NOT NULL,
+  	"enrolled_at" timestamp(3) with time zone NOT NULL,
+  	"completed_at" timestamp(3) with time zone,
+  	"progress" numeric DEFAULT 0,
+  	"last_lesson_id" integer,
+  	"notes" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "lesson_progress" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"enrolment_id" integer NOT NULL,
+  	"lesson_id" integer NOT NULL,
+  	"status" "enum_lesson_progress_status" DEFAULT 'started' NOT NULL,
+  	"video_seconds" numeric DEFAULT 0,
+  	"watched_seconds" numeric DEFAULT 0,
+  	"watched_ratio" numeric DEFAULT 0,
+  	"started_at" timestamp(3) with time zone,
+  	"completed_at" timestamp(3) with time zone,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "course_seats" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"course_id" integer NOT NULL,
+  	"order_id" integer NOT NULL,
+  	"buyer_id" integer NOT NULL,
+  	"email" varchar,
+  	"user_id" integer,
+  	"status" "enum_course_seats_status" DEFAULT 'free' NOT NULL,
+  	"token" varchar,
+  	"invited_at" timestamp(3) with time zone,
+  	"accepted_at" timestamp(3) with time zone,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "certificates_topics" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"text" varchar NOT NULL
+  );
+  
+  CREATE TABLE "certificates" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"number" varchar,
+  	"kind" "enum_certificates_kind" DEFAULT 'potvrda' NOT NULL,
+  	"user_id" integer NOT NULL,
+  	"course_id" integer NOT NULL,
+  	"enrolment_id" integer,
+  	"holder_name" varchar NOT NULL,
+  	"course_title" varchar,
+  	"hours" numeric,
+  	"issued_on" timestamp(3) with time zone NOT NULL,
+  	"template_id" integer,
+  	"status" "enum_certificates_status" DEFAULT 'queued' NOT NULL,
+  	"needs_signature" boolean DEFAULT true,
+  	"unsigned_file_id" integer,
+  	"file_id" integer,
+  	"sha256" varchar,
+  	"content_sha256" varchar,
+  	"issued_at" timestamp(3) with time zone,
+  	"signature_signer_subject" varchar,
+  	"signature_signer_serial" varchar,
+  	"signature_signed_at" timestamp(3) with time zone,
+  	"signature_covers_whole_document" boolean,
+  	"signature_content_matched" boolean,
+  	"revocation_at" timestamp(3) with time zone,
+  	"revocation_reason" varchar,
+  	"revocation_by_id" integer,
+  	"replaces_id" integer,
+  	"render_error" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "certificate_templates_fields" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar NOT NULL,
+  	"note" varchar
+  );
+  
+  CREATE TABLE "certificate_templates_marks" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar NOT NULL,
+  	"file_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "certificate_templates" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"name" varchar NOT NULL,
+  	"kind" "enum_certificate_templates_kind" DEFAULT 'sertifikat' NOT NULL,
+  	"built_in" varchar,
+  	"accent" varchar,
+  	"source" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "lesson_questions" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"lesson_id" integer NOT NULL,
+  	"course_id" integer,
+  	"user_id" integer NOT NULL,
+  	"question" varchar NOT NULL,
+  	"asked_at" timestamp(3) with time zone,
+  	"answer" varchar,
+  	"answered_at" timestamp(3) with time zone,
+  	"published" boolean DEFAULT false,
+  	"notified" boolean DEFAULT false,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "academy_files" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"title" varchar,
+  	"course_id" integer,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"url" varchar,
+  	"thumbnail_u_r_l" varchar,
+  	"filename" varchar,
+  	"mime_type" varchar,
+  	"filesize" numeric,
+  	"width" numeric,
+  	"height" numeric,
+  	"focal_x" numeric,
+  	"focal_y" numeric
+  );
+  
+  CREATE TABLE "certificate_files" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"sha256" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"url" varchar,
+  	"thumbnail_u_r_l" varchar,
+  	"filename" varchar,
+  	"mime_type" varchar,
+  	"filesize" numeric,
+  	"width" numeric,
+  	"height" numeric,
+  	"focal_x" numeric,
+  	"focal_y" numeric
+  );
+  
+  CREATE TABLE "proctor_recordings" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"attempt_id" integer NOT NULL,
+  	"stream" "enum_proctor_recordings_stream" DEFAULT 'camera' NOT NULL,
+  	"offset_seconds" numeric DEFAULT 0,
+  	"delete_after" timestamp(3) with time zone,
+  	"encryption_algorithm" varchar,
+  	"encryption_iv" varchar,
+  	"encryption_tag" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"url" varchar,
+  	"thumbnail_u_r_l" varchar,
+  	"filename" varchar,
+  	"mime_type" varchar,
+  	"filesize" numeric,
+  	"width" numeric,
+  	"height" numeric,
+  	"focal_x" numeric,
+  	"focal_y" numeric
   );
   
   CREATE TABLE "users_roles" (
@@ -2727,6 +3581,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"status" "enum_leads_status" DEFAULT 'new' NOT NULL,
   	"assigned_to_id" integer,
   	"answered_at" timestamp(3) with time zone,
+  	"academy_notified_at" timestamp(3) with time zone,
   	"closed_at" timestamp(3) with time zone,
   	"source_url" varchar,
   	"utm" jsonb,
@@ -2816,7 +3671,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "orders" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"user_id" integer NOT NULL,
-  	"plan_id" integer NOT NULL,
+  	"kind" "enum_orders_kind" DEFAULT 'subscription' NOT NULL,
+  	"plan_id" integer,
+  	"course_id" integer,
+  	"seats" numeric DEFAULT 1,
+  	"seats_created" boolean DEFAULT false,
   	"amount" numeric NOT NULL,
   	"currency" varchar DEFAULT 'RSD' NOT NULL,
   	"status" "enum_orders_status" DEFAULT 'issued' NOT NULL,
@@ -2826,8 +3685,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"valid_until" timestamp(3) with time zone,
   	"paid_at" timestamp(3) with time zone,
   	"payment_reference" varchar,
+  	"invoice_number" varchar,
+  	"method" "enum_orders_method" DEFAULT 'transfer',
+  	"provider" varchar,
+  	"provider_ref" varchar,
+  	"payment_status" "enum_orders_payment_status" DEFAULT 'none',
+  	"refunded_at" timestamp(3) with time zone,
+  	"refunded_amount" numeric,
+  	"provider_events" jsonb,
   	"requires_fiscal_receipt" boolean DEFAULT false,
   	"fiscal_receipt_ref" varchar,
+  	"fiscal_receipt_file_id" integer,
+  	"fiscal_receipt_sent_at" timestamp(3) with time zone,
   	"buyer_name" varchar,
   	"buyer_address" varchar,
   	"buyer_city" varchar,
@@ -2963,7 +3832,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"events_id" integer,
   	"media_id" integer,
   	"courses_id" integer,
+  	"course_modules_id" integer,
   	"lessons_id" integer,
+  	"live_sessions_id" integer,
+  	"tests_id" integer,
+  	"test_attempts_id" integer,
+  	"enrolments_id" integer,
+  	"lesson_progress_id" integer,
+  	"course_seats_id" integer,
+  	"certificates_id" integer,
+  	"certificate_templates_id" integer,
+  	"lesson_questions_id" integer,
+  	"academy_files_id" integer,
+  	"certificate_files_id" integer,
+  	"proctor_recordings_id" integer,
   	"users_id" integer,
   	"authors_id" integer,
   	"leads_id" integer,
@@ -3196,6 +4078,29 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "billing_locales" (
   	"note" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" integer NOT NULL
+  );
+  
+  CREATE TABLE "academy" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"retention_days" numeric,
+  	"signer_subject" varchar,
+  	"signer_serial" varchar,
+  	"signature_name" varchar DEFAULT 'Veljko Stanojević',
+  	"signature_title" varchar DEFAULT 'ovlašćeni računovođa',
+  	"membership_number" varchar DEFAULT '008461',
+  	"number_prefix" varchar DEFAULT 'KA',
+  	"linkedin_organisation_id" varchar,
+  	"updated_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone
+  );
+  
+  CREATE TABLE "academy_locales" (
+  	"proctoring_consent" varchar,
+  	"proctoring_privacy" varchar,
+  	"refund_terms" varchar,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" integer NOT NULL
@@ -3440,22 +4345,129 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_events_v" ADD CONSTRAINT "_events_v_version_seo_og_image_id_media_id_fk" FOREIGN KEY ("version_seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_events_v_locales" ADD CONSTRAINT "_events_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_events_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "media_locales" ADD CONSTRAINT "media_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "courses_syllabus" ADD CONSTRAINT "courses_syllabus_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "courses_syllabus_locales" ADD CONSTRAINT "courses_syllabus_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses_syllabus"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "courses_outcomes" ADD CONSTRAINT "courses_outcomes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "courses_outcomes_locales" ADD CONSTRAINT "courses_outcomes_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses_outcomes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "courses_topics" ADD CONSTRAINT "courses_topics_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "courses_topics_locales" ADD CONSTRAINT "courses_topics_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses_topics"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_cover_id_media_id_fk" FOREIGN KEY ("cover_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "courses" ADD CONSTRAINT "courses_author_id_authors_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."authors"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "courses" ADD CONSTRAINT "courses_final_test_id_tests_id_fk" FOREIGN KEY ("final_test_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "courses" ADD CONSTRAINT "courses_certificate_template_id_certificate_templates_id_fk" FOREIGN KEY ("certificate_template_id") REFERENCES "public"."certificate_templates"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_seo_og_image_id_media_id_fk" FOREIGN KEY ("seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses_locales" ADD CONSTRAINT "courses_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_courses_v_version_syllabus" ADD CONSTRAINT "_courses_v_version_syllabus_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_courses_v_version_syllabus_locales" ADD CONSTRAINT "_courses_v_version_syllabus_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v_version_syllabus"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_courses_v_version_outcomes" ADD CONSTRAINT "_courses_v_version_outcomes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_courses_v_version_outcomes_locales" ADD CONSTRAINT "_courses_v_version_outcomes_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v_version_outcomes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_courses_v_version_topics" ADD CONSTRAINT "_courses_v_version_topics_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_courses_v_version_topics_locales" ADD CONSTRAINT "_courses_v_version_topics_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v_version_topics"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_parent_id_courses_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_cover_id_media_id_fk" FOREIGN KEY ("version_cover_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_author_id_authors_id_fk" FOREIGN KEY ("version_author_id") REFERENCES "public"."authors"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_final_test_id_tests_id_fk" FOREIGN KEY ("version_final_test_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_seo_og_image_id_media_id_fk" FOREIGN KEY ("version_seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_certificate_template_id_certific_6eeea379_fk" FOREIGN KEY ("version_certificate_template_id") REFERENCES "public"."certificate_templates"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v_locales" ADD CONSTRAINT "_courses_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "course_modules" ADD CONSTRAINT "course_modules_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "course_modules_locales" ADD CONSTRAINT "course_modules_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."course_modules"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_text" ADD CONSTRAINT "lessons_blocks_lesson_text_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_image_items" ADD CONSTRAINT "lessons_blocks_lesson_image_items_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_image_items" ADD CONSTRAINT "lessons_blocks_lesson_image_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons_blocks_lesson_image"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_image" ADD CONSTRAINT "lessons_blocks_lesson_image_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_animation" ADD CONSTRAINT "lessons_blocks_lesson_animation_file_id_academy_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."academy_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_animation" ADD CONSTRAINT "lessons_blocks_lesson_animation_poster_id_media_id_fk" FOREIGN KEY ("poster_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_animation" ADD CONSTRAINT "lessons_blocks_lesson_animation_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_note" ADD CONSTRAINT "lessons_blocks_lesson_note_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_check_options" ADD CONSTRAINT "lessons_blocks_lesson_check_options_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons_blocks_lesson_check"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_check" ADD CONSTRAINT "lessons_blocks_lesson_check_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_flashcards_cards" ADD CONSTRAINT "lessons_blocks_lesson_flashcards_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons_blocks_lesson_flashcards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_flashcards" ADD CONSTRAINT "lessons_blocks_lesson_flashcards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_file" ADD CONSTRAINT "lessons_blocks_lesson_file_file_id_academy_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."academy_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_file" ADD CONSTRAINT "lessons_blocks_lesson_file_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_embed" ADD CONSTRAINT "lessons_blocks_lesson_embed_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_video_chapters" ADD CONSTRAINT "lessons_blocks_lesson_video_chapters_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons_blocks_lesson_video"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_video" ADD CONSTRAINT "lessons_blocks_lesson_video_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_live_session" ADD CONSTRAINT "lessons_blocks_lesson_live_session_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lessons_blocks_lesson_live_session" ADD CONSTRAINT "lessons_blocks_lesson_live_session_session_id_live__41ddb814_fk" FOREIGN KEY ("session_id") REFERENCES "public"."live_sessions"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lessons" ADD CONSTRAINT "lessons_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lessons" ADD CONSTRAINT "lessons_module_id_course_modules_id_fk" FOREIGN KEY ("module_id") REFERENCES "public"."course_modules"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lessons_locales" ADD CONSTRAINT "lessons_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_text" ADD CONSTRAINT "_lessons_v_blocks_lesson_text_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_image_items" ADD CONSTRAINT "_lessons_v_blocks_lesson_image_items_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_image_items" ADD CONSTRAINT "_lessons_v_blocks_lesson_image_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v_blocks_lesson_image"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_image" ADD CONSTRAINT "_lessons_v_blocks_lesson_image_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_animation" ADD CONSTRAINT "_lessons_v_blocks_lesson_animation_file_id_academy_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."academy_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_animation" ADD CONSTRAINT "_lessons_v_blocks_lesson_animation_poster_id_media_id_fk" FOREIGN KEY ("poster_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_animation" ADD CONSTRAINT "_lessons_v_blocks_lesson_animation_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_note" ADD CONSTRAINT "_lessons_v_blocks_lesson_note_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_check_options" ADD CONSTRAINT "_lessons_v_blocks_lesson_check_options_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v_blocks_lesson_check"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_check" ADD CONSTRAINT "_lessons_v_blocks_lesson_check_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_flashcards_cards" ADD CONSTRAINT "_lessons_v_blocks_lesson_flashcards_cards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v_blocks_lesson_flashcards"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_flashcards" ADD CONSTRAINT "_lessons_v_blocks_lesson_flashcards_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_file" ADD CONSTRAINT "_lessons_v_blocks_lesson_file_file_id_academy_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."academy_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_file" ADD CONSTRAINT "_lessons_v_blocks_lesson_file_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_embed" ADD CONSTRAINT "_lessons_v_blocks_lesson_embed_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_video_chapters" ADD CONSTRAINT "_lessons_v_blocks_lesson_video_chapters_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v_blocks_lesson_video"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_video" ADD CONSTRAINT "_lessons_v_blocks_lesson_video_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_live_session" ADD CONSTRAINT "_lessons_v_blocks_lesson_live_session_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_lessons_v_blocks_lesson_live_session" ADD CONSTRAINT "_lessons_v_blocks_lesson_live_session_session_id_li_c7889f94_fk" FOREIGN KEY ("session_id") REFERENCES "public"."live_sessions"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_lessons_v" ADD CONSTRAINT "_lessons_v_parent_id_lessons_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."lessons"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_lessons_v" ADD CONSTRAINT "_lessons_v_version_course_id_courses_id_fk" FOREIGN KEY ("version_course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_lessons_v" ADD CONSTRAINT "_lessons_v_version_module_id_course_modules_id_fk" FOREIGN KEY ("version_module_id") REFERENCES "public"."course_modules"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_lessons_v_locales" ADD CONSTRAINT "_lessons_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_lessons_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "live_sessions_attendance" ADD CONSTRAINT "live_sessions_attendance_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "live_sessions_attendance" ADD CONSTRAINT "live_sessions_attendance_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."live_sessions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "live_sessions" ADD CONSTRAINT "live_sessions_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "live_sessions" ADD CONSTRAINT "live_sessions_recording_lesson_id_lessons_id_fk" FOREIGN KEY ("recording_lesson_id") REFERENCES "public"."lessons"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "live_sessions_locales" ADD CONSTRAINT "live_sessions_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."live_sessions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "tests_browser_exam_keys" ADD CONSTRAINT "tests_browser_exam_keys_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."tests"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "tests_questions_options" ADD CONSTRAINT "tests_questions_options_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."tests_questions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "tests_questions_options_locales" ADD CONSTRAINT "tests_questions_options_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."tests_questions_options"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "tests_questions_accepted" ADD CONSTRAINT "tests_questions_accepted_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."tests_questions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "tests_questions" ADD CONSTRAINT "tests_questions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."tests"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "tests_questions_locales" ADD CONSTRAINT "tests_questions_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."tests_questions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "tests" ADD CONSTRAINT "tests_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "tests_locales" ADD CONSTRAINT "tests_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."tests"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_tests_v_version_browser_exam_keys" ADD CONSTRAINT "_tests_v_version_browser_exam_keys_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_tests_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_tests_v_version_questions_options" ADD CONSTRAINT "_tests_v_version_questions_options_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_tests_v_version_questions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_tests_v_version_questions_options_locales" ADD CONSTRAINT "_tests_v_version_questions_options_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_tests_v_version_questions_options"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_tests_v_version_questions_accepted" ADD CONSTRAINT "_tests_v_version_questions_accepted_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_tests_v_version_questions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_tests_v_version_questions" ADD CONSTRAINT "_tests_v_version_questions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_tests_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_tests_v_version_questions_locales" ADD CONSTRAINT "_tests_v_version_questions_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_tests_v_version_questions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_tests_v" ADD CONSTRAINT "_tests_v_parent_id_tests_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_tests_v" ADD CONSTRAINT "_tests_v_version_course_id_courses_id_fk" FOREIGN KEY ("version_course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_tests_v_locales" ADD CONSTRAINT "_tests_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_tests_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "test_attempts_events" ADD CONSTRAINT "test_attempts_events_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."test_attempts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "test_attempts" ADD CONSTRAINT "test_attempts_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "test_attempts" ADD CONSTRAINT "test_attempts_test_id_tests_id_fk" FOREIGN KEY ("test_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "test_attempts" ADD CONSTRAINT "test_attempts_enrolment_id_enrolments_id_fk" FOREIGN KEY ("enrolment_id") REFERENCES "public"."enrolments"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "test_attempts" ADD CONSTRAINT "test_attempts_review_decided_by_id_users_id_fk" FOREIGN KEY ("review_decided_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "enrolments" ADD CONSTRAINT "enrolments_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "enrolments" ADD CONSTRAINT "enrolments_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "enrolments" ADD CONSTRAINT "enrolments_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "enrolments" ADD CONSTRAINT "enrolments_seat_id_course_seats_id_fk" FOREIGN KEY ("seat_id") REFERENCES "public"."course_seats"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "enrolments" ADD CONSTRAINT "enrolments_last_lesson_id_lessons_id_fk" FOREIGN KEY ("last_lesson_id") REFERENCES "public"."lessons"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lesson_progress" ADD CONSTRAINT "lesson_progress_enrolment_id_enrolments_id_fk" FOREIGN KEY ("enrolment_id") REFERENCES "public"."enrolments"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lesson_progress" ADD CONSTRAINT "lesson_progress_lesson_id_lessons_id_fk" FOREIGN KEY ("lesson_id") REFERENCES "public"."lessons"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "course_seats" ADD CONSTRAINT "course_seats_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "course_seats" ADD CONSTRAINT "course_seats_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "course_seats" ADD CONSTRAINT "course_seats_buyer_id_users_id_fk" FOREIGN KEY ("buyer_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "course_seats" ADD CONSTRAINT "course_seats_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates_topics" ADD CONSTRAINT "certificates_topics_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."certificates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_enrolment_id_enrolments_id_fk" FOREIGN KEY ("enrolment_id") REFERENCES "public"."enrolments"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_template_id_certificate_templates_id_fk" FOREIGN KEY ("template_id") REFERENCES "public"."certificate_templates"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_unsigned_file_id_certificate_files_id_fk" FOREIGN KEY ("unsigned_file_id") REFERENCES "public"."certificate_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_file_id_certificate_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."certificate_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_revocation_by_id_users_id_fk" FOREIGN KEY ("revocation_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_replaces_id_certificates_id_fk" FOREIGN KEY ("replaces_id") REFERENCES "public"."certificates"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificate_templates_fields" ADD CONSTRAINT "certificate_templates_fields_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."certificate_templates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "certificate_templates_marks" ADD CONSTRAINT "certificate_templates_marks_file_id_media_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificate_templates_marks" ADD CONSTRAINT "certificate_templates_marks_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."certificate_templates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_lesson_id_lessons_id_fk" FOREIGN KEY ("lesson_id") REFERENCES "public"."lessons"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "academy_files" ADD CONSTRAINT "academy_files_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "proctor_recordings" ADD CONSTRAINT "proctor_recordings_attempt_id_test_attempts_id_fk" FOREIGN KEY ("attempt_id") REFERENCES "public"."test_attempts"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "users_roles" ADD CONSTRAINT "users_roles_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "users_sites" ADD CONSTRAINT "users_sites_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "users_recovery_codes" ADD CONSTRAINT "users_recovery_codes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
@@ -3479,7 +4491,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_activated_by_id_users_id_fk" FOREIGN KEY ("activated_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "orders" ADD CONSTRAINT "orders_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "orders" ADD CONSTRAINT "orders_plan_id_plans_id_fk" FOREIGN KEY ("plan_id") REFERENCES "public"."plans"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "orders" ADD CONSTRAINT "orders_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "orders" ADD CONSTRAINT "orders_proforma_pdf_id_documents_id_fk" FOREIGN KEY ("proforma_pdf_id") REFERENCES "public"."documents"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "orders" ADD CONSTRAINT "orders_fiscal_receipt_file_id_private_uploads_id_fk" FOREIGN KEY ("fiscal_receipt_file_id") REFERENCES "public"."private_uploads"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "newsletters_locales" ADD CONSTRAINT "newsletters_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."newsletters"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "user_events" ADD CONSTRAINT "user_events_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "holidays_locales" ADD CONSTRAINT "holidays_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."holidays"("id") ON DELETE cascade ON UPDATE no action;
@@ -3501,7 +4515,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_events_fk" FOREIGN KEY ("events_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_courses_fk" FOREIGN KEY ("courses_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_course_modules_fk" FOREIGN KEY ("course_modules_id") REFERENCES "public"."course_modules"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_lessons_fk" FOREIGN KEY ("lessons_id") REFERENCES "public"."lessons"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_live_sessions_fk" FOREIGN KEY ("live_sessions_id") REFERENCES "public"."live_sessions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_tests_fk" FOREIGN KEY ("tests_id") REFERENCES "public"."tests"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_test_attempts_fk" FOREIGN KEY ("test_attempts_id") REFERENCES "public"."test_attempts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_enrolments_fk" FOREIGN KEY ("enrolments_id") REFERENCES "public"."enrolments"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_lesson_progress_fk" FOREIGN KEY ("lesson_progress_id") REFERENCES "public"."lesson_progress"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_course_seats_fk" FOREIGN KEY ("course_seats_id") REFERENCES "public"."course_seats"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_certificates_fk" FOREIGN KEY ("certificates_id") REFERENCES "public"."certificates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_certificate_templates_fk" FOREIGN KEY ("certificate_templates_id") REFERENCES "public"."certificate_templates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_lesson_questions_fk" FOREIGN KEY ("lesson_questions_id") REFERENCES "public"."lesson_questions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_academy_files_fk" FOREIGN KEY ("academy_files_id") REFERENCES "public"."academy_files"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_certificate_files_fk" FOREIGN KEY ("certificate_files_id") REFERENCES "public"."certificate_files"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_proctor_recordings_fk" FOREIGN KEY ("proctor_recordings_id") REFERENCES "public"."proctor_recordings"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_authors_fk" FOREIGN KEY ("authors_id") REFERENCES "public"."authors"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_leads_fk" FOREIGN KEY ("leads_id") REFERENCES "public"."leads"("id") ON DELETE cascade ON UPDATE no action;
@@ -3534,6 +4561,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "deadlines_items" ADD CONSTRAINT "deadlines_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."deadlines"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "deadlines_items_locales" ADD CONSTRAINT "deadlines_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."deadlines_items"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "billing_locales" ADD CONSTRAINT "billing_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."billing"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "academy_locales" ADD CONSTRAINT "academy_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."academy"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "pages_blocks_hero_band_order_idx" ON "pages_blocks_hero_band" USING btree ("_order");
   CREATE INDEX "pages_blocks_hero_band_parent_id_idx" ON "pages_blocks_hero_band" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_hero_band_path_idx" ON "pages_blocks_hero_band" USING btree ("_path");
@@ -4256,12 +5284,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "media_sizes_og_sizes_og_filename_idx" ON "media" USING btree ("sizes_og_filename");
   CREATE UNIQUE INDEX "media_locales_locale_parent_id_unique" ON "media_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "media_locales_parent_id_idx" ON "media_locales" USING btree ("_parent_id");
-  CREATE INDEX "courses_syllabus_order_idx" ON "courses_syllabus" USING btree ("_order");
-  CREATE INDEX "courses_syllabus_parent_id_idx" ON "courses_syllabus" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "courses_syllabus_locales_locale_parent_id_unique" ON "courses_syllabus_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "courses_syllabus_locales_parent_id_idx" ON "courses_syllabus_locales" USING btree ("_parent_id");
+  CREATE INDEX "courses_outcomes_order_idx" ON "courses_outcomes" USING btree ("_order");
+  CREATE INDEX "courses_outcomes_parent_id_idx" ON "courses_outcomes" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "courses_outcomes_locales_locale_parent_id_unique" ON "courses_outcomes_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "courses_outcomes_locales_parent_id_idx" ON "courses_outcomes_locales" USING btree ("_parent_id");
+  CREATE INDEX "courses_topics_order_idx" ON "courses_topics" USING btree ("_order");
+  CREATE INDEX "courses_topics_parent_id_idx" ON "courses_topics" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "courses_topics_locales_locale_parent_id_unique" ON "courses_topics_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "courses_topics_locales_parent_id_idx" ON "courses_topics_locales" USING btree ("_parent_id");
   CREATE INDEX "courses_site_idx" ON "courses" USING btree ("site");
   CREATE INDEX "courses_cover_idx" ON "courses" USING btree ("cover_id");
+  CREATE INDEX "courses_author_idx" ON "courses" USING btree ("author_id");
+  CREATE INDEX "courses_final_test_idx" ON "courses" USING btree ("final_test_id");
+  CREATE INDEX "courses_certificate_template_idx" ON "courses" USING btree ("certificate_template_id");
   CREATE INDEX "courses_seo_seo_og_image_idx" ON "courses" USING btree ("seo_og_image_id");
   CREATE INDEX "courses_updated_at_idx" ON "courses" USING btree ("updated_at");
   CREATE INDEX "courses_created_at_idx" ON "courses" USING btree ("created_at");
@@ -4269,13 +5304,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "courses_slug_idx" ON "courses_locales" USING btree ("slug","_locale");
   CREATE UNIQUE INDEX "courses_locales_locale_parent_id_unique" ON "courses_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "courses_locales_parent_id_idx" ON "courses_locales" USING btree ("_parent_id");
-  CREATE INDEX "_courses_v_version_syllabus_order_idx" ON "_courses_v_version_syllabus" USING btree ("_order");
-  CREATE INDEX "_courses_v_version_syllabus_parent_id_idx" ON "_courses_v_version_syllabus" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_courses_v_version_syllabus_locales_locale_parent_id_unique" ON "_courses_v_version_syllabus_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_courses_v_version_syllabus_locales_parent_id_idx" ON "_courses_v_version_syllabus_locales" USING btree ("_parent_id");
+  CREATE INDEX "_courses_v_version_outcomes_order_idx" ON "_courses_v_version_outcomes" USING btree ("_order");
+  CREATE INDEX "_courses_v_version_outcomes_parent_id_idx" ON "_courses_v_version_outcomes" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_courses_v_version_outcomes_locales_locale_parent_id_unique" ON "_courses_v_version_outcomes_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_courses_v_version_outcomes_locales_parent_id_idx" ON "_courses_v_version_outcomes_locales" USING btree ("_parent_id");
+  CREATE INDEX "_courses_v_version_topics_order_idx" ON "_courses_v_version_topics" USING btree ("_order");
+  CREATE INDEX "_courses_v_version_topics_parent_id_idx" ON "_courses_v_version_topics" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_courses_v_version_topics_locales_locale_parent_id_unique" ON "_courses_v_version_topics_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_courses_v_version_topics_locales_parent_id_idx" ON "_courses_v_version_topics_locales" USING btree ("_parent_id");
   CREATE INDEX "_courses_v_parent_idx" ON "_courses_v" USING btree ("parent_id");
   CREATE INDEX "_courses_v_version_version_site_idx" ON "_courses_v" USING btree ("version_site");
   CREATE INDEX "_courses_v_version_version_cover_idx" ON "_courses_v" USING btree ("version_cover_id");
+  CREATE INDEX "_courses_v_version_version_author_idx" ON "_courses_v" USING btree ("version_author_id");
+  CREATE INDEX "_courses_v_version_version_final_test_idx" ON "_courses_v" USING btree ("version_final_test_id");
+  CREATE INDEX "_courses_v_version_version_certificate_template_idx" ON "_courses_v" USING btree ("version_certificate_template_id");
   CREATE INDEX "_courses_v_version_seo_version_seo_og_image_idx" ON "_courses_v" USING btree ("version_seo_og_image_id");
   CREATE INDEX "_courses_v_version_version_updated_at_idx" ON "_courses_v" USING btree ("version_updated_at");
   CREATE INDEX "_courses_v_version_version_created_at_idx" ON "_courses_v" USING btree ("version_created_at");
@@ -4288,8 +5330,71 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_courses_v_version_version_slug_idx" ON "_courses_v_locales" USING btree ("version_slug","_locale");
   CREATE UNIQUE INDEX "_courses_v_locales_locale_parent_id_unique" ON "_courses_v_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "_courses_v_locales_parent_id_idx" ON "_courses_v_locales" USING btree ("_parent_id");
+  CREATE INDEX "course_modules_course_idx" ON "course_modules" USING btree ("course_id");
+  CREATE INDEX "course_modules_updated_at_idx" ON "course_modules" USING btree ("updated_at");
+  CREATE INDEX "course_modules_created_at_idx" ON "course_modules" USING btree ("created_at");
+  CREATE UNIQUE INDEX "course_modules_locales_locale_parent_id_unique" ON "course_modules_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "course_modules_locales_parent_id_idx" ON "course_modules_locales" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_text_order_idx" ON "lessons_blocks_lesson_text" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_text_parent_id_idx" ON "lessons_blocks_lesson_text" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_text_path_idx" ON "lessons_blocks_lesson_text" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_text_locale_idx" ON "lessons_blocks_lesson_text" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_image_items_order_idx" ON "lessons_blocks_lesson_image_items" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_image_items_parent_id_idx" ON "lessons_blocks_lesson_image_items" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_image_items_locale_idx" ON "lessons_blocks_lesson_image_items" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_image_items_image_idx" ON "lessons_blocks_lesson_image_items" USING btree ("image_id");
+  CREATE INDEX "lessons_blocks_lesson_image_order_idx" ON "lessons_blocks_lesson_image" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_image_parent_id_idx" ON "lessons_blocks_lesson_image" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_image_path_idx" ON "lessons_blocks_lesson_image" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_image_locale_idx" ON "lessons_blocks_lesson_image" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_animation_order_idx" ON "lessons_blocks_lesson_animation" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_animation_parent_id_idx" ON "lessons_blocks_lesson_animation" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_animation_path_idx" ON "lessons_blocks_lesson_animation" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_animation_locale_idx" ON "lessons_blocks_lesson_animation" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_animation_file_idx" ON "lessons_blocks_lesson_animation" USING btree ("file_id");
+  CREATE INDEX "lessons_blocks_lesson_animation_poster_idx" ON "lessons_blocks_lesson_animation" USING btree ("poster_id");
+  CREATE INDEX "lessons_blocks_lesson_note_order_idx" ON "lessons_blocks_lesson_note" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_note_parent_id_idx" ON "lessons_blocks_lesson_note" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_note_path_idx" ON "lessons_blocks_lesson_note" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_note_locale_idx" ON "lessons_blocks_lesson_note" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_check_options_order_idx" ON "lessons_blocks_lesson_check_options" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_check_options_parent_id_idx" ON "lessons_blocks_lesson_check_options" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_check_options_locale_idx" ON "lessons_blocks_lesson_check_options" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_check_order_idx" ON "lessons_blocks_lesson_check" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_check_parent_id_idx" ON "lessons_blocks_lesson_check" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_check_path_idx" ON "lessons_blocks_lesson_check" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_check_locale_idx" ON "lessons_blocks_lesson_check" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_flashcards_cards_order_idx" ON "lessons_blocks_lesson_flashcards_cards" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_flashcards_cards_parent_id_idx" ON "lessons_blocks_lesson_flashcards_cards" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_flashcards_cards_locale_idx" ON "lessons_blocks_lesson_flashcards_cards" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_flashcards_order_idx" ON "lessons_blocks_lesson_flashcards" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_flashcards_parent_id_idx" ON "lessons_blocks_lesson_flashcards" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_flashcards_path_idx" ON "lessons_blocks_lesson_flashcards" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_flashcards_locale_idx" ON "lessons_blocks_lesson_flashcards" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_file_order_idx" ON "lessons_blocks_lesson_file" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_file_parent_id_idx" ON "lessons_blocks_lesson_file" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_file_path_idx" ON "lessons_blocks_lesson_file" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_file_locale_idx" ON "lessons_blocks_lesson_file" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_file_file_idx" ON "lessons_blocks_lesson_file" USING btree ("file_id");
+  CREATE INDEX "lessons_blocks_lesson_embed_order_idx" ON "lessons_blocks_lesson_embed" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_embed_parent_id_idx" ON "lessons_blocks_lesson_embed" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_embed_path_idx" ON "lessons_blocks_lesson_embed" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_embed_locale_idx" ON "lessons_blocks_lesson_embed" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_video_chapters_order_idx" ON "lessons_blocks_lesson_video_chapters" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_video_chapters_parent_id_idx" ON "lessons_blocks_lesson_video_chapters" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_video_chapters_locale_idx" ON "lessons_blocks_lesson_video_chapters" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_video_order_idx" ON "lessons_blocks_lesson_video" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_video_parent_id_idx" ON "lessons_blocks_lesson_video" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_video_path_idx" ON "lessons_blocks_lesson_video" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_video_locale_idx" ON "lessons_blocks_lesson_video" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_live_session_order_idx" ON "lessons_blocks_lesson_live_session" USING btree ("_order");
+  CREATE INDEX "lessons_blocks_lesson_live_session_parent_id_idx" ON "lessons_blocks_lesson_live_session" USING btree ("_parent_id");
+  CREATE INDEX "lessons_blocks_lesson_live_session_path_idx" ON "lessons_blocks_lesson_live_session" USING btree ("_path");
+  CREATE INDEX "lessons_blocks_lesson_live_session_locale_idx" ON "lessons_blocks_lesson_live_session" USING btree ("_locale");
+  CREATE INDEX "lessons_blocks_lesson_live_session_session_idx" ON "lessons_blocks_lesson_live_session" USING btree ("session_id");
   CREATE INDEX "lessons_site_idx" ON "lessons" USING btree ("site");
   CREATE INDEX "lessons_course_idx" ON "lessons" USING btree ("course_id");
+  CREATE INDEX "lessons_module_idx" ON "lessons" USING btree ("module_id");
   CREATE INDEX "lessons_access_idx" ON "lessons" USING btree ("access");
   CREATE INDEX "lessons_updated_at_idx" ON "lessons" USING btree ("updated_at");
   CREATE INDEX "lessons_created_at_idx" ON "lessons" USING btree ("created_at");
@@ -4297,9 +5402,67 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "lessons_slug_idx" ON "lessons_locales" USING btree ("slug","_locale");
   CREATE UNIQUE INDEX "lessons_locales_locale_parent_id_unique" ON "lessons_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "lessons_locales_parent_id_idx" ON "lessons_locales" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_text_order_idx" ON "_lessons_v_blocks_lesson_text" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_text_parent_id_idx" ON "_lessons_v_blocks_lesson_text" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_text_path_idx" ON "_lessons_v_blocks_lesson_text" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_text_locale_idx" ON "_lessons_v_blocks_lesson_text" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_items_order_idx" ON "_lessons_v_blocks_lesson_image_items" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_items_parent_id_idx" ON "_lessons_v_blocks_lesson_image_items" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_items_locale_idx" ON "_lessons_v_blocks_lesson_image_items" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_items_image_idx" ON "_lessons_v_blocks_lesson_image_items" USING btree ("image_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_order_idx" ON "_lessons_v_blocks_lesson_image" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_parent_id_idx" ON "_lessons_v_blocks_lesson_image" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_path_idx" ON "_lessons_v_blocks_lesson_image" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_image_locale_idx" ON "_lessons_v_blocks_lesson_image" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_animation_order_idx" ON "_lessons_v_blocks_lesson_animation" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_animation_parent_id_idx" ON "_lessons_v_blocks_lesson_animation" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_animation_path_idx" ON "_lessons_v_blocks_lesson_animation" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_animation_locale_idx" ON "_lessons_v_blocks_lesson_animation" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_animation_file_idx" ON "_lessons_v_blocks_lesson_animation" USING btree ("file_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_animation_poster_idx" ON "_lessons_v_blocks_lesson_animation" USING btree ("poster_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_note_order_idx" ON "_lessons_v_blocks_lesson_note" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_note_parent_id_idx" ON "_lessons_v_blocks_lesson_note" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_note_path_idx" ON "_lessons_v_blocks_lesson_note" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_note_locale_idx" ON "_lessons_v_blocks_lesson_note" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_check_options_order_idx" ON "_lessons_v_blocks_lesson_check_options" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_check_options_parent_id_idx" ON "_lessons_v_blocks_lesson_check_options" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_check_options_locale_idx" ON "_lessons_v_blocks_lesson_check_options" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_check_order_idx" ON "_lessons_v_blocks_lesson_check" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_check_parent_id_idx" ON "_lessons_v_blocks_lesson_check" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_check_path_idx" ON "_lessons_v_blocks_lesson_check" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_check_locale_idx" ON "_lessons_v_blocks_lesson_check" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_flashcards_cards_order_idx" ON "_lessons_v_blocks_lesson_flashcards_cards" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_flashcards_cards_parent_id_idx" ON "_lessons_v_blocks_lesson_flashcards_cards" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_flashcards_cards_locale_idx" ON "_lessons_v_blocks_lesson_flashcards_cards" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_flashcards_order_idx" ON "_lessons_v_blocks_lesson_flashcards" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_flashcards_parent_id_idx" ON "_lessons_v_blocks_lesson_flashcards" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_flashcards_path_idx" ON "_lessons_v_blocks_lesson_flashcards" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_flashcards_locale_idx" ON "_lessons_v_blocks_lesson_flashcards" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_file_order_idx" ON "_lessons_v_blocks_lesson_file" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_file_parent_id_idx" ON "_lessons_v_blocks_lesson_file" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_file_path_idx" ON "_lessons_v_blocks_lesson_file" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_file_locale_idx" ON "_lessons_v_blocks_lesson_file" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_file_file_idx" ON "_lessons_v_blocks_lesson_file" USING btree ("file_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_embed_order_idx" ON "_lessons_v_blocks_lesson_embed" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_embed_parent_id_idx" ON "_lessons_v_blocks_lesson_embed" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_embed_path_idx" ON "_lessons_v_blocks_lesson_embed" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_embed_locale_idx" ON "_lessons_v_blocks_lesson_embed" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_video_chapters_order_idx" ON "_lessons_v_blocks_lesson_video_chapters" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_video_chapters_parent_id_idx" ON "_lessons_v_blocks_lesson_video_chapters" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_video_chapters_locale_idx" ON "_lessons_v_blocks_lesson_video_chapters" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_video_order_idx" ON "_lessons_v_blocks_lesson_video" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_video_parent_id_idx" ON "_lessons_v_blocks_lesson_video" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_video_path_idx" ON "_lessons_v_blocks_lesson_video" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_video_locale_idx" ON "_lessons_v_blocks_lesson_video" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_live_session_order_idx" ON "_lessons_v_blocks_lesson_live_session" USING btree ("_order");
+  CREATE INDEX "_lessons_v_blocks_lesson_live_session_parent_id_idx" ON "_lessons_v_blocks_lesson_live_session" USING btree ("_parent_id");
+  CREATE INDEX "_lessons_v_blocks_lesson_live_session_path_idx" ON "_lessons_v_blocks_lesson_live_session" USING btree ("_path");
+  CREATE INDEX "_lessons_v_blocks_lesson_live_session_locale_idx" ON "_lessons_v_blocks_lesson_live_session" USING btree ("_locale");
+  CREATE INDEX "_lessons_v_blocks_lesson_live_session_session_idx" ON "_lessons_v_blocks_lesson_live_session" USING btree ("session_id");
   CREATE INDEX "_lessons_v_parent_idx" ON "_lessons_v" USING btree ("parent_id");
   CREATE INDEX "_lessons_v_version_version_site_idx" ON "_lessons_v" USING btree ("version_site");
   CREATE INDEX "_lessons_v_version_version_course_idx" ON "_lessons_v" USING btree ("version_course_id");
+  CREATE INDEX "_lessons_v_version_version_module_idx" ON "_lessons_v" USING btree ("version_module_id");
   CREATE INDEX "_lessons_v_version_version_access_idx" ON "_lessons_v" USING btree ("version_access");
   CREATE INDEX "_lessons_v_version_version_updated_at_idx" ON "_lessons_v" USING btree ("version_updated_at");
   CREATE INDEX "_lessons_v_version_version_created_at_idx" ON "_lessons_v" USING btree ("version_created_at");
@@ -4312,6 +5475,129 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_lessons_v_version_version_slug_idx" ON "_lessons_v_locales" USING btree ("version_slug","_locale");
   CREATE UNIQUE INDEX "_lessons_v_locales_locale_parent_id_unique" ON "_lessons_v_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "_lessons_v_locales_parent_id_idx" ON "_lessons_v_locales" USING btree ("_parent_id");
+  CREATE INDEX "live_sessions_attendance_order_idx" ON "live_sessions_attendance" USING btree ("_order");
+  CREATE INDEX "live_sessions_attendance_parent_id_idx" ON "live_sessions_attendance" USING btree ("_parent_id");
+  CREATE INDEX "live_sessions_attendance_user_idx" ON "live_sessions_attendance" USING btree ("user_id");
+  CREATE INDEX "live_sessions_course_idx" ON "live_sessions" USING btree ("course_id");
+  CREATE INDEX "live_sessions_recording_lesson_idx" ON "live_sessions" USING btree ("recording_lesson_id");
+  CREATE INDEX "live_sessions_updated_at_idx" ON "live_sessions" USING btree ("updated_at");
+  CREATE INDEX "live_sessions_created_at_idx" ON "live_sessions" USING btree ("created_at");
+  CREATE UNIQUE INDEX "live_sessions_locales_locale_parent_id_unique" ON "live_sessions_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "live_sessions_locales_parent_id_idx" ON "live_sessions_locales" USING btree ("_parent_id");
+  CREATE INDEX "tests_browser_exam_keys_order_idx" ON "tests_browser_exam_keys" USING btree ("_order");
+  CREATE INDEX "tests_browser_exam_keys_parent_id_idx" ON "tests_browser_exam_keys" USING btree ("_parent_id");
+  CREATE INDEX "tests_questions_options_order_idx" ON "tests_questions_options" USING btree ("_order");
+  CREATE INDEX "tests_questions_options_parent_id_idx" ON "tests_questions_options" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "tests_questions_options_locales_locale_parent_id_unique" ON "tests_questions_options_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "tests_questions_options_locales_parent_id_idx" ON "tests_questions_options_locales" USING btree ("_parent_id");
+  CREATE INDEX "tests_questions_accepted_order_idx" ON "tests_questions_accepted" USING btree ("_order");
+  CREATE INDEX "tests_questions_accepted_parent_id_idx" ON "tests_questions_accepted" USING btree ("_parent_id");
+  CREATE INDEX "tests_questions_order_idx" ON "tests_questions" USING btree ("_order");
+  CREATE INDEX "tests_questions_parent_id_idx" ON "tests_questions" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "tests_questions_locales_locale_parent_id_unique" ON "tests_questions_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "tests_questions_locales_parent_id_idx" ON "tests_questions_locales" USING btree ("_parent_id");
+  CREATE INDEX "tests_course_idx" ON "tests" USING btree ("course_id");
+  CREATE INDEX "tests_updated_at_idx" ON "tests" USING btree ("updated_at");
+  CREATE INDEX "tests_created_at_idx" ON "tests" USING btree ("created_at");
+  CREATE INDEX "tests__status_idx" ON "tests" USING btree ("_status");
+  CREATE UNIQUE INDEX "tests_locales_locale_parent_id_unique" ON "tests_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "tests_locales_parent_id_idx" ON "tests_locales" USING btree ("_parent_id");
+  CREATE INDEX "_tests_v_version_browser_exam_keys_order_idx" ON "_tests_v_version_browser_exam_keys" USING btree ("_order");
+  CREATE INDEX "_tests_v_version_browser_exam_keys_parent_id_idx" ON "_tests_v_version_browser_exam_keys" USING btree ("_parent_id");
+  CREATE INDEX "_tests_v_version_questions_options_order_idx" ON "_tests_v_version_questions_options" USING btree ("_order");
+  CREATE INDEX "_tests_v_version_questions_options_parent_id_idx" ON "_tests_v_version_questions_options" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_tests_v_version_questions_options_locales_locale_parent_id_" ON "_tests_v_version_questions_options_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_tests_v_version_questions_options_locales_parent_id_idx" ON "_tests_v_version_questions_options_locales" USING btree ("_parent_id");
+  CREATE INDEX "_tests_v_version_questions_accepted_order_idx" ON "_tests_v_version_questions_accepted" USING btree ("_order");
+  CREATE INDEX "_tests_v_version_questions_accepted_parent_id_idx" ON "_tests_v_version_questions_accepted" USING btree ("_parent_id");
+  CREATE INDEX "_tests_v_version_questions_order_idx" ON "_tests_v_version_questions" USING btree ("_order");
+  CREATE INDEX "_tests_v_version_questions_parent_id_idx" ON "_tests_v_version_questions" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_tests_v_version_questions_locales_locale_parent_id_unique" ON "_tests_v_version_questions_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_tests_v_version_questions_locales_parent_id_idx" ON "_tests_v_version_questions_locales" USING btree ("_parent_id");
+  CREATE INDEX "_tests_v_parent_idx" ON "_tests_v" USING btree ("parent_id");
+  CREATE INDEX "_tests_v_version_version_course_idx" ON "_tests_v" USING btree ("version_course_id");
+  CREATE INDEX "_tests_v_version_version_updated_at_idx" ON "_tests_v" USING btree ("version_updated_at");
+  CREATE INDEX "_tests_v_version_version_created_at_idx" ON "_tests_v" USING btree ("version_created_at");
+  CREATE INDEX "_tests_v_version_version__status_idx" ON "_tests_v" USING btree ("version__status");
+  CREATE INDEX "_tests_v_created_at_idx" ON "_tests_v" USING btree ("created_at");
+  CREATE INDEX "_tests_v_updated_at_idx" ON "_tests_v" USING btree ("updated_at");
+  CREATE INDEX "_tests_v_snapshot_idx" ON "_tests_v" USING btree ("snapshot");
+  CREATE INDEX "_tests_v_published_locale_idx" ON "_tests_v" USING btree ("published_locale");
+  CREATE INDEX "_tests_v_latest_idx" ON "_tests_v" USING btree ("latest");
+  CREATE UNIQUE INDEX "_tests_v_locales_locale_parent_id_unique" ON "_tests_v_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_tests_v_locales_parent_id_idx" ON "_tests_v_locales" USING btree ("_parent_id");
+  CREATE INDEX "test_attempts_events_order_idx" ON "test_attempts_events" USING btree ("_order");
+  CREATE INDEX "test_attempts_events_parent_id_idx" ON "test_attempts_events" USING btree ("_parent_id");
+  CREATE INDEX "test_attempts_user_idx" ON "test_attempts" USING btree ("user_id");
+  CREATE INDEX "test_attempts_test_idx" ON "test_attempts" USING btree ("test_id");
+  CREATE INDEX "test_attempts_enrolment_idx" ON "test_attempts" USING btree ("enrolment_id");
+  CREATE INDEX "test_attempts_status_idx" ON "test_attempts" USING btree ("status");
+  CREATE INDEX "test_attempts_review_review_decided_by_idx" ON "test_attempts" USING btree ("review_decided_by_id");
+  CREATE INDEX "test_attempts_updated_at_idx" ON "test_attempts" USING btree ("updated_at");
+  CREATE INDEX "test_attempts_created_at_idx" ON "test_attempts" USING btree ("created_at");
+  CREATE INDEX "enrolments_user_idx" ON "enrolments" USING btree ("user_id");
+  CREATE INDEX "enrolments_course_idx" ON "enrolments" USING btree ("course_id");
+  CREATE INDEX "enrolments_order_idx" ON "enrolments" USING btree ("order_id");
+  CREATE INDEX "enrolments_seat_idx" ON "enrolments" USING btree ("seat_id");
+  CREATE INDEX "enrolments_status_idx" ON "enrolments" USING btree ("status");
+  CREATE INDEX "enrolments_last_lesson_idx" ON "enrolments" USING btree ("last_lesson_id");
+  CREATE INDEX "enrolments_updated_at_idx" ON "enrolments" USING btree ("updated_at");
+  CREATE INDEX "enrolments_created_at_idx" ON "enrolments" USING btree ("created_at");
+  CREATE UNIQUE INDEX "user_course_idx" ON "enrolments" USING btree ("user_id","course_id");
+  CREATE INDEX "lesson_progress_enrolment_idx" ON "lesson_progress" USING btree ("enrolment_id");
+  CREATE INDEX "lesson_progress_lesson_idx" ON "lesson_progress" USING btree ("lesson_id");
+  CREATE INDEX "lesson_progress_updated_at_idx" ON "lesson_progress" USING btree ("updated_at");
+  CREATE INDEX "lesson_progress_created_at_idx" ON "lesson_progress" USING btree ("created_at");
+  CREATE UNIQUE INDEX "enrolment_lesson_idx" ON "lesson_progress" USING btree ("enrolment_id","lesson_id");
+  CREATE INDEX "course_seats_course_idx" ON "course_seats" USING btree ("course_id");
+  CREATE INDEX "course_seats_order_idx" ON "course_seats" USING btree ("order_id");
+  CREATE INDEX "course_seats_buyer_idx" ON "course_seats" USING btree ("buyer_id");
+  CREATE INDEX "course_seats_user_idx" ON "course_seats" USING btree ("user_id");
+  CREATE INDEX "course_seats_status_idx" ON "course_seats" USING btree ("status");
+  CREATE INDEX "course_seats_token_idx" ON "course_seats" USING btree ("token");
+  CREATE INDEX "course_seats_updated_at_idx" ON "course_seats" USING btree ("updated_at");
+  CREATE INDEX "course_seats_created_at_idx" ON "course_seats" USING btree ("created_at");
+  CREATE INDEX "certificates_topics_order_idx" ON "certificates_topics" USING btree ("_order");
+  CREATE INDEX "certificates_topics_parent_id_idx" ON "certificates_topics" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "certificates_number_idx" ON "certificates" USING btree ("number");
+  CREATE INDEX "certificates_user_idx" ON "certificates" USING btree ("user_id");
+  CREATE INDEX "certificates_course_idx" ON "certificates" USING btree ("course_id");
+  CREATE INDEX "certificates_enrolment_idx" ON "certificates" USING btree ("enrolment_id");
+  CREATE INDEX "certificates_template_idx" ON "certificates" USING btree ("template_id");
+  CREATE INDEX "certificates_status_idx" ON "certificates" USING btree ("status");
+  CREATE INDEX "certificates_unsigned_file_idx" ON "certificates" USING btree ("unsigned_file_id");
+  CREATE INDEX "certificates_file_idx" ON "certificates" USING btree ("file_id");
+  CREATE INDEX "certificates_sha256_idx" ON "certificates" USING btree ("sha256");
+  CREATE INDEX "certificates_content_sha256_idx" ON "certificates" USING btree ("content_sha256");
+  CREATE INDEX "certificates_revocation_revocation_by_idx" ON "certificates" USING btree ("revocation_by_id");
+  CREATE INDEX "certificates_replaces_idx" ON "certificates" USING btree ("replaces_id");
+  CREATE INDEX "certificates_updated_at_idx" ON "certificates" USING btree ("updated_at");
+  CREATE INDEX "certificates_created_at_idx" ON "certificates" USING btree ("created_at");
+  CREATE INDEX "certificate_templates_fields_order_idx" ON "certificate_templates_fields" USING btree ("_order");
+  CREATE INDEX "certificate_templates_fields_parent_id_idx" ON "certificate_templates_fields" USING btree ("_parent_id");
+  CREATE INDEX "certificate_templates_marks_order_idx" ON "certificate_templates_marks" USING btree ("_order");
+  CREATE INDEX "certificate_templates_marks_parent_id_idx" ON "certificate_templates_marks" USING btree ("_parent_id");
+  CREATE INDEX "certificate_templates_marks_file_idx" ON "certificate_templates_marks" USING btree ("file_id");
+  CREATE INDEX "certificate_templates_updated_at_idx" ON "certificate_templates" USING btree ("updated_at");
+  CREATE INDEX "certificate_templates_created_at_idx" ON "certificate_templates" USING btree ("created_at");
+  CREATE INDEX "lesson_questions_lesson_idx" ON "lesson_questions" USING btree ("lesson_id");
+  CREATE INDEX "lesson_questions_course_idx" ON "lesson_questions" USING btree ("course_id");
+  CREATE INDEX "lesson_questions_user_idx" ON "lesson_questions" USING btree ("user_id");
+  CREATE INDEX "lesson_questions_updated_at_idx" ON "lesson_questions" USING btree ("updated_at");
+  CREATE INDEX "lesson_questions_created_at_idx" ON "lesson_questions" USING btree ("created_at");
+  CREATE INDEX "academy_files_course_idx" ON "academy_files" USING btree ("course_id");
+  CREATE INDEX "academy_files_updated_at_idx" ON "academy_files" USING btree ("updated_at");
+  CREATE INDEX "academy_files_created_at_idx" ON "academy_files" USING btree ("created_at");
+  CREATE UNIQUE INDEX "academy_files_filename_idx" ON "academy_files" USING btree ("filename");
+  CREATE INDEX "certificate_files_sha256_idx" ON "certificate_files" USING btree ("sha256");
+  CREATE INDEX "certificate_files_updated_at_idx" ON "certificate_files" USING btree ("updated_at");
+  CREATE INDEX "certificate_files_created_at_idx" ON "certificate_files" USING btree ("created_at");
+  CREATE UNIQUE INDEX "certificate_files_filename_idx" ON "certificate_files" USING btree ("filename");
+  CREATE INDEX "proctor_recordings_attempt_idx" ON "proctor_recordings" USING btree ("attempt_id");
+  CREATE INDEX "proctor_recordings_delete_after_idx" ON "proctor_recordings" USING btree ("delete_after");
+  CREATE INDEX "proctor_recordings_updated_at_idx" ON "proctor_recordings" USING btree ("updated_at");
+  CREATE INDEX "proctor_recordings_created_at_idx" ON "proctor_recordings" USING btree ("created_at");
+  CREATE UNIQUE INDEX "proctor_recordings_filename_idx" ON "proctor_recordings" USING btree ("filename");
   CREATE INDEX "users_roles_order_idx" ON "users_roles" USING btree ("order");
   CREATE INDEX "users_roles_parent_idx" ON "users_roles" USING btree ("parent_id");
   CREATE INDEX "users_sites_order_idx" ON "users_sites" USING btree ("order");
@@ -4367,10 +5653,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "subscriptions_updated_at_idx" ON "subscriptions" USING btree ("updated_at");
   CREATE INDEX "subscriptions_created_at_idx" ON "subscriptions" USING btree ("created_at");
   CREATE INDEX "orders_user_idx" ON "orders" USING btree ("user_id");
+  CREATE INDEX "orders_kind_idx" ON "orders" USING btree ("kind");
   CREATE INDEX "orders_plan_idx" ON "orders" USING btree ("plan_id");
+  CREATE INDEX "orders_course_idx" ON "orders" USING btree ("course_id");
   CREATE INDEX "orders_status_idx" ON "orders" USING btree ("status");
   CREATE UNIQUE INDEX "orders_proforma_number_idx" ON "orders" USING btree ("proforma_number");
   CREATE INDEX "orders_proforma_pdf_idx" ON "orders" USING btree ("proforma_pdf_id");
+  CREATE INDEX "orders_provider_ref_idx" ON "orders" USING btree ("provider_ref");
+  CREATE INDEX "orders_fiscal_receipt_file_idx" ON "orders" USING btree ("fiscal_receipt_file_id");
   CREATE INDEX "orders_updated_at_idx" ON "orders" USING btree ("updated_at");
   CREATE INDEX "orders_created_at_idx" ON "orders" USING btree ("created_at");
   CREATE INDEX "newsletters_updated_at_idx" ON "newsletters" USING btree ("updated_at");
@@ -4429,7 +5719,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_events_id_idx" ON "payload_locked_documents_rels" USING btree ("events_id");
   CREATE INDEX "payload_locked_documents_rels_media_id_idx" ON "payload_locked_documents_rels" USING btree ("media_id");
   CREATE INDEX "payload_locked_documents_rels_courses_id_idx" ON "payload_locked_documents_rels" USING btree ("courses_id");
+  CREATE INDEX "payload_locked_documents_rels_course_modules_id_idx" ON "payload_locked_documents_rels" USING btree ("course_modules_id");
   CREATE INDEX "payload_locked_documents_rels_lessons_id_idx" ON "payload_locked_documents_rels" USING btree ("lessons_id");
+  CREATE INDEX "payload_locked_documents_rels_live_sessions_id_idx" ON "payload_locked_documents_rels" USING btree ("live_sessions_id");
+  CREATE INDEX "payload_locked_documents_rels_tests_id_idx" ON "payload_locked_documents_rels" USING btree ("tests_id");
+  CREATE INDEX "payload_locked_documents_rels_test_attempts_id_idx" ON "payload_locked_documents_rels" USING btree ("test_attempts_id");
+  CREATE INDEX "payload_locked_documents_rels_enrolments_id_idx" ON "payload_locked_documents_rels" USING btree ("enrolments_id");
+  CREATE INDEX "payload_locked_documents_rels_lesson_progress_id_idx" ON "payload_locked_documents_rels" USING btree ("lesson_progress_id");
+  CREATE INDEX "payload_locked_documents_rels_course_seats_id_idx" ON "payload_locked_documents_rels" USING btree ("course_seats_id");
+  CREATE INDEX "payload_locked_documents_rels_certificates_id_idx" ON "payload_locked_documents_rels" USING btree ("certificates_id");
+  CREATE INDEX "payload_locked_documents_rels_certificate_templates_id_idx" ON "payload_locked_documents_rels" USING btree ("certificate_templates_id");
+  CREATE INDEX "payload_locked_documents_rels_lesson_questions_id_idx" ON "payload_locked_documents_rels" USING btree ("lesson_questions_id");
+  CREATE INDEX "payload_locked_documents_rels_academy_files_id_idx" ON "payload_locked_documents_rels" USING btree ("academy_files_id");
+  CREATE INDEX "payload_locked_documents_rels_certificate_files_id_idx" ON "payload_locked_documents_rels" USING btree ("certificate_files_id");
+  CREATE INDEX "payload_locked_documents_rels_proctor_recordings_id_idx" ON "payload_locked_documents_rels" USING btree ("proctor_recordings_id");
   CREATE INDEX "payload_locked_documents_rels_users_id_idx" ON "payload_locked_documents_rels" USING btree ("users_id");
   CREATE INDEX "payload_locked_documents_rels_authors_id_idx" ON "payload_locked_documents_rels" USING btree ("authors_id");
   CREATE INDEX "payload_locked_documents_rels_leads_id_idx" ON "payload_locked_documents_rels" USING btree ("leads_id");
@@ -4485,7 +5788,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "deadlines_items_locales_locale_parent_id_unique" ON "deadlines_items_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "deadlines_items_locales_parent_id_idx" ON "deadlines_items_locales" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "billing_locales_locale_parent_id_unique" ON "billing_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "billing_locales_parent_id_idx" ON "billing_locales" USING btree ("_parent_id");`)
+  CREATE INDEX "billing_locales_parent_id_idx" ON "billing_locales" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "academy_locales_locale_parent_id_unique" ON "academy_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "academy_locales_parent_id_idx" ON "academy_locales" USING btree ("_parent_id");`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -4684,18 +5989,85 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_events_v_locales" CASCADE;
   DROP TABLE "media" CASCADE;
   DROP TABLE "media_locales" CASCADE;
-  DROP TABLE "courses_syllabus" CASCADE;
-  DROP TABLE "courses_syllabus_locales" CASCADE;
+  DROP TABLE "courses_outcomes" CASCADE;
+  DROP TABLE "courses_outcomes_locales" CASCADE;
+  DROP TABLE "courses_topics" CASCADE;
+  DROP TABLE "courses_topics_locales" CASCADE;
   DROP TABLE "courses" CASCADE;
   DROP TABLE "courses_locales" CASCADE;
-  DROP TABLE "_courses_v_version_syllabus" CASCADE;
-  DROP TABLE "_courses_v_version_syllabus_locales" CASCADE;
+  DROP TABLE "_courses_v_version_outcomes" CASCADE;
+  DROP TABLE "_courses_v_version_outcomes_locales" CASCADE;
+  DROP TABLE "_courses_v_version_topics" CASCADE;
+  DROP TABLE "_courses_v_version_topics_locales" CASCADE;
   DROP TABLE "_courses_v" CASCADE;
   DROP TABLE "_courses_v_locales" CASCADE;
+  DROP TABLE "course_modules" CASCADE;
+  DROP TABLE "course_modules_locales" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_text" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_image_items" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_image" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_animation" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_note" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_check_options" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_check" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_flashcards_cards" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_flashcards" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_file" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_embed" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_video_chapters" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_video" CASCADE;
+  DROP TABLE "lessons_blocks_lesson_live_session" CASCADE;
   DROP TABLE "lessons" CASCADE;
   DROP TABLE "lessons_locales" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_text" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_image_items" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_image" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_animation" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_note" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_check_options" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_check" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_flashcards_cards" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_flashcards" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_file" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_embed" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_video_chapters" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_video" CASCADE;
+  DROP TABLE "_lessons_v_blocks_lesson_live_session" CASCADE;
   DROP TABLE "_lessons_v" CASCADE;
   DROP TABLE "_lessons_v_locales" CASCADE;
+  DROP TABLE "live_sessions_attendance" CASCADE;
+  DROP TABLE "live_sessions" CASCADE;
+  DROP TABLE "live_sessions_locales" CASCADE;
+  DROP TABLE "tests_browser_exam_keys" CASCADE;
+  DROP TABLE "tests_questions_options" CASCADE;
+  DROP TABLE "tests_questions_options_locales" CASCADE;
+  DROP TABLE "tests_questions_accepted" CASCADE;
+  DROP TABLE "tests_questions" CASCADE;
+  DROP TABLE "tests_questions_locales" CASCADE;
+  DROP TABLE "tests" CASCADE;
+  DROP TABLE "tests_locales" CASCADE;
+  DROP TABLE "_tests_v_version_browser_exam_keys" CASCADE;
+  DROP TABLE "_tests_v_version_questions_options" CASCADE;
+  DROP TABLE "_tests_v_version_questions_options_locales" CASCADE;
+  DROP TABLE "_tests_v_version_questions_accepted" CASCADE;
+  DROP TABLE "_tests_v_version_questions" CASCADE;
+  DROP TABLE "_tests_v_version_questions_locales" CASCADE;
+  DROP TABLE "_tests_v" CASCADE;
+  DROP TABLE "_tests_v_locales" CASCADE;
+  DROP TABLE "test_attempts_events" CASCADE;
+  DROP TABLE "test_attempts" CASCADE;
+  DROP TABLE "enrolments" CASCADE;
+  DROP TABLE "lesson_progress" CASCADE;
+  DROP TABLE "course_seats" CASCADE;
+  DROP TABLE "certificates_topics" CASCADE;
+  DROP TABLE "certificates" CASCADE;
+  DROP TABLE "certificate_templates_fields" CASCADE;
+  DROP TABLE "certificate_templates_marks" CASCADE;
+  DROP TABLE "certificate_templates" CASCADE;
+  DROP TABLE "lesson_questions" CASCADE;
+  DROP TABLE "academy_files" CASCADE;
+  DROP TABLE "certificate_files" CASCADE;
+  DROP TABLE "proctor_recordings" CASCADE;
   DROP TABLE "users_roles" CASCADE;
   DROP TABLE "users_sites" CASCADE;
   DROP TABLE "users_recovery_codes" CASCADE;
@@ -4750,6 +6122,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "deadlines" CASCADE;
   DROP TABLE "billing" CASCADE;
   DROP TABLE "billing_locales" CASCADE;
+  DROP TABLE "academy" CASCADE;
+  DROP TABLE "academy_locales" CASCADE;
   DROP TABLE "payload_jobs_stats" CASCADE;
   DROP TYPE "public"."_locales";
   DROP TYPE "public"."enum_pages_blocks_value_cards_columns";
@@ -4855,19 +6229,59 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__events_v_version_status";
   DROP TYPE "public"."enum__events_v_published_locale";
   DROP TYPE "public"."enum_courses_site";
+  DROP TYPE "public"."enum_courses_kind";
   DROP TYPE "public"."enum_courses_audience";
+  DROP TYPE "public"."enum_courses_format";
+  DROP TYPE "public"."enum_courses_pricing";
+  DROP TYPE "public"."enum_courses_lesson_order";
+  DROP TYPE "public"."enum_courses_completion_rule";
+  DROP TYPE "public"."enum_courses_document_kind";
   DROP TYPE "public"."enum_courses_status";
   DROP TYPE "public"."enum__courses_v_version_site";
+  DROP TYPE "public"."enum__courses_v_version_kind";
   DROP TYPE "public"."enum__courses_v_version_audience";
+  DROP TYPE "public"."enum__courses_v_version_format";
+  DROP TYPE "public"."enum__courses_v_version_pricing";
+  DROP TYPE "public"."enum__courses_v_version_lesson_order";
+  DROP TYPE "public"."enum__courses_v_version_completion_rule";
+  DROP TYPE "public"."enum__courses_v_version_document_kind";
   DROP TYPE "public"."enum__courses_v_version_status";
   DROP TYPE "public"."enum__courses_v_published_locale";
+  DROP TYPE "public"."enum_lessons_blocks_lesson_image_layout";
+  DROP TYPE "public"."enum_lessons_blocks_lesson_animation_source";
+  DROP TYPE "public"."enum_lessons_blocks_lesson_note_tone";
+  DROP TYPE "public"."enum_lessons_blocks_lesson_check_kind";
+  DROP TYPE "public"."enum_lessons_blocks_lesson_embed_ratio";
   DROP TYPE "public"."enum_lessons_site";
   DROP TYPE "public"."enum_lessons_access";
   DROP TYPE "public"."enum_lessons_status";
+  DROP TYPE "public"."enum__lessons_v_blocks_lesson_image_layout";
+  DROP TYPE "public"."enum__lessons_v_blocks_lesson_animation_source";
+  DROP TYPE "public"."enum__lessons_v_blocks_lesson_note_tone";
+  DROP TYPE "public"."enum__lessons_v_blocks_lesson_check_kind";
+  DROP TYPE "public"."enum__lessons_v_blocks_lesson_embed_ratio";
   DROP TYPE "public"."enum__lessons_v_version_site";
   DROP TYPE "public"."enum__lessons_v_version_access";
   DROP TYPE "public"."enum__lessons_v_version_status";
   DROP TYPE "public"."enum__lessons_v_published_locale";
+  DROP TYPE "public"."enum_tests_questions_type";
+  DROP TYPE "public"."enum_tests_proctoring";
+  DROP TYPE "public"."enum_tests_status";
+  DROP TYPE "public"."enum__tests_v_version_questions_type";
+  DROP TYPE "public"."enum__tests_v_version_proctoring";
+  DROP TYPE "public"."enum__tests_v_version_status";
+  DROP TYPE "public"."enum__tests_v_published_locale";
+  DROP TYPE "public"."enum_test_attempts_events_flag";
+  DROP TYPE "public"."enum_test_attempts_status";
+  DROP TYPE "public"."enum_test_attempts_proctoring_level";
+  DROP TYPE "public"."enum_enrolments_source";
+  DROP TYPE "public"."enum_enrolments_status";
+  DROP TYPE "public"."enum_lesson_progress_status";
+  DROP TYPE "public"."enum_course_seats_status";
+  DROP TYPE "public"."enum_certificates_kind";
+  DROP TYPE "public"."enum_certificates_status";
+  DROP TYPE "public"."enum_certificate_templates_kind";
+  DROP TYPE "public"."enum_proctor_recordings_stream";
   DROP TYPE "public"."enum_users_roles";
   DROP TYPE "public"."enum_users_sites";
   DROP TYPE "public"."enum_users_customer_type";
@@ -4879,7 +6293,10 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_private_uploads_scan_status";
   DROP TYPE "public"."enum_plans_period";
   DROP TYPE "public"."enum_subscriptions_status";
+  DROP TYPE "public"."enum_orders_kind";
   DROP TYPE "public"."enum_orders_status";
+  DROP TYPE "public"."enum_orders_method";
+  DROP TYPE "public"."enum_orders_payment_status";
   DROP TYPE "public"."enum_newsletters_site";
   DROP TYPE "public"."enum_newsletters_status";
   DROP TYPE "public"."enum_user_events_kind";

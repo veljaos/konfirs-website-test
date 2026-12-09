@@ -83,7 +83,20 @@ export interface Config {
     events: Event;
     media: Media;
     courses: Course;
+    courseModules: CourseModule;
     lessons: Lesson;
+    liveSessions: LiveSession;
+    tests: Test;
+    testAttempts: TestAttempt;
+    enrolments: Enrolment;
+    lessonProgress: LessonProgress;
+    courseSeats: CourseSeat;
+    certificates: Certificate;
+    certificateTemplates: CertificateTemplate;
+    lessonQuestions: LessonQuestion;
+    academyFiles: AcademyFile;
+    certificateFiles: CertificateFile;
+    proctorRecordings: ProctorRecording;
     users: User;
     authors: Author;
     leads: Lead;
@@ -120,7 +133,20 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     courses: CoursesSelect<false> | CoursesSelect<true>;
+    courseModules: CourseModulesSelect<false> | CourseModulesSelect<true>;
     lessons: LessonsSelect<false> | LessonsSelect<true>;
+    liveSessions: LiveSessionsSelect<false> | LiveSessionsSelect<true>;
+    tests: TestsSelect<false> | TestsSelect<true>;
+    testAttempts: TestAttemptsSelect<false> | TestAttemptsSelect<true>;
+    enrolments: EnrolmentsSelect<false> | EnrolmentsSelect<true>;
+    lessonProgress: LessonProgressSelect<false> | LessonProgressSelect<true>;
+    courseSeats: CourseSeatsSelect<false> | CourseSeatsSelect<true>;
+    certificates: CertificatesSelect<false> | CertificatesSelect<true>;
+    certificateTemplates: CertificateTemplatesSelect<false> | CertificateTemplatesSelect<true>;
+    lessonQuestions: LessonQuestionsSelect<false> | LessonQuestionsSelect<true>;
+    academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
+    certificateFiles: CertificateFilesSelect<false> | CertificateFilesSelect<true>;
+    proctorRecordings: ProctorRecordingsSelect<false> | ProctorRecordingsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
@@ -148,6 +174,7 @@ export interface Config {
     calculatorParameters: CalculatorParameter;
     deadlines: Deadline;
     billing: Billing;
+    academy: Academy;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -155,6 +182,7 @@ export interface Config {
     calculatorParameters: CalculatorParametersSelect<false> | CalculatorParametersSelect<true>;
     deadlines: DeadlinesSelect<false> | DeadlinesSelect<true>;
     billing: BillingSelect<false> | BillingSelect<true>;
+    academy: AcademySelect<false> | AcademySelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'sr' | 'en';
@@ -166,6 +194,8 @@ export interface Config {
     tasks: {
       'exchange-rates': TaskExchangeRates;
       'company-register': TaskCompanyRegister;
+      'proctor-cleanup': TaskProctorCleanup;
+      'exam-sweep': TaskExamSweep;
       inline: {
         input: unknown;
         output: unknown;
@@ -1876,6 +1906,8 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Trainings, seminars and courses. One row is one thing a learner can enrol in.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "courses".
  */
@@ -1885,7 +1917,6 @@ export interface Course {
    * Which host this document belongs to.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  title: string;
   /**
    * The last part of the address. Lower case, words joined by hyphens.
    */
@@ -1894,8 +1925,36 @@ export interface Course {
    * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
    */
   placeholderNote?: string | null;
-  audience: 'owners' | 'accountants';
+  /**
+   * A seeded example. Shown on the site with a "primer" badge so nobody mistakes it for a real training.
+   */
+  sample?: boolean | null;
+  title: string;
+  /**
+   * The word a learner reads on the card.
+   */
+  kind: 'obuka' | 'seminar' | 'kurs';
+  audience: 'owners' | 'accountants' | 'everyone';
+  /**
+   * Two or three sentences. It is the card and the page lead.
+   */
   summary: string;
+  /**
+   * Who this is for, in their own words.
+   */
+  forWhom?: string | null;
+  /**
+   * One line each. Written as something the learner can do afterwards.
+   */
+  outcomes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The long description, if the summary is not enough.
+   */
   body?: {
     root: {
       type: string;
@@ -1911,17 +1970,67 @@ export interface Course {
     };
     [k: string]: unknown;
   } | null;
-  syllabus?:
+  cover?: (number | null) | Media;
+  /**
+   * Optional. A short video in the video library that opens on the training page.
+   */
+  trailerVideoId?: string | null;
+  /**
+   * Who signs it. Veljko on every training today.
+   */
+  author?: (number | null) | Author;
+  /**
+   * Printed on the Sertifikat as what the training covered.
+   */
+  topics?:
     | {
-        title: string;
-        text?: string | null;
-        duration?: string | null;
+        text: string;
         id?: string | null;
       }[]
     | null;
-  price?: string | null;
-  certificate?: boolean | null;
-  cover?: (number | null) | Media;
+  format: 'self-paced' | 'cohort';
+  /**
+   * The day the group starts. A day in Serbia, not a moment.
+   */
+  startsOn?: string | null;
+  endsOn?: string | null;
+  /**
+   * Empty means no limit. Enrolment stops when the seats are taken.
+   */
+  seatLimit?: number | null;
+  /**
+   * How many hours it is. Printed on the document and shown on the page.
+   */
+  hours?: number | null;
+  pricing: 'free' | 'paid';
+  /**
+   * One net price in dinars, for one seat. PDV is added the way it is everywhere else on the site.
+   */
+  priceNet?: number | null;
+  lessonOrder: 'free' | 'sequential';
+  completion: {
+    rule: 'lessons' | 'test' | 'attendance' | 'combination';
+    /**
+     * Per cent on the final test.
+     */
+    minScore?: number | null;
+    needsLessons?: boolean | null;
+    needsTest?: boolean | null;
+    needsAttendance?: boolean | null;
+  };
+  /**
+   * The graded test at the end. The proctoring level is set on the test itself.
+   */
+  finalTest?: (number | null) | Test;
+  documentKind: 'none' | 'potvrda' | 'sertifikat';
+  /**
+   * Which designed template the Sertifikat is printed from.
+   */
+  certificateTemplate?: (number | null) | CertificateTemplate;
+  /**
+   * On, the Sertifikat waits in the signing queue for Veljko’s card, like a Potvrda. Off, it is issued as soon as it is earned.
+   */
+  requireSignature?: boolean | null;
   /**
    * Left empty, the title and the first paragraph are used.
    */
@@ -1936,6 +2045,154 @@ export interface Course {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * A graded test. The proctoring level is set here, per test.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tests".
+ */
+export interface Test {
+  id: number;
+  title: string;
+  course?: (number | null) | Course;
+  /**
+   * What the test covers and how it works. Shown before it starts.
+   */
+  intro?: string | null;
+  proctoring: '0' | '1' | '2';
+  /**
+   * Per cent needed to pass.
+   */
+  passMark: number;
+  /**
+   * Empty or zero means no limit.
+   */
+  timeLimitMinutes?: number | null;
+  attemptsAllowed: number;
+  /**
+   * How many questions each attempt draws. Empty draws them all.
+   */
+  drawCount?: number | null;
+  /**
+   * Show the right answers once the attempt is graded.
+   */
+  showAnswers?: boolean | null;
+  /**
+   * One question per screen, with no going back.
+   */
+  oneAtATime?: boolean | null;
+  /**
+   * Read from SEB Configuration Tool, under Exam. Leave empty to check only the Config Key.
+   */
+  browserExamKeys?:
+    | {
+        /**
+         * Windows, macOS, iPad.
+         */
+        platform?: string | null;
+        key: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Asked for before SEB will quit. Stored hashed in the published configuration.
+   */
+  quitPassword?: string | null;
+  questions: {
+    type: 'single' | 'multiple' | 'number' | 'text';
+    prompt: string;
+    points: number;
+    options?:
+      | {
+          text: string;
+          correct?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    answerNumber?: number | null;
+    /**
+     * Plus or minus. Zero means exactly.
+     */
+    tolerance?: number | null;
+    /**
+     * Case, accents and extra spaces are ignored when matching.
+     */
+    accepted?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Shown with the right answer, if the test shows answers.
+     */
+    explanation?: string | null;
+    id?: string | null;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Typst templates. "Pregled sa primerom podataka" renders one with sample data.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificateTemplates".
+ */
+export interface CertificateTemplate {
+  id: number;
+  name: string;
+  kind: 'potvrda' | 'sertifikat';
+  /**
+   * The name of a template that ships with the application, such as potvrda or sertifikat. Set, the source below is ignored and the file on disk is used.
+   */
+  builtIn?: string | null;
+  /**
+   * An accent colour for this template, as #RRGGBB. Empty uses Konfirs green. A programme with its own colour needs a colour, not a second template.
+   */
+  accent?: string | null;
+  /**
+   * The Typst document. Its values arrive in sys.inputs.data as JSON; the built-in templates in src/lib/academy/documents/templates show how they are read. Files uploaded as marks are written beside it.
+   */
+  source?: string | null;
+  /**
+   * What the template expects. For your own notes and for the sample preview.
+   */
+  fields?:
+    | {
+        key: string;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Logos, seals, a signature image. Each is written next to the template as its key.
+   */
+  marks?:
+    | {
+        key: string;
+        file: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courseModules".
+ */
+export interface CourseModule {
+  id: number;
+  title: string;
+  course: number | Course;
+  order: number;
+  summary?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One lesson. Written from blocks, previewed as a learner sees it.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lessons".
  */
@@ -1945,7 +2202,6 @@ export interface Lesson {
    * Which host this document belongs to.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  title: string;
   /**
    * The last part of the address. Lower case, words joined by hyphens.
    */
@@ -1954,10 +2210,44 @@ export interface Lesson {
    * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
    */
   placeholderNote?: string | null;
+  title: string;
   course: number | Course;
+  /**
+   * Which module it sits under. Empty puts it before the first module.
+   */
+  module?: (number | null) | CourseModule;
   order: number;
   summary?: string | null;
-  body?: {
+  /**
+   * Roughly how long it takes. Shown next to the title.
+   */
+  durationMinutes?: number | null;
+  /**
+   * Open to everyone, enrolled or not. Give every training one.
+   */
+  preview?: boolean | null;
+  access: 'public' | 'email' | 'subscription';
+  /**
+   * The lesson itself. Text, pictures and animations first; video is one block among them.
+   */
+  body?:
+    | (
+        | LessonTextBlock
+        | LessonImageBlock
+        | LessonAnimationBlock
+        | LessonNoteBlock
+        | LessonCheckBlock
+        | LessonFlashcardsBlock
+        | LessonFileBlock
+        | LessonEmbedBlock
+        | LessonVideoBlock
+        | LessonLiveSessionBlock
+      )[]
+    | null;
+  /**
+   * Not shown to a learner. Notes to yourself about this lesson.
+   */
+  notes?: {
     root: {
       type: string;
       children: {
@@ -1972,10 +2262,303 @@ export interface Lesson {
     };
     [k: string]: unknown;
   } | null;
-  access: 'public' | 'email' | 'subscription';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonTextBlock".
+ */
+export interface LessonTextBlock {
+  /**
+   * Headings, lists and tables. The body of the lesson.
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonImageBlock".
+ */
+export interface LessonImageBlock {
+  items: {
+    image: number | Media;
+    /**
+     * Shown under it. Leave empty if the picture says it itself.
+     */
+    caption?: string | null;
+    /**
+     * What the picture shows, for a reader who cannot see it.
+     */
+    alt?: string | null;
+    id?: string | null;
+  }[];
+  layout: 'single' | 'grid';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonImage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonAnimationBlock".
+ */
+export interface LessonAnimationBlock {
+  source: 'lottie' | 'rive' | 'video';
+  /**
+   * The animation itself. Lottie and Rive play inline; a video loops with no sound and no controls.
+   */
+  file: number | AcademyFile;
+  /**
+   * A still frame. Shown while the animation loads and instead of it when the reader has asked their system for less motion.
+   */
+  poster?: (number | null) | Media;
+  /**
+   * What the animation shows. Required: it is the only text a screen reader gets.
+   */
+  alt: string;
+  /**
+   * Shown under it. Leave empty if the picture says it itself.
+   */
+  caption?: string | null;
+  /**
+   * Off plays it once, with a button to play it again.
+   */
+  loop?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonAnimation';
+}
+/**
+ * Attachments and animations. Served only to an enrolled learner.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academyFiles".
+ */
+export interface AcademyFile {
+  id: number;
+  /**
+   * What it is, for your own list.
+   */
+  title?: string | null;
+  /**
+   * Which training it belongs to. Empty means any lesson may use it.
+   */
+  course?: (number | null) | Course;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonNoteBlock".
+ */
+export interface LessonNoteBlock {
+  tone: 'info' | 'warning' | 'example';
+  title?: string | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonNote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCheckBlock".
+ */
+export interface LessonCheckBlock {
+  /**
+   * A question to think about. It is not graded and nothing is recorded.
+   */
+  prompt: string;
+  kind: 'single' | 'multiple';
+  options: {
+    text: string;
+    correct?: boolean | null;
+    /**
+     * Shown the moment this answer is chosen.
+     */
+    feedback?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonCheck';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonFlashcardsBlock".
+ */
+export interface LessonFlashcardsBlock {
+  title?: string | null;
+  cards: {
+    front: string;
+    back: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonFlashcards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonFileBlock".
+ */
+export interface LessonFileBlock {
+  file: number | AcademyFile;
+  label: string;
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonFile';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonEmbedBlock".
+ */
+export interface LessonEmbedBlock {
+  /**
+   * Only these hosts are allowed: konfirs.com, liro.konfirs.com, akademija.konfirs.com, insights.konfirs.com, intelligence.konfirs.com, docs.google.com, drive.google.com, youtube.com, youtu.be, vimeo.com, player.vimeo.com, codepen.io, observablehq.com, geogebra.org, www.geogebra.org. Anything else is refused on save.
+   */
+  url: string;
+  title: string;
+  /**
+   * Shown under it. Leave empty if the picture says it itself.
+   */
+  caption?: string | null;
+  ratio: '16-9' | '4-3' | '1-1';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonEmbed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonVideoBlock".
+ */
+export interface LessonVideoBlock {
+  /**
+   * The id in the video library. Uploading from here fills it in; it can also be pasted.
+   */
+  videoId: string;
+  title?: string | null;
+  /**
+   * Used for the progress figure. Filled in by the upload.
+   */
+  durationSeconds?: number | null;
+  chapters?:
+    | {
+        /**
+         * Seconds from the start.
+         */
+        at: number;
+        title: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The spoken text, written out. It is shown under the player and it is what search finds.
+   */
+  transcript?: string | null;
+  /**
+   * On, the lesson counts as done when this video is watched to ninety per cent. Off, the reader marks the lesson done themselves.
+   */
+  countsForCompletion?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonVideo';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonLiveSessionBlock".
+ */
+export interface LessonLiveSessionBlock {
+  /**
+   * The session this lesson is about. The join link lives on it, and so does the attendance list.
+   */
+  session: number | LiveSession;
+  /**
+   * What to prepare, what to bring.
+   */
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonLiveSession';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "liveSessions".
+ */
+export interface LiveSession {
+  id: number;
+  title: string;
+  course: number | Course;
+  /**
+   * A moment, not a day: the time matters.
+   */
+  startsAt: string;
+  endsAt?: string | null;
+  /**
+   * Pasted here, or created through Google Calendar when a Workspace key is configured. Only an enrolled learner sees it, and only from thirty minutes before the start.
+   */
+  joinLink?: string | null;
+  /**
+   * The Calendar event, when the link was made through the API.
+   */
+  meetEventId?: string | null;
+  /**
+   * The lesson the recording was added to afterwards.
+   */
+  recordingLesson?: (number | null) | Lesson;
+  /**
+   * Who was there. Tick a box, or import a list of e-mail addresses with the button above.
+   */
+  attendance?:
+    | {
+        user: number | User;
+        present?: boolean | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2066,6 +2649,275 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Attempts, and the queue of the ones a proctor flagged.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testAttempts".
+ */
+export interface TestAttempt {
+  id: number;
+  user: number | User;
+  test: number | Test;
+  enrolment?: (number | null) | Enrolment;
+  status: 'started' | 'submitted' | 'review' | 'accepted' | 'annulled';
+  startedAt: string;
+  /**
+   * Written when the attempt starts. The server reads this, never the browser.
+   */
+  dueAt?: string | null;
+  submittedAt?: string | null;
+  /**
+   * The questions drawn and the order of their options.
+   */
+  drawn?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  answers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  score?: number | null;
+  passed?: boolean | null;
+  proctoring?: {
+    level?: ('0' | '1' | '2') | null;
+    consentAt?: string | null;
+    /**
+     * The exact words the learner agreed to, kept as they were on the day.
+     */
+    consentText?: string | null;
+    userAgent?: string | null;
+    screens?: number | null;
+    displaySurface?: string | null;
+    /**
+     * The Safe Exam Browser keys checked out on every request.
+     */
+    sebVerified?: boolean | null;
+  };
+  /**
+   * What the proctor saw, in order.
+   */
+  events?:
+    | {
+        at: number;
+        flag:
+          | 'no-face'
+          | 'many-faces'
+          | 'looking-away'
+          | 'left-fullscreen'
+          | 'window-hidden'
+          | 'focus-lost'
+          | 'copy'
+          | 'paste'
+          | 'context-menu'
+          | 'screen-share-stopped'
+          | 'second-screen'
+          | 'analysis-unavailable'
+          | 'reloaded';
+        seconds?: number | null;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  review?: {
+    decidedBy?: (number | null) | User;
+    decidedAt?: string | null;
+    reason?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Who is enrolled in what. Created by the site; an admin may add one by hand.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enrolments".
+ */
+export interface Enrolment {
+  id: number;
+  user: number | User;
+  course: number | Course;
+  source: 'free' | 'order' | 'seat' | 'manual';
+  order?: (number | null) | Order;
+  seat?: (number | null) | CourseSeat;
+  status: 'active' | 'completed' | 'cancelled';
+  enrolledAt: string;
+  completedAt?: string | null;
+  /**
+   * Per cent of the lessons done. Recounted when a lesson is finished.
+   */
+  progress?: number | null;
+  /**
+   * Where the player picks up.
+   */
+  lastLesson?: (number | null) | Lesson;
+  /**
+   * Only staff read this.
+   */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  user: number | User;
+  kind: 'subscription' | 'course';
+  plan?: (number | null) | Plan;
+  course?: (number | null) | Course;
+  /**
+   * How many places were bought. One seat row is created for each when the order is marked paid.
+   */
+  seats?: number | null;
+  /**
+   * On once the seats exist, so marking an order paid twice cannot double them.
+   */
+  seatsCreated?: boolean | null;
+  amount: number;
+  currency: string;
+  status: 'issued' | 'paid' | 'cancelled';
+  /**
+   * PF-{year}-{0001}. Generated, never typed.
+   */
+  proformaNumber?: string | null;
+  proformaPdf?: (number | null) | Document;
+  /**
+   * The NBS IPS QR payload, as a string.
+   */
+  ipsQr?: string | null;
+  /**
+   * Eight days from issue, by default.
+   */
+  validUntil?: string | null;
+  paidAt?: string | null;
+  paymentReference?: string | null;
+  /**
+   * The number of the invoice issued through SEF for this order.
+   */
+  invoiceNumber?: string | null;
+  method?: ('transfer' | 'card') | null;
+  provider?: string | null;
+  /**
+   * The provider’s own id for this payment.
+   */
+  providerRef?: string | null;
+  paymentStatus?: ('none' | 'pending' | 'authorised' | 'captured' | 'refused' | 'cancelled' | 'refunded') | null;
+  refundedAt?: string | null;
+  refundedAmount?: number | null;
+  /**
+   * Every callback, kept so a repeated one can be recognised and ignored.
+   */
+  providerEvents?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  requiresFiscalReceipt?: boolean | null;
+  fiscalReceiptRef?: string | null;
+  /**
+   * Attach the receipt here and it is e-mailed to the buyer.
+   */
+  fiscalReceiptFile?: (number | null) | PrivateUpload;
+  fiscalReceiptSentAt?: string | null;
+  buyer?: {
+    name?: string | null;
+    address?: string | null;
+    city?: string | null;
+    pib?: string | null;
+    mb?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plans".
+ */
+export interface Plan {
+  id: number;
+  name: string;
+  /**
+   * The last part of the address. Lower case, words joined by hyphens.
+   */
+  slug: string;
+  /**
+   * In dinars, without VAT.
+   */
+  price: number;
+  period: 'month' | 'year';
+  description: string;
+  features?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  active?: boolean | null;
+  mostChosen?: boolean | null;
+  comingLater?: boolean | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Files sent with a questionnaire. Never public.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privateUploads".
+ */
+export interface PrivateUpload {
+  id: number;
+  /**
+   * The questionnaire this document came with.
+   */
+  lead?: (number | null) | Lead;
+  /**
+   * Set when the sender has an account, so they can see their own files.
+   */
+  owner?: (number | null) | User;
+  /**
+   * Which of the asks this file answers.
+   */
+  askedFor?: ('bruto-bilans' | 'bilans' | 'prijave' | 'ugovor' | 'kartice' | 'other') | null;
+  /**
+   * What the sender called the file. The name on disk is random, so that nothing a browser sends ever reaches a path.
+   */
+  originalName?: string | null;
+  /**
+   * The scan hook is a no-op in v1; the field is here so adding one changes nothing else.
+   */
+  scanStatus?: ('not-scanned' | 'clean' | 'infected' | 'failed') | null;
+  deleteAfter?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * Questionnaires, questions and signups. Answered in writing, within 24 hours.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2114,6 +2966,10 @@ export interface Lead {
   status: 'new' | 'answered' | 'won' | 'lost';
   assignedTo?: (number | null) | User;
   answeredAt?: string | null;
+  /**
+   * Set when this address was told that a training opened.
+   */
+  academyNotifiedAt?: string | null;
   closedAt?: string | null;
   sourceUrl?: string | null;
   utm?:
@@ -2131,34 +2987,145 @@ export interface Lead {
   createdAt: string;
 }
 /**
- * Files sent with a questionnaire. Never public.
+ * Seats bought by a company, and who is sitting in them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "privateUploads".
+ * via the `definition` "courseSeats".
  */
-export interface PrivateUpload {
+export interface CourseSeat {
+  id: number;
+  course: number | Course;
+  order: number | Order;
+  /**
+   * Who paid, and who hands the seats out.
+   */
+  buyer: number | User;
+  /**
+   * Who the seat was offered to. Empty means a seat nobody has been invited to yet.
+   */
+  email?: string | null;
+  /**
+   * Who took it.
+   */
+  user?: (number | null) | User;
+  status: 'free' | 'invited' | 'accepted' | 'revoked';
+  /**
+   * Signs the invitation link. Cleared once the seat is taken.
+   */
+  token?: string | null;
+  invitedAt?: string | null;
+  acceptedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessonProgress".
+ */
+export interface LessonProgress {
+  id: number;
+  enrolment: number | Enrolment;
+  lesson: number | Lesson;
+  status: 'started' | 'completed';
+  videoSeconds?: number | null;
+  watchedSeconds?: number | null;
+  watchedRatio?: number | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Potvrde and Sertifikati. The queue "Za potpis" is the rows with status queued.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificates".
+ */
+export interface Certificate {
   id: number;
   /**
-   * The questionnaire this document came with.
+   * KA-2027-000123. Given when the row is made.
    */
-  lead?: (number | null) | Lead;
+  number?: string | null;
+  kind: 'potvrda' | 'sertifikat';
+  user: number | User;
+  course: number | Course;
+  enrolment?: (number | null) | Enrolment;
   /**
-   * Set when the sender has an account, so they can see their own files.
+   * The name as it is printed. Corrected by reissuing, never by editing a printed file.
    */
-  owner?: (number | null) | User;
+  holderName: string;
   /**
-   * Which of the asks this file answers.
+   * The training’s name on the day it was issued.
    */
-  askedFor?: ('bruto-bilans' | 'bilans' | 'prijave' | 'ugovor' | 'kartice' | 'other') | null;
+  courseTitle?: string | null;
+  hours?: number | null;
   /**
-   * What the sender called the file. The name on disk is random, so that nothing a browser sends ever reaches a path.
+   * Printed on a Sertifikat.
    */
-  originalName?: string | null;
+  topics?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * The scan hook is a no-op in v1; the field is here so adding one changes nothing else.
+   * The date printed on it.
    */
-  scanStatus?: ('not-scanned' | 'clean' | 'infected' | 'failed') | null;
-  deleteAfter?: string | null;
+  issuedOn: string;
+  template?: (number | null) | CertificateTemplate;
+  status: 'queued' | 'issued' | 'revoked' | 'replaced' | 'failed';
+  /**
+   * A Potvrda always does. A Sertifikat only when its training asks for it.
+   */
+  needsSignature?: boolean | null;
+  /**
+   * What went into the ZIP for signing.
+   */
+  unsignedFile?: (number | null) | CertificateFile;
+  /**
+   * What the learner downloads.
+   */
+  file?: (number | null) | CertificateFile;
+  /**
+   * The hash of the issued file.
+   */
+  sha256?: string | null;
+  /**
+   * The hash of the document itself, without the signature. It is the same before and after signing, which is how an uploaded file is matched to what we drew.
+   */
+  contentSha256?: string | null;
+  issuedAt?: string | null;
+  signature?: {
+    signerSubject?: string | null;
+    signerSerial?: string | null;
+    signedAt?: string | null;
+    coversWholeDocument?: boolean | null;
+    contentMatched?: boolean | null;
+  };
+  revocation?: {
+    at?: string | null;
+    reason?: string | null;
+    by?: (number | null) | User;
+  };
+  /**
+   * The number this one supersedes, after a name correction.
+   */
+  replaces?: (number | null) | Certificate;
+  renderError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificateFiles".
+ */
+export interface CertificateFile {
+  id: number;
+  /**
+   * The hash of these exact bytes.
+   */
+  sha256?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2172,34 +3139,62 @@ export interface PrivateUpload {
   focalY?: number | null;
 }
 /**
+ * Questions from learners. Answering one e-mails the learner.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "plans".
+ * via the `definition` "lessonQuestions".
  */
-export interface Plan {
+export interface LessonQuestion {
   id: number;
-  name: string;
+  lesson: number | Lesson;
+  course?: (number | null) | Course;
+  user: number | User;
+  question: string;
+  askedAt?: string | null;
+  answer?: string | null;
+  answeredAt?: string | null;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * On, the question and the answer are shown under the lesson to every learner.
    */
-  slug: string;
-  /**
-   * In dinars, without VAT.
-   */
-  price: number;
-  period: 'month' | 'year';
-  description: string;
-  features?:
-    | {
-        item: string;
-        id?: string | null;
-      }[]
-    | null;
-  active?: boolean | null;
-  mostChosen?: boolean | null;
-  comingLater?: boolean | null;
-  order?: number | null;
+  published?: boolean | null;
+  notified?: boolean | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Camera and screen of a watched test. Deleted by the retention job.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "proctorRecordings".
+ */
+export interface ProctorRecording {
+  id: number;
+  attempt: number | TestAttempt;
+  stream: 'camera' | 'screen' | 'face';
+  /**
+   * Seconds from the start of the attempt, so the timeline can jump here.
+   */
+  offsetSeconds?: number | null;
+  deleteAfter?: string | null;
+  /**
+   * AES-256-GCM. The key never leaves the server.
+   */
+  encryption?: {
+    algorithm?: string | null;
+    iv?: string | null;
+    tag?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2218,44 +3213,6 @@ export interface Subscription {
    */
   activatedBy?: (number | null) | User;
   notes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders".
- */
-export interface Order {
-  id: number;
-  user: number | User;
-  plan: number | Plan;
-  amount: number;
-  currency: string;
-  status: 'issued' | 'paid' | 'cancelled';
-  /**
-   * PF-{year}-{0001}. Generated, never typed.
-   */
-  proformaNumber?: string | null;
-  proformaPdf?: (number | null) | Document;
-  /**
-   * The NBS IPS QR payload, as a string.
-   */
-  ipsQr?: string | null;
-  /**
-   * Eight days from issue, by default.
-   */
-  validUntil?: string | null;
-  paidAt?: string | null;
-  paymentReference?: string | null;
-  requiresFiscalReceipt?: boolean | null;
-  fiscalReceiptRef?: string | null;
-  buyer?: {
-    name?: string | null;
-    address?: string | null;
-    city?: string | null;
-    pib?: string | null;
-    mb?: string | null;
-  };
   updatedAt: string;
   createdAt: string;
 }
@@ -2319,7 +3276,14 @@ export interface UserEvent {
     | 'order_placed'
     | 'subscription_activated'
     | 'liro_demo_opened'
-    | 'upitnik_submitted';
+    | 'upitnik_submitted'
+    | 'course_enrolled'
+    | 'lesson_started'
+    | 'lesson_completed'
+    | 'video_progress'
+    | 'test_started'
+    | 'test_submitted'
+    | 'certificate_issued';
   user?: (number | null) | User;
   /**
    * A hash of the visit, not of the person. Deleted after thirty days.
@@ -2462,7 +3426,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'exchange-rates' | 'company-register';
+        taskSlug: 'inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep';
         taskID: string;
         input?:
           | {
@@ -2495,7 +3459,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'exchange-rates' | 'company-register') | null;
+  taskSlug?: ('inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2583,8 +3547,60 @@ export interface PayloadLockedDocument {
         value: number | Course;
       } | null)
     | ({
+        relationTo: 'courseModules';
+        value: number | CourseModule;
+      } | null)
+    | ({
         relationTo: 'lessons';
         value: number | Lesson;
+      } | null)
+    | ({
+        relationTo: 'liveSessions';
+        value: number | LiveSession;
+      } | null)
+    | ({
+        relationTo: 'tests';
+        value: number | Test;
+      } | null)
+    | ({
+        relationTo: 'testAttempts';
+        value: number | TestAttempt;
+      } | null)
+    | ({
+        relationTo: 'enrolments';
+        value: number | Enrolment;
+      } | null)
+    | ({
+        relationTo: 'lessonProgress';
+        value: number | LessonProgress;
+      } | null)
+    | ({
+        relationTo: 'courseSeats';
+        value: number | CourseSeat;
+      } | null)
+    | ({
+        relationTo: 'certificates';
+        value: number | Certificate;
+      } | null)
+    | ({
+        relationTo: 'certificateTemplates';
+        value: number | CertificateTemplate;
+      } | null)
+    | ({
+        relationTo: 'lessonQuestions';
+        value: number | LessonQuestion;
+      } | null)
+    | ({
+        relationTo: 'academyFiles';
+        value: number | AcademyFile;
+      } | null)
+    | ({
+        relationTo: 'certificateFiles';
+        value: number | CertificateFile;
+      } | null)
+    | ({
+        relationTo: 'proctorRecordings';
+        value: number | ProctorRecording;
       } | null)
     | ({
         relationTo: 'users';
@@ -3719,23 +4735,51 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface CoursesSelect<T extends boolean = true> {
   site?: T;
-  title?: T;
   slug?: T;
   placeholderNote?: T;
+  sample?: T;
+  title?: T;
+  kind?: T;
   audience?: T;
   summary?: T;
-  body?: T;
-  syllabus?:
+  forWhom?: T;
+  outcomes?:
     | T
     | {
-        title?: T;
         text?: T;
-        duration?: T;
         id?: T;
       };
-  price?: T;
-  certificate?: T;
+  body?: T;
   cover?: T;
+  trailerVideoId?: T;
+  author?: T;
+  topics?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  format?: T;
+  startsOn?: T;
+  endsOn?: T;
+  seatLimit?: T;
+  hours?: T;
+  pricing?: T;
+  priceNet?: T;
+  lessonOrder?: T;
+  completion?:
+    | T
+    | {
+        rule?: T;
+        minScore?: T;
+        needsLessons?: T;
+        needsTest?: T;
+        needsAttendance?: T;
+      };
+  finalTest?: T;
+  documentKind?: T;
+  certificateTemplate?: T;
+  requireSignature?: T;
   seo?:
     | T
     | {
@@ -3750,21 +4794,518 @@ export interface CoursesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courseModules_select".
+ */
+export interface CourseModulesSelect<T extends boolean = true> {
+  title?: T;
+  course?: T;
+  order?: T;
+  summary?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lessons_select".
  */
 export interface LessonsSelect<T extends boolean = true> {
   site?: T;
-  title?: T;
   slug?: T;
   placeholderNote?: T;
+  title?: T;
   course?: T;
+  module?: T;
   order?: T;
   summary?: T;
-  body?: T;
+  durationMinutes?: T;
+  preview?: T;
   access?: T;
+  body?:
+    | T
+    | {
+        lessonText?: T | LessonTextBlockSelect<T>;
+        lessonImage?: T | LessonImageBlockSelect<T>;
+        lessonAnimation?: T | LessonAnimationBlockSelect<T>;
+        lessonNote?: T | LessonNoteBlockSelect<T>;
+        lessonCheck?: T | LessonCheckBlockSelect<T>;
+        lessonFlashcards?: T | LessonFlashcardsBlockSelect<T>;
+        lessonFile?: T | LessonFileBlockSelect<T>;
+        lessonEmbed?: T | LessonEmbedBlockSelect<T>;
+        lessonVideo?: T | LessonVideoBlockSelect<T>;
+        lessonLiveSession?: T | LessonLiveSessionBlockSelect<T>;
+      };
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonTextBlock_select".
+ */
+export interface LessonTextBlockSelect<T extends boolean = true> {
+  body?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonImageBlock_select".
+ */
+export interface LessonImageBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        alt?: T;
+        id?: T;
+      };
+  layout?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonAnimationBlock_select".
+ */
+export interface LessonAnimationBlockSelect<T extends boolean = true> {
+  source?: T;
+  file?: T;
+  poster?: T;
+  alt?: T;
+  caption?: T;
+  loop?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonNoteBlock_select".
+ */
+export interface LessonNoteBlockSelect<T extends boolean = true> {
+  tone?: T;
+  title?: T;
+  body?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCheckBlock_select".
+ */
+export interface LessonCheckBlockSelect<T extends boolean = true> {
+  prompt?: T;
+  kind?: T;
+  options?:
+    | T
+    | {
+        text?: T;
+        correct?: T;
+        feedback?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonFlashcardsBlock_select".
+ */
+export interface LessonFlashcardsBlockSelect<T extends boolean = true> {
+  title?: T;
+  cards?:
+    | T
+    | {
+        front?: T;
+        back?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonFileBlock_select".
+ */
+export interface LessonFileBlockSelect<T extends boolean = true> {
+  file?: T;
+  label?: T;
+  note?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonEmbedBlock_select".
+ */
+export interface LessonEmbedBlockSelect<T extends boolean = true> {
+  url?: T;
+  title?: T;
+  caption?: T;
+  ratio?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonVideoBlock_select".
+ */
+export interface LessonVideoBlockSelect<T extends boolean = true> {
+  videoId?: T;
+  title?: T;
+  durationSeconds?: T;
+  chapters?:
+    | T
+    | {
+        at?: T;
+        title?: T;
+        id?: T;
+      };
+  transcript?: T;
+  countsForCompletion?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonLiveSessionBlock_select".
+ */
+export interface LessonLiveSessionBlockSelect<T extends boolean = true> {
+  session?: T;
+  note?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "liveSessions_select".
+ */
+export interface LiveSessionsSelect<T extends boolean = true> {
+  title?: T;
+  course?: T;
+  startsAt?: T;
+  endsAt?: T;
+  joinLink?: T;
+  meetEventId?: T;
+  recordingLesson?: T;
+  attendance?:
+    | T
+    | {
+        user?: T;
+        present?: T;
+        note?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tests_select".
+ */
+export interface TestsSelect<T extends boolean = true> {
+  title?: T;
+  course?: T;
+  intro?: T;
+  proctoring?: T;
+  passMark?: T;
+  timeLimitMinutes?: T;
+  attemptsAllowed?: T;
+  drawCount?: T;
+  showAnswers?: T;
+  oneAtATime?: T;
+  browserExamKeys?:
+    | T
+    | {
+        platform?: T;
+        key?: T;
+        id?: T;
+      };
+  quitPassword?: T;
+  questions?:
+    | T
+    | {
+        type?: T;
+        prompt?: T;
+        points?: T;
+        options?:
+          | T
+          | {
+              text?: T;
+              correct?: T;
+              id?: T;
+            };
+        answerNumber?: T;
+        tolerance?: T;
+        accepted?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        explanation?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testAttempts_select".
+ */
+export interface TestAttemptsSelect<T extends boolean = true> {
+  user?: T;
+  test?: T;
+  enrolment?: T;
+  status?: T;
+  startedAt?: T;
+  dueAt?: T;
+  submittedAt?: T;
+  drawn?: T;
+  answers?: T;
+  score?: T;
+  passed?: T;
+  proctoring?:
+    | T
+    | {
+        level?: T;
+        consentAt?: T;
+        consentText?: T;
+        userAgent?: T;
+        screens?: T;
+        displaySurface?: T;
+        sebVerified?: T;
+      };
+  events?:
+    | T
+    | {
+        at?: T;
+        flag?: T;
+        seconds?: T;
+        detail?: T;
+        id?: T;
+      };
+  review?:
+    | T
+    | {
+        decidedBy?: T;
+        decidedAt?: T;
+        reason?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enrolments_select".
+ */
+export interface EnrolmentsSelect<T extends boolean = true> {
+  user?: T;
+  course?: T;
+  source?: T;
+  order?: T;
+  seat?: T;
+  status?: T;
+  enrolledAt?: T;
+  completedAt?: T;
+  progress?: T;
+  lastLesson?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessonProgress_select".
+ */
+export interface LessonProgressSelect<T extends boolean = true> {
+  enrolment?: T;
+  lesson?: T;
+  status?: T;
+  videoSeconds?: T;
+  watchedSeconds?: T;
+  watchedRatio?: T;
+  startedAt?: T;
+  completedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courseSeats_select".
+ */
+export interface CourseSeatsSelect<T extends boolean = true> {
+  course?: T;
+  order?: T;
+  buyer?: T;
+  email?: T;
+  user?: T;
+  status?: T;
+  token?: T;
+  invitedAt?: T;
+  acceptedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificates_select".
+ */
+export interface CertificatesSelect<T extends boolean = true> {
+  number?: T;
+  kind?: T;
+  user?: T;
+  course?: T;
+  enrolment?: T;
+  holderName?: T;
+  courseTitle?: T;
+  hours?: T;
+  topics?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  issuedOn?: T;
+  template?: T;
+  status?: T;
+  needsSignature?: T;
+  unsignedFile?: T;
+  file?: T;
+  sha256?: T;
+  contentSha256?: T;
+  issuedAt?: T;
+  signature?:
+    | T
+    | {
+        signerSubject?: T;
+        signerSerial?: T;
+        signedAt?: T;
+        coversWholeDocument?: T;
+        contentMatched?: T;
+      };
+  revocation?:
+    | T
+    | {
+        at?: T;
+        reason?: T;
+        by?: T;
+      };
+  replaces?: T;
+  renderError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificateTemplates_select".
+ */
+export interface CertificateTemplatesSelect<T extends boolean = true> {
+  name?: T;
+  kind?: T;
+  builtIn?: T;
+  accent?: T;
+  source?: T;
+  fields?:
+    | T
+    | {
+        key?: T;
+        note?: T;
+        id?: T;
+      };
+  marks?:
+    | T
+    | {
+        key?: T;
+        file?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessonQuestions_select".
+ */
+export interface LessonQuestionsSelect<T extends boolean = true> {
+  lesson?: T;
+  course?: T;
+  user?: T;
+  question?: T;
+  askedAt?: T;
+  answer?: T;
+  answeredAt?: T;
+  published?: T;
+  notified?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academyFiles_select".
+ */
+export interface AcademyFilesSelect<T extends boolean = true> {
+  title?: T;
+  course?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificateFiles_select".
+ */
+export interface CertificateFilesSelect<T extends boolean = true> {
+  sha256?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "proctorRecordings_select".
+ */
+export interface ProctorRecordingsSelect<T extends boolean = true> {
+  attempt?: T;
+  stream?: T;
+  offsetSeconds?: T;
+  deleteAfter?: T;
+  encryption?:
+    | T
+    | {
+        algorithm?: T;
+        iv?: T;
+        tag?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3866,6 +5407,7 @@ export interface LeadsSelect<T extends boolean = true> {
   status?: T;
   assignedTo?: T;
   answeredAt?: T;
+  academyNotifiedAt?: T;
   closedAt?: T;
   sourceUrl?: T;
   utm?: T;
@@ -3942,7 +5484,11 @@ export interface SubscriptionsSelect<T extends boolean = true> {
  */
 export interface OrdersSelect<T extends boolean = true> {
   user?: T;
+  kind?: T;
   plan?: T;
+  course?: T;
+  seats?: T;
+  seatsCreated?: T;
   amount?: T;
   currency?: T;
   status?: T;
@@ -3952,8 +5498,18 @@ export interface OrdersSelect<T extends boolean = true> {
   validUntil?: T;
   paidAt?: T;
   paymentReference?: T;
+  invoiceNumber?: T;
+  method?: T;
+  provider?: T;
+  providerRef?: T;
+  paymentStatus?: T;
+  refundedAt?: T;
+  refundedAmount?: T;
+  providerEvents?: T;
   requiresFiscalReceipt?: T;
   fiscalReceiptRef?: T;
+  fiscalReceiptFile?: T;
+  fiscalReceiptSentAt?: T;
   buyer?:
     | T
     | {
@@ -4411,6 +5967,59 @@ export interface Billing {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academy".
+ */
+export interface Academy {
+  id: number;
+  /**
+   * What is recorded, why, and for how long, in plain words. A Level 1 or Level 2 test cannot be published while this is empty. [PLACEHOLDER] until Veljko writes it.
+   */
+  proctoringConsent?: string | null;
+  /**
+   * The paragraph for the privacy notice about watched tests.
+   */
+  proctoringPrivacy?: string | null;
+  /**
+   * Refunds and the right to withdraw. Shown on the checkout. Empty, the page says the terms are given in writing on request.
+   */
+  refundTerms?: string | null;
+  /**
+   * How many days a camera or screen recording is kept. There is no default: a promise nobody made is not a promise we keep. A Level 1 or Level 2 test cannot be published while this is empty.
+   */
+  retentionDays?: number | null;
+  /**
+   * The subject line of Veljko’s qualified certificate, as the signing tool prints it. The upload step refuses a PDF signed by anybody else.
+   */
+  signerSubject?: string | null;
+  /**
+   * The certificate’s serial number, if you have it. Checked when it is set.
+   */
+  signerSerial?: string | null;
+  /**
+   * The name printed under the signature line.
+   */
+  signatureName?: string | null;
+  /**
+   * The title printed under the name.
+   */
+  signatureTitle?: string | null;
+  /**
+   * Printed in the author box and on the document.
+   */
+  membershipNumber?: string | null;
+  /**
+   * The letters a document number starts with: KA-2027-000123.
+   */
+  numberPrefix?: string | null;
+  /**
+   * Konfirs’s LinkedIn company id, so "Dodaj na LinkedIn" attaches the certificate to the right company. Empty, the link still works without it.
+   */
+  linkedinOrganisationId?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -4611,6 +6220,26 @@ export interface BillingSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academy_select".
+ */
+export interface AcademySelect<T extends boolean = true> {
+  proctoringConsent?: T;
+  proctoringPrivacy?: T;
+  refundTerms?: T;
+  retentionDays?: T;
+  signerSubject?: T;
+  signerSerial?: T;
+  signatureName?: T;
+  signatureTitle?: T;
+  membershipNumber?: T;
+  numberPrefix?: T;
+  linkedinOrganisationId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -4651,6 +6280,28 @@ export interface TaskCompanyRegister {
     snapshot?: string | null;
     written?: number | null;
     removed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProctor-cleanup".
+ */
+export interface TaskProctorCleanup {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
+    failed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskExam-sweep".
+ */
+export interface TaskExamSweep {
+  input?: unknown;
+  output: {
+    closed?: number | null;
+    failed?: number | null;
   };
 }
 /**

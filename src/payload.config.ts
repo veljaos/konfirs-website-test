@@ -27,8 +27,22 @@ export default buildConfig({
           path: '/izvestaji',
           exact: true,
         },
+        review: {
+          Component: '@/payload/views/review#default',
+          path: '/pregled',
+          exact: true,
+        },
+        signing: {
+          Component: '@/payload/views/signing#default',
+          path: '/za-potpis',
+          exact: true,
+        },
       },
-      afterNavLinks: ['@/payload/views/reports-link#ReportsLink'],
+      afterNavLinks: [
+        '@/payload/views/reports-link#ReportsLink',
+        '@/payload/views/review-link#ReviewLink',
+        '@/payload/views/signing-link#SigningLink',
+      ],
     },
   },
   collections,

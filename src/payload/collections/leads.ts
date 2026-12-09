@@ -92,6 +92,18 @@ export const Leads: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     { name: 'answeredAt', type: 'date', admin: { position: 'sidebar' } },
+    {
+      // Akademija's waitlist. An `academy-interest` lead is written to once,
+      // when a training is published; the date is what stops a second
+      // publish of the same training from sending the message again.
+      name: 'academyNotifiedAt',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Set when this address was told that a training opened.',
+      },
+    },
     { name: 'closedAt', type: 'date', admin: { position: 'sidebar', readOnly: true } },
     {
       type: 'collapsible',

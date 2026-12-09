@@ -38,6 +38,13 @@ export const PUBLIC_PAGES: Address[] = [
   { site: 'insights', path: '/kako-citati-bilans' },
   { site: 'akademija', path: '/' },
   { site: 'akademija', path: '/kursevi' },
+  { site: 'akademija', path: '/kursevi/citanje-bilansa-za-vlasnike' },
+  { site: 'akademija', path: '/kursevi/poreski-postupak-u-praksi' },
+  {
+    site: 'akademija',
+    path: '/kursevi/citanje-bilansa-za-vlasnike/citanje-bilansa-za-vlasnike-uvod',
+  },
+  { site: 'akademija', path: '/provera' },
 ];
 
 /** Behind the sign-in, so they need the signed-in fixture. */
@@ -48,6 +55,9 @@ export const MEMBER_PAGES: Address[] = [
   { site: 'www', path: '/nalog/preuzimanja' },
   { site: 'www', path: '/nalog/upiti' },
   { site: 'www', path: '/nalog/2fa' },
+  { site: 'akademija', path: '/nalog/obuke' },
+  { site: 'akademija', path: '/kupovina/poreski-postupak-u-praksi' },
+  { site: 'akademija', path: '/ispit/citanje-bilansa-za-vlasnike' },
 ];
 
 const PORT = process.env.E2E_PORT ?? '3000';

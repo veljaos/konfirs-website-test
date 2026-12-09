@@ -1,0 +1,207 @@
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { Alert } from '@/components/ui/alert';
+import { PageHeading } from '@/components/content/page-heading';
+import { applyScript } from '@/lib/i18n/script';
+import { localePath } from '@/lib/i18n/paths';
+import type { Locale } from '@/lib/i18n/locales';
+import { listTrainings } from '@/lib/academy/data';
+import { TRAINING_KINDS } from '@/lib/academy/model';
+import type { SiteKey } from '@/lib/site';
+import { requestContext } from '@/lib/request-context';
+import { TrainingCard, type TrainingCardData } from './training-card';
+
+/**
+ * The catalogue: every published training, with three filters.
+ *
+ * It is a component rather than a page because it is the Akademija home as
+ * well as the address `/kursevi`. The filters are links rather than a form,
+ * so a filtered catalogue is a page somebody can send to somebody else, and
+ * so the whole thing works with no JavaScript.
+ */
+export async function Catalogue({
+  site,
+  locale,
+  query,
+  heading = true,
+}: {
+  site: SiteKey;
+  locale: Locale;
+  query: Record<string, string | string[] | undefined>;
+  heading?: boolean;
+}) {
+  const t = await getTranslations('academy');
+  const { script } = await requestContext();
+
+  const askedKind = pick(query.vrsta);
+  const kind = TRAINING_KINDS.includes(askedKind as never) ? askedKind : null;
+  const askedPrice = pick(query.cena);
+  const pricing = askedPrice === 'free' || askedPrice === 'paid' ? askedPrice : null;
+  const startingSoon = pick(query.pocetak) === 'soon';
+
+  const rows = await listTrainings({
+    site,
+    locale,
+    filter: { kind, pricing, startingSoon },
+  });
+  const trainings = applyScript(rows, locale, script) as Record<string, unknown>[];
+
+  const base = localePath('/kursevi', locale);
+  const link = (next: Record<string, string | null>) => {
+    const params = new URLSearchParams();
+    const current = { vrsta: kind, cena: pricing, pocetak: startingSoon ? 'soon' : null, ...next };
+    for (const [key, value] of Object.entries(current)) if (value) params.set(key, value);
+    const search = params.toString();
+    return search ? `${base}?${search}` : base;
+  };
+
+  const kindLabel = (value: string) =>
+    value === 'obuka' ? t('kindObuka') : value === 'seminar' ? t('kindSeminar') : t('kindKurs');
+  const audienceLabel = (value: string) =>
+    value === 'accountants'
+      ? t('audienceAccountants')
+      : value === 'everyone'
+        ? t('audienceEveryone')
+        : t('audienceOwners');
+  const documentLabel = (value: string) =>
+    value === 'potvrda'
+      ? t('documentPotvrda')
+      : value === 'sertifikat'
+        ? t('documentSertifikat')
+        : null;
+
+  const filtered = Boolean(kind || pricing || startingSoon);
+
+  return (
+    <div className="section">
+      <div className="container-site">
+        {heading ? (
+          <div className="measure">
+            <PageHeading>{t('title')}</PageHeading>
+            <p className="text-ink-body mt-4 text-lg">{t('lead')}</p>
+          </div>
+        ) : null}
+
+        <nav className="mt-8 flex flex-col gap-3" aria-label={t('catalogue')}>
+          <Row label={t('filterKind')}>
+            <Chip href={link({ vrsta: null })} active={!kind}>
+              {t('filterAll')}
+            </Chip>
+            {TRAINING_KINDS.map((value) => (
+              <Chip key={value} href={link({ vrsta: value })} active={kind === value}>
+                {kindLabel(value)}
+              </Chip>
+            ))}
+          </Row>
+          <Row label={t('filterPrice')}>
+            <Chip href={link({ cena: null })} active={!pricing}>
+              {t('filterAll')}
+            </Chip>
+            <Chip href={link({ cena: 'free' })} active={pricing === 'free'}>
+              {t('free')}
+            </Chip>
+            <Chip href={link({ cena: 'paid' })} active={pricing === 'paid'}>
+              {t('paid')}
+            </Chip>
+          </Row>
+          <Row label={t('filterStart')}>
+            <Chip href={link({ pocetak: null })} active={!startingSoon}>
+              {t('filterAll')}
+            </Chip>
+            <Chip href={link({ pocetak: 'soon' })} active={startingSoon}>
+              {t('startingSoon')}
+            </Chip>
+          </Row>
+        </nav>
+
+        {/*
+         * The cards carry their own titles, which are headings, so the list
+         * needs one above them: without it a reader jumping by heading goes
+         * from the page's title straight into a training's. It is not drawn,
+         * because the filters above it already say what the list is.
+         */}
+        <h2 className="sr-only">{t('catalogueList')}</h2>
+
+        {trainings.length ? (
+          <ul className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {trainings.map((row) => {
+              const training: TrainingCardData = {
+                slug: String(row.slug ?? ''),
+                title: String(row.title ?? ''),
+                summary: String(row.summary ?? ''),
+                kind: String(row.kind ?? 'kurs'),
+                audience: String(row.audience ?? 'owners'),
+                format: String(row.format ?? 'self-paced'),
+                pricing: String(row.pricing ?? 'free'),
+                priceNet: typeof row.priceNet === 'number' ? row.priceNet : null,
+                startsOn: typeof row.startsOn === 'string' ? row.startsOn : null,
+                hours: typeof row.hours === 'number' ? row.hours : null,
+                documentKind: String(row.documentKind ?? 'none'),
+                sample: row.sample === true,
+              };
+              return (
+                <TrainingCard
+                  key={training.slug}
+                  training={training}
+                  locale={locale}
+                  labels={{
+                    kind: kindLabel(training.kind),
+                    audience: audienceLabel(training.audience),
+                    free: t('priceFree'),
+                    startsOn: (date) => t('startsOn', { date }),
+                    selfPaced: t('selfPaced'),
+                    hours: (count) => t('hours', { count }),
+                    document: documentLabel(training.documentKind),
+                    sample: t('sample'),
+                    priceNet: (amount) => t('priceNet', { amount }),
+                    priceOpen: t('priceOpen'),
+                  }}
+                />
+              );
+            })}
+          </ul>
+        ) : (
+          <Alert tone="info" title={filtered ? t('emptyFiltered') : t('empty')} className="mt-10" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function pick(value: string | string[] | undefined): string | null {
+  const first = Array.isArray(value) ? value[0] : value;
+  return typeof first === 'string' && first ? first : null;
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-small text-ink-muted w-20 shrink-0">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Chip({
+  href,
+  active,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? 'page' : undefined}
+      className={
+        active
+          ? 'border-accent bg-accent-soft text-small rounded-full border px-4 py-2 font-medium'
+          : 'border-border text-small hover:bg-surface-sunken rounded-full border px-4 py-2'
+      }
+    >
+      {children}
+    </Link>
+  );
+}

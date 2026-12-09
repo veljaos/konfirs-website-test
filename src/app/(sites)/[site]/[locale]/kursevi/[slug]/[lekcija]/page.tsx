@@ -2,42 +2,42 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { Paywall } from '@/components/access/paywall';
-import { Prose } from '@/components/content/prose';
-import { JsonLdScript } from '@/components/seo/json-ld';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
-import { accessVerdict } from '@/lib/access';
+import { LessonBody } from '@/components/academy/lesson-body';
+import { PlayerSidebar } from '@/components/academy/player-sidebar';
+import { MarkLessonDone } from '@/components/academy/lesson-actions';
+import { AskForm } from '@/components/academy/ask-form';
 import { currentViewer } from '@/lib/auth/viewer';
+import {
+  doneLessonIds,
+  enrolmentFor,
+  lessonBySlug,
+  progressByLesson,
+  programme,
+  trainingBySlug,
+} from '@/lib/academy/data';
+import { unlocked } from '@/lib/academy/completion';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
-import { docBySlug, listByCollection } from '@/lib/payload/queries';
+import { payloadClient } from '@/lib/payload/client';
 import { requestContext } from '@/lib/request-context';
-import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
-import { pageMetadata } from '@/lib/seo/metadata';
-import { requireRoute, serves } from '@/lib/routes';
+import { requireRoute } from '@/lib/routes';
 import { isSiteKey } from '@/lib/site';
+import { currentInstant } from '@/lib/time/day';
 
-export const revalidate = 3600;
-
-interface LessonRow {
-  id: string | number;
-  slug?: string;
-  title?: string;
-  summary?: string;
-  order?: number;
-  access?: 'public' | 'email' | 'subscription';
-  body?: unknown;
-}
+export const dynamic = 'force-dynamic';
 
 /**
- * One lesson, as a page.
+ * One lesson, with the programme beside it.
  *
- * That is the whole of the learning system in v1: a lesson is text with an
- * access level, and the first of each course is open so that anybody can see
- * what the writing is like before paying for the rest. A lesson a reader may
- * not have is not rendered at all, so its text is not in the page source
- * either; the summary above the wall is what they get.
+ * What a reader gets depends on three things, and they are checked in this
+ * order: whether the lesson is a preview (anybody), whether they are enrolled
+ * (everything), and whether the training unlocks lessons one at a time (the
+ * lesson before this one has to be done). Nothing about a video is loaded for
+ * a lesson that has none.
  */
 export default async function LessonPage({
   params,
@@ -48,116 +48,213 @@ export default async function LessonPage({
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'kursevi');
 
-  const { script } = await requestContext();
-  const course = await docBySlug('courses', slug, locale, site);
+  const course = await trainingBySlug(slug, locale, site);
   if (!course) notFound();
 
-  const found = await docBySlug('lessons', lekcija, locale, site);
+  const found = await lessonBySlug(course.id, lekcija, locale);
   if (!found) notFound();
 
-  // A lesson is reached through its course: another course's lesson under
-  // this path would be the same text at two addresses.
-  const belongsTo = found.course;
-  const courseId = typeof belongsTo === 'object' ? (belongsTo as { id?: unknown }).id : belongsTo;
-  if (String(courseId) !== String(course.id)) notFound();
-
-  const lesson = applyScript(found, locale, script) as unknown as LessonRow;
-  const courseRow = applyScript(course, locale, script) as Record<string, unknown>;
-
-  const t = await getTranslations('courses');
-  const wall = await getTranslations('paywall');
-
+  const { script } = await requestContext();
+  const lesson = applyScript(found, locale, script) as Record<string, unknown>;
+  const t = await getTranslations('academy');
   const viewer = await currentViewer();
-  const verdict = accessVerdict(viewer, found as { access?: 'public' | 'email' | 'subscription' });
+  const staff = viewer?.roles.some((role) => role === 'admin' || role === 'editor') ?? false;
 
-  const siblings = await listByCollection('lessons', {
-    locale,
-    limit: 100,
-    sort: 'order',
-    where: { course: { equals: course.id } },
-  });
-  const order = (siblings.docs as unknown as LessonRow[]).map((row) => String(row.slug ?? ''));
-  const at = order.indexOf(lekcija);
-  const previous = at > 0 ? order[at - 1] : undefined;
-  const next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
+  const enrolment = viewer ? await enrolmentFor(viewer.id, course.id) : null;
+  const plan = await programme(course.id, locale);
+  const doneIds = enrolment ? await doneLessonIds(enrolment.id) : new Set<string>();
+  const progress = enrolment ? await progressByLesson(enrolment.id) : new Map();
 
-  const coursePath = localePath(`/kursevi/${slug}`, locale);
+  const preview = lesson.preview === true;
+  const enrolled = Boolean(enrolment);
+  if (!preview && !enrolled && !staff) {
+    // Not readable. The training page says what to do about it, so that is
+    // where a reader is sent rather than to a wall.
+    return <Locked slug={slug} locale={locale} title={String(lesson.title ?? '')} />;
+  }
+
+  const ids = plan.lessons.map((row) => row.id);
+  const index = ids.indexOf(String(found.id));
+  const sequential = course.lessonOrder === 'sequential';
+  if (!preview && !staff && !unlocked({ sequential, index, doneIds, lessonIds: ids })) {
+    return <Locked slug={slug} locale={locale} title={String(lesson.title ?? '')} sequential />;
+  }
+
+  const blocks = Array.isArray(lesson.body) ? (lesson.body as Record<string, unknown>[]) : [];
+  const hasCountingVideo = blocks.some(
+    (block) => block.blockType === 'lessonVideo' && block.countsForCompletion !== false,
+  );
+  const mine = progress.get(String(found.id));
+  const done = doneIds.has(String(found.id));
+
+  const previous = index > 0 ? plan.lessons[index - 1] : undefined;
+  const next = index >= 0 && index < plan.lessons.length - 1 ? plan.lessons[index + 1] : undefined;
+  const percent = Number(enrolment?.progress ?? 0);
+
+  const answers = await publishedAnswers(found.id);
 
   return (
     <div className="section">
       <div className="container-site">
-        <JsonLdScript
-          data={breadcrumbJsonLd(
-            [
-              { label: t('title'), path: '/kursevi' },
-              { label: String(courseRow.title ?? ''), path: `/kursevi/${slug}` },
-              { label: String(lesson.title ?? ''), path: `/kursevi/${slug}/${lekcija}` },
-            ],
-            site,
-            locale,
-          )}
-        />
-
-        <div className="measure">
-          <p className="text-sm">
-            <Link href={coursePath} className="text-accent-text underline underline-offset-4">
-              {String(courseRow.title ?? '')}
-            </Link>
-          </p>
-          <PageHeading className="mt-2">{String(lesson.title ?? '')}</PageHeading>
-          {at >= 0 ? (
-            <p className="mt-2 text-sm text-ink-body">
-              {t('lessonOf', { current: at + 1, total: order.length })}
+        <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-28 lg:self-start">
+            <p className="text-small text-ink-muted">
+              <Link
+                href={localePath(`/kursevi/${slug}`, locale)}
+                className="underline-offset-4 hover:underline"
+              >
+                {String(course.title ?? '')}
+              </Link>
             </p>
-          ) : null}
-          {lesson.summary ? <p className="mt-4 text-lg text-ink-body">{lesson.summary}</p> : null}
+            <div className="mt-4">
+              <PlayerSidebar
+                programme={plan}
+                courseSlug={slug}
+                currentLessonId={String(found.id)}
+                locale={locale}
+                sequential={sequential}
+                doneIds={doneIds}
+                percent={percent}
+                labels={{
+                  progress: t('progress'),
+                  done: t('markedDone'),
+                  locked: t('lockedLesson'),
+                  programme: t('programme'),
+                }}
+              />
+            </div>
+          </aside>
+
+          <article className="min-w-0">
+            <p className="text-small text-ink-muted">
+              {t('lessonOf', { current: index + 1, total: plan.lessons.length })}
+            </p>
+            <PageHeading className="mt-2">{String(lesson.title ?? '')}</PageHeading>
+            {lesson.summary ? (
+              <p className="text-ink-body mt-3 text-lg">{String(lesson.summary)}</p>
+            ) : null}
+
+            <div className="mt-8">
+              <LessonBody
+                blocks={blocks}
+                lessonId={String(found.id)}
+                locale={locale}
+                enrolled={enrolled || staff}
+                videoStartAt={Number(mine?.videoSeconds ?? 0)}
+                now={currentInstant()}
+              />
+            </div>
+
+            {enrolled ? (
+              <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+                {hasCountingVideo && !done ? (
+                  <p className="text-small text-ink-body">{t('videoRule')}</p>
+                ) : (
+                  <MarkLessonDone
+                    lessonId={String(found.id)}
+                    done={done}
+                    nextHref={next ? localePath(`/kursevi/${slug}/${next.slug}`, locale) : null}
+                  />
+                )}
+
+                <div className="flex gap-2">
+                  {previous ? (
+                    <Button asChild variant="secondary" size="sm">
+                      <Link href={localePath(`/kursevi/${slug}/${previous.slug}`, locale)}>
+                        {t('previousLesson')}
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {next ? (
+                    <Button asChild size="sm">
+                      <Link href={localePath(`/kursevi/${slug}/${next.slug}`, locale)}>
+                        {t('nextLesson')}
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-10">
+                <Button asChild size="hero">
+                  <Link href={localePath(`/kursevi/${slug}`, locale)}>{t('enrol')}</Link>
+                </Button>
+              </div>
+            )}
+
+            {answers.length ? (
+              <section className="measure mt-12">
+                <h2 className="text-2xl">{t('answers')}</h2>
+                <dl className="mt-4 flex flex-col gap-6">
+                  {answers.map((row) => (
+                    <div key={String(row.id)}>
+                      <dt className="font-medium">{String(row.question ?? '')}</dt>
+                      <dd className="text-ink-body mt-1 whitespace-pre-line">
+                        {String(row.answer ?? '')}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
+
+            {enrolled ? (
+              <section className="measure mt-12">
+                <AskForm lessonId={String(found.id)} />
+              </section>
+            ) : null}
+          </article>
         </div>
+      </div>
+    </div>
+  );
+}
 
-        <div className="mt-8">
-          {verdict.allowed ? (
-            <Prose content={lesson.body as never} />
-          ) : (
-            <Paywall
-              verdict={verdict}
-              locale={locale}
+async function publishedAnswers(lessonId: string | number): Promise<Record<string, unknown>[]> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'lessonQuestions',
+    where: {
+      and: [
+        { lesson: { equals: lessonId } },
+        { published: { equals: true } },
+        { answer: { exists: true } },
+      ],
+    },
+    sort: 'answeredAt',
+    limit: 50,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as Record<string, unknown>[];
+}
 
-              labels={{
-                loginTitle: wall('loginTitle'),
-                loginBody: wall('loginBody'),
-                loginAction: wall('loginAction'),
-                subscriptionTitle: wall('subscriptionTitle'),
-                subscriptionBody: wall('subscriptionBody'),
-                subscriptionAction: wall('subscriptionAction'),
-              }}
-            />
-          )}
+async function Locked({
+  slug,
+  locale,
+  title,
+  sequential = false,
+}: {
+  slug: string;
+  locale: string;
+  title: string;
+  sequential?: boolean;
+}) {
+  const t = await getTranslations('academy');
+  return (
+    <div className="section">
+      <div className="container-site">
+        <div className="measure">
+          <PageHeading>{title}</PageHeading>
+          <Alert tone="info" className="mt-6">
+            <p>{sequential ? t('lockedLesson') : t('enrolledOnly')}</p>
+          </Alert>
+          <Button asChild size="hero" className="mt-6">
+            <Link href={localePath(`/kursevi/${slug}`, locale as never)}>
+              {t('backToTraining')}
+            </Link>
+          </Button>
         </div>
-
-        <nav
-          className="mt-12 flex flex-wrap justify-between gap-4 measure"
-          aria-label={t('lessons')}
-        >
-          {previous ? (
-            <Link
-              href={localePath(`/kursevi/${slug}/${previous}`, locale)}
-              className="text-accent-text underline underline-offset-4"
-            >
-              {t('previousLesson')}
-            </Link>
-          ) : (
-            <Link href={coursePath} className="text-accent-text underline underline-offset-4">
-              {t('backToCourse')}
-            </Link>
-          )}
-          {next ? (
-            <Link
-              href={localePath(`/kursevi/${slug}/${next}`, locale)}
-              className="text-accent-text underline underline-offset-4"
-            >
-              {t('nextLesson')}
-            </Link>
-          ) : null}
-        </nav>
       </div>
     </div>
   );
@@ -169,17 +266,18 @@ export async function generateMetadata({
   params: Promise<{ site: string; locale: string; slug: string; lekcija: string }>;
 }): Promise<Metadata> {
   const { site, locale, slug, lekcija } = await params;
-  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'kursevi')) return {};
+  if (!isSiteKey(site) || !isLocale(locale)) return {};
+  const course = await trainingBySlug(slug, locale, site);
+  if (!course) return {};
+  const lesson = await lessonBySlug(course.id, lekcija, locale);
+  if (!lesson) return {};
 
-  const found = await docBySlug('lessons', lekcija, locale, site);
-  if (!found) return {};
-  const lesson = found as Record<string, unknown>;
-
-  return pageMetadata({
-    site,
-    locale,
-    path: `/kursevi/${slug}/${lekcija}`,
+  // A lesson is behind an enrolment, so it is not indexed; a preview lesson
+  // is, because it is the one page that shows what a lesson is like.
+  const preview = lesson.preview === true;
+  return {
     title: String(lesson.title ?? ''),
-    description: String(lesson.summary ?? ''),
-  });
+    description: typeof lesson.summary === 'string' ? lesson.summary : undefined,
+    robots: preview ? undefined : { index: false, follow: false },
+  };
 }

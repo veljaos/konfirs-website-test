@@ -1,0 +1,495 @@
+import { cache } from 'react';
+import type { PayloadRequest, Where } from 'payload';
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
+import { payloadClient } from '@/lib/payload/client';
+import { relationId } from '@/lib/payload/ids';
+import { previewing } from '@/lib/payload/queries';
+import { today } from '@/lib/time/day';
+import type { SiteKey } from '@/lib/site';
+import { completion, progressPercent, type CompletionState } from './completion';
+
+/**
+ * Every read Akademija does.
+ *
+ * It is a separate file from lib/payload/queries because these reads are
+ * about one person: what they are enrolled in, how far they got, which lesson
+ * they may open. The public reads here follow the same rule as the rest of
+ * the site, published only, and the personal ones always take a user id
+ * rather than reading a session, so a page can never forget to pass one.
+ */
+
+export type Row = Record<string, unknown> & { id: string | number };
+
+export interface TrainingFilter {
+  kind?: string | null;
+  pricing?: string | null;
+  /** Cohorts whose start date has not passed. */
+  startingSoon?: boolean;
+}
+
+async function publishedWhere(): Promise<Where[]> {
+  return (await previewing()) ? [] : [{ _status: { equals: 'published' } }];
+}
+
+/** The catalogue: every published training on a host. */
+export const listTrainings = cache(
+  async (options: {
+    site: SiteKey;
+    locale: Locale;
+    filter?: TrainingFilter;
+    limit?: number;
+  }): Promise<Row[]> => {
+    const payload = await payloadClient();
+    const conditions: Where[] = [{ site: { equals: options.site } }, ...(await publishedWhere())];
+
+    const filter = options.filter ?? {};
+    if (filter.kind) conditions.push({ kind: { equals: filter.kind } });
+    if (filter.pricing) conditions.push({ pricing: { equals: filter.pricing } });
+    if (filter.startingSoon) {
+      conditions.push({ format: { equals: 'cohort' } });
+      conditions.push({ startsOn: { greater_than_equal: `${today()}T00:00:00.000Z` } });
+    }
+
+    const found = await payload.find({
+      collection: 'courses',
+      where: { and: conditions },
+      locale: options.locale,
+      limit: options.limit ?? 60,
+      sort: 'title',
+      depth: 1,
+      draft: await previewing(),
+      overrideAccess: true,
+    });
+    return found.docs as unknown as Row[];
+  },
+);
+
+/** How many trainings are published on a host, which decides what the home page is. */
+export const publishedTrainingCount = cache(async (site: SiteKey): Promise<number> => {
+  const payload = await payloadClient();
+  const found = await payload.count({
+    collection: 'courses',
+    where: { and: [{ site: { equals: site } }, { _status: { equals: 'published' } }] },
+    overrideAccess: true,
+  });
+  return found.totalDocs;
+});
+
+/**
+ * One training by slug, in a locale that may not have been written.
+ *
+ * The fallback is the same one the rest of the site uses: find it by the
+ * Serbian slug, read it in the language asked for.
+ */
+export const trainingBySlug = cache(
+  async (slug: string, locale: Locale, site: SiteKey): Promise<Row | null> => {
+    const payload = await payloadClient();
+    const draft = await previewing();
+    const where: Where = {
+      and: [{ site: { equals: site } }, { slug: { equals: slug } }, ...(await publishedWhere())],
+    };
+
+    const direct = await payload.find({
+      collection: 'courses',
+      where,
+      locale,
+      limit: 1,
+      depth: 2,
+      draft,
+      overrideAccess: true,
+    });
+    if (direct.docs[0]) return direct.docs[0] as unknown as Row;
+    if (locale === DEFAULT_LOCALE) return null;
+
+    const byDefault = await payload.find({
+      collection: 'courses',
+      where,
+      locale: DEFAULT_LOCALE,
+      limit: 1,
+      depth: 0,
+      draft,
+      overrideAccess: true,
+    });
+    const found = byDefault.docs[0] as { id: number | string } | undefined;
+    if (!found) return null;
+
+    const translated = await payload.findByID({
+      collection: 'courses',
+      id: found.id,
+      locale,
+      depth: 2,
+      draft,
+      overrideAccess: true,
+    });
+    return (translated as unknown as Row | undefined) ?? null;
+  },
+);
+
+export interface ProgrammeLesson {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  durationMinutes: number | null;
+  preview: boolean;
+  moduleId: string | null;
+  order: number;
+}
+
+export interface ProgrammeModule {
+  id: string | null;
+  title: string | null;
+  summary: string | null;
+  lessons: ProgrammeLesson[];
+}
+
+export interface Programme {
+  modules: ProgrammeModule[];
+  /** Every lesson in reading order, which is what the player walks. */
+  lessons: ProgrammeLesson[];
+}
+
+/**
+ * A training's programme: its modules and the lessons in each, in order.
+ *
+ * Lessons with no module come first, under a module with no title, so a short
+ * training needs no modules at all.
+ */
+export const programme = cache(
+  async (courseId: string | number, locale: Locale): Promise<Programme> => {
+    const payload = await payloadClient();
+    const draft = await previewing();
+
+    const [modules, lessons] = await Promise.all([
+      payload.find({
+        collection: 'courseModules',
+        where: { course: { equals: courseId } },
+        locale,
+        sort: 'order',
+        limit: 100,
+        depth: 0,
+        overrideAccess: true,
+      }),
+      payload.find({
+        collection: 'lessons',
+        where: {
+          and: [{ course: { equals: courseId } }, ...(await publishedWhere())],
+        },
+        locale,
+        sort: 'order',
+        limit: 300,
+        depth: 0,
+        draft,
+        overrideAccess: true,
+      }),
+    ]);
+
+    const toLesson = (row: Record<string, unknown>): ProgrammeLesson => ({
+      id: String(row.id),
+      slug: String(row.slug ?? ''),
+      title: String(row.title ?? ''),
+      summary: typeof row.summary === 'string' && row.summary ? row.summary : null,
+      durationMinutes: typeof row.durationMinutes === 'number' ? row.durationMinutes : null,
+      preview: row.preview === true,
+      moduleId:
+        row.module === null || row.module === undefined ? null : String(relationId(row.module)),
+      order: typeof row.order === 'number' ? row.order : 0,
+    });
+
+    const all = (lessons.docs as unknown as Record<string, unknown>[]).map(toLesson);
+    const loose = all.filter((lesson) => lesson.moduleId === null);
+    const grouped: ProgrammeModule[] = [];
+
+    if (loose.length) grouped.push({ id: null, title: null, summary: null, lessons: loose });
+
+    for (const row of modules.docs as unknown as Record<string, unknown>[]) {
+      const id = String(row.id);
+      grouped.push({
+        id,
+        title: String(row.title ?? ''),
+        summary: typeof row.summary === 'string' && row.summary ? row.summary : null,
+        lessons: all.filter((lesson) => lesson.moduleId === id),
+      });
+    }
+
+    return { modules: grouped, lessons: grouped.flatMap((module) => module.lessons) };
+  },
+);
+
+/** The one lesson, by its slug within a training. */
+export async function lessonBySlug(
+  courseId: string | number,
+  slug: string,
+  locale: Locale,
+): Promise<Row | null> {
+  const payload = await payloadClient();
+  const draft = await previewing();
+  const where: Where = {
+    and: [
+      { course: { equals: courseId } },
+      { slug: { equals: slug } },
+      ...(await publishedWhere()),
+    ],
+  };
+
+  const direct = await payload.find({
+    collection: 'lessons',
+    where,
+    locale,
+    limit: 1,
+    depth: 2,
+    draft,
+    overrideAccess: true,
+  });
+  if (direct.docs[0]) return direct.docs[0] as unknown as Row;
+  if (locale === DEFAULT_LOCALE) return null;
+
+  const byDefault = await payload.find({
+    collection: 'lessons',
+    where,
+    locale: DEFAULT_LOCALE,
+    limit: 1,
+    depth: 0,
+    draft,
+    overrideAccess: true,
+  });
+  const found = byDefault.docs[0] as { id: number | string } | undefined;
+  if (!found) return null;
+  const translated = await payload.findByID({
+    collection: 'lessons',
+    id: found.id,
+    locale,
+    depth: 2,
+    draft,
+    overrideAccess: true,
+  });
+  return (translated as unknown as Row | undefined) ?? null;
+}
+
+/** The enrolment of one person in one training, or null. */
+export async function enrolmentFor(
+  userId: string | number,
+  courseId: string | number,
+  req?: PayloadRequest,
+): Promise<Row | null> {
+  const payload = req?.payload ?? (await payloadClient());
+  const found = await payload.find({
+    collection: 'enrolments',
+    where: { and: [{ user: { equals: userId } }, { course: { equals: courseId } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  });
+  return (found.docs[0] as unknown as Row | undefined) ?? null;
+}
+
+/** Everything one person is enrolled in, newest first. */
+export async function enrolmentsOf(userId: string | number, locale: Locale): Promise<Row[]> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'enrolments',
+    where: { user: { equals: userId } },
+    sort: '-enrolledAt',
+    limit: 100,
+    depth: 2,
+    locale,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as Row[];
+}
+
+/** Which lessons of an enrolment are done. */
+export async function doneLessonIds(
+  enrolmentId: string | number,
+  req?: PayloadRequest,
+): Promise<Set<string>> {
+  const payload = req?.payload ?? (await payloadClient());
+  const found = await payload.find({
+    collection: 'lessonProgress',
+    where: { and: [{ enrolment: { equals: enrolmentId } }, { status: { equals: 'completed' } }] },
+    limit: 500,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  });
+  return new Set(
+    (found.docs as unknown as Record<string, unknown>[]).map((row) =>
+      String(relationId(row.lesson)),
+    ),
+  );
+}
+
+/** The progress rows of an enrolment, by lesson id, for the player. */
+export async function progressByLesson(
+  enrolmentId: string | number,
+): Promise<Map<string, { status: string; videoSeconds: number; watchedRatio: number }>> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'lessonProgress',
+    where: { enrolment: { equals: enrolmentId } },
+    limit: 500,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const map = new Map<string, { status: string; videoSeconds: number; watchedRatio: number }>();
+  for (const row of found.docs as unknown as Record<string, unknown>[]) {
+    map.set(String(relationId(row.lesson)), {
+      status: String(row.status ?? 'started'),
+      videoSeconds: Number(row.videoSeconds ?? 0),
+      watchedRatio: Number(row.watchedRatio ?? 0),
+    });
+  }
+  return map;
+}
+
+/**
+ * Everything the completion rule needs, counted once.
+ *
+ * The best score counts only an attempt that stands: a graded attempt, or one
+ * a person accepted after review. An annulled attempt and one still waiting
+ * to be looked at count for nothing, which is the honest reading of "nothing
+ * is failed automatically": it is also not passed automatically.
+ */
+export async function completionState(options: {
+  enrolmentId: string | number;
+  courseId: string | number;
+  userId: string | number;
+  testId?: string | number | null;
+  lessonsTotal: number;
+  /**
+   * The request this is running inside, when it is a collection hook. Without
+   * it the counts are read outside that hook's transaction, which means they
+   * are the counts from before the change that called it: attendance ticked
+   * in the admin would not finish a seminar.
+   */
+  req?: PayloadRequest;
+}): Promise<CompletionState> {
+  const req = options.req;
+  const payload = req?.payload ?? (await payloadClient());
+
+  const done = await doneLessonIds(options.enrolmentId, req);
+
+  let bestScore: number | null = null;
+  if (options.testId) {
+    const attempts = await payload.find({
+      collection: 'testAttempts',
+      where: {
+        and: [
+          { user: { equals: options.userId } },
+          { test: { equals: options.testId } },
+          { status: { in: ['submitted', 'accepted'] } },
+        ],
+      },
+      sort: '-score',
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+      req,
+    });
+    const best = attempts.docs[0] as { score?: number } | undefined;
+    if (best && typeof best.score === 'number') bestScore = best.score;
+  }
+
+  const sessions = await payload.find({
+    collection: 'liveSessions',
+    where: { course: { equals: options.courseId } },
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  });
+
+  let attendedCount = 0;
+  for (const session of sessions.docs as unknown as Record<string, unknown>[]) {
+    const rows = Array.isArray(session.attendance) ? session.attendance : [];
+    const present = (rows as Record<string, unknown>[]).some(
+      (row) => String(relationId(row.user)) === String(options.userId) && row.present !== false,
+    );
+    if (present) attendedCount += 1;
+  }
+
+  return {
+    lessonsTotal: options.lessonsTotal,
+    lessonsDone: done.size,
+    bestScore,
+    sessionsTotal: sessions.totalDocs,
+    sessionsAttended: attendedCount,
+  };
+}
+
+/** The verdict and the per cent, for a page that wants both. */
+export function verdictOf(
+  course: Record<string, unknown>,
+  state: CompletionState,
+): { finished: boolean; missing: string[]; percent: number } {
+  const rule = (course.completion ?? {}) as Record<string, unknown>;
+  const verdict = completion(
+    {
+      rule: (rule.rule as never) ?? 'lessons',
+      minScore: typeof rule.minScore === 'number' ? rule.minScore : null,
+      needsLessons: rule.needsLessons as boolean | null,
+      needsTest: rule.needsTest as boolean | null,
+      needsAttendance: rule.needsAttendance as boolean | null,
+    },
+    state,
+  );
+  return { finished: verdict.finished, missing: verdict.missing, percent: progressPercent(state) };
+}
+
+/** Seats of one order, for the seat manager. */
+export async function seatsOfOrder(orderId: string | number): Promise<Row[]> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'courseSeats',
+    where: { order: { equals: orderId } },
+    sort: 'createdAt',
+    limit: 500,
+    depth: 1,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as Row[];
+}
+
+/** The course orders a person placed, for "Moje obuke". */
+export async function courseOrdersOf(userId: string | number, locale: Locale): Promise<Row[]> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'orders',
+    where: { and: [{ user: { equals: userId } }, { kind: { equals: 'course' } }] },
+    sort: '-createdAt',
+    limit: 100,
+    depth: 1,
+    locale,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as Row[];
+}
+
+/** The documents one person earned. */
+export async function certificatesOf(userId: string | number): Promise<Row[]> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'certificates',
+    where: { and: [{ user: { equals: userId } }, { status: { in: ['issued', 'revoked'] } }] },
+    sort: '-issuedAt',
+    limit: 100,
+    depth: 1,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as Row[];
+}
+
+/** The live sessions of a training, soonest first. */
+export const liveSessionsOf = cache(async (courseId: string | number): Promise<Row[]> => {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'liveSessions',
+    where: { course: { equals: courseId } },
+    sort: 'startsAt',
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as Row[];
+});

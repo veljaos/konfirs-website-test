@@ -117,3 +117,15 @@ export function addDays(day: Day, count: number): Day {
 export function dayWindow(day: Day): { from: string; to: string } {
   return { from: `${addDays(day, -1)}T12:00:00.000Z`, to: `${day}T11:59:59.999Z` };
 }
+
+/**
+ * The clock, read in one place.
+ *
+ * A component must not read the clock itself: a render that reads `Date.now`
+ * is not idempotent, and React says so. Pages that need the time therefore
+ * ask for it here and pass it down, which also means a test can pin it
+ * instead of waiting for the right minute to come round.
+ */
+export function currentInstant(): number {
+  return Date.now();
+}

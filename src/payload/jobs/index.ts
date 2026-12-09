@@ -1,6 +1,8 @@
 import type { JobsConfig, TaskConfig } from 'payload';
 
 import { importRegister } from '@/lib/apr/import';
+import { closeAbandonedAttempts } from '@/lib/academy/exam/sweep';
+import { deleteExpiredRecordings } from '@/lib/academy/proctor/retention';
 import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
 
 /**
@@ -15,6 +17,13 @@ import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
  *                     Bank's list and stores it. Pages never call the bank.
  *   company-register  once a month. Re-imports the APR register, which is
  *                     published as one bulk file and nothing else.
+ *   proctor-cleanup   once a day. Deletes the camera and screen recordings
+ *                     of watched tests whose retention period has run out.
+ *                     It is the promise in the consent text, kept by a
+ *                     machine rather than by somebody remembering.
+ *   exam-sweep        every hour. Closes the watched and unwatched attempts
+ *                     whose time ran out and that nobody came back to, and
+ *                     grades what the server already held.
  *
  * Both are written to survive a missing credential, a refusal and an
  * unreachable server without taking a page down: the job records what
@@ -79,6 +88,50 @@ const companyRegister: TaskConfig<'company-register'> = {
   },
 };
 
+const proctorCleanup: TaskConfig<'proctor-cleanup'> = {
+  slug: 'proctor-cleanup',
+  label: 'Delete expired proctoring recordings',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'deleted', type: 'number' },
+    { name: 'failed', type: 'number' },
+  ],
+  retries: { attempts: 2, backoff: { type: 'exponential', delay: 10 * 60_000 } },
+  // 03:15 UTC daily: after the day has turned in Belgrade in both winter and
+  // summer, and well away from the other two jobs.
+  schedule: [{ cron: '* 15 3 * * *', queue: 'cleanup' }],
+  handler: async ({ req }) => {
+    const result = await deleteExpiredRecordings(req.payload);
+    req.payload.logger.info(
+      `Proctoring: ${String(result.deleted)} recordings deleted, ${String(result.failed)} would not delete`,
+    );
+    return { output: result };
+  },
+};
+
+const examSweep: TaskConfig<'exam-sweep'> = {
+  slug: 'exam-sweep',
+  label: 'Close abandoned test attempts',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'closed', type: 'number' },
+    { name: 'failed', type: 'number' },
+  ],
+  retries: { attempts: 2, backoff: { type: 'exponential', delay: 5 * 60_000 } },
+  // Ten past every hour: an abandoned attempt is graded within the hour, and
+  // the learner's next attempt is not held up by a browser that closed.
+  schedule: [{ cron: '* 10 * * * *', queue: 'exams' }],
+  handler: async ({ req }) => {
+    const result = await closeAbandonedAttempts(req.payload);
+    if (result.closed || result.failed) {
+      req.payload.logger.info(
+        `Exams: ${String(result.closed)} abandoned attempts closed, ${String(result.failed)} would not close`,
+      );
+    }
+    return { output: result };
+  },
+};
+
 /**
  * Off during a build and in tests: both start Payload, and neither should
  * open a connection to the bank or download sixty megabytes from APR.
@@ -92,7 +145,7 @@ function shouldRun(): boolean {
 }
 
 export const jobs: JobsConfig = {
-  tasks: [exchangeRates, companyRegister],
+  tasks: [exchangeRates, companyRegister, proctorCleanup, examSweep],
   autoRun: shouldRun() ? [{ cron: '* 0/5 * * * *', allQueues: true }] : [],
   shouldAutoRun: () => shouldRun(),
   deleteJobOnComplete: false,

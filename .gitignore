@@ -18,3 +18,6 @@ coverage
 e2e/.auth/
 test-results/
 playwright-report/
+
+# Built by scripts/proctor-assets.mjs: the MediaPipe runtime and face model.
+/public/vendor/mediapipe

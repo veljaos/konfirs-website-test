@@ -23,6 +23,8 @@ services:
         condition: service_healthy
       documents:
         condition: service_started
+      typst:
+        condition: service_started
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -52,6 +54,9 @@ services:
       # The document engine, on the internal network only.
       LIRO_FOLIO_URL: http://documents:8080
       LIRO_FOLIO_API_KEY: ${LIRO_FOLIO_API_KEY}
+      # Akademija's document engine, also on the internal network only.
+      AKADEMIJA_TYPST_URL: http://typst:8081
+      AKADEMIJA_TYPST_API_KEY: ${AKADEMIJA_TYPST_API_KEY}
     volumes:
       # Uploads are the one thing on this box that cannot be rebuilt.
       - uploads:/data/uploads
@@ -117,6 +122,32 @@ services:
       - '8080'
     healthcheck:
       test: ['CMD', 'liro-folio', 'health', '--url', 'http://127.0.0.1:8080/health']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Akademija's own document engine: Typst, for the Potvrda and the
+  # Sertifikat. It is separate from `documents` above on purpose: those two
+  # are typographic documents with their own design and their own signing
+  # flow, and Liro Folio does not draw them. Internal network only.
+  typst:
+    build:
+      context: ..
+      dockerfile: services/typst/Dockerfile
+    restart: unless-stopped
+    environment:
+      TYPST_API_KEYS: ${AKADEMIJA_TYPST_API_KEY:?set AKADEMIJA_TYPST_API_KEY}
+    expose:
+      - '8081'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8081/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 5

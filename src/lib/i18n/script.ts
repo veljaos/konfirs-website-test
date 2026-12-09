@@ -78,6 +78,24 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'type',
   'columns',
   'side',
+  // Konfirs Akademija. A training's shape, its price model, its completion
+  // rule and the proctoring level of a test are all machine words read back
+  // by code; so is the payment method on an order.
+  'format',
+  'pricing',
+  'lessonOrder',
+  'rule',
+  'documentKind',
+  'source',
+  'proctoring',
+  'flag',
+  'stream',
+  'layout',
+  'ratio',
+  'method',
+  'paymentStatus',
+  'builtIn',
+  'videoId',
   // Codes, not words: a manifest code is the name of a file, and a row key
   // is what keeps a list from re-keying itself on every render.
   'asset',

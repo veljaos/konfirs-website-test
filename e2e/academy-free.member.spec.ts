@@ -1,0 +1,100 @@
+import { expect, test } from '@playwright/test';
+import { haveAccount } from './sign-in';
+import { academy, api, findOne, finishEveryLesson, progressOf, FREE_SLUG } from './academy';
+
+/**
+ * The free path, end to end: catalogue, enrolment, lessons, the test, the
+ * document.
+ *
+ * It ends at the signing queue rather than at a download, and that is the
+ * right end: a Potvrda carries Veljko's qualified signature, which is made on
+ * his own computer with his card. So what this proves is that the document
+ * was drawn, numbered and put in the queue, and that nothing was handed to
+ * the learner before it was signed.
+ */
+
+test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-in tests.');
+test.describe.configure({ mode: 'serial' });
+
+interface Row {
+  id: number;
+  status?: string;
+  number?: string;
+  signature?: { status?: string } | null;
+  unsignedFile?: unknown;
+}
+
+test('a free training: from the catalogue to a document in the signing queue', async ({ page }) => {
+  // The catalogue is the Akademija home, and a seeded training says so.
+  await page.goto(academy('/kursevi'));
+  const card = page.getByRole('link', { name: /Čitanje bilansa za vlasnike/ }).first();
+  await expect(card).toBeVisible();
+  await expect(page.getByText('primer').first()).toBeVisible();
+
+  // The training page: one action, and no price.
+  await page.goto(academy(`/kursevi/${FREE_SLUG}`));
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Čitanje bilansa');
+
+  // Enrolling. The page revalidates itself, so what an enrolled learner is
+  // left looking at is the way in, which is also what is checked here: an
+  // account that enrolled on an earlier run sees exactly the same thing.
+  const enrol = page.getByRole('button', { name: 'Prijavite se' });
+  if (await enrol.count()) await enrol.first().click();
+  await expect(page.getByRole('link', { name: 'Nastavite' })).toBeVisible();
+
+  await finishEveryLesson(page, FREE_SLUG);
+  // Every lesson is behind us; the test is what is left.
+  expect(await progressOf(page, FREE_SLUG)).toBeGreaterThanOrEqual(60);
+
+  // The test. The questions are drawn and shuffled per attempt, so each one
+  // is answered by reading it rather than by its position.
+  await page.goto(academy(`/ispit/${FREE_SLUG}`));
+  await page
+    .getByRole('button', { name: /Počnite test|Nastavite test/ })
+    .first()
+    .click();
+
+  await page.getByRole('group').first().waitFor();
+
+  await page.getByText('Kada je usluga izvršena ili roba predata').click();
+  for (const label of ['Gotovina', 'Potraživanja od kupaca', 'Zalihe']) {
+    await page.getByText(label, { exact: true }).click();
+  }
+  const numberField = page.locator('input[inputmode="decimal"], input[type="number"]').first();
+  if (await numberField.count()) await numberField.fill('150000');
+  const textFields = page.locator('input[type="text"]');
+  if (await textFields.count()) await textFields.last().fill('bilans stanja');
+
+  await page
+    .getByRole('button', { name: /Pošaljite|Završite/ })
+    .first()
+    .click();
+
+  // Passed, and the training counts as finished.
+  await expect(page.getByText(/Prošli ste|Rezultat/).first()).toBeVisible({ timeout: 20_000 });
+
+  await page.goto(academy('/nalog/obuke'));
+  await expect(page.getByRole('heading', { name: 'Završene' })).toBeVisible();
+
+  // The document itself: drawn, numbered, and waiting for the card.
+  const certificate = await findOne<Row>(
+    page,
+    'certificates',
+    'where[kind][equals]=potvrda&sort=-createdAt',
+  );
+  expect(certificate).toBeDefined();
+  expect(certificate?.number).toMatch(/^KA-\d{4}-\d{6}$/);
+  expect(certificate?.unsignedFile).toBeTruthy();
+  expect(certificate?.status).not.toBe('issued');
+
+  // And the queue the administrator works from lists it.
+  const queue = await api<{ docs: Row[] }>(
+    page,
+    '/certificates?where[status][equals]=queued&limit=50&depth=0',
+  );
+  expect(queue.docs.some((row) => row.number === certificate?.number)).toBe(true);
+
+  // Nothing is handed over before it is signed: the public page says so.
+  await page.goto(academy(`/provera/${String(certificate?.number)}`));
+  await expect(page.getByText('Ovaj broj ne postoji kod nas.')).toBeVisible();
+});

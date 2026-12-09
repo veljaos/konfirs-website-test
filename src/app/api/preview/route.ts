@@ -40,8 +40,10 @@ export async function GET(request: Request): Promise<Response> {
   const askedSite = query.get('site') ?? undefined;
   const askedLocale = query.get('locale') ?? undefined;
 
-  const toPath = PATHS[collection];
-  if (!toPath) return new Response('Unknown collection', { status: 400 });
+  const toPath = collection === 'lessons' ? null : PATHS[collection];
+  if (!toPath && collection !== 'lessons') {
+    return new Response('Unknown collection', { status: 400 });
+  }
 
   const payload = await payloadClient();
   const headerList = await headers();
@@ -56,5 +58,22 @@ export async function GET(request: Request): Promise<Response> {
 
   (await draftMode()).enable();
 
-  return Response.redirect(`${siteOrigin(site)}${localePath(toPath(slug), locale)}`, 307);
+  // A lesson's address needs its training's slug, which the editor panel does
+  // not have. It sends the id instead and the slug is resolved here.
+  if (collection === 'lessons') {
+    const id = Number(query.get('id'));
+    if (!Number.isInteger(id) || id < 1) return new Response('Bad lesson', { status: 400 });
+    const lesson = (await payload
+      .findByID({ collection: 'lessons', id, depth: 1, locale, overrideAccess: true, draft: true })
+      .catch(() => null)) as Record<string, unknown> | null;
+    if (!lesson) return new Response('Not found', { status: 404 });
+    const course = (typeof lesson.course === 'object' ? lesson.course : null) as Record<
+      string,
+      unknown
+    > | null;
+    const path = `/kursevi/${String(course?.slug ?? '')}/${String(lesson.slug ?? '')}`;
+    return Response.redirect(`${siteOrigin('akademija')}${localePath(path, locale)}`, 307);
+  }
+
+  return Response.redirect(`${siteOrigin(site)}${localePath(toPath!(slug), locale)}`, 307);
 }

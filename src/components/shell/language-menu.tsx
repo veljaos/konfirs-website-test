@@ -31,10 +31,6 @@ export function LanguageMenu({
     <details className={`group relative ${className ?? ''}`}>
       <summary
         className="tap text-ink hover:text-accent-text flex cursor-pointer list-none items-center gap-1 rounded-[var(--radius-sm)] px-2 py-1 text-sm whitespace-nowrap"
-        // The visible text is the language this page is in, so the accessible
-        // name has to contain it: "Jezik: Srpski", not "Jezik". A name that
-        // replaces the visible words is a name nobody can speak to.
-        aria-label={`${label}: ${current.short} (${current.code})`}
         title={label}
       >
         <svg
@@ -49,12 +45,20 @@ export function LanguageMenu({
           <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" />
         </svg>
         {/*
-         * The code in the header, the name in full where there is room for
-         * it. The accessible name below carries both, so the visible text is
-         * always part of what a screen reader announces.
+         * The name in full where there is room for it, the code where there
+         * is not. The accessible name is built from these words rather than
+         * from an `aria-label`, which is the only way it cannot drift from
+         * them: a label saying "Jezik: Srpski" beside a button reading "SR"
+         * is a name nobody can speak to, and axe is right to refuse it. So
+         * the word "Jezik" is here, unseen, and beside the short code the
+         * language's own name is too.
          */}
+        <span className="sr-only">{label}: </span>
         <span className="lg:hidden">{current.short}</span>
-        <span className="hidden lg:inline">{current.code}</span>
+        <span className="hidden lg:inline">
+          {current.code}
+          <span className="sr-only"> {current.short}</span>
+        </span>
       </summary>
 
       <ul className="border-border bg-surface absolute end-0 z-40 mt-2 min-w-48 list-none rounded-[var(--radius)] border p-1 shadow-lg">

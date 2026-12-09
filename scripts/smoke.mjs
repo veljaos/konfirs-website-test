@@ -150,6 +150,23 @@ const CHECKS = [
   [W, '/sifarnici.csv?razdvojnik=abc', 400],
   [L, '/sifarnici', 404],
 
+  // Akademija. These are the pages a visitor can open without an account,
+  // and they are here because two of them answered 500 once a lesson block
+  // or a checkout handed a function to a client component: a page that is
+  // only ever opened by a signed-in learner is still a page a 500 can hide
+  // in, and the free lesson and the checkout are open to everybody.
+  ['Konfirs Akademija'],
+  [A, '/kursevi', 200],
+  [A, '/kursevi/citanje-bilansa-za-vlasnike', 200],
+  [A, '/kursevi/poreski-postupak-u-praksi', 200],
+  [A, '/kursevi/citanje-bilansa-za-vlasnike/citanje-bilansa-za-vlasnike-uvod', 200],
+  // Buying needs an account, so a stranger is sent to sign in first.
+  [A, '/kupovina/poreski-postupak-u-praksi', 307],
+  [A, '/ispit/citanje-bilansa-za-vlasnike', 200],
+  [A, '/provera', 200],
+  [A, '/provera/KA-2027-000001', 200],
+  [A, '/kursevi/nema-ove-obuke', 404],
+
   ['Routes a host does not serve'],
   [L, '/upitnik', 404],
   [I, '/upitnik', 404],

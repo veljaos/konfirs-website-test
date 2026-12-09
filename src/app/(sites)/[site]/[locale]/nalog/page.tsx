@@ -40,6 +40,7 @@ export default async function AccountPage({
 
   const sections = [
     { href: '/nalog/pretplata', label: t('subscription'), value: subscription },
+    { href: '/nalog/obuke', label: t('trainings') },
     { href: '/nalog/preuzimanja', label: t('downloads') },
     { href: '/nalog/upiti', label: t('inquiries') },
     { href: '/nalog/2fa', label: t('twoFactor') },

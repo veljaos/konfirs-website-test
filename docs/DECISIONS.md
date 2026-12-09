@@ -1402,10 +1402,17 @@ header has five links, a language control, a sign-in and a pill. With the
 language spelled out it ran onto a second line at 1440 px.
 
 So the control shows a globe and the two-letter code from `lg` up (SR, СР,
-EN) and the language's own name below that, where the menu has room. The
-accessible name carries both, "Jezik: Srpski (SR)", so the visible text is
-always part of what a screen reader announces: a name that replaces the
-visible words is a name nobody can speak to.
+EN) and the language's own name below that, where the menu has room.
+
+The accessible name is built from the control's own words rather than from
+an `aria-label`. An `aria-label` has to be written twice, once for each
+width, and the second time somebody edits one of them the name and the
+visible word part company: "Jezik: Srpski (SR)" beside a button reading
+"SR" is a name nobody can speak to, and axe is right to refuse it, which is
+exactly what it did. Now the word "Jezik" sits inside the control, unseen,
+and beside the short code the language's own name does too. Whatever the
+width, what a screen reader announces contains what the eye reads, and it
+cannot drift, because there is nothing to keep in step.
 
 ## A date on this site is a day in Serbia, never the server's day
 
@@ -1441,3 +1448,208 @@ Node lines, and the end-to-end job runs in Belgrade, which is where the
 server will be. The one case the helper cannot settle is an editor east of
 Serbia typing late at night; Konfirs's editors are in Serbia, and the admin
 shows the stored day straight back.
+
+## Konfirs Akademija is built here, on what the platform already runs
+
+LearnHouse is the quality bar, not a dependency, and the reasons are not
+matters of taste: it takes payments through Stripe, which does not accept a
+Serbian company; its single sign-on is in a separately licensed part; and it
+brings a second backend in Python. Moodle brings more of all three.
+
+So the Akademija is Payload collections, the same Postgres, the same design
+system and the same account as the rest of the site. A learner signs in with
+their Konfirs account and its second factor, never with a Liro account. The
+practical test of the whole thing is that Veljko builds a training in the
+admin the way he writes a post: no code, no deploy.
+
+## A lesson is a page of blocks, and most of it is not video
+
+A training is modules and lessons, and a lesson's body is a block editor.
+The blocks are text, a note in three tones, an image or a small gallery, an
+animation, a file to download, an ungraded check, flashcards, an embed from
+an allow-list, a live session, and video. Video is one of ten on purpose:
+most of what Konfirs teaches is written, drawn and worked through, and a
+platform that assumes a lesson is a recording makes everything else a
+second-class citizen.
+
+Two blocks carry rules of their own. An animation is a Lottie, a Rive file
+or a short looping MP4, and it respects `prefers-reduced-motion`: a lesson
+that moves when a reader has asked for stillness is a lesson they cannot
+read. A live session shows its join link only to an enrolled learner and
+only from thirty minutes before it starts, because a link in a page is a
+link anybody can forward.
+
+## Video is a provider, and a lesson that cannot be watched cannot be published
+
+Video is not served from our server: the first long recording would fill the
+disk and the second would saturate the line. It goes to Bunny Stream, behind
+a `VideoProvider` interface with a mock beside it, so the day Mux is cheaper
+or Bunny is wrong the change is one file and a key.
+
+Playback URLs are signed and expire, and they are issued to an enrolled
+learner, never to a page. Without the keys the video block shows a plain
+placeholder in the admin preview and the publish guard refuses the lesson:
+an unwatchable lesson must not reach a learner, and the way to make that
+certain is to stop it being published rather than to apologise for it
+afterwards.
+
+## What finishes a training is a rule, counted on the server
+
+Each training says what finishing means: every lesson done, a mark on the
+final test, attendance at the live sessions, or a combination. A lesson
+counts as done when its video has been watched to 90 per cent, with seeking
+past content not counting, or, for a lesson without video, when the learner
+marks it done. Progress is recounted on the server from the rows, never
+from what a page claims, and the recount runs when a lesson is marked, when
+an attempt is graded, when attendance is ticked and when a review is
+decided.
+
+## A firm pays by pro forma, a person pays the same way until a card works
+
+Stripe is not an option for a Serbian company, and the bank Veljko is
+talking to has not finished. So the order of work was: make the transfer
+path real, and build the card path against a mock.
+
+A firm enters its PIB, the company details come from the APR data the site
+already carries, it chooses seats, and it gets a pro forma with the payment
+reference and an NBS IPS QR code. Veljko marks it paid in the admin and the
+seats appear; the buyer invites people by e-mail and sees each person's
+progress. A private person pays exactly the same way while no card provider
+is configured, and the card option is hidden rather than shown as "coming
+soon", by the same rule as the Liro demo.
+
+The card flow exists in full against the mock: checkout, the 3-D Secure
+return, the callback, idempotent confirmation and a refund from the admin.
+The callback is signed, a second delivery of the same callback changes
+nothing, and an amount short of what was asked is refused rather than
+quietly accepted. Plugging in the real provider is one adapter and its keys.
+
+The fiscal receipt for a private person is manual in v1: the order says a
+receipt is needed and Veljko attaches it, which is then e-mailed. Access is
+granted on payment, not on the receipt, so nobody waits for paperwork to
+start learning.
+
+## The pro forma is also a file now, because Typst is here
+
+The pro forma has been a page from the start, and the reasoning held: a page
+prints to PDF from every browser and costs the server nothing, where a
+generated PDF used to mean a headless browser in production or a mangled
+"š". Typst changes that. It is already running for the Akademija documents,
+it carries the fonts inside the file, and it writes Serbian as it was typed.
+
+So `/api/predracun/<number>` renders the same pro forma as a PDF/A-2b, with
+the IPS code beside the figures, and the page offers it for download when
+the engine is configured. Page and file are built from one `Proforma`, so
+they cannot say different things, and if the engine is not configured the
+link is simply not there.
+
+## Two completion documents, one renderer, and a signature that stays with Veljko
+
+A Potvrda and a Sertifikat are not the same thing: one is a plain formal
+record whose weight comes from the qualified signature on it, the other is a
+designed certificate that may carry marks and a visible signature. Both are
+rendered by Typst as a template plus data, neither by Liro Folio: these have
+to be exact and print-perfect, and a template is a file a designer can edit
+without touching the application.
+
+Every document has a number of its own, a QR to its verification page and
+the SHA-256 of the issued file on the record. The verification page says the
+holder, the training, the date, the kind and whether it is valid or revoked,
+and nothing else about the person; an employer may upload the PDF to see
+whether it is the exact file that was issued.
+
+The qualified signature is made on Veljko's computer with his card, never on
+the server, and there is no unattended signing. So the queue is the design:
+unsigned documents wait in "Za potpis", leave as a ZIP, come back as a ZIP,
+and the server checks each one before it releases it, that the signature
+covers the whole document, that the signer is the certificate configured in
+the admin and that the content hash matches the unsigned original. The job
+format sits behind an interface so the `liro-bridge://` channel can replace
+the ZIP step later without anything else changing.
+
+A learner is told their document is on its way rather than handed a file
+that is not signed yet: the end-to-end test proves exactly this, that
+nothing is released before the signature.
+
+## Nothing in the proctoring fails anybody; a person decides
+
+Level 1 watches in the browser, and everything it does is "note it and tell
+a person". It refuses a phone, requires the whole screen rather than a
+window or a tab, keeps the attempt in fullscreen, and analyses camera
+frames with MediaPipe in the browser for no face, more than one face and a
+head turned away. There is no face recognition and no comparison with an
+identity document: presence and attention, so no biometric identification is
+processed. Low-rate clips and the event timeline are uploaded while the
+attempt runs, encrypted on arrival and stamped with the day they may be
+deleted.
+
+An attempt with flags goes to "Na pregledu" and waits. Veljko reads the
+timeline, in words, with the clip wound to each moment, and accepts or
+annuls with a reason that is kept. The software never decides, and an
+attempt that nobody has flagged is graded and done.
+
+A watched test cannot be published while the consent text or the retention
+period is empty, and the gate refuses to start one even if a test was
+published before the text was cleared. The daily job deletes the recordings
+whose time is up and keeps the decision and the flags, because a review made
+on evidence has to stay explainable after the evidence is gone.
+
+Level 2 is Safe Exam Browser, which is the only thing that can close other
+programs. The `.seb` configuration is generated per test, and the Config Key
+and Browser Exam Key are verified on every request of the attempt, so a
+normal or modified browser is refused rather than trusted. SEB has no Linux
+build, and the test page says so rather than letting somebody find out at the
+exam.
+
+## A reloaded watched attempt goes back through the gate
+
+Reloading the page during a watched attempt used to hand the questions
+straight back, because the attempt was running and the page rendered the
+runner. The camera and the screen share do not survive a reload, so what
+came back was an unwatched exam: start properly, press F5, carry on alone.
+
+Now a running attempt at level 1 or 2 renders the gate again. The checks are
+made afresh, the same attempt is resumed with the same questions and the
+same deadline, and the reload itself is recorded as a flag for the person
+who reads the review. It is not a verdict and it does not fail anybody; it
+is a fact about the sitting, which is what every other flag is too.
+
+## An attempt nobody comes back to is closed by the hour
+
+The clock only stops a learner from sending more answers; it does not end an
+attempt. A browser that closes at the wrong moment used to leave an attempt
+at "started" for ever: never graded, never reviewed, and never counted
+against the attempts the learner is allowed, which meant a learner could
+have as many tries as they liked by walking away from each one.
+
+An hourly job now closes every attempt whose time ran out and grades what
+the server already held, exactly as a late submission is graded. A flagged
+attempt still goes to review. `pnpm exam:sweep` does the same by hand, for
+the morning after the server was down.
+
+## A proctor flag is a route, not a server action
+
+Flags arrive every few seconds while somebody is in the middle of a
+question. A server action revalidates the page under them, which is the one
+thing a test must not do, and it cannot be sent with `keepalive` when the
+window is closing. So the watcher posts to `/api/akademija/ispit/dogadjaj`,
+and the rule it calls lives in one place: an attempt takes a flag only while
+it is running and only from the person sitting it, it is appended and never
+replaces anything, it never changes the attempt's status, and after two
+hundred events it is quietly ignored so a looping page cannot fill the
+database.
+
+## CI signs in with the account the seed has just made
+
+The signed-in journeys are the ones worth guarding: a free enrolment to a
+document, a firm's pro forma to paid to seats to a document, and a flagged
+test to a review. They used to skip in CI for want of an account, and an
+account with a second factor is not something to keep in a repository
+secret.
+
+It does not have to be. CI builds the database it tests against, the seed
+prints the first-login password and the authenticator secret of the account
+it just made, and the workflow reads them out of that output and masks the
+secret in the log. The suite then signs in exactly as a person does, code
+and all. The document engine runs beside it, from this repository's own
+service, because a journey that ends in a PDF cannot be walked without one.

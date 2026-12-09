@@ -17,6 +17,14 @@ export interface Viewer {
   id: number;
   email: string;
   name: string;
+  /**
+   * The company and its PIB, when the account has them. They are here for
+   * one reason: a buyer should not retype what they already told us when
+   * they made the account, and a checkout that asks again is a checkout
+   * people abandon.
+   */
+  company: string | null;
+  pib: string | null;
   roles: Role[];
   sites: string[];
   eventTrackingConsent: boolean;
@@ -53,6 +61,8 @@ export const currentViewer = cache(async (): Promise<Viewer | null> => {
     id,
     email: String(user.email ?? ''),
     name: String(user.name ?? ''),
+    company: typeof user.company === 'string' && user.company ? user.company : null,
+    pib: typeof user.pib === 'string' && user.pib ? user.pib : null,
     roles: (Array.isArray(user.roles) ? user.roles : ['member']) as Role[],
     sites: Array.isArray(user.sites) ? (user.sites as string[]) : [],
     eventTrackingConsent: Boolean(user.eventTrackingConsent),

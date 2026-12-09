@@ -29,6 +29,16 @@ export const EVENT_KINDS = [
   // The questionnaire is the only conversion on konfirs.com, so it is
   // counted under its own name rather than among every other form.
   'upitnik_submitted',
+  // Konfirs Akademija. Every one of these is an action a learner takes, so
+  // none of them is recorded without their consent; the two that are safe in
+  // aggregate are below.
+  'course_enrolled',
+  'lesson_started',
+  'lesson_completed',
+  'video_progress',
+  'test_started',
+  'test_submitted',
+  'certificate_issued',
 ] as const;
 
 export type EventKind = (typeof EVENT_KINDS)[number];

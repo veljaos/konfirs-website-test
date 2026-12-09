@@ -1,0 +1,78 @@
+import { buildProforma, type Proforma } from './proforma';
+import type { BillingDetails } from '@/payload/globals/billing';
+
+/**
+ * One order, read as a pro forma.
+ *
+ * The page and the PDF both start here, so that a figure on the screen and
+ * the same figure in a file cannot drift apart. What differs between a Liro
+ * subscription and a training on the Akademija is two lines, and both are
+ * decided here rather than in either renderer.
+ */
+
+export interface RawPlan {
+  name?: string;
+  period?: string;
+}
+
+export interface RawCourse {
+  title?: string;
+  slug?: string;
+}
+
+export interface RawOrder {
+  id?: number | string;
+  proformaNumber?: string;
+  amount?: number;
+  status?: string;
+  createdAt?: string;
+  validUntil?: string | null;
+  kind?: string;
+  method?: string;
+  seats?: number;
+  plan?: unknown;
+  course?: unknown;
+  buyer?: {
+    name?: string | null;
+    address?: string | null;
+    city?: string | null;
+    pib?: string | null;
+    mb?: string | null;
+  };
+}
+
+export function proformaFromOrder(options: {
+  order: RawOrder;
+  number: string;
+  billing: BillingDetails;
+  /** The reader's address, which is where the pro forma was sent. */
+  email: string;
+}): Proforma {
+  const { order } = options;
+  const plan = (typeof order.plan === 'object' ? order.plan : null) as RawPlan | null;
+  const course = (typeof order.course === 'object' ? order.course : null) as RawCourse | null;
+  const forTraining = order.kind === 'course';
+  const seats = forTraining ? Math.max(1, Number(order.seats ?? 1)) : 1;
+  const now = new Date().toISOString();
+
+  return buildProforma({
+    number: String(order.proformaNumber ?? options.number),
+    issuedAt: String(order.createdAt ?? now),
+    validUntil: String(order.validUntil ?? order.createdAt ?? now),
+    amount: typeof order.amount === 'number' ? order.amount : 0,
+    planName: forTraining ? String(course?.title ?? '') : String(plan?.name ?? ''),
+    period: forTraining ? null : plan?.period === 'year' ? 'year' : 'month',
+    quantity: seats,
+    unitAmount: forTraining && seats > 1 ? Math.round(Number(order.amount ?? 0) / seats) : null,
+    purpose: forTraining ? 'Obuka po predracunu' : null,
+    buyer: {
+      name: String(order.buyer?.name ?? ''),
+      address: order.buyer?.address ?? null,
+      city: order.buyer?.city ?? null,
+      pib: order.buyer?.pib ?? null,
+      mb: order.buyer?.mb ?? null,
+      email: options.email,
+    },
+    billing: options.billing,
+  });
+}

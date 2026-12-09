@@ -31,7 +31,6 @@ export async function seedContent(payload: Payload, ids: TaxonomyIds): Promise<v
   await seedCalculators(payload);
   await seedPosts(payload, ids);
   await seedEvents(payload);
-  await seedCourses(payload);
 }
 
 /* -------------------------------------------------------------- testimonials */
@@ -954,109 +953,4 @@ function nextFriday(weeksAhead: number): string {
   const days = (5 - date.getDay() + 7) % 7 || 7;
   date.setDate(date.getDate() + days + weeksAhead * 7);
   return date.toISOString();
-}
-
-/* ------------------------------------------------------------------- courses */
-
-async function seedCourses(payload: Payload): Promise<void> {
-  const courses: {
-    slug: string;
-    title: string;
-    audience: 'owners' | 'accountants';
-    summary: string;
-    syllabus: { title: string; text: string; duration: string }[];
-    certificate: boolean;
-  }[] = [
-    {
-      slug: 'citanje-bilansa-za-vlasnike',
-      title: 'Čitanje bilansa za vlasnike',
-      audience: 'owners',
-      summary:
-        'Pet brojeva koje vlasnik treba da ume da pročita, i pitanja koja posle toga može da postavi knjigovođi.',
-      syllabus: [
-        {
-          title: 'Prihod i trošak',
-          text: 'Kada se priznaju i zašto to nije kada novac legne.',
-          duration: placeholder('trajanje'),
-        },
-        {
-          title: 'Rezultat',
-          text: 'Od bruto marže do neto rezultata, red po red.',
-          duration: placeholder('trajanje'),
-        },
-        {
-          title: 'Potraživanja i gotovina',
-          text: 'Zašto profitabilna firma može da ostane bez novca.',
-          duration: placeholder('trajanje'),
-        },
-      ],
-      certificate: false,
-    },
-    {
-      slug: 'poreski-postupak-u-praksi',
-      title: 'Poreski postupak u praksi',
-      audience: 'accountants',
-      summary:
-        'Rokovi, prijave i postupak po kontroli, iz prakse. Namenjeno knjigovođama koji rade sa malim firmama.',
-      syllabus: [
-        {
-          title: 'Prijave i rokovi',
-          text: 'Koja prijava kada ide i šta se dešava kada zakasni.',
-          duration: placeholder('trajanje'),
-        },
-        {
-          title: 'Kontrola',
-          text: 'Šta se traži, u kom redu, i kako se priprema dokumentacija.',
-          duration: placeholder('trajanje'),
-        },
-      ],
-      certificate: true,
-    },
-  ];
-
-  for (const course of courses) {
-    const { id } = await upsert(
-      payload,
-      'courses',
-      {
-        and: [{ site: { equals: 'akademija' } }, { slug: { equals: course.slug } }],
-      },
-      {
-        site: 'akademija',
-        title: course.title,
-        slug: course.slug,
-        audience: course.audience,
-        summary: course.summary,
-        body: richText([
-          placeholder('Opis kursa: kome je namenjen, šta se posle njega ume, i kako izgleda rad.'),
-        ]),
-        syllabus: course.syllabus,
-        price: placeholder('cena kursa'),
-        certificate: course.certificate,
-        placeholderNote: `${PLACEHOLDER} program, trajanje i cena, potvrditi`,
-        _status: 'published',
-      },
-    );
-
-    await upsert(
-      payload,
-      'lessons',
-      {
-        and: [{ site: { equals: 'akademija' } }, { slug: { equals: `${course.slug}-uvod` } }],
-      },
-      {
-        site: 'akademija',
-        title: 'Uvod',
-        slug: `${course.slug}-uvod`,
-        course: id,
-        order: 1,
-        summary: 'Šta ćemo raditi, u kom redu i šta Vam treba od materijala.',
-        body: richText([
-          placeholder('Prva lekcija. U v1 je obična strana, bez videa i bez praćenja napretka.'),
-        ]),
-        access: 'public',
-        _status: 'published',
-      },
-    );
-  }
 }

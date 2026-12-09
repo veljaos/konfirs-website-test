@@ -4,7 +4,11 @@ import { Calculators } from './calculators';
 import { CodeLists } from './code-lists';
 import { CaseStudies } from './case-studies';
 import { Categories } from './categories';
-import { Courses, Lessons } from './courses';
+import { Courses, CourseModules, Lessons } from './academy/courses';
+import { Certificates, CertificateTemplates, LessonQuestions } from './academy/certificates';
+import { CourseSeats, Enrolments, LessonProgress, LiveSessions } from './academy/enrolments';
+import { AcademyFiles, CertificateFiles, ProctorRecordings } from './academy/files';
+import { TestAttempts, Tests } from './academy/tests';
 import { Documents } from './documents';
 import { Events } from './events';
 import { Glossary } from './glossary';
@@ -45,9 +49,22 @@ export const collections: CollectionConfig[] = [
   CodeLists,
   Events,
   Media,
-  // Academy
+  // Akademija
   Courses,
+  CourseModules,
   Lessons,
+  LiveSessions,
+  Tests,
+  TestAttempts,
+  Enrolments,
+  LessonProgress,
+  CourseSeats,
+  Certificates,
+  CertificateTemplates,
+  LessonQuestions,
+  AcademyFiles,
+  CertificateFiles,
+  ProctorRecordings,
   // People and commerce
   Users,
   Authors,

@@ -144,7 +144,7 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
     billing,
   });
 
-  const url = `${siteOrigin(site)}/nalog/pretplata/predracun/${number}`;
+  const url = `${siteOrigin(site)}/nalog/predracun/${number}`;
   const message = proformaEmail({
     number,
     planName: proforma.planName,

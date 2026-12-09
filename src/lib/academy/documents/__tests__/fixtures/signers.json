@@ -1,0 +1,11 @@
+{
+  "note": "Written by scripts/make-signing-fixtures.mjs. Self-signed, for tests only.",
+  "mine": {
+    "commonName": "Veljko Stanojevic",
+    "serialNumber": "05B65214DF3BE3B6A49D55463FE91CBA22D94FAE"
+  },
+  "other": {
+    "commonName": "Neko Drugi",
+    "serialNumber": "7876D263C4E0FC6DD69F38914EBC60ED0D04C144"
+  }
+}

@@ -30,6 +30,12 @@ export const CODE_ROUTES = [
   'kako-citati-bilans',
   'pretraga',
   'kursevi',
+  // Konfirs Akademija. Buying a training, taking a seat somebody bought,
+  // sitting a test, and the public verification of a document.
+  'kupovina',
+  'mesto',
+  'ispit',
+  'provera',
   'nalog',
   'bilten',
 ] as const;
@@ -55,7 +61,17 @@ const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
   liro: ['blog', 'pretraga', 'nalog', 'bilten'],
   intelligence: ['blog', 'studije', 'pretraga', 'nalog', 'bilten'],
   insights: ['blog', 'recnik', 'kako-citati-bilans', 'pretraga', 'nalog', 'bilten'],
-  akademija: ['blog', 'kursevi', 'pretraga', 'nalog', 'bilten'],
+  akademija: [
+    'blog',
+    'kursevi',
+    'kupovina',
+    'mesto',
+    'ispit',
+    'provera',
+    'pretraga',
+    'nalog',
+    'bilten',
+  ],
 };
 
 export function serves(site: SiteKey, route: CodeRoute): boolean {
@@ -102,6 +118,10 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   'kako-citati-bilans': { index: true, children: false },
   pretraga: { index: true, children: false },
   kursevi: { index: true, children: true },
+  kupovina: { index: false, children: true },
+  mesto: { index: false, children: true },
+  ispit: { index: false, children: true },
+  provera: { index: true, children: true },
   nalog: { index: true, children: true },
   bilten: { index: true, children: true },
 };
