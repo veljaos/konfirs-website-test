@@ -3,6 +3,7 @@ import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { dayOnlyField } from '../fields/day';
 
 /**
  * A code list: payment codes, municipality codes, the activity
@@ -64,14 +65,10 @@ export const CodeLists: CollectionConfig = {
       type: 'text',
       admin: { description: 'The page at the authority this was taken from.' },
     },
-    {
+    dayOnlyField({
       name: 'validFrom',
-      type: 'date',
-      admin: {
-        date: { pickerAppearance: 'dayOnly' },
-        description: 'The day this version took effect.',
-      },
-    },
+      admin: { description: 'The day this version took effect.' },
+    }),
     {
       name: 'data',
       type: 'textarea',

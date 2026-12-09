@@ -8,6 +8,7 @@ import { siteFromHost } from '@/lib/site';
 import { toCsv, xmlAttribute, escapeXml, type CsvOptions } from '@/lib/table-export';
 
 import { filterRows, parseTable, type CodeTable } from './parse';
+import { calendarDay } from '@/lib/time/day';
 
 /**
  * The code lists, for a program rather than a reader.
@@ -142,7 +143,7 @@ async function index(
     slug: text(row.slug),
     name: text(row.name),
     authority: text(row.authority),
-    validFrom: text(row.validFrom).slice(0, 10),
+    validFrom: calendarDay(row.validFrom as string | Date | undefined),
     rows: parseTable(text(row.data)).rows.length,
     updatedAt: text(row.updatedAt),
   }));
@@ -187,7 +188,7 @@ async function oneList(
       name: text(found.name),
       authority: text(found.authority),
       authorityUrl: text(found.authorityUrl),
-      validFrom: text(found.validFrom).slice(0, 10),
+      validFrom: calendarDay(found.validFrom as string | Date | undefined),
       updatedAt: text(found.updatedAt),
       columns: table.columns,
       // Objects keyed by the column name, so the answer says what each cell
@@ -202,7 +203,7 @@ async function oneList(
   lines.push(
     `<codeList${xmlAttribute('slug', text(found.slug))}${xmlAttribute('name', text(found.name))}` +
       `${xmlAttribute('authority', text(found.authority))}` +
-      `${xmlAttribute('validFrom', text(found.validFrom).slice(0, 10))}>`,
+      `${xmlAttribute('validFrom', calendarDay(found.validFrom as string | Date | undefined))}>`,
   );
   for (const row of rows) {
     lines.push('  <row>');

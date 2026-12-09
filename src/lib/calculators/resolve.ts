@@ -1,5 +1,6 @@
 import { calculatorParameters } from '@/lib/payload/queries';
 import type { Locale } from '@/lib/i18n/locales';
+import { calendarDay } from '@/lib/time/day';
 import {
   BUNDLED_PARAMETERS,
   currentYear,
@@ -67,7 +68,9 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
       }))
     : fallback.flatTax.activities;
 
-  const validFrom = typeof row.validFrom === 'string' ? row.validFrom.slice(0, 10) : undefined;
+  // Stored as a moment, meant as a day: read in Serbia, or a figure valid
+  // from 1 January would start applying on 31 December.
+  const validFrom = calendarDay(row.validFrom as string | Date | undefined) || undefined;
 
   return {
     year,

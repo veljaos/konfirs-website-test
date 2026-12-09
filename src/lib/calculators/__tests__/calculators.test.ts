@@ -9,6 +9,7 @@ import {
   fromNet,
   parametersFor,
   parametersOn,
+  startOf,
 } from '../index';
 
 /**
@@ -237,6 +238,19 @@ describe('parameters in force on a day', () => {
     expect(parametersOn('2026-06-30', rows).validFrom).toBe('2026-01-01');
     expect(parametersOn('2026-07-01', rows).validFrom).toBe('2026-07-01');
     expect(parametersOn('2027-03-01', rows).validFrom).toBe('2027-01-01');
+  });
+
+  it('reads the day a server in Belgrade stored, not the moment', () => {
+    // `validFrom` typed as 1 July arrives as 30 June at 22:00 UTC in
+    // summer. Read as a moment, the new figures applied a day early.
+    const stored = [
+      { ...parametersFor(2026), year: 2026, validFrom: '2025-12-31T23:00:00.000Z' },
+      { ...parametersFor(2026), year: 2026, validFrom: '2026-06-30T22:00:00.000Z' },
+    ];
+    expect(startOf(stored[0]!)).toBe('2026-01-01');
+    expect(startOf(stored[1]!)).toBe('2026-07-01');
+    expect(parametersOn('2026-06-30', stored).validFrom).toBe('2025-12-31T23:00:00.000Z');
+    expect(parametersOn('2026-07-01', stored).validFrom).toBe('2026-06-30T22:00:00.000Z');
   });
 
   it('uses the first row for a day before any of them', () => {

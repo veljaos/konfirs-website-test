@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload';
 import { anyone, editorOrAdmin } from '../access';
+import { dayOnlyField } from '../fields/day';
 
 /**
  * The yearly tax parameters every calculator reads. One row per year, with
@@ -36,17 +37,15 @@ export const CalculatorParameters: GlobalConfig = {
           max: 2100,
           admin: { description: 'The tax year these figures belong to.' },
         },
-        {
+        dayOnlyField({
           name: 'validFrom',
-          type: 'date',
           required: true,
           label: 'Važi od',
           admin: {
-            date: { pickerAppearance: 'dayOnly' },
             description:
               'The day these figures start applying from. A calculation for an earlier day reads the row before this one.',
           },
-        },
+        }),
         {
           name: 'confirmed',
           type: 'checkbox',

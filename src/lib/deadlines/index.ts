@@ -18,6 +18,8 @@
  * page says so rather than presenting weekend-only dates as holiday-checked.
  */
 
+import { calendarDay } from '@/lib/time/day';
+
 export const DEADLINE_PROFILES = [
   'pausalac',
   'preduzetnik-knjige',
@@ -89,12 +91,10 @@ export function parseHolidays(rows: unknown): HolidayEntry[] {
   const out: HolidayEntry[] = [];
   for (const row of rows as Record<string, unknown>[]) {
     const raw = row.date;
-    const date =
-      typeof raw === 'string'
-        ? raw.slice(0, 10)
-        : raw instanceof Date
-          ? raw.toISOString().slice(0, 10)
-          : '';
+    // The row carries a moment, not a day: a holiday typed in Belgrade is
+    // stored as 23:00 the evening before in UTC. Reading it as a day in
+    // Serbia is the whole difference between 1 January and 31 December.
+    const date = typeof raw === 'string' || raw instanceof Date ? calendarDay(raw) : '';
     const name = typeof row.name === 'string' ? row.name.trim() : '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !name) continue;
     out.push({ date, name });

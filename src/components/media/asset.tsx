@@ -90,6 +90,21 @@ export function Asset({
   if (entry.bleed && entry.file) {
     const sizes = `(max-width: ${entry.width}px) 100vw, ${entry.width}px`;
     const srcSet = entry.sourceWidth ? `${entry.file} ${entry.sourceWidth}w` : undefined;
+    /*
+     * The picture's own background is the page's colour, but the page also
+     * carries a gradient over it, so where the glow passes the file the
+     * difference drew the box: a rectangle with two visible edges at 1440.
+     *
+     * So the file's four edges are faded out instead. Two linear gradients
+     * crossed over each other hold the middle at full strength and let only
+     * the outer twelfth go, which is wide enough that no edge is a line and
+     * narrow enough that nothing drawn in the picture is touched: the
+     * computed point nearest an edge sits at 85 % of the width.
+     */
+    const fade = [
+      'linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+      'linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+    ].join(', ');
     return (
       <picture>
         <source type="image/webp" srcSet={srcSet ?? entry.file} sizes={sizes} />
@@ -106,7 +121,17 @@ export function Asset({
           height={entry.height}
           {...(priority ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })}
           className={cn('block h-auto w-full', className)}
-          style={{ maxWidth: entry.width }}
+          style={{
+            maxWidth: entry.width,
+            maskImage: fade,
+            WebkitMaskImage: fade,
+            maskComposite: 'intersect',
+            WebkitMaskComposite: 'source-in',
+            maskSize: '100% 100%',
+            WebkitMaskSize: '100% 100%',
+            maskRepeat: 'no-repeat',
+            WebkitMaskRepeat: 'no-repeat',
+          }}
         />
       </picture>
     );

@@ -1406,3 +1406,38 @@ EN) and the language's own name below that, where the menu has room. The
 accessible name carries both, "Jezik: Srpski (SR)", so the visible text is
 always part of what a screen reader announces: a name that replaces the
 visible words is a name nobody can speak to.
+
+## A date on this site is a day in Serbia, never the server's day
+
+A deadline, a holiday, the day a figure is valid from: these are days in
+Serbia, and a `Date` is an instant. Payload stores a date field as a
+timestamp, so a holiday typed as 1 January in Belgrade arrives as
+`2026-12-31T23:00:00.000Z`, and the first thing the code did with it was
+take the first ten characters. Every holiday read a day early, and the
+deadline calendar moved deadlines off days that are not holidays and onto
+days that are. The same mistake sat in `validFrom`, in the code lists, and
+in every `new Date().toISOString().slice(0, 10)` that meant "today": on a
+server in Belgrade, between midnight and 01:00, today was still yesterday,
+so the exchange-rate page showed the previous day's rate.
+
+So there is one helper, `src/lib/time/day.ts`, and one rule: a calendar day
+is read in `Europe/Belgrade` with `Intl`, never from the machine's `TZ` and
+never from the database's. Everything that derives a day goes through it.
+
+A field that holds a day rather than a moment is built with
+`dayOnlyField`, which snaps the value to that day's UTC midnight on the way
+in. After that one row is one day, written the same way from any machine.
+
+Finding such a row needs a window rather than an exact instant, because
+rows written before this, or by another machine, sit where that machine put
+them. `dayWindow` is the twelve hours either side of UTC midnight, which is
+exactly the span of midnights for one day across every offset on earth and
+no more, so the query for 1 January can never find 2 January. Looking for
+one exact instant is why seeding a second time failed: the row was not
+found, and the insert then hit the unique index.
+
+The suite runs under `TZ=UTC` and under `TZ=Europe/Belgrade` in CI, on both
+Node lines, and the end-to-end job runs in Belgrade, which is where the
+server will be. The one case the helper cannot settle is an editor east of
+Serbia typing late at night; Konfirs's editors are in Serbia, and the admin
+shows the stored day straight back.

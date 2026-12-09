@@ -20,6 +20,7 @@ import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
+import { today } from '@/lib/time/day';
 
 export const revalidate = 3600;
 
@@ -64,14 +65,16 @@ export default async function DeadlineCalendarPage({
   const holidays = await holidayList(locale);
   const all = occurrencesForYear(rules, year, holidays);
   const forThisProfile = forProfile(all, profile);
-  const today = new Date().toISOString().slice(0, 10);
+  // Today in Serbia. Between midnight and 01:00 the server's own day is
+  // still yesterday, and this page would have shown yesterday's deadlines.
+  const now = today();
 
   const feedUrl = `${siteOrigin(site)}/kalendar-rokova.ics${profile ? `?profil=${profile}` : ''}`;
 
   return (
     <DeadlineCalendar
       occurrences={forThisProfile}
-      upcoming={upcoming(forThisProfile, today, 5)}
+      upcoming={upcoming(forThisProfile, now, 5)}
       profile={profile}
       year={year}
       years={years}

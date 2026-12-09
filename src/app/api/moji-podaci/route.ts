@@ -1,6 +1,7 @@
 import { currentViewer } from '@/lib/auth/viewer';
 import { personalData } from '@/lib/account/export';
 import { payloadClient } from '@/lib/payload/client';
+import { today } from '@/lib/time/day';
 
 /**
  * A copy of everything we hold about the reader, as one JSON file.
@@ -21,7 +22,7 @@ export async function GET(): Promise<Response> {
 
   const payload = await payloadClient();
   const data = await personalData(payload, { id: viewer.id, email: viewer.email });
-  const day = new Date().toISOString().slice(0, 10);
+  const day = today();
 
   return new Response(JSON.stringify(data, null, 2), {
     headers: {

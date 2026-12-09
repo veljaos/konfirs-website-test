@@ -21,12 +21,19 @@ jobs:
     # Both ends of what package.json's engines field allows: the line the
     # repository is pinned to in .nvmrc, and the oldest Node still accepted,
     # so the floor is not a claim but a tested fact.
-    name: Lint, types, unit tests (Node ${{ matrix.node }})
+    name: Lint, types, unit tests (Node ${{ matrix.node }}, TZ ${{ matrix.tz }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         node: ['26', '22.18']
+        # A date on this site is a day in Serbia, never the machine's day.
+        # The server will run in Europe/Belgrade; a runner and a laptop
+        # usually run in UTC. Both have to agree, or a holiday read on one
+        # is a different day on the other.
+        tz: ['UTC', 'Europe/Belgrade']
+    env:
+      TZ: ${{ matrix.tz }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -64,6 +71,8 @@ jobs:
       MEILI_HOST: http://127.0.0.1:7700
       MEILI_MASTER_KEY: ci-master-key
       E2E_PORT: '3000'
+      # The machine the site will run on.
+      TZ: Europe/Belgrade
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -92,7 +101,14 @@ jobs:
       - run: pnpm migrate
         env:
           NODE_ENV: production
+      # Twice, on the same database. Seeding is an update, not a first
+      # write: a run that only works on an empty database is a run nobody
+      # can repeat, and the second run used to fail on the holidays.
       - run: pnpm seed
+        env:
+          NODE_ENV: production
+      - name: Seed again, on the database that is already seeded
+        run: pnpm seed
         env:
           NODE_ENV: production
       - run: pnpm build

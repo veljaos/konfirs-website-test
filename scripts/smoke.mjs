@@ -5,6 +5,12 @@
  *
  *   pnpm smoke                                   the dev server on 3100
  *   pnpm smoke --base http://127.0.0.1:3200      a production build
+ *   pnpm smoke --seed                            seed twice first
+ *
+ * `--seed` runs `pnpm seed` twice against the database the site is reading,
+ * because seeding is an update and not a first write: a seed that only
+ * works on an empty database is a seed nobody can repeat. It used to fail
+ * the second time, on the holidays, and that is why the check exists.
  *
  * The address is an argument rather than an environment variable so that
  * one line works in PowerShell and in bash alike. `BASE` is read too, for
@@ -22,6 +28,7 @@
 
 import http from 'node:http';
 import https from 'node:https';
+import { execFileSync } from 'node:child_process';
 
 const flag = process.argv.indexOf('--base');
 const BASE =
@@ -223,6 +230,21 @@ const CHECKS = [
 ];
 
 let failures = 0;
+
+if (process.argv.includes('--seed')) {
+  console.log('\nSeeding twice, on the same database');
+  for (const run of [1, 2]) {
+    try {
+      execFileSync('pnpm', ['seed'], { stdio: 'pipe', encoding: 'utf8' });
+      console.log(`  ok  ---  pnpm seed (run ${String(run)})`);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.log(`FAIL  ---  pnpm seed (run ${String(run)})`);
+      console.log(`        ${detail.split('\n').slice(0, 6).join('\n        ')}`);
+      failures += 1;
+    }
+  }
+}
 
 for (const check of CHECKS) {
   if (check.length === 1) {

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { anyone, editorOrAdmin } from '../access';
+import { dayOnlyField } from '../fields/day';
 
 /**
  * Neradni dani: the days nobody files on.
@@ -36,18 +37,14 @@ export const Holidays: CollectionConfig = {
     delete: editorOrAdmin,
   },
   fields: [
-    {
+    dayOnlyField({
       name: 'date',
-      type: 'date',
       required: true,
       unique: true,
       index: true,
       label: 'Datum',
-      admin: {
-        date: { pickerAppearance: 'dayOnly' },
-        description: 'Jedan dan po redu. Prenet dan je svoj red.',
-      },
-    },
+      admin: { description: 'Jedan dan po redu. Prenet dan je svoj red.' },
+    }),
     {
       name: 'name',
       type: 'text',

@@ -1,4 +1,5 @@
 import type { CalculatorKind } from './kinds';
+import { calendarDay } from '@/lib/time/day';
 
 /**
  * The figures every calculator works from.
@@ -177,9 +178,12 @@ export function currentYear(now: Date = new Date()): number {
 
 /** The day a row starts applying from: its own, or 1 January of its year. */
 export function startOf(row: YearParameters): string {
-  return row.validFrom && /^\d{4}-\d{2}-\d{2}$/.test(row.validFrom)
-    ? row.validFrom
-    : `${row.year}-01-01`;
+  // `validFrom` can arrive as the moment a date field stores, so it is read
+  // as a day in Serbia rather than trusted to be one already: a row valid
+  // from 1 July is stored as 30 June at 22:00 UTC in summer, and compared
+  // as a string that row started a day early.
+  const day = calendarDay(row.validFrom);
+  return day || `${row.year}-01-01`;
 }
 
 /**
@@ -196,7 +200,7 @@ export function parametersOn(
   on: Date | string,
   rows: YearParameters[] = BUNDLED_PARAMETERS,
 ): YearParameters {
-  const day = typeof on === 'string' ? on.slice(0, 10) : on.toISOString().slice(0, 10);
+  const day = calendarDay(on);
   const sorted = [...rows].sort((a, b) => startOf(a).localeCompare(startOf(b)));
   if (!sorted.length) throw new Error('No calculator parameters are available.');
 

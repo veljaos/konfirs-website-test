@@ -3,6 +3,7 @@ import type { Payload } from 'payload';
 import { parseRateList } from './parse';
 import { getCurrentExchangeRate, NbsError, nbsCredentials } from './soap';
 import { saveList, type NbsListType } from './store';
+import { today } from '@/lib/time/day';
 
 /**
  * One run of the exchange-rate job.
@@ -50,8 +51,7 @@ export async function refreshExchangeRates(
     return { kind: 'unreachable', reason };
   }
 
-  const today = new Date().toISOString().slice(0, 10);
-  const list = parseRateList(xml, today);
+  const list = parseRateList(xml, today());
   if (list.rates.length === 0) return { kind: 'empty', unknown: list.unknown };
 
   const rates = await saveList(payload, listType, list);

@@ -14,6 +14,7 @@ import { payloadClient } from '@/lib/payload/client';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
+import { today } from '@/lib/time/day';
 
 /**
  * The middle rate, as a page and as three feeds.
@@ -45,8 +46,10 @@ export default async function MiddleRatePage({
   const t = await getTranslations('rates');
 
   const asked = first(query.datum);
-  const today = new Date().toISOString().slice(0, 10);
-  const wanted = asked !== null && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
+  // The rate list is published per calendar day in Serbia, so "today"
+  // has to be Serbia's day and not the server's.
+  const now = today();
+  const wanted = asked !== null && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : now;
 
   const payload = await payloadClient();
   const [list, dates] = await Promise.all([
@@ -109,7 +112,7 @@ export default async function MiddleRatePage({
               type="date"
               name="datum"
               defaultValue={wanted}
-              max={today}
+              max={now}
               className="border-border-control bg-surface text-ink h-11 rounded-[var(--radius-md)] border px-3"
             />
           </label>

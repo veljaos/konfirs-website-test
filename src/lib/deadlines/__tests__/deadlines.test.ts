@@ -265,6 +265,38 @@ describe('the holidays an editor keeps', () => {
     ]);
   });
 
+  it('reads the day a server in Belgrade really stored', () => {
+    // This is what the API returns for 1, 2 and 7 January 2027 typed into
+    // the admin on a server in Europe/Belgrade: midnight local is 23:00 the
+    // evening before in UTC. Taking the first ten characters of that put
+    // every holiday a day early, and the deadline calendar then moved
+    // deadlines off days that are not holidays and onto days that are.
+    const rows = [
+      { date: '2026-12-31T23:00:00.000Z', name: 'Nova godina' },
+      { date: '2027-01-01T23:00:00.000Z', name: 'Nova godina, drugi dan' },
+      { date: '2027-01-06T23:00:00.000Z', name: 'Božić' },
+      // And in summer, when Serbia is two hours ahead.
+      { date: '2027-04-30T22:00:00.000Z', name: 'Praznik rada' },
+    ];
+    expect(parseHolidays(rows)).toEqual([
+      { date: '2027-01-01', name: 'Nova godina' },
+      { date: '2027-01-02', name: 'Nova godina, drugi dan' },
+      { date: '2027-01-07', name: 'Božić' },
+      { date: '2027-05-01', name: 'Praznik rada' },
+    ]);
+  });
+
+  it('does not move a deadline onto a day that only looks like a holiday', () => {
+    // 31 December 2027 is a Friday and an ordinary working day. Before the
+    // fix the row for 1 January landed on it and the calendar moved a
+    // deadline off it.
+    const table = holidayTable(
+      parseHolidays([{ date: '2026-12-31T23:00:00.000Z', name: 'Nova godina' }]),
+    );
+    expect(holidayOn('2026-12-31', table)).toBeNull();
+    expect(holidayOn('2027-01-01', table)?.name).toBe('Nova godina');
+  });
+
   it('moves a deadline over a holiday the admin knows and the code does not', () => {
     const table = holidayTable(parseHolidays([{ date: '2029-01-08', name: 'Izmišljen praznik' }]));
     expect(holidaysKnown(2029, table)).toBe(true);

@@ -11,6 +11,7 @@ import {
   type FeedFormat,
 } from './feed';
 import { latestList, listInForce, listsBetween, type StoredList } from './store';
+import { today } from '@/lib/time/day';
 
 /**
  * The feed's one request handler, behind three addresses that differ only in
@@ -52,9 +53,8 @@ export function feedPreflight(): Response {
 
 export async function serveFeed(request: Request, format: FeedFormat): Promise<Response> {
   const url = new URL(request.url);
-  const today = new Date().toISOString().slice(0, 10);
-
-  const parsed = parseFeedQuery(url.searchParams, today);
+  const now = today();
+  const parsed = parseFeedQuery(url.searchParams, now);
   if (!parsed.ok) return fail(400, parsed.error);
   const query = parsed.query;
 
@@ -93,7 +93,7 @@ export async function serveFeed(request: Request, format: FeedFormat): Promise<R
   const headers = new Headers({
     ...CORS,
     'content-type': CONTENT_TYPE[format],
-    'cache-control': cacheControl(query.date, query.to, today),
+    'cache-control': cacheControl(query.date, query.to, now),
     'x-robots-tag': 'noindex',
     etag,
     'last-modified': new Date(newest?.fetchedAt ?? Date.now()).toUTCString(),

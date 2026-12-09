@@ -2,6 +2,7 @@ import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
 import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
 import { upsert } from './helpers';
+import { dayWindow } from '@/lib/time/day';
 
 /**
  * The chrome of each host, and the two data globals. Everything here is
@@ -394,10 +395,21 @@ export async function seedSettings(payload: Payload): Promise<void> {
   // nothing is deployed. The same list is bundled with the code as a safety
   // net for a database that cannot be reached.
   for (const holiday of BUNDLED_HOLIDAYS) {
+    // Found by the window of instants that mean this day, not by one exact
+    // instant: a date field is a timestamp, and the row was written by
+    // whatever machine wrote it. Looking for UTC midnight alone found
+    // nothing on a server in Belgrade, and the insert then hit the unique
+    // index, so seeding twice failed.
+    const window = dayWindow(holiday.date);
     await upsert(
       payload,
       'holidays',
-      { date: { equals: holiday.date } },
+      {
+        and: [
+          { date: { greater_than_equal: window.from } },
+          { date: { less_than_equal: window.to } },
+        ],
+      },
       { date: holiday.date, name: holiday.name },
     );
   }
