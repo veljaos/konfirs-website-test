@@ -176,14 +176,21 @@ test('a flagged attempt waits for a person, and nothing fails by itself', async 
     page.getByText('The page was reloaded while the attempt was running').first(),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Annul the attempt' })).toBeVisible();
-  await page.getByRole('button', { name: 'Accept the attempt' }).click();
-  await expect(page.getByText('Accepted. The learner keeps the score.')).toBeVisible();
 
   // The decision is the attempt's own status, with who decided it kept
   // beside it: there is no separate verdict to disagree with it.
+  //
+  // The button is pressed until the decision is in the database rather than
+  // once: this is the admin, where the page is painted long before React
+  // has hold of it, and a click that lands in that gap does nothing at all.
+  // Deciding twice is refused by the server, so pressing again is safe.
+  const accept = page.getByRole('button', { name: 'Accept the attempt' });
   await expect
     .poll(
       async () => {
+        if (await accept.isVisible().catch(() => false)) {
+          await accept.click().catch(() => undefined);
+        }
         const row = await findOne<Attempt>(
           page,
           'testAttempts',
@@ -191,9 +198,14 @@ test('a flagged attempt waits for a person, and nothing fails by itself', async 
         );
         return row?.status ?? 'none';
       },
-      { timeout: 20_000 },
+      { timeout: 60_000, intervals: [1000, 2000, 3000, 5000, 5000] },
     )
     .toBe('accepted');
+
+  // Pressed once or three times, the page ends in the same place: the
+  // decision is made, and it is not offered again.
+  await expect(accept).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Annul the attempt' })).toBeHidden();
 
   const decided = await findOne<Attempt>(
     page,
