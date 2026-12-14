@@ -55,6 +55,7 @@ export const MEMBER_PAGES: Address[] = [
   { site: 'www', path: '/nalog/preuzimanja' },
   { site: 'www', path: '/nalog/upiti' },
   { site: 'www', path: '/nalog/2fa' },
+  { site: 'www', path: '/nalog/bezbednost' },
   { site: 'akademija', path: '/nalog/obuke' },
   { site: 'akademija', path: '/kupovina/poreski-postupak-u-praksi' },
   { site: 'akademija', path: '/ispit/citanje-bilansa-za-vlasnike' },

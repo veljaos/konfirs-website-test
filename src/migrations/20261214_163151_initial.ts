@@ -112,7 +112,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_courses_pricing" AS ENUM('free', 'paid');
   CREATE TYPE "public"."enum_courses_lesson_order" AS ENUM('free', 'sequential');
   CREATE TYPE "public"."enum_courses_completion_rule" AS ENUM('lessons', 'test', 'attendance', 'combination');
-  CREATE TYPE "public"."enum_courses_document_kind" AS ENUM('none', 'potvrda', 'sertifikat');
+  CREATE TYPE "public"."enum_courses_document_kind" AS ENUM('none', 'potvrda', 'sertifikat', 'both');
   CREATE TYPE "public"."enum_courses_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__courses_v_version_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum__courses_v_version_kind" AS ENUM('obuka', 'seminar', 'kurs');
@@ -121,7 +121,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__courses_v_version_pricing" AS ENUM('free', 'paid');
   CREATE TYPE "public"."enum__courses_v_version_lesson_order" AS ENUM('free', 'sequential');
   CREATE TYPE "public"."enum__courses_v_version_completion_rule" AS ENUM('lessons', 'test', 'attendance', 'combination');
-  CREATE TYPE "public"."enum__courses_v_version_document_kind" AS ENUM('none', 'potvrda', 'sertifikat');
+  CREATE TYPE "public"."enum__courses_v_version_document_kind" AS ENUM('none', 'potvrda', 'sertifikat', 'both');
   CREATE TYPE "public"."enum__courses_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__courses_v_published_locale" AS ENUM('sr', 'en');
   CREATE TYPE "public"."enum_lessons_blocks_lesson_image_layout" AS ENUM('single', 'grid');
@@ -155,14 +155,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_enrolments_status" AS ENUM('active', 'completed', 'cancelled');
   CREATE TYPE "public"."enum_lesson_progress_status" AS ENUM('started', 'completed');
   CREATE TYPE "public"."enum_course_seats_status" AS ENUM('free', 'invited', 'accepted', 'revoked');
+  CREATE TYPE "public"."enum_certificates_versions_lang" AS ENUM('sr-Latn', 'sr-Cyrl', 'en');
   CREATE TYPE "public"."enum_certificates_kind" AS ENUM('potvrda', 'sertifikat');
   CREATE TYPE "public"."enum_certificates_status" AS ENUM('queued', 'issued', 'revoked', 'replaced', 'failed');
-  CREATE TYPE "public"."enum_certificate_templates_kind" AS ENUM('potvrda', 'sertifikat');
+  CREATE TYPE "public"."enum_certificates_locale" AS ENUM('sr-Latn', 'sr-Cyrl', 'en');
+  CREATE TYPE "public"."enum_invoices_series" AS ENUM('P', 'A', 'F');
+  CREATE TYPE "public"."enum_bank_accounts_statement_mapping_delimiter" AS ENUM(';', ',', '	');
+  CREATE TYPE "public"."enum_payments_status" AS ENUM('unmatched', 'matched', 'ignored');
+  CREATE TYPE "public"."enum_webauthn_challenges_kind" AS ENUM('registration', 'authentication');
   CREATE TYPE "public"."enum_proctor_recordings_stream" AS ENUM('camera', 'screen', 'face');
   CREATE TYPE "public"."enum_users_roles" AS ENUM('member', 'editor', 'admin');
   CREATE TYPE "public"."enum_users_sites" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_users_customer_type" AS ENUM('company', 'individual');
   CREATE TYPE "public"."enum_users_locale" AS ENUM('sr', 'en');
+  CREATE TYPE "public"."enum_users_grammatical_gender" AS ENUM('f', 'm');
+  CREATE TYPE "public"."enum_users_document_locale" AS ENUM('sr-Latn', 'sr-Cyrl', 'en');
   CREATE TYPE "public"."enum_leads_kind" AS ENUM('intake', 'prelazak', 'contact', 'books-review', 'one-question', 'cfo', 'diagnostics', 'trial-report', 'liro', 'liro-partner', 'academy-interest', 'friday-question', 'kalkulator', 'newsletter');
   CREATE TYPE "public"."enum_leads_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_leads_status" AS ENUM('new', 'answered', 'won', 'lost');
@@ -176,7 +183,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_orders_payment_status" AS ENUM('none', 'pending', 'authorised', 'captured', 'refused', 'cancelled', 'refunded');
   CREATE TYPE "public"."enum_newsletters_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_newsletters_status" AS ENUM('draft', 'sending', 'sent');
-  CREATE TYPE "public"."enum_user_events_kind" AS ENUM('page_view', 'calculator_used', 'document_downloaded', 'kb_opened', 'form_submitted', 'cta_clicked', 'search', 'login', '2fa_enrolled', '2fa_failed', 'recovery_used', 'password_changed', 'newsletter_confirmed', 'newsletter_unsubscribed', 'order_placed', 'subscription_activated', 'liro_demo_opened', 'upitnik_submitted', 'course_enrolled', 'lesson_started', 'lesson_completed', 'video_progress', 'test_started', 'test_submitted', 'certificate_issued');
+  CREATE TYPE "public"."enum_user_events_kind" AS ENUM('page_view', 'calculator_used', 'document_downloaded', 'kb_opened', 'form_submitted', 'cta_clicked', 'search', 'login', '2fa_enrolled', '2fa_failed', 'recovery_used', 'password_changed', 'newsletter_confirmed', 'newsletter_unsubscribed', 'order_placed', 'subscription_activated', 'liro_demo_opened', 'upitnik_submitted', 'course_enrolled', 'lesson_started', 'lesson_completed', 'video_progress', 'test_started', 'test_submitted', 'certificate_issued', 'passkey_added', 'passkey_removed');
   CREATE TYPE "public"."enum_user_events_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
   CREATE TYPE "public"."enum_auth_attempts_action" AS ENUM('login', 'totp', 'recovery', 'reset', 'register');
   CREATE TYPE "public"."enum_redirects_site" AS ENUM('www', 'liro', 'intelligence', 'insights', 'akademija');
@@ -2565,9 +2572,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"completion_needs_test" boolean DEFAULT true,
   	"completion_needs_attendance" boolean DEFAULT false,
   	"final_test_id" integer,
-  	"document_kind" "enum_courses_document_kind" DEFAULT 'none',
-  	"certificate_template_id" integer,
-  	"require_signature" boolean DEFAULT false,
+  	"document_kind" "enum_courses_document_kind" DEFAULT 'both',
+  	"require_signature" boolean DEFAULT true,
   	"seo_noindex" boolean DEFAULT false,
   	"seo_og_image_id" integer,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -2641,9 +2647,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_completion_needs_test" boolean DEFAULT true,
   	"version_completion_needs_attendance" boolean DEFAULT false,
   	"version_final_test_id" integer,
-  	"version_document_kind" "enum__courses_v_version_document_kind" DEFAULT 'none',
-  	"version_certificate_template_id" integer,
-  	"version_require_signature" boolean DEFAULT false,
+  	"version_document_kind" "enum__courses_v_version_document_kind" DEFAULT 'both',
+  	"version_require_signature" boolean DEFAULT true,
   	"version_seo_noindex" boolean DEFAULT false,
   	"version_seo_og_image_id" integer,
   	"version_updated_at" timestamp(3) with time zone,
@@ -3337,6 +3342,22 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"text" varchar NOT NULL
   );
   
+  CREATE TABLE "certificates_versions" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"lang" "enum_certificates_versions_lang" NOT NULL,
+  	"fingerprint" varchar,
+  	"canonical_json" varchar,
+  	"unsigned_file_id" integer,
+  	"file_id" integer,
+  	"file_sha256" varchar,
+  	"signed" boolean DEFAULT false,
+  	"signed_at" timestamp(3) with time zone,
+  	"signer_serial" varchar,
+  	"signature_summary" varchar
+  );
+  
   CREATE TABLE "certificates" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"number" varchar,
@@ -3348,19 +3369,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"course_title" varchar,
   	"hours" numeric,
   	"issued_on" timestamp(3) with time zone NOT NULL,
-  	"template_id" integer,
   	"status" "enum_certificates_status" DEFAULT 'queued' NOT NULL,
   	"needs_signature" boolean DEFAULT true,
-  	"unsigned_file_id" integer,
-  	"file_id" integer,
-  	"sha256" varchar,
-  	"content_sha256" varchar,
+  	"locale" "enum_certificates_locale" DEFAULT 'sr-Latn',
   	"issued_at" timestamp(3) with time zone,
-  	"signature_signer_subject" varchar,
-  	"signature_signer_serial" varchar,
-  	"signature_signed_at" timestamp(3) with time zone,
-  	"signature_covers_whole_document" boolean,
-  	"signature_content_matched" boolean,
   	"revocation_at" timestamp(3) with time zone,
   	"revocation_reason" varchar,
   	"revocation_by_id" integer,
@@ -3370,29 +3382,105 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "certificate_templates_fields" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"key" varchar NOT NULL,
-  	"note" varchar
-  );
-  
-  CREATE TABLE "certificate_templates_marks" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"key" varchar NOT NULL,
-  	"file_id" integer NOT NULL
-  );
-  
-  CREATE TABLE "certificate_templates" (
+  CREATE TABLE "invoices" (
   	"id" serial PRIMARY KEY NOT NULL,
+  	"number" varchar NOT NULL,
+  	"series" "enum_invoices_series" NOT NULL,
+  	"year" numeric NOT NULL,
+  	"counter" numeric NOT NULL,
+  	"order_id" integer,
+  	"user_id" integer,
+  	"issued_on" timestamp(3) with time zone NOT NULL,
+  	"supply_date" timestamp(3) with time zone,
+  	"amount_net" numeric,
+  	"amount_vat" numeric,
+  	"amount_gross" numeric,
+  	"reference" varchar,
+  	"ips_payload" varchar,
+  	"document" varchar,
+  	"file_id" integer,
+  	"sha256" varchar,
+  	"sent_at" timestamp(3) with time zone,
+  	"sef_required" boolean DEFAULT false,
+  	"sef_sent_at" timestamp(3) with time zone,
+  	"sef_sef_id" varchar,
+  	"sef_note" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "bank_accounts" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"number" varchar NOT NULL,
+  	"bank" varchar NOT NULL,
+  	"in_use_from" timestamp(3) with time zone NOT NULL,
+  	"in_use_until" timestamp(3) with time zone,
+  	"for_academy" boolean DEFAULT false,
+  	"statement_mapping_delimiter" "enum_bank_accounts_statement_mapping_delimiter" DEFAULT ';',
+  	"statement_mapping_date" varchar,
+  	"statement_mapping_amount" varchar,
+  	"statement_mapping_payer_name" varchar,
+  	"statement_mapping_payer_account" varchar,
+  	"statement_mapping_model" varchar,
+  	"statement_mapping_reference" varchar,
+  	"statement_mapping_purpose" varchar,
+  	"statement_mapping_decimal_comma" boolean DEFAULT true,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "payments" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"received_on" timestamp(3) with time zone NOT NULL,
+  	"amount" numeric NOT NULL,
+  	"payer_name" varchar,
+  	"payer_account" varchar,
+  	"payer_pib" varchar,
+  	"model" varchar DEFAULT '97',
+  	"reference" varchar,
+  	"purpose" varchar,
+  	"statement_number" varchar,
+  	"status" "enum_payments_status" DEFAULT 'unmatched' NOT NULL,
+  	"order_id" integer,
+  	"matched_by" varchar,
+  	"note" varchar,
+  	"import_batch" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "payment_imports" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"batch" varchar NOT NULL,
+  	"account_id" integer,
+  	"rows" numeric,
+  	"matched" numeric,
+  	"note" varchar,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "passkeys" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"user_id" integer NOT NULL,
+  	"credential_id" varchar NOT NULL,
+  	"public_key" varchar NOT NULL,
+  	"counter" numeric DEFAULT 0 NOT NULL,
+  	"transports" varchar,
+  	"backed_up" boolean DEFAULT false,
+  	"device_type" varchar,
   	"name" varchar NOT NULL,
-  	"kind" "enum_certificate_templates_kind" DEFAULT 'sertifikat' NOT NULL,
-  	"built_in" varchar,
-  	"accent" varchar,
-  	"source" varchar,
+  	"last_used_at" timestamp(3) with time zone,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "webauthn_challenges" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"challenge" varchar NOT NULL,
+  	"kind" "enum_webauthn_challenges_kind" NOT NULL,
+  	"user_id" integer,
+  	"expires_at" timestamp(3) with time zone NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -3514,6 +3602,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"pib" varchar,
   	"customer_type" "enum_users_customer_type" DEFAULT 'company' NOT NULL,
   	"locale" "enum_users_locale" DEFAULT 'sr',
+  	"grammatical_gender" "enum_users_grammatical_gender",
+  	"name_cyrl" varchar,
+  	"document_locale" "enum_users_document_locale" DEFAULT 'sr-Latn',
   	"newsletter" boolean DEFAULT false,
   	"newsletter_consent_at" timestamp(3) with time zone,
   	"newsletter_token" varchar,
@@ -3841,7 +3932,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"lesson_progress_id" integer,
   	"course_seats_id" integer,
   	"certificates_id" integer,
-  	"certificate_templates_id" integer,
+  	"invoices_id" integer,
+  	"bank_accounts_id" integer,
+  	"payments_id" integer,
+  	"payment_imports_id" integer,
+  	"passkeys_id" integer,
+  	"webauthn_challenges_id" integer,
   	"lesson_questions_id" integer,
   	"academy_files_id" integer,
   	"certificate_files_id" integer,
@@ -4091,6 +4187,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"signature_name" varchar DEFAULT 'Veljko Stanojević',
   	"signature_title" varchar DEFAULT 'ovlašćeni računovođa',
   	"membership_number" varchar DEFAULT '008461',
+  	"sender_email" varchar DEFAULT 'office@konfirs.com',
+  	"place" varchar DEFAULT 'Beograd',
+  	"lecturer" varchar DEFAULT 'Veljko Stanojević, ovlašćeni računovođa',
   	"number_prefix" varchar DEFAULT 'KA',
   	"linkedin_organisation_id" varchar,
   	"updated_at" timestamp(3) with time zone,
@@ -4352,7 +4451,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "courses" ADD CONSTRAINT "courses_cover_id_media_id_fk" FOREIGN KEY ("cover_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_author_id_authors_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."authors"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_final_test_id_tests_id_fk" FOREIGN KEY ("final_test_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "courses" ADD CONSTRAINT "courses_certificate_template_id_certificate_templates_id_fk" FOREIGN KEY ("certificate_template_id") REFERENCES "public"."certificate_templates"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_seo_og_image_id_media_id_fk" FOREIGN KEY ("seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses_locales" ADD CONSTRAINT "courses_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_courses_v_version_outcomes" ADD CONSTRAINT "_courses_v_version_outcomes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
@@ -4364,7 +4462,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_author_id_authors_id_fk" FOREIGN KEY ("version_author_id") REFERENCES "public"."authors"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_final_test_id_tests_id_fk" FOREIGN KEY ("version_final_test_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_seo_og_image_id_media_id_fk" FOREIGN KEY ("version_seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_certificate_template_id_certific_6eeea379_fk" FOREIGN KEY ("version_certificate_template_id") REFERENCES "public"."certificate_templates"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v_locales" ADD CONSTRAINT "_courses_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "course_modules" ADD CONSTRAINT "course_modules_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "course_modules_locales" ADD CONSTRAINT "course_modules_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."course_modules"("id") ON DELETE cascade ON UPDATE no action;
@@ -4452,17 +4549,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "course_seats" ADD CONSTRAINT "course_seats_buyer_id_users_id_fk" FOREIGN KEY ("buyer_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "course_seats" ADD CONSTRAINT "course_seats_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "certificates_topics" ADD CONSTRAINT "certificates_topics_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."certificates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "certificates_versions" ADD CONSTRAINT "certificates_versions_unsigned_file_id_certificate_files_id_fk" FOREIGN KEY ("unsigned_file_id") REFERENCES "public"."certificate_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates_versions" ADD CONSTRAINT "certificates_versions_file_id_certificate_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."certificate_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "certificates_versions" ADD CONSTRAINT "certificates_versions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."certificates"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "certificates" ADD CONSTRAINT "certificates_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "certificates" ADD CONSTRAINT "certificates_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "certificates" ADD CONSTRAINT "certificates_enrolment_id_enrolments_id_fk" FOREIGN KEY ("enrolment_id") REFERENCES "public"."enrolments"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_template_id_certificate_templates_id_fk" FOREIGN KEY ("template_id") REFERENCES "public"."certificate_templates"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_unsigned_file_id_certificate_files_id_fk" FOREIGN KEY ("unsigned_file_id") REFERENCES "public"."certificate_files"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "certificates" ADD CONSTRAINT "certificates_file_id_certificate_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."certificate_files"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "certificates" ADD CONSTRAINT "certificates_revocation_by_id_users_id_fk" FOREIGN KEY ("revocation_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "certificates" ADD CONSTRAINT "certificates_replaces_id_certificates_id_fk" FOREIGN KEY ("replaces_id") REFERENCES "public"."certificates"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "certificate_templates_fields" ADD CONSTRAINT "certificate_templates_fields_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."certificate_templates"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "certificate_templates_marks" ADD CONSTRAINT "certificate_templates_marks_file_id_media_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "certificate_templates_marks" ADD CONSTRAINT "certificate_templates_marks_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."certificate_templates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "invoices" ADD CONSTRAINT "invoices_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "invoices" ADD CONSTRAINT "invoices_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "invoices" ADD CONSTRAINT "invoices_file_id_certificate_files_id_fk" FOREIGN KEY ("file_id") REFERENCES "public"."certificate_files"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payments" ADD CONSTRAINT "payments_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payment_imports" ADD CONSTRAINT "payment_imports_account_id_bank_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."bank_accounts"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "passkeys" ADD CONSTRAINT "passkeys_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "webauthn_challenges" ADD CONSTRAINT "webauthn_challenges_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_lesson_id_lessons_id_fk" FOREIGN KEY ("lesson_id") REFERENCES "public"."lessons"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
@@ -4524,7 +4625,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_lesson_progress_fk" FOREIGN KEY ("lesson_progress_id") REFERENCES "public"."lesson_progress"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_course_seats_fk" FOREIGN KEY ("course_seats_id") REFERENCES "public"."course_seats"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_certificates_fk" FOREIGN KEY ("certificates_id") REFERENCES "public"."certificates"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_certificate_templates_fk" FOREIGN KEY ("certificate_templates_id") REFERENCES "public"."certificate_templates"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_invoices_fk" FOREIGN KEY ("invoices_id") REFERENCES "public"."invoices"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_bank_accounts_fk" FOREIGN KEY ("bank_accounts_id") REFERENCES "public"."bank_accounts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payments_fk" FOREIGN KEY ("payments_id") REFERENCES "public"."payments"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_imports_fk" FOREIGN KEY ("payment_imports_id") REFERENCES "public"."payment_imports"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_passkeys_fk" FOREIGN KEY ("passkeys_id") REFERENCES "public"."passkeys"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_webauthn_challenges_fk" FOREIGN KEY ("webauthn_challenges_id") REFERENCES "public"."webauthn_challenges"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_lesson_questions_fk" FOREIGN KEY ("lesson_questions_id") REFERENCES "public"."lesson_questions"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_academy_files_fk" FOREIGN KEY ("academy_files_id") REFERENCES "public"."academy_files"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_certificate_files_fk" FOREIGN KEY ("certificate_files_id") REFERENCES "public"."certificate_files"("id") ON DELETE cascade ON UPDATE no action;
@@ -5296,7 +5402,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "courses_cover_idx" ON "courses" USING btree ("cover_id");
   CREATE INDEX "courses_author_idx" ON "courses" USING btree ("author_id");
   CREATE INDEX "courses_final_test_idx" ON "courses" USING btree ("final_test_id");
-  CREATE INDEX "courses_certificate_template_idx" ON "courses" USING btree ("certificate_template_id");
   CREATE INDEX "courses_seo_seo_og_image_idx" ON "courses" USING btree ("seo_og_image_id");
   CREATE INDEX "courses_updated_at_idx" ON "courses" USING btree ("updated_at");
   CREATE INDEX "courses_created_at_idx" ON "courses" USING btree ("created_at");
@@ -5317,7 +5422,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_courses_v_version_version_cover_idx" ON "_courses_v" USING btree ("version_cover_id");
   CREATE INDEX "_courses_v_version_version_author_idx" ON "_courses_v" USING btree ("version_author_id");
   CREATE INDEX "_courses_v_version_version_final_test_idx" ON "_courses_v" USING btree ("version_final_test_id");
-  CREATE INDEX "_courses_v_version_version_certificate_template_idx" ON "_courses_v" USING btree ("version_certificate_template_id");
   CREATE INDEX "_courses_v_version_seo_version_seo_og_image_idx" ON "_courses_v" USING btree ("version_seo_og_image_id");
   CREATE INDEX "_courses_v_version_version_updated_at_idx" ON "_courses_v" USING btree ("version_updated_at");
   CREATE INDEX "_courses_v_version_version_created_at_idx" ON "_courses_v" USING btree ("version_created_at");
@@ -5559,27 +5663,52 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "course_seats_created_at_idx" ON "course_seats" USING btree ("created_at");
   CREATE INDEX "certificates_topics_order_idx" ON "certificates_topics" USING btree ("_order");
   CREATE INDEX "certificates_topics_parent_id_idx" ON "certificates_topics" USING btree ("_parent_id");
+  CREATE INDEX "certificates_versions_order_idx" ON "certificates_versions" USING btree ("_order");
+  CREATE INDEX "certificates_versions_parent_id_idx" ON "certificates_versions" USING btree ("_parent_id");
+  CREATE INDEX "certificates_versions_fingerprint_idx" ON "certificates_versions" USING btree ("fingerprint");
+  CREATE INDEX "certificates_versions_unsigned_file_idx" ON "certificates_versions" USING btree ("unsigned_file_id");
+  CREATE INDEX "certificates_versions_file_idx" ON "certificates_versions" USING btree ("file_id");
+  CREATE INDEX "certificates_versions_file_sha256_idx" ON "certificates_versions" USING btree ("file_sha256");
   CREATE UNIQUE INDEX "certificates_number_idx" ON "certificates" USING btree ("number");
   CREATE INDEX "certificates_user_idx" ON "certificates" USING btree ("user_id");
   CREATE INDEX "certificates_course_idx" ON "certificates" USING btree ("course_id");
   CREATE INDEX "certificates_enrolment_idx" ON "certificates" USING btree ("enrolment_id");
-  CREATE INDEX "certificates_template_idx" ON "certificates" USING btree ("template_id");
   CREATE INDEX "certificates_status_idx" ON "certificates" USING btree ("status");
-  CREATE INDEX "certificates_unsigned_file_idx" ON "certificates" USING btree ("unsigned_file_id");
-  CREATE INDEX "certificates_file_idx" ON "certificates" USING btree ("file_id");
-  CREATE INDEX "certificates_sha256_idx" ON "certificates" USING btree ("sha256");
-  CREATE INDEX "certificates_content_sha256_idx" ON "certificates" USING btree ("content_sha256");
   CREATE INDEX "certificates_revocation_revocation_by_idx" ON "certificates" USING btree ("revocation_by_id");
   CREATE INDEX "certificates_replaces_idx" ON "certificates" USING btree ("replaces_id");
   CREATE INDEX "certificates_updated_at_idx" ON "certificates" USING btree ("updated_at");
   CREATE INDEX "certificates_created_at_idx" ON "certificates" USING btree ("created_at");
-  CREATE INDEX "certificate_templates_fields_order_idx" ON "certificate_templates_fields" USING btree ("_order");
-  CREATE INDEX "certificate_templates_fields_parent_id_idx" ON "certificate_templates_fields" USING btree ("_parent_id");
-  CREATE INDEX "certificate_templates_marks_order_idx" ON "certificate_templates_marks" USING btree ("_order");
-  CREATE INDEX "certificate_templates_marks_parent_id_idx" ON "certificate_templates_marks" USING btree ("_parent_id");
-  CREATE INDEX "certificate_templates_marks_file_idx" ON "certificate_templates_marks" USING btree ("file_id");
-  CREATE INDEX "certificate_templates_updated_at_idx" ON "certificate_templates" USING btree ("updated_at");
-  CREATE INDEX "certificate_templates_created_at_idx" ON "certificate_templates" USING btree ("created_at");
+  CREATE UNIQUE INDEX "invoices_number_idx" ON "invoices" USING btree ("number");
+  CREATE INDEX "invoices_series_idx" ON "invoices" USING btree ("series");
+  CREATE INDEX "invoices_year_idx" ON "invoices" USING btree ("year");
+  CREATE INDEX "invoices_order_idx" ON "invoices" USING btree ("order_id");
+  CREATE INDEX "invoices_user_idx" ON "invoices" USING btree ("user_id");
+  CREATE INDEX "invoices_file_idx" ON "invoices" USING btree ("file_id");
+  CREATE INDEX "invoices_sha256_idx" ON "invoices" USING btree ("sha256");
+  CREATE INDEX "invoices_updated_at_idx" ON "invoices" USING btree ("updated_at");
+  CREATE INDEX "invoices_created_at_idx" ON "invoices" USING btree ("created_at");
+  CREATE UNIQUE INDEX "series_year_counter_idx" ON "invoices" USING btree ("series","year","counter");
+  CREATE UNIQUE INDEX "bank_accounts_number_idx" ON "bank_accounts" USING btree ("number");
+  CREATE INDEX "bank_accounts_updated_at_idx" ON "bank_accounts" USING btree ("updated_at");
+  CREATE INDEX "bank_accounts_created_at_idx" ON "bank_accounts" USING btree ("created_at");
+  CREATE INDEX "payments_reference_idx" ON "payments" USING btree ("reference");
+  CREATE INDEX "payments_status_idx" ON "payments" USING btree ("status");
+  CREATE INDEX "payments_order_idx" ON "payments" USING btree ("order_id");
+  CREATE INDEX "payments_updated_at_idx" ON "payments" USING btree ("updated_at");
+  CREATE INDEX "payments_created_at_idx" ON "payments" USING btree ("created_at");
+  CREATE INDEX "payment_imports_account_idx" ON "payment_imports" USING btree ("account_id");
+  CREATE INDEX "payment_imports_updated_at_idx" ON "payment_imports" USING btree ("updated_at");
+  CREATE INDEX "payment_imports_created_at_idx" ON "payment_imports" USING btree ("created_at");
+  CREATE INDEX "passkeys_user_idx" ON "passkeys" USING btree ("user_id");
+  CREATE UNIQUE INDEX "passkeys_credential_id_idx" ON "passkeys" USING btree ("credential_id");
+  CREATE INDEX "passkeys_updated_at_idx" ON "passkeys" USING btree ("updated_at");
+  CREATE INDEX "passkeys_created_at_idx" ON "passkeys" USING btree ("created_at");
+  CREATE INDEX "user_idx" ON "passkeys" USING btree ("user_id");
+  CREATE UNIQUE INDEX "webauthn_challenges_challenge_idx" ON "webauthn_challenges" USING btree ("challenge");
+  CREATE INDEX "webauthn_challenges_user_idx" ON "webauthn_challenges" USING btree ("user_id");
+  CREATE INDEX "webauthn_challenges_expires_at_idx" ON "webauthn_challenges" USING btree ("expires_at");
+  CREATE INDEX "webauthn_challenges_updated_at_idx" ON "webauthn_challenges" USING btree ("updated_at");
+  CREATE INDEX "webauthn_challenges_created_at_idx" ON "webauthn_challenges" USING btree ("created_at");
   CREATE INDEX "lesson_questions_lesson_idx" ON "lesson_questions" USING btree ("lesson_id");
   CREATE INDEX "lesson_questions_course_idx" ON "lesson_questions" USING btree ("course_id");
   CREATE INDEX "lesson_questions_user_idx" ON "lesson_questions" USING btree ("user_id");
@@ -5728,7 +5857,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_lesson_progress_id_idx" ON "payload_locked_documents_rels" USING btree ("lesson_progress_id");
   CREATE INDEX "payload_locked_documents_rels_course_seats_id_idx" ON "payload_locked_documents_rels" USING btree ("course_seats_id");
   CREATE INDEX "payload_locked_documents_rels_certificates_id_idx" ON "payload_locked_documents_rels" USING btree ("certificates_id");
-  CREATE INDEX "payload_locked_documents_rels_certificate_templates_id_idx" ON "payload_locked_documents_rels" USING btree ("certificate_templates_id");
+  CREATE INDEX "payload_locked_documents_rels_invoices_id_idx" ON "payload_locked_documents_rels" USING btree ("invoices_id");
+  CREATE INDEX "payload_locked_documents_rels_bank_accounts_id_idx" ON "payload_locked_documents_rels" USING btree ("bank_accounts_id");
+  CREATE INDEX "payload_locked_documents_rels_payments_id_idx" ON "payload_locked_documents_rels" USING btree ("payments_id");
+  CREATE INDEX "payload_locked_documents_rels_payment_imports_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_imports_id");
+  CREATE INDEX "payload_locked_documents_rels_passkeys_id_idx" ON "payload_locked_documents_rels" USING btree ("passkeys_id");
+  CREATE INDEX "payload_locked_documents_rels_webauthn_challenges_id_idx" ON "payload_locked_documents_rels" USING btree ("webauthn_challenges_id");
   CREATE INDEX "payload_locked_documents_rels_lesson_questions_id_idx" ON "payload_locked_documents_rels" USING btree ("lesson_questions_id");
   CREATE INDEX "payload_locked_documents_rels_academy_files_id_idx" ON "payload_locked_documents_rels" USING btree ("academy_files_id");
   CREATE INDEX "payload_locked_documents_rels_certificate_files_id_idx" ON "payload_locked_documents_rels" USING btree ("certificate_files_id");
@@ -6060,10 +6194,14 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "lesson_progress" CASCADE;
   DROP TABLE "course_seats" CASCADE;
   DROP TABLE "certificates_topics" CASCADE;
+  DROP TABLE "certificates_versions" CASCADE;
   DROP TABLE "certificates" CASCADE;
-  DROP TABLE "certificate_templates_fields" CASCADE;
-  DROP TABLE "certificate_templates_marks" CASCADE;
-  DROP TABLE "certificate_templates" CASCADE;
+  DROP TABLE "invoices" CASCADE;
+  DROP TABLE "bank_accounts" CASCADE;
+  DROP TABLE "payments" CASCADE;
+  DROP TABLE "payment_imports" CASCADE;
+  DROP TABLE "passkeys" CASCADE;
+  DROP TABLE "webauthn_challenges" CASCADE;
   DROP TABLE "lesson_questions" CASCADE;
   DROP TABLE "academy_files" CASCADE;
   DROP TABLE "certificate_files" CASCADE;
@@ -6278,14 +6416,21 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_enrolments_status";
   DROP TYPE "public"."enum_lesson_progress_status";
   DROP TYPE "public"."enum_course_seats_status";
+  DROP TYPE "public"."enum_certificates_versions_lang";
   DROP TYPE "public"."enum_certificates_kind";
   DROP TYPE "public"."enum_certificates_status";
-  DROP TYPE "public"."enum_certificate_templates_kind";
+  DROP TYPE "public"."enum_certificates_locale";
+  DROP TYPE "public"."enum_invoices_series";
+  DROP TYPE "public"."enum_bank_accounts_statement_mapping_delimiter";
+  DROP TYPE "public"."enum_payments_status";
+  DROP TYPE "public"."enum_webauthn_challenges_kind";
   DROP TYPE "public"."enum_proctor_recordings_stream";
   DROP TYPE "public"."enum_users_roles";
   DROP TYPE "public"."enum_users_sites";
   DROP TYPE "public"."enum_users_customer_type";
   DROP TYPE "public"."enum_users_locale";
+  DROP TYPE "public"."enum_users_grammatical_gender";
+  DROP TYPE "public"."enum_users_document_locale";
   DROP TYPE "public"."enum_leads_kind";
   DROP TYPE "public"."enum_leads_site";
   DROP TYPE "public"."enum_leads_status";

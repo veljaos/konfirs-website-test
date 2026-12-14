@@ -28622,20 +28622,14 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false,
-          "default": "'none'"
-        },
-        "certificate_template_id": {
-          "name": "certificate_template_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
+          "default": "'both'"
         },
         "require_signature": {
           "name": "require_signature",
           "type": "boolean",
           "primaryKey": false,
           "notNull": false,
-          "default": false
+          "default": true
         },
         "seo_noindex": {
           "name": "seo_noindex",
@@ -28724,21 +28718,6 @@
           "columns": [
             {
               "expression": "final_test_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "courses_certificate_template_idx": {
-          "name": "courses_certificate_template_idx",
-          "columns": [
-            {
-              "expression": "certificate_template_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -28843,19 +28822,6 @@
           "tableTo": "tests",
           "columnsFrom": [
             "final_test_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "courses_certificate_template_id_certificate_templates_id_fk": {
-          "name": "courses_certificate_template_id_certificate_templates_id_fk",
-          "tableFrom": "courses",
-          "tableTo": "certificate_templates",
-          "columnsFrom": [
-            "certificate_template_id"
           ],
           "columnsTo": [
             "id"
@@ -29544,20 +29510,14 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false,
-          "default": "'none'"
-        },
-        "version_certificate_template_id": {
-          "name": "version_certificate_template_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
+          "default": "'both'"
         },
         "version_require_signature": {
           "name": "version_require_signature",
           "type": "boolean",
           "primaryKey": false,
           "notNull": false,
-          "default": false
+          "default": true
         },
         "version_seo_noindex": {
           "name": "version_seo_noindex",
@@ -29692,21 +29652,6 @@
           "columns": [
             {
               "expression": "version_final_test_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_courses_v_version_version_certificate_template_idx": {
-          "name": "_courses_v_version_version_certificate_template_idx",
-          "columns": [
-            {
-              "expression": "version_certificate_template_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -29912,19 +29857,6 @@
           "tableTo": "media",
           "columnsFrom": [
             "version_seo_og_image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "_courses_v_version_certificate_template_id_certific_6eeea379_fk": {
-          "name": "_courses_v_version_certificate_template_id_certific_6eeea379_fk",
-          "tableFrom": "_courses_v",
-          "tableTo": "certificate_templates",
-          "columnsFrom": [
-            "version_certificate_template_id"
           ],
           "columnsTo": [
             "id"
@@ -38702,6 +38634,230 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.certificates_versions": {
+      "name": "certificates_versions",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "lang": {
+          "name": "lang",
+          "type": "enum_certificates_versions_lang",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fingerprint": {
+          "name": "fingerprint",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "canonical_json": {
+          "name": "canonical_json",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unsigned_file_id": {
+          "name": "unsigned_file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_sha256": {
+          "name": "file_sha256",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signed": {
+          "name": "signed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "signed_at": {
+          "name": "signed_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signer_serial": {
+          "name": "signer_serial",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signature_summary": {
+          "name": "signature_summary",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "certificates_versions_order_idx": {
+          "name": "certificates_versions_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "certificates_versions_parent_id_idx": {
+          "name": "certificates_versions_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "certificates_versions_fingerprint_idx": {
+          "name": "certificates_versions_fingerprint_idx",
+          "columns": [
+            {
+              "expression": "fingerprint",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "certificates_versions_unsigned_file_idx": {
+          "name": "certificates_versions_unsigned_file_idx",
+          "columns": [
+            {
+              "expression": "unsigned_file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "certificates_versions_file_idx": {
+          "name": "certificates_versions_file_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "certificates_versions_file_sha256_idx": {
+          "name": "certificates_versions_file_sha256_idx",
+          "columns": [
+            {
+              "expression": "file_sha256",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "certificates_versions_unsigned_file_id_certificate_files_id_fk": {
+          "name": "certificates_versions_unsigned_file_id_certificate_files_id_fk",
+          "tableFrom": "certificates_versions",
+          "tableTo": "certificate_files",
+          "columnsFrom": [
+            "unsigned_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "certificates_versions_file_id_certificate_files_id_fk": {
+          "name": "certificates_versions_file_id_certificate_files_id_fk",
+          "tableFrom": "certificates_versions",
+          "tableTo": "certificate_files",
+          "columnsFrom": [
+            "file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "certificates_versions_parent_id_fk": {
+          "name": "certificates_versions_parent_id_fk",
+          "tableFrom": "certificates_versions",
+          "tableTo": "certificates",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.certificates": {
       "name": "certificates",
       "schema": "",
@@ -38768,12 +38924,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "template_id": {
-          "name": "template_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "status": {
           "name": "status",
           "type": "enum_certificates_status",
@@ -38789,63 +38939,17 @@
           "notNull": false,
           "default": true
         },
-        "unsigned_file_id": {
-          "name": "unsigned_file_id",
-          "type": "integer",
+        "locale": {
+          "name": "locale",
+          "type": "enum_certificates_locale",
+          "typeSchema": "public",
           "primaryKey": false,
-          "notNull": false
-        },
-        "file_id": {
-          "name": "file_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sha256": {
-          "name": "sha256",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "content_sha256": {
-          "name": "content_sha256",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "default": "'sr-Latn'"
         },
         "issued_at": {
           "name": "issued_at",
           "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "signature_signer_subject": {
-          "name": "signature_signer_subject",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "signature_signer_serial": {
-          "name": "signature_signer_serial",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "signature_signed_at": {
-          "name": "signature_signed_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "signature_covers_whole_document": {
-          "name": "signature_covers_whole_document",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "signature_content_matched": {
-          "name": "signature_content_matched",
-          "type": "boolean",
           "primaryKey": false,
           "notNull": false
         },
@@ -38955,86 +39059,11 @@
           "method": "btree",
           "with": {}
         },
-        "certificates_template_idx": {
-          "name": "certificates_template_idx",
-          "columns": [
-            {
-              "expression": "template_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "certificates_status_idx": {
           "name": "certificates_status_idx",
           "columns": [
             {
               "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "certificates_unsigned_file_idx": {
-          "name": "certificates_unsigned_file_idx",
-          "columns": [
-            {
-              "expression": "unsigned_file_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "certificates_file_idx": {
-          "name": "certificates_file_idx",
-          "columns": [
-            {
-              "expression": "file_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "certificates_sha256_idx": {
-          "name": "certificates_sha256_idx",
-          "columns": [
-            {
-              "expression": "sha256",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "certificates_content_sha256_idx": {
-          "name": "certificates_content_sha256_idx",
-          "columns": [
-            {
-              "expression": "content_sha256",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -39146,45 +39175,6 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "certificates_template_id_certificate_templates_id_fk": {
-          "name": "certificates_template_id_certificate_templates_id_fk",
-          "tableFrom": "certificates",
-          "tableTo": "certificate_templates",
-          "columnsFrom": [
-            "template_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "certificates_unsigned_file_id_certificate_files_id_fk": {
-          "name": "certificates_unsigned_file_id_certificate_files_id_fk",
-          "tableFrom": "certificates",
-          "tableTo": "certificate_files",
-          "columnsFrom": [
-            "unsigned_file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "certificates_file_id_certificate_files_id_fk": {
-          "name": "certificates_file_id_certificate_files_id_fk",
-          "tableFrom": "certificates",
-          "tableTo": "certificate_files",
-          "columnsFrom": [
-            "file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
         "certificates_revocation_by_id_users_id_fk": {
           "name": "certificates_revocation_by_id_users_id_fk",
           "tableFrom": "certificates",
@@ -39218,212 +39208,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.certificate_templates_fields": {
-      "name": "certificate_templates_fields",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "varchar",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "key": {
-          "name": "key",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "note": {
-          "name": "note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "certificate_templates_fields_order_idx": {
-          "name": "certificate_templates_fields_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "certificate_templates_fields_parent_id_idx": {
-          "name": "certificate_templates_fields_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "certificate_templates_fields_parent_id_fk": {
-          "name": "certificate_templates_fields_parent_id_fk",
-          "tableFrom": "certificate_templates_fields",
-          "tableTo": "certificate_templates",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.certificate_templates_marks": {
-      "name": "certificate_templates_marks",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "varchar",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "key": {
-          "name": "key",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "file_id": {
-          "name": "file_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "certificate_templates_marks_order_idx": {
-          "name": "certificate_templates_marks_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "certificate_templates_marks_parent_id_idx": {
-          "name": "certificate_templates_marks_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "certificate_templates_marks_file_idx": {
-          "name": "certificate_templates_marks_file_idx",
-          "columns": [
-            {
-              "expression": "file_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "certificate_templates_marks_file_id_media_id_fk": {
-          "name": "certificate_templates_marks_file_id_media_id_fk",
-          "tableFrom": "certificate_templates_marks",
-          "tableTo": "media",
-          "columnsFrom": [
-            "file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "certificate_templates_marks_parent_id_fk": {
-          "name": "certificate_templates_marks_parent_id_fk",
-          "tableFrom": "certificate_templates_marks",
-          "tableTo": "certificate_templates",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.certificate_templates": {
-      "name": "certificate_templates",
+    "public.invoices": {
+      "name": "invoices",
       "schema": "",
       "columns": {
         "id": {
@@ -39432,34 +39218,130 @@
           "primaryKey": true,
           "notNull": true
         },
-        "name": {
-          "name": "name",
+        "number": {
+          "name": "number",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
-        "kind": {
-          "name": "kind",
-          "type": "enum_certificate_templates_kind",
+        "series": {
+          "name": "series",
+          "type": "enum_invoices_series",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'sertifikat'"
+          "notNull": true
         },
-        "built_in": {
-          "name": "built_in",
+        "year": {
+          "name": "year",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counter": {
+          "name": "counter",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issued_on": {
+          "name": "issued_on",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "supply_date": {
+          "name": "supply_date",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "amount_net": {
+          "name": "amount_net",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "amount_vat": {
+          "name": "amount_vat",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "amount_gross": {
+          "name": "amount_gross",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reference": {
+          "name": "reference",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "accent": {
-          "name": "accent",
+        "ips_payload": {
+          "name": "ips_payload",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "source": {
-          "name": "source",
+        "document": {
+          "name": "document",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_id": {
+          "name": "file_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sef_required": {
+          "name": "sef_required",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "sef_sent_at": {
+          "name": "sef_sent_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sef_sef_id": {
+          "name": "sef_sef_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sef_note": {
+          "name": "sef_note",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -39480,8 +39362,113 @@
         }
       },
       "indexes": {
-        "certificate_templates_updated_at_idx": {
-          "name": "certificate_templates_updated_at_idx",
+        "invoices_number_idx": {
+          "name": "invoices_number_idx",
+          "columns": [
+            {
+              "expression": "number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invoices_series_idx": {
+          "name": "invoices_series_idx",
+          "columns": [
+            {
+              "expression": "series",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invoices_year_idx": {
+          "name": "invoices_year_idx",
+          "columns": [
+            {
+              "expression": "year",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invoices_order_idx": {
+          "name": "invoices_order_idx",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invoices_user_idx": {
+          "name": "invoices_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invoices_file_idx": {
+          "name": "invoices_file_idx",
+          "columns": [
+            {
+              "expression": "file_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invoices_sha256_idx": {
+          "name": "invoices_sha256_idx",
+          "columns": [
+            {
+              "expression": "sha256",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "invoices_updated_at_idx": {
+          "name": "invoices_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -39495,8 +39482,242 @@
           "method": "btree",
           "with": {}
         },
-        "certificate_templates_created_at_idx": {
-          "name": "certificate_templates_created_at_idx",
+        "invoices_created_at_idx": {
+          "name": "invoices_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "series_year_counter_idx": {
+          "name": "series_year_counter_idx",
+          "columns": [
+            {
+              "expression": "series",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "year",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "counter",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "invoices_order_id_orders_id_fk": {
+          "name": "invoices_order_id_orders_id_fk",
+          "tableFrom": "invoices",
+          "tableTo": "orders",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "invoices_user_id_users_id_fk": {
+          "name": "invoices_user_id_users_id_fk",
+          "tableFrom": "invoices",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "invoices_file_id_certificate_files_id_fk": {
+          "name": "invoices_file_id_certificate_files_id_fk",
+          "tableFrom": "invoices",
+          "tableTo": "certificate_files",
+          "columnsFrom": [
+            "file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.bank_accounts": {
+      "name": "bank_accounts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bank": {
+          "name": "bank",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "in_use_from": {
+          "name": "in_use_from",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "in_use_until": {
+          "name": "in_use_until",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "for_academy": {
+          "name": "for_academy",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "statement_mapping_delimiter": {
+          "name": "statement_mapping_delimiter",
+          "type": "enum_bank_accounts_statement_mapping_delimiter",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "';'"
+        },
+        "statement_mapping_date": {
+          "name": "statement_mapping_date",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_mapping_amount": {
+          "name": "statement_mapping_amount",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_mapping_payer_name": {
+          "name": "statement_mapping_payer_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_mapping_payer_account": {
+          "name": "statement_mapping_payer_account",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_mapping_model": {
+          "name": "statement_mapping_model",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_mapping_reference": {
+          "name": "statement_mapping_reference",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_mapping_purpose": {
+          "name": "statement_mapping_purpose",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_mapping_decimal_comma": {
+          "name": "statement_mapping_decimal_comma",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "bank_accounts_number_idx": {
+          "name": "bank_accounts_number_idx",
+          "columns": [
+            {
+              "expression": "number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "bank_accounts_updated_at_idx": {
+          "name": "bank_accounts_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "bank_accounts_created_at_idx": {
+          "name": "bank_accounts_created_at_idx",
           "columns": [
             {
               "expression": "created_at",
@@ -39512,6 +39733,666 @@
         }
       },
       "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payments": {
+      "name": "payments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "received_on": {
+          "name": "received_on",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount": {
+          "name": "amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payer_name": {
+          "name": "payer_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payer_account": {
+          "name": "payer_account",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payer_pib": {
+          "name": "payer_pib",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'97'"
+        },
+        "reference": {
+          "name": "reference",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "statement_number": {
+          "name": "statement_number",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "enum_payments_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'unmatched'"
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "matched_by": {
+          "name": "matched_by",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "import_batch": {
+          "name": "import_batch",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "payments_reference_idx": {
+          "name": "payments_reference_idx",
+          "columns": [
+            {
+              "expression": "reference",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payments_status_idx": {
+          "name": "payments_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payments_order_idx": {
+          "name": "payments_order_idx",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payments_updated_at_idx": {
+          "name": "payments_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payments_created_at_idx": {
+          "name": "payments_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "payments_order_id_orders_id_fk": {
+          "name": "payments_order_id_orders_id_fk",
+          "tableFrom": "payments",
+          "tableTo": "orders",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payment_imports": {
+      "name": "payment_imports",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "batch": {
+          "name": "batch",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rows": {
+          "name": "rows",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "matched": {
+          "name": "matched",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "payment_imports_account_idx": {
+          "name": "payment_imports_account_idx",
+          "columns": [
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payment_imports_updated_at_idx": {
+          "name": "payment_imports_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payment_imports_created_at_idx": {
+          "name": "payment_imports_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "payment_imports_account_id_bank_accounts_id_fk": {
+          "name": "payment_imports_account_id_bank_accounts_id_fk",
+          "tableFrom": "payment_imports",
+          "tableTo": "bank_accounts",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.passkeys": {
+      "name": "passkeys",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credential_id": {
+          "name": "credential_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "public_key": {
+          "name": "public_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counter": {
+          "name": "counter",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "transports": {
+          "name": "transports",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "backed_up": {
+          "name": "backed_up",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "device_type": {
+          "name": "device_type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_used_at": {
+          "name": "last_used_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "passkeys_user_idx": {
+          "name": "passkeys_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "passkeys_credential_id_idx": {
+          "name": "passkeys_credential_id_idx",
+          "columns": [
+            {
+              "expression": "credential_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "passkeys_updated_at_idx": {
+          "name": "passkeys_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "passkeys_created_at_idx": {
+          "name": "passkeys_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "user_idx": {
+          "name": "user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "passkeys_user_id_users_id_fk": {
+          "name": "passkeys_user_id_users_id_fk",
+          "tableFrom": "passkeys",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.webauthn_challenges": {
+      "name": "webauthn_challenges",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "challenge": {
+          "name": "challenge",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "enum_webauthn_challenges_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "webauthn_challenges_challenge_idx": {
+          "name": "webauthn_challenges_challenge_idx",
+          "columns": [
+            {
+              "expression": "challenge",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "webauthn_challenges_user_idx": {
+          "name": "webauthn_challenges_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "webauthn_challenges_expires_at_idx": {
+          "name": "webauthn_challenges_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "webauthn_challenges_updated_at_idx": {
+          "name": "webauthn_challenges_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "webauthn_challenges_created_at_idx": {
+          "name": "webauthn_challenges_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "webauthn_challenges_user_id_users_id_fk": {
+          "name": "webauthn_challenges_user_id_users_id_fk",
+          "tableFrom": "webauthn_challenges",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -40758,6 +41639,27 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'sr'"
+        },
+        "grammatical_gender": {
+          "name": "grammatical_gender",
+          "type": "enum_users_grammatical_gender",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name_cyrl": {
+          "name": "name_cyrl",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "document_locale": {
+          "name": "document_locale",
+          "type": "enum_users_document_locale",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'sr-Latn'"
         },
         "newsletter": {
           "name": "newsletter",
@@ -44467,8 +45369,38 @@
           "primaryKey": false,
           "notNull": false
         },
-        "certificate_templates_id": {
-          "name": "certificate_templates_id",
+        "invoices_id": {
+          "name": "invoices_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bank_accounts_id": {
+          "name": "bank_accounts_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payments_id": {
+          "name": "payments_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payment_imports_id": {
+          "name": "payment_imports_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "passkeys_id": {
+          "name": "passkeys_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "webauthn_challenges_id": {
+          "name": "webauthn_challenges_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -44991,11 +45923,86 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_certificate_templates_id_idx": {
-          "name": "payload_locked_documents_rels_certificate_templates_id_idx",
+        "payload_locked_documents_rels_invoices_id_idx": {
+          "name": "payload_locked_documents_rels_invoices_id_idx",
           "columns": [
             {
-              "expression": "certificate_templates_id",
+              "expression": "invoices_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_bank_accounts_id_idx": {
+          "name": "payload_locked_documents_rels_bank_accounts_id_idx",
+          "columns": [
+            {
+              "expression": "bank_accounts_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_payments_id_idx": {
+          "name": "payload_locked_documents_rels_payments_id_idx",
+          "columns": [
+            {
+              "expression": "payments_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_payment_imports_id_idx": {
+          "name": "payload_locked_documents_rels_payment_imports_id_idx",
+          "columns": [
+            {
+              "expression": "payment_imports_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_passkeys_id_idx": {
+          "name": "payload_locked_documents_rels_passkeys_id_idx",
+          "columns": [
+            {
+              "expression": "passkeys_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_webauthn_challenges_id_idx": {
+          "name": "payload_locked_documents_rels_webauthn_challenges_id_idx",
+          "columns": [
+            {
+              "expression": "webauthn_challenges_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -45586,12 +46593,77 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_certificate_templates_fk": {
-          "name": "payload_locked_documents_rels_certificate_templates_fk",
+        "payload_locked_documents_rels_invoices_fk": {
+          "name": "payload_locked_documents_rels_invoices_fk",
           "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "certificate_templates",
+          "tableTo": "invoices",
           "columnsFrom": [
-            "certificate_templates_id"
+            "invoices_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_bank_accounts_fk": {
+          "name": "payload_locked_documents_rels_bank_accounts_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "bank_accounts",
+          "columnsFrom": [
+            "bank_accounts_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_payments_fk": {
+          "name": "payload_locked_documents_rels_payments_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "payments",
+          "columnsFrom": [
+            "payments_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_payment_imports_fk": {
+          "name": "payload_locked_documents_rels_payment_imports_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "payment_imports",
+          "columnsFrom": [
+            "payment_imports_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_passkeys_fk": {
+          "name": "payload_locked_documents_rels_passkeys_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "passkeys",
+          "columnsFrom": [
+            "passkeys_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_webauthn_challenges_fk": {
+          "name": "payload_locked_documents_rels_webauthn_challenges_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "webauthn_challenges",
+          "columnsFrom": [
+            "webauthn_challenges_id"
           ],
           "columnsTo": [
             "id"
@@ -48106,6 +49178,27 @@
           "notNull": false,
           "default": "'008461'"
         },
+        "sender_email": {
+          "name": "sender_email",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'office@konfirs.com'"
+        },
+        "place": {
+          "name": "place",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Beograd'"
+        },
+        "lecturer": {
+          "name": "lecturer",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Veljko Stanojević, ovlašćeni računovođa'"
+        },
         "number_prefix": {
           "name": "number_prefix",
           "type": "varchar",
@@ -49306,7 +50399,8 @@
       "values": [
         "none",
         "potvrda",
-        "sertifikat"
+        "sertifikat",
+        "both"
       ]
     },
     "public.enum_courses_status": {
@@ -49386,7 +50480,8 @@
       "values": [
         "none",
         "potvrda",
-        "sertifikat"
+        "sertifikat",
+        "both"
       ]
     },
     "public.enum__courses_v_version_status": {
@@ -49693,6 +50788,15 @@
         "revoked"
       ]
     },
+    "public.enum_certificates_versions_lang": {
+      "name": "enum_certificates_versions_lang",
+      "schema": "public",
+      "values": [
+        "sr-Latn",
+        "sr-Cyrl",
+        "en"
+      ]
+    },
     "public.enum_certificates_kind": {
       "name": "enum_certificates_kind",
       "schema": "public",
@@ -49712,12 +50816,48 @@
         "failed"
       ]
     },
-    "public.enum_certificate_templates_kind": {
-      "name": "enum_certificate_templates_kind",
+    "public.enum_certificates_locale": {
+      "name": "enum_certificates_locale",
       "schema": "public",
       "values": [
-        "potvrda",
-        "sertifikat"
+        "sr-Latn",
+        "sr-Cyrl",
+        "en"
+      ]
+    },
+    "public.enum_invoices_series": {
+      "name": "enum_invoices_series",
+      "schema": "public",
+      "values": [
+        "P",
+        "A",
+        "F"
+      ]
+    },
+    "public.enum_bank_accounts_statement_mapping_delimiter": {
+      "name": "enum_bank_accounts_statement_mapping_delimiter",
+      "schema": "public",
+      "values": [
+        ";",
+        ",",
+        "\t"
+      ]
+    },
+    "public.enum_payments_status": {
+      "name": "enum_payments_status",
+      "schema": "public",
+      "values": [
+        "unmatched",
+        "matched",
+        "ignored"
+      ]
+    },
+    "public.enum_webauthn_challenges_kind": {
+      "name": "enum_webauthn_challenges_kind",
+      "schema": "public",
+      "values": [
+        "registration",
+        "authentication"
       ]
     },
     "public.enum_proctor_recordings_stream": {
@@ -49762,6 +50902,23 @@
       "schema": "public",
       "values": [
         "sr",
+        "en"
+      ]
+    },
+    "public.enum_users_grammatical_gender": {
+      "name": "enum_users_grammatical_gender",
+      "schema": "public",
+      "values": [
+        "f",
+        "m"
+      ]
+    },
+    "public.enum_users_document_locale": {
+      "name": "enum_users_document_locale",
+      "schema": "public",
+      "values": [
+        "sr-Latn",
+        "sr-Cyrl",
         "en"
       ]
     },
@@ -49932,7 +51089,9 @@
         "video_progress",
         "test_started",
         "test_submitted",
-        "certificate_issued"
+        "certificate_issued",
+        "passkey_added",
+        "passkey_removed"
       ]
     },
     "public.enum_user_events_site": {
@@ -50049,6 +51208,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "257d8f01-adc1-4d1d-9237-9dd0a40f3fcb",
+  "id": "7f3e6acc-8d82-4b44-9f03-52ff6cb2f694",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

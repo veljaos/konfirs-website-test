@@ -23,14 +23,16 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { EnrolmentActions as EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97 } from '@/payload/components/enrolment-actions'
 import { CertificateActions as CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b } from '@/payload/components/certificate-actions'
-import { TemplatePreview as TemplatePreview_7274c0b483af66ae13e652cf5091d5b3 } from '@/payload/components/template-preview'
+import { PaymentActions as PaymentActions_c30ea0bfe57ce88290fd314545e5d242 } from '@/payload/components/payment-actions'
 import { OrderActions as OrderActions_e023683c615120fc922b918f66efe13e } from '@/payload/components/order-actions'
 import { ReportsLink as ReportsLink_c9629f6b29506047c4b284e2906480b1 } from '@/payload/views/reports-link'
 import { ReviewLink as ReviewLink_4a8b63d15cc1570db791219ec835e92d } from '@/payload/views/review-link'
 import { SigningLink as SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08 } from '@/payload/views/signing-link'
+import { StatementLink as StatementLink_152c9911bce44596a233d01923bd47df } from '@/payload/views/statement-link'
 import { default as default_d8c9a0d6d8eadf86e3c50cad23ee2cf9 } from '@/payload/views/reports'
 import { default as default_929586404e55e32973ace73afc1dca29 } from '@/payload/views/review'
 import { default as default_9255bbe203c3424b3b3b6c326c6ac2f9 } from '@/payload/views/signing'
+import { default as default_c4e659bfc91ba93e699c955eb92da39d } from '@/payload/views/statement'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -60,13 +62,15 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/payload/components/enrolment-actions#EnrolmentActions": EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97,
   "@/payload/components/certificate-actions#CertificateActions": CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b,
-  "@/payload/components/template-preview#TemplatePreview": TemplatePreview_7274c0b483af66ae13e652cf5091d5b3,
+  "@/payload/components/payment-actions#PaymentActions": PaymentActions_c30ea0bfe57ce88290fd314545e5d242,
   "@/payload/components/order-actions#OrderActions": OrderActions_e023683c615120fc922b918f66efe13e,
   "@/payload/views/reports-link#ReportsLink": ReportsLink_c9629f6b29506047c4b284e2906480b1,
   "@/payload/views/review-link#ReviewLink": ReviewLink_4a8b63d15cc1570db791219ec835e92d,
   "@/payload/views/signing-link#SigningLink": SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08,
+  "@/payload/views/statement-link#StatementLink": StatementLink_152c9911bce44596a233d01923bd47df,
   "@/payload/views/reports#default": default_d8c9a0d6d8eadf86e3c50cad23ee2cf9,
   "@/payload/views/review#default": default_929586404e55e32973ace73afc1dca29,
   "@/payload/views/signing#default": default_9255bbe203c3424b3b3b6c326c6ac2f9,
+  "@/payload/views/statement#default": default_c4e659bfc91ba93e699c955eb92da39d,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
