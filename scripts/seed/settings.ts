@@ -1,7 +1,7 @@
 import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
 import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
-import { upsert } from './helpers';
+import { hasRows, seedGlobal, upsert } from './helpers';
 import { dayWindow } from '@/lib/time/day';
 
 /**
@@ -23,11 +23,10 @@ const COMPANY = {
 } as const;
 
 export async function seedSettings(payload: Payload): Promise<void> {
-  await payload.updateGlobal({
-    slug: 'siteSettings',
-    overrideAccess: true,
-    context: { skipRevalidate: true },
-    data: {
+  await seedGlobal(
+    payload,
+    'siteSettings',
+    {
       sites: [
         {
           site: 'www',
@@ -219,13 +218,13 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
       ],
     },
-  });
+    (current) => hasRows(current.sites),
+  );
 
-  await payload.updateGlobal({
-    slug: 'billing',
-    overrideAccess: true,
-    context: { skipRevalidate: true },
-    data: {
+  await seedGlobal(
+    payload,
+    'billing',
+    {
       companyName: COMPANY.companyName,
       pib: COMPANY.pib,
       mb: COMPANY.mb,
@@ -241,13 +240,15 @@ export async function seedSettings(payload: Payload): Promise<void> {
       purpose: 'Pretplata po predračunu',
       signatory: 'Veljko Stanojević, direktor',
     },
-  });
+    // `companyName` has a default, so it is filled on an untouched global.
+    // The account number is the one field nobody can guess from a schema.
+    (current) => Boolean(current.bankAccount),
+  );
 
-  await payload.updateGlobal({
-    slug: 'calculatorParameters',
-    overrideAccess: true,
-    context: { skipRevalidate: true },
-    data: {
+  await seedGlobal(
+    payload,
+    'calculatorParameters',
+    {
       years: BUNDLED_PARAMETERS.map((row) => ({
         year: row.year,
         validFrom: new Date(Date.UTC(row.year, 0, 1)).toISOString(),
@@ -289,13 +290,13 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
       })),
     },
-  });
+    (current) => hasRows(current.years),
+  );
 
-  await payload.updateGlobal({
-    slug: 'deadlines',
-    overrideAccess: true,
-    context: { skipRevalidate: true },
-    data: {
+  await seedGlobal(
+    payload,
+    'deadlines',
+    {
       items: [
         {
           title: 'PPP-PD za zarade isplaćene prethodnog meseca',
@@ -389,7 +390,8 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
       ],
     },
-  });
+    (current) => hasRows(current.items),
+  );
 
   // Neradni dani. One row per day, so a new year is typed into the admin and
   // nothing is deployed. The same list is bundled with the code as a safety

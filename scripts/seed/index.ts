@@ -1,6 +1,6 @@
 import { getPayload } from 'payload';
 import config from '@payload-config';
-import { counts } from './helpers';
+import { counts, setSeedMode } from './helpers';
 import { seedAcademy } from './academy';
 import { seedCodeLists } from './code-lists';
 import { seedCommerce } from './commerce';
@@ -17,22 +17,70 @@ import { seedUsers } from './users';
  * marketing page from brief 7, the taxonomy behind them, articles, documents,
  * calculators and two accounts.
  *
- * It is idempotent. Every record is found by host and slug and updated rather
- * than duplicated, so running it again on a database that already has content
- * refreshes the seeded rows and leaves everything else alone. Uploaded files
- * are never overwritten once they exist.
+ * It creates and it never overwrites. Run it again and every row that is
+ * already there is kept exactly as it stands, because a second run happens on
+ * a database somebody has been working in: an edited page, a corrected
+ * holiday, a changed password. Nothing seeded is a promise either: every
+ * piece of copy is marked `[PLACEHOLDER]`, and a placeholder is read in the
+ * admin only.
  *
- * Every piece of copy it writes is marked `[PLACEHOLDER]`, in the text and in
- * the document's `placeholderNote`, so nothing seeded can reach a visitor as
- * if it had been signed off.
+ * Flags:
+ *   --production      required when NODE_ENV is production, and even then the
+ *                     run stays create-only.
+ *   --with-samples    the two sample trainings. Off in production unless asked
+ *                     for, on everywhere else.
+ *   --reset-samples   development only: refresh the rows marked `sample`.
  */
 // `payload run` evaluates the module and exits; it does not wait for a
 // promise started with a bare call. The work is therefore awaited at the top
 // level, which keeps module evaluation open until the seed has finished.
+interface Flags {
+  production: boolean;
+  withSamples: boolean;
+  resetSamples: boolean;
+}
+
+function flagsFrom(argv: string[]): Flags {
+  // Two ways in, because `payload run` keeps the arguments only when they
+  // come after a bare `--` (the `seed` script ends with one), and a shell
+  // that cannot pass them at all still has the environment.
+  const has = (name: string) => {
+    if (argv.includes(`--${name}`)) return true;
+    const key = `SEED_${name.toUpperCase().replaceAll('-', '_')}`;
+    const value = process.env[key];
+    return value === '1' || value === 'true';
+  };
+  const live = process.env.NODE_ENV === 'production';
+  return {
+    production: has('production'),
+    withSamples: has('with-samples') || !live,
+    resetSamples: has('reset-samples'),
+  };
+}
+
 async function main(): Promise<void> {
+  const flags = flagsFrom(process.argv);
+  const live = process.env.NODE_ENV === 'production';
+
+  if (live && !flags.production) {
+    throw new Error(
+      'NODE_ENV is production. Run the seed with --production if you mean to fill ' +
+        'this database. It will still only create what is missing, and it will not ' +
+        'touch a row that already exists.',
+    );
+  }
+  if (live && flags.resetSamples) {
+    throw new Error('--reset-samples is for development. It is refused in production.');
+  }
+  if (flags.resetSamples) setSeedMode('reset-samples');
+
   const payload = await getPayload({ config });
 
-  console.log('Seeding Konfirs.\n');
+  console.log(
+    flags.resetSamples
+      ? 'Seeding Konfirs. Existing rows are kept; sample rows are refreshed.\n'
+      : 'Seeding Konfirs. Existing rows are kept exactly as they are.\n',
+  );
 
   const { adminId } = await seedUsers(payload);
   void adminId;
@@ -46,8 +94,12 @@ async function main(): Promise<void> {
   await seedContent(payload, taxonomy);
   console.log('  services, proof, documents, knowledge base, calculators, articles, events');
 
-  await seedAcademy(payload);
-  console.log('  two sample trainings, with lessons, tests and document templates');
+  if (flags.withSamples) {
+    await seedAcademy(payload);
+    console.log('  two sample trainings, with lessons, tests and document templates');
+  } else {
+    console.log('  sample trainings skipped (pass --with-samples to create them)');
+  }
 
   await seedCodeLists(payload);
   console.log('  code lists');
@@ -59,13 +111,14 @@ async function main(): Promise<void> {
   await seedPages(payload, refs);
   console.log('  pages, for all five hosts');
 
-  console.log('\nWhat changed:');
+  console.log('\nWhat this run did:');
   const names = Object.keys(counts).sort();
   const width = Math.max(...names.map((name) => name.length));
   for (const name of names) {
     const entry = counts[name];
     if (!entry) continue;
-    console.log(`  ${name.padEnd(width)}  ${entry.created} new, ${entry.updated} updated`);
+    const refreshed = entry.refreshed ? `, ${entry.refreshed} refreshed` : '';
+    console.log(`  ${name.padEnd(width)}  ${entry.created} new, ${entry.kept} kept${refreshed}`);
   }
 
   console.log(

@@ -1,74 +1,116 @@
+import { randomBytes } from 'node:crypto';
 import type { Payload } from 'payload';
 import { generateSecret, otpauthUri, secretAsText, totp } from '../../src/lib/auth/totp';
-import { upsert } from './helpers';
 
 /**
- * Two accounts: one administrator and one editor. Both are enrolled in the
- * second factor at once, because the brief allows no account without it, and
- * the administrator's secret is printed so Veljko can put it into an
- * authenticator app before the first login.
+ * Two accounts: one administrator and one editor, each with the second
+ * factor, because the brief allows no account without it.
+ *
+ * An account that exists is never touched. Not its password, not its secret,
+ * not its roles. A seed run after launch must not hand back an account whose
+ * password was changed, and a password that lives in a public repository is
+ * not a password at all: `SEED_ADMIN_PASSWORD` says what to use, and without
+ * it the seed makes one up and prints it once.
  */
 export async function seedUsers(payload: Payload): Promise<{ adminId: string | number }> {
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'office@konfirs.com';
   const editorEmail = process.env.SEED_EDITOR_EMAIL ?? 'urednik@konfirs.com';
-  const password = process.env.SEED_ADMIN_PASSWORD ?? 'konfirs-prvi-ulaz-2027';
 
-  const adminSecret = generateSecret();
-  const editorSecret = generateSecret();
-
-  const admin = await upsert(
-    payload,
-    'users',
-    { email: { equals: adminEmail } },
-    {
-      email: adminEmail,
-      password,
+  const admin = await account(payload, {
+    email: adminEmail,
+    label: 'Administrator',
+    data: {
       name: 'Veljko Stanojević',
       customerType: 'company',
       company: 'Konfirs d.o.o. Beograd',
       locale: 'sr',
       roles: ['admin'],
-      _verified: true,
-      totpSecret: adminSecret,
-      totpEnrolledAt: new Date().toISOString(),
       eventTrackingConsent: false,
       newsletter: false,
     },
-  );
+    withCode: true,
+  });
 
-  await upsert(
-    payload,
-    'users',
-    { email: { equals: editorEmail } },
-    {
-      email: editorEmail,
-      password,
+  await account(payload, {
+    email: editorEmail,
+    label: 'Editor',
+    data: {
       name: 'Urednik sadržaja',
       customerType: 'company',
       locale: 'sr',
       roles: ['editor'],
       sites: ['www', 'liro', 'intelligence', 'insights', 'akademija'],
-      _verified: true,
-      totpSecret: editorSecret,
-      totpEnrolledAt: new Date().toISOString(),
     },
+    withCode: false,
+  });
+
+  return { adminId: admin };
+}
+
+/** A password nobody has seen before, for a run that was given none. */
+function madeUpPassword(): string {
+  return `konfirs-${randomBytes(12).toString('base64url')}`;
+}
+
+async function account(
+  payload: Payload,
+  options: {
+    email: string;
+    label: string;
+    data: Record<string, unknown>;
+    withCode: boolean;
+  },
+): Promise<string | number> {
+  const found = await payload.find({
+    collection: 'users',
+    where: { email: { equals: options.email } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+
+  const existing = found.docs[0] as { id: string | number } | undefined;
+  if (existing) {
+    console.log('');
+    console.log(`  ${options.label} ${options.email} already exists and was left alone.`);
+    console.log('  Its password and its second factor are unchanged.');
+    console.log('');
+    return existing.id;
+  }
+
+  const password = process.env.SEED_ADMIN_PASSWORD ?? madeUpPassword();
+  const invented = !process.env.SEED_ADMIN_PASSWORD;
+  const secret = generateSecret();
+
+  const created = await payload.create({
+    collection: 'users',
+    data: {
+      ...options.data,
+      email: options.email,
+      password,
+      _verified: true,
+      totpSecret: secret,
+      totpEnrolledAt: new Date().toISOString(),
+    } as never,
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+  });
+
+  console.log('');
+  console.log(`  ${options.label}`);
+  console.log(`    e-mail          ${options.email}`);
+  console.log(
+    `    password        ${password}${invented ? '   (made up for this run; set SEED_ADMIN_PASSWORD to choose one)' : ''}`,
   );
-
+  console.log(`    TOTP secret     ${secretAsText(secret)}`);
+  if (options.withCode) {
+    console.log(`    otpauth URI     ${otpauthUri({ secret, account: options.email })}`);
+    console.log(`    code right now  ${totp(secret)}`);
+  }
   console.log('');
-  console.log('  Administrator');
-  console.log(`    e-mail          ${adminEmail}`);
-  console.log(`    password        ${password}`);
-  console.log(`    TOTP secret     ${secretAsText(adminSecret)}`);
-  console.log(`    otpauth URI     ${otpauthUri({ secret: adminSecret, account: adminEmail })}`);
-  console.log(`    code right now  ${totp(adminSecret)}`);
-  console.log('');
-  console.log('  Editor');
-  console.log(`    e-mail          ${editorEmail}`);
-  console.log(`    TOTP secret     ${secretAsText(editorSecret)}`);
-  console.log('');
-  console.log('  Change the password at the first login. The secrets above are');
-  console.log('  printed once, here, and are not recoverable from the database.');
+  console.log('  Written down here once, and not recoverable from the database.');
+  console.log('  Change the password at the first sign-in.');
   console.log('');
 
-  return { adminId: admin.id };
+  return (created as { id: string | number }).id;
 }

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { ENROLMENT_SOURCES } from '@/lib/academy/model';
 import { adminOnly, editorOrAdmin, noOne, ownedByUser } from '../../access';
+import { joinLinkRead, liveSessionRead, staffFieldOnly } from '../../access/academy';
 import { attendanceRecount } from '../../hooks/attendance-recount';
 
 /**
@@ -239,7 +240,12 @@ export const LiveSessions: CollectionConfig = {
     defaultColumns: ['title', 'course', 'startsAt', 'joinLink'],
   },
   defaultSort: 'startsAt',
-  access: { read: () => true, create: editorOrAdmin, update: editorOrAdmin, delete: editorOrAdmin },
+  access: {
+    read: liveSessionRead,
+    create: editorOrAdmin,
+    update: editorOrAdmin,
+    delete: editorOrAdmin,
+  },
   hooks: { afterChange: [attendanceRecount] },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true },
@@ -257,6 +263,7 @@ export const LiveSessions: CollectionConfig = {
     {
       name: 'joinLink',
       type: 'text',
+      access: { read: joinLinkRead },
       admin: {
         description:
           'Pasted here, or created through Google Calendar when a Workspace key is configured. Only an enrolled learner sees it, and only from thirty minutes before the start.',
@@ -280,6 +287,7 @@ export const LiveSessions: CollectionConfig = {
       name: 'attendance',
       type: 'array',
       labels: { singular: 'Attendee', plural: 'Attendance' },
+      access: { read: staffFieldOnly },
       admin: {
         description:
           'Who was there. Tick a box, or import a list of e-mail addresses with the button above.',

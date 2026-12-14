@@ -16,6 +16,7 @@ import { LESSON_BLOCKS } from '@/payload/blocks/lesson';
 import { accessField, placeholderField, seoField, siteField, slugField } from '../../fields/common';
 import { dayOnlyField } from '../../fields/day';
 import { editorOrAdmin, publishedOrStaff } from '../../access';
+import { lessonRead, staffFieldOnly } from '../../access/academy';
 import { uniqueSlugPerSiteAndLocale } from '../../hooks/unique-slug';
 import { notifyWaitlist } from '../../hooks/academy-waitlist';
 import { lessonPublishGuard } from '../../hooks/lesson-publish-guard';
@@ -371,7 +372,7 @@ export const Lessons: CollectionConfig = {
   defaultSort: 'order',
   versions: { drafts: true },
   access: {
-    read: publishedOrStaff,
+    read: lessonRead,
     create: editorOrAdmin,
     update: editorOrAdmin,
     delete: editorOrAdmin,
@@ -431,6 +432,7 @@ export const Lessons: CollectionConfig = {
       type: 'richText',
       localized: true,
       editor: lexicalEditor({ features: ({ defaultFeatures }) => defaultFeatures }),
+      access: { read: staffFieldOnly },
       admin: { description: 'Not shown to a learner. Notes to yourself about this lesson.' },
     },
   ],

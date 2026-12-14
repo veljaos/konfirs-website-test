@@ -35,6 +35,10 @@ export function allPages(refs: SeedRefs): PageSeed[] {
  * deleting somebody's work to tidy up a script is never the right trade.
  */
 async function retireSeedPages(payload: Payload, keep: PageSeed[]): Promise<void> {
+  // Deleting is for development. On a live database the seed only ever adds,
+  // and a page that is no longer seeded is removed by hand in the admin.
+  if (process.env.NODE_ENV === 'production') return;
+
   const wanted = new Set(keep.map((page) => `${page.site}/${page.slug}`));
 
   const existing = await payload.find({
@@ -68,7 +72,7 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
   const pages = allPages(refs);
 
   for (const page of pages) {
-    const { id } = await upsert(
+    const { id, created } = await upsert(
       payload,
       'pages',
       {
@@ -85,9 +89,10 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
       },
     );
 
-    if (page.en) {
+    if (page.en && created) {
       // The same document in the other locale: localized fields take the
-      // English values and the Serbian ones are left as they are.
+      // English values and the Serbian ones are left as they are. Only for a
+      // page this run made, so an edited translation is never rewritten.
       await payload.update({
         collection: 'pages',
         id,

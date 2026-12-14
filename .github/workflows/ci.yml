@@ -108,27 +108,46 @@ jobs:
       - run: pnpm migrate
         env:
           NODE_ENV: production
-      # Twice, on the same database. Seeding is an update, not a first
-      # write: a run that only works on an empty database is a run nobody
-      # can repeat, and the second run used to fail on the holidays.
-      - run: pnpm seed
+      # The password this run's account gets. It is made up here, masked, and
+      # gone when the job ends: no password a seed might set may be readable
+      # in a public repository.
+      - name: Mint the seed password for this run
+        run: |
+          password="ci-$(openssl rand -base64 18 | tr -d '/+=')"
+          echo "::add-mask::$password"
+          echo "SEED_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      # Twice, on the same database. The seed creates and never overwrites,
+      # so the second run must find everything in place, change nothing, and
+      # print no secret: that is what the check below reads it for.
+      - run: pnpm seed --production --with-samples | tee /tmp/seed-first.log
         env:
           NODE_ENV: production
       - name: Seed again, on the database that is already seeded
-        run: pnpm seed | tee /tmp/seed.log
+        run: pnpm seed --production --with-samples | tee /tmp/seed.log
         env:
           NODE_ENV: production
 
-      # The account the signed-in tests use. Its password is the seed's own
-      # first-login password and its authenticator secret is printed by the
-      # seed, so CI mints nothing and carries no secret of its own: the
-      # database it just built is the only place either comes from.
+      - name: The second run changed nothing and said nothing
+        run: |
+          if grep -q 'TOTP secret' /tmp/seed.log; then
+            echo "the second seed printed an authenticator secret" >&2; exit 1
+          fi
+          if grep -qE '[1-9][0-9]* new' /tmp/seed.log; then
+            echo "the second seed created rows that the first one should have made" >&2
+            grep -E '[1-9][0-9]* new' /tmp/seed.log >&2
+            exit 1
+          fi
+
+      # The account the signed-in tests use: the one the first seed made, with
+      # the password this job minted and the authenticator secret that run
+      # printed. CI carries no secret of its own.
       - name: Take the test account from the seed
         run: |
-          secret=$(grep -m1 'TOTP secret' /tmp/seed.log | sed 's/.*TOTP secret *//; s/ //g')
+          secret=$(grep -m1 'TOTP secret' /tmp/seed-first.log | sed 's/.*TOTP secret *//; s/ //g')
           if [ -z "$secret" ]; then echo "the seed printed no authenticator secret" >&2; exit 1; fi
           echo "E2E_EMAIL=office@konfirs.com" >> "$GITHUB_ENV"
-          echo "E2E_PASSWORD=konfirs-prvi-ulaz-2027" >> "$GITHUB_ENV"
+          echo "E2E_PASSWORD=$SEED_ADMIN_PASSWORD" >> "$GITHUB_ENV"
           echo "::add-mask::$secret"
           echo "E2E_TOTP_SECRET=$secret" >> "$GITHUB_ENV"
 
@@ -170,6 +189,18 @@ jobs:
           exit 1
 
       - run: pnpm e2e
+
+      # Last, because it changes a password and a page on purpose: three
+      # things edited the way a person would edit them, one more seed, and
+      # all three still there. A seed that resets a password or a page after
+      # launch is the bug this proves is gone.
+      - name: A changed password, page and holiday survive another seed
+        run: |
+          pnpm seed:keeps
+          pnpm seed --production --with-samples
+          pnpm seed:keeps --check
+        env:
+          NODE_ENV: production
 
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -337,12 +337,15 @@ async function seedFreeCourse(payload: Payload, uploads: Uploads): Promise<void>
 
   // The test points back at its training, so the admin can be opened from
   // either side and the exam page can find the course from the test alone.
-  await payload.update({
-    collection: 'tests',
-    id: test.id,
-    data: { course: courseId } as never,
-    overrideAccess: true,
-  });
+  // Only for a test this run made: an existing one is somebody's.
+  if (test.created) {
+    await payload.update({
+      collection: 'tests',
+      id: test.id,
+      data: { course: courseId } as never,
+      overrideAccess: true,
+    });
+  }
 
   const osnove = await upsert(
     payload,
@@ -684,12 +687,14 @@ async function seedPaidCourse(
     },
   );
 
-  await payload.update({
-    collection: 'tests',
-    id: test.id,
-    data: { course: courseId } as never,
-    overrideAccess: true,
-  });
+  if (test.created) {
+    await payload.update({
+      collection: 'tests',
+      id: test.id,
+      data: { course: courseId } as never,
+      overrideAccess: true,
+    });
+  }
 
   const modul = await upsert(
     payload,

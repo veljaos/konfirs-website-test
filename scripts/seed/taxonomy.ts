@@ -305,6 +305,8 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
     industries: {},
     glossary: {},
   };
+  /** Terms this run created. Only those get their related links written. */
+  const freshGlossary = new Set<string>();
 
   for (const entry of CATEGORIES) {
     const { id } = await upsert(
@@ -400,7 +402,7 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
   }
 
   for (const entry of GLOSSARY) {
-    const { id } = await upsert(
+    const { id, created } = await upsert(
       payload,
       'glossary',
       {
@@ -416,6 +418,7 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
       },
     );
     ids.glossary[entry.slug] = id;
+    if (created) freshGlossary.add(entry.slug);
   }
 
   // The related-term links are set after everything exists, so a term can
@@ -431,7 +434,9 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
 
   for (const [slug, targets] of Object.entries(related)) {
     const id = ids.glossary[slug];
-    if (!id) continue;
+    // Only a term this run created is linked; one that was already there may
+    // have had its related terms chosen by hand.
+    if (!id || !freshGlossary.has(slug)) continue;
     await payload.update({
       collection: 'glossary',
       id,

@@ -2,10 +2,30 @@ import type { Payload, Where } from 'payload';
 import { richText, richTextWithHeadings } from '../../src/lib/payload/rich-text';
 
 /**
- * Seeding is idempotent: every record is looked up first and updated rather
- * than duplicated, so `pnpm seed` can be run again on a database that
- * already has content without making a second copy of anything.
+ * Seeding creates. It never overwrites.
+ *
+ * A row that is already there is left exactly as it was found and counted as
+ * kept, because by the time a seed is run a second time the database is
+ * somebody's work: a password that was changed, a page that was edited, a
+ * holiday that was corrected. The seed's job is to fill what is empty.
+ *
+ * `--reset-samples` is the one exception, and only in development: it
+ * refreshes rows that carry `sample: true`, which are the seeded examples and
+ * nothing else.
  */
+
+/** How this run may touch a row that already exists. */
+export type SeedMode = 'create-only' | 'reset-samples';
+
+let mode: SeedMode = 'create-only';
+
+export function setSeedMode(next: SeedMode): void {
+  mode = next;
+}
+
+export function seedMode(): SeedMode {
+  return mode;
+}
 
 /** Marks copy that was written to fill a page and must be replaced. */
 export const PLACEHOLDER = '[PLACEHOLDER]';
@@ -16,13 +36,14 @@ export function placeholder(note: string): string {
 
 export interface SeedCounts {
   created: number;
-  updated: number;
+  kept: number;
+  refreshed: number;
 }
 
 export const counts: Record<string, SeedCounts> = {};
 
 function record(collection: string, kind: keyof SeedCounts): void {
-  counts[collection] ??= { created: 0, updated: 0 };
+  counts[collection] ??= { created: 0, kept: 0, refreshed: 0 };
   counts[collection][kind] += 1;
 }
 
@@ -31,7 +52,7 @@ export async function upsert<T extends Record<string, unknown>>(
   collection: string,
   where: Where,
   data: T,
-): Promise<{ id: string | number }> {
+): Promise<{ id: string | number; created: boolean }> {
   const existing = await payload.find({
     collection: collection as never,
     where: where as never,
@@ -40,18 +61,24 @@ export async function upsert<T extends Record<string, unknown>>(
     overrideAccess: true,
   });
 
-  const found = existing.docs[0] as { id: string | number } | undefined;
+  const found = existing.docs[0] as { id: string | number; sample?: unknown } | undefined;
 
   if (found) {
-    const updated = await payload.update({
-      collection: collection as never,
-      id: found.id,
-      data: data as never,
-      overrideAccess: true,
-      context: { skipRevalidate: true },
-    });
-    record(collection, 'updated');
-    return { id: (updated as { id: string | number }).id };
+    // A sample row may be refreshed on request, in development only. Anything
+    // else is somebody's data from the moment it exists.
+    if (mode === 'reset-samples' && found.sample === true && data.sample === true) {
+      const refreshed = await payload.update({
+        collection: collection as never,
+        id: found.id,
+        data: data as never,
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+      });
+      record(collection, 'refreshed');
+      return { id: (refreshed as { id: string | number }).id, created: false };
+    }
+    record(collection, 'kept');
+    return { id: found.id, created: false };
   }
 
   const created = await payload
@@ -68,7 +95,7 @@ export async function upsert<T extends Record<string, unknown>>(
       throw new Error(`${collection}: ${describe(error, where)}`, { cause: error });
     });
   record(collection, 'created');
-  return { id: (created as { id: string | number }).id };
+  return { id: (created as { id: string | number }).id, created: true };
 }
 
 /** A validation failure, said in full: which record, which field, and why. */
@@ -99,3 +126,41 @@ export function isoDay(year: number, month: number, day: number): string {
 }
 
 export { richText, richTextWithHeadings };
+
+/**
+ * A global, written only while nobody has filled it in.
+ *
+ * Payload globals always exist, so "already there" cannot be a lookup: it is
+ * a question about content. `filled` answers it for each one, and a global
+ * that someone has edited is left alone like any other row.
+ */
+export async function seedGlobal(
+  payload: Payload,
+  slug: string,
+  data: Record<string, unknown>,
+  filled: (current: Record<string, unknown>) => boolean,
+): Promise<void> {
+  const current = (await payload.findGlobal({
+    slug: slug as never,
+    depth: 0,
+    overrideAccess: true,
+  })) as Record<string, unknown>;
+
+  if (filled(current)) {
+    record(`global:${slug}`, 'kept');
+    return;
+  }
+
+  await payload.updateGlobal({
+    slug: slug as never,
+    data: data as never,
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+  });
+  record(`global:${slug}`, 'created');
+}
+
+/** True when an array field already holds something. */
+export function hasRows(value: unknown): boolean {
+  return Array.isArray(value) && value.length > 0;
+}

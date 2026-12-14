@@ -22,7 +22,7 @@
     "generate:importmap": "payload generate:importmap",
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
-    "seed": "payload run scripts/seed/index.ts",
+    "seed": "payload run scripts/seed/index.ts --",
     "reindex": "payload run scripts/reindex.ts",
     "newsletter": "payload run scripts/send-newsletter.ts",
     "format": "prettier . --write",
@@ -35,7 +35,8 @@
     "exam:sweep": "payload run scripts/academy/sweep.ts",
     "folio:types": "payload run scripts/folio/types.ts",
     "proctor:assets": "node scripts/proctor-assets.mjs",
-    "prebuild": "node scripts/proctor-assets.mjs"
+    "prebuild": "node scripts/proctor-assets.mjs",
+    "seed:keeps": "payload run scripts/seed-keeps.ts --"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.3.0",

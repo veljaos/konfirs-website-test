@@ -467,15 +467,8 @@ async function seedDocuments(payload: Payload): Promise<void> {
       const found = existing.docs[0];
 
       if (found) {
-        // The row is refreshed, the file is left alone: once a real document
-        // is uploaded over the placeholder, re-seeding must not undo it.
-        await payload.update({
-          collection: 'documents',
-          id: found.id,
-          data,
-          overrideAccess: true,
-          context: { skipRevalidate: true },
-        });
+        // Left exactly as it is. Once a real document has been uploaded over
+        // the placeholder, or its text edited, re-seeding must not undo it.
         continue;
       }
 
