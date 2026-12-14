@@ -591,12 +591,41 @@ that does not exist, and the invoice builders print it word for word.
 
 A golden is a Chrome screenshot at `device_scale_factor=2`, drawn by the same
 code that draws a real document. **Chrome is pinned** in
-`documents/CHROME_VERSION`: a newer build lays text out a fraction of a
-millimetre differently, which is enough to fail a pixel comparison and not
-enough to see. The goldens in `documents/goldens/` were redrawn with that
-build, because the Chrome that drew the ones in the package is not the one
-here; rendered with the same browser, this code reproduces the reference's
-own output pixel for pixel.
+`documents/CHROME_VERSION`, because a browser is free to lay text out
+differently between builds.
+
+Three things had to be put right before two machines agreed, and they are
+worth keeping written down, because each of them failed quietly.
+
+1. **The fonts were not being used.** The pages asked for the self-hosted
+   fonts with a path that pointed one folder away from where `npm ci` puts
+   them, so Chrome fell back to whatever the machine had and the documents
+   were drawn in the wrong typefaces. Nothing said so: the page rendered.
+   The stylesheet links are now absolute file URLs worked out from where the
+   fonts really are (`gen.node_modules()`), which also fails loudly when they
+   are not installed. With this alone, the certificates match the samples in
+   the package to **0.301%**, and that remainder is the signature: theirs is
+   real, ours is the squiggle.
+2. **Hinting is the machine's decision, not ours.** Left alone, Chrome asks
+   the operating system how to hint text and whether to use subpixel
+   antialiasing, and Debian and Ubuntu answer differently. Four launch flags
+   take that decision away: `--font-render-hinting=none`,
+   `--disable-font-subpixel-positioning`, `--disable-lcd-text` and
+   `--force-color-profile=srgb`. They change the screenshot only, because the
+   PDF is vector and carries no hinting.
+3. **The Potvrda asked for screen text.** The Sertifikat's page sets
+   `text-rendering: geometricPrecision`; the Potvrda's page did not, so its
+   letters were placed on whole pixels and the two machines disagreed by about
+   one per cent. It does now, and both documents are set the same way.
+
+The acceptance in §12 also asks for two things the pixels cannot show, and
+both are their own command:
+
+- `cli.py vectors` opens every golden PDF and refuses a raster page or a font
+  that is not embedded in the file;
+- `cli.py serbian` draws б г д п т once as Serbian and once as Russian and
+  refuses a render in which they come out the same, which is what happened
+  while the fonts were not loading.
 
 ### 15.5 The SEF key
 

@@ -1724,3 +1724,31 @@ still handling, so the first "Dalje" sent the whole attempt in and a learner
 lost their test at question one. Two keys and a `preventDefault` keep them
 apart. It is worth writing down because it looks like nothing in review and
 costs somebody their exam.
+
+## A document that cannot find its fonts still renders
+
+The documents asked for their self-hosted fonts with a relative path that
+pointed one folder away from where they are installed. Chrome did what a
+browser is supposed to do: it fell back to whatever the machine had and drew
+the page. Nothing failed, no log said anything, and the golden comparison
+called it correct because the goldens had been drawn the same wrong way.
+
+The fix is small and the lesson is not: the links are now absolute file URLs
+worked out from where the fonts really are, and the helper raises rather than
+guessing when they are not installed. A missing font must be an error,
+because a silent fallback is a document printed in the wrong typeface.
+
+What found it was the specification's own acceptance item about the Serbian
+letter shapes. The Serbian б is not the Russian б, and the check that drew
+both and compared them was the first thing to notice that neither was coming
+from Noto Sans at all.
+
+## How text is drawn is pinned, not left to the machine
+
+Two machines with the same Chrome and the same fonts still drew the same
+page differently, by about one per cent of its pixels. The operating system
+decides hinting and subpixel antialiasing, and Debian and Ubuntu decide
+differently. Four launch flags take that decision away from the machine, and
+both documents now ask for `text-rendering: geometricPrecision`, which is
+what print wants anyway. Only the screenshot changes: the PDF is vector and
+carries no hinting.
