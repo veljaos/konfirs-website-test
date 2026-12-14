@@ -13,8 +13,16 @@ import { signInThroughOurFlow } from '../hooks/sign-in';
  * The second factor is mandatory for every account. The fields that hold it
  * are here; the mechanism is in lib/auth.
  */
+/** What each role is called where a person reads it. */
+const ROLE_LABELS: Record<(typeof ROLES)[number], string> = {
+  member: 'Član',
+  editor: 'Urednik',
+  admin: 'Administrator',
+};
+
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'Nalog', plural: 'Nalozi' },
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7,
     verify: {
@@ -38,7 +46,7 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'company', 'roles', 'createdAt'],
-    group: 'People',
+    group: 'Ljudi',
   },
   access: {
     create: anyone,
@@ -56,7 +64,7 @@ export const Users: CollectionConfig = {
     {
       name: 'pib',
       type: 'text',
-      admin: { description: 'Nine digits. Only for a company.' },
+      admin: { description: 'Devet cifara. Samo za firmu.' },
     },
     {
       name: 'customerType',
@@ -64,8 +72,8 @@ export const Users: CollectionConfig = {
       required: true,
       defaultValue: 'company',
       options: [
-        { label: 'Company', value: 'company' },
-        { label: 'Individual', value: 'individual' },
+        { label: 'Firma', value: 'company' },
+        { label: 'Fizičko lice', value: 'individual' },
       ],
     },
     {
@@ -76,10 +84,10 @@ export const Users: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: 'What a completion document prints',
+      label: 'Šta se štampa na dokumentu o završetku',
       admin: {
         description:
-          'A Sertifikat says what this person did, so it has to agree with them: the verb with their gender, the name with the alphabet it is written in.',
+          'Sertifikat govori šta je ova osoba uradila, pa mora da se slaže sa njom: glagol po rodu, ime po pismu kojim se piše.',
       },
       fields: [
         {
@@ -99,7 +107,7 @@ export const Users: CollectionConfig = {
           type: 'text',
           admin: {
             description:
-              'Only for a name that does not transliterate cleanly, such as a foreign one. Left empty, the Cyrillic version is transliterated.',
+              'Samo za ime koje se ne preslovljava čisto, na primer strano. Prazno, ćirilična verzija se preslovljava.',
           },
         },
         {
@@ -113,7 +121,7 @@ export const Users: CollectionConfig = {
           ],
           admin: {
             description:
-              'Which language version is e-mailed. The other two are on the verification page.',
+              'Koja jezička verzija se šalje na e-adresu. Druge dve stoje na strani za proveru.',
           },
         },
       ],
@@ -124,7 +132,7 @@ export const Users: CollectionConfig = {
       hasMany: true,
       required: true,
       defaultValue: ['member'],
-      options: ROLES.map((role) => ({ label: role, value: role })),
+      options: ROLES.map((role) => ({ label: ROLE_LABELS[role], value: role })),
       access: { create: adminFieldOnly, update: adminFieldOnly },
       admin: { position: 'sidebar' },
     },
@@ -136,30 +144,30 @@ export const Users: CollectionConfig = {
       access: { create: adminFieldOnly, update: adminFieldOnly },
       admin: {
         position: 'sidebar',
-        description: 'Which hosts this editor may write for. Empty means all of them.',
+        description: 'Za koje sajtove ovaj urednik sme da piše. Prazno znači za sve.',
       },
     },
     {
       type: 'collapsible',
-      label: 'Newsletter',
+      label: 'Vesti',
       fields: [
         { name: 'newsletter', type: 'checkbox', defaultValue: false },
         {
           name: 'newsletterConsentAt',
           type: 'date',
-          admin: { readOnly: true, description: 'Set when the double opt-in is confirmed.' },
+          admin: { readOnly: true, description: 'Upisuje se kada se prijava potvrdi iz poruke.' },
         },
         {
           name: 'newsletterToken',
           type: 'text',
           hidden: true,
-          admin: { description: 'Confirms the opt-in and signs the one-click unsubscribe link.' },
+          admin: { description: 'Potvrđuje prijavu i potpisuje link za odjavu jednim klikom.' },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'Tracking consent',
+      label: 'Pristanak na praćenje',
       fields: [
         {
           name: 'eventTrackingConsent',
@@ -167,7 +175,7 @@ export const Users: CollectionConfig = {
           defaultValue: false,
           admin: {
             description:
-              'Unchecked by default. Only with this on do we keep a per-person history, and withdrawing it deletes that history.',
+              'Podrazumevano nije štiklirano. Samo dok je uključeno čuvamo istoriju po osobi, a povlačenje pristanka tu istoriju briše.',
           },
         },
         { name: 'eventTrackingConsentAt', type: 'date', admin: { readOnly: true } },
@@ -175,7 +183,7 @@ export const Users: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: 'Second factor',
+      label: 'Drugi faktor',
       admin: { initCollapsed: true },
       fields: [
         { name: 'totpSecret', type: 'text', hidden: true },
@@ -185,7 +193,7 @@ export const Users: CollectionConfig = {
           hidden: true,
           admin: {
             description:
-              'A new key being set up. The live one keeps working until a code proves the app has this one.',
+              'Nov ključ koji se podešava. Postojeći radi sve dok jedan kod ne dokaže da aplikacija ima ovaj.',
           },
         },
         {
@@ -193,14 +201,17 @@ export const Users: CollectionConfig = {
           type: 'date',
           admin: {
             readOnly: true,
-            description: 'Empty means the account has not finished enrolment.',
+            description: 'Prazno znači da nalog nije do kraja podesio drugi faktor.',
           },
         },
         {
           name: 'totpLastStep',
           type: 'number',
           hidden: true,
-          admin: { description: 'The last accepted time step, so a code cannot be replayed.' },
+          admin: {
+            description:
+              'Poslednji prihvaćen vremenski korak, da se kod ne bi mogao upotrebiti dvaput.',
+          },
         },
         {
           name: 'recoveryCodes',
@@ -221,7 +232,8 @@ export const Users: CollectionConfig = {
             { name: 'expiresAt', type: 'date', required: true },
           ],
           admin: {
-            description: 'A trusted device skips the code for thirty days. Staff never get one.',
+            description:
+              'Zapamćen uređaj trideset dana ne traži kod. Zaposleni ga nikada ne dobijaju.',
           },
         },
       ],

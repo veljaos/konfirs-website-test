@@ -6,9 +6,9 @@ import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 
 export const CaseStudies: CollectionConfig = {
   slug: 'caseStudies',
-  labels: { singular: 'Case study', plural: 'Case studies' },
+  labels: { singular: 'Primer iz prakse', plural: 'Primeri iz prakse' },
   admin: {
-    group: 'Content',
+    group: 'Sadržaj',
     useAsTitle: 'title',
     defaultColumns: ['title', 'company', 'site', '_status'],
   },
@@ -32,7 +32,7 @@ export const CaseStudies: CollectionConfig = {
     {
       name: 'company',
       type: 'text',
-      admin: { description: 'The real name, with permission. Otherwise the trade and the size.' },
+      admin: { description: 'Pravo ime, uz dozvolu. U suprotnom delatnost i veličina.' },
     },
     { name: 'industry', type: 'text', localized: true },
     { name: 'problem', type: 'textarea', localized: true, required: true },
@@ -43,7 +43,7 @@ export const CaseStudies: CollectionConfig = {
       // fail. See docs/DECISIONS.md.
       name: 'metrics',
       type: 'array',
-      labels: { singular: 'Number', plural: 'Numbers' },
+      labels: { singular: 'Broj', plural: 'Brojevi' },
       fields: [
         { name: 'label', type: 'text', localized: true, required: true },
         { name: 'value', type: 'text', localized: true, required: true },

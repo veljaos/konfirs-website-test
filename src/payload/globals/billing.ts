@@ -18,16 +18,16 @@ import { ipsAccount, ipsProblems, ipsPayload, ipsPurpose } from '../../lib/comme
 export const Billing: GlobalConfig = {
   slug: 'billing',
   hooks: { afterChange: [logGlobalChanges('billing')] },
-  label: 'Billing and the pro forma',
-  admin: { group: 'Commerce' },
+  label: 'Naplata i predračun',
+  admin: { group: 'Prodaja' },
   access: { read: editorOrAdmin, update: adminOnly },
   fields: [
     {
       type: 'collapsible',
-      label: 'The company, as it is printed',
+      label: 'Firma, kako se štampa',
       fields: [
         { name: 'companyName', type: 'text', defaultValue: 'Konfirs d.o.o. Beograd' },
-        { name: 'address', type: 'text', admin: { description: 'Street and number.' } },
+        { name: 'address', type: 'text', admin: { description: 'Ulica i broj.' } },
         { name: 'city', type: 'text' },
         {
           type: 'row',
@@ -40,29 +40,28 @@ export const Billing: GlobalConfig = {
           name: 'vatRegistered',
           type: 'checkbox',
           defaultValue: false,
-          label: 'Registered for VAT',
+          label: 'U sistemu PDV-a',
           admin: {
             description:
-              'Unticked, the pro forma says the amount is without VAT and why. Ticked, it adds the VAT line.',
+              'Nije štiklirano, predračun kaže da je iznos bez PDV-a i zašto. Štiklirano, dodaje red sa PDV-om.',
           },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'The account',
+      label: 'Račun',
       fields: [
         {
           name: 'bankName',
           type: 'text',
-          admin: { description: 'The bank, as the reader would recognise it.' },
+          admin: { description: 'Banka, onako kako je čitalac prepoznaje.' },
         },
         {
           name: 'bankAccount',
           type: 'text',
           admin: {
-            description:
-              'Either 840-955845-10 or the eighteen digits. The IPS QR code needs the eighteen.',
+            description: 'Ili 840-955845-10 ili osamnaest cifara. IPS QR kodu trebaju osamnaest.',
           },
           validate: (value: unknown) => {
             if (typeof value !== 'string' || value.trim() === '') return true;
@@ -77,7 +76,7 @@ export const Billing: GlobalConfig = {
           defaultValue: '221',
           admin: {
             description:
-              'Three digits. 221 is trade in goods and services, final use, which is what a subscription is.',
+              'Tri cifre. 221 je promet robe i usluga, krajnja potrošnja, a to pretplata i jeste.',
           },
           validate: (value: unknown) =>
             typeof value === 'string' && /^\d{3}$/.test(value)
@@ -88,7 +87,7 @@ export const Billing: GlobalConfig = {
     },
     {
       type: 'collapsible',
-      label: 'The pro forma',
+      label: 'Predračun',
       fields: [
         {
           name: 'validDays',
@@ -96,7 +95,7 @@ export const Billing: GlobalConfig = {
           defaultValue: 8,
           min: 1,
           max: 60,
-          admin: { description: 'How long a pro forma is good for.' },
+          admin: { description: 'Koliko predračun važi.' },
         },
         {
           name: 'purpose',
@@ -104,7 +103,7 @@ export const Billing: GlobalConfig = {
           defaultValue: 'Pretplata',
           admin: {
             description:
-              'What the payment is for, in the QR code. At most 35 characters, and the pro forma number is added to it.',
+              'Svrha plaćanja u QR kodu. Najviše 35 znakova, a broj predračuna se dodaje na nju.',
           },
         },
         {
@@ -113,13 +112,13 @@ export const Billing: GlobalConfig = {
           localized: true,
           admin: {
             description:
-              'Printed under the amount. Say here what a reader has to know before paying, in their own language.',
+              'Štampa se ispod iznosa. Recite ovde šta čitalac mora da zna pre nego što plati, njegovim jezikom.',
           },
         },
         {
           name: 'signatory',
           type: 'text',
-          admin: { description: 'Who issued it. Printed, not signed.' },
+          admin: { description: 'Ko ga je izdao. Štampa se, ne potpisuje.' },
         },
       ],
     },

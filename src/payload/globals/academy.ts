@@ -20,8 +20,8 @@ import { adminOnly, editorOrAdmin } from '../access';
  */
 export const Academy: GlobalConfig = {
   slug: 'academy',
-  hooks: { afterChange: [logGlobalChanges('academy')] },
   label: 'Akademija',
+  hooks: { afterChange: [logGlobalChanges('academy')] },
   admin: { group: 'Akademija' },
   access: { read: editorOrAdmin, update: adminOnly },
   fields: [

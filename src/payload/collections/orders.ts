@@ -14,8 +14,9 @@ import { courseOrderPaid } from '../hooks/course-order-paid';
  */
 export const Orders: CollectionConfig = {
   slug: 'orders',
+  labels: { singular: 'Porudžbina', plural: 'Porudžbine' },
   admin: {
-    group: 'Commerce',
+    group: 'Prodaja',
     useAsTitle: 'proformaNumber',
     defaultColumns: ['proformaNumber', 'user', 'amount', 'status', 'createdAt'],
   },
@@ -34,8 +35,8 @@ export const Orders: CollectionConfig = {
       defaultValue: 'subscription',
       index: true,
       options: [
-        { label: 'Subscription', value: 'subscription' },
-        { label: 'Training (Akademija)', value: 'course' },
+        { label: 'Pretplata', value: 'subscription' },
+        { label: 'Obuka (Akademija)', value: 'course' },
       ],
     },
     {
@@ -59,7 +60,7 @@ export const Orders: CollectionConfig = {
       admin: {
         condition: (data) => data?.kind === 'course',
         description:
-          'How many places were bought. One seat row is created for each when the order is marked paid.',
+          'Koliko je mesta kupljeno. Za svako se pravi po jedan red kada se porudžbina označi kao plaćena.',
       },
     },
     {
@@ -69,7 +70,8 @@ export const Orders: CollectionConfig = {
       admin: {
         readOnly: true,
         condition: (data) => data?.kind === 'course',
-        description: 'On once the seats exist, so marking an order paid twice cannot double them.',
+        description:
+          'Uključuje se kada mesta postoje, da dvostruko označavanje plaćanja ne bi napravilo dupla mesta.',
       },
     },
     {
@@ -92,9 +94,9 @@ export const Orders: CollectionConfig = {
       defaultValue: 'issued',
       index: true,
       options: [
-        { label: 'Issued', value: 'issued' },
-        { label: 'Paid', value: 'paid' },
-        { label: 'Cancelled', value: 'cancelled' },
+        { label: 'Izdato', value: 'issued' },
+        { label: 'Plaćeno', value: 'paid' },
+        { label: 'Otkazano', value: 'cancelled' },
       ],
     },
     {
@@ -102,18 +104,18 @@ export const Orders: CollectionConfig = {
       type: 'text',
       unique: true,
       index: true,
-      admin: { readOnly: true, description: 'PF-{year}-{0001}. Generated, never typed.' },
+      admin: { readOnly: true, description: 'PF-{godina}-{0001}. Pravi ga sistem, ne kuca se.' },
     },
     { name: 'proformaPdf', type: 'upload', relationTo: 'documents', admin: { readOnly: true } },
     {
       name: 'ipsQr',
       type: 'text',
-      admin: { readOnly: true, description: 'The NBS IPS QR payload, as a string.' },
+      admin: { readOnly: true, description: 'NBS IPS QR zapis, kao tekst.' },
     },
     {
       name: 'validUntil',
       type: 'date',
-      admin: { description: 'Eight days from issue, by default.' },
+      admin: { description: 'Podrazumevano osam dana od izdavanja.' },
     },
     { name: 'paidAt', type: 'date' },
     { name: 'paymentReference', type: 'text' },
@@ -122,15 +124,15 @@ export const Orders: CollectionConfig = {
       // The site does not issue it; it records which one covered this order.
       name: 'invoiceNumber',
       type: 'text',
-      admin: { description: 'The number of the invoice issued through SEF for this order.' },
+      admin: { description: 'Broj fakture izdate kroz SEF za ovu porudžbinu.' },
     },
     {
       type: 'collapsible',
-      label: 'Card payment',
+      label: 'Plaćanje karticom',
       admin: {
         initCollapsed: true,
         description:
-          'Filled in by the payment provider. Empty on an order paid by transfer, which is every order while no provider is configured.',
+          'Popunjava ga davalac usluge plaćanja. Prazno je na porudžbini plaćenoj prenosom, a to je svaka porudžbina dok davalac nije podešen.',
       },
       fields: [
         {
@@ -138,8 +140,8 @@ export const Orders: CollectionConfig = {
           type: 'select',
           defaultValue: 'transfer',
           options: [
-            { label: 'Bank transfer (IPS QR)', value: 'transfer' },
-            { label: 'Card', value: 'card' },
+            { label: 'Prenos sa računa (IPS QR)', value: 'transfer' },
+            { label: 'Kartica', value: 'card' },
           ],
         },
         { name: 'provider', type: 'text', admin: { readOnly: true } },
@@ -147,20 +149,20 @@ export const Orders: CollectionConfig = {
           name: 'providerRef',
           type: 'text',
           index: true,
-          admin: { readOnly: true, description: 'The provider\u2019s own id for this payment.' },
+          admin: { readOnly: true, description: 'Oznaka koju davalac usluge daje ovom plaćanju.' },
         },
         {
           name: 'paymentStatus',
           type: 'select',
           defaultValue: 'none',
           options: [
-            { label: 'Not started', value: 'none' },
-            { label: 'Waiting for the card holder', value: 'pending' },
-            { label: 'Authorised', value: 'authorised' },
-            { label: 'Captured', value: 'captured' },
-            { label: 'Refused', value: 'refused' },
-            { label: 'Cancelled by the holder', value: 'cancelled' },
-            { label: 'Refunded', value: 'refunded' },
+            { label: 'Nije počelo', value: 'none' },
+            { label: 'Čeka vlasnika kartice', value: 'pending' },
+            { label: 'Odobreno', value: 'authorised' },
+            { label: 'Naplaćeno', value: 'captured' },
+            { label: 'Odbijeno', value: 'refused' },
+            { label: 'Otkazao vlasnik kartice', value: 'cancelled' },
+            { label: 'Novac vraćen', value: 'refunded' },
           ],
           admin: { readOnly: true },
         },
@@ -171,7 +173,8 @@ export const Orders: CollectionConfig = {
           type: 'json',
           admin: {
             readOnly: true,
-            description: 'Every callback, kept so a repeated one can be recognised and ignored.',
+            description:
+              'Svaki povratni poziv, sačuvan da bi ponovljeni mogao da se prepozna i preskoči.',
           },
         },
         {
@@ -185,9 +188,9 @@ export const Orders: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: 'Fiscal receipt',
+      label: 'Fiskalni račun',
       admin: {
-        description: 'Individuals need one by law. v1 records it; it does not issue it.',
+        description: 'Fizičkom licu je po zakonu potreban. Ova verzija ga beleži, ne izdaje.',
       },
       fields: [
         { name: 'requiresFiscalReceipt', type: 'checkbox', defaultValue: false },
@@ -196,7 +199,7 @@ export const Orders: CollectionConfig = {
           name: 'fiscalReceiptFile',
           type: 'upload',
           relationTo: 'privateUploads',
-          admin: { description: 'Attach the receipt here and it is e-mailed to the buyer.' },
+          admin: { description: 'Prikačite račun ovde i šalje se kupcu na e-adresu.' },
         },
         { name: 'fiscalReceiptSentAt', type: 'date', admin: { readOnly: true } },
       ],
@@ -204,7 +207,7 @@ export const Orders: CollectionConfig = {
     {
       name: 'buyer',
       type: 'group',
-      label: 'Buyer as printed on the pro forma',
+      label: 'Kupac, kako se štampa na predračunu',
       fields: [
         { name: 'name', type: 'text' },
         { name: 'address', type: 'text' },

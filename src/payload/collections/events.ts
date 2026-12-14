@@ -6,7 +6,8 @@ import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 /** Petak pitanja, a webinar, a course intake: something that happens on a date. */
 export const Events: CollectionConfig = {
   slug: 'events',
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'kind', 'date', 'site'] },
+  labels: { singular: 'Događaj', plural: 'Događaji' },
+  admin: { group: 'Sadržaj', useAsTitle: 'name', defaultColumns: ['name', 'kind', 'date', 'site'] },
   versions: { drafts: true },
   access: {
     read: publishedOrStaff,
@@ -28,7 +29,7 @@ export const Events: CollectionConfig = {
       options: [
         { label: 'Petak pitanja', value: 'petak-pitanja' },
         { label: 'Webinar', value: 'webinar' },
-        { label: 'Course intake', value: 'course-intake' },
+        { label: 'Prijava na obuku', value: 'course-intake' },
       ],
     },
     {
@@ -41,13 +42,13 @@ export const Events: CollectionConfig = {
     {
       name: 'formKind',
       type: 'text',
-      admin: { description: 'Which form the page shows. A kind from lib/forms/kinds.' },
+      admin: { description: 'Koji obrazac strana prikazuje. Vrsta iz lib/forms/kinds.' },
     },
     {
       name: 'archive',
       type: 'richText',
       localized: true,
-      admin: { description: 'What was asked and what was answered, written up after the event.' },
+      admin: { description: 'Šta je pitano i šta je odgovoreno, zapisano posle događaja.' },
     },
     seoField(),
   ],

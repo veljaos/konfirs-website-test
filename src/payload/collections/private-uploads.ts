@@ -14,12 +14,12 @@ import { PRIVATE_DIR } from '../upload-dirs';
  */
 export const PrivateUploads: CollectionConfig = {
   slug: 'privateUploads',
-  labels: { singular: 'Private upload', plural: 'Private uploads' },
+  labels: { singular: 'Poverljiv fajl', plural: 'Poverljivi fajlovi' },
   admin: {
-    group: 'People',
+    group: 'Ljudi',
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'lead', 'scanStatus', 'createdAt'],
-    description: 'Files sent with a questionnaire. Never public.',
+    description: 'Fajlovi poslati uz upitnik. Nikada javni.',
   },
   access: {
     // Anyone may create one, because a visitor sends files before having an
@@ -40,14 +40,14 @@ export const PrivateUploads: CollectionConfig = {
       name: 'lead',
       type: 'relationship',
       relationTo: 'leads',
-      admin: { description: 'The questionnaire this document came with.' },
+      admin: { description: 'Upitnik uz koji je ovaj dokument stigao.' },
     },
     {
       name: 'owner',
       type: 'relationship',
       relationTo: 'users',
       admin: {
-        description: 'Set when the sender has an account, so they can see their own files.',
+        description: 'Upisuje se kada pošiljalac ima nalog, da bi video svoje fajlove.',
       },
     },
     {
@@ -56,7 +56,7 @@ export const PrivateUploads: CollectionConfig = {
       // Built from the one list the forms and the upload route also use, so
       // an ask cannot exist in a form and be refused by the database.
       options: UPLOAD_ASKS.map((value) => ({ label: UPLOAD_ASK_LABELS[value], value })),
-      admin: { description: 'Which of the asks this file answers.' },
+      admin: { description: 'Na koje traženje ovaj fajl odgovara.' },
     },
     {
       name: 'originalName',
@@ -64,7 +64,7 @@ export const PrivateUploads: CollectionConfig = {
       admin: {
         readOnly: true,
         description:
-          'What the sender called the file. The name on disk is random, so that nothing a browser sends ever reaches a path.',
+          'Kako je pošiljalac nazvao fajl. Naziv na disku je nasumičan, da ništa što pregledač pošalje nikada ne dospe u putanju.',
       },
     },
     {
@@ -72,15 +72,15 @@ export const PrivateUploads: CollectionConfig = {
       type: 'select',
       defaultValue: 'not-scanned',
       options: [
-        { label: 'Not scanned', value: 'not-scanned' },
-        { label: 'Clean', value: 'clean' },
-        { label: 'Infected', value: 'infected' },
-        { label: 'Scan failed', value: 'failed' },
+        { label: 'Nije provereno', value: 'not-scanned' },
+        { label: 'Čisto', value: 'clean' },
+        { label: 'Zaraženo', value: 'infected' },
+        { label: 'Provera nije uspela', value: 'failed' },
       ],
       admin: {
         readOnly: true,
         description:
-          'The scan hook is a no-op in v1; the field is here so adding one changes nothing else.',
+          'Provera fajla u ovoj verziji ne radi ništa; polje postoji da njeno uvođenje ne menja ništa drugo.',
       },
     },
     { name: 'deleteAfter', type: 'date', admin: { readOnly: true, position: 'sidebar' } },

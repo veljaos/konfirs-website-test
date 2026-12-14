@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { LEAD_KINDS, LEAD_STATUSES } from '@/lib/forms/kinds';
+import { LEAD_KIND_META, LEAD_KINDS, LEAD_STATUS_LABELS, LEAD_STATUSES } from '@/lib/forms/kinds';
 import { SITE_KEYS, SITES } from '@/lib/site';
 import { adminOnly, anyone, editorOrAdmin, ownedByUser } from '../access';
 
@@ -10,11 +10,12 @@ import { adminOnly, anyone, editorOrAdmin, ownedByUser } from '../access';
  */
 export const Leads: CollectionConfig = {
   slug: 'leads',
+  labels: { singular: 'Upit', plural: 'Upiti' },
   admin: {
-    group: 'People',
+    group: 'Ljudi',
     useAsTitle: 'email',
     defaultColumns: ['kind', 'company', 'email', 'status', 'createdAt'],
-    description: 'Questionnaires, questions and signups. Answered in writing, within 24 hours.',
+    description: 'Upitnici, pitanja i prijave. Odgovaramo pisano, u roku od 24 sata.',
   },
   access: {
     create: anyone,
@@ -32,7 +33,7 @@ export const Leads: CollectionConfig = {
       type: 'select',
       required: true,
       index: true,
-      options: LEAD_KINDS.map((kind) => ({ label: kind, value: kind })),
+      options: LEAD_KINDS.map((kind) => ({ label: LEAD_KIND_META[kind].label, value: kind })),
     },
     {
       name: 'site',
@@ -60,10 +61,9 @@ export const Leads: CollectionConfig = {
     {
       name: 'payload',
       type: 'json',
-      label: 'Answers',
+      label: 'Odgovori',
       admin: {
-        description:
-          'The questionnaire as it was answered. Shown as a readable sheet in the lead view.',
+        description: 'Upitnik onakav kakav je popunjen. U pregledu upita se vidi kao čitljiv list.',
       },
     },
     { name: 'files', type: 'relationship', relationTo: 'privateUploads', hasMany: true },
@@ -73,7 +73,7 @@ export const Leads: CollectionConfig = {
       relationTo: 'users',
       index: true,
       admin: {
-        description: 'Set when the sender was signed in, so they see it under their own inquiries.',
+        description: 'Upisuje se kada je pošiljalac bio prijavljen, da bi upit video među svojima.',
       },
     },
     {
@@ -82,7 +82,10 @@ export const Leads: CollectionConfig = {
       required: true,
       defaultValue: 'new',
       index: true,
-      options: LEAD_STATUSES.map((status) => ({ label: status, value: status })),
+      options: LEAD_STATUSES.map((status) => ({
+        label: LEAD_STATUS_LABELS[status],
+        value: status,
+      })),
       admin: { position: 'sidebar' },
     },
     {
@@ -101,13 +104,13 @@ export const Leads: CollectionConfig = {
       admin: {
         position: 'sidebar',
         readOnly: true,
-        description: 'Set when this address was told that a training opened.',
+        description: 'Upisuje se kada je ova adresa obaveštena da je obuka otvorena.',
       },
     },
     { name: 'closedAt', type: 'date', admin: { position: 'sidebar', readOnly: true } },
     {
       type: 'collapsible',
-      label: 'Where it came from',
+      label: 'Odakle je stiglo',
       admin: { initCollapsed: true },
       fields: [
         { name: 'sourceUrl', type: 'text' },

@@ -35,6 +35,14 @@ export const LEAD_STATUSES = ['new', 'answered', 'won', 'lost'] as const;
 
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
+/** What each state of an enquiry is called where a person reads it. */
+export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
+  new: 'Nov',
+  answered: 'Odgovoreno',
+  won: 'Dobijen',
+  lost: 'Izgubljen',
+};
+
 export interface LeadKindMeta {
   kind: LeadKind;
   /** Shown in the admin list and in the notification subject. */

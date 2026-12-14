@@ -10,7 +10,8 @@ import { slugField } from '../fields/common';
  */
 export const Authors: CollectionConfig = {
   slug: 'authors',
-  admin: { group: 'People', useAsTitle: 'name', defaultColumns: ['name', 'title'] },
+  labels: { singular: 'Autor', plural: 'Autori' },
+  admin: { group: 'Ljudi', useAsTitle: 'name', defaultColumns: ['name', 'title'] },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: editorOrAdmin },
   fields: [
     { name: 'name', type: 'text', required: true },
@@ -27,13 +28,13 @@ export const Authors: CollectionConfig = {
       localized: true,
       admin: {
         description:
-          'The title this person signs an answer with, when it is not the same as the one above. An expert text is signed by the licensed accountant, an answer to a business question by the consultant. Nothing is printed from the licences under an answer.',
+          'Zvanje kojim ova osoba potpisuje odgovor, kada nije isto kao ono iznad. Stručan tekst potpisuje ovlašćeni računovođa, a odgovor na poslovno pitanje konsultant. Ispod odgovora se ne štampa ništa iz licenci.',
       },
     },
     {
       name: 'licenses',
       type: 'array',
-      labels: { singular: 'Licence', plural: 'Licences' },
+      labels: { singular: 'Licenca', plural: 'Licence' },
       fields: [
         { name: 'name', type: 'text', required: true },
         { name: 'number', type: 'text' },
@@ -44,7 +45,7 @@ export const Authors: CollectionConfig = {
       name: 'bio',
       type: 'textarea',
       localized: true,
-      admin: { description: 'One or two sentences a person would actually say out loud.' },
+      admin: { description: 'Jedna ili dve rečenice koje bi čovek stvarno izgovorio.' },
     },
     { name: 'photo', type: 'upload', relationTo: 'media' },
     { name: 'linkedin', type: 'text' },
@@ -52,7 +53,7 @@ export const Authors: CollectionConfig = {
       name: 'email',
       type: 'email',
       access: { read: adminFieldOnly },
-      admin: { description: 'Never rendered on the site.' },
+      admin: { description: 'Nikada se ne prikazuje na sajtu.' },
     },
   ],
 };

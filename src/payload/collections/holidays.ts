@@ -21,10 +21,10 @@ import { dayOnlyField } from '../fields/day';
  */
 export const Holidays: CollectionConfig = {
   slug: 'holidays',
-  defaultSort: 'date',
   labels: { singular: 'Neradni dan', plural: 'Neradni dani' },
+  defaultSort: 'date',
   admin: {
-    group: 'Settings',
+    group: 'Podešavanja',
     useAsTitle: 'name',
     defaultColumns: ['date', 'name'],
     description:

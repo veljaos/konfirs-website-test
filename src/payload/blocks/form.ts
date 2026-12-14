@@ -1,5 +1,5 @@
 import type { Block } from 'payload';
-import { LEAD_KINDS } from '@/lib/forms/kinds';
+import { LEAD_KIND_META, LEAD_KINDS } from '@/lib/forms/kinds';
 import { anchorField, headingFields, variantField } from './shared';
 
 /**
@@ -20,7 +20,7 @@ export const FormBlock: Block = {
       name: 'formKind',
       type: 'select',
       required: true,
-      options: LEAD_KINDS.map((kind) => ({ label: kind, value: kind })),
+      options: LEAD_KINDS.map((kind) => ({ label: LEAD_KIND_META[kind].label, value: kind })),
     },
     {
       name: 'whatHappensNext',

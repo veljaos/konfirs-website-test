@@ -4,8 +4,9 @@ import { slugField } from '../fields/common';
 
 export const Plans: CollectionConfig = {
   slug: 'plans',
+  labels: { singular: 'Paket', plural: 'Paketi' },
   admin: {
-    group: 'Commerce',
+    group: 'Prodaja',
     useAsTitle: 'name',
     defaultColumns: ['name', 'price', 'period', 'active'],
   },
@@ -20,7 +21,7 @@ export const Plans: CollectionConfig = {
           name: 'price',
           type: 'number',
           required: true,
-          admin: { width: '50%', description: 'In dinars, without VAT.' },
+          admin: { width: '50%', description: 'U dinarima, bez PDV-a.' },
         },
         {
           name: 'period',
@@ -28,8 +29,8 @@ export const Plans: CollectionConfig = {
           required: true,
           defaultValue: 'month',
           options: [
-            { label: 'A month', value: 'month' },
-            { label: 'A year', value: 'year' },
+            { label: 'Mesečno', value: 'month' },
+            { label: 'Godišnje', value: 'year' },
           ],
           admin: { width: '50%' },
         },
@@ -39,7 +40,7 @@ export const Plans: CollectionConfig = {
     {
       name: 'features',
       type: 'array',
-      labels: { singular: 'What it includes', plural: 'What it includes' },
+      labels: { singular: 'Šta je uključeno', plural: 'Šta je uključeno' },
       fields: [{ name: 'item', type: 'text', localized: true, required: true }],
     },
     {
@@ -51,7 +52,7 @@ export const Plans: CollectionConfig = {
           name: 'comingLater',
           type: 'checkbox',
           defaultValue: false,
-          label: 'Announced, not yet on sale',
+          label: 'Najavljeno, još se ne prodaje',
           admin: { width: '33%' },
         },
       ],

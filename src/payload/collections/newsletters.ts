@@ -9,8 +9,9 @@ import { adminOnly, editorOrAdmin } from '../access';
  */
 export const Newsletters: CollectionConfig = {
   slug: 'newsletters',
+  labels: { singular: 'Poruka pretplatnicima', plural: 'Poruke pretplatnicima' },
   admin: {
-    group: 'Commerce',
+    group: 'Prodaja',
     useAsTitle: 'subject',
     defaultColumns: ['subject', 'site', 'status', 'sentAt'],
   },
@@ -32,9 +33,9 @@ export const Newsletters: CollectionConfig = {
       required: true,
       defaultValue: 'draft',
       options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Sending', value: 'sending' },
-        { label: 'Sent', value: 'sent' },
+        { label: 'Nacrt', value: 'draft' },
+        { label: 'Šalje se', value: 'sending' },
+        { label: 'Poslato', value: 'sent' },
       ],
       admin: { position: 'sidebar' },
     },
@@ -53,7 +54,7 @@ export const Newsletters: CollectionConfig = {
         position: 'sidebar',
         readOnly: true,
         description:
-          'The highest account id this went to. A send that stops half way carries on from here rather than writing to everybody twice.',
+          'Najveći id naloga do kog je poruka stigla. Slanje koje stane na pola nastavlja odavde, umesto da svima piše dvaput.',
       },
     },
   ],

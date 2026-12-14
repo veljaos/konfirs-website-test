@@ -13,7 +13,7 @@ export const SettingsChanges: CollectionConfig = {
   slug: 'settingsChanges',
   labels: { singular: 'Izmena podešavanja', plural: 'Izmene podešavanja' },
   admin: {
-    group: 'People',
+    group: 'Ljudi',
     useAsTitle: 'where',
     defaultColumns: ['where', 'by', 'createdAt'],
     description: 'Ko je promenio koje podešavanje, kada, i šta je tu pisalo pre toga.',

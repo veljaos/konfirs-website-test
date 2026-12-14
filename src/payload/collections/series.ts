@@ -4,8 +4,8 @@ import { siteField, slugField } from '../fields/common';
 
 export const Series: CollectionConfig = {
   slug: 'series',
-  labels: { singular: 'Series', plural: 'Series' },
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'site'] },
+  labels: { singular: 'Serijal', plural: 'Serijali' },
+  admin: { group: 'Sadržaj', useAsTitle: 'name', defaultColumns: ['name', 'site'] },
   access: {
     read: anyone,
     create: editorForTheirSites,

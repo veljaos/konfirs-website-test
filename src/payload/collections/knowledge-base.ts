@@ -18,9 +18,9 @@ import { dropFromIndex, indexOnChange } from '../hooks/search-index';
  */
 export const KnowledgeBase: CollectionConfig = {
   slug: 'knowledgeBase',
-  labels: { singular: 'Knowledge base entry', plural: 'Knowledge base' },
+  labels: { singular: 'Zapis u bazi znanja', plural: 'Baza znanja' },
   admin: {
-    group: 'Content',
+    group: 'Sadržaj',
     useAsTitle: 'title',
     defaultColumns: ['title', 'source', 'date', 'access', 'site'],
   },
@@ -63,8 +63,7 @@ export const KnowledgeBase: CollectionConfig = {
       localized: true,
       required: true,
       admin: {
-        description:
-          'Public. Says what the opinion is about and whom it touches, without the answer.',
+        description: 'Javno. Kaže o čemu je mišljenje i koga dodiruje, bez odgovora.',
       },
     },
     {
@@ -72,7 +71,7 @@ export const KnowledgeBase: CollectionConfig = {
       type: 'richText',
       localized: true,
       admin: {
-        description: 'For subscribers. The text, how it applies, and what it changes in practice.',
+        description: 'Za pretplatnike. Tekst, kako se primenjuje i šta menja u praksi.',
       },
     },
     accessField('subscription'),

@@ -7,7 +7,8 @@ import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidat
 
 export const Services: CollectionConfig = {
   slug: 'services',
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'site', '_status'] },
+  labels: { singular: 'Usluga', plural: 'Usluge' },
+  admin: { group: 'Sadržaj', useAsTitle: 'name', defaultColumns: ['name', 'site', '_status'] },
   versions: { drafts: true },
   access: {
     read: publishedOrStaff,
@@ -30,7 +31,7 @@ export const Services: CollectionConfig = {
     {
       name: 'pricing',
       type: 'array',
-      labels: { singular: 'Plan', plural: 'Plans' },
+      labels: { singular: 'Paket', plural: 'Paketi' },
       fields: [
         { name: 'name', type: 'text', localized: true, required: true },
         {
@@ -62,7 +63,7 @@ export const Services: CollectionConfig = {
     {
       name: 'process',
       type: 'array',
-      labels: { singular: 'Step', plural: 'Steps' },
+      labels: { singular: 'Korak', plural: 'Koraci' },
       fields: [
         { name: 'title', type: 'text', localized: true, required: true },
         { name: 'text', type: 'textarea', localized: true, required: true },

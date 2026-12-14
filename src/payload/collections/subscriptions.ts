@@ -7,8 +7,9 @@ import { adminOnly, ownedByUser } from '../access';
  */
 export const Subscriptions: CollectionConfig = {
   slug: 'subscriptions',
+  labels: { singular: 'Pretplata', plural: 'Pretplate' },
   admin: {
-    group: 'Commerce',
+    group: 'Prodaja',
     useAsTitle: 'id',
     defaultColumns: ['user', 'plan', 'status', 'validUntil'],
   },
@@ -23,10 +24,10 @@ export const Subscriptions: CollectionConfig = {
       defaultValue: 'pending',
       index: true,
       options: [
-        { label: 'Waiting for payment', value: 'pending' },
-        { label: 'Active', value: 'active' },
-        { label: 'Expired', value: 'expired' },
-        { label: 'Cancelled', value: 'cancelled' },
+        { label: 'Čeka uplatu', value: 'pending' },
+        { label: 'Aktivna', value: 'active' },
+        { label: 'Istekla', value: 'expired' },
+        { label: 'Otkazano', value: 'cancelled' },
       ],
     },
     {
@@ -49,7 +50,7 @@ export const Subscriptions: CollectionConfig = {
       name: 'activatedBy',
       type: 'relationship',
       relationTo: 'users',
-      admin: { description: 'Who switched it on, and therefore who saw the payment.' },
+      admin: { description: 'Ko ju je uključio, a time i ko je video uplatu.' },
     },
     { name: 'notes', type: 'textarea' },
   ],

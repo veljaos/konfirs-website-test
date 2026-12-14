@@ -10,8 +10,8 @@ import { dropFromIndex, indexOnChange } from '../hooks/search-index';
  */
 export const Glossary: CollectionConfig = {
   slug: 'glossary',
-  labels: { singular: 'Glossary term', plural: 'Glossary' },
-  admin: { group: 'Content', useAsTitle: 'term', defaultColumns: ['term', 'site', '_status'] },
+  labels: { singular: 'Pojam', plural: 'Rečnik' },
+  admin: { group: 'Sadržaj', useAsTitle: 'term', defaultColumns: ['term', 'site', '_status'] },
   versions: { drafts: true },
   access: {
     read: publishedOrStaff,
@@ -34,7 +34,9 @@ export const Glossary: CollectionConfig = {
       type: 'textarea',
       localized: true,
       required: true,
-      admin: { description: 'One sentence, no jargon inside it. This is what a tooltip shows.' },
+      admin: {
+        description: 'Jedna rečenica, bez stručnih reči u njoj. To je ono što se vidi u oblačiću.',
+      },
     },
     { name: 'body', type: 'richText', localized: true },
     { name: 'relatedTerms', type: 'relationship', relationTo: 'glossary', hasMany: true },

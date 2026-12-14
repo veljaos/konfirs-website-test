@@ -24,9 +24,9 @@ import { dayOnlyField } from '../fields/day';
  */
 export const CodeLists: CollectionConfig = {
   slug: 'code-lists',
-  labels: { singular: 'Code list', plural: 'Code lists' },
+  labels: { singular: 'Šifarnik', plural: 'Šifarnici' },
   admin: {
-    group: 'Content',
+    group: 'Sadržaj',
     useAsTitle: 'name',
     defaultColumns: ['name', 'authority', 'validFrom', '_status'],
   },
@@ -51,23 +51,23 @@ export const CodeLists: CollectionConfig = {
       name: 'intro',
       type: 'textarea',
       localized: true,
-      admin: { description: 'One or two sentences: what this list is for and when it is used.' },
+      admin: { description: 'Jedna ili dve rečenice: čemu spisak služi i kada se koristi.' },
     },
     {
       name: 'authority',
       type: 'text',
       admin: {
-        description: 'Who publishes it, e.g. Narodna banka Srbije, Poreska uprava, RGZ.',
+        description: 'Ko ga objavljuje, na primer Narodna banka Srbije, Poreska uprava, RGZ.',
       },
     },
     {
       name: 'authorityUrl',
       type: 'text',
-      admin: { description: 'The page at the authority this was taken from.' },
+      admin: { description: 'Strana kod organa sa koje je preuzet.' },
     },
     dayOnlyField({
       name: 'validFrom',
-      admin: { description: 'The day this version took effect.' },
+      admin: { description: 'Dan od kog ova verzija važi.' },
     }),
     {
       name: 'data',
@@ -76,14 +76,14 @@ export const CodeLists: CollectionConfig = {
       admin: {
         rows: 20,
         description:
-          'Paste the list. First line: the column names. Tab, semicolon, comma or pipe between columns, whichever you pasted. A line starting with # is a note, not a row.',
+          'Nalepite spisak. Prvi red su nazivi kolona. Između kolona tabulator, tačka i zarez, zarez ili uspravna crta, kako ste već nalepili. Red koji počinje sa # je napomena, a ne stavka.',
       },
     },
     {
       name: 'note',
       type: 'textarea',
       localized: true,
-      admin: { description: 'Anything a reader has to know before using it.' },
+      admin: { description: 'Sve što čitalac mora da zna pre nego što ga upotrebi.' },
     },
     seoField(),
   ],

@@ -17,12 +17,12 @@ import { adminOnly, anyone, noOne } from '../access';
  */
 export const AuthAttempts: CollectionConfig = {
   slug: 'authAttempts',
-  labels: { singular: 'Auth attempt', plural: 'Auth attempts' },
+  labels: { singular: 'Pokušaj prijave', plural: 'Pokušaji prijave' },
   admin: {
-    group: 'Log',
+    group: 'Dnevnik',
     useAsTitle: 'action',
     defaultColumns: ['action', 'key', 'at'],
-    description: 'Failed sign-in attempts, counted. Written by the server, never by hand.',
+    description: 'Neuspele prijave, izbrojane. Upisuje ih server, nikada čovek.',
     hidden: ({ user }) => !(user as { roles?: string[] } | null)?.roles?.includes('admin'),
   },
   access: { create: anyone, read: adminOnly, update: noOne, delete: adminOnly },
@@ -40,7 +40,7 @@ export const AuthAttempts: CollectionConfig = {
       type: 'text',
       required: true,
       index: true,
-      admin: { description: 'A hash. Not an address and not an e-mail.' },
+      admin: { description: 'Otisak. Nije adresa i nije e-adresa.' },
     },
     { name: 'at', type: 'date', required: true, index: true },
   ],

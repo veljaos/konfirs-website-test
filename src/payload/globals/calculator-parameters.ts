@@ -22,14 +22,14 @@ import { dayOnlyField } from '../fields/day';
 export const CalculatorParameters: GlobalConfig = {
   slug: 'calculatorParameters',
   hooks: { afterChange: [logGlobalChanges('calculatorParameters')] },
-  label: 'Calculator parameters',
-  admin: { group: 'Settings' },
+  label: 'Vrednosti za kalkulatore',
+  admin: { group: 'Podešavanja' },
   access: { read: anyone, update: editorOrAdmin },
   fields: [
     {
       name: 'years',
       type: 'array',
-      labels: { singular: 'Year', plural: 'Years' },
+      labels: { singular: 'Godina', plural: 'Godine' },
       fields: [
         {
           name: 'year',
@@ -37,28 +37,27 @@ export const CalculatorParameters: GlobalConfig = {
           required: true,
           min: 2020,
           max: 2100,
-          admin: { description: 'The tax year these figures belong to.' },
+          admin: { description: 'Poreska godina kojoj ovi brojevi pripadaju.' },
         },
         dayOnlyField({
           name: 'validFrom',
           required: true,
           label: 'Važi od',
           admin: {
-            description:
-              'The day these figures start applying from. A calculation for an earlier day reads the row before this one.',
+            description: 'Dan od kog ovi brojevi važe. Račun za raniji dan čita prethodni red.',
           },
         }),
         {
           name: 'confirmed',
           type: 'checkbox',
           defaultValue: false,
-          label: 'Figures confirmed',
-          admin: { description: 'Unconfirmed figures are shown with a warning on the calculator.' },
+          label: 'Brojevi potvrđeni',
+          admin: { description: 'Nepotvrđeni brojevi se u kalkulatoru prikazuju uz upozorenje.' },
         },
         {
           name: 'salary',
           type: 'group',
-          label: 'Salary and contributions',
+          label: 'Zarade i doprinosi',
           fields: [
             {
               name: 'minimumGross',
@@ -167,7 +166,7 @@ export const CalculatorParameters: GlobalConfig = {
             {
               name: 'municipalityGroups',
               type: 'array',
-              labels: { singular: 'Municipality group', plural: 'Municipality groups' },
+              labels: { singular: 'Grupa opština', plural: 'Grupe opština' },
               admin: {
                 description:
                   'Uredba o bližim uslovima, kriterijumima i elementima za paušalno oporezivanje: grupe opština i njihovi koeficijenti.',
@@ -188,7 +187,7 @@ export const CalculatorParameters: GlobalConfig = {
                 {
                   name: 'municipalities',
                   type: 'textarea',
-                  admin: { description: 'One municipality per line.' },
+                  admin: { description: 'Po jedna opština u redu.' },
                 },
               ],
             },
@@ -198,7 +197,7 @@ export const CalculatorParameters: GlobalConfig = {
               // Postgres truncates identifiers at 63 characters, and the
               // generated name for this array's localized table is longer.
               dbName: 'calc_activity',
-              labels: { singular: 'Activity', plural: 'Activities' },
+              labels: { singular: 'Delatnost', plural: 'Delatnosti' },
               admin: {
                 description:
                   'Uredba o paušalnom oporezivanju, prilog sa polaznim osnovicama po delatnosti. Šifre su iz Uredbe o klasifikaciji delatnosti.',
@@ -225,7 +224,7 @@ export const CalculatorParameters: GlobalConfig = {
         {
           name: 'formation',
           type: 'group',
-          label: 'Company formation',
+          label: 'Osnivanje firme',
           fields: [
             {
               name: 'aprFeeDoo',
@@ -264,7 +263,7 @@ export const CalculatorParameters: GlobalConfig = {
         {
           name: 'raw',
           type: 'json',
-          admin: { description: 'Anything a calculator needs that has no field yet.' },
+          admin: { description: 'Sve što kalkulatoru treba, a još nema svoje polje.' },
         },
       ],
     },

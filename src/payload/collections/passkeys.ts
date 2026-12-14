@@ -17,7 +17,7 @@ export const Passkeys: CollectionConfig = {
   slug: 'passkeys',
   labels: { singular: 'Pristupni ključ', plural: 'Pristupni ključevi' },
   admin: {
-    group: 'People',
+    group: 'Ljudi',
     useAsTitle: 'name',
     defaultColumns: ['name', 'user', 'lastUsedAt', 'createdAt'],
     description:
@@ -70,7 +70,7 @@ export const Passkeys: CollectionConfig = {
 export const WebauthnChallenges: CollectionConfig = {
   slug: 'webauthnChallenges',
   labels: { singular: 'Izazov', plural: 'Izazovi' },
-  admin: { group: 'People', useAsTitle: 'challenge', hidden: true },
+  admin: { group: 'Ljudi', useAsTitle: 'challenge', hidden: true },
   access: { read: adminOnly, create: noOne, update: noOne, delete: adminOnly },
   fields: [
     { name: 'challenge', type: 'text', required: true, unique: true, index: true },

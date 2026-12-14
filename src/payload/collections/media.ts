@@ -5,7 +5,8 @@ import { MEDIA_DIR } from '../upload-dirs';
 /** Public images. Sizes are generated once, on upload, in AVIF and WebP. */
 export const Media: CollectionConfig = {
   slug: 'media',
-  admin: { group: 'Content', useAsTitle: 'alt' },
+  labels: { singular: 'Slika ili fajl', plural: 'Slike i fajlovi' },
+  admin: { group: 'Sadržaj', useAsTitle: 'alt' },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: editorOrAdmin },
   upload: {
     staticDir: MEDIA_DIR,
@@ -52,7 +53,7 @@ export const Media: CollectionConfig = {
       type: 'text',
       localized: true,
       required: true,
-      admin: { description: 'What the picture shows, for a reader who cannot see it.' },
+      admin: { description: 'Šta je na slici, za čitaoca koji je ne vidi.' },
     },
     { name: 'credit', type: 'text' },
   ],

@@ -16,8 +16,9 @@ import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidat
  */
 export const Pages: CollectionConfig = {
   slug: 'pages',
+  labels: { singular: 'Strana', plural: 'Strane' },
   admin: {
-    group: 'Content',
+    group: 'Sadržaj',
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'site', '_status', 'updatedAt'],
     livePreview: {
@@ -59,7 +60,7 @@ export const Pages: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description:
-          'What is still open in this language. A translation nobody has read yet says so here.',
+          'Šta je još otvoreno na ovom jeziku. Prevod koji niko nije pročitao to ovde i kaže.',
       },
     },
     {
@@ -69,7 +70,7 @@ export const Pages: CollectionConfig = {
       // one, since one set of rows would be shared by both languages.
       name: 'blocks',
       type: 'blocks',
-      label: 'Sections',
+      label: 'Sekcije',
       localized: true,
       minRows: 1,
       blocks: pageBlocks,

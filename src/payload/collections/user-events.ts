@@ -17,12 +17,12 @@ export const USER_EVENT_KINDS = EVENT_KINDS;
  */
 export const UserEvents: CollectionConfig = {
   slug: 'userEvents',
-  labels: { singular: 'Event', plural: 'Events' },
+  labels: { singular: 'Događaj', plural: 'Događaji' },
   admin: {
-    group: 'Log',
+    group: 'Dnevnik',
     useAsTitle: 'kind',
     defaultColumns: ['kind', 'user', 'site', 'path', 'at'],
-    description: 'Read-only. Written by the server, never by hand.',
+    description: 'Samo za čitanje. Upisuje server, nikada čovek.',
   },
   access: { create: anyone, read: ownedByUser('user'), update: noOne, delete: adminOnly },
   timestamps: false,
@@ -39,7 +39,7 @@ export const UserEvents: CollectionConfig = {
       name: 'sessionId',
       type: 'text',
       index: true,
-      admin: { description: 'A hash of the visit, not of the person. Deleted after thirty days.' },
+      admin: { description: 'Otisak posete, a ne osobe. Briše se posle trideset dana.' },
     },
     {
       name: 'site',

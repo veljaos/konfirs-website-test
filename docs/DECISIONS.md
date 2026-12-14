@@ -1767,3 +1767,20 @@ Payload reads the browser's `Accept-Language`, and a browser that asks for
 English is given English: the admin came up half in one language and half in
 the other, depending on the machine. One language, chosen by us, is the only
 state that is the same for everybody.
+
+## Field names live in a dictionary, not in six hundred places
+
+Payload makes a label out of a field's name when none is given, and the
+name is English because the code is English. Writing `label:` on every
+field would spread one decision over thirty files and make each new field
+a chance to forget.
+
+So the Serbian words are in `src/payload/i18n/field-labels.ts`, keyed by the
+field's name, and put on when the configuration is built. A label written
+in a collection always wins, and a name that means two things in two places
+is settled per collection: `order` is a purchase on a payment and a
+position in a list of lessons.
+
+A test reads the collection files and fails when a field name is missing
+from the dictionary. That is the point of it: a new field is in Serbian
+before it is in the admin.

@@ -10,14 +10,14 @@ import { anyone, editorOrAdmin } from '../access';
 export const Deadlines: GlobalConfig = {
   slug: 'deadlines',
   hooks: { afterChange: [logGlobalChanges('deadlines')] },
-  label: 'Deadline calendar',
-  admin: { group: 'Settings' },
+  label: 'Kalendar rokova',
+  admin: { group: 'Podešavanja' },
   access: { read: anyone, update: editorOrAdmin },
   fields: [
     {
       name: 'items',
       type: 'array',
-      labels: { singular: 'Deadline', plural: 'Deadlines' },
+      labels: { singular: 'Rok', plural: 'Rokovi' },
       fields: [
         { name: 'title', type: 'text', localized: true, required: true },
         { name: 'description', type: 'textarea', localized: true },
@@ -30,8 +30,8 @@ export const Deadlines: GlobalConfig = {
             { label: 'Paušalac', value: 'pausalac' },
             { label: 'Preduzetnik, knjige', value: 'preduzetnik-knjige' },
             { label: 'd.o.o.', value: 'doo' },
-            { label: 'With employees', value: 'employer' },
-            { label: 'VAT registered', value: 'vat' },
+            { label: 'Sa zaposlenima', value: 'employer' },
+            { label: 'U sistemu PDV-a', value: 'vat' },
           ],
         },
         {
@@ -40,9 +40,9 @@ export const Deadlines: GlobalConfig = {
           required: true,
           defaultValue: 'monthly',
           options: [
-            { label: 'Every month', value: 'monthly' },
-            { label: 'Every quarter', value: 'quarterly' },
-            { label: 'Once a year', value: 'yearly' },
+            { label: 'Svakog meseca', value: 'monthly' },
+            { label: 'Svakog tromesečja', value: 'quarterly' },
+            { label: 'Jednom godišnje', value: 'yearly' },
           ],
         },
         {
@@ -52,7 +52,7 @@ export const Deadlines: GlobalConfig = {
           min: 1,
           max: 31,
           admin: {
-            description: 'A deadline that falls on a weekend moves to the next working day.',
+            description: 'Rok koji padne u vikend pomera se na prvi radni dan.',
           },
         },
         {
@@ -60,18 +60,18 @@ export const Deadlines: GlobalConfig = {
           type: 'number',
           min: 1,
           max: 12,
-          admin: { description: 'Only for a yearly deadline.' },
+          admin: { description: 'Samo za godišnji rok.' },
         },
         {
           name: 'authority',
           type: 'text',
           localized: true,
-          admin: { description: 'Who it is filed with. "Poreska uprava", "APR".' },
+          admin: { description: 'Kome se podnosi. „Poreska uprava”, „APR”.' },
         },
         {
           name: 'formName',
           type: 'text',
-          admin: { description: 'The form, if there is one. "PPP-PD".' },
+          admin: { description: 'Obrazac, ako ga ima. „PPP-PD”.' },
         },
         { name: 'link', type: 'text' },
       ],

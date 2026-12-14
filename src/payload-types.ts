@@ -254,7 +254,7 @@ export interface Page {
    */
   placeholderNote?: string | null;
   /**
-   * What is still open in this language. A translation nobody has read yet says so here.
+   * Šta je još otvoreno na ovom jeziku. Prevod koji niko nije pročitao to ovde i kaže.
    */
   reviewNote?: string | null;
   blocks?:
@@ -1054,7 +1054,7 @@ export interface Testimonial {
   photo?: (number | null) | Media;
   logo?: (number | null) | Media;
   /**
-   * Nothing is shown on the site until this is ticked, with the consent on file.
+   * Na sajtu se ne prikazuje ništa dok ovo nije štiklirano, uz pristanak u dosijeu.
    */
   consentGiven: boolean;
   consentAt?: string | null;
@@ -1072,7 +1072,7 @@ export interface Testimonial {
 export interface Media {
   id: number;
   /**
-   * What the picture shows, for a reader who cannot see it.
+   * Šta je na slici, za čitaoca koji je ne vidi.
    */
   alt: string;
   credit?: string | null;
@@ -1158,12 +1158,12 @@ export interface Calculator {
    */
   placeholderNote?: string | null;
   /**
-   * Picks the component that runs it. Adding a kind is one file plus one entry here.
+   * Bira deo koda koji ga računa. Nova vrsta je jedan fajl i jedan red ovde.
    */
   kind: 'neto-bruto' | 'pausalni-porez' | 'troskovi-prve-godine' | 'pdv-prag' | 'isplati-li-se' | 'kursna-lista';
   description: string;
   /**
-   * What the result takes for granted. Shown under the result.
+   * Šta rezultat uzima zdravo za gotovo. Stoji ispod rezultata.
    */
   assumptions?:
     | {
@@ -1172,7 +1172,7 @@ export interface Calculator {
       }[]
     | null;
   /**
-   * Overrides for this calculator only, keyed by year. Left empty, the global parameters are used.
+   * Vrednosti samo za ovaj kalkulator, po godinama. Prazno, uzimaju se zajedničke vrednosti.
    */
   parametersByYear?:
     | {
@@ -1216,7 +1216,7 @@ export interface Document {
   placeholderNote?: string | null;
   description: string;
   /**
-   * Groups documents on the list page. "Obrasci", "Ugovori", "Odluke".
+   * Grupiše dokumente na spisku. „Obrasci”, „Ugovori”, „Odluke”.
    */
   category?: string | null;
   access: 'public' | 'email' | 'subscription';
@@ -1233,20 +1233,20 @@ export interface Document {
    */
   engineType?: string | null;
   /**
-   * The number printed in the footer, such as OD-2027-0001.
+   * Broj koji se štampa u podnožju, na primer OD-2027-0001.
    */
   engineNumber?: string | null;
   /**
-   * An act, a decision and a letter carry both. A contract carries neither: it names itself in the footer and its parties in its own blocks, and the engine refuses a block the family does not take.
+   * Akt, odluka i dopis nose i jedno i drugo. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.
    */
   engineLetterhead?: boolean | null;
   /**
-   * Each one becomes a field on the page. Use its name in the body as {{name}}.
+   * Svako postaje polje na strani. U telu dokumenta se poziva kao {{name}}.
    */
   engineFields?:
     | {
         /**
-         * Letters, digits and dashes. This is what {{name}} matches.
+         * Slova, cifre i crtice. To je ono što {{name}} pogađa.
          */
         name: string;
         label: string;
@@ -1257,21 +1257,21 @@ export interface Document {
       }[]
     | null;
   /**
-   * One block per line of the document, in order. The text may carry {{name}} for any field above.
+   * Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad.
    */
   engineBody?:
     | {
         kind: 'preamble' | 'title' | 'text' | 'point' | 'dash' | 'plain' | 'signature';
         text: string;
         /**
-         * For a signature block: who signs, such as Direktor.
+         * Za blok sa potpisom: ko potpisuje, na primer Direktor.
          */
         role?: string | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Counted from the download events, not typed in.
+   * Broji se iz preuzimanja, ne upisuje se rukom.
    */
   downloadCount?: number | null;
   updatedAt: string;
@@ -1325,7 +1325,7 @@ export interface Post {
    */
   placeholderNote?: string | null;
   /**
-   * Three sentences. The whole point of the article, for someone in a hurry.
+   * Tri rečenice. Suština teksta, za onoga ko žuri.
    */
   tldr?: string | null;
   excerpt?: string | null;
@@ -1347,7 +1347,7 @@ export interface Post {
   };
   author: number | Author;
   /**
-   * Shown as "Pregledao". Optional.
+   * Prikazuje se kao „Pregledao”. Nije obavezno.
    */
   reviewer?: (number | null) | Author;
   validFrom?: string | null;
@@ -1375,11 +1375,11 @@ export interface Post {
       }[]
     | null;
   /**
-   * An answer is signed with the author’s answer title and without the licence numbers. Petak pitanja, Jedno pitanje and the Intelligence archive are answers.
+   * Odgovor se potpisuje autorovim zvanjem za odgovore i bez brojeva licenci. Petak pitanja, Jedno pitanje i Intelligence arhiva su odgovori.
    */
   signedAs?: ('expert' | 'answer') | null;
   /**
-   * Which action closes the article.
+   * Koja radnja zatvara tekst.
    */
   cta?:
     | ('intake' | 'books-review' | 'one-question' | 'preduzetnik' | 'liro' | 'trial-report' | 'newsletter' | 'none')
@@ -1392,7 +1392,7 @@ export interface Post {
       }[]
     | null;
   /**
-   * A date in the future keeps the article out of lists until then.
+   * Datum u budućnosti drži tekst van spiskova do tog dana.
    */
   publishedAt: string;
   /**
@@ -1424,7 +1424,7 @@ export interface Author {
    */
   title?: string | null;
   /**
-   * The title this person signs an answer with, when it is not the same as the one above. An expert text is signed by the licensed accountant, an answer to a business question by the consultant. Nothing is printed from the licences under an answer.
+   * Zvanje kojim ova osoba potpisuje odgovor, kada nije isto kao ono iznad. Stručan tekst potpisuje ovlašćeni računovođa, a odgovor na poslovno pitanje konsultant. Ispod odgovora se ne štampa ništa iz licenci.
    */
   answerTitle?: string | null;
   licenses?:
@@ -1436,13 +1436,13 @@ export interface Author {
       }[]
     | null;
   /**
-   * One or two sentences a person would actually say out loud.
+   * Jedna ili dve rečenice koje bi čovek stvarno izgovorio.
    */
   bio?: string | null;
   photo?: (number | null) | Media;
   linkedin?: string | null;
   /**
-   * Never rendered on the site.
+   * Nikada se ne prikazuje na sajtu.
    */
   email?: string | null;
   updatedAt: string;
@@ -1487,7 +1487,7 @@ export interface CaseStudy {
    */
   placeholderNote?: string | null;
   /**
-   * The real name, with permission. Otherwise the trade and the size.
+   * Pravo ime, uz dozvolu. U suprotnom delatnost i veličina.
    */
   company?: string | null;
   industry?: string | null;
@@ -1712,7 +1712,7 @@ export interface Glossary {
    */
   placeholderNote?: string | null;
   /**
-   * One sentence, no jargon inside it. This is what a tooltip shows.
+   * Jedna rečenica, bez stručnih reči u njoj. To je ono što se vidi u oblačiću.
    */
   oneLiner: string;
   body?: {
@@ -1769,11 +1769,11 @@ export interface KnowledgeBase {
   source: string;
   date: string;
   /**
-   * Public. Says what the opinion is about and whom it touches, without the answer.
+   * Javno. Kaže o čemu je mišljenje i koga dodiruje, bez odgovora.
    */
   summary: string;
   /**
-   * For subscribers. The text, how it applies, and what it changes in practice.
+   * Za pretplatnike. Tekst, kako se primenjuje i šta menja u praksi.
    */
   body?: {
     root: {
@@ -1824,27 +1824,27 @@ export interface CodeList {
    */
   placeholderNote?: string | null;
   /**
-   * One or two sentences: what this list is for and when it is used.
+   * Jedna ili dve rečenice: čemu spisak služi i kada se koristi.
    */
   intro?: string | null;
   /**
-   * Who publishes it, e.g. Narodna banka Srbije, Poreska uprava, RGZ.
+   * Ko ga objavljuje, na primer Narodna banka Srbije, Poreska uprava, RGZ.
    */
   authority?: string | null;
   /**
-   * The page at the authority this was taken from.
+   * Strana kod organa sa koje je preuzet.
    */
   authorityUrl?: string | null;
   /**
-   * The day this version took effect.
+   * Dan od kog ova verzija važi.
    */
   validFrom?: string | null;
   /**
-   * Paste the list. First line: the column names. Tab, semicolon, comma or pipe between columns, whichever you pasted. A line starting with # is a note, not a row.
+   * Nalepite spisak. Prvi red su nazivi kolona. Između kolona tabulator, tačka i zarez, zarez ili uspravna crta, kako ste već nalepili. Red koji počinje sa # je napomena, a ne stavka.
    */
   data: string;
   /**
-   * Anything a reader has to know before using it.
+   * Sve što čitalac mora da zna pre nego što ga upotrebi.
    */
   note?: string | null;
   /**
@@ -1883,11 +1883,11 @@ export interface Event {
   date: string;
   description: string;
   /**
-   * Which form the page shows. A kind from lib/forms/kinds.
+   * Koji obrazac strana prikazuje. Vrsta iz lib/forms/kinds.
    */
   formKind?: string | null;
   /**
-   * What was asked and what was answered, written up after the event.
+   * Šta je pitano i šta je odgovoreno, zapisano posle događaja.
    */
   archive?: {
     root: {
@@ -2539,7 +2539,7 @@ export interface User {
   name: string;
   company?: string | null;
   /**
-   * Nine digits. Only for a company.
+   * Devet cifara. Samo za firmu.
    */
   pib?: string | null;
   customerType: 'company' | 'individual';
@@ -2549,43 +2549,43 @@ export interface User {
    */
   grammaticalGender?: ('f' | 'm') | null;
   /**
-   * Only for a name that does not transliterate cleanly, such as a foreign one. Left empty, the Cyrillic version is transliterated.
+   * Samo za ime koje se ne preslovljava čisto, na primer strano. Prazno, ćirilična verzija se preslovljava.
    */
   nameCyrl?: string | null;
   /**
-   * Which language version is e-mailed. The other two are on the verification page.
+   * Koja jezička verzija se šalje na e-adresu. Druge dve stoje na strani za proveru.
    */
   documentLocale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
   roles: ('member' | 'editor' | 'admin')[];
   /**
-   * Which hosts this editor may write for. Empty means all of them.
+   * Za koje sajtove ovaj urednik sme da piše. Prazno znači za sve.
    */
   sites?: ('www' | 'liro' | 'intelligence' | 'insights' | 'akademija')[] | null;
   newsletter?: boolean | null;
   /**
-   * Set when the double opt-in is confirmed.
+   * Upisuje se kada se prijava potvrdi iz poruke.
    */
   newsletterConsentAt?: string | null;
   /**
-   * Confirms the opt-in and signs the one-click unsubscribe link.
+   * Potvrđuje prijavu i potpisuje link za odjavu jednim klikom.
    */
   newsletterToken?: string | null;
   /**
-   * Unchecked by default. Only with this on do we keep a per-person history, and withdrawing it deletes that history.
+   * Podrazumevano nije štiklirano. Samo dok je uključeno čuvamo istoriju po osobi, a povlačenje pristanka tu istoriju briše.
    */
   eventTrackingConsent?: boolean | null;
   eventTrackingConsentAt?: string | null;
   totpSecret?: string | null;
   /**
-   * A new key being set up. The live one keeps working until a code proves the app has this one.
+   * Nov ključ koji se podešava. Postojeći radi sve dok jedan kod ne dokaže da aplikacija ima ovaj.
    */
   totpPendingSecret?: string | null;
   /**
-   * Empty means the account has not finished enrolment.
+   * Prazno znači da nalog nije do kraja podesio drugi faktor.
    */
   totpEnrolledAt?: string | null;
   /**
-   * The last accepted time step, so a code cannot be replayed.
+   * Poslednji prihvaćen vremenski korak, da se kod ne bi mogao upotrebiti dvaput.
    */
   totpLastStep?: number | null;
   recoveryCodes?:
@@ -2596,7 +2596,7 @@ export interface User {
       }[]
     | null;
   /**
-   * A trusted device skips the code for thirty days. Staff never get one.
+   * Zapamćen uređaj trideset dana ne traži kod. Zaposleni ga nikada ne dobijaju.
    */
   trustedDevices?:
     | {
@@ -2761,46 +2761,46 @@ export interface Order {
   plan?: (number | null) | Plan;
   course?: (number | null) | Course;
   /**
-   * How many places were bought. One seat row is created for each when the order is marked paid.
+   * Koliko je mesta kupljeno. Za svako se pravi po jedan red kada se porudžbina označi kao plaćena.
    */
   seats?: number | null;
   /**
-   * On once the seats exist, so marking an order paid twice cannot double them.
+   * Uključuje se kada mesta postoje, da dvostruko označavanje plaćanja ne bi napravilo dupla mesta.
    */
   seatsCreated?: boolean | null;
   amount: number;
   currency: string;
   status: 'issued' | 'paid' | 'cancelled';
   /**
-   * PF-{year}-{0001}. Generated, never typed.
+   * PF-{godina}-{0001}. Pravi ga sistem, ne kuca se.
    */
   proformaNumber?: string | null;
   proformaPdf?: (number | null) | Document;
   /**
-   * The NBS IPS QR payload, as a string.
+   * NBS IPS QR zapis, kao tekst.
    */
   ipsQr?: string | null;
   /**
-   * Eight days from issue, by default.
+   * Podrazumevano osam dana od izdavanja.
    */
   validUntil?: string | null;
   paidAt?: string | null;
   paymentReference?: string | null;
   /**
-   * The number of the invoice issued through SEF for this order.
+   * Broj fakture izdate kroz SEF za ovu porudžbinu.
    */
   invoiceNumber?: string | null;
   method?: ('transfer' | 'card') | null;
   provider?: string | null;
   /**
-   * The provider’s own id for this payment.
+   * Oznaka koju davalac usluge daje ovom plaćanju.
    */
   providerRef?: string | null;
   paymentStatus?: ('none' | 'pending' | 'authorised' | 'captured' | 'refused' | 'cancelled' | 'refunded') | null;
   refundedAt?: string | null;
   refundedAmount?: number | null;
   /**
-   * Every callback, kept so a repeated one can be recognised and ignored.
+   * Svaki povratni poziv, sačuvan da bi ponovljeni mogao da se prepozna i preskoči.
    */
   providerEvents?:
     | {
@@ -2814,7 +2814,7 @@ export interface Order {
   requiresFiscalReceipt?: boolean | null;
   fiscalReceiptRef?: string | null;
   /**
-   * Attach the receipt here and it is e-mailed to the buyer.
+   * Prikačite račun ovde i šalje se kupcu na e-adresu.
    */
   fiscalReceiptFile?: (number | null) | PrivateUpload;
   fiscalReceiptSentAt?: string | null;
@@ -2840,7 +2840,7 @@ export interface Plan {
    */
   slug: string;
   /**
-   * In dinars, without VAT.
+   * U dinarima, bez PDV-a.
    */
   price: number;
   period: 'month' | 'year';
@@ -2859,7 +2859,7 @@ export interface Plan {
   createdAt: string;
 }
 /**
- * Files sent with a questionnaire. Never public.
+ * Fajlovi poslati uz upitnik. Nikada javni.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "privateUploads".
@@ -2867,23 +2867,23 @@ export interface Plan {
 export interface PrivateUpload {
   id: number;
   /**
-   * The questionnaire this document came with.
+   * Upitnik uz koji je ovaj dokument stigao.
    */
   lead?: (number | null) | Lead;
   /**
-   * Set when the sender has an account, so they can see their own files.
+   * Upisuje se kada pošiljalac ima nalog, da bi video svoje fajlove.
    */
   owner?: (number | null) | User;
   /**
-   * Which of the asks this file answers.
+   * Na koje traženje ovaj fajl odgovara.
    */
   askedFor?: ('bruto-bilans' | 'bilans' | 'prijave' | 'ugovor' | 'kartice' | 'other') | null;
   /**
-   * What the sender called the file. The name on disk is random, so that nothing a browser sends ever reaches a path.
+   * Kako je pošiljalac nazvao fajl. Naziv na disku je nasumičan, da ništa što pregledač pošalje nikada ne dospe u putanju.
    */
   originalName?: string | null;
   /**
-   * The scan hook is a no-op in v1; the field is here so adding one changes nothing else.
+   * Provera fajla u ovoj verziji ne radi ništa; polje postoji da njeno uvođenje ne menja ništa drugo.
    */
   scanStatus?: ('not-scanned' | 'clean' | 'infected' | 'failed') | null;
   deleteAfter?: string | null;
@@ -2900,7 +2900,7 @@ export interface PrivateUpload {
   focalY?: number | null;
 }
 /**
- * Questionnaires, questions and signups. Answered in writing, within 24 hours.
+ * Upitnici, pitanja i prijave. Odgovaramo pisano, u roku od 24 sata.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
@@ -2929,7 +2929,7 @@ export interface Lead {
   pib?: string | null;
   message?: string | null;
   /**
-   * The questionnaire as it was answered. Shown as a readable sheet in the lead view.
+   * Upitnik onakav kakav je popunjen. U pregledu upita se vidi kao čitljiv list.
    */
   payload?:
     | {
@@ -2942,14 +2942,14 @@ export interface Lead {
     | null;
   files?: (number | PrivateUpload)[] | null;
   /**
-   * Set when the sender was signed in, so they see it under their own inquiries.
+   * Upisuje se kada je pošiljalac bio prijavljen, da bi upit video među svojima.
    */
   user?: (number | null) | User;
   status: 'new' | 'answered' | 'won' | 'lost';
   assignedTo?: (number | null) | User;
   answeredAt?: string | null;
   /**
-   * Set when this address was told that a training opened.
+   * Upisuje se kada je ova adresa obaveštena da je obuka otvorena.
    */
   academyNotifiedAt?: string | null;
   closedAt?: string | null;
@@ -3400,7 +3400,7 @@ export interface Subscription {
   validUntil?: string | null;
   order?: (number | null) | Order;
   /**
-   * Who switched it on, and therefore who saw the payment.
+   * Ko ju je uključio, a time i ko je video uplatu.
    */
   activatedBy?: (number | null) | User;
   notes?: string | null;
@@ -3435,14 +3435,14 @@ export interface Newsletter {
   sentAt?: string | null;
   sentCount?: number | null;
   /**
-   * The highest account id this went to. A send that stops half way carries on from here rather than writing to everybody twice.
+   * Najveći id naloga do kog je poruka stigla. Slanje koje stane na pola nastavlja odavde, umesto da svima piše dvaput.
    */
   cursor?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Read-only. Written by the server, never by hand.
+ * Samo za čitanje. Upisuje server, nikada čovek.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "userEvents".
@@ -3479,7 +3479,7 @@ export interface UserEvent {
     | 'passkey_removed';
   user?: (number | null) | User;
   /**
-   * A hash of the visit, not of the person. Deleted after thirty days.
+   * Otisak posete, a ne osobe. Briše se posle trideset dana.
    */
   sessionId?: string | null;
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
@@ -3496,7 +3496,7 @@ export interface UserEvent {
   at: string;
 }
 /**
- * Failed sign-in attempts, counted. Written by the server, never by hand.
+ * Neuspele prijave, izbrojane. Upisuje ih server, nikada čovek.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "authAttempts".
@@ -3505,7 +3505,7 @@ export interface AuthAttempt {
   id: number;
   action: 'login' | 'totp' | 'recovery' | 'reset' | 'register';
   /**
-   * A hash. Not an address and not an e-mail.
+   * Otisak. Nije adresa i nije e-adresa.
    */
   key: string;
   at: string;
@@ -3530,7 +3530,7 @@ export interface Holiday {
   createdAt: string;
 }
 /**
- * Old addresses that must keep working.
+ * Stare adrese koje moraju da nastave da rade.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
@@ -3542,7 +3542,7 @@ export interface Redirect {
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   /**
-   * The old path, starting with a slash.
+   * Stara putanja, počinje kosom crtom.
    */
   from: string;
   to: string;
@@ -6013,7 +6013,7 @@ export interface SiteSetting {
               label: string;
               href: string;
               /**
-               * Shown under the label where there is room for it.
+               * Prikazuje se ispod natpisa gde ima mesta.
                */
               description?: string | null;
               id?: string | null;
@@ -6027,7 +6027,7 @@ export interface SiteSetting {
                     label: string;
                     href: string;
                     /**
-                     * Shown under the label where there is room for it.
+                     * Prikazuje se ispod natpisa gde ima mesta.
                      */
                     description?: string | null;
                     id?: string | null;
@@ -6043,7 +6043,7 @@ export interface SiteSetting {
           pib?: string | null;
           mb?: string | null;
           /**
-           * Why there is no telephone number. One honest sentence.
+           * Zašto nema broja telefona. Jedna poštena rečenica.
            */
           note?: string | null;
         };
@@ -6060,7 +6060,7 @@ export interface SiteSetting {
           text?: string | null;
           href?: string | null;
           /**
-           * The bar disappears by itself after this date.
+           * Traka sama nestaje posle ovog datuma.
            */
           until?: string | null;
         };
@@ -6083,15 +6083,15 @@ export interface CalculatorParameter {
   years?:
     | {
         /**
-         * The tax year these figures belong to.
+         * Poreska godina kojoj ovi brojevi pripadaju.
          */
         year: number;
         /**
-         * The day these figures start applying from. A calculation for an earlier day reads the row before this one.
+         * Dan od kog ovi brojevi važe. Račun za raniji dan čita prethodni red.
          */
         validFrom: string;
         /**
-         * Unconfirmed figures are shown with a warning on the calculator.
+         * Nepotvrđeni brojevi se u kalkulatoru prikazuju uz upozorenje.
          */
         confirmed?: boolean | null;
         salary?: {
@@ -6165,7 +6165,7 @@ export interface CalculatorParameter {
                  */
                 coefficient: number;
                 /**
-                 * One municipality per line.
+                 * Po jedna opština u redu.
                  */
                 municipalities?: string | null;
                 id?: string | null;
@@ -6208,7 +6208,7 @@ export interface CalculatorParameter {
           minimumCapital?: number | null;
         };
         /**
-         * Anything a calculator needs that has no field yet.
+         * Sve što kalkulatoru treba, a još nema svoje polje.
          */
         raw?:
           | {
@@ -6238,19 +6238,19 @@ export interface Deadline {
         profiles: ('pausalac' | 'preduzetnik-knjige' | 'doo' | 'employer' | 'vat')[];
         recurrence: 'monthly' | 'quarterly' | 'yearly';
         /**
-         * A deadline that falls on a weekend moves to the next working day.
+         * Rok koji padne u vikend pomera se na prvi radni dan.
          */
         dayOfMonth: number;
         /**
-         * Only for a yearly deadline.
+         * Samo za godišnji rok.
          */
         month?: number | null;
         /**
-         * Who it is filed with. "Poreska uprava", "APR".
+         * Kome se podnosi. „Poreska uprava”, „APR”.
          */
         authority?: string | null;
         /**
-         * The form, if there is one. "PPP-PD".
+         * Obrazac, ako ga ima. „PPP-PD”.
          */
         formName?: string | null;
         link?: string | null;
@@ -6268,42 +6268,42 @@ export interface Billing {
   id: number;
   companyName?: string | null;
   /**
-   * Street and number.
+   * Ulica i broj.
    */
   address?: string | null;
   city?: string | null;
   pib?: string | null;
   mb?: string | null;
   /**
-   * Unticked, the pro forma says the amount is without VAT and why. Ticked, it adds the VAT line.
+   * Nije štiklirano, predračun kaže da je iznos bez PDV-a i zašto. Štiklirano, dodaje red sa PDV-om.
    */
   vatRegistered?: boolean | null;
   /**
-   * The bank, as the reader would recognise it.
+   * Banka, onako kako je čitalac prepoznaje.
    */
   bankName?: string | null;
   /**
-   * Either 840-955845-10 or the eighteen digits. The IPS QR code needs the eighteen.
+   * Ili 840-955845-10 ili osamnaest cifara. IPS QR kodu trebaju osamnaest.
    */
   bankAccount?: string | null;
   /**
-   * Three digits. 221 is trade in goods and services, final use, which is what a subscription is.
+   * Tri cifre. 221 je promet robe i usluga, krajnja potrošnja, a to pretplata i jeste.
    */
   paymentCode?: string | null;
   /**
-   * How long a pro forma is good for.
+   * Koliko predračun važi.
    */
   validDays?: number | null;
   /**
-   * What the payment is for, in the QR code. At most 35 characters, and the pro forma number is added to it.
+   * Svrha plaćanja u QR kodu. Najviše 35 znakova, a broj predračuna se dodaje na nju.
    */
   purpose?: string | null;
   /**
-   * Printed under the amount. Say here what a reader has to know before paying, in their own language.
+   * Štampa se ispod iznosa. Recite ovde šta čitalac mora da zna pre nego što plati, njegovim jezikom.
    */
   note?: string | null;
   /**
-   * Who issued it. Printed, not signed.
+   * Ko ga je izdao. Štampa se, ne potpisuje.
    */
   signatory?: string | null;
   updatedAt?: string | null;

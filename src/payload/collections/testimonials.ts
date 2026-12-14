@@ -9,8 +9,9 @@ import { placeholderField, siteField } from '../fields/common';
  */
 export const Testimonials: CollectionConfig = {
   slug: 'testimonials',
+  labels: { singular: 'Preporuka', plural: 'Preporuke' },
   admin: {
-    group: 'Content',
+    group: 'Sadržaj',
     useAsTitle: 'company',
     defaultColumns: ['company', 'person', 'site', 'consentGiven'],
   },
@@ -40,7 +41,8 @@ export const Testimonials: CollectionConfig = {
       required: true,
       admin: {
         position: 'sidebar',
-        description: 'Nothing is shown on the site until this is ticked, with the consent on file.',
+        description:
+          'Na sajtu se ne prikazuje ništa dok ovo nije štiklirano, uz pristanak u dosijeu.',
       },
     },
     { name: 'consentAt', type: 'date', admin: { position: 'sidebar' } },

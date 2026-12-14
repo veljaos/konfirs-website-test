@@ -13,8 +13,9 @@ import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidat
  */
 export const Posts: CollectionConfig = {
   slug: 'posts',
+  labels: { singular: 'Tekst', plural: 'Tekstovi' },
   admin: {
-    group: 'Content',
+    group: 'Sadržaj',
     useAsTitle: 'title',
     defaultColumns: ['title', 'site', 'category', 'publishedAt', '_status'],
     livePreview: {
@@ -45,7 +46,7 @@ export const Posts: CollectionConfig = {
       type: 'textarea',
       localized: true,
       admin: {
-        description: 'Three sentences. The whole point of the article, for someone in a hurry.',
+        description: 'Tri rečenice. Suština teksta, za onoga ko žuri.',
       },
     },
     { name: 'excerpt', type: 'textarea', localized: true },
@@ -53,20 +54,20 @@ export const Posts: CollectionConfig = {
     { name: 'body', type: 'richText', localized: true, required: true },
     {
       type: 'collapsible',
-      label: 'Who stands behind it',
+      label: 'Ko stoji iza teksta',
       fields: [
         { name: 'author', type: 'relationship', relationTo: 'authors', required: true },
         {
           name: 'reviewer',
           type: 'relationship',
           relationTo: 'authors',
-          admin: { description: 'Shown as "Pregledao". Optional.' },
+          admin: { description: 'Prikazuje se kao „Pregledao”. Nije obavezno.' },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'When it applies',
+      label: 'Kada važi',
       fields: [
         validityFields(),
         {
@@ -82,7 +83,7 @@ export const Posts: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: 'Where it sits',
+      label: 'Gde stoji',
       fields: [
         { name: 'category', type: 'relationship', relationTo: 'categories' },
         {
@@ -101,7 +102,7 @@ export const Posts: CollectionConfig = {
         {
           name: 'crossSiteLinks',
           type: 'array',
-          labels: { singular: 'Link to another host', plural: 'Links to other hosts' },
+          labels: { singular: 'Link na drugi sajt', plural: 'Linkovi na druge sajtove' },
           fields: [
             {
               name: 'site',
@@ -123,13 +124,13 @@ export const Posts: CollectionConfig = {
       type: 'select',
       defaultValue: 'expert',
       options: [
-        { label: 'Expert text, with the licence', value: 'expert' },
-        { label: 'Answer, signed as a consultant', value: 'answer' },
+        { label: 'Stručan tekst, sa licencom', value: 'expert' },
+        { label: 'Odgovor, potpisan kao konsultant', value: 'answer' },
       ],
       admin: {
         position: 'sidebar',
         description:
-          'An answer is signed with the author\u2019s answer title and without the licence numbers. Petak pitanja, Jedno pitanje and the Intelligence archive are answers.',
+          'Odgovor se potpisuje autorovim zvanjem za odgovore i bez brojeva licenci. Petak pitanja, Jedno pitanje i Intelligence arhiva su odgovori.',
       },
     },
     {
@@ -137,21 +138,21 @@ export const Posts: CollectionConfig = {
       type: 'select',
       defaultValue: 'intake',
       options: [
-        { label: 'Questionnaire', value: 'intake' },
-        { label: 'Free books review', value: 'books-review' },
-        { label: 'One question', value: 'one-question' },
+        { label: 'Upitnik', value: 'intake' },
+        { label: 'Besplatan pregled knjiga', value: 'books-review' },
+        { label: 'Jedno pitanje', value: 'one-question' },
         { label: 'Za preduzetnike', value: 'preduzetnik' },
         { label: 'Liro Business Apps', value: 'liro' },
-        { label: 'Trial report', value: 'trial-report' },
-        { label: 'Newsletter', value: 'newsletter' },
-        { label: 'None', value: 'none' },
+        { label: 'Probni izveštaj', value: 'trial-report' },
+        { label: 'Vesti', value: 'newsletter' },
+        { label: 'Ništa', value: 'none' },
       ],
-      admin: { position: 'sidebar', description: 'Which action closes the article.' },
+      admin: { position: 'sidebar', description: 'Koja radnja zatvara tekst.' },
     },
     {
       name: 'faq',
       type: 'array',
-      labels: { singular: 'Question', plural: 'Questions' },
+      labels: { singular: 'Pitanje', plural: 'Pitanja' },
       fields: [
         { name: 'question', type: 'text', localized: true, required: true },
         { name: 'answer', type: 'textarea', localized: true, required: true },
@@ -165,7 +166,7 @@ export const Posts: CollectionConfig = {
       admin: {
         position: 'sidebar',
         date: { pickerAppearance: 'dayAndTime' },
-        description: 'A date in the future keeps the article out of lists until then.',
+        description: 'Datum u budućnosti drži tekst van spiskova do tog dana.',
       },
     },
     seoField(),

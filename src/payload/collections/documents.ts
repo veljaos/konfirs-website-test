@@ -28,8 +28,9 @@ import { GENERATED_DIR } from '../upload-dirs';
  */
 export const Documents: CollectionConfig = {
   slug: 'documents',
+  labels: { singular: 'Dokument', plural: 'Dokumenti' },
   admin: {
-    group: 'Content',
+    group: 'Sadržaj',
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'access', 'site', 'downloadCount'],
   },
@@ -65,7 +66,7 @@ export const Documents: CollectionConfig = {
       type: 'text',
       localized: true,
       index: true,
-      admin: { description: 'Groups documents on the list page. "Obrasci", "Ugovori", "Odluke".' },
+      admin: { description: 'Grupiše dokumente na spisku. „Obrasci”, „Ugovori”, „Odluke”.' },
     },
     accessField('public'),
     validityFields(),
@@ -76,13 +77,11 @@ export const Documents: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: 'Generated document',
+      label: 'Dokument koji se crta',
       admin: {
         initCollapsed: true,
         description:
-          'Fill this in and the page shows a form instead of a download button: the visitor ' +
-          'answers, the engine draws the PDF, and nothing is stored. Leave it empty and the ' +
-          'uploaded file is served as before.',
+          'Popunite ovo i strana prikazuje obrazac umesto dugmeta za preuzimanje: posetilac odgovara, mašina crta PDF, i ništa se ne čuva. Ostavite prazno i služi se otpremljeni fajl kao i do sada.',
       },
       fields: [
         {
@@ -99,35 +98,32 @@ export const Documents: CollectionConfig = {
           name: 'engineNumber',
           type: 'text',
           admin: {
-            description: 'The number printed in the footer, such as OD-2027-0001.',
+            description: 'Broj koji se štampa u podnožju, na primer OD-2027-0001.',
           },
         },
         {
           name: 'engineLetterhead',
           type: 'checkbox',
           defaultValue: true,
-          label: 'Open with the letterhead and the number',
+          label: 'Otvorite memorandumom i brojem',
           admin: {
             description:
-              'An act, a decision and a letter carry both. A contract carries neither: it ' +
-              'names itself in the footer and its parties in its own blocks, and the engine ' +
-              'refuses a block the family does not take.',
+              'Akt, odluka i dopis nose i jedno i drugo. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.',
           },
         },
         {
           name: 'engineFields',
           type: 'array',
-          label: 'Fields the visitor fills in',
+          label: 'Polja koja posetilac popunjava',
           admin: {
-            description:
-              'Each one becomes a field on the page. Use its name in the body as {{name}}.',
+            description: 'Svako postaje polje na strani. U telu dokumenta se poziva kao {{name}}.',
           },
           fields: [
             {
               name: 'name',
               type: 'text',
               required: true,
-              admin: { description: 'Letters, digits and dashes. This is what {{name}} matches.' },
+              admin: { description: 'Slova, cifre i crtice. To je ono što {{name}} pogađa.' },
             },
             { name: 'label', type: 'text', localized: true, required: true },
             {
@@ -144,11 +140,10 @@ export const Documents: CollectionConfig = {
         {
           name: 'engineBody',
           type: 'array',
-          label: 'The document itself',
+          label: 'Sam dokument',
           admin: {
             description:
-              'One block per line of the document, in order. The text may carry {{name}} for ' +
-              'any field above.',
+              'Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad.',
           },
           fields: [
             {
@@ -164,7 +159,7 @@ export const Documents: CollectionConfig = {
               type: 'text',
               localized: true,
               admin: {
-                description: 'For a signature block: who signs, such as Direktor.',
+                description: 'Za blok sa potpisom: ko potpisuje, na primer Direktor.',
                 condition: (_data, siblings: Record<string, unknown>) =>
                   siblings.kind === 'signature',
               },
@@ -180,7 +175,7 @@ export const Documents: CollectionConfig = {
       admin: {
         readOnly: true,
         position: 'sidebar',
-        description: 'Counted from the download events, not typed in.',
+        description: 'Broji se iz preuzimanja, ne upisuje se rukom.',
       },
     },
   ],

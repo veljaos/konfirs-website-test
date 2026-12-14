@@ -4,7 +4,8 @@ import { siteField, slugField } from '../fields/common';
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'site'] },
+  labels: { singular: 'Kategorija', plural: 'Kategorije' },
+  admin: { group: 'Sadržaj', useAsTitle: 'name', defaultColumns: ['name', 'site'] },
   access: {
     read: anyone,
     create: editorForTheirSites,

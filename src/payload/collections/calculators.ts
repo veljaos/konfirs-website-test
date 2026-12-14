@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { CALCULATOR_KINDS } from '@/lib/calculators/kinds';
+import { CALCULATOR_KIND_LABELS, CALCULATOR_KINDS } from '@/lib/calculators/kinds';
 import { anyone, editorForTheirSites } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
@@ -13,7 +13,8 @@ import { dropFromIndex, indexOnChange } from '../hooks/search-index';
  */
 export const Calculators: CollectionConfig = {
   slug: 'calculators',
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'kind', 'site'] },
+  labels: { singular: 'Kalkulator', plural: 'Kalkulatori' },
+  admin: { group: 'Sadržaj', useAsTitle: 'name', defaultColumns: ['name', 'kind', 'site'] },
   access: {
     read: anyone,
     create: editorForTheirSites,
@@ -34,26 +35,28 @@ export const Calculators: CollectionConfig = {
       name: 'kind',
       type: 'select',
       required: true,
-      options: CALCULATOR_KINDS.map((kind) => ({ label: kind, value: kind })),
+      options: CALCULATOR_KINDS.map((kind) => ({
+        label: CALCULATOR_KIND_LABELS[kind],
+        value: kind,
+      })),
       admin: {
-        description:
-          'Picks the component that runs it. Adding a kind is one file plus one entry here.',
+        description: 'Bira deo koda koji ga računa. Nova vrsta je jedan fajl i jedan red ovde.',
       },
     },
     { name: 'description', type: 'textarea', localized: true, required: true },
     {
       name: 'assumptions',
       type: 'array',
-      labels: { singular: 'Assumption', plural: 'Assumptions' },
+      labels: { singular: 'Pretpostavka', plural: 'Pretpostavke' },
       fields: [{ name: 'text', type: 'text', localized: true, required: true }],
-      admin: { description: 'What the result takes for granted. Shown under the result.' },
+      admin: { description: 'Šta rezultat uzima zdravo za gotovo. Stoji ispod rezultata.' },
     },
     {
       name: 'parametersByYear',
       type: 'json',
       admin: {
         description:
-          'Overrides for this calculator only, keyed by year. Left empty, the global parameters are used.',
+          'Vrednosti samo za ovaj kalkulator, po godinama. Prazno, uzimaju se zajedničke vrednosti.',
       },
     },
     seoField(),

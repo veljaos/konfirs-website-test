@@ -5,6 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import sharp from 'sharp';
 import { srLatin } from '@/payload/i18n/serbian';
+import { labelCollection, labelGlobal } from '@/payload/i18n/field-labels';
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/locales';
 import { resendAdapter } from '@/lib/email/adapter';
 import { collections } from '@/payload/collections';
@@ -59,8 +60,10 @@ export default buildConfig({
       ],
     },
   },
-  collections,
-  globals,
+  // Every field gets its Serbian name here rather than in thirty files, so
+  // that a word is decided once and a new field cannot quietly stay English.
+  collections: collections.map(labelCollection),
+  globals: globals.map(labelGlobal),
   jobs,
   // The admin in Serbian. Payload has no Serbian pack of its own, so ours is
   // in src/payload/i18n/serbian.ts, with English behind it for anything not

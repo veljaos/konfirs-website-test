@@ -15,6 +15,16 @@ export const CALCULATOR_KINDS = [
 
 export type CalculatorKind = (typeof CALCULATOR_KINDS)[number];
 
+/** What each calculator is called where a person reads it. */
+export const CALCULATOR_KIND_LABELS: Record<CalculatorKind, string> = {
+  'neto-bruto': 'Neto i bruto zarada',
+  'pausalni-porez': 'Paušalni porez',
+  'troskovi-prve-godine': 'Troškovi prve godine',
+  'pdv-prag': 'Prag za PDV',
+  'isplati-li-se': 'Isplati li se',
+  'kursna-lista': 'Kursna lista',
+};
+
 export function isCalculatorKind(value: string | undefined | null): value is CalculatorKind {
   return !!value && (CALCULATOR_KINDS as readonly string[]).includes(value);
 }

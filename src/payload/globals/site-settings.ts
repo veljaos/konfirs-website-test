@@ -11,7 +11,7 @@ const navItem = {
       name: 'description',
       type: 'text' as const,
       localized: true,
-      admin: { description: 'Shown under the label where there is room for it.' },
+      admin: { description: 'Prikazuje se ispod natpisa gde ima mesta.' },
     },
   ],
 };
@@ -27,14 +27,14 @@ const navItem = {
 export const SiteSettings: GlobalConfig = {
   slug: 'siteSettings',
   hooks: { afterChange: [logGlobalChanges('siteSettings')] },
-  label: 'Site settings',
-  admin: { group: 'Settings' },
+  label: 'Podešavanja sajtova',
+  admin: { group: 'Podešavanja' },
   access: { read: anyone, update: editorOrAdmin },
   fields: [
     {
       name: 'sites',
       type: 'array',
-      labels: { singular: 'Host', plural: 'Hosts' },
+      labels: { singular: 'Sajt', plural: 'Sajtovi' },
       admin: { initCollapsed: true },
       fields: [
         {
@@ -47,14 +47,14 @@ export const SiteSettings: GlobalConfig = {
         {
           name: 'nav',
           type: 'array',
-          label: 'Header navigation',
+          label: 'Navigacija u zaglavlju',
           maxRows: 7,
           ...navItem,
         },
         {
           name: 'footerColumns',
           type: 'array',
-          label: 'Footer columns',
+          label: 'Kolone u futeru',
           maxRows: 4,
           fields: [
             { name: 'heading', type: 'text', localized: true, required: true },
@@ -74,7 +74,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'note',
               type: 'text',
               localized: true,
-              admin: { description: 'Why there is no telephone number. One honest sentence.' },
+              admin: { description: 'Zašto nema broja telefona. Jedna poštena rečenica.' },
             },
           ],
         },
@@ -100,7 +100,7 @@ export const SiteSettings: GlobalConfig = {
         {
           name: 'announcement',
           type: 'group',
-          label: 'Announcement bar',
+          label: 'Traka sa obaveštenjem',
           fields: [
             { name: 'enabled', type: 'checkbox', defaultValue: false },
             { name: 'text', type: 'text', localized: true },
@@ -108,14 +108,14 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'until',
               type: 'date',
-              admin: { description: 'The bar disappears by itself after this date.' },
+              admin: { description: 'Traka sama nestaje posle ovog datuma.' },
             },
           ],
         },
         {
           name: 'primaryCta',
           type: 'group',
-          label: 'The action this host exists to cause',
+          label: 'Radnja zbog koje ovaj sajt postoji',
           fields: [
             { name: 'label', type: 'text', localized: true },
             { name: 'href', type: 'text' },

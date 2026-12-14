@@ -11,7 +11,8 @@ import { dropFromIndex, indexOnChange } from '../hooks/search-index';
  */
 export const Industries: CollectionConfig = {
   slug: 'industries',
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'code', '_status'] },
+  labels: { singular: 'Delatnost', plural: 'Delatnosti' },
+  admin: { group: 'Sadržaj', useAsTitle: 'name', defaultColumns: ['name', 'code', '_status'] },
   versions: { drafts: true },
   access: {
     read: publishedOrStaff,
@@ -42,7 +43,7 @@ export const Industries: CollectionConfig = {
       name: 'fiscalization',
       type: 'checkbox',
       defaultValue: false,
-      label: 'Fiscal receipts apply',
+      label: 'Fiskalni računi se primenjuju',
     },
     { name: 'body', type: 'richText', localized: true },
     seoField(),
