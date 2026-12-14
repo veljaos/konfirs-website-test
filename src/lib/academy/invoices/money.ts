@@ -40,6 +40,11 @@ export function netFromGross(gross: Para, rate = VAT_RATE): Para {
   return gross - vatFromGross(gross, rate);
 }
 
+/** Dinars as a person types them on a statement, in para. */
+export function toPara(amount: number): Para {
+  return Math.round(amount * 100);
+}
+
 /** What a number of seats costs, net, before VAT. */
 export function lineTotal(unitPrice: Para, quantity: number): Para {
   return unitPrice * quantity;

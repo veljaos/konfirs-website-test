@@ -349,6 +349,67 @@ export function proformaEmail(options: {
 }
 
 /**
+ * The e-mail that says the money arrived.
+ *
+ * There is no document called a confirmation of payment, so this is the
+ * confirmation: one message, sent once, when a payment is matched in full.
+ * What follows it depends on the buyer: an advance invoice attached, an
+ * advance invoice through SEF, or the fiscal receipt's own line.
+ */
+export function paymentReceivedEmail(options: {
+  courseTitle: string;
+  amount: string;
+  when: string;
+  place: string;
+  attendees: string[];
+  proformaNumber?: string | null;
+  /** What happens about the invoice, in one sentence. */
+  invoiceLine: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Uplata je primljena · ${options.courseTitle}`;
+  const rows: [string, string][] = [
+    ['Obuka', options.courseTitle],
+    ['Datum i vreme', options.when],
+    ['Mesto', options.place],
+    ['Polaznici', options.attendees.join(', ')],
+    ...(options.proformaNumber
+      ? ([['Broj predračuna', options.proformaNumber]] as [string, string][])
+      : []),
+  ];
+
+  const lines = [
+    'Poštovani,',
+    `Vaša uplata u iznosu od ${options.amount} za obuku „${options.courseTitle}“ je uspešno primljena.`,
+  ];
+
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines),
+      definitionList(rows),
+      paragraphs([options.invoiceLine, 'Radujemo se što ćemo Vas videti na obuci.']),
+    ].join('\n'),
+  );
+
+  const text = [
+    lines[0],
+    '',
+    lines[1],
+    '',
+    rows.map(([label, value]) => `${label}: ${value}`).join('\n'),
+    '',
+    options.invoiceLine,
+    '',
+    'Radujemo se što ćemo Vas videti na obuci.',
+    '',
+    'Konfirs Akademija',
+    'akademija.konfirs.com · office@konfirs.com',
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+/**
  * The monthly message. The body is written in the admin and converted from
  * Lexical before it gets here, so this only wraps it and adds the line that
  * says how to stop receiving it — which is at the bottom of every one, in

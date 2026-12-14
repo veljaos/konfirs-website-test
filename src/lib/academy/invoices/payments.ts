@@ -1,0 +1,223 @@
+import type { Payload } from 'payload';
+import { payloadClient } from '@/lib/payload/client';
+import { deliver } from '@/lib/email/transport';
+import { paymentReceivedEmail } from '@/lib/email/templates';
+import { refId } from '@/lib/payload/ids';
+import { formatRsd, toPara } from './money';
+import { isValidReference } from './model97';
+import { issueAdvance } from './issue';
+import { isRegisteredInSef } from './sef';
+import { academySettings } from '../settings';
+import { calendarDay, today } from '@/lib/time/day';
+
+/**
+ * Matching a payment to the pro forma it was meant for.
+ *
+ * The reference decides it: model 97 carries check digits, so a reference
+ * that reads at all is almost certainly the one that was printed. Where
+ * there is none, the amount and the payer's PIB have to agree, and if they
+ * do not the payment waits for a person. Nothing is matched by name.
+ *
+ * A full match does everything step 5 of the specification asks for: the
+ * order is paid, the seats are made, the advance invoice is issued unless
+ * the buyer is in SEF, and one e-mail goes out.
+ */
+
+type Row = Record<string, unknown> & { id: number | string };
+
+export type MatchOutcome =
+  | { ok: true; orderId: number | string; by: 'reference' | 'amount-and-pib'; invoice?: string }
+  | { ok: false; reason: 'no-match' | 'already-paid' | 'partial' | 'excess'; detail?: string };
+
+/** The order a reference points at. */
+async function orderByReference(payload: Payload, reference: string): Promise<Row | null> {
+  const clean = reference.replace(/\D/g, '');
+  if (!clean || !isValidReference(clean)) return null;
+
+  const found = await payload.find({
+    collection: 'invoices',
+    where: { and: [{ series: { equals: 'P' } }, { reference: { equals: clean } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const invoice = found.docs[0] as Row | undefined;
+  if (invoice) {
+    const orderId = refId(invoice.order);
+    if (orderId) {
+      return (await payload
+        .findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true })
+        .catch(() => null)) as unknown as Row | null;
+    }
+  }
+
+  // An order whose pro forma was never drawn still carries the reference.
+  const orders = await payload.find({
+    collection: 'orders',
+    where: { paymentReference: { equals: clean } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return (orders.docs[0] as Row | undefined) ?? null;
+}
+
+/** The order whose amount and PIB both agree, when there is exactly one. */
+async function orderByAmountAndPib(
+  payload: Payload,
+  amountPara: number,
+  pib: string | null,
+): Promise<Row | null> {
+  if (!pib) return null;
+  const found = await payload.find({
+    collection: 'orders',
+    where: {
+      and: [
+        { status: { equals: 'issued' } },
+        { amount: { equals: amountPara } },
+        { 'buyer.pib': { equals: pib } },
+      ],
+    },
+    limit: 2,
+    depth: 0,
+    overrideAccess: true,
+  });
+  // Two orders that look the same is not a match: a person decides.
+  return found.docs.length === 1 ? (found.docs[0] as unknown as Row) : null;
+}
+
+export async function matchPayment(paymentId: number): Promise<MatchOutcome> {
+  const payload = await payloadClient();
+  const payment = (await payload.findByID({
+    collection: 'payments',
+    id: paymentId,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as Row;
+
+  const amountPara = toPara(Number(payment.amount ?? 0));
+  const reference = String(payment.reference ?? '');
+
+  let order = await orderByReference(payload, reference);
+  let by: 'reference' | 'amount-and-pib' = 'reference';
+  if (!order) {
+    order = await orderByAmountAndPib(payload, amountPara, (payment.payerPib as string) ?? null);
+    by = 'amount-and-pib';
+  }
+  if (!order) return { ok: false, reason: 'no-match' };
+
+  if (order.status === 'paid') {
+    await payload.update({
+      collection: 'payments',
+      id: paymentId,
+      data: { status: 'matched', order: Number(order.id), matchedBy: by },
+      overrideAccess: true,
+    });
+    return { ok: false, reason: 'already-paid' };
+  }
+
+  const owed = Number(order.amount ?? 0);
+  if (amountPara < owed)
+    return { ok: false, reason: 'partial', detail: formatRsd(amountPara, true) };
+  if (amountPara > owed)
+    return { ok: false, reason: 'excess', detail: formatRsd(amountPara, true) };
+
+  const paidDay = calendarDay(String(payment.receivedOn ?? today()));
+
+  await payload.update({
+    collection: 'payments',
+    id: paymentId,
+    data: { status: 'matched', order: Number(order.id), matchedBy: by },
+    overrideAccess: true,
+  });
+
+  // Marking the order paid is what creates the seats: that hook already
+  // exists and is the one place seats are made.
+  await payload.update({
+    collection: 'orders',
+    id: order.id,
+    data: { status: 'paid', paidAt: new Date().toISOString() },
+    overrideAccess: true,
+  });
+
+  const outcome = await settle(payload, order, {
+    amountPara,
+    paidDay,
+    statementNumber: (payment.statementNumber as string) ?? null,
+  });
+
+  return {
+    ok: true,
+    orderId: order.id,
+    by,
+    ...(outcome.invoice ? { invoice: outcome.invoice } : {}),
+  };
+}
+
+/**
+ * Everything that follows a payment: the invoice, and the one e-mail.
+ *
+ * A buyer registered in SEF gets neither a PDF nor an attachment: their
+ * invoice belongs in SEF, and the e-mail says so. Where SEF cannot be asked,
+ * the invoice is still drawn and the admin shows that SEF was not consulted.
+ */
+export async function settle(
+  payload: Payload,
+  order: Row,
+  options: { amountPara: number; paidDay: string; statementNumber?: string | null },
+): Promise<{ invoice?: string }> {
+  const settings = await academySettings();
+  const buyer = (order.buyer ?? {}) as Record<string, string | null>;
+  const pib = buyer.pib ?? null;
+  const sef = pib ? await isRegisteredInSef(pib) : { registered: null, checkedAt: '' };
+
+  let invoiceNumber: string | undefined;
+  let invoiceLine = 'Avansnu fakturu ćete primiti kroz sistem elektronskih faktura (SEF).';
+
+  if (sef.registered !== true) {
+    const issued = await issueAdvance({
+      orderId: order.id,
+      receivedPara: options.amountPara,
+      paidDay: options.paidDay,
+      statementNumber: options.statementNumber ?? null,
+    });
+    if (issued.ok) {
+      invoiceNumber = issued.number;
+      invoiceLine = `U prilogu Vam šaljemo avansnu fakturu ${issued.number}.`;
+    } else {
+      invoiceLine = 'Avansnu fakturu šaljemo odmah po izdavanju.';
+    }
+  }
+
+  const user = (await payload
+    .findByID({ collection: 'users', id: refId(order.user), depth: 0, overrideAccess: true })
+    .catch(() => null)) as unknown as Row | null;
+  const courseId = refId(order.course);
+  const course = courseId
+    ? ((await payload
+        .findByID({
+          collection: 'courses',
+          id: courseId,
+          locale: 'sr',
+          depth: 0,
+          overrideAccess: true,
+        })
+        .catch(() => null)) as unknown as Row | null)
+    : null;
+
+  const email = String(user?.email ?? '');
+  if (email) {
+    const message = paymentReceivedEmail({
+      courseTitle: String(course?.title ?? 'obuka'),
+      amount: formatRsd(options.amountPara, true),
+      when: typeof course?.startsOn === 'string' ? calendarDay(course.startsOn) : '',
+      place: settings.place,
+      attendees: [String(user?.name ?? email)],
+      proformaNumber: typeof order.proformaNumber === 'string' ? order.proformaNumber : null,
+      invoiceLine,
+    });
+    await deliver({ to: email, ...message }).catch(() => undefined);
+  }
+
+  return invoiceNumber ? { invoice: invoiceNumber } : {};
+}

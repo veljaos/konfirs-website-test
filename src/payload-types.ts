@@ -93,6 +93,9 @@ export interface Config {
     courseSeats: CourseSeat;
     certificates: Certificate;
     invoices: Invoice;
+    bankAccounts: BankAccount;
+    payments: Payment;
+    paymentImports: PaymentImport;
     lessonQuestions: LessonQuestion;
     academyFiles: AcademyFile;
     certificateFiles: CertificateFile;
@@ -143,6 +146,9 @@ export interface Config {
     courseSeats: CourseSeatsSelect<false> | CourseSeatsSelect<true>;
     certificates: CertificatesSelect<false> | CertificatesSelect<true>;
     invoices: InvoicesSelect<false> | InvoicesSelect<true>;
+    bankAccounts: BankAccountsSelect<false> | BankAccountsSelect<true>;
+    payments: PaymentsSelect<false> | PaymentsSelect<true>;
+    paymentImports: PaymentImportsSelect<false> | PaymentImportsSelect<true>;
     lessonQuestions: LessonQuestionsSelect<false> | LessonQuestionsSelect<true>;
     academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
     certificateFiles: CertificateFilesSelect<false> | CertificateFilesSelect<true>;
@@ -3155,6 +3161,93 @@ export interface Invoice {
   createdAt: string;
 }
 /**
+ * Bank accounts, and which one the Akademija is paid into.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bankAccounts".
+ */
+export interface BankAccount {
+  id: number;
+  /**
+   * Eighteen digits, with or without dashes: 340-0001000152520-11.
+   */
+  number: string;
+  bank: string;
+  /**
+   * An invoice takes the account that was in use on the day it was issued.
+   */
+  inUseFrom: string;
+  inUseUntil?: string | null;
+  /**
+   * The account the Akademija’s invoices and QR codes carry.
+   */
+  forAcademy?: boolean | null;
+  /**
+   * Saved once per account: which column of an exported statement holds which field. A new bank is a new mapping, not new code.
+   */
+  statementMapping?: {
+    delimiter?: (';' | ',' | '\t') | null;
+    /**
+     * The column heading for the date.
+     */
+    date?: string | null;
+    amount?: string | null;
+    payerName?: string | null;
+    payerAccount?: string | null;
+    model?: string | null;
+    reference?: string | null;
+    purpose?: string | null;
+    /**
+     * On, 1.234,56 is read as one thousand two hundred and thirty-four.
+     */
+    decimalComma?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Money that arrived, and which pro forma it belongs to.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments".
+ */
+export interface Payment {
+  id: number;
+  receivedOn: string;
+  /**
+   * In dinars, as the statement writes it: 28800.00
+   */
+  amount: number;
+  payerName?: string | null;
+  payerAccount?: string | null;
+  payerPib?: string | null;
+  model?: string | null;
+  reference?: string | null;
+  purpose?: string | null;
+  statementNumber?: string | null;
+  status: 'unmatched' | 'matched' | 'ignored';
+  order?: (number | null) | Order;
+  matchedBy?: string | null;
+  note?: string | null;
+  importBatch?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paymentImports".
+ */
+export interface PaymentImport {
+  id: number;
+  batch: string;
+  account?: (number | null) | BankAccount;
+  rows?: number | null;
+  matched?: number | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Questions from learners. Answering one e-mails the learner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3601,6 +3694,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'invoices';
         value: number | Invoice;
+      } | null)
+    | ({
+        relationTo: 'bankAccounts';
+        value: number | BankAccount;
+      } | null)
+    | ({
+        relationTo: 'payments';
+        value: number | Payment;
+      } | null)
+    | ({
+        relationTo: 'paymentImports';
+        value: number | PaymentImport;
       } | null)
     | ({
         relationTo: 'lessonQuestions';
@@ -5250,6 +5355,67 @@ export interface InvoicesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bankAccounts_select".
+ */
+export interface BankAccountsSelect<T extends boolean = true> {
+  number?: T;
+  bank?: T;
+  inUseFrom?: T;
+  inUseUntil?: T;
+  forAcademy?: T;
+  statementMapping?:
+    | T
+    | {
+        delimiter?: T;
+        date?: T;
+        amount?: T;
+        payerName?: T;
+        payerAccount?: T;
+        model?: T;
+        reference?: T;
+        purpose?: T;
+        decimalComma?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments_select".
+ */
+export interface PaymentsSelect<T extends boolean = true> {
+  receivedOn?: T;
+  amount?: T;
+  payerName?: T;
+  payerAccount?: T;
+  payerPib?: T;
+  model?: T;
+  reference?: T;
+  purpose?: T;
+  statementNumber?: T;
+  status?: T;
+  order?: T;
+  matchedBy?: T;
+  note?: T;
+  importBatch?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paymentImports_select".
+ */
+export interface PaymentImportsSelect<T extends boolean = true> {
+  batch?: T;
+  account?: T;
+  rows?: T;
+  matched?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lessonQuestions_select".
  */
 export interface LessonQuestionsSelect<T extends boolean = true> {
@@ -6034,6 +6200,10 @@ export interface Academy {
    */
   membershipNumber?: string | null;
   /**
+   * Where the Akademija’s e-mail comes from. It may only be an address on a domain the mail provider has verified for sending, so that a typo cannot stop every e-mail.
+   */
+  senderEmail?: string | null;
+  /**
    * Where a training is held. It is printed on every document, in the language of the document.
    */
   place?: string | null;
@@ -6266,6 +6436,7 @@ export interface AcademySelect<T extends boolean = true> {
   signatureName?: T;
   signatureTitle?: T;
   membershipNumber?: T;
+  senderEmail?: T;
   place?: T;
   lecturer?: T;
   numberPrefix?: T;

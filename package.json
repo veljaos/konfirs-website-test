@@ -57,6 +57,7 @@
     "asn1js": "^4.1.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "exceljs": "4.4.0",
     "fflate": "^0.8.4",
     "graphql": "16.15.0",
     "hls.js": "^1.7.5",

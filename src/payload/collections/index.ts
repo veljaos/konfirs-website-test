@@ -7,6 +7,7 @@ import { Categories } from './categories';
 import { Courses, CourseModules, Lessons } from './academy/courses';
 import { Certificates, LessonQuestions } from './academy/certificates';
 import { Invoices } from './academy/invoices';
+import { BankAccounts, PaymentImports, Payments } from './academy/banking';
 import { CourseSeats, Enrolments, LessonProgress, LiveSessions } from './academy/enrolments';
 import { AcademyFiles, CertificateFiles, ProctorRecordings } from './academy/files';
 import { TestAttempts, Tests } from './academy/tests';
@@ -62,6 +63,9 @@ export const collections: CollectionConfig[] = [
   CourseSeats,
   Certificates,
   Invoices,
+  BankAccounts,
+  Payments,
+  PaymentImports,
   LessonQuestions,
   AcademyFiles,
   CertificateFiles,

@@ -37,11 +37,17 @@ export default buildConfig({
           path: '/za-potpis',
           exact: true,
         },
+        statement: {
+          Component: '@/payload/views/statement#default',
+          path: '/izvod',
+          exact: true,
+        },
       },
       afterNavLinks: [
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',
         '@/payload/views/signing-link#SigningLink',
+        '@/payload/views/statement-link#StatementLink',
       ],
     },
   },
