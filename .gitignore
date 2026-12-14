@@ -28,3 +28,4 @@ playwright-report/
 /documents/private/
 **/potpis.svg
 **/eUprava-signed-sample.pdf
+/documents/diffs/

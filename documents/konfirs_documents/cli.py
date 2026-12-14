@@ -52,6 +52,25 @@ def difference(first, second):
     return changed / (a.size[0] * a.size[1])
 
 
+# Where a failed comparison leaves its evidence: the fresh render and a mask
+# of the pixels that moved. Without it a build machine can only say a number.
+DIFFS = Path(__file__).resolve().parent.parent / "diffs"
+
+
+def keep_difference(name, golden, fresh):
+    """Write the fresh render and a black-on-white mask of what changed."""
+    from PIL import Image, ImageChops
+
+    DIFFS.mkdir(parents=True, exist_ok=True)
+    first = Image.open(golden).convert("RGB")
+    second = Image.open(fresh).convert("RGB")
+    second.save(DIFFS / f"{name}-fresh.png")
+    if first.size != second.size:
+        return
+    mask = ImageChops.difference(first, second).convert("L")
+    mask.point(lambda value: 0 if value > 8 else 255).save(DIFFS / f"{name}-diff.png")
+
+
 def check():
     import tempfile
 
@@ -69,6 +88,7 @@ def check():
             print(f"  {name:32} {share * 100:6.3f}%  {status}")
             if share > TOLERANCE:
                 bad.append((name, share, "differs"))
+                keep_difference(name, golden, fresh / f"{name}.png")
     if bad:
         print("\nThese documents no longer look like their goldens:")
         for name, share, why in bad:

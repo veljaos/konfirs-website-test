@@ -182,6 +182,15 @@ jobs:
       - name: The documents still look like the approved samples
         run: /opt/documents-venv/bin/python documents/konfirs_documents/cli.py check
 
+      # What moved, when something moved: the fresh render and a mask of the
+      # pixels that differ, so a number on a build machine can be looked at.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: document-differences
+          path: documents/diffs/
+          retention-days: 7
+
       # Drawn, not photographed, and carrying their own fonts: a document
       # that borrows the reader's fonts prints differently on every machine.
       - name: The documents are vector and carry their fonts
