@@ -26,7 +26,21 @@ def browser():
     with sync_playwright() as play:
         instance = play.chromium.launch(
             executable_path=os.environ.get("CHROME_PATH") or None,
-            args=["--no-sandbox"],
+            args=[
+                "--no-sandbox",
+                # Text has to rasterise the same way on every machine. Left to
+                # itself Chrome asks fontconfig how to hint and whether to use
+                # subpixel antialiasing, and the answer differs between Linux
+                # distributions: the same Chrome then draws the same letter
+                # with slightly different edges, which is enough to fail a
+                # pixel comparison and not enough to see. These four flags
+                # take that decision away from the machine. They change the
+                # screenshot only; the PDF is vector and carries no hinting.
+                "--font-render-hinting=none",
+                "--disable-font-subpixel-positioning",
+                "--disable-lcd-text",
+                "--force-color-profile=srgb",
+            ],
         )
         try:
             yield instance
