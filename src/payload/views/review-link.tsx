@@ -4,7 +4,7 @@ import Link from 'next/link';
 export function ReviewLink() {
   return (
     <Link href="/admin/pregled" style={{ display: 'block', padding: '0.5rem 0' }}>
-      Watched tests to review
+      Nadzirani ispiti
     </Link>
   );
 }

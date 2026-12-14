@@ -29,7 +29,9 @@
     "register": "Registracija",
     "logout": "Odjava",
     "signIn": "Prijava",
-    "signInLiro": "Prijava"
+    "signInLiro": "Prijava",
+    "myAccount": "Moj nalog",
+    "myTrainings": "Moje obuke"
   },
   "locale": {
     "label": "Jezik",
@@ -1446,6 +1448,8 @@
     "videoUnavailable": "Video trenutno ne možemo da prikažemo. Tekst lekcije je ispod.",
     "waitlistLead": "Ostavite adresu i javljamo Vam se kada obuka bude objavljena. Ništa drugo ne šaljemo.",
     "waitlistTitle": "Javite mi kada počne",
-    "whatYouGet": "Šta dobijate"
+    "whatYouGet": "Šta dobijate",
+    "coursesCta": "Obuke",
+    "finishedOn": "Završeno"
   }
 }

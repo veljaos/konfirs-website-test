@@ -20,14 +20,14 @@ export function StatementForm({ accounts }: { accounts: { id: number; label: str
       body.set('account', account);
       const response = await fetch('/api/akademija/uplate', { method: 'POST', body });
       const data = (await response.json().catch(() => null)) as { message?: string } | null;
-      setMessage(data?.message ?? (response.ok ? 'Done.' : 'That did not work.'));
+      setMessage(data?.message ?? (response.ok ? 'Urađeno.' : 'Nije uspelo.'));
     } finally {
       setBusy(false);
     }
   };
 
   if (!accounts.length) {
-    return <p>Add a bank account first, with the mapping for its statements.</p>;
+    return <p>Prvo dodajte račun i mapiranje kolona za njegov izvod.</p>;
   }
 
   return (

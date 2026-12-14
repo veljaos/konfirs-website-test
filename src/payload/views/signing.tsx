@@ -3,6 +3,7 @@ import { DefaultTemplate } from '@payloadcms/next/templates';
 import { Gutter } from '@payloadcms/ui';
 import { isAdmin, type Role } from '@/lib/access';
 import { SigningActions } from './signing-actions';
+import { dan, VRSTA } from './format';
 
 /**
  * "Za potpis": the documents waiting for Veljko's card.
@@ -37,8 +38,8 @@ export default async function Signing({
   if (!isAdmin(user)) {
     return frame(
       <>
-        <h1>Documents to sign</h1>
-        <p>This page is for administrators.</p>
+        <h1>Dokumenti za potpis</h1>
+        <p>Ova strana je samo za administratora.</p>
       </>,
     );
   }
@@ -71,12 +72,12 @@ export default async function Signing({
 
   return frame(
     <div style={{ paddingBottom: '4rem' }}>
-      <h1 style={{ marginBottom: '0.25rem' }}>Documents to sign</h1>
+      <h1 style={{ marginBottom: '0.25rem' }}>Dokumenti za potpis</h1>
       <p style={{ opacity: 0.7, marginTop: 0, maxWidth: '44rem' }}>
-        Download the ZIP, sign the files on your own computer with your card in Liro Bridge, and
-        upload the ZIP back. Each file is checked on the way in: the signature has to cover the
-        whole document, the signer has to be the certificate set in Akademija settings, and the
-        content has to be the document we drew. Only then does the learner get it.
+        Preuzmite ZIP, potpišite fajlove u eUpravi, pa vratite potpisane nazad. Svaki fajl se
+        proverava na ulazu: potpis mora da pokriva ceo dokument, potpisnik mora da bude sertifikat
+        upisan u podešavanjima Akademije, i tekst na strani mora da bude onaj koji smo nacrtali. Tek
+        tada dokument stiže do polaznika.
       </p>
 
       <SigningActions count={rows.length} />
@@ -85,10 +86,10 @@ export default async function Signing({
         <table style={{ width: '100%', marginTop: '2rem', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ textAlign: 'left' }}>
-              <th style={{ padding: '0.5rem 0' }}>Number</th>
-              <th style={{ padding: '0.5rem 0' }}>Kind</th>
-              <th style={{ padding: '0.5rem 0' }}>Holder</th>
-              <th style={{ padding: '0.5rem 0' }}>Issued on</th>
+              <th style={{ padding: '0.5rem 0' }}>Broj</th>
+              <th style={{ padding: '0.5rem 0' }}>Vrsta</th>
+              <th style={{ padding: '0.5rem 0' }}>Polaznik</th>
+              <th style={{ padding: '0.5rem 0' }}>Izdato</th>
             </tr>
           </thead>
           <tbody>
@@ -97,29 +98,29 @@ export default async function Signing({
                 <td style={{ padding: '0.5rem 0' }}>
                   <a href={`/admin/collections/certificates/${row.id}`}>{row.number}</a>
                 </td>
-                <td style={{ padding: '0.5rem 0' }}>{row.kind}</td>
+                <td style={{ padding: '0.5rem 0' }}>{VRSTA[row.kind] ?? row.kind}</td>
                 <td style={{ padding: '0.5rem 0' }}>{row.holderName}</td>
-                <td style={{ padding: '0.5rem 0' }}>{row.issuedOn ?? ''}</td>
+                <td style={{ padding: '0.5rem 0' }}>{dan(row.issuedOn)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
-        <p style={{ marginTop: '2rem' }}>Nothing is waiting for a signature.</p>
+        <p style={{ marginTop: '2rem' }}>Nijedan dokument ne čeka potpis.</p>
       )}
 
       {failed.docs.length ? (
         <>
-          <h2 style={{ marginTop: '2.5rem' }}>Would not draw</h2>
+          <h2 style={{ marginTop: '2.5rem' }}>Nisu mogli da se nacrtaju</h2>
           <p style={{ opacity: 0.7, marginTop: 0 }}>
-            These never reached the queue. The message is the document engine&rsquo;s own.
+            Ovi nisu ni stigli u red. Poruka je od servisa koji crta dokumente.
           </p>
           <ul>
             {(failed.docs as unknown as { id: number; number: string; renderError?: string }[]).map(
               (row) => (
                 <li key={row.id}>
                   <a href={`/admin/collections/certificates/${row.id}`}>{row.number}</a>:{' '}
-                  {row.renderError ?? 'no message'}
+                  {row.renderError ?? 'bez poruke'}
                 </li>
               ),
             )}

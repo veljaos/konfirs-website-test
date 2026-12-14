@@ -4,7 +4,7 @@ import Link from 'next/link';
 export function SigningLink() {
   return (
     <Link href="/admin/za-potpis" style={{ display: 'block', padding: '0.5rem 0' }}>
-      Documents to sign
+      Dokumenti za potpis
     </Link>
   );
 }

@@ -4,7 +4,7 @@ import Link from 'next/link';
 export function ReportsLink() {
   return (
     <Link href="/admin/izvestaji" style={{ display: 'block', padding: '0.5rem 0' }}>
-      Reports
+      Izveštaji
     </Link>
   );
 }

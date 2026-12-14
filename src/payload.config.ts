@@ -20,6 +20,10 @@ export default buildConfig({
     meta: {
       titleSuffix: ' · Konfirs',
     },
+    // No gravatar: the admin would otherwise send a hash of each editor's
+    // e-mail address to a third party, and draw a broken image wherever that
+    // host is blocked.
+    avatar: 'default',
     components: {
       views: {
         reports: {

@@ -29,7 +29,9 @@
     "register": "Register",
     "logout": "Log out",
     "signIn": "Sign in",
-    "signInLiro": "Sign in"
+    "signInLiro": "Sign in",
+    "myAccount": "My account",
+    "myTrainings": "My trainings"
   },
   "locale": {
     "label": "Language",
@@ -1446,6 +1448,8 @@
     "videoUnavailable": "We cannot show the video at the moment. The text of the lesson is below.",
     "waitlistLead": "Leave an address and we write to you when the training is published. We send nothing else.",
     "waitlistTitle": "Tell me when it starts",
-    "whatYouGet": "What you get"
+    "whatYouGet": "What you get",
+    "coursesCta": "Trainings",
+    "finishedOn": "Completed"
   }
 }

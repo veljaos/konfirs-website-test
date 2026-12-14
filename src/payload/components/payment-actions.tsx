@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button, useDocumentInfo } from '@payloadcms/ui';
 
 /**
- * Match this payment, or say it is not ours.
+ * Povežite uplatu, or say it is not ours.
  *
  * Matching is the same code the import uses: the reference first, then the
  * amount and the PIB. What it does on a full match is everything that
@@ -27,7 +27,7 @@ export function PaymentActions() {
         body: JSON.stringify({ action, payment: id }),
       });
       const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-      setMessage(String(data?.message ?? (response.ok ? 'Done.' : 'That did not work.')));
+      setMessage(String(data?.message ?? (response.ok ? 'Urađeno.' : 'Nije uspelo.')));
     } finally {
       setBusy(false);
     }
@@ -43,7 +43,7 @@ export function PaymentActions() {
           size="medium"
           type="button"
         >
-          Match this payment
+          Povežite uplatu
         </Button>
         <Button
           buttonStyle="secondary"
@@ -52,7 +52,7 @@ export function PaymentActions() {
           size="medium"
           type="button"
         >
-          Not ours
+          Nije naša
         </Button>
       </div>
       {message ? <p style={{ margin: 0 }}>{message}</p> : null}

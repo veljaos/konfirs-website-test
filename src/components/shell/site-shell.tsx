@@ -12,6 +12,8 @@ import { siteConfig } from '@/lib/site';
 import { liroAppUrl } from '@/lib/liro-app';
 import { enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { localePath } from '@/lib/i18n/paths';
+import { currentViewer } from '@/lib/auth/viewer';
+import { publishedTrainingCount } from '@/lib/academy/data';
 
 type SettingsRow = {
   nav?: { label: string; href: string; description?: string }[] | null;
@@ -68,6 +70,10 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
    * action, so it goes through the one resolver too. Without this the Liro
    * header offered "Isprobajte demo" while there was no demo to open.
    */
+  // While the Akademija has nothing published its button is the waiting
+  // list; the moment there is a training, it is the catalogue.
+  const published = site === 'akademija' ? await publishedTrainingCount(site) : 0;
+
   const primary = resolveDemoCta(
     settings?.primaryCta?.label && settings?.primaryCta?.href
       ? { label: settings.primaryCta.label, href: settings.primaryCta.href }
@@ -86,12 +92,22 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
    */
   // On the Liro site the lockup in the header already says the name in
   // full, so the link beside it is just "Prijava", as the board draws it.
+  // Liro Business Apps signs in inside the application, so the header only
+  // ever points at it. Everywhere else the header knows who is reading: a
+  // person who is already signed in is offered their account, not a second
+  // sign-in they do not need.
+  const viewer = site === 'liro' ? null : await currentViewer();
   const signIn =
     site === 'liro'
       ? liroAppUrl()
         ? { label: t('nav.signInLiro'), href: liroAppUrl()! }
         : null
-      : { label: t('nav.signIn'), href: localePath('/nalog/prijava', locale) };
+      : viewer
+        ? {
+            label: site === 'akademija' ? t('nav.myTrainings') : t('nav.myAccount'),
+            href: localePath(site === 'akademija' ? '/nalog/obuke' : '/nalog', locale),
+          }
+        : { label: t('nav.signIn'), href: localePath('/nalog/prijava', locale) };
 
   return (
     <>
@@ -111,7 +127,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         site={config}
         locale={locale}
         nav={nav}
-        primary={primary}
+        primary={
+          site === 'akademija' && published > 0
+            ? { label: t('academy.coursesCta'), href: localePath('/kursevi', locale) }
+            : primary
+        }
         signIn={signIn}
         languages={languages}
         labels={{

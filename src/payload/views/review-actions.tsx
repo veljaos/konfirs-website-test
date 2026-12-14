@@ -27,8 +27,8 @@ export function ReviewActions({ attemptId }: { attemptId: number }) {
       setOutcome(
         result.ok
           ? result.decision === 'accepted'
-            ? 'Accepted. The learner keeps the score.'
-            : 'Annulled. The learner is told, and the score does not count.'
+            ? 'Prihvaćeno. Rezultat polaznika ostaje.'
+            : 'Poništeno. Polaznik je obavešten, a rezultat se ne računa.'
           : result.reason,
       );
     } finally {
@@ -41,7 +41,7 @@ export function ReviewActions({ attemptId }: { attemptId: number }) {
   return (
     <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
       <label htmlFor="review-reason" style={{ fontWeight: 500 }}>
-        Reason, kept with the decision
+        Razlog, čuva se uz odluku
       </label>
       <textarea
         id="review-reason"
@@ -58,7 +58,7 @@ export function ReviewActions({ attemptId }: { attemptId: number }) {
           size="medium"
           type="button"
         >
-          Accept the attempt
+          Prihvatite pokušaj
         </Button>
         <Button
           buttonStyle="secondary"
@@ -67,7 +67,7 @@ export function ReviewActions({ attemptId }: { attemptId: number }) {
           size="medium"
           type="button"
         >
-          Annul the attempt
+          Poništite pokušaj
         </Button>
       </div>
     </div>

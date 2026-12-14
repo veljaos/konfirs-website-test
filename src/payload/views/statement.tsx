@@ -57,7 +57,7 @@ export default async function Statement({
             />
           </>
         ) : (
-          <p>This page is for staff.</p>
+          <p>Ova strana je za zaposlene.</p>
         )}
       </Gutter>
     </DefaultTemplate>

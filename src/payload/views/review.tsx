@@ -5,6 +5,7 @@ import { isAdmin, type Role } from '@/lib/access';
 import { PROCTOR_LABELS } from '@/lib/academy/model';
 import Link from 'next/link';
 import { ReviewActions } from './review-actions';
+import { ISHOD, trenutak } from './format';
 
 /**
  * The queue of watched attempts, and one attempt's timeline.
@@ -36,6 +37,7 @@ interface Row {
         detail?: string | null;
       }[]
     | null;
+  review?: { decidedAt?: string | null } | null;
   proctoring?: {
     level?: string | null;
     consentText?: string | null;
@@ -74,10 +76,8 @@ export default async function Review({
   if (!isAdmin(user)) {
     return frame(
       <>
-        <h1>Watched tests</h1>
-        <p>
-          This page shows a learner&rsquo;s camera and screen, so it is for administrators only.
-        </p>
+        <h1>Nadzirani ispiti</h1>
+        <p>Ova strana prikazuje sliku sa kamere i ekran polaznika, pa je samo za administratora.</p>
       </>,
     );
   }
@@ -86,7 +86,7 @@ export default async function Review({
     const attempt = (await req.payload
       .findByID({ collection: 'testAttempts', id: chosen, depth: 1, overrideAccess: true })
       .catch(() => null)) as Row | null;
-    if (!attempt) return frame(<h1>That attempt is gone.</h1>);
+    if (!attempt) return frame(<h1>Tog pokušaja više nema.</h1>);
 
     const clips = await req.payload.find({
       collection: 'proctorRecordings',
@@ -127,20 +127,16 @@ export default async function Review({
 
   return frame(
     <div style={{ paddingBottom: '4rem' }}>
-      <h1 style={{ marginBottom: '0.25rem' }}>Watched tests to review</h1>
+      <h1 style={{ marginBottom: '0.25rem' }}>Nadzirani ispiti na pregledu</h1>
       <p style={{ opacity: 0.7, marginTop: 0 }}>
-        An attempt is here because something was noted while it was being sat. Nothing has been
-        failed: the score stands until you decide.
+        Pokušaj je ovde zato što je nešto zabeleženo dok je ispit trajao. Softver nije nikoga
+        oborio: rezultat stoji dok Vi ne odlučite.
       </p>
 
-      <Queue rows={queue.docs as unknown as Row[]} empty="Nothing is waiting." />
+      <Queue rows={queue.docs as unknown as Row[]} empty="Ništa ne čeka pregled." />
 
-      <h2 style={{ marginTop: '2.5rem' }}>Decided recently</h2>
-      <Queue
-        rows={decided.docs as unknown as Row[]}
-        empty="Nothing has been decided yet."
-        decided
-      />
+      <h2 style={{ marginTop: '2.5rem' }}>Nedavno odlučeno</h2>
+      <Queue rows={decided.docs as unknown as Row[]} empty="Još ništa nije odlučeno." decided />
     </div>,
   );
 }
@@ -159,11 +155,12 @@ function Queue({ rows, empty, decided }: { rows: Row[]; empty: string; decided?:
     <table style={{ width: '100%', marginTop: '1rem', borderCollapse: 'collapse' }}>
       <thead>
         <tr style={{ textAlign: 'left' }}>
-          <th style={{ padding: '0.5rem 0' }}>Learner</th>
-          <th style={{ padding: '0.5rem 0' }}>Test</th>
-          <th style={{ padding: '0.5rem 0' }}>Score</th>
-          <th style={{ padding: '0.5rem 0' }}>Noted</th>
-          {decided ? <th style={{ padding: '0.5rem 0' }}>Decision</th> : null}
+          <th style={{ padding: '0.5rem 0' }}>Polaznik</th>
+          <th style={{ padding: '0.5rem 0' }}>Ispit</th>
+          <th style={{ padding: '0.5rem 0' }}>Rezultat</th>
+          <th style={{ padding: '0.5rem 0' }}>Zabeleženo</th>
+          <th style={{ padding: '0.5rem 0' }}>Predato</th>
+          {decided ? <th style={{ padding: '0.5rem 0' }}>Odluka</th> : null}
           <th />
         </tr>
       </thead>
@@ -174,9 +171,12 @@ function Queue({ rows, empty, decided }: { rows: Row[]; empty: string; decided?:
             <td style={{ padding: '0.5rem 0' }}>{name(row.test, 'test')}</td>
             <td style={{ padding: '0.5rem 0' }}>{row.score ?? 0}%</td>
             <td style={{ padding: '0.5rem 0' }}>{(row.events ?? []).length}</td>
-            {decided ? <td style={{ padding: '0.5rem 0' }}>{row.status}</td> : null}
+            <td style={{ padding: '0.5rem 0' }}>{trenutak(row.submittedAt)}</td>
+            {decided ? (
+              <td style={{ padding: '0.5rem 0' }}>{ISHOD[String(row.status)] ?? row.status}</td>
+            ) : null}
             <td style={{ padding: '0.5rem 0' }}>
-              <Link href={`/admin/pregled?attempt=${row.id}`}>Open</Link>
+              <Link href={`/admin/pregled?attempt=${row.id}`}>Otvorite</Link>
             </td>
           </tr>
         ))}
@@ -214,17 +214,18 @@ function Attempt({
   return (
     <div style={{ paddingBottom: '4rem' }}>
       <p style={{ marginBottom: '0.25rem' }}>
-        <Link href="/admin/pregled">Back to the queue</Link>
+        <Link href="/admin/pregled">Nazad na listu</Link>
       </p>
       <h1 style={{ marginBottom: '0.25rem' }}>
-        {name(attempt.user, `Attempt ${attempt.id}`)} &mdash; {name(attempt.test, 'test')}
+        {name(attempt.user, `Pokušaj ${String(attempt.id)}`)} · {name(attempt.test, 'ispit')}
       </h1>
       <p style={{ opacity: 0.7, marginTop: 0 }}>
-        Score {attempt.score ?? 0}%, {attempt.passed ? 'above' : 'below'} the pass mark. Level{' '}
+        Rezultat {attempt.score ?? 0}%, {attempt.passed ? 'iznad' : 'ispod'} praga. Nivo nadzora{' '}
         {attempt.proctoring?.level ?? '0'}
-        {attempt.proctoring?.sebVerified ? ', Safe Exam Browser verified' : ''}.{' '}
-        {attempt.proctoring?.screens ? `${attempt.proctoring.screens} screen(s).` : ''}{' '}
-        {attempt.proctoring?.displaySurface ? `Shared: ${attempt.proctoring.displaySurface}.` : ''}
+        {attempt.proctoring?.sebVerified ? ', Safe Exam Browser potvrđen' : ''}.{' '}
+        {attempt.proctoring?.screens ? `Ekrana: ${String(attempt.proctoring.screens)}.` : ''}{' '}
+        {attempt.proctoring?.displaySurface ? `Deljeno: ${attempt.proctoring.displaySurface}.` : ''}{' '}
+        {attempt.startedAt ? `Počet ${trenutak(attempt.startedAt)}.` : ''}
       </p>
 
       {face ? (
@@ -234,14 +235,14 @@ function Attempt({
               can read it, and this is one small picture in the admin. */}
           <img
             src={`/api/akademija/snimak/${face.id}`}
-            alt="The photo taken before the attempt started"
+            alt="Slika napravljena pre početka ispita"
             style={{ maxWidth: '12rem', borderRadius: '0.25rem' }}
           />
-          <figcaption style={{ opacity: 0.7 }}>Taken before the attempt started.</figcaption>
+          <figcaption style={{ opacity: 0.7 }}>Napravljena pre početka ispita.</figcaption>
         </figure>
       ) : null}
 
-      <h2 style={{ marginTop: '2rem', marginBottom: '0.75rem' }}>What was noted</h2>
+      <h2 style={{ marginTop: '2rem', marginBottom: '0.75rem' }}>Šta je zabeleženo</h2>
       {events.length ? (
         <ol
           style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingLeft: '1rem' }}
@@ -288,12 +289,12 @@ function Attempt({
           })}
         </ol>
       ) : (
-        <p>Nothing was noted. This attempt is here for another reason, or the queue is stale.</p>
+        <p>Ništa nije zabeleženo. Pokušaj je ovde iz drugog razloga.</p>
       )}
 
       {attempt.proctoring?.consentText ? (
         <details style={{ marginTop: '2rem' }}>
-          <summary>What the learner agreed to, as it stood on the day</summary>
+          <summary>Pristanak koji je polaznik pročitao tog dana</summary>
           <p style={{ whiteSpace: 'pre-line', opacity: 0.8 }}>{attempt.proctoring.consentText}</p>
         </details>
       ) : null}
@@ -302,7 +303,8 @@ function Attempt({
         <ReviewActions attemptId={attempt.id} />
       ) : (
         <p style={{ marginTop: '1.5rem' }}>
-          Already decided: <strong>{attempt.status}</strong>.
+          Već odlučeno: <strong>{ISHOD[String(attempt.status)] ?? attempt.status}</strong>
+          {attempt.review?.decidedAt ? `, ${trenutak(attempt.review.decidedAt)}` : ''}.
         </p>
       )}
     </div>

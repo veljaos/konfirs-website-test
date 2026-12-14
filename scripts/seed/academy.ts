@@ -95,9 +95,8 @@ interface Uploads {
 
 export async function seedAcademy(payload: Payload): Promise<void> {
   const uploads = await seedUploads(payload);
-  const templates = await seedTemplates(payload);
   await seedFreeCourse(payload, uploads);
-  await seedPaidCourse(payload, uploads, templates.sertifikat);
+  await seedPaidCourse(payload, uploads);
 }
 
 /* ------------------------------------------------------------------- uploads */
@@ -171,48 +170,6 @@ async function existingUpload(
   });
   const row = found.docs[0] as { id: string | number } | undefined;
   return row?.id ?? null;
-}
-
-/* ----------------------------------------------------------------- templates */
-
-async function seedTemplates(
-  payload: Payload,
-): Promise<{ potvrda: string | number; sertifikat: string | number }> {
-  const potvrda = await upsert(
-    payload,
-    'certificateTemplates',
-    { name: { equals: 'Potvrda, osnovna' } },
-    {
-      name: 'Potvrda, osnovna',
-      kind: 'potvrda',
-      builtIn: 'potvrda',
-      fields: [
-        { key: 'holder', note: 'Ime i prezime' },
-        { key: 'training', note: 'Naziv obuke' },
-        { key: 'hours', note: 'Broj časova' },
-        { key: 'number', note: 'Broj dokumenta' },
-      ],
-    },
-  );
-
-  const sertifikat = await upsert(
-    payload,
-    'certificateTemplates',
-    { name: { equals: 'Sertifikat, osnovni' } },
-    {
-      name: 'Sertifikat, osnovni',
-      kind: 'sertifikat',
-      builtIn: 'sertifikat',
-      fields: [
-        { key: 'holder', note: 'Ime i prezime' },
-        { key: 'training', note: 'Naziv obuke' },
-        { key: 'topics', note: 'Teme, sa obuke' },
-        { key: 'number', note: 'Broj dokumenta' },
-      ],
-    },
-  );
-
-  return { potvrda: potvrda.id, sertifikat: sertifikat.id };
 }
 
 /* ---------------------------------------------------------------- free course */
@@ -575,11 +532,7 @@ async function seedFreeCourse(payload: Payload, uploads: Uploads): Promise<void>
 
 /* ---------------------------------------------------------------- paid course */
 
-async function seedPaidCourse(
-  payload: Payload,
-  uploads: Uploads,
-  template: string | number,
-): Promise<void> {
+async function seedPaidCourse(payload: Payload, uploads: Uploads): Promise<void> {
   const slug = 'poreski-postupak-u-praksi';
 
   const test = await upsert(
@@ -653,7 +606,7 @@ async function seedPaidCourse(
         { text: 'Napišete prigovor na zapisnik u roku' },
       ],
       body: richText([
-        'Seminar ide u grupi: materijal se čita svojim tempom, a jedna živa sesija je zajednička. Posle položenog završnog ispita dobijate sertifikat.',
+        'Seminar ide u grupi: materijal se čita svojim tempom, a jedna živa sesija je zajednička. Sertifikat dobijate kada prisustvujete sesiji i položite završni ispit.',
       ]),
       topics: [
         { text: 'Prijave i rokovi' },
@@ -668,20 +621,20 @@ async function seedPaidCourse(
       pricing: 'paid',
       priceNet: 18_000,
       lessonOrder: 'sequential',
-      // A seminar is finished by being there. The final test is attached and
-      // graded, but attendance is what the Sertifikat says, which is also the
-      // only rule that can be met while the watched test is unpublished.
+      // A seminar is finished by being there and by passing the test at the
+      // end of it, which is the realistic case and the one the page
+      // promises. The test is watched, so it stays a draft until the consent
+      // text and the retention period are written: that is deliberate.
       completion: {
-        rule: 'attendance',
+        rule: 'combination',
         minScore: 70,
         needsLessons: false,
-        needsTest: false,
+        needsTest: true,
         needsAttendance: true,
       },
       finalTest: test.id,
-      documentKind: 'sertifikat',
-      certificateTemplate: template,
-      requireSignature: false,
+      documentKind: 'both',
+      requireSignature: true,
       placeholderNote: `${PLACEHOLDER} primer obuke iz seed-a; cena je izmišljena za prikaz, nije ponuda`,
       _status: 'published',
     },

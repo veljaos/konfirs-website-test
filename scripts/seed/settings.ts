@@ -1,7 +1,7 @@
 import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
 import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
-import { hasRows, seedGlobal, upsert } from './helpers';
+import { hasRows, isoDay, placeholder, seedGlobal, upsert } from './helpers';
 import { dayWindow } from '@/lib/time/day';
 
 /**
@@ -391,6 +391,55 @@ export async function seedSettings(payload: Payload): Promise<void> {
       ],
     },
     (current) => hasRows(current.items),
+  );
+
+  // The account the Akademija is paid into. It is a row rather than a field
+  // because an account changes, and a document keeps the one it was issued
+  // with.
+  await upsert(
+    payload,
+    'bankAccounts',
+    { number: { equals: '340-0001000152520-11' } },
+    {
+      number: '340-0001000152520-11',
+      bank: 'Erste Bank a.d. Novi Sad',
+      inUseFrom: isoDay(2026, 1, 1),
+      forAcademy: true,
+      statementMapping: {
+        delimiter: ';',
+        date: 'Datum',
+        amount: 'Iznos',
+        payerName: 'Nalogodavac',
+        payerAccount: 'Racun',
+        model: 'Model',
+        reference: 'Poziv na broj',
+        purpose: 'Svrha',
+        decimalComma: true,
+      },
+    },
+  );
+
+  await seedGlobal(
+    payload,
+    'academy',
+    {
+      // Veljko's own words are what a learner must read before a watched
+      // test, so what is seeded here is marked as a placeholder and the
+      // publish guard keeps a watched test a draft until it is replaced.
+      proctoringConsent: placeholder(
+        'tekst pristanka za nadzirani ispit: šta se snima, zašto, ko to gleda i koliko dugo se čuva',
+      ),
+      proctoringPrivacy: placeholder('obaveštenje o obradi podataka za nadzirani ispit'),
+      refundTerms: placeholder('uslovi za odustanak i povraćaj novca'),
+      signatureName: 'Veljko Stanojević',
+      signatureTitle: 'ovlašćeni računovođa',
+      membershipNumber: '008461',
+      senderEmail: COMPANY.email,
+      place: 'Beograd',
+      lecturer: 'Veljko Stanojević, ovlašćeni računovođa',
+      numberPrefix: 'KA',
+    },
+    (current) => Boolean(current.signatureName),
   );
 
   // Neradni dani. One row per day, so a new year is typed into the admin and

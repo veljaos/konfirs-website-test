@@ -28,16 +28,14 @@ export function SigningActions({ count }: { count: number }) {
         | null;
 
       if (!body || !body.ok) {
-        setError(
-          body && 'error' in body ? (body.error ?? 'That did not work.') : 'That did not work.',
-        );
+        setError(body && 'error' in body ? (body.error ?? 'Nije uspelo.') : 'Nije uspelo.');
         return;
       }
       setLines(
         body.results.map((result) => ({
-          number: result.number || '(no number)',
+          number: result.number || '(bez broja)',
           ok: result.ok,
-          text: result.ok ? 'Signed and released.' : describe(result),
+          text: result.ok ? 'Potpisano i izdato.' : describe(result),
         })),
       );
     } finally {
@@ -57,11 +55,11 @@ export function SigningActions({ count }: { count: number }) {
           aria-disabled={count === 0}
           style={count === 0 ? { pointerEvents: 'none', opacity: 0.5 } : undefined}
         >
-          Download for signing ({count})
+          Preuzmite za potpis ({count})
         </a>
 
         <label className="btn btn--style-secondary" style={{ cursor: 'pointer', margin: 0 }}>
-          Upload the signed ZIP
+          Otpremite potpisane
           <input
             type="file"
             accept=".zip,application/zip"
@@ -73,7 +71,7 @@ export function SigningActions({ count }: { count: number }) {
             }}
           />
         </label>
-        {busy ? <span>Checking the signatures…</span> : null}
+        {busy ? <span>Proveravam potpise…</span> : null}
       </div>
 
       {error ? <p>{error}</p> : null}
@@ -94,22 +92,24 @@ export function SigningActions({ count }: { count: number }) {
 function describe(result: { reason?: string; detail?: string }): string {
   switch (result.reason) {
     case 'no-signature':
-      return 'There is no signature in that file.';
+      return 'U tom fajlu nema potpisa.';
     case 'range-not-whole-file':
-      return 'The signature does not cover the whole document.';
+      return 'Potpis ne pokriva ceo dokument.';
     case 'bad-signature':
-      return 'The signature does not check out: the file was changed after it was signed.';
+      return 'Potpis ne valja: fajl je menjan posle potpisivanja.';
+    case 'not-trusted':
+      return 'Potpis je ispravan, ali njegov sertifikat ne vodi do srpskog kvalifikovanog korena kome verujemo.';
     case 'wrong-signer':
-      return `Signed by somebody else${result.detail ? ` (${result.detail})` : ''}.`;
+      return `Potpisao neko drugi${result.detail ? ` (${result.detail})` : ''}.`;
     case 'not-our-document':
-      return 'That is not the document we drew under this number.';
+      return 'Strana pod tim potpisom nije ona koju smo nacrtali pod ovim brojem.';
     case 'unknown-number':
-      return result.detail ?? 'There is no document with that number.';
+      return result.detail ?? 'Nema dokumenta sa tim brojem.';
     case 'already-signed':
-      return 'That one is already issued.';
+      return 'Taj je već izdat.';
     case 'unreadable':
-      return `The signature could not be read${result.detail ? `: ${result.detail}` : ''}.`;
+      return `Potpis nije mogao da se pročita${result.detail ? `: ${result.detail}` : ''}.`;
     default:
-      return 'Refused.';
+      return 'Odbijeno.';
   }
 }

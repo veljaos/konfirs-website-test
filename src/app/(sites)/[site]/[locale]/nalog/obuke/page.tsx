@@ -78,6 +78,7 @@ export default async function MyTrainingsPage({
                   locale={locale}
                   labels={{
                     progress: t('progress'),
+                    done: t('finishedOn'),
                     open: t('open'),
                     upcoming: t('upcomingSessions'),
                   }}
@@ -100,6 +101,7 @@ export default async function MyTrainingsPage({
                   locale={locale}
                   labels={{
                     progress: t('progress'),
+                    done: t('finishedOn'),
                     open: t('open'),
                     upcoming: t('upcomingSessions'),
                   }}
@@ -240,7 +242,7 @@ function EnrolmentRow({
 }: {
   row: Record<string, unknown> & { id: string | number };
   locale: string;
-  labels: { progress: string; open: string; upcoming: string };
+  labels: { progress: string; open: string; upcoming: string; done: string };
   sessions: Record<string, unknown>[];
   now: number;
 }) {
@@ -250,6 +252,11 @@ function EnrolmentRow({
   > | null;
   const slug = String(course?.slug ?? '');
   const percent = Number(row.progress ?? 0);
+  // A finished training has no bar. It was finished, and a seminar finished
+  // by attendance would otherwise sit under "Završene" showing nought per
+  // cent, which reads as a failure rather than as a completion.
+  const done = row.status === 'completed';
+  const doneOn = typeof row.completedAt === 'string' ? row.completedAt : null;
   const soon = sessions.filter((session) => {
     const at = new Date(String(session.startsAt ?? '')).getTime();
     return Number.isFinite(at) && at > now;
@@ -260,19 +267,26 @@ function EnrolmentRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-medium">{String(course?.title ?? '')}</p>
-          <div className="mt-3 flex items-center gap-3">
-            <div
-              className="bg-surface-sunken h-2 w-40 overflow-hidden rounded-full"
-              role="progressbar"
-              aria-valuenow={percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={labels.progress}
-            >
-              <div className="bg-accent h-full" style={{ width: `${String(percent)}%` }} />
+          {done ? (
+            <p className="text-small text-ink-body mt-3">
+              {labels.done}
+              {doneOn ? ` · ${formatDate(doneOn, locale as never)}` : ''}
+            </p>
+          ) : (
+            <div className="mt-3 flex items-center gap-3">
+              <div
+                className="bg-surface-sunken h-2 w-40 overflow-hidden rounded-full"
+                role="progressbar"
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={labels.progress}
+              >
+                <div className="bg-accent h-full" style={{ width: `${String(percent)}%` }} />
+              </div>
+              <span className="text-small text-ink-body">{percent}%</span>
             </div>
-            <span className="text-small text-ink-body">{percent}%</span>
-          </div>
+          )}
         </div>
         <Button asChild size="sm">
           <Link href={localePath(`/kursevi/${slug}`, locale as never)}>{labels.open}</Link>
