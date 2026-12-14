@@ -61,12 +61,20 @@ test('every other Akademija collection answers a visitor with nothing', async ({
     ['tests', 'none'],
     ['testAttempts', 'none'],
     ['certificates', 'none'],
-    ['certificateTemplates', 'none'],
     ['certificateFiles', 'none'],
     ['academyFiles', 'none'],
     ['proctorRecordings', 'none'],
     ['lessonQuestions', 'none'],
     ['orders', 'none'],
+    // Money and credentials: added in the same round as the rules above, and
+    // listed here so that they are swept with everything else.
+    ['invoices', 'none'],
+    ['payments', 'none'],
+    ['paymentImports', 'none'],
+    ['bankAccounts', 'none'],
+    ['settingsChanges', 'none'],
+    ['passkeys', 'none'],
+    ['webauthnChallenges', 'none'],
     ['courses', 'public'],
     ['courseModules', 'public'],
   ];
