@@ -133,7 +133,7 @@ def confirmation_html(data, lang="sr-Latn"):
 <style>
 @page{{size:210mm 297mm;margin:0}}
 html,body{{margin:0;padding:0;background:#fff}}
-.page{{position:relative;width:210mm;height:297mm;overflow:hidden;font-family:"Noto Sans";color:{TEXT};font-size:10pt;line-height:1.45}}
+.page{{position:relative;width:210mm;height:297mm;overflow:hidden;font-family:"Noto Sans";color:{TEXT};font-size:10pt;line-height:1.45;font-kerning:normal;text-rendering:geometricPrecision}}
 .ground{{position:absolute;inset:0;width:210mm;height:297mm}}
 .abs{{position:absolute}}
 .head{{left:0;width:210mm;top:36mm;text-align:center;font-size:8.2pt;line-height:1.5;color:{MUTED}}}
