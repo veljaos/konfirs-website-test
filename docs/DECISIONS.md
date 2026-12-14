@@ -1752,3 +1752,18 @@ differently. Four launch flags take that decision away from the machine, and
 both documents now ask for `text-rendering: geometricPrecision`, which is
 what print wants anyway. Only the screenshot changes: the PDF is vector and
 carries no hinting.
+
+## The admin is in Serbian, and in Serbian only
+
+Payload ships translations for forty languages and Serbian is not one of
+them, so ours is written in `src/payload/i18n/serbian.ts`, under `rs-latin`,
+the code Payload reserves for Serbian latinica, with the `rs-Latin` date-fns
+locale behind it so that dates and distances are Serbian as well. Anything
+not translated there falls back to English, which lets the file grow a line
+at a time instead of having to be complete.
+
+English is not offered beside it. With both among the supported languages,
+Payload reads the browser's `Accept-Language`, and a browser that asks for
+English is given English: the admin came up half in one language and half in
+the other, depending on the machine. One language, chosen by us, is the only
+state that is the same for everybody.

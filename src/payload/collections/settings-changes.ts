@@ -20,15 +20,16 @@ export const SettingsChanges: CollectionConfig = {
   },
   access: { read: adminOnly, create: noOne, update: noOne, delete: noOne },
   fields: [
-    { name: 'where', type: 'text', required: true, index: true },
-    { name: 'by', type: 'relationship', relationTo: 'users' },
+    { name: 'where', label: 'Gde', type: 'text', required: true, index: true },
+    { name: 'by', label: 'Ko', type: 'relationship', relationTo: 'users' },
     {
       name: 'changes',
+      label: 'Izmene',
       type: 'array',
       fields: [
-        { name: 'field', type: 'text', required: true },
-        { name: 'before', type: 'textarea' },
-        { name: 'after', type: 'textarea' },
+        { name: 'field', label: 'Polje', type: 'text', required: true },
+        { name: 'before', label: 'Pre', type: 'textarea' },
+        { name: 'after', label: 'Posle', type: 'textarea' },
       ],
     },
   ],
