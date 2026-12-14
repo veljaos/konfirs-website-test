@@ -1468,6 +1468,12 @@
     "waitlistTitle": "Javite mi kada počne",
     "whatYouGet": "Šta dobijate",
     "coursesCta": "Obuke",
-    "finishedOn": "Završeno"
+    "finishedOn": "Završeno",
+    "verifyFingerprint": "Otisak dokumenta (SHA-256)",
+    "verifyDownloads": "Dokument po jezicima",
+    "verifyBadge": "Open Badge",
+    "verifyBadgeHint": "Sertifikat je i digitalna značka, koju softver može sam da proveri, bez pitanja nama.",
+    "verifyBadgeDownload": "Preuzmite značku (JSON)",
+    "verifyLinkedin": "Dodajte na LinkedIn"
   }
 }

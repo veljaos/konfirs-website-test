@@ -162,6 +162,22 @@ export const Certificates: CollectionConfig = {
     },
     { name: 'issuedAt', type: 'date', admin: { readOnly: true } },
     {
+      name: 'badge',
+      type: 'group',
+      label: 'Open Badge',
+      admin: {
+        readOnly: true,
+        description:
+          'A Sertifikat is also a verifiable credential, so an employer’s own software can check it without asking us. The place in the revocation list is given once and never reused.',
+      },
+      fields: [
+        { name: 'statusIndex', type: 'number', index: true },
+        { name: 'salt', type: 'text' },
+        { name: 'credential', type: 'textarea' },
+        { name: 'signed', type: 'checkbox', defaultValue: false },
+      ],
+    },
+    {
       name: 'revocation',
       type: 'group',
       fields: [

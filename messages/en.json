@@ -1468,6 +1468,12 @@
     "waitlistTitle": "Tell me when it starts",
     "whatYouGet": "What you get",
     "coursesCta": "Trainings",
-    "finishedOn": "Completed"
+    "finishedOn": "Completed",
+    "verifyFingerprint": "Document fingerprint (SHA-256)",
+    "verifyDownloads": "The document, by language",
+    "verifyBadge": "Open Badge",
+    "verifyBadgeHint": "A Sertifikat is also a verifiable credential, which software can check on its own without asking us.",
+    "verifyBadgeDownload": "Download the badge (JSON)",
+    "verifyLinkedin": "Add to LinkedIn"
   }
 }

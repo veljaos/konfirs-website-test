@@ -266,6 +266,14 @@ export async function acceptSignedFile(name: string, pdf: Buffer): Promise<Signi
     overrideAccess: true,
   });
 
+  // A Sertifikat is also a verifiable credential, and it is made when the
+  // document is released rather than when it is drawn: a badge for a
+  // certificate nobody holds would be a claim about nothing.
+  if (allSigned && row.kind === 'sertifikat') {
+    const { issueBadge } = await import('../badges/issue');
+    await issueBadge(row.id).catch(() => undefined);
+  }
+
   return { number: named.number, lang: named.lang as DocumentLanguage, ok: true };
 }
 

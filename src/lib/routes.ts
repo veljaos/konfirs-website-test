@@ -36,6 +36,9 @@ export const CODE_ROUTES = [
   'mesto',
   'ispit',
   'provera',
+  // The revocation list a badge points at, which has to be fetchable by
+  // anybody's verifier.
+  'status',
   'nalog',
   'bilten',
 ] as const;
@@ -68,6 +71,7 @@ const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
     'mesto',
     'ispit',
     'provera',
+    'status',
     'pretraga',
     'nalog',
     'bilten',
@@ -122,6 +126,7 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   mesto: { index: false, children: true },
   ispit: { index: false, children: true },
   provera: { index: true, children: true },
+  status: { index: false, children: true },
   nalog: { index: true, children: true },
   bilten: { index: true, children: true },
 };

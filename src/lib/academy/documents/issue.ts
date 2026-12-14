@@ -348,6 +348,14 @@ export async function issueDocument(options: {
     overrideAccess: true,
   });
 
+  // A Sertifikat that needs no signature is released as it is drawn, so its
+  // badge is made here; one that waits for the signature gets its badge when
+  // the signed file comes back.
+  if (!needsSignature && kind === 'sertifikat') {
+    const { issueBadge } = await import('../badges/issue');
+    await issueBadge(created.id).catch(() => undefined);
+  }
+
   await track({
     kind: 'certificate_issued',
     site: 'akademija',

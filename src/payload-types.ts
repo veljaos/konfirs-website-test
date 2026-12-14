@@ -2033,6 +2033,10 @@ export interface Course {
    */
   finalTest?: (number | null) | Test;
   /**
+   * The Open Badge’s picture: square, at least 600 × 600 px, PNG. Empty, the badge carries the square crop of the certificate’s rosette.
+   */
+  badgeImage?: (number | null) | Media;
+  /**
    * What a learner gets when they finish. Both is the usual case: the Sertifikat is the one they show, the Potvrda is the formal one.
    */
   documentKind: 'none' | 'potvrda' | 'sertifikat' | 'both';
@@ -3083,6 +3087,15 @@ export interface Certificate {
       }[]
     | null;
   issuedAt?: string | null;
+  /**
+   * A Sertifikat is also a verifiable credential, so an employer’s own software can check it without asking us. The place in the revocation list is given once and never reused.
+   */
+  badge?: {
+    statusIndex?: number | null;
+    salt?: string | null;
+    credential?: string | null;
+    signed?: boolean | null;
+  };
   revocation?: {
     at?: string | null;
     reason?: string | null;
@@ -4954,6 +4967,7 @@ export interface CoursesSelect<T extends boolean = true> {
         needsAttendance?: T;
       };
   finalTest?: T;
+  badgeImage?: T;
   documentKind?: T;
   requireSignature?: T;
   seo?:
@@ -5364,6 +5378,14 @@ export interface CertificatesSelect<T extends boolean = true> {
         id?: T;
       };
   issuedAt?: T;
+  badge?:
+    | T
+    | {
+        statusIndex?: T;
+        salt?: T;
+        credential?: T;
+        signed?: T;
+      };
   revocation?:
     | T
     | {

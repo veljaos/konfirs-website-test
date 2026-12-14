@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 import { payloadClient } from '@/lib/payload/client';
 import { calendarDay } from '@/lib/time/day';
+import { linkedInAddUrl } from '../linkedin';
+import { academySettings } from '../settings';
+import { siteOrigin } from '@/lib/site';
 import { isWellFormed, normaliseNumber } from './numbers';
 import type { DocumentLanguage } from './worker';
 
@@ -38,6 +41,10 @@ export interface Verification {
   revokedOn: string | null;
   /** One per language the document exists in. */
   files: VerificationFile[];
+  /** Set for a Sertifikat that carries an Open Badge. */
+  badge: boolean;
+  /** "Dodaj na LinkedIn", when there is a badge to add. */
+  linkedinUrl: string | null;
   /** Set only when a file was uploaded with the check. */
   fileMatches?: boolean;
   matchedLang?: DocumentLanguage;
@@ -69,6 +76,9 @@ export async function verifyNumber(number: string): Promise<Verification | null>
     row.status === 'revoked' ? 'revoked' : row.status === 'replaced' ? 'replaced' : 'valid';
 
   const versions = Array.isArray(row.versions) ? (row.versions as Record<string, unknown>[]) : [];
+  const hasBadge = typeof (row.badge as { credential?: unknown } | null)?.credential === 'string';
+  const settings = await academySettings();
+  const origin = siteOrigin('akademija');
 
   return {
     number: String(row.number),
@@ -81,6 +91,16 @@ export async function verifyNumber(number: string): Promise<Verification | null>
     issuedOn: typeof row.issuedOn === 'string' ? calendarDay(row.issuedOn) : '',
     status,
     revokedOn: revocation?.at ? calendarDay(revocation.at) : null,
+    badge: hasBadge,
+    linkedinUrl: hasBadge
+      ? linkedInAddUrl({
+          name: String(row.courseTitle ?? ''),
+          number: String(row.number),
+          issuedAt: String(row.issuedOn ?? ''),
+          verifyUrl: `${origin}/provera/${String(row.number)}`,
+          organisationId: settings.linkedinOrganisationId,
+        })
+      : null,
     files: versions.map((version) => ({
       lang: String(version.lang ?? 'sr-Latn') as DocumentLanguage,
       fingerprint: String(version.fingerprint ?? ''),

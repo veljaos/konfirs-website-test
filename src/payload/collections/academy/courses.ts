@@ -282,6 +282,17 @@ export const Courses: CollectionConfig = {
               },
             },
             {
+              name: 'badgeImage',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                condition: (data) =>
+                  data?.documentKind === 'sertifikat' || data?.documentKind === 'both',
+                description:
+                  'The Open Badge’s picture: square, at least 600 × 600 px, PNG. Empty, the badge carries the square crop of the certificate’s rosette.',
+              },
+            },
+            {
               name: 'documentKind',
               type: 'select',
               required: true,

@@ -31,12 +31,18 @@ export async function GET(
   const row = found.docs[0] as unknown as Record<string, unknown> | undefined;
   if (!row || row.status !== 'issued') return new Response('Not found', { status: 404 });
 
-  const admin = viewer.roles.includes('admin');
-  if (!admin && relationId(row.user) !== viewer.id) {
+  const staff = viewer.roles.includes('admin') || viewer.roles.includes('editor');
+  if (!staff && relationId(row.user) !== viewer.id) {
     return new Response('Not found', { status: 404 });
   }
 
-  const fileId = relationId(row.file);
+  // The learner's own language, falling back to the first version there is:
+  // one document, three files, and this is the one they asked for.
+  const versions = (row.versions ?? []) as { lang?: unknown; file?: unknown }[];
+  const chosen =
+    versions.find((version) => String(version.lang) === String(row.locale ?? 'sr-Latn')) ??
+    versions.find((version) => relationId(version.file) !== null);
+  const fileId = relationId(chosen?.file);
   if (fileId === null) return new Response('Not found', { status: 404 });
 
   const file = (await payload
