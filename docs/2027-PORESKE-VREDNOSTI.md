@@ -110,24 +110,27 @@ važećoj verziji, a tabelu koeficijenata ne prepisujem iz druge ruke.
 
 ## 4. Osnivanje firme
 
-| Vrednost                 | 2027.     | Izvor                                                     | Stanje              |
-| ------------------------ | --------- | --------------------------------------------------------- | ------------------- |
-| Naknada APR, d.o.o.      | nepoznato | Odluka o naknadama za poslove registracije koje pruža APR | **Nije dobavljeno** |
-| Naknada APR, preduzetnik | nepoznato | ista odluka                                               | **Nije dobavljeno** |
-| Pečat i otvaranje računa | nepoznato | cene banaka i izrade pečata                               | **Nije dobavljeno** |
-| Najmanji osnovni kapital | nepoznato | Zakon o privrednim društvima, član 145                    | Nije provereno      |
+| Vrednost                               | 2027.         | Izvor                                                                                                                                                            | Stanje                                |
+| -------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Naknada APR, osnivanje d.o.o.          | **8.000** RSD | Odluka o naknadama za poslove registracije i druge usluge koje pruža Agencija za privredne registre, „Sl. glasnik RS” 95/25 od 31.10.2025, u primeni od 1.1.2026 | Objavljeno, nije potvrđeno kod izvora |
+| Naknada APR, registracija preduzetnika | **2.500** RSD | ista odluka                                                                                                                                                      | Objavljeno, nije potvrđeno kod izvora |
+| Pečat i otvaranje računa               | nepoznato     | cene banaka i izrade pečata                                                                                                                                      | **Nije dobavljeno**                   |
+| Najmanji osnovni kapital               | nepoznato     | Zakon o privrednim društvima, član 145                                                                                                                           | Nije provereno                        |
 
-Sajt APR-a (`apr.gov.rs`) je na svaki pokušaj, u dva navrata, odgovorio
-greškom 503. Nisam hteo da naknade prepišem sa tuđeg sajta, jer su to
-brojevi koje čovek plati.
+Dva izvora navode iste iznose i isti broj glasnika, pa sam ih upisao, ali
+uz oznaku da sam glasnik nisam pročitao. **Sajt APR-a odavde ne odgovara**:
+na svaki pokušaj veza se prekida, verovatno zato što sa ovog mesta dolazi
+strana adresa. Vi ih na `apr.gov.rs` vidite za pola minuta, pa Vas molim da
+ta dva broja proverite pre nego što ih kalkulator kaže nekome ko tek
+osniva firmu. Nijedan izvor ne pominje izmenu za 2027.
 
 ## 5. Šta mi treba od Vas
 
 1. **Potvrda, broj po broj**, iz tabela 1 i 2. To su brojevi koje odmah
    mogu da upišem u admin i da skinem oznaku „nepotvrđeno”.
 2. **Odluka o paušalu**: a) ili b) iz odeljka 3.
-3. **Naknade APR-a**, ako ih imate pri ruci. Inače pokušavam ponovo kad im
-   sajt proradi.
+3. **Provera dve naknade APR-a** na njihovom sajtu, koji odavde ne mogu da
+   otvorim: 8.000 za osnivanje d.o.o. i 2.500 za preduzetnika.
 4. **Radni primeri za testove**, po jedan za svaki kalkulator: ulaz i
    rezultat za koji znate da je tačan. Oni ulaze u testove, pa buduća
    izmena koja pokvari račun pada glasno.
@@ -154,3 +157,7 @@ brojevi koje čovek plati.
   https://porezionline.rs/propis_prikaz.php?cID=2990
 - Uredba o paušalnom oporezivanju, verzija do 31.12.2019:
   https://porezionline.rs/propis_prikaz.php?cID=898
+- Odluka o naknadama APR-a, primena od 1.1.2026:
+  https://pravnakomora.rs/web/index.php/aktuelno/49-aktuelno-pravo/828-primena-odluke-o-naknadama-za-poslove-registracije-i-druge-usluge-koje-pruza-agencija-za-privredne-registre-pocece-1-januara-2026-godine
+- Isti iznosi kod drugog izdavača:
+  https://rkp.rs/od-1-januara-2026-godine-primenjuju-se-novi-iznosi-naknada-apr-a/
