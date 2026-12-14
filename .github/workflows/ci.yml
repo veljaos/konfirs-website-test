@@ -157,10 +157,9 @@ jobs:
       - run: pnpm build
       - run: pnpm reindex
 
-      # Typst, as one static binary, with the service this repository ships.
       # The Akademija journeys end in a Potvrda and a Sertifikat, and a
       # document that cannot be rendered is a journey that cannot be walked.
-      # Chrome, pinned to the build the goldens were drawn with. A newer
+      # Chrome is pinned to the build the goldens were drawn with. A newer
       # build lays text out a fraction of a millimetre differently, which is
       # enough to fail a pixel comparison and not enough to see.
       - name: Install the documents' Chrome and Python
