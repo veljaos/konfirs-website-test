@@ -896,7 +896,7 @@
       },
       "equipment": {
         "label": "Property, plant and equipment",
-        "meaning": "Premises, machines, vehicles, computers. Also at what was paid for them, less depreciation — the part already recognised as a cost over the years of use.",
+        "meaning": "Premises, machines, vehicles, computers. Also at what was paid for them, less depreciation, that is the part already recognised as a cost over the years of use.",
         "watch": "Equipment on a balance sheet is not equipment you could sell today for that figure. Carrying value and market value are two different things."
       },
       "fixedTotal": {
@@ -969,7 +969,7 @@
       },
       "liabilitiesSum": {
         "label": "Total equity and liabilities",
-        "meaning": "Equity and all liabilities together. It equals total assets — if it does not, the balance sheet is not finished."
+        "meaning": "Equity and all liabilities together. It equals total assets. If it does not, the balance sheet is not finished."
       },
       "revenue": {
         "label": "Operating revenue",
@@ -990,7 +990,7 @@
       },
       "otherCosts": {
         "label": "Other operating costs",
-        "meaning": "Rent, accounting, software, telephone, marketing, maintenance — everything else the work requires."
+        "meaning": "Rent, accounting, software, telephone, marketing, maintenance: everything else the work requires."
       },
       "operatingResult": {
         "label": "Operating result",

@@ -896,7 +896,7 @@
       },
       "equipment": {
         "label": "Nekretnine, postrojenja i oprema",
-        "meaning": "Prostor, mašine, vozila, računari. I oni po ceni po kojoj su plaćeni, umanjenoj za amortizaciju — za onaj deo koji je kroz godine upotrebe već priznat kao trošak.",
+        "meaning": "Prostor, mašine, vozila, računari. I oni po ceni po kojoj su plaćeni, umanjenoj za amortizaciju, to jest za onaj deo koji je kroz godine upotrebe već priznat kao trošak.",
         "watch": "Oprema u bilansu nije oprema koju biste danas prodali za tu cenu. Knjigovodstvena i tržišna vrednost su dve različite stvari."
       },
       "fixedTotal": {
@@ -969,7 +969,7 @@
       },
       "liabilitiesSum": {
         "label": "Ukupna pasiva",
-        "meaning": "Kapital i sve obaveze zajedno. Jednako je ukupnoj aktivi — ako nije, bilans nije završen."
+        "meaning": "Kapital i sve obaveze zajedno. Jednako je ukupnoj aktivi. Ako nije, bilans nije završen."
       },
       "revenue": {
         "label": "Poslovni prihodi",
@@ -990,7 +990,7 @@
       },
       "otherCosts": {
         "label": "Ostali poslovni troškovi",
-        "meaning": "Zakup, knjigovodstvo, softver, telefon, marketing, održavanje — sve ostalo što posao traži."
+        "meaning": "Zakup, knjigovodstvo, softver, telefon, marketing, održavanje: sve ostalo što posao traži."
       },
       "operatingResult": {
         "label": "Poslovni rezultat",
