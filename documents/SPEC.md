@@ -542,3 +542,71 @@ private/
 ```
 
 The generators take the signature from `KONFIRS_SIGNATURE_SVG`, and by default from `private/assets/potpis.svg` next to `public/`. For CI, render goldens with a clearly fake signature and commit only those.
+
+---
+
+## 15. Added while this was built
+
+Six things the review asked to be written down here, and what was done about
+each.
+
+### 15.1 Trust roots
+
+A signature that is intact but not trusted is refused, and "trusted" is part
+of the acceptance in §12.7. The roots are in `documents/trust/`, with where
+each came from and its fingerprint in `trust/README.md`:
+
+- **EID RS CA Root**, from the Office for IT and eGovernment's own certificate
+  page, for the signer's chain;
+- **Pošta Srbije CA Root**, from Pošta's repository, for the `RS-GOV TSA-2`
+  time stamp.
+
+The issuing CA `EID RS Sign` is kept beside them, because the chain inside the
+sample did not carry it and a document that cannot be chained is refused.
+pyHanko reads the eUprava sample as `INTACT:TRUSTED`, with its time stamp
+trusted and the LTA updates in place.
+
+### 15.2 Privacy: what may never be committed
+
+This repository is public.
+
+- `assets/potpis.svg`, Veljko's signature, lives on the server only and is
+  found through `KONFIRS_SIGNATURE_SVG`. The repository carries
+  `assets/potpis-primer.svg`, which is a squiggle and looks like nothing
+  anybody signed.
+- The golden samples here are drawn with that fake signature, so a golden can
+  never show the real one.
+- The eUprava-signed sample is read from `KONFIRS_EUPRAVA_SAMPLE_PDF`; the
+  tests that need it are skipped, with a notice, when it is not there.
+- `.gitignore` carries `/documents/private/`, `**/potpis.svg` and
+  `**/eUprava-signed-sample.pdf`, and the history was checked: none of them was
+  ever committed.
+
+### 15.3 The predračun note
+
+Taken as it arrived in the package: the note no longer promises a document
+that does not exist, and the invoice builders print it word for word.
+
+### 15.4 How the goldens are compared
+
+A golden is a Chrome screenshot at `device_scale_factor=2`, drawn by the same
+code that draws a real document. **Chrome is pinned** in
+`documents/CHROME_VERSION`: a newer build lays text out a fraction of a
+millimetre differently, which is enough to fail a pixel comparison and not
+enough to see. The goldens in `documents/goldens/` were redrawn with that
+build, because the Chrome that drew the ones in the package is not the one
+here; rendered with the same browser, this code reproduces the reference's
+own output pixel for pixel.
+
+### 15.5 The SEF key
+
+`SEF_API_KEY` is Veljko's. Until it is set, SEF is not asked: the check
+answers "not asked" rather than false, the advance invoice is drawn as a PDF,
+and the admin says the SEF branch is unavailable. Nothing is ever recorded as
+sent to SEF when it was not.
+
+### 15.6 The 300.000 RSD limit
+
+Above it there is no IPS QR: the payment details stay on the page and the
+second page carries no code. `qrAllowed()` decides it, and a test holds the
+boundary.

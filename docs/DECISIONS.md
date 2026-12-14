@@ -1653,3 +1653,74 @@ it just made, and the workflow reads them out of that output and masks the
 secret in the log. The suite then signs in exactly as a person does, code
 and all. The document engine runs beside it, from this repository's own
 service, because a journey that ends in a PDF cannot be walked without one.
+
+## The documents are drawn by the generators Veljko approved
+
+A Sertifikat and a Potvrda are a design, and a design that is ported drifts.
+So the Python generators from the design package are what draw them, in a
+worker of their own with Chrome and the fonts beside them, and the
+application asks for a document over HTTP. The only thing the move changed
+was the demo data, which came out of the module globals and into the data
+object each function takes: rendered by the same browser, this code
+reproduces the reference's own output pixel for pixel.
+
+Chrome is pinned, in `documents/CHROME_VERSION`. Its text layout moves by a
+fraction of a millimetre between versions, which is enough to fail a pixel
+comparison and not enough for a person to see, so the browser is part of the
+design rather than part of the environment.
+
+## A document's number is an HMAC, an invoice's number is a counter
+
+They are opposite problems. An invoice has to be sequential and gapless
+because the law says so, and a hole in the sequence is a question from an
+inspector. A certificate has to be the other way round: a number that can be
+counted can be enumerated, and a number that can be guessed can be claimed.
+So an invoice's number is allocated by writing its row, and a certificate's
+is the first 75 bits of an HMAC of the document's own data, in Crockford's
+base 32 with a check character, with the key on the server only.
+
+## One document, three files, three fingerprints
+
+A document has one number in every language it exists in, because it is one
+document. Each language version is its own PDF with its own SHA-256 over the
+canonical JSON of what it prints, because each is its own file and an
+employer comparing a fingerprint is comparing a file.
+
+## eUprava rewrites the file, so the page is what is compared
+
+The signed PDF that comes back is not the unsigned one with a signature
+appended: the cloud signing service rewrites the original revision as it
+signs. A byte prefix check therefore refuses every real signature. What
+survives is the page, so the text of the pages is compared, and the
+signature itself is judged by pyHanko against the Serbian qualified roots.
+
+## The seed creates and never overwrites
+
+A seed that updates is a seed that cannot be run after launch: the second
+run resets a changed password, rewrites the pages an editor edited, and mints
+a new second factor. It now creates what is missing and keeps everything
+else, there is no default password anywhere, and in production it refuses to
+run without being told to.
+
+## A passkey counts as both factors
+
+A passkey sign-in is asked for with `userVerification: 'required'`, which
+means the device checked the person before it signed: a fingerprint, a face
+or a screen lock, on hardware the person is holding. That is two factors in
+one tap, so no code is asked after it. The password with the authenticator
+code stays exactly as it was, as the other way in and as the way back when a
+phone is lost.
+
+The relying party is `konfirs.com`, the registrable domain, so one passkey
+works on every host. Nothing about the fingerprint or the face reaches the
+server: the device signs a challenge, and the signature is all that is sent.
+
+## The move to the next question is not the send
+
+With one question per screen, the "next" button and the "send" button are
+the same element in the tree, and React only changes the element's type. The
+browser reads that new type when it decides what to do with the click it is
+still handling, so the first "Dalje" sent the whole attempt in and a learner
+lost their test at question one. Two keys and a `preventDefault` keep them
+apart. It is worth writing down because it looks like nothing in review and
+costs somebody their exam.
