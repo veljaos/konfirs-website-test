@@ -133,18 +133,24 @@ export function isProctoringLevel(value: unknown): value is ProctoringLevel {
  * not in the picture", not "the learner cheated". The difference matters,
  * because whoever reads this list is about to decide.
  */
+/**
+ * What was noted, in the words the review page shows.
+ *
+ * Serbian, because the person reading them is Veljko deciding what to do
+ * about an attempt, not a developer reading a log.
+ */
 export const PROCTOR_LABELS: Record<ProctorFlag, string> = {
-  'no-face': 'No face in the picture',
-  'many-faces': 'More than one face in the picture',
-  'looking-away': 'Head turned away from the screen',
-  'left-fullscreen': 'Left fullscreen',
-  'window-hidden': 'The window was hidden or another tab came forward',
-  'focus-lost': 'The window lost focus',
-  copy: 'Tried to copy',
-  paste: 'Tried to paste',
-  'context-menu': 'Opened the right-click menu',
-  'screen-share-stopped': 'Stopped sharing the screen',
-  'second-screen': 'A second screen appeared',
-  'analysis-unavailable': 'The camera analysis could not run on this computer',
-  reloaded: 'The page was reloaded while the attempt was running',
+  'no-face': 'Nema lica na slici',
+  'many-faces': 'Više lica na slici',
+  'looking-away': 'Glava okrenuta od ekrana',
+  'left-fullscreen': 'Izašao iz režima celog ekrana',
+  'window-hidden': 'Prozor je sakriven ili je druga kartica došla napred',
+  'focus-lost': 'Prozor je izgubio fokus',
+  copy: 'Pokušao da kopira',
+  paste: 'Pokušao da nalepi',
+  'context-menu': 'Otvorio meni desnim klikom',
+  'screen-share-stopped': 'Prestao da deli ekran',
+  'second-screen': 'Pojavio se drugi ekran',
+  'analysis-unavailable': 'Analiza slike nije mogla da radi na ovom računaru',
+  reloaded: 'Strana je ponovo učitana dok je ispit trajao',
 };

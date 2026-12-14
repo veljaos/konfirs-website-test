@@ -20,8 +20,7 @@ interface Row {
   id: number;
   status?: string;
   number?: string;
-  signature?: { status?: string } | null;
-  unsignedFile?: unknown;
+  versions?: { lang?: string; fingerprint?: string; unsignedFile?: unknown }[];
 }
 
 test('a free training: from the catalogue to a document in the signing queue', async ({ page }) => {
@@ -96,9 +95,21 @@ test('a free training: from the catalogue to a document in the signing queue', a
     'where[kind][equals]=potvrda&sort=-createdAt',
   );
   expect(certificate).toBeDefined();
-  expect(certificate?.number).toMatch(/^KA-\d{4}-\d{6}$/);
-  expect(certificate?.unsignedFile).toBeTruthy();
+  // The number is an HMAC of the document's own data, not a counter: four
+  // groups of Crockford base 32 with a check character on the end.
+  expect(certificate?.number).toMatch(/^KA-[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/);
   expect(certificate?.status).not.toBe('issued');
+
+  // One document, three languages, each with its own fingerprint and its
+  // own unsigned file waiting for the card.
+  const versions = certificate?.versions ?? [];
+  expect(versions.map((version) => version.lang).sort()).toEqual(['en', 'sr-Cyrl', 'sr-Latn']);
+  for (const version of versions) {
+    expect(version.unsignedFile, `${String(version.lang)} has no file`).toBeTruthy();
+    expect(String(version.fingerprint)).toMatch(/^[0-9a-f]{64}$/);
+  }
+  // Three languages, three different fingerprints: each file is its own.
+  expect(new Set(versions.map((version) => version.fingerprint)).size).toBe(3);
 
   // And the queue the administrator works from lists it.
   const queue = await api<{ docs: Row[] }>(

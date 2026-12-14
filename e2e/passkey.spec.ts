@@ -15,7 +15,10 @@ import { url } from './pages';
 test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-in tests.');
 test.describe.configure({ mode: 'serial' });
 
-test('a passkey is added, signs in on its own, and covers every host', async ({ page, context }) => {
+test('a passkey is added, signs in on its own, and covers every host', async ({
+  page,
+  context,
+}) => {
   // A key that lives in the browser, verifies the person, and can be
   // discovered by the site without a username.
   const client = await context.newCDPSession(page);

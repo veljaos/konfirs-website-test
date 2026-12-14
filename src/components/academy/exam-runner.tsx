@@ -167,11 +167,23 @@ export function ExamRunner({
       </ol>
 
       <div className="border-border flex flex-wrap gap-3 border-t pt-6">
+        {/*
+          Two buttons, two keys. Without them React keeps one element and
+          only changes its `type`, and the browser then reads the new type
+          when it decides what the click it is still handling should do: the
+          move to the next question turned into a submit, and a learner's
+          test ended at question one.
+
+          `preventDefault` says the same thing a second time, for the same
+          reason: this button moves the page on, it never sends anything.
+        */}
         {oneAtATime && !last ? (
           <Button
+            key="next"
             type="button"
             size="hero"
-            onClick={() => {
+            onClick={(event) => {
+              event.preventDefault();
               keep(serialised);
               setIndex((current) => Math.min(questions.length - 1, current + 1));
             }}
@@ -179,7 +191,7 @@ export function ExamRunner({
             {t('testNext')}
           </Button>
         ) : (
-          <Button type="submit" size="hero" disabled={pending}>
+          <Button key="submit" type="submit" size="hero" disabled={pending}>
             {t('testSubmit')}
           </Button>
         )}

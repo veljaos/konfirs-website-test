@@ -76,8 +76,11 @@ jobs:
       # a reader who signed in on www.
       COOKIE_DOMAIN: .konfirs.localhost
       # The document engine, started below from this repository's own service.
-      AKADEMIJA_TYPST_URL: http://127.0.0.1:8081
-      AKADEMIJA_TYPST_API_KEY: ci-typst-key-not-a-real-one
+      AKADEMIJA_DOCUMENTS_URL: http://127.0.0.1:8082
+      AKADEMIJA_DOCUMENTS_API_KEY: ci-documents-key-not-a-real-one
+      AKADEMIJA_NUMBER_KEY: ci-number-key-not-a-real-one
+      WEBAUTHN_RP_ID: konfirs.localhost
+      WEBAUTHN_ORIGINS: http://www.konfirs.localhost:3000,http://akademija.konfirs.localhost:3000,http://liro.konfirs.localhost:3000,http://insights.konfirs.localhost:3000,http://intelligence.konfirs.localhost:3000
       # The machine the site will run on.
       TZ: Europe/Belgrade
     steps:
@@ -157,22 +160,34 @@ jobs:
       # Typst, as one static binary, with the service this repository ships.
       # The Akademija journeys end in a Potvrda and a Sertifikat, and a
       # document that cannot be rendered is a journey that cannot be walked.
-      - name: Start the document engine
+      # Chrome, pinned to the build the goldens were drawn with. A newer
+      # build lays text out a fraction of a millimetre differently, which is
+      # enough to fail a pixel comparison and not enough to see.
+      - name: Install the documents' Chrome and Python
         run: |
-          version=0.15.1
-          target=x86_64-unknown-linux-musl
-          curl -fsSL "https://github.com/typst/typst/releases/download/v${version}/typst-${target}.tar.xz" -o /tmp/typst.tar.xz
-          tar -xJf /tmp/typst.tar.xz -C /tmp
-          sudo install -m 0755 "/tmp/typst-${target}/typst" /usr/local/bin/typst
-          typst --version
-          TYPST_FONTS=services/typst/fonts \
-          TYPST_API_KEYS="$AKADEMIJA_TYPST_API_KEY" \
-          PORT=8081 node services/typst/server.mjs &
+          version=$(cat documents/CHROME_VERSION)
+          curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${version}/linux64/chrome-linux64.zip" -o /tmp/chrome.zip
+          unzip -q /tmp/chrome.zip -d /opt
+          echo "CHROME_PATH=/opt/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          /opt/chrome-linux64/chrome --version
+          python3 -m pip install --quiet -r documents/requirements.txt -r documents/requirements-signing.txt
+          (cd documents && npm ci --omit=dev)
+
+      # The approved samples, drawn again and compared pixel by pixel with
+      # the goldens. The fake signature is the one in the repository: the
+      # real one is Veljko's hand and is never committed.
+      - name: The documents still look like the approved samples
+        run: python3 documents/konfirs_documents/cli.py check
+
+      - name: Start the document worker
+        run: |
+          AKADEMIJA_DOCUMENTS_API_KEYS="$AKADEMIJA_DOCUMENTS_API_KEY" \
+          PORT=8082 python3 -I documents/konfirs_documents/server.py &
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8081/health > /dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:8082/health > /dev/null; then exit 0; fi
             sleep 1
           done
-          echo "the document engine did not come up" >&2
+          echo "the document worker did not come up" >&2
           exit 1
 
       - name: Install the browser

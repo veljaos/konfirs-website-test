@@ -90,30 +90,22 @@
     "rows": [
       {
         "label": "Broj predračuna",
-        "lines": [
-          "KA-P-2026-000001"
-        ],
+        "lines": ["KA-P-2026-000001"],
         "numeric": true
       },
       {
         "key": "issueDate",
-        "lines": [
-          "01.12.2026."
-        ],
+        "lines": ["01.12.2026."],
         "numeric": true
       },
       {
         "label": "Važi do",
-        "lines": [
-          "08.12.2026."
-        ],
+        "lines": ["08.12.2026."],
         "numeric": true
       },
       {
         "key": "placeOfIssue",
-        "lines": [
-          "Beograd"
-        ],
+        "lines": ["Beograd"],
         "numeric": true
       }
     ],
@@ -166,51 +158,35 @@
       "rows": [
         {
           "key": "payee",
-          "lines": [
-            "Konfirs d.o.o. Beograd",
-            "Timočka 22, Beograd"
-          ]
+          "lines": ["Konfirs d.o.o. Beograd", "Timočka 22, Beograd"]
         },
         {
           "key": "payeeAccount",
-          "lines": [
-            "340-0000011112222-30"
-          ],
+          "lines": ["340-0000011112222-30"],
           "numeric": true
         },
         {
           "key": "amount",
-          "lines": [
-            "28.800,00 RSD"
-          ],
+          "lines": ["28.800,00 RSD"],
           "numeric": true
         },
         {
           "key": "paymentCode",
-          "lines": [
-            "221"
-          ],
+          "lines": ["221"],
           "numeric": true
         },
         {
           "key": "modelAndReference",
-          "lines": [
-            "97 162026000001"
-          ],
+          "lines": ["97 162026000001"],
           "numeric": true
         },
         {
           "key": "paymentPurpose",
-          "lines": [
-            "Uplata po predračunu KA-P-2026-000001"
-          ]
+          "lines": ["Uplata po predračunu KA-P-2026-000001"]
         },
         {
           "key": "payer",
-          "lines": [
-            "Lipa Logistika d.o.o. Novi Sad",
-            "Bulevar oslobođenja 112, Novi Sad"
-          ]
+          "lines": ["Lipa Logistika d.o.o. Novi Sad", "Bulevar oslobođenja 112, Novi Sad"]
         }
       ],
       "qr": {

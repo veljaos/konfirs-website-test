@@ -27,8 +27,7 @@ export async function GET(
     overrideAccess: true,
   });
   const row = found.docs[0] as unknown as
-    | { kind?: string; status?: string; badge?: { credential?: unknown } }
-    | undefined;
+    { kind?: string; status?: string; badge?: { credential?: unknown } } | undefined;
 
   const credential = row?.badge?.credential;
   if (

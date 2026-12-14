@@ -90,37 +90,27 @@
     "rows": [
       {
         "key": "invoiceNumber",
-        "lines": [
-          "KA-A-2026-000001"
-        ],
+        "lines": ["KA-A-2026-000001"],
         "numeric": true
       },
       {
         "key": "issueDate",
-        "lines": [
-          "03.12.2026."
-        ],
+        "lines": ["03.12.2026."],
         "numeric": true
       },
       {
         "label": "Datum prijema avansa",
-        "lines": [
-          "03.12.2026."
-        ],
+        "lines": ["03.12.2026."],
         "numeric": true
       },
       {
         "key": "placeOfIssue",
-        "lines": [
-          "Beograd"
-        ],
+        "lines": ["Beograd"],
         "numeric": true
       },
       {
         "label": "Predračun",
-        "lines": [
-          "KA-P-2026-000001 od 01.12.2026."
-        ],
+        "lines": ["KA-P-2026-000001 od 01.12.2026."],
         "numeric": true
       }
     ],

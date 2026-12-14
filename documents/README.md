@@ -5,14 +5,14 @@ they must look like. `SPEC.md` is the specification; this file is how to run it.
 
 ## What is here
 
-| Path | What it is |
-|---|---|
-| `SPEC.md` | the specification: who gets what, numbering, signing, badges |
-| `konfirs_documents/` | the drawing code, as Python |
-| `assets/` | the wordmark, the lockup, and an obviously fake signature |
-| `goldens/` | what each sample must look like, drawn with the fake signature |
-| `samples/invoices/` | the three invoices, as Liro Folio takes them and prints them |
-| `private/` | **never committed**: the real signature, the samples that show it, and the eUprava-signed PDF |
+| Path                 | What it is                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `SPEC.md`            | the specification: who gets what, numbering, signing, badges                                  |
+| `konfirs_documents/` | the drawing code, as Python                                                                   |
+| `assets/`            | the wordmark, the lockup, and an obviously fake signature                                     |
+| `goldens/`           | what each sample must look like, drawn with the fake signature                                |
+| `samples/invoices/`  | the three invoices, as Liro Folio takes them and prints them                                  |
+| `private/`           | **never committed**: the real signature, the samples that show it, and the eUprava-signed PDF |
 
 ## Running it
 

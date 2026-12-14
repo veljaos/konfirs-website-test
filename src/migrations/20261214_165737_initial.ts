@@ -2572,6 +2572,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"completion_needs_test" boolean DEFAULT true,
   	"completion_needs_attendance" boolean DEFAULT false,
   	"final_test_id" integer,
+  	"badge_image_id" integer,
   	"document_kind" "enum_courses_document_kind" DEFAULT 'both',
   	"require_signature" boolean DEFAULT true,
   	"seo_noindex" boolean DEFAULT false,
@@ -2647,6 +2648,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_completion_needs_test" boolean DEFAULT true,
   	"version_completion_needs_attendance" boolean DEFAULT false,
   	"version_final_test_id" integer,
+  	"version_badge_image_id" integer,
   	"version_document_kind" "enum__courses_v_version_document_kind" DEFAULT 'both',
   	"version_require_signature" boolean DEFAULT true,
   	"version_seo_noindex" boolean DEFAULT false,
@@ -3373,6 +3375,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"needs_signature" boolean DEFAULT true,
   	"locale" "enum_certificates_locale" DEFAULT 'sr-Latn',
   	"issued_at" timestamp(3) with time zone,
+  	"badge_status_index" numeric,
+  	"badge_salt" varchar,
+  	"badge_credential" varchar,
+  	"badge_signed" boolean DEFAULT false,
   	"revocation_at" timestamp(3) with time zone,
   	"revocation_reason" varchar,
   	"revocation_by_id" integer,
@@ -3481,6 +3487,23 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"kind" "enum_webauthn_challenges_kind" NOT NULL,
   	"user_id" integer,
   	"expires_at" timestamp(3) with time zone NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "settings_changes_changes" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"field" varchar NOT NULL,
+  	"before" varchar,
+  	"after" varchar
+  );
+  
+  CREATE TABLE "settings_changes" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"where" varchar NOT NULL,
+  	"by_id" integer,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -3938,6 +3961,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"payment_imports_id" integer,
   	"passkeys_id" integer,
   	"webauthn_challenges_id" integer,
+  	"settings_changes_id" integer,
   	"lesson_questions_id" integer,
   	"academy_files_id" integer,
   	"certificate_files_id" integer,
@@ -4451,6 +4475,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "courses" ADD CONSTRAINT "courses_cover_id_media_id_fk" FOREIGN KEY ("cover_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_author_id_authors_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."authors"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_final_test_id_tests_id_fk" FOREIGN KEY ("final_test_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "courses" ADD CONSTRAINT "courses_badge_image_id_media_id_fk" FOREIGN KEY ("badge_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses" ADD CONSTRAINT "courses_seo_og_image_id_media_id_fk" FOREIGN KEY ("seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "courses_locales" ADD CONSTRAINT "courses_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."courses"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_courses_v_version_outcomes" ADD CONSTRAINT "_courses_v_version_outcomes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
@@ -4461,6 +4486,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_cover_id_media_id_fk" FOREIGN KEY ("version_cover_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_author_id_authors_id_fk" FOREIGN KEY ("version_author_id") REFERENCES "public"."authors"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_final_test_id_tests_id_fk" FOREIGN KEY ("version_final_test_id") REFERENCES "public"."tests"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_badge_image_id_media_id_fk" FOREIGN KEY ("version_badge_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v" ADD CONSTRAINT "_courses_v_version_seo_og_image_id_media_id_fk" FOREIGN KEY ("version_seo_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_courses_v_locales" ADD CONSTRAINT "_courses_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_courses_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "course_modules" ADD CONSTRAINT "course_modules_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
@@ -4564,6 +4590,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payment_imports" ADD CONSTRAINT "payment_imports_account_id_bank_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."bank_accounts"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "passkeys" ADD CONSTRAINT "passkeys_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "webauthn_challenges" ADD CONSTRAINT "webauthn_challenges_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "settings_changes_changes" ADD CONSTRAINT "settings_changes_changes_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."settings_changes"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "settings_changes" ADD CONSTRAINT "settings_changes_by_id_users_id_fk" FOREIGN KEY ("by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_lesson_id_lessons_id_fk" FOREIGN KEY ("lesson_id") REFERENCES "public"."lessons"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_course_id_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."courses"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "lesson_questions" ADD CONSTRAINT "lesson_questions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
@@ -4631,6 +4659,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_imports_fk" FOREIGN KEY ("payment_imports_id") REFERENCES "public"."payment_imports"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_passkeys_fk" FOREIGN KEY ("passkeys_id") REFERENCES "public"."passkeys"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_webauthn_challenges_fk" FOREIGN KEY ("webauthn_challenges_id") REFERENCES "public"."webauthn_challenges"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_settings_changes_fk" FOREIGN KEY ("settings_changes_id") REFERENCES "public"."settings_changes"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_lesson_questions_fk" FOREIGN KEY ("lesson_questions_id") REFERENCES "public"."lesson_questions"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_academy_files_fk" FOREIGN KEY ("academy_files_id") REFERENCES "public"."academy_files"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_certificate_files_fk" FOREIGN KEY ("certificate_files_id") REFERENCES "public"."certificate_files"("id") ON DELETE cascade ON UPDATE no action;
@@ -5402,6 +5431,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "courses_cover_idx" ON "courses" USING btree ("cover_id");
   CREATE INDEX "courses_author_idx" ON "courses" USING btree ("author_id");
   CREATE INDEX "courses_final_test_idx" ON "courses" USING btree ("final_test_id");
+  CREATE INDEX "courses_badge_image_idx" ON "courses" USING btree ("badge_image_id");
   CREATE INDEX "courses_seo_seo_og_image_idx" ON "courses" USING btree ("seo_og_image_id");
   CREATE INDEX "courses_updated_at_idx" ON "courses" USING btree ("updated_at");
   CREATE INDEX "courses_created_at_idx" ON "courses" USING btree ("created_at");
@@ -5422,6 +5452,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_courses_v_version_version_cover_idx" ON "_courses_v" USING btree ("version_cover_id");
   CREATE INDEX "_courses_v_version_version_author_idx" ON "_courses_v" USING btree ("version_author_id");
   CREATE INDEX "_courses_v_version_version_final_test_idx" ON "_courses_v" USING btree ("version_final_test_id");
+  CREATE INDEX "_courses_v_version_version_badge_image_idx" ON "_courses_v" USING btree ("version_badge_image_id");
   CREATE INDEX "_courses_v_version_seo_version_seo_og_image_idx" ON "_courses_v" USING btree ("version_seo_og_image_id");
   CREATE INDEX "_courses_v_version_version_updated_at_idx" ON "_courses_v" USING btree ("version_updated_at");
   CREATE INDEX "_courses_v_version_version_created_at_idx" ON "_courses_v" USING btree ("version_created_at");
@@ -5674,6 +5705,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "certificates_course_idx" ON "certificates" USING btree ("course_id");
   CREATE INDEX "certificates_enrolment_idx" ON "certificates" USING btree ("enrolment_id");
   CREATE INDEX "certificates_status_idx" ON "certificates" USING btree ("status");
+  CREATE INDEX "certificates_badge_badge_status_index_idx" ON "certificates" USING btree ("badge_status_index");
   CREATE INDEX "certificates_revocation_revocation_by_idx" ON "certificates" USING btree ("revocation_by_id");
   CREATE INDEX "certificates_replaces_idx" ON "certificates" USING btree ("replaces_id");
   CREATE INDEX "certificates_updated_at_idx" ON "certificates" USING btree ("updated_at");
@@ -5709,6 +5741,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "webauthn_challenges_expires_at_idx" ON "webauthn_challenges" USING btree ("expires_at");
   CREATE INDEX "webauthn_challenges_updated_at_idx" ON "webauthn_challenges" USING btree ("updated_at");
   CREATE INDEX "webauthn_challenges_created_at_idx" ON "webauthn_challenges" USING btree ("created_at");
+  CREATE INDEX "settings_changes_changes_order_idx" ON "settings_changes_changes" USING btree ("_order");
+  CREATE INDEX "settings_changes_changes_parent_id_idx" ON "settings_changes_changes" USING btree ("_parent_id");
+  CREATE INDEX "settings_changes_where_idx" ON "settings_changes" USING btree ("where");
+  CREATE INDEX "settings_changes_by_idx" ON "settings_changes" USING btree ("by_id");
+  CREATE INDEX "settings_changes_updated_at_idx" ON "settings_changes" USING btree ("updated_at");
+  CREATE INDEX "settings_changes_created_at_idx" ON "settings_changes" USING btree ("created_at");
   CREATE INDEX "lesson_questions_lesson_idx" ON "lesson_questions" USING btree ("lesson_id");
   CREATE INDEX "lesson_questions_course_idx" ON "lesson_questions" USING btree ("course_id");
   CREATE INDEX "lesson_questions_user_idx" ON "lesson_questions" USING btree ("user_id");
@@ -5863,6 +5901,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_payment_imports_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_imports_id");
   CREATE INDEX "payload_locked_documents_rels_passkeys_id_idx" ON "payload_locked_documents_rels" USING btree ("passkeys_id");
   CREATE INDEX "payload_locked_documents_rels_webauthn_challenges_id_idx" ON "payload_locked_documents_rels" USING btree ("webauthn_challenges_id");
+  CREATE INDEX "payload_locked_documents_rels_settings_changes_id_idx" ON "payload_locked_documents_rels" USING btree ("settings_changes_id");
   CREATE INDEX "payload_locked_documents_rels_lesson_questions_id_idx" ON "payload_locked_documents_rels" USING btree ("lesson_questions_id");
   CREATE INDEX "payload_locked_documents_rels_academy_files_id_idx" ON "payload_locked_documents_rels" USING btree ("academy_files_id");
   CREATE INDEX "payload_locked_documents_rels_certificate_files_id_idx" ON "payload_locked_documents_rels" USING btree ("certificate_files_id");
@@ -6202,6 +6241,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payment_imports" CASCADE;
   DROP TABLE "passkeys" CASCADE;
   DROP TABLE "webauthn_challenges" CASCADE;
+  DROP TABLE "settings_changes_changes" CASCADE;
+  DROP TABLE "settings_changes" CASCADE;
   DROP TABLE "lesson_questions" CASCADE;
   DROP TABLE "academy_files" CASCADE;
   DROP TABLE "certificate_files" CASCADE;

@@ -28616,6 +28616,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "badge_image_id": {
+          "name": "badge_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "document_kind": {
           "name": "document_kind",
           "type": "enum_courses_document_kind",
@@ -28728,6 +28734,21 @@
           "method": "btree",
           "with": {}
         },
+        "courses_badge_image_idx": {
+          "name": "courses_badge_image_idx",
+          "columns": [
+            {
+              "expression": "badge_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "courses_seo_seo_og_image_idx": {
           "name": "courses_seo_seo_og_image_idx",
           "columns": [
@@ -28822,6 +28843,19 @@
           "tableTo": "tests",
           "columnsFrom": [
             "final_test_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "courses_badge_image_id_media_id_fk": {
+          "name": "courses_badge_image_id_media_id_fk",
+          "tableFrom": "courses",
+          "tableTo": "media",
+          "columnsFrom": [
+            "badge_image_id"
           ],
           "columnsTo": [
             "id"
@@ -29504,6 +29538,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_badge_image_id": {
+          "name": "version_badge_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_document_kind": {
           "name": "version_document_kind",
           "type": "enum__courses_v_version_document_kind",
@@ -29652,6 +29692,21 @@
           "columns": [
             {
               "expression": "version_final_test_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_courses_v_version_version_badge_image_idx": {
+          "name": "_courses_v_version_version_badge_image_idx",
+          "columns": [
+            {
+              "expression": "version_badge_image_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -29844,6 +29899,19 @@
           "tableTo": "tests",
           "columnsFrom": [
             "version_final_test_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_courses_v_version_badge_image_id_media_id_fk": {
+          "name": "_courses_v_version_badge_image_id_media_id_fk",
+          "tableFrom": "_courses_v",
+          "tableTo": "media",
+          "columnsFrom": [
+            "version_badge_image_id"
           ],
           "columnsTo": [
             "id"
@@ -38953,6 +39021,31 @@
           "primaryKey": false,
           "notNull": false
         },
+        "badge_status_index": {
+          "name": "badge_status_index",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "badge_salt": {
+          "name": "badge_salt",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "badge_credential": {
+          "name": "badge_credential",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "badge_signed": {
+          "name": "badge_signed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "revocation_at": {
           "name": "revocation_at",
           "type": "timestamp(3) with time zone",
@@ -39064,6 +39157,21 @@
           "columns": [
             {
               "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "certificates_badge_badge_status_index_idx": {
+          "name": "certificates_badge_badge_status_index_idx",
+          "columns": [
+            {
+              "expression": "badge_status_index",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -40385,6 +40493,220 @@
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.settings_changes_changes": {
+      "name": "settings_changes_changes",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "field": {
+          "name": "field",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "before": {
+          "name": "before",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "after": {
+          "name": "after",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "settings_changes_changes_order_idx": {
+          "name": "settings_changes_changes_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "settings_changes_changes_parent_id_idx": {
+          "name": "settings_changes_changes_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "settings_changes_changes_parent_id_fk": {
+          "name": "settings_changes_changes_parent_id_fk",
+          "tableFrom": "settings_changes_changes",
+          "tableTo": "settings_changes",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.settings_changes": {
+      "name": "settings_changes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "where": {
+          "name": "where",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "by_id": {
+          "name": "by_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "settings_changes_where_idx": {
+          "name": "settings_changes_where_idx",
+          "columns": [
+            {
+              "expression": "where",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "settings_changes_by_idx": {
+          "name": "settings_changes_by_idx",
+          "columns": [
+            {
+              "expression": "by_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "settings_changes_updated_at_idx": {
+          "name": "settings_changes_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "settings_changes_created_at_idx": {
+          "name": "settings_changes_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "settings_changes_by_id_users_id_fk": {
+          "name": "settings_changes_by_id_users_id_fk",
+          "tableFrom": "settings_changes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "by_id"
           ],
           "columnsTo": [
             "id"
@@ -45405,6 +45727,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "settings_changes_id": {
+          "name": "settings_changes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "lesson_questions_id": {
           "name": "lesson_questions_id",
           "type": "integer",
@@ -46003,6 +46331,21 @@
           "columns": [
             {
               "expression": "webauthn_challenges_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_settings_changes_id_idx": {
+          "name": "payload_locked_documents_rels_settings_changes_id_idx",
+          "columns": [
+            {
+              "expression": "settings_changes_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -46664,6 +47007,19 @@
           "tableTo": "webauthn_challenges",
           "columnsFrom": [
             "webauthn_challenges_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_settings_changes_fk": {
+          "name": "payload_locked_documents_rels_settings_changes_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "settings_changes",
+          "columnsFrom": [
+            "settings_changes_id"
           ],
           "columnsTo": [
             "id"
@@ -51208,6 +51564,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "7f3e6acc-8d82-4b44-9f03-52ff6cb2f694",
+  "id": "2e4eb572-04de-47db-b135-658ecc10efa3",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

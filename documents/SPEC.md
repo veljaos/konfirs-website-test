@@ -27,16 +27,16 @@ numbering, signing, verification, invoicing and Open Badges, and prove it with t
 
 ## 1. Who gets what
 
-| Document | Who | Format | Produced by |
-|---|---|---|---|
-| Predračun (proforma) | legal entities and preduzetnici (B2B) | PDF, sr-Latn | liro-folio `invoice.proforma` |
-| Avansna faktura (advance invoice) | B2B buyers **not** registered in SEF | PDF, sr-Latn | liro-folio `invoice.advance` |
-| Konačna faktura (final invoice) | B2B buyers **not** registered in SEF | PDF, sr-Latn | liro-folio `invoice.final` |
-| Advance and final invoice | B2B buyers registered in SEF | UBL e-invoice | SEF API (no PDF from us) |
-| Fiscal receipt | natural persons | fiscal system | **out of scope here**, handled separately |
-| Payment success | everyone | **email only**, no document | backend mailer |
-| Sertifikat (certificate) | every attendee who completed a training | PDF, A4 landscape, signed, plus Open Badge 3.0 | reference/cert_konfirs.py |
-| Potvrda o završenoj obuci (confirmation of completed training) | every attendee who completed a training | PDF, A4 portrait, signed | reference/potvrda_konfirs.py |
+| Document                                                       | Who                                     | Format                                         | Produced by                               |
+| -------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
+| Predračun (proforma)                                           | legal entities and preduzetnici (B2B)   | PDF, sr-Latn                                   | liro-folio `invoice.proforma`             |
+| Avansna faktura (advance invoice)                              | B2B buyers **not** registered in SEF    | PDF, sr-Latn                                   | liro-folio `invoice.advance`              |
+| Konačna faktura (final invoice)                                | B2B buyers **not** registered in SEF    | PDF, sr-Latn                                   | liro-folio `invoice.final`                |
+| Advance and final invoice                                      | B2B buyers registered in SEF            | UBL e-invoice                                  | SEF API (no PDF from us)                  |
+| Fiscal receipt                                                 | natural persons                         | fiscal system                                  | **out of scope here**, handled separately |
+| Payment success                                                | everyone                                | **email only**, no document                    | backend mailer                            |
+| Sertifikat (certificate)                                       | every attendee who completed a training | PDF, A4 landscape, signed, plus Open Badge 3.0 | reference/cert_konfirs.py                 |
+| Potvrda o završenoj obuci (confirmation of completed training) | every attendee who completed a training | PDF, A4 portrait, signed                       | reference/potvrda_konfirs.py              |
 
 There is no printed edition of anything. There is no "potvrda o realizovanom plaćanju"
 document; payment is confirmed by email only (section 10).
@@ -105,7 +105,7 @@ original), `sr-Cyrl` and `en`. Invoices are `sr-Latn` only.
   override `nameCyrl` for names that do not transliterate cleanly (foreign names). The
   `en` version prints the Latin name unchanged.
 - **Grammatical gender.** Serbian verbs agree with the attendee: `uspešno je završila
-  obuku` and `uspešno je završio obuku` (Cyrillic: `завршила`, `завршио`). Store
+obuku` and `uspešno je završio obuku` (Cyrillic: `завршила`, `завршио`). Store
   `grammaticalGender: "f" | "m"` per attendee and ask for it at enrollment. English has
   no agreement.
 - **Course title.** Store `title.sr` and `title.en` per course. `sr-Cyrl` is
@@ -137,11 +137,11 @@ takes a data object, and a CLI for tests. Do not change geometry, colors, fonts 
 Fonts are self-hosted (Fontsource packages, all SIL OFL). Never load fonts from a CDN at
 render time. Wait for `document.fonts.ready` before printing.
 
-| Document | Language | Text font | Mono font |
-|---|---|---|---|
-| Certificate | sr-Latn, en | Space Grotesk 300 to 600 | Space Mono 400 |
-| Certificate | sr-Cyrl | Commissioner 300 to 600 (Space Grotesk has no Cyrillic) | JetBrains Mono 400 |
-| Confirmation | all | Noto Sans 400 to 700 | Noto Sans Mono 400 |
+| Document     | Language    | Text font                                               | Mono font          |
+| ------------ | ----------- | ------------------------------------------------------- | ------------------ |
+| Certificate  | sr-Latn, en | Space Grotesk 300 to 600                                | Space Mono 400     |
+| Certificate  | sr-Cyrl     | Commissioner 300 to 600 (Space Grotesk has no Cyrillic) | JetBrains Mono 400 |
+| Confirmation | all         | Noto Sans 400 to 700                                    | Noto Sans Mono 400 |
 
 ### 4.2 Certificate (Sertifikat), design "Spektar", violet
 
@@ -153,7 +153,7 @@ A4 landscape, 297 × 210 mm. Golden samples: `private/samples/certificate/`.
   language's AKADEMIJA word under it, spread to exactly the wordmark's width. Rule from
   the brand: the wordmark and the Konfirs symbol never appear together.
 - Content top to bottom on the left: title (`Sertifikat`), subtitle (`o završenoj
-  obuci`), lead label, attendee name, completion line, course title (violet), detail
+obuci`), lead label, attendee name, completion line, course title (violet), detail
   line, data panel (issued place and date, SHA-256 fingerprint in two lines of 32 hex
   characters), signature line with the hand signature crossing the line and the name,
   then the name and role `direktor`.
@@ -202,9 +202,17 @@ it. The reference computes it from a `|`-joined string. For production, compute 
 the **canonical JSON** (RFC 8785, JCS) of the document's printed data:
 
 ```json
-{"type":"certificate","lang":"sr-Latn","number":"KA-C86A-K842-06FX-4VTR",
- "name":"Jelena Marković","course":"Čitanje bilansa za vlasnike",
- "completedOn":"2026-12-10","durationHours":3,"place":"Beograd","issuedOn":"2026-12-10"}
+{
+  "type": "certificate",
+  "lang": "sr-Latn",
+  "number": "KA-C86A-K842-06FX-4VTR",
+  "name": "Jelena Marković",
+  "course": "Čitanje bilansa za vlasnike",
+  "completedOn": "2026-12-10",
+  "durationHours": 3,
+  "place": "Beograd",
+  "issuedOn": "2026-12-10"
+}
 ```
 
 Store the canonical JSON and the hash with the document. The verification page shows the
@@ -238,9 +246,9 @@ e.g. KA-C86A-K842-06FX-4VTR
 
 Invoices need sequential numbers by law, so they do not use the HMAC scheme.
 
-| Series | Format | Example |
-|---|---|---|
-| Predračun | `KA-P-YYYY-NNNNNN` | `KA-P-2026-000001` |
+| Series          | Format             | Example            |
+| --------------- | ------------------ | ------------------ |
+| Predračun       | `KA-P-YYYY-NNNNNN` | `KA-P-2026-000001` |
 | Avansna faktura | `KA-A-YYYY-NNNNNN` | `KA-A-2026-000001` |
 | Konačna faktura | `KA-F-YYYY-NNNNNN` | `KA-F-2026-000001` |
 
@@ -356,10 +364,19 @@ Shape of the credential (values from the sample certificate):
   "credentialSubject": {
     "type": ["AchievementSubject"],
     "identifier": [
-      {"type": "IdentityObject", "identityType": "name", "hashed": false,
-       "identityHash": "Jelena Marković"},
-      {"type": "IdentityObject", "identityType": "emailAddress", "hashed": true,
-       "identityHash": "sha256$<hex of sha256(email + salt)>", "salt": "<random>"}
+      {
+        "type": "IdentityObject",
+        "identityType": "name",
+        "hashed": false,
+        "identityHash": "Jelena Marković"
+      },
+      {
+        "type": "IdentityObject",
+        "identityType": "emailAddress",
+        "hashed": true,
+        "identityHash": "sha256$<hex of sha256(email + salt)>",
+        "salt": "<random>"
+      }
     ],
     "achievement": {
       "id": "https://akademija.konfirs.com/obuke/citanje-bilansa-za-vlasnike",
@@ -367,9 +384,11 @@ Shape of the credential (values from the sample certificate):
       "achievementType": "Course",
       "name": "Čitanje bilansa za vlasnike",
       "description": "Obuka Konfirs Akademije u trajanju od 3 časa.",
-      "criteria": {"narrative": "Polaznik je prisustvovao celoj obuci."},
-      "image": {"id": "https://akademija.konfirs.com/bedzevi/citanje-bilansa-za-vlasnike.png",
-                "type": "Image"}
+      "criteria": { "narrative": "Polaznik je prisustvovao celoj obuci." },
+      "image": {
+        "id": "https://akademija.konfirs.com/bedzevi/citanje-bilansa-za-vlasnike.png",
+        "type": "Image"
+      }
     }
   },
   "credentialStatus": {
@@ -379,7 +398,7 @@ Shape of the credential (values from the sample certificate):
     "statusListIndex": "94567",
     "statusListCredential": "https://akademija.konfirs.com/status/1"
   },
-  "proof": {"type": "DataIntegrityProof", "cryptosuite": "eddsa-rdfc-2022", "...": "..."}
+  "proof": { "type": "DataIntegrityProof", "cryptosuite": "eddsa-rdfc-2022", "...": "..." }
 }
 ```
 
@@ -435,12 +454,12 @@ outputs: `public/samples/invoices/*.json` and `*.pdf`, built by `reference/finan
 - Logo: `assets/logo-akademija.svg` (wordmark + AKADEMIJA, outlines only, no text
   element, so it renders the same everywhere).
 - Footer: `Konfirs d.o.o. Beograd · Konfirs Akademija · MB: 22026429 · PIB: 114457216 ·
-  office@konfirs.com`.
+office@konfirs.com`.
 - Seller block: name, address, PIB, MB, the Akademija's current account, email.
   **The account in the samples, `340-0000011112222-30`, is a placeholder.** The real one
   comes from configuration (section 13).
 - Predračun: second page with the NBS IPS QR (`K:PR|V:01|C:1|R:<18 digits>|N:Konfirs
-  d.o.o. Beograd|I:RSD<amount>|SF:221|S:Predracun <number>|RO:97<reference>`). The
+d.o.o. Beograd|I:RSD<amount>|SF:221|S:Predracun <number>|RO:97<reference>`). The
   engine validates the IPS payload against the NBS annex and names the wrong field.
 - Avansna faktura: second page `kind: "received"` with "Avans primljen" and the payment
   history.
@@ -481,7 +500,6 @@ A block is done when all of this passes in CI:
 ## 13. Open questions for Veljko
 
 All six are answered in `AGENT-ROUND-5.md` §7.
-
 
 Do not guess these; ask when you reach them, and build everything else meanwhile.
 
