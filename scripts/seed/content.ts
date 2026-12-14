@@ -581,10 +581,10 @@ async function seedCalculators(payload: Payload): Promise<void> {
       name: 'Paušalni porez',
       kind: 'pausalni-porez',
       description:
-        'Procena mesečne obaveze paušalca po delatnosti i opštini. Rešenje Poreske uprave je ono što važi, ovo je procena.',
+        'Procena mesečne obaveze paušalca po delatnosti. Rešenje Poreske uprave je ono što važi, ovo je procena.',
       assumptions: [
-        'Osnovica se računa po polaznoj osnovici za delatnost i koeficijentu opštine.',
-        'Procena ne uključuje eventualna umanjenja za prvu godinu.',
+        'Osnovica se računa po polaznoj osnovici za delatnost i koeficijentima koji su upisani u adminu.',
+        'Uredba osnovicu izvodi iz podataka opštine, pa procena odstupa od rešenja.',
       ],
     },
     {

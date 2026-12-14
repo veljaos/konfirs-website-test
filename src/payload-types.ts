@@ -6152,22 +6152,26 @@ export interface CalculatorParameter {
            */
           revenueLimit?: number | null;
           /**
-           * Uredba o bližim uslovima, kriterijumima i elementima za paušalno oporezivanje: grupe opština i njihovi koeficijenti.
+           * Koeficijenti kojima se množi polazna osnovica, iz Uredbe o paušalnom oporezivanju koja je na snazi: po zoni, po vremenu od registracije, po godinama života i ostali. Upisujete koliko ih ima, kako se zovu i koliko iznose. Kalkulator nudi tačno ono što ovde stoji.
            */
-          municipalityGroups?:
+          coefficients?:
             | {
                 /**
-                 * Oznaka grupe iz Uredbe, na primer I, II, III ili IV.
+                 * Kratka oznaka bez razmaka, na primer zona-1 ili do-12-meseci. Po njoj kalkulator pamti izbor.
                  */
-                group: string;
+                key: string;
                 /**
-                 * Koeficijent grupe iz Uredbe.
+                 * Kako piše u kalkulatoru, rečima.
                  */
-                coefficient: number;
+                label: string;
                 /**
-                 * Po jedna opština u redu.
+                 * Množilac, na primer 1,1 ili 0,85.
                  */
-                municipalities?: string | null;
+                value: number;
+                /**
+                 * Član uredbe iz kog je, ako želite da zapišete.
+                 */
+                note?: string | null;
                 id?: string | null;
               }[]
             | null;
@@ -6208,16 +6212,22 @@ export interface CalculatorParameter {
           minimumCapital?: number | null;
         };
         /**
-         * Sve što kalkulatoru treba, a još nema svoje polje.
+         * Bilo koji godišnji broj koji nema svoje polje iznad: upišete mu ključ, naziv i iznos i on postoji, bez izmene koda. Kalkulator ga traži po ključu.
          */
-        raw?:
+        values?:
           | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
+              /**
+               * Kratka oznaka bez razmaka, po kojoj ga kod traži.
+               */
+              key: string;
+              label: string;
+              value: number;
+              /**
+               * Propis iz kog je, ako želite da zapišete.
+               */
+              note?: string | null;
+              id?: string | null;
+            }[]
           | null;
         id?: string | null;
       }[]
@@ -6497,12 +6507,13 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
           | T
           | {
               revenueLimit?: T;
-              municipalityGroups?:
+              coefficients?:
                 | T
                 | {
-                    group?: T;
-                    coefficient?: T;
-                    municipalities?: T;
+                    key?: T;
+                    label?: T;
+                    value?: T;
+                    note?: T;
                     id?: T;
                   };
               activityCoefficients?:
@@ -6522,7 +6533,15 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
               sealAndBank?: T;
               minimumCapital?: T;
             };
-        raw?: T;
+        values?:
+          | T
+          | {
+              key?: T;
+              label?: T;
+              value?: T;
+              note?: T;
+              id?: T;
+            };
         id?: T;
       };
   updatedAt?: T;

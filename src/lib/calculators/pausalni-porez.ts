@@ -4,19 +4,22 @@ import type { YearParameters } from './parameters';
  * The flat-tax entrepreneur's monthly bill, and how much turnover is left
  * before the regime is lost.
  *
- * The base is the activity's starting base adjusted by the municipality
- * group. The decree behind it (Uredba o bližim uslovima, kriterijumima i
- * elementima za paušalno oporezivanje) carries further coefficients for years
- * in business and for the age of the entrepreneur; those are not applied here
- * and the result says so, because an estimate that pretends to be a tax
- * assessment is worse than one that admits what it left out.
+ * The base is the activity's starting base, multiplied by whichever
+ * coefficients the parameters carry and the caller chose. The decree behind
+ * it (Uredba o bližim uslovima, kriterijumima i elementima za paušalno
+ * oporezivanje) works out the starting base from the municipality's own
+ * figures and then multiplies by coefficients for the zone, for years in
+ * business and for the age of the entrepreneur. Which of those exist is not
+ * decided here: they are rows in the admin, and this applies what it is
+ * given. The result says what it left out, because an estimate that pretends
+ * to be a tax assessment is worse than one that admits it.
  */
 
 export interface FlatTaxInput {
   /** Activity code as listed in the parameters. */
   activityCode: string;
-  /** Municipality group, I to IV. */
-  municipalityGroup: string;
+  /** Keys of the coefficients to apply, as the parameters name them. */
+  coefficientKeys?: string[];
   /** Turnover so far this year, for the limit counter. */
   revenueSoFar?: number;
 }
@@ -40,7 +43,9 @@ export interface FlatTaxResult {
   };
   /** Message keys under `calc.assumptions`, not sentences. See lib/calculators/README. */
   assumptions: string[];
-  found: { activity: boolean; group: boolean };
+  /** The coefficients that were actually applied, by key. */
+  applied: string[];
+  found: { activity: boolean };
 }
 
 const round = (value: number): number => Math.round(value);
@@ -48,9 +53,17 @@ const round = (value: number): number => Math.round(value);
 export function calculateFlatTax(input: FlatTaxInput, parameters: YearParameters): FlatTaxResult {
   const { flatTax } = parameters;
   const activity = flatTax.activities.find((entry) => entry.code === input.activityCode);
-  const group = flatTax.municipalityGroups.find((entry) => entry.group === input.municipalityGroup);
+  const chosen = (input.coefficientKeys ?? [])
+    .map((key) => flatTax.coefficients.find((entry) => entry.key === key))
+    .filter((entry): entry is (typeof flatTax.coefficients)[number] => Boolean(entry));
 
-  const base = (activity?.startingBase ?? 0) * (group?.coefficient ?? 1);
+  // The decree says the coefficients multiply, and that their product is
+  // never below one half.
+  const multiplier = Math.max(
+    0.5,
+    chosen.reduce((carried, entry) => carried * entry.value, 1),
+  );
+  const base = (activity?.startingBase ?? 0) * multiplier;
   const incomeTax = (base * flatTax.incomeTaxRate) / 100;
   const pension = (base * flatTax.pensionRate) / 100;
   const health = (base * flatTax.healthRate) / 100;
@@ -74,6 +87,7 @@ export function calculateFlatTax(input: FlatTaxInput, parameters: YearParameters
       exceeded: remaining < 0,
     },
     assumptions: ['flatTaxBase', 'flatTaxNoAgeCoefficients', 'flatTaxNoChamberFee'],
-    found: { activity: Boolean(activity), group: Boolean(group) },
+    applied: chosen.map((entry) => entry.key),
+    found: { activity: Boolean(activity) },
   };
 }

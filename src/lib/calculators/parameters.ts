@@ -38,9 +38,20 @@ export interface VatParameters {
   reducedRate: number;
 }
 
-export interface FlatTaxGroup {
-  group: string;
-  coefficient: number;
+/**
+ * A multiplier on the starting base, as the decree in force defines it.
+ *
+ * It is a list rather than a shape because the decree is rewritten: the one
+ * before 2020 sorted activities into groups with a percentage each, the one
+ * after it multiplies by zone, by years in business and by the age of the
+ * entrepreneur. Whatever the current one has, somebody types in, and the
+ * calculator offers exactly what is there.
+ */
+export interface FlatTaxCoefficient {
+  key: string;
+  label: string;
+  value: number;
+  note?: string;
 }
 
 export interface FlatTaxActivity {
@@ -56,7 +67,7 @@ export interface FlatTaxParameters {
   incomeTaxRate: number;
   pensionRate: number;
   healthRate: number;
-  municipalityGroups: FlatTaxGroup[];
+  coefficients: FlatTaxCoefficient[];
   activities: FlatTaxActivity[];
 }
 
@@ -65,6 +76,14 @@ export interface FormationParameters {
   aprFeeEntrepreneur: number;
   sealAndBank: number;
   minimumCapital: number;
+}
+
+/** Any yearly figure that has no field of its own, by key. */
+export interface NamedValue {
+  key: string;
+  label: string;
+  value: number;
+  note?: string;
 }
 
 export interface YearParameters {
@@ -81,6 +100,8 @@ export interface YearParameters {
   vat: VatParameters;
   flatTax: FlatTaxParameters;
   formation: FormationParameters;
+  /** Everything the admin added that no calculator reads by name yet. */
+  values: NamedValue[];
 }
 
 const SALARY_2026: SalaryParameters = {
@@ -106,12 +127,10 @@ const FLAT_TAX_2026: FlatTaxParameters = {
   incomeTaxRate: 10,
   pensionRate: 24,
   healthRate: 10.3,
-  municipalityGroups: [
-    { group: 'I', coefficient: 1.0 },
-    { group: 'II', coefficient: 0.9 },
-    { group: 'III', coefficient: 0.8 },
-    { group: 'IV', coefficient: 0.7 },
-  ],
+  // Empty on purpose: the coefficients of the decree in force are typed in
+  // the admin, year by year. The fallback carries none rather than carrying
+  // the ones of a decree that was replaced in 2020.
+  coefficients: [],
   activities: [
     { code: '62.01', label: 'Programiranje', startingBase: 103_000 },
     { code: '69.20', label: 'Računovodstvo', startingBase: 72_000 },
@@ -139,6 +158,7 @@ export const BUNDLED_PARAMETERS: YearParameters[] = [
     vat: VAT_2026,
     flatTax: FLAT_TAX_2026,
     formation: FORMATION_2026,
+    values: [],
   },
   {
     // Carried over from 2026 and awaiting the 2027 table.
@@ -149,6 +169,7 @@ export const BUNDLED_PARAMETERS: YearParameters[] = [
     vat: VAT_2026,
     flatTax: FLAT_TAX_2026,
     formation: FORMATION_2026,
+    values: [],
   },
 ];
 

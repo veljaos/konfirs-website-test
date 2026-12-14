@@ -704,9 +704,9 @@
     },
     "flatTax": {
       "activity": "Activity",
-      "group": "Municipality group",
-      "groupHint": "The group the municipality is classified in. If you do not know, write to us and we will check.",
-      "groupOption": "{group} · coefficient {coefficient}",
+      "group": "Coefficients",
+      "groupHint": "The decree multiplies the starting base by coefficients: for the zone, for years in business and for age. Tick the ones that apply to you. If you do not know, write to us and we will check.",
+      "groupOption": "{group} · {coefficient}",
       "revenue": "Revenue since the start of the year",
       "revenueHint": "For the limit counter. Leave it empty if you do not know.",
       "resultMonthly": "Monthly, in total",

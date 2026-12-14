@@ -36,37 +36,74 @@
     {
       "case": "Net back to gross",
       "net": 72942,
-      "expect": { "gross": 100000 }
-    }
-  ],
-  "flatTax": [
-    {
-      "case": "Programming, municipality group I",
-      "activityCode": "62.01",
-      "municipalityGroup": "I",
       "expect": {
-        "base": 103000,
-        "incomeTax": 10300,
-        "pension": 24720,
-        "health": 10609,
-        "monthlyTotal": 45629,
-        "yearlyTotal": 547548
+        "gross": 100000
       }
-    },
-    {
-      "case": "Programming, municipality group IV",
-      "activityCode": "62.01",
-      "municipalityGroup": "IV",
-      "expect": { "base": 72100, "monthlyTotal": 31940 }
-    },
-    {
-      "case": "The limit counter",
-      "activityCode": "69.20",
-      "municipalityGroup": "II",
-      "revenueSoFar": 4500000,
-      "expect": { "remaining": 1500000, "exceeded": false }
     }
   ],
+  "flatTax": {
+    "note": "Koeficijenti nisu u kodu: ovo su primeri kakve Veljko upisuje u admin, da bi se proverilo da se množe i da proizvod ne pada ispod 0,5.",
+    "coefficients": [
+      {
+        "key": "zona-1",
+        "label": "Prva zona",
+        "value": 1.1
+      },
+      {
+        "key": "do-12-meseci",
+        "label": "Do 12 meseci od registracije",
+        "value": 0.8
+      },
+      {
+        "key": "stari-zanati",
+        "label": "Stari zanati",
+        "value": 0.5
+      }
+    ],
+    "cases": [
+      {
+        "case": "Programiranje, bez koeficijenata",
+        "activityCode": "62.01",
+        "coefficientKeys": [],
+        "expect": {
+          "base": 103000,
+          "incomeTax": 10300,
+          "pension": 24720,
+          "health": 10609,
+          "monthlyTotal": 45629,
+          "yearlyTotal": 547548
+        }
+      },
+      {
+        "case": "Programiranje, prva zona i prvih 12 meseci",
+        "activityCode": "62.01",
+        "coefficientKeys": ["zona-1", "do-12-meseci"],
+        "expect": {
+          "base": 90640,
+          "monthlyTotal": 40154,
+          "yearlyTotal": 481842
+        }
+      },
+      {
+        "case": "Proizvod koeficijenata ne pada ispod 0,5",
+        "activityCode": "62.01",
+        "coefficientKeys": ["stari-zanati", "do-12-meseci"],
+        "expect": {
+          "base": 51500
+        }
+      },
+      {
+        "case": "Brojač limita",
+        "activityCode": "69.20",
+        "coefficientKeys": [],
+        "revenueSoFar": 4500000,
+        "expect": {
+          "remaining": 1500000,
+          "exceeded": false
+        }
+      }
+    ]
+  },
   "vatThreshold": [
     {
       "case": "Three million over five months",
@@ -84,7 +121,11 @@
       "case": "Already over the threshold",
       "revenueSoFar": 9000000,
       "monthsElapsed": 10,
-      "expect": { "alreadyOver": true, "remaining": 0, "monthsUntilThreshold": 0 }
+      "expect": {
+        "alreadyOver": true,
+        "remaining": 0,
+        "monthsUntilThreshold": 0
+      }
     }
   ],
   "firstYear": [
@@ -106,7 +147,6 @@
       "startMonth": 1,
       "accountingFee": 6000,
       "activityCode": "62.01",
-      "municipalityGroup": "I",
       "expect": {
         "monthsCounted": 12,
         "oneOffTotal": 6200,
@@ -120,7 +160,6 @@
       "case": "150.000 a month, employed elsewhere, programming",
       "monthlyRevenue": 150000,
       "activityCode": "62.01",
-      "municipalityGroup": "I",
       "employedElsewhere": true,
       "accountingFee": 4000,
       "expect": {

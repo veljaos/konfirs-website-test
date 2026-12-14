@@ -16,7 +16,7 @@ export interface SideActivityInput {
   monthlyCosts?: number;
   /** For the flat-tax option. */
   activityCode: string;
-  municipalityGroup: string;
+  coefficientKeys?: string[];
   /** The person already pays full contributions through employment. */
   employedElsewhere: boolean;
   /** Bookkeeping fee per month, if any. */
@@ -77,7 +77,7 @@ export function calculateSideActivity(
   const accountingFee = Math.max(0, input.accountingFee ?? 0);
 
   const flat = calculateFlatTax(
-    { activityCode: input.activityCode, municipalityGroup: input.municipalityGroup },
+    { activityCode: input.activityCode, coefficientKeys: input.coefficientKeys },
     parameters,
   );
 

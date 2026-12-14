@@ -1784,3 +1784,23 @@ position in a list of lessons.
 A test reads the collection files and fails when a field name is missing
 from the dictionary. That is the point of it: a new field is in Serbian
 before it is in the admin.
+
+## A yearly figure is a row in the admin, never a shape in the code
+
+The flat-tax part of the calculator parameters was built as four groups of
+municipalities with a coefficient each. That is how the decree worked until 2020. The one in force since then computes the starting base from the
+municipality's own average wage, its number of employees and its population,
+and then multiplies by coefficients for the zone, for how long the business
+has been registered and for the age of the entrepreneur. Four roman numerals
+carved into the code could not hold that, and will not hold whatever comes
+next either.
+
+So the groups are gone and what replaced them is a table: a key, a name and
+a value, as many rows as the decree has. The calculator offers exactly what
+is in the table, multiplies what the visitor ticks, and keeps the product at
+or above one half, which is the floor the decree sets. With no rows it shows
+no choice at all and reckons with the starting base alone.
+
+The same rule now covers anything else: "Ostale vrednosti" takes a key, a
+name and a number, so a yearly figure that has no field yet is a row in the
+admin rather than a deploy.

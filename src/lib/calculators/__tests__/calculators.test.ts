@@ -64,46 +64,66 @@ describe('salary', () => {
 });
 
 describe('flat tax', () => {
-  const [groupOne, groupFour, limit] = fixtures.flatTax;
+  // The coefficients are rows in the admin, not in the code, so the test
+  // puts in the ones it means to try, exactly as somebody would type them.
+  const withCoefficients = {
+    ...parameters,
+    flatTax: { ...parameters.flatTax, coefficients: fixtures.flatTax.coefficients },
+  };
+  const [plain, zoneAndYear, floored, limit] = fixtures.flatTax.cases;
 
-  it('computes the monthly bill for group I', () => {
+  it('computes the monthly bill from the starting base alone', () => {
     const result = calculateFlatTax(
-      { activityCode: groupOne!.activityCode, municipalityGroup: groupOne!.municipalityGroup },
-      parameters,
+      { activityCode: plain!.activityCode, coefficientKeys: plain!.coefficientKeys },
+      withCoefficients,
     );
-    expect(result.base).toBe(groupOne!.expect.base);
-    expect(result.incomeTax).toBe(groupOne!.expect.incomeTax);
-    expect(result.pension).toBe(groupOne!.expect.pension);
-    expect(result.health).toBe(groupOne!.expect.health);
-    expect(result.monthlyTotal).toBe(groupOne!.expect.monthlyTotal);
-    expect(result.yearlyTotal).toBe(groupOne!.expect.yearlyTotal);
+    expect(result.base).toBe(plain!.expect.base);
+    expect(result.incomeTax).toBe(plain!.expect.incomeTax);
+    expect(result.pension).toBe(plain!.expect.pension);
+    expect(result.health).toBe(plain!.expect.health);
+    expect(result.monthlyTotal).toBe(plain!.expect.monthlyTotal);
+    expect(result.yearlyTotal).toBe(plain!.expect.yearlyTotal);
   });
 
-  it('applies the municipality coefficient', () => {
+  it('multiplies the coefficients that were chosen', () => {
     const result = calculateFlatTax(
-      { activityCode: groupFour!.activityCode, municipalityGroup: groupFour!.municipalityGroup },
-      parameters,
+      { activityCode: zoneAndYear!.activityCode, coefficientKeys: zoneAndYear!.coefficientKeys },
+      withCoefficients,
     );
-    expect(result.base).toBe(groupFour!.expect.base);
-    expect(result.monthlyTotal).toBe(groupFour!.expect.monthlyTotal);
+    expect(result.base).toBe(zoneAndYear!.expect.base);
+    expect(result.monthlyTotal).toBe(zoneAndYear!.expect.monthlyTotal);
+    expect(result.yearlyTotal).toBe(zoneAndYear!.expect.yearlyTotal);
+    expect(result.applied).toEqual(zoneAndYear!.coefficientKeys);
+  });
+
+  it('never takes the product below one half, as the decree says', () => {
+    const result = calculateFlatTax(
+      { activityCode: floored!.activityCode, coefficientKeys: floored!.coefficientKeys },
+      withCoefficients,
+    );
+    expect(result.base).toBe(floored!.expect.base);
   });
 
   it('counts what is left of the turnover limit', () => {
     const result = calculateFlatTax(
       {
         activityCode: limit!.activityCode,
-        municipalityGroup: limit!.municipalityGroup,
+        coefficientKeys: limit!.coefficientKeys,
         revenueSoFar: limit!.revenueSoFar,
       },
-      parameters,
+      withCoefficients,
     );
     expect(result.limit.remaining).toBe(limit!.expect.remaining);
     expect(result.limit.exceeded).toBe(limit!.expect.exceeded);
   });
 
-  it('says when an activity or a group was not found', () => {
-    const result = calculateFlatTax({ activityCode: 'nope', municipalityGroup: 'IX' }, parameters);
-    expect(result.found).toEqual({ activity: false, group: false });
+  it('says when the activity was not found, and ignores a coefficient nobody wrote', () => {
+    const result = calculateFlatTax(
+      { activityCode: 'nope', coefficientKeys: ['nema-ga'] },
+      withCoefficients,
+    );
+    expect(result.found).toEqual({ activity: false });
+    expect(result.applied).toEqual([]);
     expect(result.base).toBe(0);
   });
 });
@@ -163,7 +183,6 @@ describe('first year', () => {
         startMonth: pausal!.startMonth,
         accountingFee: pausal!.accountingFee,
         activityCode: pausal!.activityCode,
-        municipalityGroup: pausal!.municipalityGroup,
       },
       parameters,
     );
@@ -182,7 +201,6 @@ describe('side activity', () => {
       {
         monthlyRevenue: example!.monthlyRevenue,
         activityCode: example!.activityCode,
-        municipalityGroup: example!.municipalityGroup,
         employedElsewhere: example!.employedElsewhere,
         accountingFee: example!.accountingFee,
       },
@@ -199,7 +217,6 @@ describe('side activity', () => {
       {
         monthlyRevenue: 150_000,
         activityCode: '62.01',
-        municipalityGroup: 'I',
         employedElsewhere: true,
       },
       parameters,
@@ -208,7 +225,6 @@ describe('side activity', () => {
       {
         monthlyRevenue: 150_000,
         activityCode: '62.01',
-        municipalityGroup: 'I',
         employedElsewhere: false,
       },
       parameters,

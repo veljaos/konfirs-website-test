@@ -704,9 +704,9 @@
     },
     "flatTax": {
       "activity": "Delatnost",
-      "group": "Grupa opštine",
-      "groupHint": "Grupa u koju je opština razvrstana. Ako ne znate, pišite nam i proverićemo.",
-      "groupOption": "{group} · koeficijent {coefficient}",
+      "group": "Koeficijenti",
+      "groupHint": "Uredba množi polaznu osnovicu koeficijentima: po zoni, po vremenu od registracije i po godinama. Izaberite one koji važe za Vas. Ako ne znate, pišite nam i proverićemo.",
+      "groupOption": "{group} · {coefficient}",
       "revenue": "Promet od početka godine",
       "revenueHint": "Za brojač limita. Ostavite prazno ako ne znate.",
       "resultMonthly": "Mesečno, ukupno",

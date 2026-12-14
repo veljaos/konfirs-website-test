@@ -16,6 +16,13 @@ import { dayOnlyField } from '../fields/day';
  * The acts are named, never the figures: a number nobody has confirmed stays
  * out of the code.
  *
+ * Nothing here is a fixed shape beyond what a calculator actually reads by
+ * name. The coefficients of the flat-tax decree are a table you fill in, not
+ * four groups somebody carved into the code, because the decree has been
+ * rewritten before and will be again; and anything with no field at all goes
+ * into "Ostale vrednosti" with a key of its own. A new yearly figure is a row
+ * in the admin, never a deploy.
+ *
  * The 2027 figures are Veljko's to confirm; the seeded row is marked as not
  * yet confirmed so nothing quotes it as settled.
  */
@@ -164,30 +171,44 @@ export const CalculatorParameters: GlobalConfig = {
               },
             },
             {
-              name: 'municipalityGroups',
+              name: 'coefficients',
               type: 'array',
-              labels: { singular: 'Grupa opština', plural: 'Grupe opština' },
+              labels: { singular: 'Koeficijent', plural: 'Koeficijenti' },
               admin: {
                 description:
-                  'Uredba o bližim uslovima, kriterijumima i elementima za paušalno oporezivanje: grupe opština i njihovi koeficijenti.',
+                  'Koeficijenti kojima se množi polazna osnovica, iz Uredbe o paušalnom oporezivanju koja je na snazi: po zoni, po vremenu od registracije, po godinama života i ostali. Upisujete koliko ih ima, kako se zovu i koliko iznose. Kalkulator nudi tačno ono što ovde stoji.',
               },
               fields: [
                 {
-                  name: 'group',
+                  name: 'key',
                   type: 'text',
                   required: true,
-                  admin: { description: 'Oznaka grupe iz Uredbe, na primer I, II, III ili IV.' },
+                  label: 'Ključ',
+                  admin: {
+                    description:
+                      'Kratka oznaka bez razmaka, na primer zona-1 ili do-12-meseci. Po njoj kalkulator pamti izbor.',
+                  },
                 },
                 {
-                  name: 'coefficient',
+                  name: 'label',
+                  type: 'text',
+                  required: true,
+                  localized: true,
+                  label: 'Naziv',
+                  admin: { description: 'Kako piše u kalkulatoru, rečima.' },
+                },
+                {
+                  name: 'value',
                   type: 'number',
                   required: true,
-                  admin: { description: 'Koeficijent grupe iz Uredbe.' },
+                  label: 'Vrednost',
+                  admin: { description: 'Množilac, na primer 1,1 ili 0,85.' },
                 },
                 {
-                  name: 'municipalities',
-                  type: 'textarea',
-                  admin: { description: 'Po jedna opština u redu.' },
+                  name: 'note',
+                  type: 'text',
+                  label: 'Napomena',
+                  admin: { description: 'Član uredbe iz kog je, ako želite da zapišete.' },
                 },
               ],
             },
@@ -261,9 +282,31 @@ export const CalculatorParameters: GlobalConfig = {
           ],
         },
         {
-          name: 'raw',
-          type: 'json',
-          admin: { description: 'Sve što kalkulatoru treba, a još nema svoje polje.' },
+          name: 'values',
+          type: 'array',
+          label: 'Ostale vrednosti za ovu godinu',
+          labels: { singular: 'Vrednost', plural: 'Vrednosti' },
+          admin: {
+            description:
+              'Bilo koji godišnji broj koji nema svoje polje iznad: upišete mu ključ, naziv i iznos i on postoji, bez izmene koda. Kalkulator ga traži po ključu.',
+          },
+          fields: [
+            {
+              name: 'key',
+              type: 'text',
+              required: true,
+              label: 'Ključ',
+              admin: { description: 'Kratka oznaka bez razmaka, po kojoj ga kod traži.' },
+            },
+            { name: 'label', type: 'text', required: true, localized: true, label: 'Naziv' },
+            { name: 'value', type: 'number', required: true, label: 'Vrednost' },
+            {
+              name: 'note',
+              type: 'text',
+              label: 'Napomena',
+              admin: { description: 'Propis iz kog je, ako želite da zapišete.' },
+            },
+          ],
         },
       ],
     },

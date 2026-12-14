@@ -30,7 +30,6 @@ export function FirstYearCalculator({ parameters, sendResult }: CalculatorProps)
     month: '1',
     fee: '12000',
     activity: parameters.flatTax.activities[0]?.code ?? '',
-    group: parameters.flatTax.municipalityGroups[0]?.group ?? 'I',
     salary: '',
   });
 
@@ -42,7 +41,6 @@ export function FirstYearCalculator({ parameters, sendResult }: CalculatorProps)
           startMonth: Number(values.month) || 1,
           accountingFee: parseSerbianNumber(values.fee),
           activityCode: values.activity,
-          municipalityGroup: values.group,
           employeeNetSalary: parseSerbianNumber(values.salary),
         },
         parameters,

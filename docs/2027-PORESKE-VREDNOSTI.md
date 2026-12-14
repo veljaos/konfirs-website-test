@@ -90,8 +90,14 @@ registracije (0,5 u godini registracije, pa 0,8, 0,85, 0,9 i 1), po
 godinama života i po nekim delatnostima. Proizvod tih koeficijenata ne sme
 biti manji od 0,5.
 
-Dakle, u adminu je **polje „Grupe opština” pravljeno po uredbi koja više ne
-važi**. Dve su mogućnosti, i ovo je Vaša odluka:
+Polje „Grupe opština” je zato **izbačeno iz admina**. Na njegovo mesto je
+došla **tabela koeficijenata koju popunjavate Vi**: koliko ih ima, kako se
+zovu i koliko iznose. Kalkulator množi polaznu osnovicu onim koeficijentima
+koje korisnik štiklira, a proizvod, kako uredba kaže, nikada ne pada ispod
+0,5. Dok u tabeli nema nijednog reda, kalkulator ne pokazuje nikakav izbor i
+računa sa samom polaznom osnovicom.
+
+Ostaje Vaša odluka šta kalkulator treba da bude:
 
 - **a)** kalkulator paušala računa po formuli iz važeće uredbe, pa mu umesto
   grupa opština trebaju koeficijenti delatnosti iz Priloga 1 i podaci o

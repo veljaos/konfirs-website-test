@@ -271,11 +271,6 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
         flatTax: {
           revenueLimit: row.flatTax.revenueLimit,
-          municipalityGroups: row.flatTax.municipalityGroups.map((group) => ({
-            group: group.group,
-            coefficient: group.coefficient,
-            municipalities: '',
-          })),
           activityCoefficients: row.flatTax.activities.map((activity) => ({
             code: activity.code,
             label: activity.label,

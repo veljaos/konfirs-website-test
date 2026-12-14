@@ -19,7 +19,7 @@ export interface FirstYearInput {
   accountingFee: number;
   /** For a flat-tax entrepreneur. */
   activityCode?: string;
-  municipalityGroup?: string;
+  coefficientKeys?: string[];
   /** Net salary of one employee, or 0 for none. */
   employeeNetSalary?: number;
   /** Capital actually paid in, for a d.o.o. */
@@ -86,7 +86,7 @@ export function calculateFirstYear(
     const flat = calculateFlatTax(
       {
         activityCode: input.activityCode ?? '',
-        municipalityGroup: input.municipalityGroup ?? 'I',
+        coefficientKeys: input.coefficientKeys,
       },
       parameters,
     );

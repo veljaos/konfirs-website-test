@@ -53,12 +53,28 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
   const pick = (value: number | null | undefined, instead: number): number =>
     typeof value === 'number' && Number.isFinite(value) ? value : instead;
 
-  const groups = Array.isArray(flatTax.municipalityGroups)
-    ? (flatTax.municipalityGroups as Record<string, unknown>[]).map((entry) => ({
-        group: String(entry.group ?? ''),
-        coefficient: Number(entry.coefficient ?? 1),
-      }))
-    : fallback.flatTax.municipalityGroups;
+  const coefficients = Array.isArray(flatTax.coefficients)
+    ? (flatTax.coefficients as Record<string, unknown>[])
+        .map((entry) => ({
+          key: String(entry.key ?? ''),
+          label: String(entry.label ?? entry.key ?? ''),
+          value: Number(entry.value ?? 1),
+          ...(entry.note ? { note: String(entry.note) } : {}),
+        }))
+        .filter((entry) => entry.key && Number.isFinite(entry.value))
+    : fallback.flatTax.coefficients;
+
+  // Anything the admin added that has no field of its own.
+  const values = Array.isArray(row.values)
+    ? (row.values as Record<string, unknown>[])
+        .map((entry) => ({
+          key: String(entry.key ?? ''),
+          label: String(entry.label ?? entry.key ?? ''),
+          value: Number(entry.value ?? 0),
+          ...(entry.note ? { note: String(entry.note) } : {}),
+        }))
+        .filter((entry) => entry.key && Number.isFinite(entry.value))
+    : [];
 
   const activities = Array.isArray(flatTax.activityCoefficients)
     ? (flatTax.activityCoefficients as Record<string, unknown>[]).map((entry) => ({
@@ -97,7 +113,7 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
       incomeTaxRate: fallback.flatTax.incomeTaxRate,
       pensionRate: fallback.flatTax.pensionRate,
       healthRate: fallback.flatTax.healthRate,
-      municipalityGroups: groups.length ? groups : fallback.flatTax.municipalityGroups,
+      coefficients,
       activities: activities.length ? activities : fallback.flatTax.activities,
     },
     formation: {
@@ -106,5 +122,6 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
       sealAndBank: pick(formation.sealAndBank, fallback.formation.sealAndBank),
       minimumCapital: pick(formation.minimumCapital, fallback.formation.minimumCapital),
     },
+    values,
   };
 }

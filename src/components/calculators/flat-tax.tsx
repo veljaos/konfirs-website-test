@@ -15,24 +15,34 @@ export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
   const c = useTranslations('calc.flatTax');
   const optional = useTranslations('calc');
   const firstActivity = parameters.flatTax.activities[0]?.code ?? '';
-  const firstGroup = parameters.flatTax.municipalityGroups[0]?.group ?? 'I';
+  // The decree's coefficients are rows in the admin, so there may be none,
+  // and the ones there are can apply together: a zone and a year in business
+  // and an age. They are carried in the address as a comma separated list of
+  // keys, so a shared link brings the same answer back.
   const [values, update, shareHref] = useUrlState({
     activity: firstActivity,
-    group: firstGroup,
+    koef: '',
     revenue: '',
   });
+
+  const chosen = React.useMemo(() => values.koef.split(',').filter(Boolean), [values.koef]);
+
+  const toggle = (key: string) => {
+    const next = chosen.includes(key) ? chosen.filter((entry) => entry !== key) : [...chosen, key];
+    update({ koef: next.join(',') });
+  };
 
   const result = React.useMemo(
     () =>
       calculateFlatTax(
         {
           activityCode: values.activity,
-          municipalityGroup: values.group,
+          coefficientKeys: chosen,
           revenueSoFar: parseSerbianNumber(values.revenue),
         },
         parameters,
       ),
-    [values.activity, values.group, values.revenue, parameters],
+    [values.activity, chosen, values.revenue, parameters],
   );
 
   const usedPercent = Math.min(100, Math.round(result.limit.used * 100));
@@ -42,7 +52,7 @@ export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
-      onReset={() => update({ activity: firstActivity, group: firstGroup, revenue: '' })}
+      onReset={() => update({ activity: firstActivity, koef: '', revenue: '' })}
       assumptions={result.assumptions}
       inputs={
         <>
@@ -62,24 +72,27 @@ export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
             )}
           </Field>
 
-          <Field id="flat-group" label={c('group')} hint={c('groupHint')} required>
-            {(props) => (
-              <Select
-                {...props}
-                value={values.group}
-                onChange={(event) => update({ group: event.target.value })}
-              >
-                {parameters.flatTax.municipalityGroups.map((group) => (
-                  <option key={group.group} value={group.group}>
+          {parameters.flatTax.coefficients.length > 0 ? (
+            <fieldset className="grid gap-2 border-0 p-0">
+              <legend className="text-sm font-medium">{c('group')}</legend>
+              <p className="text-muted-foreground text-sm">{c('groupHint')}</p>
+              {parameters.flatTax.coefficients.map((entry) => (
+                <label key={entry.key} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={chosen.includes(entry.key)}
+                    onChange={() => toggle(entry.key)}
+                  />
+                  <span>
                     {c('groupOption', {
-                      group: group.group,
-                      coefficient: formatNumber(group.coefficient, { decimals: 1 }),
+                      group: entry.label,
+                      coefficient: formatNumber(entry.value, { decimals: 2 }),
                     })}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
 
           <Field
             id="flat-revenue"

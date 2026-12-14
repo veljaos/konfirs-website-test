@@ -48460,8 +48460,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.calculator_parameters_years_flat_tax_municipality_groups": {
-      "name": "calculator_parameters_years_flat_tax_municipality_groups",
+    "public.calculator_parameters_years_flat_tax_coefficients": {
+      "name": "calculator_parameters_years_flat_tax_coefficients",
       "schema": "",
       "columns": {
         "_order": {
@@ -48482,28 +48482,28 @@
           "primaryKey": true,
           "notNull": true
         },
-        "group": {
-          "name": "group",
+        "key": {
+          "name": "key",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
-        "coefficient": {
-          "name": "coefficient",
+        "value": {
+          "name": "value",
           "type": "numeric",
           "primaryKey": false,
           "notNull": true
         },
-        "municipalities": {
-          "name": "municipalities",
+        "note": {
+          "name": "note",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         }
       },
       "indexes": {
-        "calculator_parameters_years_flat_tax_municipality__010d2504_idx": {
-          "name": "calculator_parameters_years_flat_tax_municipality__010d2504_idx",
+        "calculator_parameters_years_flat_tax_coefficients_order_idx": {
+          "name": "calculator_parameters_years_flat_tax_coefficients_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -48517,8 +48517,8 @@
           "method": "btree",
           "with": {}
         },
-        "calculator_parameters_years_flat_tax_municipality__2d401374_idx": {
-          "name": "calculator_parameters_years_flat_tax_municipality__2d401374_idx",
+        "calculator_parameters_years_flat_tax_coefficients_parent_id_idx": {
+          "name": "calculator_parameters_years_flat_tax_coefficients_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -48534,10 +48534,99 @@
         }
       },
       "foreignKeys": {
-        "calculator_parameters_years_flat_tax_municipality_g_68a4897a_fk": {
-          "name": "calculator_parameters_years_flat_tax_municipality_g_68a4897a_fk",
-          "tableFrom": "calculator_parameters_years_flat_tax_municipality_groups",
+        "calculator_parameters_years_flat_tax_coefficients_parent_id_fk": {
+          "name": "calculator_parameters_years_flat_tax_coefficients_parent_id_fk",
+          "tableFrom": "calculator_parameters_years_flat_tax_coefficients",
           "tableTo": "calculator_parameters_years",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.calculator_parameters_years_flat_tax_coefficients_locales": {
+      "name": "calculator_parameters_years_flat_tax_coefficients_locales",
+      "schema": "",
+      "columns": {
+        "label": {
+          "name": "label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "_locale": {
+          "name": "_locale",
+          "type": "_locales",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "calculator_parameters_years_flat_tax_coefficients_locales_lo": {
+          "name": "calculator_parameters_years_flat_tax_coefficients_locales_lo",
+          "columns": [
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "calculator_parameters_years_flat_tax_coefficients_locale_idx": {
+          "name": "calculator_parameters_years_flat_tax_coefficients_locale_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "calculator_parameters_years_flat_tax_coefficients_locales_fk": {
+          "name": "calculator_parameters_years_flat_tax_coefficients_locales_fk",
+          "tableFrom": "calculator_parameters_years_flat_tax_coefficients_locales",
+          "tableTo": "calculator_parameters_years_flat_tax_coefficients",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -48731,6 +48820,189 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.calculator_parameters_years_values": {
+      "name": "calculator_parameters_years_values",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "calculator_parameters_years_values_order_idx": {
+          "name": "calculator_parameters_years_values_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "calculator_parameters_years_values_parent_id_idx": {
+          "name": "calculator_parameters_years_values_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "calculator_parameters_years_values_parent_id_fk": {
+          "name": "calculator_parameters_years_values_parent_id_fk",
+          "tableFrom": "calculator_parameters_years_values",
+          "tableTo": "calculator_parameters_years",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.calculator_parameters_years_values_locales": {
+      "name": "calculator_parameters_years_values_locales",
+      "schema": "",
+      "columns": {
+        "label": {
+          "name": "label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "_locale": {
+          "name": "_locale",
+          "type": "_locales",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "calculator_parameters_years_values_locales_locale_parent_id_": {
+          "name": "calculator_parameters_years_values_locales_locale_parent_id_",
+          "columns": [
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "calculator_parameters_years_values_locales_parent_id_idx": {
+          "name": "calculator_parameters_years_values_locales_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "calculator_parameters_years_values_locales_parent_id_fk": {
+          "name": "calculator_parameters_years_values_locales_parent_id_fk",
+          "tableFrom": "calculator_parameters_years_values_locales",
+          "tableTo": "calculator_parameters_years_values",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.calculator_parameters_years": {
       "name": "calculator_parameters_years",
       "schema": "",
@@ -48871,12 +49143,6 @@
         "formation_minimum_capital": {
           "name": "formation_minimum_capital",
           "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "raw": {
-          "name": "raw",
-          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         }
@@ -51564,6 +51830,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "2e4eb572-04de-47db-b135-658ecc10efa3",
+  "id": "aeca3dd1-645f-47d2-97ed-cb45f4de9bf1",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

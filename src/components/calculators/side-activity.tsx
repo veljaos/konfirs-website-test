@@ -19,7 +19,6 @@ export function SideActivityCalculator({ parameters, sendResult }: CalculatorPro
     costs: '',
     fee: '4000',
     activity: parameters.flatTax.activities[0]?.code ?? '',
-    group: parameters.flatTax.municipalityGroups[0]?.group ?? 'I',
     employed: 'yes',
   });
 
@@ -31,7 +30,6 @@ export function SideActivityCalculator({ parameters, sendResult }: CalculatorPro
           monthlyCosts: parseSerbianNumber(values.costs),
           accountingFee: parseSerbianNumber(values.fee),
           activityCode: values.activity,
-          municipalityGroup: values.group,
           employedElsewhere: values.employed === 'yes',
         },
         parameters,

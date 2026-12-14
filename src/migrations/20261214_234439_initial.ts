@@ -4088,13 +4088,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone
   );
   
-  CREATE TABLE "calculator_parameters_years_flat_tax_municipality_groups" (
+  CREATE TABLE "calculator_parameters_years_flat_tax_coefficients" (
   	"_order" integer NOT NULL,
   	"_parent_id" varchar NOT NULL,
   	"id" varchar PRIMARY KEY NOT NULL,
-  	"group" varchar NOT NULL,
-  	"coefficient" numeric NOT NULL,
-  	"municipalities" varchar
+  	"key" varchar NOT NULL,
+  	"value" numeric NOT NULL,
+  	"note" varchar
+  );
+  
+  CREATE TABLE "calculator_parameters_years_flat_tax_coefficients_locales" (
+  	"label" varchar NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
   );
   
   CREATE TABLE "calc_activity" (
@@ -4107,6 +4114,22 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "calc_activity_locales" (
   	"label" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
+  CREATE TABLE "calculator_parameters_years_values" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" varchar NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"key" varchar NOT NULL,
+  	"value" numeric NOT NULL,
+  	"note" varchar
+  );
+  
+  CREATE TABLE "calculator_parameters_years_values_locales" (
+  	"label" varchar NOT NULL,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
   	"_parent_id" varchar NOT NULL
@@ -4135,8 +4158,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"formation_apr_fee_doo" numeric,
   	"formation_apr_fee_entrepreneur" numeric,
   	"formation_seal_and_bank" numeric,
-  	"formation_minimum_capital" numeric,
-  	"raw" jsonb
+  	"formation_minimum_capital" numeric
   );
   
   CREATE TABLE "calculator_parameters" (
@@ -4688,9 +4710,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "site_settings_sites" ADD CONSTRAINT "site_settings_sites_default_og_image_id_media_id_fk" FOREIGN KEY ("default_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "site_settings_sites" ADD CONSTRAINT "site_settings_sites_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."site_settings"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "site_settings_sites_locales" ADD CONSTRAINT "site_settings_sites_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."site_settings_sites"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "calculator_parameters_years_flat_tax_municipality_groups" ADD CONSTRAINT "calculator_parameters_years_flat_tax_municipality_g_68a4897a_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculator_parameters_years"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "calculator_parameters_years_flat_tax_coefficients" ADD CONSTRAINT "calculator_parameters_years_flat_tax_coefficients_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculator_parameters_years"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "calculator_parameters_years_flat_tax_coefficients_locales" ADD CONSTRAINT "calculator_parameters_years_flat_tax_coefficients_locales_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculator_parameters_years_flat_tax_coefficients"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "calc_activity" ADD CONSTRAINT "calc_activity_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculator_parameters_years"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "calc_activity_locales" ADD CONSTRAINT "calc_activity_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calc_activity"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "calculator_parameters_years_values" ADD CONSTRAINT "calculator_parameters_years_values_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculator_parameters_years"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "calculator_parameters_years_values_locales" ADD CONSTRAINT "calculator_parameters_years_values_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculator_parameters_years_values"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "calculator_parameters_years" ADD CONSTRAINT "calculator_parameters_years_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."calculator_parameters"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "deadlines_items_profiles" ADD CONSTRAINT "deadlines_items_profiles_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."deadlines_items"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "deadlines_items" ADD CONSTRAINT "deadlines_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."deadlines"("id") ON DELETE cascade ON UPDATE no action;
@@ -5946,12 +5971,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "site_settings_sites_default_og_image_idx" ON "site_settings_sites" USING btree ("default_og_image_id");
   CREATE UNIQUE INDEX "site_settings_sites_locales_locale_parent_id_unique" ON "site_settings_sites_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "site_settings_sites_locales_parent_id_idx" ON "site_settings_sites_locales" USING btree ("_parent_id");
-  CREATE INDEX "calculator_parameters_years_flat_tax_municipality__010d2504_idx" ON "calculator_parameters_years_flat_tax_municipality_groups" USING btree ("_order");
-  CREATE INDEX "calculator_parameters_years_flat_tax_municipality__2d401374_idx" ON "calculator_parameters_years_flat_tax_municipality_groups" USING btree ("_parent_id");
+  CREATE INDEX "calculator_parameters_years_flat_tax_coefficients_order_idx" ON "calculator_parameters_years_flat_tax_coefficients" USING btree ("_order");
+  CREATE INDEX "calculator_parameters_years_flat_tax_coefficients_parent_id_idx" ON "calculator_parameters_years_flat_tax_coefficients" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "calculator_parameters_years_flat_tax_coefficients_locales_lo" ON "calculator_parameters_years_flat_tax_coefficients_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "calculator_parameters_years_flat_tax_coefficients_locale_idx" ON "calculator_parameters_years_flat_tax_coefficients_locales" USING btree ("_parent_id");
   CREATE INDEX "calc_activity_order_idx" ON "calc_activity" USING btree ("_order");
   CREATE INDEX "calc_activity_parent_id_idx" ON "calc_activity" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "calc_activity_locales_locale_parent_id_unique" ON "calc_activity_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "calc_activity_locales_parent_id_idx" ON "calc_activity_locales" USING btree ("_parent_id");
+  CREATE INDEX "calculator_parameters_years_values_order_idx" ON "calculator_parameters_years_values" USING btree ("_order");
+  CREATE INDEX "calculator_parameters_years_values_parent_id_idx" ON "calculator_parameters_years_values" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "calculator_parameters_years_values_locales_locale_parent_id_" ON "calculator_parameters_years_values_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "calculator_parameters_years_values_locales_parent_id_idx" ON "calculator_parameters_years_values_locales" USING btree ("_parent_id");
   CREATE INDEX "calculator_parameters_years_order_idx" ON "calculator_parameters_years" USING btree ("_order");
   CREATE INDEX "calculator_parameters_years_parent_id_idx" ON "calculator_parameters_years" USING btree ("_parent_id");
   CREATE INDEX "deadlines_items_profiles_order_idx" ON "deadlines_items_profiles" USING btree ("order");
@@ -6290,9 +6321,12 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "site_settings_sites" CASCADE;
   DROP TABLE "site_settings_sites_locales" CASCADE;
   DROP TABLE "site_settings" CASCADE;
-  DROP TABLE "calculator_parameters_years_flat_tax_municipality_groups" CASCADE;
+  DROP TABLE "calculator_parameters_years_flat_tax_coefficients" CASCADE;
+  DROP TABLE "calculator_parameters_years_flat_tax_coefficients_locales" CASCADE;
   DROP TABLE "calc_activity" CASCADE;
   DROP TABLE "calc_activity_locales" CASCADE;
+  DROP TABLE "calculator_parameters_years_values" CASCADE;
+  DROP TABLE "calculator_parameters_years_values_locales" CASCADE;
   DROP TABLE "calculator_parameters_years" CASCADE;
   DROP TABLE "calculator_parameters" CASCADE;
   DROP TABLE "deadlines_items_profiles" CASCADE;
