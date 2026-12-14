@@ -96,6 +96,8 @@ export interface Config {
     bankAccounts: BankAccount;
     payments: Payment;
     paymentImports: PaymentImport;
+    passkeys: Passkey;
+    webauthnChallenges: WebauthnChallenge;
     lessonQuestions: LessonQuestion;
     academyFiles: AcademyFile;
     certificateFiles: CertificateFile;
@@ -149,6 +151,8 @@ export interface Config {
     bankAccounts: BankAccountsSelect<false> | BankAccountsSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     paymentImports: PaymentImportsSelect<false> | PaymentImportsSelect<true>;
+    passkeys: PasskeysSelect<false> | PasskeysSelect<true>;
+    webauthnChallenges: WebauthnChallengesSelect<false> | WebauthnChallengesSelect<true>;
     lessonQuestions: LessonQuestionsSelect<false> | LessonQuestionsSelect<true>;
     academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
     certificateFiles: CertificateFilesSelect<false> | CertificateFilesSelect<true>;
@@ -3248,6 +3252,48 @@ export interface PaymentImport {
   createdAt: string;
 }
 /**
+ * Fingerprint, face or screen lock, per device. The private key never leaves it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "passkeys".
+ */
+export interface Passkey {
+  id: number;
+  user: number | User;
+  credentialId: string;
+  publicKey: string;
+  /**
+   * The device’s own counter. A sign-in that reports a number lower than the one before it is refused: that is what a cloned key looks like.
+   */
+  counter: number;
+  transports?: string | null;
+  /**
+   * The key is synced to the owner’s cloud, so a lost phone is not lost access.
+   */
+  backedUp?: boolean | null;
+  deviceType?: string | null;
+  /**
+   * What the person calls this device. They can change it.
+   */
+  name: string;
+  lastUsedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webauthnChallenges".
+ */
+export interface WebauthnChallenge {
+  id: number;
+  challenge: string;
+  kind: 'registration' | 'authentication';
+  user?: (number | null) | User;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Questions from learners. Answering one e-mails the learner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3392,7 +3438,9 @@ export interface UserEvent {
     | 'video_progress'
     | 'test_started'
     | 'test_submitted'
-    | 'certificate_issued';
+    | 'certificate_issued'
+    | 'passkey_added'
+    | 'passkey_removed';
   user?: (number | null) | User;
   /**
    * A hash of the visit, not of the person. Deleted after thirty days.
@@ -3706,6 +3754,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'paymentImports';
         value: number | PaymentImport;
+      } | null)
+    | ({
+        relationTo: 'passkeys';
+        value: number | Passkey;
+      } | null)
+    | ({
+        relationTo: 'webauthnChallenges';
+        value: number | WebauthnChallenge;
       } | null)
     | ({
         relationTo: 'lessonQuestions';
@@ -5411,6 +5467,35 @@ export interface PaymentImportsSelect<T extends boolean = true> {
   rows?: T;
   matched?: T;
   note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "passkeys_select".
+ */
+export interface PasskeysSelect<T extends boolean = true> {
+  user?: T;
+  credentialId?: T;
+  publicKey?: T;
+  counter?: T;
+  transports?: T;
+  backedUp?: T;
+  deviceType?: T;
+  name?: T;
+  lastUsedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webauthnChallenges_select".
+ */
+export interface WebauthnChallengesSelect<T extends boolean = true> {
+  challenge?: T;
+  kind?: T;
+  user?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

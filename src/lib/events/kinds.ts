@@ -39,6 +39,10 @@ export const EVENT_KINDS = [
   'test_started',
   'test_submitted',
   'certificate_issued',
+  // A passkey added or taken away, and a sign-in that used one. None of
+  // them carries which device it was, only that it happened.
+  'passkey_added',
+  'passkey_removed',
 ] as const;
 
 export type EventKind = (typeof EVENT_KINDS)[number];

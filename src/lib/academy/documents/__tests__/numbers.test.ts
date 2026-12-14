@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { documentNumber, isWellFormed, luhn32, normaliseNumber, numberFromFields } from '../numbers';
+import {
+  documentNumber,
+  isWellFormed,
+  luhn32,
+  normaliseNumber,
+  numberFromFields,
+} from '../numbers';
 
 /**
  * The numbers, against the reference implementation in
@@ -26,7 +32,10 @@ describe('documentNumber', () => {
     // python: certificate_id(demo_key, "P", "Veljko Stanojević",
     //         "Čitanje bilansa za vlasnike", "2026-12-10")
     expect(
-      numberFromFields(['P', 'Veljko Stanojević', 'Čitanje bilansa za vlasnike', '2026-12-10'], DEMO),
+      numberFromFields(
+        ['P', 'Veljko Stanojević', 'Čitanje bilansa za vlasnike', '2026-12-10'],
+        DEMO,
+      ),
     ).toBe(REFERENCE_CONFIRMATION);
   });
 
@@ -60,7 +69,12 @@ describe('documentNumber', () => {
   });
 
   it('separates a Potvrda from a Sertifikat', () => {
-    const shared = { enrolmentId: 41, holderName: 'Ana Anić', courseId: 7, completedOn: '2027-01-20' };
+    const shared = {
+      enrolmentId: 41,
+      holderName: 'Ana Anić',
+      courseId: 7,
+      completedOn: '2027-01-20',
+    };
     expect(documentNumber({ ...shared, kind: 'potvrda' })).not.toBe(
       documentNumber({ ...shared, kind: 'sertifikat' }),
     );

@@ -22,7 +22,7 @@ export function SignInForm({ next, forgotHref }: { next?: string; forgotHref?: s
                 {...props}
                 name="email"
                 type="email"
-                autoComplete="username"
+                autoComplete="username webauthn"
                 inputMode="email"
                 autoFocus
               />

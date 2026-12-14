@@ -110,8 +110,7 @@ export async function verifyFile(bytes: Buffer | Uint8Array): Promise<Verificati
     overrideAccess: true,
   });
   const row = found.docs[0] as unknown as
-    | { number?: string; versions?: Record<string, unknown>[] }
-    | undefined;
+    { number?: string; versions?: Record<string, unknown>[] } | undefined;
   if (!row?.number) return null;
 
   const matched = (row.versions ?? []).find((version) => version.fileSha256 === hash);

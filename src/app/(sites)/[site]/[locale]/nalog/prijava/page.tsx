@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { SignInForm } from '@/components/auth/sign-in-form';
+import { PasskeySignIn } from '@/components/auth/passkey-sign-in';
 import { currentViewer } from '@/lib/auth/viewer';
 import { safeNext } from '@/lib/auth/session';
 import { localePath } from '@/lib/i18n/paths';
@@ -33,6 +34,7 @@ export default async function SignInPage({
     <AuthPanel>
       <AuthTitle lead={t('loginLead')}>{t('loginTitle')}</AuthTitle>
       <SignInForm next={next} forgotHref={localePath('/nalog/lozinka', locale)} />
+      <PasskeySignIn next={localePath(next, locale)} />
       <p className="text-small text-ink-body mt-6">
         {t('noAccount')}{' '}
         <Link

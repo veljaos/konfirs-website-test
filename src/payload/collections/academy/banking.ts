@@ -50,7 +50,9 @@ export const BankAccounts: CollectionConfig = {
     dayOnlyField({
       name: 'inUseFrom',
       required: true,
-      admin: { description: 'An invoice takes the account that was in use on the day it was issued.' },
+      admin: {
+        description: 'An invoice takes the account that was in use on the day it was issued.',
+      },
     }),
     dayOnlyField({ name: 'inUseUntil' }),
     {
@@ -89,7 +91,9 @@ export const BankAccounts: CollectionConfig = {
           name: 'decimalComma',
           type: 'checkbox',
           defaultValue: true,
-          admin: { description: 'On, 1.234,56 is read as one thousand two hundred and thirty-four.' },
+          admin: {
+            description: 'On, 1.234,56 is read as one thousand two hundred and thirty-four.',
+          },
         },
       ],
     },
