@@ -201,14 +201,15 @@ async function issueOnFinish(
   if (kind === 'none') return;
 
   try {
-    const { issueDocument } = await import('./documents/issue');
-    const issued = await issueDocument({ enrolmentId: Number(enrolmentId) });
-    if (!issued.ok || issued.alreadyThere || issued.needsSignature) return;
-    await announceDocument(
-      enrolmentId,
-      issued.number,
-      kind === 'potvrda' ? 'potvrda' : 'sertifikat',
-    );
+    const { issueDocuments } = await import('./documents/issue');
+    const issued = await issueDocuments({ enrolmentId: Number(enrolmentId) });
+    for (const one of issued) {
+      // A document that waits for the signature is announced when it is
+      // signed, not when it is drawn: until then the learner has nothing to
+      // download.
+      if (!one.ok || one.alreadyThere || one.needsSignature) continue;
+      await announceDocument(enrolmentId, one.number, 'sertifikat');
+    }
   } catch (error) {
     console.error('A document could not be issued', { enrolmentId, error });
   }

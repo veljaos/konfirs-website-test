@@ -10,7 +10,7 @@ import { currentViewer } from '@/lib/auth/viewer';
 import { billingDetails } from '@/lib/commerce/billing';
 import { type Proforma } from '@/lib/commerce/proforma';
 import { proformaFromOrder, type RawOrder } from '@/lib/commerce/proforma-order';
-import { proformaPdfAvailable } from '@/lib/commerce/proforma-pdf';
+import { folioConfigured } from '@/lib/commerce/folio';
 import { formatDate, formatMoney } from '@/lib/i18n/format';
 import { localePath } from '@/lib/i18n/paths';
 import { payloadClient } from '@/lib/payload/client';
@@ -94,7 +94,7 @@ export default async function ProformaPage({
             </Link>
           </p>
 
-          {proformaPdfAvailable() ? (
+          {folioConfigured() ? (
             <p className="no-print mt-2">
               <a
                 href={`/api/predracun/${proforma.number}`}

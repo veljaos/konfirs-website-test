@@ -92,7 +92,7 @@ export interface Config {
     lessonProgress: LessonProgress;
     courseSeats: CourseSeat;
     certificates: Certificate;
-    certificateTemplates: CertificateTemplate;
+    invoices: Invoice;
     lessonQuestions: LessonQuestion;
     academyFiles: AcademyFile;
     certificateFiles: CertificateFile;
@@ -142,7 +142,7 @@ export interface Config {
     lessonProgress: LessonProgressSelect<false> | LessonProgressSelect<true>;
     courseSeats: CourseSeatsSelect<false> | CourseSeatsSelect<true>;
     certificates: CertificatesSelect<false> | CertificatesSelect<true>;
-    certificateTemplates: CertificateTemplatesSelect<false> | CertificateTemplatesSelect<true>;
+    invoices: InvoicesSelect<false> | InvoicesSelect<true>;
     lessonQuestions: LessonQuestionsSelect<false> | LessonQuestionsSelect<true>;
     academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
     certificateFiles: CertificateFilesSelect<false> | CertificateFilesSelect<true>;
@@ -2022,13 +2022,12 @@ export interface Course {
    * The graded test at the end. The proctoring level is set on the test itself.
    */
   finalTest?: (number | null) | Test;
-  documentKind: 'none' | 'potvrda' | 'sertifikat';
   /**
-   * Which designed template the Sertifikat is printed from.
+   * What a learner gets when they finish. Both is the usual case: the Sertifikat is the one they show, the Potvrda is the formal one.
    */
-  certificateTemplate?: (number | null) | CertificateTemplate;
+  documentKind: 'none' | 'potvrda' | 'sertifikat' | 'both';
   /**
-   * On, the Sertifikat waits in the signing queue for Veljko’s card, like a Potvrda. Off, it is issued as soon as it is earned.
+   * On, the Sertifikat waits in the signing queue with the Potvrda. Off, it is issued as soon as it is earned. A Potvrda always waits: that is what it is.
    */
   requireSignature?: boolean | null;
   /**
@@ -2131,51 +2130,6 @@ export interface Test {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * Typst templates. "Pregled sa primerom podataka" renders one with sample data.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "certificateTemplates".
- */
-export interface CertificateTemplate {
-  id: number;
-  name: string;
-  kind: 'potvrda' | 'sertifikat';
-  /**
-   * The name of a template that ships with the application, such as potvrda or sertifikat. Set, the source below is ignored and the file on disk is used.
-   */
-  builtIn?: string | null;
-  /**
-   * An accent colour for this template, as #RRGGBB. Empty uses Konfirs green. A programme with its own colour needs a colour, not a second template.
-   */
-  accent?: string | null;
-  /**
-   * The Typst document. Its values arrive in sys.inputs.data as JSON; the built-in templates in src/lib/academy/documents/templates show how they are read. Files uploaded as marks are written beside it.
-   */
-  source?: string | null;
-  /**
-   * What the template expects. For your own notes and for the sample preview.
-   */
-  fields?:
-    | {
-        key: string;
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Logos, seals, a signature image. Each is written next to the template as its key.
-   */
-  marks?:
-    | {
-        key: string;
-        file: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2574,6 +2528,18 @@ export interface User {
   pib?: string | null;
   customerType: 'company' | 'individual';
   locale?: ('sr' | 'en') | null;
+  /**
+   * Asked at enrolment. Serbian verbs agree with the person: “uspešno je završila” or “uspešno je završio”.
+   */
+  grammaticalGender?: ('f' | 'm') | null;
+  /**
+   * Only for a name that does not transliterate cleanly, such as a foreign one. Left empty, the Cyrillic version is transliterated.
+   */
+  nameCyrl?: string | null;
+  /**
+   * Which language version is e-mailed. The other two are on the verification page.
+   */
+  documentLocale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
   roles: ('member' | 'editor' | 'admin')[];
   /**
    * Which hosts this editor may write for. Empty means all of them.
@@ -3044,7 +3010,7 @@ export interface LessonProgress {
 export interface Certificate {
   id: number;
   /**
-   * KA-2027-000123. Given when the row is made.
+   * KA-C86A-K842-06FX-4VTR. Taken from the document’s own data with the server’s key, so it cannot be guessed or counted.
    */
   number?: string | null;
   kind: 'potvrda' | 'sertifikat';
@@ -3073,36 +3039,40 @@ export interface Certificate {
    * The date printed on it.
    */
   issuedOn: string;
-  template?: (number | null) | CertificateTemplate;
   status: 'queued' | 'issued' | 'revoked' | 'replaced' | 'failed';
   /**
    * A Potvrda always does. A Sertifikat only when its training asks for it.
    */
   needsSignature?: boolean | null;
   /**
-   * What went into the ZIP for signing.
+   * The language the learner chose. It is the one that is e-mailed; the others are on the verification page.
    */
-  unsignedFile?: (number | null) | CertificateFile;
+  locale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
   /**
-   * What the learner downloads.
+   * One number, one record, and a PDF per language. Each has its own fingerprint, because each is its own file.
    */
-  file?: (number | null) | CertificateFile;
-  /**
-   * The hash of the issued file.
-   */
-  sha256?: string | null;
-  /**
-   * The hash of the document itself, without the signature. It is the same before and after signing, which is how an uploaded file is matched to what we drew.
-   */
-  contentSha256?: string | null;
+  versions?:
+    | {
+        lang: 'sr-Latn' | 'sr-Cyrl' | 'en';
+        /**
+         * SHA-256 over the canonical JSON of what this version prints.
+         */
+        fingerprint?: string | null;
+        canonicalJson?: string | null;
+        unsignedFile?: (number | null) | CertificateFile;
+        file?: (number | null) | CertificateFile;
+        /**
+         * The hash of the file a learner holds.
+         */
+        fileSha256?: string | null;
+        signed?: boolean | null;
+        signedAt?: string | null;
+        signerSerial?: string | null;
+        signatureSummary?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   issuedAt?: string | null;
-  signature?: {
-    signerSubject?: string | null;
-    signerSerial?: string | null;
-    signedAt?: string | null;
-    coversWholeDocument?: boolean | null;
-    contentMatched?: boolean | null;
-  };
   revocation?: {
     at?: string | null;
     reason?: string | null;
@@ -3137,6 +3107,52 @@ export interface CertificateFile {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * Predračuni, avansne i konačne fakture. Numbered here, drawn by Liro Folio, and never edited after they are issued.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invoices".
+ */
+export interface Invoice {
+  id: number;
+  number: string;
+  series: 'P' | 'A' | 'F';
+  year: number;
+  counter: number;
+  order?: (number | null) | Order;
+  user?: (number | null) | User;
+  issuedOn: string;
+  supplyDate?: string | null;
+  /**
+   * In para, as it was computed. The PDF carries the printed strings.
+   */
+  amountNet?: number | null;
+  amountVat?: number | null;
+  amountGross?: number | null;
+  /**
+   * The model 97 reference.
+   */
+  reference?: string | null;
+  ipsPayload?: string | null;
+  /**
+   * The JSON Liro Folio was given. Kept so the file can be drawn again.
+   */
+  document?: string | null;
+  file?: (number | null) | CertificateFile;
+  sha256?: string | null;
+  sentAt?: string | null;
+  sef?: {
+    /**
+     * The buyer is registered in SEF, so this invoice belongs there.
+     */
+    required?: boolean | null;
+    sentAt?: string | null;
+    sefId?: string | null;
+    note?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Questions from learners. Answering one e-mails the learner.
@@ -3583,8 +3599,8 @@ export interface PayloadLockedDocument {
         value: number | Certificate;
       } | null)
     | ({
-        relationTo: 'certificateTemplates';
-        value: number | CertificateTemplate;
+        relationTo: 'invoices';
+        value: number | Invoice;
       } | null)
     | ({
         relationTo: 'lessonQuestions';
@@ -4778,7 +4794,6 @@ export interface CoursesSelect<T extends boolean = true> {
       };
   finalTest?: T;
   documentKind?: T;
-  certificateTemplate?: T;
   requireSignature?: T;
   seo?:
     | T
@@ -5169,23 +5184,25 @@ export interface CertificatesSelect<T extends boolean = true> {
         id?: T;
       };
   issuedOn?: T;
-  template?: T;
   status?: T;
   needsSignature?: T;
-  unsignedFile?: T;
-  file?: T;
-  sha256?: T;
-  contentSha256?: T;
-  issuedAt?: T;
-  signature?:
+  locale?: T;
+  versions?:
     | T
     | {
-        signerSubject?: T;
-        signerSerial?: T;
+        lang?: T;
+        fingerprint?: T;
+        canonicalJson?: T;
+        unsignedFile?: T;
+        file?: T;
+        fileSha256?: T;
+        signed?: T;
         signedAt?: T;
-        coversWholeDocument?: T;
-        contentMatched?: T;
+        signerSerial?: T;
+        signatureSummary?: T;
+        id?: T;
       };
+  issuedAt?: T;
   revocation?:
     | T
     | {
@@ -5200,27 +5217,33 @@ export interface CertificatesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "certificateTemplates_select".
+ * via the `definition` "invoices_select".
  */
-export interface CertificateTemplatesSelect<T extends boolean = true> {
-  name?: T;
-  kind?: T;
-  builtIn?: T;
-  accent?: T;
-  source?: T;
-  fields?:
+export interface InvoicesSelect<T extends boolean = true> {
+  number?: T;
+  series?: T;
+  year?: T;
+  counter?: T;
+  order?: T;
+  user?: T;
+  issuedOn?: T;
+  supplyDate?: T;
+  amountNet?: T;
+  amountVat?: T;
+  amountGross?: T;
+  reference?: T;
+  ipsPayload?: T;
+  document?: T;
+  file?: T;
+  sha256?: T;
+  sentAt?: T;
+  sef?:
     | T
     | {
-        key?: T;
+        required?: T;
+        sentAt?: T;
+        sefId?: T;
         note?: T;
-        id?: T;
-      };
-  marks?:
-    | T
-    | {
-        key?: T;
-        file?: T;
-        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -5317,6 +5340,9 @@ export interface UsersSelect<T extends boolean = true> {
   pib?: T;
   customerType?: T;
   locale?: T;
+  grammaticalGender?: T;
+  nameCyrl?: T;
+  documentLocale?: T;
   roles?: T;
   sites?: T;
   newsletter?: T;
@@ -6008,6 +6034,14 @@ export interface Academy {
    */
   membershipNumber?: string | null;
   /**
+   * Where a training is held. It is printed on every document, in the language of the document.
+   */
+  place?: string | null;
+  /**
+   * Who taught it, as the Potvrda’s table prints it.
+   */
+  lecturer?: string | null;
+  /**
    * The letters a document number starts with: KA-2027-000123.
    */
   numberPrefix?: string | null;
@@ -6232,6 +6266,8 @@ export interface AcademySelect<T extends boolean = true> {
   signatureName?: T;
   signatureTitle?: T;
   membershipNumber?: T;
+  place?: T;
+  lecturer?: T;
   numberPrefix?: T;
   linkedinOrganisationId?: T;
   updatedAt?: T;

@@ -28,7 +28,7 @@ export const COMPLETION_RULES = ['lessons', 'test', 'attendance', 'combination']
 export type CompletionRule = (typeof COMPLETION_RULES)[number];
 
 /** What the learner receives at the end, if anything. */
-export const DOCUMENT_KINDS = ['none', 'potvrda', 'sertifikat'] as const;
+export const DOCUMENT_KINDS = ['none', 'potvrda', 'sertifikat', 'both'] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 /** How strictly a test is watched. The levels are the brief's, unchanged. */
@@ -99,8 +99,9 @@ export const COMPLETION_LABELS: Record<CompletionRule, string> = {
 
 export const DOCUMENT_LABELS: Record<DocumentKind, string> = {
   none: 'No document',
-  potvrda: 'Potvrda (signed by Veljko)',
-  sertifikat: 'Sertifikat (designed template)',
+  potvrda: 'Potvrda only',
+  sertifikat: 'Sertifikat only',
+  both: 'Both: Sertifikat and Potvrda',
 };
 
 export const PROCTORING_LABELS: Record<ProctoringLevel, string> = {

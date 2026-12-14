@@ -1,6 +1,12 @@
+import { createHash } from 'node:crypto';
 import { payloadClient } from '@/lib/payload/client';
 import { calendarDay } from '@/lib/time/day';
-import { fileHash } from './pades';
+import { isWellFormed, normaliseNumber } from './numbers';
+import type { DocumentLanguage } from './worker';
+
+function fileHash(bytes: Buffer | Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
 
 /**
  * The verification page's one question: is this ours, and does it still
@@ -14,21 +20,34 @@ import { fileHash } from './pades';
  * a directory of everybody who ever studied here.
  */
 
+export interface VerificationFile {
+  lang: DocumentLanguage;
+  fingerprint: string;
+  fileId: number | null;
+  signed: boolean;
+}
+
 export interface Verification {
   number: string;
   kind: 'potvrda' | 'sertifikat';
   holderName: string;
   trainingTitle: string;
+  completedOn: string;
   issuedOn: string;
   status: 'valid' | 'revoked' | 'replaced';
   revokedOn: string | null;
+  /** One per language the document exists in. */
+  files: VerificationFile[];
   /** Set only when a file was uploaded with the check. */
   fileMatches?: boolean;
+  matchedLang?: DocumentLanguage;
 }
 
 export async function verifyNumber(number: string): Promise<Verification | null> {
-  const clean = number.trim().toUpperCase();
-  if (!/^[A-Z]{1,6}-\d{4}-\d{1,8}$/.test(clean)) return null;
+  const clean = normaliseNumber(number);
+  // A number that cannot be ours is answered without asking the database:
+  // the check character catches a typo, and nothing is learned by guessing.
+  if (!isWellFormed(clean)) return null;
 
   const payload = await payloadClient();
   const found = await payload.find({
@@ -49,6 +68,8 @@ export async function verifyNumber(number: string): Promise<Verification | null>
   const status =
     row.status === 'revoked' ? 'revoked' : row.status === 'replaced' ? 'replaced' : 'valid';
 
+  const versions = Array.isArray(row.versions) ? (row.versions as Record<string, unknown>[]) : [];
+
   return {
     number: String(row.number),
     kind: row.kind === 'sertifikat' ? 'sertifikat' : 'potvrda',
@@ -56,9 +77,19 @@ export async function verifyNumber(number: string): Promise<Verification | null>
     trainingTitle: String(
       row.courseTitle ?? (row.course as { title?: string } | null)?.title ?? '',
     ),
+    completedOn: typeof row.completedOn === 'string' ? calendarDay(row.completedOn) : '',
     issuedOn: typeof row.issuedOn === 'string' ? calendarDay(row.issuedOn) : '',
     status,
     revokedOn: revocation?.at ? calendarDay(revocation.at) : null,
+    files: versions.map((version) => ({
+      lang: String(version.lang ?? 'sr-Latn') as DocumentLanguage,
+      fingerprint: String(version.fingerprint ?? ''),
+      fileId:
+        version.file === null || version.file === undefined
+          ? null
+          : Number((version.file as { id?: number }).id ?? version.file),
+      signed: version.signed === true,
+    })),
   };
 }
 
@@ -73,14 +104,23 @@ export async function verifyFile(bytes: Buffer | Uint8Array): Promise<Verificati
   const payload = await payloadClient();
   const found = await payload.find({
     collection: 'certificates',
-    where: { sha256: { equals: hash } },
+    where: { 'versions.fileSha256': { equals: hash } },
     limit: 1,
     depth: 0,
     overrideAccess: true,
   });
-  const row = found.docs[0] as unknown as { number?: string } | undefined;
+  const row = found.docs[0] as unknown as
+    | { number?: string; versions?: Record<string, unknown>[] }
+    | undefined;
   if (!row?.number) return null;
 
+  const matched = (row.versions ?? []).find((version) => version.fileSha256 === hash);
   const verification = await verifyNumber(row.number);
-  return verification ? { ...verification, fileMatches: true } : null;
+  return verification
+    ? {
+        ...verification,
+        fileMatches: true,
+        matchedLang: String(matched?.lang ?? 'sr-Latn') as DocumentLanguage,
+      }
+    : null;
 }

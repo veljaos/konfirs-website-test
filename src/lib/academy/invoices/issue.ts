@@ -1,0 +1,430 @@
+import { createHash } from 'node:crypto';
+import type { Payload } from 'payload';
+import { payloadClient } from '@/lib/payload/client';
+import { billingDetails } from '@/lib/commerce/billing';
+import { renderInvoice } from '@/lib/commerce/folio';
+import { refId } from '@/lib/payload/ids';
+import { calendarDay, today } from '@/lib/time/day';
+import { academySettings } from '../settings';
+import {
+  advanceDocument,
+  amountsFor,
+  finalDocument,
+  invoiceAssets,
+  proformaDocument,
+  type InvoiceInput,
+} from './build';
+import { ipsPayload, qrAllowed } from './ips';
+import { referenceFor } from './model97';
+import { allocateInvoice } from './series';
+import { vatFromGross } from './money';
+
+/**
+ * Issuing an invoice.
+ *
+ * Three documents, one path: the row is written with the next number in its
+ * series, Liro Folio draws it, and the file and the JSON it was drawn from
+ * are kept on the row. What was printed is kept with it, so changing a
+ * setting tomorrow changes tomorrow's invoices and not yesterday's.
+ */
+
+export type InvoiceOutcome =
+  | { ok: true; id: number | string; number: string; alreadyThere: boolean }
+  | { ok: false; reason: 'no-order' | 'not-configured' | 'engine' | 'no-amount'; detail?: string };
+
+type Row = Record<string, unknown> & { id: number | string };
+
+/** `01.12.2026.`, the way an invoice prints a day. */
+export function printDay(day: string): string {
+  const [year, month, date] = calendarDay(day).split('-');
+  return `${Number(date)}.${Number(month)}.${year}.`.replace(/^(\d)\./, '0$1.');
+}
+
+function fileHash(bytes: Buffer | Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** Everything about the buyer and the training, read once per invoice. */
+async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | null> {
+  const billing = await billingDetails();
+  const settings = await academySettings();
+  const assets = await invoiceAssets();
+
+  const courseId = refId(order.course);
+  const course = courseId
+    ? ((await payload
+        .findByID({
+          collection: 'courses',
+          id: courseId,
+          locale: 'sr',
+          depth: 0,
+          overrideAccess: true,
+        })
+        .catch(() => null)) as unknown as Row | null)
+    : null;
+
+  const seats = Math.max(1, Number(order.seats ?? 1));
+  const gross = Number(order.amount ?? 0);
+  if (!Number.isFinite(gross) || gross <= 0) return null;
+  // What the order holds is the gross: the price a buyer was shown. The net
+  // per seat is what the invoice's lines are built from.
+  const net = gross - vatFromGross(gross);
+
+  const buyer = (order.buyer ?? {}) as Record<string, string | null>;
+  const buyerLines = [
+    String(buyer.name ?? ''),
+    ...(buyer.address ? [String(buyer.address)] : []),
+    ...(buyer.city ? [String(buyer.city)] : []),
+    ...(buyer.pib ? [`PIB: ${String(buyer.pib)}`] : []),
+    ...(buyer.mb ? [`MB: ${String(buyer.mb)}`] : []),
+  ].filter(Boolean);
+
+  const hours = typeof course?.hours === 'number' ? course.hours : null;
+  const startsOn = typeof course?.startsOn === 'string' ? printDay(course.startsOn) : null;
+  const subtitleParts = [
+    'Konfirs Akademija',
+    hours ? `${hours} časa` : null,
+    `uživo, ${settings.place}`,
+    startsOn,
+  ].filter(Boolean);
+
+  return {
+    seller: {
+      name: billing.companyName ?? 'Konfirs d.o.o. Beograd',
+      email: settings.senderEmail,
+      account: billing.bankAccount ?? '',
+      street: billing.address ?? '',
+      city: billing.city ?? '',
+      lines: [
+        billing.companyName ?? '',
+        billing.address ?? '',
+        billing.city ?? '',
+        billing.pib ? `PIB: ${billing.pib}` : '',
+        billing.mb ? `MB: ${billing.mb}` : '',
+        billing.bankAccount ? `Tekući račun: ${billing.bankAccount}` : '',
+        settings.senderEmail,
+      ].filter(Boolean),
+    },
+    buyer: { name: String(buyer.name ?? ''), lines: buyerLines },
+    courseTitle: String(course?.title ?? 'Obuka'),
+    courseSubtitle: subtitleParts.join(' · '),
+    finalSubtitle: [
+      'Konfirs Akademija',
+      hours ? `${hours} časa` : null,
+      startsOn ? `održana ${startsOn} u ${settings.place}u` : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    unitPricePara: Math.round(net / seats),
+    seats,
+    place: settings.place,
+    issueDate: printDay(String(order.createdAt ?? today())),
+    validUntil: order.validUntil ? printDay(String(order.validUntil)) : undefined,
+    paymentCode: billing.paymentCode ?? '221',
+    footer: `${billing.companyName ?? ''} · Konfirs Akademija · MB: ${billing.mb ?? ''} · PIB: ${billing.pib ?? ''} · ${settings.senderEmail}`,
+    logo: assets.logo,
+    columns: assets.columns,
+  };
+}
+
+/** The pro forma a buyer pays against. One per order. */
+export async function issueProforma(orderId: number | string): Promise<InvoiceOutcome> {
+  const payload = await payloadClient();
+  const order = (await payload
+    .findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true })
+    .catch(() => null)) as unknown as Row | null;
+  if (!order) return { ok: false, reason: 'no-order' };
+
+  const existing = await payload.find({
+    collection: 'invoices',
+    where: { and: [{ order: { equals: orderId } }, { series: { equals: 'P' } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const already = existing.docs[0] as Row | undefined;
+  if (already) {
+    return { ok: true, id: already.id, number: String(already.number), alreadyThere: true };
+  }
+
+  const input = await inputFor(payload, order);
+  if (!input) return { ok: false, reason: 'no-amount' };
+
+  // The number first, then the document that prints it.
+  const day = today();
+  const year = Number(day.slice(0, 4));
+  const allocated = await allocateInvoice(payload, {
+    series: 'P',
+    year,
+    data: {
+      order: order.id,
+      user: refId(order.user),
+      issuedOn: day,
+      amountNet: amountsFor(input).net,
+      amountVat: amountsFor(input).vat,
+      amountGross: amountsFor(input).gross,
+    },
+  });
+
+  const amounts = amountsFor(input);
+  const reference = referenceFor(allocated.number);
+  const document = proformaDocument({ ...input, number: allocated.number });
+  const ips = qrAllowed(amounts.gross)
+    ? ipsPayload({
+        account: input.seller.account,
+        payeeName: input.seller.name,
+        amountPara: amounts.gross,
+        paymentCode: input.paymentCode,
+        purpose: `Predracun ${allocated.number}`,
+        reference,
+      })
+    : null;
+
+  const rendered = await renderInvoice(document);
+  if (!rendered.ok) {
+    await payload.update({
+      collection: 'invoices',
+      id: allocated.id,
+      data: { document: JSON.stringify(document), reference, ipsPayload: ips },
+      overrideAccess: true,
+    });
+    return {
+      ok: false,
+      reason: rendered.reason === 'not-configured' ? 'not-configured' : 'engine',
+      detail: rendered.detail,
+    };
+  }
+
+  const file = await payload.create({
+    collection: 'certificateFiles',
+    data: { sha256: fileHash(rendered.pdf) },
+    file: {
+      data: rendered.pdf,
+      name: `${allocated.number}.pdf`,
+      mimetype: 'application/pdf',
+      size: rendered.pdf.byteLength,
+    },
+    overrideAccess: true,
+  });
+
+  await payload.update({
+    collection: 'invoices',
+    id: allocated.id,
+    data: {
+      document: JSON.stringify(document),
+      reference,
+      ipsPayload: ips,
+      file: file.id,
+      sha256: fileHash(rendered.pdf),
+    },
+    overrideAccess: true,
+  });
+
+  await payload.update({
+    collection: 'orders',
+    id: order.id,
+    data: { proformaNumber: allocated.number, paymentReference: reference },
+    overrideAccess: true,
+  });
+
+  return { ok: true, id: allocated.id, number: allocated.number, alreadyThere: false };
+}
+
+/** The advance invoice, issued the day the money arrives. */
+export async function issueAdvance(options: {
+  orderId: number | string;
+  receivedPara: number;
+  paidDay?: string;
+  statementNumber?: string | null;
+}): Promise<InvoiceOutcome> {
+  const payload = await payloadClient();
+  const order = (await payload
+    .findByID({ collection: 'orders', id: options.orderId, depth: 0, overrideAccess: true })
+    .catch(() => null)) as unknown as Row | null;
+  if (!order) return { ok: false, reason: 'no-order' };
+
+  const existing = await payload.find({
+    collection: 'invoices',
+    where: { and: [{ order: { equals: options.orderId } }, { series: { equals: 'A' } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const already = existing.docs[0] as Row | undefined;
+  if (already) {
+    return { ok: true, id: already.id, number: String(already.number), alreadyThere: true };
+  }
+
+  const input = await inputFor(payload, order);
+  if (!input) return { ok: false, reason: 'no-amount' };
+
+  const proforma = (
+    await payload.find({
+      collection: 'invoices',
+      where: { and: [{ order: { equals: options.orderId } }, { series: { equals: 'P' } }] },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+  ).docs[0] as Row | undefined;
+
+  const paidDay = options.paidDay ?? today();
+  const vat = vatFromGross(options.receivedPara);
+  const amounts = {
+    net: options.receivedPara - vat,
+    vat,
+    gross: options.receivedPara,
+  };
+  const day = today();
+  const allocated = await allocateInvoice(payload, {
+    series: 'A',
+    year: Number(day.slice(0, 4)),
+    data: {
+      order: order.id,
+      user: refId(order.user),
+      issuedOn: paidDay,
+      amountNet: amounts.net,
+      amountVat: amounts.vat,
+      amountGross: amounts.gross,
+    },
+  });
+
+  const document = advanceDocument({
+    ...input,
+    number: allocated.number,
+    receivedPara: options.receivedPara,
+    paidDate: printDay(paidDay),
+    proformaNumber: proforma ? String(proforma.number) : undefined,
+    proformaDate: proforma?.issuedOn ? printDay(String(proforma.issuedOn)) : undefined,
+    statementNumber: options.statementNumber ?? undefined,
+  });
+
+  return await finish(payload, allocated, document, { orderId: order.id, field: 'invoiceNumber' });
+}
+
+/** The final invoice, issued on the day of supply. */
+export async function issueFinal(options: {
+  orderId: number | string;
+  supplyDay?: string;
+}): Promise<InvoiceOutcome> {
+  const payload = await payloadClient();
+  const order = (await payload
+    .findByID({ collection: 'orders', id: options.orderId, depth: 0, overrideAccess: true })
+    .catch(() => null)) as unknown as Row | null;
+  if (!order) return { ok: false, reason: 'no-order' };
+
+  const existing = await payload.find({
+    collection: 'invoices',
+    where: { and: [{ order: { equals: options.orderId } }, { series: { equals: 'F' } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const already = existing.docs[0] as Row | undefined;
+  if (already) {
+    return { ok: true, id: already.id, number: String(already.number), alreadyThere: true };
+  }
+
+  const input = await inputFor(payload, order);
+  if (!input) return { ok: false, reason: 'no-amount' };
+
+  const found = await payload.find({
+    collection: 'invoices',
+    where: { order: { equals: options.orderId } },
+    limit: 10,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const rows = found.docs as unknown as Row[];
+  const proforma = rows.find((row) => row.series === 'P');
+  const advance = rows.find((row) => row.series === 'A');
+
+  const supplyDay = options.supplyDay ?? today();
+  const amounts = amountsFor(input);
+  const advanceGross = Number(advance?.amountGross ?? 0);
+  const day = today();
+  const allocated = await allocateInvoice(payload, {
+    series: 'F',
+    year: Number(day.slice(0, 4)),
+    data: {
+      order: order.id,
+      user: refId(order.user),
+      issuedOn: supplyDay,
+      supplyDate: supplyDay,
+      amountNet: amounts.net,
+      amountVat: amounts.vat,
+      amountGross: amounts.gross,
+    },
+  });
+
+  const document = finalDocument({
+    ...input,
+    number: allocated.number,
+    advancePara: advanceGross,
+    supplyDate: printDay(supplyDay),
+    paidDate: advance?.issuedOn ? printDay(String(advance.issuedOn)) : undefined,
+    advanceNumber: advance ? String(advance.number) : undefined,
+    advanceDate: advance?.issuedOn ? printDay(String(advance.issuedOn)) : undefined,
+    proformaNumber: proforma ? String(proforma.number) : undefined,
+    proformaDate: proforma?.issuedOn ? printDay(String(proforma.issuedOn)) : undefined,
+  });
+
+  return await finish(payload, allocated, document, { orderId: order.id, field: null });
+}
+
+/** Draw it, keep the file, and say what it is called. */
+async function finish(
+  payload: Payload,
+  allocated: { id: number | string; number: string },
+  document: Record<string, unknown>,
+  order: { orderId: number | string; field: 'invoiceNumber' | null },
+): Promise<InvoiceOutcome> {
+  const rendered = await renderInvoice(document);
+  if (!rendered.ok) {
+    await payload.update({
+      collection: 'invoices',
+      id: allocated.id,
+      data: { document: JSON.stringify(document) },
+      overrideAccess: true,
+    });
+    return {
+      ok: false,
+      reason: rendered.reason === 'not-configured' ? 'not-configured' : 'engine',
+      detail: rendered.detail,
+    };
+  }
+
+  const file = await payload.create({
+    collection: 'certificateFiles',
+    data: { sha256: fileHash(rendered.pdf) },
+    file: {
+      data: rendered.pdf,
+      name: `${allocated.number}.pdf`,
+      mimetype: 'application/pdf',
+      size: rendered.pdf.byteLength,
+    },
+    overrideAccess: true,
+  });
+
+  await payload.update({
+    collection: 'invoices',
+    id: allocated.id,
+    data: {
+      document: JSON.stringify(document),
+      file: file.id,
+      sha256: fileHash(rendered.pdf),
+    },
+    overrideAccess: true,
+  });
+
+  if (order.field) {
+    await payload.update({
+      collection: 'orders',
+      id: order.orderId,
+      data: { [order.field]: allocated.number },
+      overrideAccess: true,
+    });
+  }
+
+  return { ok: true, id: allocated.id, number: allocated.number, alreadyThere: false };
+}

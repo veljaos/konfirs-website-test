@@ -5,7 +5,8 @@ import { CodeLists } from './code-lists';
 import { CaseStudies } from './case-studies';
 import { Categories } from './categories';
 import { Courses, CourseModules, Lessons } from './academy/courses';
-import { Certificates, CertificateTemplates, LessonQuestions } from './academy/certificates';
+import { Certificates, LessonQuestions } from './academy/certificates';
+import { Invoices } from './academy/invoices';
 import { CourseSeats, Enrolments, LessonProgress, LiveSessions } from './academy/enrolments';
 import { AcademyFiles, CertificateFiles, ProctorRecordings } from './academy/files';
 import { TestAttempts, Tests } from './academy/tests';
@@ -60,7 +61,7 @@ export const collections: CollectionConfig[] = [
   LessonProgress,
   CourseSeats,
   Certificates,
-  CertificateTemplates,
+  Invoices,
   LessonQuestions,
   AcademyFiles,
   CertificateFiles,

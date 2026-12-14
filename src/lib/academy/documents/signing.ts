@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { unzipSync, zipSync } from 'fflate';
@@ -5,46 +6,76 @@ import { payloadClient } from '@/lib/payload/client';
 import { CERTIFICATE_DIR } from '@/payload/upload-dirs';
 import { relationId } from '@/lib/payload/ids';
 import { academySettings } from '../settings';
-import { contentHash, fileHash, verifySignedPdf, type PadesFailure } from './pades';
+import { normaliseNumber } from './numbers';
+import { validateSignedPdf, type DocumentLanguage } from './worker';
 
 /**
  * The signing queue.
  *
- * Veljko signs on his own computer, with his card, in Liro Bridge. There is
- * no key on the server and no unattended signing, so the flow is deliberately
- * a round trip:
+ * Veljko signs in the eUprava cloud, with his own qualified certificate.
+ * There is no key on the server and no unattended signing, so the flow is a
+ * round trip:
  *
- *   1. Documents wait here as `queued`.
+ *   1. Documents wait here as `queued`, one job per language.
  *   2. "Preuzmi za potpis" gives a ZIP of the unsigned PDFs.
- *   3. He signs them on his computer.
- *   4. "Otpremi potpisane" takes the ZIP back.
- *   5. Each file is checked: the signature covers the whole document, the
- *      signer is the certificate configured in the admin, and the content is
- *      the content we drew.
+ *   3. He signs them on eUprava.
+ *   4. "Otpremi potpisane" takes them back.
+ *   5. Each file is judged by the worker: the signature covers the whole
+ *      document, it is intact, it chains to a Serbian qualified root, the
+ *      signer is the certificate configured in the admin, and the text on
+ *      the pages is the text we drew.
  *   6. Only then is the document released to the learner.
  *
- * Step 2 and step 4 are the only parts that know they are a ZIP. Liro Bridge
- * will later get a `liro-bridge://` channel that starts the agent, fetches
- * the job over HTTPS, asks for consent and sends the signed file back; when
- * it does, it replaces those two steps and nothing else, because everything
- * below works on one job at a time.
+ * Step 5 cannot compare bytes. eUprava rewrites the original revision as it
+ * signs, so the signed file is not the unsigned file with a signature
+ * appended; what survives is the page, so the page is what is compared.
+ *
+ * Only steps 2 and 4 know they are a ZIP. When Liro Bridge gets its
+ * `liro-bridge://` channel it replaces those two and nothing else, because
+ * everything below works on one job at a time.
  */
 
 export interface SigningJob {
   certificateId: number;
   number: string;
+  lang: DocumentLanguage;
+  kind: 'potvrda' | 'sertifikat';
   /** The file name inside the ZIP, which is how it comes back. */
   filename: string;
   bytes: Buffer;
-  /** The hash of the document as we drew it, without a signature. */
-  contentSha256: string;
 }
+
+export type SigningFailure =
+  | 'no-signature'
+  | 'range-not-whole-file'
+  | 'bad-signature'
+  | 'not-trusted'
+  | 'wrong-signer'
+  | 'not-our-document'
+  | 'unknown-number'
+  | 'already-signed'
+  | 'unreadable'
+  | 'not-configured'
+  | 'unreachable';
 
 export interface SigningResult {
   number: string;
+  lang?: DocumentLanguage;
   ok: boolean;
-  reason?: PadesFailure | 'unknown-number' | 'already-signed';
+  reason?: SigningFailure;
   detail?: string;
+}
+
+type Row = Record<string, unknown> & { id: number | string };
+type Version = {
+  lang?: unknown;
+  unsignedFile?: unknown;
+  file?: unknown;
+  signed?: unknown;
+};
+
+function fileHash(bytes: Buffer | Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
 }
 
 async function bytesOf(fileId: number): Promise<Buffer | null> {
@@ -60,7 +91,26 @@ async function bytesOf(fileId: number): Promise<Buffer | null> {
   return readFile(full).catch(() => null);
 }
 
-/** Everything waiting for a signature. */
+/** The file name a signed document comes back under. */
+export function jobFilename(kind: string, number: string, lang: string): string {
+  const word = kind === 'sertifikat' ? 'Sertifikat' : 'Potvrda';
+  return `${word} ${number} ${lang}.pdf`;
+}
+
+/** What the file name says: the number and the language. */
+export function readFilename(name: string): { number: string; lang: string } | null {
+  const base = path.basename(name).replace(/\.pdf$/i, '');
+  const cleaned = base.replace(/[-_\s](potpisano|signed)$/i, '');
+  const parts = cleaned.split(/\s+/);
+  // "Sertifikat KA-XXXX-XXXX-XXXX-XXXX sr-Latn", in any order that still has
+  // a number and a language in it.
+  const number = parts.find((part) => part.includes('-') && /^[A-Z]{2}-/i.test(part));
+  const lang = parts.find((part) => /^(sr-Latn|sr-Cyrl|en)$/i.test(part));
+  if (!number) return null;
+  return { number: normaliseNumber(number), lang: lang ?? 'sr-Latn' };
+}
+
+/** Everything waiting for a signature, one job per language. */
 export async function pendingJobs(limit = 200): Promise<SigningJob[]> {
   const payload = await payloadClient();
   const found = await payload.find({
@@ -73,23 +123,29 @@ export async function pendingJobs(limit = 200): Promise<SigningJob[]> {
   });
 
   const jobs: SigningJob[] = [];
-  for (const row of found.docs as unknown as Record<string, unknown>[]) {
-    const fileId = relationId(row.unsignedFile);
-    if (fileId === null) continue;
-    const bytes = await bytesOf(fileId);
-    if (!bytes) continue;
-    jobs.push({
-      certificateId: Number(row.id),
-      number: String(row.number),
-      filename: `${String(row.number)}.pdf`,
-      bytes,
-      contentSha256: String(row.contentSha256 ?? ''),
-    });
+  for (const row of found.docs as unknown as Row[]) {
+    const kind = row.kind === 'sertifikat' ? 'sertifikat' : 'potvrda';
+    for (const version of (row.versions ?? []) as Version[]) {
+      if (version.signed === true) continue;
+      const fileId = relationId(version.unsignedFile);
+      if (fileId === null) continue;
+      const bytes = await bytesOf(Number(fileId));
+      if (!bytes) continue;
+      const lang = String(version.lang ?? 'sr-Latn') as DocumentLanguage;
+      jobs.push({
+        certificateId: Number(row.id),
+        number: String(row.number),
+        lang,
+        kind,
+        filename: jobFilename(kind, String(row.number), lang),
+        bytes,
+      });
+    }
   }
   return jobs;
 }
 
-/** The ZIP that goes to Veljko's computer. */
+/** The ZIP that goes to eUprava. */
 export function packJobs(jobs: readonly SigningJob[]): Buffer {
   const entries: Record<string, Uint8Array> = {};
   for (const job of jobs) entries[job.filename] = new Uint8Array(job.bytes);
@@ -98,16 +154,12 @@ export function packJobs(jobs: readonly SigningJob[]): Buffer {
 }
 
 /**
- * Take the signed ZIP back.
+ * Take the signed files back.
  *
  * Every file is judged on its own: one bad file in a ZIP of forty must not
- * hold up the other thirty-nine, and it must not pass either. The result
- * lists each document and what happened to it.
+ * hold up the other thirty-nine, and it must not pass either.
  */
 export async function acceptSignedZip(zip: Buffer | Uint8Array): Promise<SigningResult[]> {
-  const payload = await payloadClient();
-  const settings = await academySettings();
-
   let entries: Record<string, Uint8Array>;
   try {
     entries = unzipSync(new Uint8Array(zip));
@@ -116,88 +168,105 @@ export async function acceptSignedZip(zip: Buffer | Uint8Array): Promise<Signing
   }
 
   const results: SigningResult[] = [];
-
   for (const [name, bytes] of Object.entries(entries)) {
-    const base = path.basename(name);
-    if (!base.toLowerCase().endsWith('.pdf')) continue;
-    // Liro Bridge writes the signed file beside the original, sometimes with
-    // a suffix. The number is what identifies it.
-    const number = base.replace(/\.pdf$/i, '').replace(/[-_](potpisano|signed)$/i, '');
+    if (!name.toLowerCase().endsWith('.pdf')) continue;
+    results.push(await acceptSignedFile(name, Buffer.from(bytes)));
+  }
+  return results;
+}
 
-    const found = await payload.find({
-      collection: 'certificates',
-      where: { number: { equals: number } },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    });
-    const row = found.docs[0] as unknown as Record<string, unknown> | undefined;
-    if (!row) {
-      results.push({ number, ok: false, reason: 'unknown-number' });
-      continue;
-    }
-    if (row.status === 'issued') {
-      results.push({ number, ok: false, reason: 'already-signed' });
-      continue;
-    }
+/** One signed file: judged, and released if it passes. */
+export async function acceptSignedFile(name: string, pdf: Buffer): Promise<SigningResult> {
+  const payload = await payloadClient();
+  const settings = await academySettings();
 
-    const pdf = Buffer.from(bytes);
-    const verdict = await verifySignedPdf({
-      pdf,
-      expect: {
-        commonName: settings?.signerSubject ?? null,
-        serialNumber: settings?.signerSerial ?? null,
-      },
-    });
+  const named = readFilename(name);
+  if (!named) return { number: name, ok: false, reason: 'unknown-number' };
 
-    if (!verdict.ok) {
-      results.push({ number, ok: false, reason: verdict.reason, detail: verdict.detail });
-      continue;
-    }
+  const found = await payload.find({
+    collection: 'certificates',
+    where: { number: { equals: named.number } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const row = found.docs[0] as unknown as Row | undefined;
+  if (!row) return { number: named.number, ok: false, reason: 'unknown-number' };
 
-    // The third question: is this the document we drew? The signature can be
-    // perfect and the content still be somebody else's page.
-    const expected = String(row.contentSha256 ?? '');
-    if (expected && contentHash(pdf) !== expected) {
-      results.push({ number, ok: false, reason: 'not-our-document' });
-      continue;
-    }
-
-    const file = await payload.create({
-      collection: 'certificateFiles',
-      data: { sha256: fileHash(pdf) },
-      file: {
-        data: pdf,
-        name: `${number}.pdf`,
-        mimetype: 'application/pdf',
-        size: pdf.byteLength,
-      },
-      overrideAccess: true,
-    });
-
-    await payload.update({
-      collection: 'certificates',
-      id: row.id as number,
-      data: {
-        status: 'issued',
-        file: file.id,
-        sha256: fileHash(pdf),
-        issuedAt: new Date().toISOString(),
-        signature: {
-          signerSubject: verdict.signer.subject,
-          signerSerial: verdict.signer.serialNumber,
-          signedAt: verdict.signedAt,
-          coversWholeDocument: true,
-          contentMatched: true,
-        },
-      },
-      overrideAccess: true,
-    });
-
-    results.push({ number, ok: true });
+  const versions = [...((row.versions ?? []) as Version[])];
+  const index = versions.findIndex((version) => String(version.lang) === named.lang);
+  if (index < 0) {
+    return {
+      number: named.number,
+      ok: false,
+      reason: 'unknown-number',
+      detail: `There is no ${named.lang} version of that document.`,
+    };
+  }
+  if (versions[index]?.signed === true) {
+    return {
+      number: named.number,
+      lang: named.lang as DocumentLanguage,
+      ok: false,
+      reason: 'already-signed',
+    };
   }
 
-  return results;
+  const unsignedId = relationId(versions[index]?.unsignedFile);
+  const unsigned = unsignedId === null ? null : await bytesOf(Number(unsignedId));
+
+  const verdict = await validateSignedPdf({
+    pdf,
+    unsigned,
+    expectSerial: settings.signerSerial,
+    expectCommonName: settings.signerSubject,
+  });
+
+  if (!verdict.ok) {
+    return {
+      number: named.number,
+      lang: named.lang as DocumentLanguage,
+      ok: false,
+      reason: (verdict.reason as SigningFailure) ?? 'unreadable',
+      detail: verdict.detail,
+    };
+  }
+
+  const file = await payload.create({
+    collection: 'certificateFiles',
+    data: { sha256: fileHash(pdf) },
+    file: {
+      data: pdf,
+      name: `${named.number}-${named.lang}.pdf`,
+      mimetype: 'application/pdf',
+      size: pdf.byteLength,
+    },
+    overrideAccess: true,
+  });
+
+  versions[index] = {
+    ...versions[index],
+    file: file.id,
+    fileSha256: fileHash(pdf),
+    signed: true,
+    signedAt: verdict.signedAt ?? new Date().toISOString(),
+    signerSerial: verdict.signer?.serialNumber ?? null,
+    signatureSummary: verdict.summary ?? null,
+  } as Version;
+
+  const allSigned = versions.every((version) => version.signed === true);
+
+  await payload.update({
+    collection: 'certificates',
+    id: row.id as number,
+    data: {
+      versions: versions as never,
+      ...(allSigned ? { status: 'issued', issuedAt: new Date().toISOString() } : {}),
+    },
+    overrideAccess: true,
+  });
+
+  return { number: named.number, lang: named.lang as DocumentLanguage, ok: true };
 }
 
 /** Say in one sentence what went wrong, for the admin page. */
@@ -209,14 +278,20 @@ export function sayWhy(result: SigningResult): string {
       return 'The signature does not cover the whole document.';
     case 'bad-signature':
       return 'The signature does not check out: the file was changed after it was signed.';
+    case 'not-trusted':
+      return 'The signature is intact, but its certificate does not chain to a Serbian qualified root we trust.';
     case 'wrong-signer':
       return `Signed by somebody else${result.detail ? ` (${result.detail})` : ''}.`;
     case 'not-our-document':
-      return 'That is not the document we drew under this number.';
+      return 'The page under that signature is not the page we drew under this number.';
     case 'unknown-number':
       return result.detail ?? 'There is no document with that number.';
     case 'already-signed':
       return 'That one is already issued.';
+    case 'not-configured':
+      return 'The document worker is not configured, so nothing can be judged.';
+    case 'unreachable':
+      return `The document worker did not answer${result.detail ? `: ${result.detail}` : ''}.`;
     case 'unreadable':
       return `The signature could not be read${result.detail ? `: ${result.detail}` : ''}.`;
     default:

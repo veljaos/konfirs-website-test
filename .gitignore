@@ -21,3 +21,10 @@ playwright-report/
 
 # Built by scripts/proctor-assets.mjs: the MediaPipe runtime and face model.
 /public/vendor/mediapipe
+
+# Veljko's signature, the samples that show it, and the eUprava-signed PDF
+# with his personal number in the certificate. This repository is public:
+# none of them may ever be committed, under any name or path.
+/documents/private/
+**/potpis.svg
+**/eUprava-signed-sample.pdf

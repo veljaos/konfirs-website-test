@@ -96,6 +96,13 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'paymentStatus',
   'builtIn',
   'videoId',
+  // A learner's gender and the language a document is printed in: both are
+  // read back by the document worker, which agrees the verb and picks the
+  // alphabet from them.
+  'grammaticalGender',
+  'documentLocale',
+  'lang',
+  'fingerprint',
   // Codes, not words: a manifest code is the name of a file, and a row key
   // is what keeps a list from re-keying itself on every render.
   'asset',

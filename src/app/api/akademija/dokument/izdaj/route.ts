@@ -1,6 +1,6 @@
 import { currentViewer } from '@/lib/auth/viewer';
 import { payloadClient } from '@/lib/payload/client';
-import { issueDocument } from '@/lib/academy/documents/issue';
+import { issueDocument, issueDocuments } from '@/lib/academy/documents/issue';
 
 /**
  * The three things a person does to a document by hand.
@@ -30,8 +30,12 @@ export async function POST(request: Request): Promise<Response> {
   if (body?.action === 'issue') {
     const enrolmentId = Number(body.enrolment);
     if (!Number.isInteger(enrolmentId)) return Response.json({ ok: false }, { status: 400 });
-    const result = await issueDocument({ enrolmentId });
-    return Response.json(result, { status: result.ok ? 200 : 422 });
+    const results = await issueDocuments({ enrolmentId });
+    const good = results.filter((one) => one.ok);
+    return Response.json(
+      { ok: good.length > 0, documents: results },
+      { status: good.length ? 200 : 422 },
+    );
   }
 
   if (body?.action === 'reissue') {
@@ -40,13 +44,14 @@ export async function POST(request: Request): Promise<Response> {
 
     const row = (await payload
       .findByID({ collection: 'certificates', id: certificateId, depth: 0, overrideAccess: true })
-      .catch(() => null)) as { enrolment?: unknown; holderName?: string } | null;
+      .catch(() => null)) as { enrolment?: unknown; holderName?: string; kind?: unknown } | null;
     const enrolmentId = Number(row?.enrolment);
     if (!row || !Number.isInteger(enrolmentId))
       return Response.json({ ok: false }, { status: 404 });
 
     const result = await issueDocument({
       enrolmentId,
+      kind: row.kind === 'potvrda' ? 'potvrda' : 'sertifikat',
       replaces: certificateId,
       holderName: typeof body.holderName === 'string' ? body.holderName : (row.holderName ?? null),
     });

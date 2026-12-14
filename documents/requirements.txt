@@ -1,0 +1,7 @@
+# The rendering worker. Chrome itself is pinned in CHROME_VERSION, because the
+# text layout of the documents is Chrome's and a different build moves it.
+playwright==1.66.0
+numpy==2.5.3
+qrcode==8.2
+contourpy==1.4.0
+pillow==13.0.0.post1

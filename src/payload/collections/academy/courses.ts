@@ -285,26 +285,22 @@ export const Courses: CollectionConfig = {
               name: 'documentKind',
               type: 'select',
               required: true,
-              defaultValue: 'none',
+              defaultValue: 'both',
               options: DOCUMENT_KINDS.map((value) => ({ label: DOCUMENT_LABELS[value], value })),
-            },
-            {
-              name: 'certificateTemplate',
-              type: 'relationship',
-              relationTo: 'certificateTemplates',
               admin: {
-                condition: (data) => data?.documentKind === 'sertifikat',
-                description: 'Which designed template the Sertifikat is printed from.',
+                description:
+                  'What a learner gets when they finish. Both is the usual case: the Sertifikat is the one they show, the Potvrda is the formal one.',
               },
             },
             {
               name: 'requireSignature',
               type: 'checkbox',
-              defaultValue: false,
+              defaultValue: true,
               admin: {
-                condition: (data) => data?.documentKind === 'sertifikat',
+                condition: (data) =>
+                  data?.documentKind === 'sertifikat' || data?.documentKind === 'both',
                 description:
-                  'On, the Sertifikat waits in the signing queue for Veljko’s card, like a Potvrda. Off, it is issued as soon as it is earned.',
+                  'On, the Sertifikat waits in the signing queue with the Potvrda. Off, it is issued as soon as it is earned. A Potvrda always waits: that is what it is.',
               },
             },
           ],

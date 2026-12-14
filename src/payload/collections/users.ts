@@ -75,6 +75,50 @@ export const Users: CollectionConfig = {
       options: LOCALES.map((code) => ({ label: code, value: code })),
     },
     {
+      type: 'collapsible',
+      label: 'What a completion document prints',
+      admin: {
+        description:
+          'A Sertifikat says what this person did, so it has to agree with them: the verb with their gender, the name with the alphabet it is written in.',
+      },
+      fields: [
+        {
+          name: 'grammaticalGender',
+          type: 'select',
+          options: [
+            { label: 'završila (f)', value: 'f' },
+            { label: 'završio (m)', value: 'm' },
+          ],
+          admin: {
+            description:
+              'Asked at enrolment. Serbian verbs agree with the person: “uspešno je završila” or “uspešno je završio”.',
+          },
+        },
+        {
+          name: 'nameCyrl',
+          type: 'text',
+          admin: {
+            description:
+              'Only for a name that does not transliterate cleanly, such as a foreign one. Left empty, the Cyrillic version is transliterated.',
+          },
+        },
+        {
+          name: 'documentLocale',
+          type: 'select',
+          defaultValue: 'sr-Latn',
+          options: [
+            { label: 'sr-Latn', value: 'sr-Latn' },
+            { label: 'sr-Cyrl', value: 'sr-Cyrl' },
+            { label: 'en', value: 'en' },
+          ],
+          admin: {
+            description:
+              'Which language version is e-mailed. The other two are on the verification page.',
+          },
+        },
+      ],
+    },
+    {
       name: 'roles',
       type: 'select',
       hasMany: true,

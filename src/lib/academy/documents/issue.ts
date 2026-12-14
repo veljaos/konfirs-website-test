@@ -1,28 +1,32 @@
-import QRCode from 'qrcode';
+import { createHash } from 'node:crypto';
 import { payloadClient } from '@/lib/payload/client';
-import { refId, relationId } from '@/lib/payload/ids';
+import { refId } from '@/lib/payload/ids';
 import { billingDetails } from '@/lib/commerce/billing';
-import { formatDate } from '@/lib/i18n/format';
-import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { siteOrigin } from '@/lib/site';
 import { track } from '@/lib/events/track';
 import { calendarDay, today } from '@/lib/time/day';
 import { academySettings } from '../settings';
-import { builtInTemplate, renderDocument } from './render';
-import { contentHash, fileHash } from './pades';
+import { fingerprint, canonicalJson } from './canonical';
+import { documentNumber } from './numbers';
+import {
+  DOCUMENT_LANGUAGES,
+  renderDocument,
+  type DocumentLanguage,
+  type DocumentKind,
+} from './worker';
 
 /**
  * Issuing a completion document.
  *
- * The row is written first, because the row is what gives the document its
- * number, and the number is printed on the document and encoded in the QR on
- * it. Then the PDF is drawn, then its hashes are stored. A document that
- * needs the qualified signature stops there, as `queued`, and waits in "Za
- * potpis"; one that does not is issued on the spot.
+ * The row comes first, because the row is what gives the document its number,
+ * and the number is printed on every language version and encoded in the QR
+ * on it. Then each language is drawn: one document, one number, three PDFs,
+ * each with its own fingerprint, because each is its own file.
  *
- * It is never issued twice for one enrolment. Correcting a name is a
- * reissue: a new number, and the old one marked as replaced, because a
- * document that was handed out cannot be edited after the fact.
+ * A document that needs the qualified signature stops at `queued` and waits
+ * in "Za potpis"; one that does not is issued on the spot. It is never issued
+ * twice for one enrolment: correcting a name is a reissue, with a new number,
+ * and the old one marked as replaced.
  */
 
 export type IssueOutcome =
@@ -31,23 +35,90 @@ export type IssueOutcome =
 
 type Row = Record<string, unknown> & { id: number | string };
 
-async function qrFor(url: string): Promise<Buffer> {
-  // Drawn here and not in the template: a template is a design, a QR is data.
-  return Buffer.from(
-    await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' }),
-    'utf8',
-  );
+const KIND_FOR_WORKER: Record<string, DocumentKind> = {
+  sertifikat: 'certificate',
+  potvrda: 'confirmation',
+};
+
+function fileHash(bytes: Buffer | Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** The data one language version prints, in the order the fingerprint sees it. */
+export function printedData(options: {
+  kind: 'sertifikat' | 'potvrda';
+  lang: DocumentLanguage;
+  number: string;
+  name: string;
+  course: string;
+  completedOn: string;
+  issuedOn: string;
+  hours: number;
+  place: string;
+}): Record<string, string | number> {
+  return {
+    type: options.kind === 'sertifikat' ? 'certificate' : 'confirmation',
+    lang: options.lang,
+    number: options.number,
+    name: options.name,
+    course: options.course,
+    completedOn: options.completedOn,
+    durationHours: options.hours,
+    place: options.place,
+    issuedOn: options.issuedOn,
+  };
+}
+
+/**
+ * Every document this training gives, issued.
+ *
+ * A training says Potvrda, Sertifikat, both or none. Both is the usual case:
+ * the Sertifikat is the one a learner shows, the Potvrda is the formal one,
+ * and they are two documents with two numbers.
+ */
+export async function issueDocuments(options: {
+  enrolmentId: number;
+  replaces?: number | null;
+  holderName?: string | null;
+}): Promise<IssueOutcome[]> {
+  const payload = await payloadClient();
+  const enrolment = (await payload.findByID({
+    collection: 'enrolments',
+    id: options.enrolmentId,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as Row;
+  const course = (await payload.findByID({
+    collection: 'courses',
+    id: refId(enrolment.course),
+    locale: 'sr',
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as Row;
+
+  const asked = String(course.documentKind ?? 'none');
+  const kinds: ('sertifikat' | 'potvrda')[] =
+    asked === 'both'
+      ? ['sertifikat', 'potvrda']
+      : asked === 'sertifikat' || asked === 'potvrda'
+        ? [asked]
+        : [];
+  if (!kinds.length) return [{ ok: false, reason: 'no-document' }];
+
+  const out: IssueOutcome[] = [];
+  for (const kind of kinds) out.push(await issueDocument({ ...options, kind }));
+  return out;
 }
 
 export async function issueDocument(options: {
   enrolmentId: number;
-  locale?: Locale;
+  /** Which of the training's documents this call issues. */
+  kind?: 'sertifikat' | 'potvrda';
   /** A reissue after a corrected name: which document this one replaces. */
   replaces?: number | null;
   holderName?: string | null;
 }): Promise<IssueOutcome> {
   const payload = await payloadClient();
-  const locale = options.locale ?? DEFAULT_LOCALE;
 
   const enrolment = (await payload.findByID({
     collection: 'enrolments',
@@ -63,6 +134,7 @@ export async function issueDocument(options: {
         and: [
           { enrolment: { equals: options.enrolmentId } },
           { status: { not_in: ['replaced', 'failed'] } },
+          ...(options.kind ? [{ kind: { equals: options.kind } }] : []),
         ],
       },
       limit: 1,
@@ -83,16 +155,37 @@ export async function issueDocument(options: {
 
   const courseId = refId(enrolment.course);
   const userId = refId(enrolment.user);
-  const course = (await payload.findByID({
-    collection: 'courses',
-    id: courseId,
-    locale,
-    depth: 0,
-    overrideAccess: true,
-  })) as unknown as Row;
 
-  const kind = String(course.documentKind ?? 'none');
-  if (kind !== 'potvrda' && kind !== 'sertifikat') return { ok: false, reason: 'no-document' };
+  // The training in both languages it is written in. Cyrillic is
+  // transliterated by the worker, which also carries the rules for it.
+  const [courseSr, courseEn] = (await Promise.all([
+    payload.findByID({
+      collection: 'courses',
+      id: courseId,
+      locale: 'sr',
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload
+      .findByID({
+        collection: 'courses',
+        id: courseId,
+        locale: 'en',
+        depth: 0,
+        overrideAccess: true,
+      })
+      .catch(() => null),
+  ])) as unknown as [Row, Row | null];
+
+  const asked = String(courseSr.documentKind ?? 'none');
+  const kind =
+    options.kind ??
+    (asked === 'sertifikat' || asked === 'potvrda'
+      ? (asked as 'sertifikat' | 'potvrda')
+      : asked === 'both'
+        ? 'sertifikat'
+        : null);
+  if (kind === null) return { ok: false, reason: 'no-document' };
 
   const user = (await payload.findByID({
     collection: 'users',
@@ -101,151 +194,171 @@ export async function issueDocument(options: {
     overrideAccess: true,
   })) as unknown as Row;
 
-  const settings = await academySettings(locale);
+  const settings = await academySettings();
   const billing = await billingDetails();
   const day = today();
-  const finishedOn =
-    typeof enrolment.finishedAt === 'string' ? calendarDay(enrolment.finishedAt) : day;
+  const completedOn =
+    typeof enrolment.completedAt === 'string'
+      ? calendarDay(enrolment.completedAt)
+      : typeof enrolment.finishedAt === 'string'
+        ? calendarDay(enrolment.finishedAt)
+        : day;
 
   // A Potvrda always carries the qualified signature: that is what it is. A
   // Sertifikat carries one when its training says so.
-  const needsSignature = kind === 'potvrda' || course.requireSignature === true;
+  const needsSignature = kind === 'potvrda' || courseSr.requireSignature === true;
   const holderName = (options.holderName ?? String(user.name ?? user.email ?? '')).trim();
-  const templateId = kind === 'sertifikat' ? relationId(course.certificateTemplate) : null;
+  const hours = typeof courseSr.hours === 'number' ? courseSr.hours : 0;
+  const place = settings.place;
 
-  const topics = Array.isArray(course.topics)
-    ? (course.topics as { topic?: unknown; text?: unknown }[]).flatMap((row) => {
-        const value = row.topic ?? row.text;
-        return typeof value === 'string' && value ? [value] : [];
-      })
-    : [];
+  const topics = (field: unknown): string[] =>
+    Array.isArray(field)
+      ? (field as { topic?: unknown; text?: unknown }[]).flatMap((row) => {
+          const value = row.topic ?? row.text;
+          return typeof value === 'string' && value ? [value] : [];
+        })
+      : [];
+
+  const number = documentNumber({
+    kind,
+    enrolmentId: options.enrolmentId,
+    holderName,
+    courseId,
+    completedOn,
+  });
 
   const created = (await payload.create({
     collection: 'certificates',
     data: {
+      number,
       kind,
       user: userId,
       course: courseId,
       enrolment: options.enrolmentId,
       holderName,
-      courseTitle: String(course.title ?? ''),
-      hours: typeof course.hours === 'number' ? course.hours : null,
-      topics: topics.map((text) => ({ text })),
+      courseTitle: String(courseSr.title ?? ''),
+      hours: hours || null,
+      topics: topics(courseSr.topics).map((text) => ({ text })),
       issuedOn: day,
+      locale: (DOCUMENT_LANGUAGES as readonly string[]).includes(String(user.documentLocale))
+        ? (user.documentLocale as DocumentLanguage)
+        : 'sr-Latn',
       status: 'queued',
       needsSignature,
-      ...(templateId ? { template: templateId } : {}),
       ...(options.replaces ? { replaces: options.replaces } : {}),
     },
     overrideAccess: true,
   })) as unknown as Row;
 
-  const number = String(created.number);
   const verifyUrl = `${siteOrigin('akademija')}/provera/${number}`;
-  const files: Record<string, Buffer> = { 'qr.svg': await qrFor(verifyUrl) };
+  const versions: Record<string, unknown>[] = [];
 
-  let source = await builtInTemplate(kind === 'potvrda' ? 'potvrda' : 'sertifikat');
-  let accent: string | null = null;
-  if (templateId) {
-    const template = (await payload
-      .findByID({
-        collection: 'certificateTemplates',
-        id: templateId,
-        depth: 1,
-        overrideAccess: true,
-      })
-      .catch(() => null)) as unknown as Row | null;
-    if (typeof template?.source === 'string' && template.source.trim()) source = template.source;
-    if (typeof template?.accent === 'string') accent = template.accent;
-  }
+  for (const lang of DOCUMENT_LANGUAGES) {
+    const courseTitle =
+      lang === 'en' && typeof courseEn?.title === 'string' && courseEn.title
+        ? courseEn.title
+        : String(courseSr.title ?? '');
 
-  const rendered = await renderDocument({
-    source,
-    standard: kind === 'potvrda' ? 'a-2b' : null,
-    files,
-    data: {
+    const printed = printedData({
+      kind,
+      lang,
       number,
-      holderName,
-      trainingTitle: String(course.title ?? ''),
-      kindWord: course.kind === 'seminar' ? 'seminaru' : course.kind === 'kurs' ? 'kursu' : 'obuci',
-      hours: typeof course.hours === 'number' ? course.hours : null,
-      finishedOn: formatDate(`${finishedOn}T00:00:00.000Z`, locale),
-      score: typeof enrolment.score === 'number' ? enrolment.score : null,
-      topics,
-      issuerAddress: [billing.address, billing.city].filter(Boolean).join(', '),
-      issuerPib: billing.pib ?? '',
-      issuerMb: billing.mb ?? '',
-      signatureName: settings?.signatureName ?? '',
-      signatureTitle: settings?.signatureTitle ?? '',
-      verifyUrl: verifyUrl.replace(/^https?:\/\//, ''),
-      qr: 'qr.svg',
-      ...(accent ? { accent } : {}),
-    },
-  });
+      name: String(user.name ?? holderName),
+      course: courseTitle,
+      completedOn,
+      issuedOn: day,
+      hours,
+      place,
+    });
+    const hash = fingerprint(printed);
 
-  if (!rendered.ok) {
-    // The row stays, marked failed, with the compiler's message on it: a
-    // document that would not draw is something to look at, not something to
-    // lose silently.
-    await payload.update({
-      collection: 'certificates',
-      id: created.id,
-      data: {
-        status: 'failed',
-        renderError:
-          rendered.reason === 'not-configured'
-            ? 'The document engine is not configured (AKADEMIJA_TYPST_URL).'
-            : (rendered.detail ?? rendered.reason),
+    const data: Record<string, unknown> = {
+      name: holderName,
+      nameCyrl: typeof user.nameCyrl === 'string' && user.nameCyrl ? user.nameCyrl : undefined,
+      gender: user.grammaticalGender === 'f' ? 'f' : 'm',
+      course: String(courseSr.title ?? ''),
+      'course_sr-Cyrl': undefined,
+      course_en: typeof courseEn?.title === 'string' ? courseEn.title : undefined,
+      hours,
+      completedOn,
+      issuedOn: day,
+      place,
+      lecturer: settings.lecturer,
+      topics: topics(courseSr.topics),
+      topics_en: topics(courseEn?.topics),
+      number,
+      hash,
+      url: verifyUrl.replace(/^https?:\/\//, '').replace(`/${number}`, ''),
+      issuerAddress: [billing.address, billing.city].filter(Boolean).join(', '),
+    };
+
+    const rendered = await renderDocument({
+      kind: KIND_FOR_WORKER[kind] as DocumentKind,
+      lang,
+      data,
+    });
+    if (!rendered.ok) {
+      await payload.update({
+        collection: 'certificates',
+        id: created.id,
+        data: {
+          status: 'failed',
+          renderError:
+            rendered.reason === 'not-configured'
+              ? 'The document worker is not configured (AKADEMIJA_DOCUMENTS_URL).'
+              : (rendered.detail ?? rendered.reason),
+        },
+        overrideAccess: true,
+      });
+      return { ok: false, reason: 'engine', detail: rendered.detail };
+    }
+
+    const file = await payload.create({
+      collection: 'certificateFiles',
+      data: { sha256: fileHash(rendered.pdf) },
+      file: {
+        data: rendered.pdf,
+        name: `${number}-${lang}${needsSignature ? '-nepotpisano' : ''}.pdf`,
+        mimetype: 'application/pdf',
+        size: rendered.pdf.byteLength,
       },
       overrideAccess: true,
     });
-    return { ok: false, reason: 'engine', detail: rendered.detail };
-  }
 
-  const file = await payload.create({
-    collection: 'certificateFiles',
-    data: { sha256: fileHash(rendered.pdf) },
-    file: {
-      data: rendered.pdf,
-      name: `${number}${needsSignature ? '-nepotpisano' : ''}.pdf`,
-      mimetype: 'application/pdf',
-      size: rendered.pdf.byteLength,
-    },
-    overrideAccess: true,
-  });
+    versions.push({
+      lang,
+      fingerprint: hash,
+      canonicalJson: canonicalJson(printed),
+      unsignedFile: file.id,
+      ...(needsSignature
+        ? { signed: false }
+        : { file: file.id, fileSha256: fileHash(rendered.pdf), signed: false }),
+    });
+  }
 
   await payload.update({
     collection: 'certificates',
     id: created.id,
     data: {
-      unsignedFile: file.id,
-      contentSha256: contentHash(rendered.pdf),
+      versions,
       ...(needsSignature
         ? { status: 'queued' }
-        : {
-            status: 'issued',
-            file: file.id,
-            sha256: fileHash(rendered.pdf),
-            issuedAt: new Date().toISOString(),
-          }),
+        : { status: 'issued', issuedAt: new Date().toISOString() }),
     },
     overrideAccess: true,
   });
 
-  if (options.replaces) {
-    await payload.update({
-      collection: 'certificates',
-      id: options.replaces,
-      data: { status: 'replaced' },
-      overrideAccess: true,
-    });
-  }
-
   await track({
     kind: 'certificate_issued',
     site: 'akademija',
-    meta: { number, kind, signature: needsSignature },
-  });
+    meta: { documentKind: kind, needsSignature },
+  }).catch(() => undefined);
 
-  return { ok: true, id: Number(created.id), number, alreadyThere: false, needsSignature };
+  return {
+    ok: true,
+    id: Number(created.id),
+    number,
+    alreadyThere: false,
+    needsSignature,
+  };
 }

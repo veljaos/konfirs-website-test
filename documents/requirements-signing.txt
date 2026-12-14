@@ -1,0 +1,4 @@
+# Reading and validating the signatures eUprava puts on the documents.
+pyhanko==0.38.2
+pyhanko-certvalidator==0.28.0
+pypdf==6.17.0

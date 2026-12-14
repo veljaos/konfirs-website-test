@@ -100,6 +100,42 @@ export const Academy: GlobalConfig = {
           defaultValue: '008461',
           admin: { description: 'Printed in the author box and on the document.' },
         },
+        {
+          name: 'senderEmail',
+          type: 'text',
+          defaultValue: 'office@konfirs.com',
+          validate: (value: unknown) => {
+            if (typeof value !== 'string' || !value.includes('@')) return 'An e-mail address.';
+            const allowed = (process.env.MAIL_VERIFIED_DOMAINS ?? '')
+              .split(',')
+              .map((domain) => domain.trim().toLowerCase())
+              .filter(Boolean);
+            if (!allowed.length) return true;
+            const domain = value.split('@').at(-1)?.toLowerCase() ?? '';
+            return allowed.includes(domain)
+              ? true
+              : `The mail provider has not verified ${domain}. Verified: ${allowed.join(', ')}.`;
+          },
+          admin: {
+            description:
+              'Where the Akademija’s e-mail comes from. It may only be an address on a domain the mail provider has verified for sending, so that a typo cannot stop every e-mail.',
+          },
+        },
+        {
+          name: 'place',
+          type: 'text',
+          defaultValue: 'Beograd',
+          admin: {
+            description:
+              'Where a training is held. It is printed on every document, in the language of the document.',
+          },
+        },
+        {
+          name: 'lecturer',
+          type: 'text',
+          defaultValue: 'Veljko Stanojević, ovlašćeni računovođa',
+          admin: { description: 'Who taught it, as the Potvrda’s table prints it.' },
+        },
       ],
     },
     {

@@ -1,8 +1,8 @@
 import type { CollectionConfig } from 'payload';
 import { CERTIFICATE_STATUSES } from '@/lib/academy/model';
+import { DOCUMENT_LANGUAGES } from '@/lib/academy/documents/worker';
 import { adminOnly, anyone, editorOrAdmin, ownedByUser } from '../../access';
 import { dayOnlyField } from '../../fields/day';
-import { certificateNumber } from '../../hooks/certificate-number';
 import { notifyAnswer } from '../../hooks/lesson-answer';
 
 /**
@@ -34,14 +34,17 @@ export const Certificates: CollectionConfig = {
     update: editorOrAdmin,
     delete: adminOnly,
   },
-  hooks: { beforeChange: [certificateNumber] },
   fields: [
     {
       name: 'number',
       type: 'text',
       unique: true,
       index: true,
-      admin: { readOnly: true, description: 'KA-2027-000123. Given when the row is made.' },
+      admin: {
+        readOnly: true,
+        description:
+          'KA-C86A-K842-06FX-4VTR. Taken from the document’s own data with the server’s key, so it cannot be guessed or counted.',
+      },
     },
     {
       name: 'kind',
@@ -82,7 +85,6 @@ export const Certificates: CollectionConfig = {
       required: true,
       admin: { description: 'The date printed on it.' },
     }),
-    { name: 'template', type: 'relationship', relationTo: 'certificateTemplates' },
     {
       name: 'status',
       type: 'select',
@@ -112,47 +114,53 @@ export const Certificates: CollectionConfig = {
       },
     },
     {
-      name: 'unsignedFile',
-      type: 'relationship',
-      relationTo: 'certificateFiles',
-      admin: { readOnly: true, description: 'What went into the ZIP for signing.' },
+      name: 'locale',
+      type: 'select',
+      defaultValue: 'sr-Latn',
+      options: DOCUMENT_LANGUAGES.map((value) => ({ label: value, value })),
+      admin: {
+        description:
+          'The language the learner chose. It is the one that is e-mailed; the others are on the verification page.',
+      },
     },
     {
-      name: 'file',
-      type: 'relationship',
-      relationTo: 'certificateFiles',
-      admin: { readOnly: true, description: 'What the learner downloads.' },
-    },
-    {
-      name: 'sha256',
-      type: 'text',
-      index: true,
-      admin: { readOnly: true, description: 'The hash of the issued file.' },
-    },
-    {
-      name: 'contentSha256',
-      type: 'text',
-      index: true,
+      name: 'versions',
+      type: 'array',
+      labels: { singular: 'Language', plural: 'Languages' },
       admin: {
         readOnly: true,
         description:
-          'The hash of the document itself, without the signature. It is the same before and after signing, which is how an uploaded file is matched to what we drew.',
+          'One number, one record, and a PDF per language. Each has its own fingerprint, because each is its own file.',
       },
-    },
-    { name: 'issuedAt', type: 'date', admin: { readOnly: true } },
-    {
-      name: 'signature',
-      type: 'group',
-      label: 'Signature',
-      admin: { readOnly: true },
       fields: [
-        { name: 'signerSubject', type: 'text' },
-        { name: 'signerSerial', type: 'text' },
+        {
+          name: 'lang',
+          type: 'select',
+          required: true,
+          options: DOCUMENT_LANGUAGES.map((value) => ({ label: value, value })),
+        },
+        {
+          name: 'fingerprint',
+          type: 'text',
+          index: true,
+          admin: { description: 'SHA-256 over the canonical JSON of what this version prints.' },
+        },
+        { name: 'canonicalJson', type: 'textarea' },
+        { name: 'unsignedFile', type: 'relationship', relationTo: 'certificateFiles' },
+        { name: 'file', type: 'relationship', relationTo: 'certificateFiles' },
+        {
+          name: 'fileSha256',
+          type: 'text',
+          index: true,
+          admin: { description: 'The hash of the file a learner holds.' },
+        },
+        { name: 'signed', type: 'checkbox', defaultValue: false },
         { name: 'signedAt', type: 'date' },
-        { name: 'coversWholeDocument', type: 'checkbox' },
-        { name: 'contentMatched', type: 'checkbox' },
+        { name: 'signerSerial', type: 'text' },
+        { name: 'signatureSummary', type: 'text' },
       ],
     },
+    { name: 'issuedAt', type: 'date', admin: { readOnly: true } },
     {
       name: 'revocation',
       type: 'group',
@@ -179,103 +187,6 @@ export const Certificates: CollectionConfig = {
   ],
 };
 
-/**
- * A template a Sertifikat is printed from.
- *
- * The Typst source is a text field rather than an upload because it is
- * edited, previewed and versioned like copy. Marks are uploads: a partner's
- * logo, a programme badge, a signature image. Adding a template is adding a
- * row, which is the whole point: no deploy to put out a new design.
- */
-export const CertificateTemplates: CollectionConfig = {
-  slug: 'certificateTemplates',
-  labels: { singular: 'Šablon dokumenta', plural: 'Šabloni dokumenata' },
-  admin: {
-    group: 'Akademija',
-    useAsTitle: 'name',
-    defaultColumns: ['name', 'kind', 'updatedAt'],
-    description: 'Typst templates. "Pregled sa primerom podataka" renders one with sample data.',
-  },
-  access: { read: editorOrAdmin, create: adminOnly, update: adminOnly, delete: adminOnly },
-  fields: [
-    { name: 'name', type: 'text', required: true },
-    {
-      name: 'kind',
-      type: 'select',
-      required: true,
-      defaultValue: 'sertifikat',
-      options: [
-        { label: 'Potvrda', value: 'potvrda' },
-        { label: 'Sertifikat', value: 'sertifikat' },
-      ],
-    },
-    {
-      name: 'builtIn',
-      type: 'text',
-      admin: {
-        description:
-          'The name of a template that ships with the application, such as potvrda or sertifikat. Set, the source below is ignored and the file on disk is used.',
-      },
-    },
-    {
-      name: 'accent',
-      type: 'text',
-      admin: {
-        description:
-          'An accent colour for this template, as #RRGGBB. Empty uses Konfirs green. A programme with its own colour needs a colour, not a second template.',
-      },
-    },
-    {
-      name: 'preview',
-      type: 'ui',
-      admin: {
-        components: { Field: '@/payload/components/template-preview#TemplatePreview' },
-      },
-    },
-    {
-      name: 'source',
-      type: 'code',
-      admin: {
-        language: 'typst',
-        description:
-          'The Typst document. Its values arrive in sys.inputs.data as JSON; the built-in templates in src/lib/academy/documents/templates show how they are read. Files uploaded as marks are written beside it.',
-      },
-    },
-    {
-      name: 'fields',
-      type: 'array',
-      labels: { singular: 'Field', plural: 'Fields it uses' },
-      admin: {
-        description: 'What the template expects. For your own notes and for the sample preview.',
-      },
-      fields: [
-        { name: 'key', type: 'text', required: true },
-        { name: 'note', type: 'text' },
-      ],
-    },
-    {
-      name: 'marks',
-      type: 'array',
-      labels: { singular: 'Mark', plural: 'Marks' },
-      admin: {
-        description:
-          'Logos, seals, a signature image. Each is written next to the template as its key.',
-      },
-      fields: [
-        { name: 'key', type: 'text', required: true },
-        { name: 'file', type: 'upload', relationTo: 'media', required: true },
-      ],
-    },
-  ],
-};
-
-/**
- * A question a learner asked under a lesson, and the answer.
- *
- * Questions go in writing, like everything else on this site. The answer is
- * written in the admin, goes back by e-mail, and once `published` is on it
- * appears under the lesson for everybody who comes after.
- */
 export const LessonQuestions: CollectionConfig = {
   slug: 'lessonQuestions',
   labels: { singular: 'Pitanje uz lekciju', plural: 'Pitanja uz lekcije' },

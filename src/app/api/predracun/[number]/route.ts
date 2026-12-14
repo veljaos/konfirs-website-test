@@ -1,18 +1,20 @@
-import { getTranslations } from 'next-intl/server';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { currentViewer } from '@/lib/auth/viewer';
-import { billingDetails } from '@/lib/commerce/billing';
-import { proformaFromOrder, type RawOrder } from '@/lib/commerce/proforma-order';
-import { proformaPdfAvailable, renderProformaPdf } from '@/lib/commerce/proforma-pdf';
+import { issueProforma } from '@/lib/academy/invoices/issue';
 import { payloadClient } from '@/lib/payload/client';
-import { requestContext } from '@/lib/request-context';
+import { CERTIFICATE_DIR } from '@/payload/upload-dirs';
+import { relationId } from '@/lib/payload/ids';
 
 /**
  * The pro forma as a file.
  *
- * The page at `/nalog/predracun/<number>` is what a reader looks at; this is
- * the same document as a PDF, for an e-mail or a bookkeeper's folder. Only
- * the buyer gets their own, and staff get any: the order is looked up by its
- * number and by the reader at once, exactly as the page does.
+ * Liro Folio drew it: the layout, the totals and the IPS QR are all its
+ * work, which is why this route only finds the invoice and hands the file
+ * over. Only the buyer gets their own, and staff get any.
+ *
+ * An order whose pro forma was never drawn gets one here, so a link that was
+ * sent before the engine was reachable still works afterwards.
  */
 export async function GET(
   _request: Request,
@@ -22,76 +24,81 @@ export async function GET(
   if (!viewer) return new Response('signInFirst', { status: 401 });
 
   const { number } = await params;
-  const { locale } = await requestContext();
   const staff = viewer.roles.includes('admin') || viewer.roles.includes('editor');
-
   const payload = await payloadClient();
+
   const found = await payload.find({
-    collection: 'orders',
+    collection: 'invoices',
     where: {
-      and: [
-        { proformaNumber: { equals: number } },
-        ...(staff ? [] : [{ user: { equals: viewer.id } }]),
-      ],
+      and: [{ number: { equals: number } }, ...(staff ? [] : [{ user: { equals: viewer.id } }])],
     },
     limit: 1,
-    depth: 1,
-    locale,
+    depth: 0,
     overrideAccess: true,
   });
 
-  const order = found.docs[0] as unknown as RawOrder | undefined;
-  if (!order) return new Response('notFound', { status: 404 });
+  let invoice = found.docs[0] as unknown as Record<string, unknown> | undefined;
 
-  if (!proformaPdfAvailable()) {
-    // No engine, no file. The page still shows everything this would say,
-    // and a reader is sent back to it rather than handed a broken download.
-    return new Response('notConfigured', { status: 503 });
+  if (!invoice) {
+    // The number may be an order's pro forma that has not been drawn yet.
+    const orders = await payload.find({
+      collection: 'orders',
+      where: {
+        and: [
+          { proformaNumber: { equals: number } },
+          ...(staff ? [] : [{ user: { equals: viewer.id } }]),
+        ],
+      },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    });
+    const order = orders.docs[0] as { id?: number | string } | undefined;
+    if (!order?.id) return new Response('notFound', { status: 404 });
+
+    const issued = await issueProforma(order.id);
+    if (!issued.ok) {
+      return new Response(
+        issued.reason === 'not-configured'
+          ? 'The invoice engine is not configured (LIRO_FOLIO_URL).'
+          : 'The pro forma could not be drawn.',
+        { status: 503 },
+      );
+    }
+    invoice = (await payload.findByID({
+      collection: 'invoices',
+      id: issued.id,
+      depth: 0,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>;
   }
 
-  const t = await getTranslations({ locale, namespace: 'proforma' });
-  const billing = await billingDetails(locale);
-  const proforma = proformaFromOrder({ order, number, billing, email: viewer.email });
+  const fileId = relationId(invoice.file);
+  if (fileId === null) return new Response('notFound', { status: 404 });
 
-  const result = await renderProformaPdf({
-    proforma,
-    locale,
-    labels: {
-      notAnInvoice: t('notAnInvoice'),
-      issued: t('issued'),
-      validUntil: t('validUntil'),
-      payee: t('payee'),
-      buyer: t('buyer'),
-      description: t('description'),
-      amount: t('amount'),
-      perMonth: t('perMonth'),
-      perYear: t('perYear'),
-      seats: (count, unit) => t('seats', { count, unit }),
-      vat: (rate) => t('vat', { rate }),
-      total: t('total'),
-      noVat: t('noVat'),
-      howToPay: t('howToPay'),
-      account: t('account'),
-      bank: t('bank'),
-      purpose: t('purpose'),
-      reference: t('reference'),
-      qrNote: t('qrNote'),
-      issuedBy: (who) => t('issuedBy', { who }),
-      writtenOnly: t('writtenOnly'),
-      pibIs: (value) => t('pibIs', { value }),
-      mbIs: (value) => t('mbIs', { value }),
-    },
-  });
+  const row = (await payload
+    .findByID({
+      collection: 'certificateFiles',
+      id: Number(fileId),
+      depth: 0,
+      overrideAccess: true,
+    })
+    .catch(() => null)) as { filename?: unknown } | null;
+  const filename = typeof row?.filename === 'string' ? path.basename(row.filename) : '';
+  if (!filename) return new Response('notFound', { status: 404 });
 
-  if (!result.ok) {
-    payload.logger.error({ msg: 'A pro forma would not render', number, reason: result.reason });
-    return new Response(result.reason, { status: 502 });
+  const full = path.join(CERTIFICATE_DIR, filename);
+  if (path.dirname(path.resolve(full)) !== path.resolve(CERTIFICATE_DIR)) {
+    return new Response('notFound', { status: 404 });
   }
+  const bytes = await readFile(full).catch(() => null);
+  if (!bytes) return new Response('notFound', { status: 404 });
 
-  return new Response(new Uint8Array(result.pdf), {
+  return new Response(new Uint8Array(bytes), {
     headers: {
       'content-type': 'application/pdf',
-      'content-disposition': `attachment; filename="${proforma.number}.pdf"`,
+      'content-disposition': `attachment; filename="${String(invoice.number)}.pdf"`,
+      'content-length': String(bytes.byteLength),
       'cache-control': 'private, no-store',
     },
   });
