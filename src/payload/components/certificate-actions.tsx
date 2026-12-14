@@ -31,7 +31,7 @@ export function CertificateActions() {
       });
       const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
       setMessage(
-        response.ok ? success(data) : String(data?.detail ?? data?.reason ?? 'That did not work.'),
+        response.ok ? success(data) : String(data?.detail ?? data?.reason ?? 'Nije uspelo.'),
       );
     } finally {
       setBusy(false);

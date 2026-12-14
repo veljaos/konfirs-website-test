@@ -380,3 +380,17 @@ export function finalDocument(
   };
   return { ...base(input, 'invoice.final', 'Konačna faktura'), document };
 }
+
+/**
+ * The document as it is kept on the row, without its pictures.
+ *
+ * What is worth keeping is the data the invoice was drawn from: the parties,
+ * the lines, the totals, the reference. The logo is a file in this
+ * repository, the same on every invoice, and base64 of it is ninety
+ * kilobytes: kept per row it would be most of the database and none of the
+ * meaning. `invoiceAssets()` puts it back when a file is drawn again.
+ */
+export function stored(document: Record<string, unknown>): string {
+  const { assets: _assets, ...rest } = document;
+  return JSON.stringify(rest);
+}

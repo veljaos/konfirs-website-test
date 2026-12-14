@@ -46,9 +46,9 @@ export default async function Statement({
         {isEditor(user) ? (
           <>
             <p style={{ opacity: 0.7, marginTop: 0 }}>
-              A CSV or XLSX from the bank. Which column holds what is saved on the account, so a new
-              bank is a mapping and not new code. Every row is matched the same way a payment typed
-              in by hand is: the reference first, then the amount and the PIB.
+              CSV ili XLSX iz banke. Koja kolona nosi šta stoji sačuvano uz račun, pa je nova banka
+              novo mapiranje, a ne nov kod. Svaki red se povezuje isto kao uplata ukucana rukom:
+              prvo po pozivu na broj, pa po iznosu i PIB-u.
             </p>
             <StatementForm
               accounts={(

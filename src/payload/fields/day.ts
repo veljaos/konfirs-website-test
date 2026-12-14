@@ -37,7 +37,13 @@ export function dayOnlyField(field: Omit<DateField, 'type'>): DateField {
     },
     admin: {
       ...field.admin,
-      date: { ...field.admin?.date, pickerAppearance: 'dayOnly' },
+      // A day has no time of day: without a display format of its own it
+      // would be shown with the admin's `dateFormat`, which ends in 00:00.
+      date: {
+        displayFormat: 'dd.MM.yyyy.',
+        ...field.admin?.date,
+        pickerAppearance: 'dayOnly',
+      },
     },
   };
 }

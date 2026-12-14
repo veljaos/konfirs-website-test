@@ -40,8 +40,8 @@ export function EnrolmentActions() {
       if (!data?.ok) {
         setMessage(
           data?.reason === 'no-document'
-            ? 'This training does not issue a document.'
-            : (data?.detail ?? 'The document engine would not draw it.'),
+            ? 'Ova obuka ne izdaje dokument.'
+            : (data?.detail ?? 'Mašina za dokumente nije htela da ga nacrta.'),
         );
         return;
       }

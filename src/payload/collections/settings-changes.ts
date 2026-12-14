@@ -16,7 +16,7 @@ export const SettingsChanges: CollectionConfig = {
     group: 'People',
     useAsTitle: 'where',
     defaultColumns: ['where', 'by', 'createdAt'],
-    description: 'Who changed which setting, when, and what it said before.',
+    description: 'Ko je promenio koje podešavanje, kada, i šta je tu pisalo pre toga.',
   },
   access: { read: adminOnly, create: noOne, update: noOne, delete: noOne },
   fields: [

@@ -23,7 +23,7 @@ export const Invoices: CollectionConfig = {
     useAsTitle: 'number',
     defaultColumns: ['number', 'series', 'order', 'amountGross', 'issuedOn', 'sentAt'],
     description:
-      'Predračuni, avansne i konačne fakture. Numbered here, drawn by Liro Folio, and never edited after they are issued.',
+      'Predračuni, avansne i konačne fakture. Ovde dobijaju broj, crta ih Liro Folio, i posle izdavanja se ne menjaju.',
   },
   access: {
     // A buyer reads their own; the pages that show one look it up through
@@ -35,9 +35,10 @@ export const Invoices: CollectionConfig = {
   },
   indexes: [{ fields: ['series', 'year', 'counter'], unique: true }],
   fields: [
-    { name: 'number', type: 'text', required: true, unique: true, index: true },
+    { name: 'number', label: 'Broj', type: 'text', required: true, unique: true, index: true },
     {
       name: 'series',
+      label: 'Serija',
       type: 'select',
       required: true,
       index: true,
@@ -47,32 +48,46 @@ export const Invoices: CollectionConfig = {
         { label: 'Konačna faktura (KA-F)', value: 'F' },
       ],
     },
-    { name: 'year', type: 'number', required: true, index: true },
-    { name: 'counter', type: 'number', required: true },
-    { name: 'order', type: 'relationship', relationTo: 'orders', index: true },
-    { name: 'user', type: 'relationship', relationTo: 'users', index: true },
-    dayOnlyField({ name: 'issuedOn', required: true }),
+    { name: 'year', label: 'Godina', type: 'number', required: true, index: true },
+    { name: 'counter', label: 'Redni broj', type: 'number', required: true },
+    { name: 'order', label: 'Porudžbina', type: 'relationship', relationTo: 'orders', index: true },
+    { name: 'user', label: 'Korisnik', type: 'relationship', relationTo: 'users', index: true },
+    dayOnlyField({ name: 'issuedOn', label: 'Datum izdavanja', required: true }),
     dayOnlyField({ name: 'supplyDate' }),
     {
       name: 'amountNet',
+      label: 'Osnovica',
       type: 'number',
-      admin: { description: 'In para, as it was computed. The PDF carries the printed strings.' },
-    },
-    { name: 'amountVat', type: 'number' },
-    { name: 'amountGross', type: 'number' },
-    { name: 'reference', type: 'text', admin: { description: 'The model 97 reference.' } },
-    { name: 'ipsPayload', type: 'textarea', admin: { readOnly: true } },
-    {
-      name: 'document',
-      type: 'textarea',
       admin: {
-        readOnly: true,
-        description: 'The JSON Liro Folio was given. Kept so the file can be drawn again.',
+        description: 'U parama, onako kako je izračunato. U PDF-u stoje odštampani iznosi.',
       },
     },
-    { name: 'file', type: 'relationship', relationTo: 'certificateFiles' },
-    { name: 'sha256', type: 'text', index: true },
-    { name: 'sentAt', type: 'date', admin: { readOnly: true } },
+    { name: 'amountVat', label: 'PDV', type: 'number' },
+    { name: 'amountGross', label: 'Ukupno', type: 'number' },
+    {
+      name: 'reference',
+      label: 'Poziv na broj',
+      type: 'text',
+      admin: { description: 'Poziv na broj po modelu 97.' },
+    },
+    { name: 'ipsPayload', label: 'IPS zapis', type: 'textarea', admin: { readOnly: true } },
+    {
+      name: 'document',
+      label: 'Dokument',
+      type: 'textarea',
+      // A textarea refuses anything over forty thousand characters unless it
+      // is told otherwise, and an invoice with many lines is longer than it
+      // looks. The pictures are not kept here at all.
+      maxLength: 400_000,
+      admin: {
+        readOnly: true,
+        description:
+          'JSON koji je dobio Liro Folio, bez slika. Čuva se da bi fajl mogao ponovo da se nacrta.',
+      },
+    },
+    { name: 'file', label: 'Fajl', type: 'relationship', relationTo: 'certificateFiles' },
+    { name: 'sha256', label: 'Otisak', type: 'text', index: true },
+    { name: 'sentAt', label: 'Poslato', type: 'date', admin: { readOnly: true } },
     {
       name: 'sef',
       type: 'group',
@@ -80,12 +95,15 @@ export const Invoices: CollectionConfig = {
       fields: [
         {
           name: 'required',
+          label: 'Obavezno kroz SEF',
           type: 'checkbox',
           defaultValue: false,
-          admin: { description: 'The buyer is registered in SEF, so this invoice belongs there.' },
+          admin: {
+            description: 'Kupac je u sistemu elektronskih faktura, pa ova faktura pripada tamo.',
+          },
         },
-        { name: 'sentAt', type: 'date', admin: { readOnly: true } },
-        { name: 'sefId', type: 'text', admin: { readOnly: true } },
+        { name: 'sentAt', label: 'Poslato', type: 'date', admin: { readOnly: true } },
+        { name: 'sefId', label: 'Oznaka u SEF-u', type: 'text', admin: { readOnly: true } },
         { name: 'note', type: 'textarea' },
       ],
     },

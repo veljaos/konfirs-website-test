@@ -27,7 +27,7 @@ export const Academy: GlobalConfig = {
   fields: [
     {
       type: 'collapsible',
-      label: 'Texts that are a legal obligation',
+      label: 'Tekstovi koji su zakonska obaveza',
       fields: [
         {
           name: 'proctoringConsent',
@@ -35,14 +35,14 @@ export const Academy: GlobalConfig = {
           localized: true,
           admin: {
             description:
-              'What is recorded, why, and for how long, in plain words. A Level 1 or Level 2 test cannot be published while this is empty. [PLACEHOLDER] until Veljko writes it.',
+              'Šta se snima, zašto i koliko dugo, običnim rečima. Test nivoa 1 ili 2 ne može da se objavi dok je ovo prazno. Stoji [PLACEHOLDER] dok Veljko ne napiše tekst.',
           },
         },
         {
           name: 'proctoringPrivacy',
           type: 'textarea',
           localized: true,
-          admin: { description: 'The paragraph for the privacy notice about watched tests.' },
+          admin: { description: 'Pasus za obaveštenje o privatnosti, o nadziranim testovima.' },
         },
         {
           name: 'refundTerms',
@@ -50,7 +50,7 @@ export const Academy: GlobalConfig = {
           localized: true,
           admin: {
             description:
-              'Refunds and the right to withdraw. Shown on the checkout. Empty, the page says the terms are given in writing on request.',
+              'Povraćaj novca i pravo na odustanak. Stoji na strani za plaćanje. Prazno, strana kaže da se uslovi daju pisano na zahtev.',
           },
         },
         {
@@ -60,47 +60,47 @@ export const Academy: GlobalConfig = {
           max: 3650,
           admin: {
             description:
-              'How many days a camera or screen recording is kept. There is no default: a promise nobody made is not a promise we keep. A Level 1 or Level 2 test cannot be published while this is empty.',
+              'Koliko dana se čuva snimak kamere ili ekrana. Nema podrazumevane vrednosti: obećanje koje niko nije dao nije obećanje koje držimo. Test nivoa 1 ili 2 ne može da se objavi dok je ovo prazno.',
           },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'Who may sign a Potvrda',
+      label: 'Ko sme da potpiše potvrdu',
       fields: [
         {
           name: 'signerSubject',
           type: 'text',
           admin: {
             description:
-              'The subject line of Veljko’s qualified certificate, as the signing tool prints it. The upload step refuses a PDF signed by anybody else.',
+              'Red „subject” Veljkovog kvalifikovanog sertifikata, onako kako ga ispisuje alat za potpisivanje. Otpremanje odbija PDF koji je potpisao bilo ko drugi.',
           },
         },
         {
           name: 'signerSerial',
           type: 'text',
           admin: {
-            description: 'The certificate’s serial number, if you have it. Checked when it is set.',
+            description: 'Serijski broj sertifikata, ako ga imate. Proverava se kada je upisan.',
           },
         },
         {
           name: 'signatureName',
           type: 'text',
           defaultValue: 'Veljko Stanojević',
-          admin: { description: 'The name printed under the signature line.' },
+          admin: { description: 'Ime koje se štampa ispod linije za potpis.' },
         },
         {
           name: 'signatureTitle',
           type: 'text',
           defaultValue: 'ovlašćeni računovođa',
-          admin: { description: 'The title printed under the name.' },
+          admin: { description: 'Zvanje koje se štampa ispod imena.' },
         },
         {
           name: 'membershipNumber',
           type: 'text',
           defaultValue: '008461',
-          admin: { description: 'Printed in the author box and on the document.' },
+          admin: { description: 'Štampa se u okviru o autoru i na dokumentu.' },
         },
         {
           name: 'senderEmail',
@@ -120,7 +120,7 @@ export const Academy: GlobalConfig = {
           },
           admin: {
             description:
-              'Where the Akademija’s e-mail comes from. It may only be an address on a domain the mail provider has verified for sending, so that a typo cannot stop every e-mail.',
+              'Sa koje adrese stižu poruke Akademije. Sme biti samo adresa na domenu koji je pošiljalac potvrdio za slanje, da jedna greška u kucanju ne zaustavi svaku poruku.',
           },
         },
         {
@@ -129,33 +129,33 @@ export const Academy: GlobalConfig = {
           defaultValue: 'Beograd',
           admin: {
             description:
-              'Where a training is held. It is printed on every document, in the language of the document.',
+              'Gde se obuka održava. Štampa se na svakom dokumentu, na jeziku tog dokumenta.',
           },
         },
         {
           name: 'lecturer',
           type: 'text',
           defaultValue: 'Veljko Stanojević, ovlašćeni računovođa',
-          admin: { description: 'Who taught it, as the Potvrda’s table prints it.' },
+          admin: { description: 'Ko je predavao, onako kako to ispisuje tabela na potvrdi.' },
         },
       ],
     },
     {
       type: 'collapsible',
-      label: 'Numbering and links',
+      label: 'Brojevi i linkovi',
       fields: [
         {
           name: 'numberPrefix',
           type: 'text',
           defaultValue: 'KA',
-          admin: { description: 'The letters a document number starts with: KA-2027-000123.' },
+          admin: { description: 'Slova kojima počinje broj dokumenta: KA-2027-000123.' },
         },
         {
           name: 'linkedinOrganisationId',
           type: 'text',
           admin: {
             description:
-              'Konfirs’s LinkedIn company id, so "Dodaj na LinkedIn" attaches the certificate to the right company. Empty, the link still works without it.',
+              'Konfirsov LinkedIn id firme, da bi „Dodajte na LinkedIn” vezao sertifikat za pravu firmu. Prazno, link i dalje radi.',
           },
         },
       ],

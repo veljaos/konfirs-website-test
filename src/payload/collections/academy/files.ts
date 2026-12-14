@@ -17,7 +17,7 @@ export const AcademyFiles: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'title', 'createdAt'],
-    description: 'Attachments and animations. Served only to an enrolled learner.',
+    description: 'Prilozi i animacije. Dobija ih samo prijavljen polaznik.',
   },
   access: {
     read: editorOrAdmin,
@@ -42,12 +42,14 @@ export const AcademyFiles: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'title', type: 'text', admin: { description: 'What it is, for your own list.' } },
+    { name: 'title', type: 'text', admin: { description: 'Šta je to, za Vaš spisak.' } },
     {
       name: 'course',
       type: 'relationship',
       relationTo: 'courses',
-      admin: { description: 'Which training it belongs to. Empty means any lesson may use it.' },
+      admin: {
+        description: 'Kojoj obuci pripada. Prazno znači da ga sme koristiti svaka lekcija.',
+      },
     },
   ],
 };
@@ -76,7 +78,7 @@ export const CertificateFiles: CollectionConfig = {
       name: 'sha256',
       type: 'text',
       index: true,
-      admin: { readOnly: true, description: 'The hash of these exact bytes.' },
+      admin: { readOnly: true, description: 'Otisak baš ovih bajtova.' },
     },
   ],
 };
@@ -96,7 +98,7 @@ export const ProctorRecordings: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'attempt', 'stream', 'deleteAfter'],
-    description: 'Camera and screen of a watched test. Deleted by the retention job.',
+    description: 'Kamera i ekran nadziranog testa. Briše ih posao koji pazi na rok čuvanja.',
   },
   access: { read: adminOnly, create: noOne, update: noOne, delete: adminOnly },
   upload: {
@@ -117,9 +119,9 @@ export const ProctorRecordings: CollectionConfig = {
       required: true,
       defaultValue: 'camera',
       options: [
-        { label: 'Camera', value: 'camera' },
-        { label: 'Screen', value: 'screen' },
-        { label: 'Face photo', value: 'face' },
+        { label: 'Kamera', value: 'camera' },
+        { label: 'Ekran', value: 'screen' },
+        { label: 'Fotografija lica', value: 'face' },
       ],
     },
     {
@@ -127,14 +129,14 @@ export const ProctorRecordings: CollectionConfig = {
       type: 'number',
       defaultValue: 0,
       admin: {
-        description: 'Seconds from the start of the attempt, so the timeline can jump here.',
+        description: 'Sekunde od početka pokušaja, da bi vremenska traka mogla da skoči ovde.',
       },
     },
     { name: 'deleteAfter', type: 'date', index: true, admin: { readOnly: true } },
     {
       name: 'encryption',
       type: 'group',
-      admin: { readOnly: true, description: 'AES-256-GCM. The key never leaves the server.' },
+      admin: { readOnly: true, description: 'AES-256-GCM. Ključ nikada ne napušta server.' },
       fields: [
         { name: 'algorithm', type: 'text' },
         { name: 'iv', type: 'text' },

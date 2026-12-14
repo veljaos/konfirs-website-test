@@ -29,7 +29,7 @@ const sampleField: Field = {
   admin: {
     position: 'sidebar',
     description:
-      'A seeded example. Shown on the site with a "primer" badge so nobody mistakes it for a real training.',
+      'Primer iz početnog punjenja. Na sajtu nosi oznaku „primer” da ga niko ne pomeša sa pravom obukom.',
   },
 };
 
@@ -49,7 +49,8 @@ export const Courses: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'title',
     defaultColumns: ['title', 'kind', 'format', 'pricing', 'startsOn', '_status'],
-    description: 'Trainings, seminars and courses. One row is one thing a learner can enrol in.',
+    description:
+      'Obuke, seminari i kursevi. Jedan red je jedna stvar na koju polaznik može da se prijavi.',
   },
   versions: { drafts: true },
   access: {
@@ -68,7 +69,7 @@ export const Courses: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'What it is',
+          label: 'Šta je to',
           fields: [
             { name: 'title', type: 'text', required: true, localized: true },
             {
@@ -77,7 +78,7 @@ export const Courses: CollectionConfig = {
               required: true,
               defaultValue: 'kurs',
               options: TRAINING_KINDS.map((value) => ({ label: KIND_LABELS[value], value })),
-              admin: { description: 'The word a learner reads on the card.' },
+              admin: { description: 'Reč koju polaznik čita na kartici.' },
             },
             {
               name: 'audience',
@@ -85,9 +86,9 @@ export const Courses: CollectionConfig = {
               required: true,
               defaultValue: 'owners',
               options: [
-                { label: 'Owners and directors', value: 'owners' },
-                { label: 'Accountants', value: 'accountants' },
-                { label: 'Anyone', value: 'everyone' },
+                { label: 'Vlasnici i direktori', value: 'owners' },
+                { label: 'Računovođe', value: 'accountants' },
+                { label: 'Svi', value: 'everyone' },
               ],
             },
             {
@@ -95,13 +96,13 @@ export const Courses: CollectionConfig = {
               type: 'textarea',
               required: true,
               localized: true,
-              admin: { description: 'Two or three sentences. It is the card and the page lead.' },
+              admin: { description: 'Dve ili tri rečenice. To je tekst na kartici i uvod strane.' },
             },
             {
               name: 'forWhom',
               type: 'textarea',
               localized: true,
-              admin: { description: 'Who this is for, in their own words.' },
+              admin: { description: 'Za koga je, njihovim rečima.' },
             },
             {
               name: 'outcomes',
@@ -112,14 +113,14 @@ export const Courses: CollectionConfig = {
               },
               fields: [{ name: 'text', type: 'text', required: true, localized: true }],
               admin: {
-                description: 'One line each. Written as something the learner can do afterwards.',
+                description: 'Po jedan red. Napisano kao nešto što polaznik posle ume da uradi.',
               },
             },
             {
               name: 'body',
               type: 'richText',
               localized: true,
-              admin: { description: 'The long description, if the summary is not enough.' },
+              admin: { description: 'Duži opis, ako sažetak nije dovoljan.' },
             },
             { name: 'cover', type: 'upload', relationTo: 'media' },
             {
@@ -127,26 +128,26 @@ export const Courses: CollectionConfig = {
               type: 'text',
               admin: {
                 description:
-                  'Optional. A short video in the video library that opens on the training page.',
+                  'Nije obavezno. Kratak snimak iz video biblioteke koji se otvara na strani obuke.',
               },
             },
             {
               name: 'author',
               type: 'relationship',
               relationTo: 'authors',
-              admin: { description: 'Who signs it. Veljko on every training today.' },
+              admin: { description: 'Ko potpisuje. Danas Veljko na svakoj obuci.' },
             },
             {
               name: 'topics',
               type: 'array',
               labels: { singular: 'Topic', plural: 'Topics' },
               fields: [{ name: 'text', type: 'text', required: true, localized: true }],
-              admin: { description: 'Printed on the Sertifikat as what the training covered.' },
+              admin: { description: 'Štampa se na sertifikatu kao ono što je obuka obuhvatila.' },
             },
           ],
         },
         {
-          label: 'Format and price',
+          label: 'Oblik i cena',
           fields: [
             {
               name: 'format',
@@ -159,7 +160,7 @@ export const Courses: CollectionConfig = {
               name: 'startsOn',
               admin: {
                 condition: (data) => data?.format === 'cohort',
-                description: 'The day the group starts. A day in Serbia, not a moment.',
+                description: 'Dan kada grupa počinje. Dan po srpskom vremenu, a ne trenutak.',
               },
             }),
             dayOnlyField({
@@ -172,7 +173,7 @@ export const Courses: CollectionConfig = {
               min: 1,
               admin: {
                 condition: (data) => data?.format === 'cohort',
-                description: 'Empty means no limit. Enrolment stops when the seats are taken.',
+                description: 'Prazno znači bez ograničenja. Prijave staju kada se mesta popune.',
               },
             },
             {
@@ -180,7 +181,7 @@ export const Courses: CollectionConfig = {
               type: 'number',
               min: 0,
               admin: {
-                description: 'How many hours it is. Printed on the document and shown on the page.',
+                description: 'Koliko traje u časovima. Štampa se na dokumentu i stoji na strani.',
               },
             },
             {
@@ -200,7 +201,7 @@ export const Courses: CollectionConfig = {
               admin: {
                 condition: (data) => data?.pricing === 'paid',
                 description:
-                  'One net price in dinars, for one seat. PDV is added the way it is everywhere else on the site.',
+                  'Jedna neto cena u dinarima, za jedno mesto. PDV se dodaje kao i svuda na sajtu.',
               },
               validate: (value: unknown, { siblingData }: { siblingData?: unknown }) => {
                 const data = siblingData as { pricing?: string } | undefined;
@@ -213,7 +214,7 @@ export const Courses: CollectionConfig = {
           ],
         },
         {
-          label: 'Finishing',
+          label: 'Završetak',
           fields: [
             {
               name: 'lessonOrder',
@@ -228,7 +229,7 @@ export const Courses: CollectionConfig = {
             {
               name: 'completion',
               type: 'group',
-              label: 'What counts as finished',
+              label: 'Šta se računa kao završeno',
               fields: [
                 {
                   name: 'rule',
@@ -249,7 +250,7 @@ export const Courses: CollectionConfig = {
                   admin: {
                     condition: (_, sibling) =>
                       sibling?.rule === 'test' || sibling?.rule === 'combination',
-                    description: 'Per cent on the final test.',
+                    description: 'Procenat na završnom testu.',
                   },
                 },
                 {
@@ -277,8 +278,7 @@ export const Courses: CollectionConfig = {
               type: 'relationship',
               relationTo: 'tests',
               admin: {
-                description:
-                  'The graded test at the end. The proctoring level is set on the test itself.',
+                description: 'Završni test koji se ocenjuje. Nivo nadzora se bira na samom testu.',
               },
             },
             {
@@ -289,7 +289,7 @@ export const Courses: CollectionConfig = {
                 condition: (data) =>
                   data?.documentKind === 'sertifikat' || data?.documentKind === 'both',
                 description:
-                  'The Open Badge’s picture: square, at least 600 × 600 px, PNG. Empty, the badge carries the square crop of the certificate’s rosette.',
+                  'Slika za Open Badge: kvadratna, najmanje 600 × 600 piksela, PNG. Prazno, bedž nosi kvadratni isečak rozete sa sertifikata.',
               },
             },
             {
@@ -300,7 +300,7 @@ export const Courses: CollectionConfig = {
               options: DOCUMENT_KINDS.map((value) => ({ label: DOCUMENT_LABELS[value], value })),
               admin: {
                 description:
-                  'What a learner gets when they finish. Both is the usual case: the Sertifikat is the one they show, the Potvrda is the formal one.',
+                  'Šta polaznik dobija kada završi. Oba su uobičajen slučaj: sertifikat je onaj koji se pokazuje, potvrda je formalna.',
               },
             },
             {
@@ -311,12 +311,12 @@ export const Courses: CollectionConfig = {
                 condition: (data) =>
                   data?.documentKind === 'sertifikat' || data?.documentKind === 'both',
                 description:
-                  'On, the Sertifikat waits in the signing queue with the Potvrda. Off, it is issued as soon as it is earned. A Potvrda always waits: that is what it is.',
+                  'Uključeno, sertifikat čeka u redu za potpis zajedno sa potvrdom. Isključeno, izdaje se čim je zaslužen. Potvrda uvek čeka: to je ono što ona jeste.',
               },
             },
           ],
         },
-        { label: 'Search engines', fields: [seoField()] },
+        { label: 'Pretraživači', fields: [seoField()] },
       ],
     },
   ],
@@ -369,7 +369,7 @@ export const Lessons: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'title',
     defaultColumns: ['title', 'course', 'module', 'order', '_status'],
-    description: 'One lesson. Written from blocks, previewed as a learner sees it.',
+    description: 'Jedna lekcija. Piše se blokovima, a pregleda onako kako je vidi polaznik.',
     livePreview: {
       // The lesson's address needs its training's slug, which the editor
       // panel does not have, so the route resolves it from the id.
@@ -395,7 +395,7 @@ export const Lessons: CollectionConfig = {
       name: 'module',
       type: 'relationship',
       relationTo: 'courseModules',
-      admin: { description: 'Which module it sits under. Empty puts it before the first module.' },
+      admin: { description: 'Pod koju celinu spada. Prazno je stavlja ispred prve celine.' },
     },
     {
       name: 'order',
@@ -411,7 +411,7 @@ export const Lessons: CollectionConfig = {
       min: 0,
       admin: {
         position: 'sidebar',
-        description: 'Roughly how long it takes. Shown next to the title.',
+        description: 'Otprilike koliko traje. Stoji pored naslova.',
       },
     },
     {
@@ -420,7 +420,7 @@ export const Lessons: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: 'sidebar',
-        description: 'Open to everyone, enrolled or not. Give every training one.',
+        description: 'Otvorena svima, prijavljenima i neprijavljenima. Dajte je svakoj obuci.',
       },
     },
     accessField('email'),
@@ -431,7 +431,7 @@ export const Lessons: CollectionConfig = {
       blocks: LESSON_BLOCKS,
       admin: {
         description:
-          'The lesson itself. Text, pictures and animations first; video is one block among them.',
+          'Sama lekcija. Prvo tekst, slike i animacije, a snimak je jedan blok među njima.',
       },
     },
     {
@@ -440,7 +440,7 @@ export const Lessons: CollectionConfig = {
       localized: true,
       editor: lexicalEditor({ features: ({ defaultFeatures }) => defaultFeatures }),
       access: { read: staffFieldOnly },
-      admin: { description: 'Not shown to a learner. Notes to yourself about this lesson.' },
+      admin: { description: 'Polaznik ovo ne vidi. Vaše beleške o ovoj lekciji.' },
     },
   ],
 };

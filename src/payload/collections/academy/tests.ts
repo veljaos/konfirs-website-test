@@ -24,7 +24,7 @@ export const Tests: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'title',
     defaultColumns: ['title', 'course', 'proctoring', 'passMark', '_status'],
-    description: 'A graded test. The proctoring level is set here, per test.',
+    description: 'Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.',
   },
   versions: { drafts: true },
   access: {
@@ -41,7 +41,7 @@ export const Tests: CollectionConfig = {
       name: 'intro',
       type: 'textarea',
       localized: true,
-      admin: { description: 'What the test covers and how it works. Shown before it starts.' },
+      admin: { description: 'Šta test obuhvata i kako radi. Stoji pre početka.' },
     },
     {
       type: 'row',
@@ -64,7 +64,7 @@ export const Tests: CollectionConfig = {
           defaultValue: 70,
           min: 0,
           max: 100,
-          admin: { width: '50%', description: 'Per cent needed to pass.' },
+          admin: { width: '50%', description: 'Procenat potreban za prolaz.' },
         },
       ],
     },
@@ -75,7 +75,7 @@ export const Tests: CollectionConfig = {
           name: 'timeLimitMinutes',
           type: 'number',
           min: 0,
-          admin: { width: '33%', description: 'Empty or zero means no limit.' },
+          admin: { width: '33%', description: 'Prazno ili nula znači bez ograničenja.' },
         },
         {
           name: 'attemptsAllowed',
@@ -91,7 +91,7 @@ export const Tests: CollectionConfig = {
           min: 1,
           admin: {
             width: '33%',
-            description: 'How many questions each attempt draws. Empty draws them all.',
+            description: 'Koliko pitanja izvlači svaki pokušaj. Prazno izvlači sva.',
           },
         },
       ],
@@ -105,14 +105,14 @@ export const Tests: CollectionConfig = {
           defaultValue: false,
           admin: {
             width: '50%',
-            description: 'Show the right answers once the attempt is graded.',
+            description: 'Prikažite tačne odgovore kada se pokušaj oceni.',
           },
         },
         {
           name: 'oneAtATime',
           type: 'checkbox',
           defaultValue: false,
-          admin: { width: '50%', description: 'One question per screen, with no going back.' },
+          admin: { width: '50%', description: 'Jedno pitanje po ekranu, bez vraćanja nazad.' },
         },
       ],
     },
@@ -122,7 +122,7 @@ export const Tests: CollectionConfig = {
       admin: {
         condition: (_, sibling) => sibling?.proctoring === '2',
         description:
-          'A locked exam. The Config Key is computed from the configuration we publish; the Browser Exam Key can only come from SEB itself, so it is pasted here, one per platform.',
+          'Zaključan ispit. Config Key se računa iz konfiguracije koju objavljujemo, a Browser Exam Key može da da samo SEB, pa se nalepi ovde, po jedan za svaku platformu.',
       },
       fields: [
         {
@@ -131,7 +131,7 @@ export const Tests: CollectionConfig = {
           labels: { singular: 'Browser Exam Key', plural: 'Browser Exam Keys' },
           admin: {
             description:
-              'Read from SEB Configuration Tool, under Exam. Leave empty to check only the Config Key.',
+              'Pročitajte ga u SEB Configuration Tool, pod Exam. Ostavite prazno da bi se proveravao samo Config Key.',
           },
           fields: [
             { name: 'platform', type: 'text', admin: { description: 'Windows, macOS, iPad.' } },
@@ -143,7 +143,7 @@ export const Tests: CollectionConfig = {
           type: 'text',
           admin: {
             description:
-              'Asked for before SEB will quit. Stored hashed in the published configuration.',
+              'Traži se pre nego što SEB pristane da se zatvori. U objavljenoj konfiguraciji stoji kao otisak.',
           },
         },
       ],
@@ -204,7 +204,7 @@ export const Tests: CollectionConfig = {
           min: 0,
           admin: {
             condition: (_, sibling) => sibling?.type === 'number',
-            description: 'Plus or minus. Zero means exactly.',
+            description: 'Plus ili minus. Nula znači tačno.',
           },
         },
         {
@@ -213,7 +213,7 @@ export const Tests: CollectionConfig = {
           labels: { singular: 'Accepted answer', plural: 'Accepted answers' },
           admin: {
             condition: (_, sibling) => sibling?.type === 'text',
-            description: 'Case, accents and extra spaces are ignored when matching.',
+            description: 'Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.',
           },
           fields: [{ name: 'text', type: 'text', required: true }],
         },
@@ -221,7 +221,7 @@ export const Tests: CollectionConfig = {
           name: 'explanation',
           type: 'textarea',
           localized: true,
-          admin: { description: 'Shown with the right answer, if the test shows answers.' },
+          admin: { description: 'Prikazuje se uz tačan odgovor, ako test prikazuje odgovore.' },
         },
       ],
     },
@@ -245,7 +245,7 @@ export const TestAttempts: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'id',
     defaultColumns: ['user', 'test', 'status', 'score', 'passed', 'submittedAt'],
-    description: 'Attempts, and the queue of the ones a proctor flagged.',
+    description: 'Pokušaji, i red onih koje je nadzor označio.',
   },
   access: { read: ownedByUser('user'), create: noOne, update: editorOrAdmin, delete: adminOnly },
   fields: [
@@ -278,14 +278,14 @@ export const TestAttempts: CollectionConfig = {
       type: 'date',
       admin: {
         readOnly: true,
-        description: 'Written when the attempt starts. The server reads this, never the browser.',
+        description: 'Upisuje se kada pokušaj počne. Čita ga server, nikada pregledač.',
       },
     },
     { name: 'submittedAt', type: 'date', admin: { readOnly: true } },
     {
       name: 'drawn',
       type: 'json',
-      admin: { readOnly: true, description: 'The questions drawn and the order of their options.' },
+      admin: { readOnly: true, description: 'Izvučena pitanja i redosled njihovih odgovora.' },
     },
     { name: 'answers', type: 'json', admin: { readOnly: true } },
     { name: 'score', type: 'number', min: 0, max: 100, admin: { readOnly: true } },
@@ -293,7 +293,7 @@ export const TestAttempts: CollectionConfig = {
     {
       name: 'proctoring',
       type: 'group',
-      label: 'Watched test',
+      label: 'Nadziran test',
       fields: [
         {
           name: 'level',
@@ -311,7 +311,8 @@ export const TestAttempts: CollectionConfig = {
           type: 'textarea',
           admin: {
             readOnly: true,
-            description: 'The exact words the learner agreed to, kept as they were on the day.',
+            description:
+              'Tačne reči na koje je polaznik pristao, sačuvane onakve kakve su bile tog dana.',
           },
         },
         { name: 'userAgent', type: 'text', admin: { readOnly: true } },
@@ -323,7 +324,7 @@ export const TestAttempts: CollectionConfig = {
           defaultValue: false,
           admin: {
             readOnly: true,
-            description: 'The Safe Exam Browser keys checked out on every request.',
+            description: 'Ključevi Safe Exam Browsera, provereni na svakom zahtevu.',
           },
         },
       ],
@@ -332,7 +333,7 @@ export const TestAttempts: CollectionConfig = {
       name: 'events',
       type: 'array',
       labels: { singular: 'Event', plural: 'Timeline' },
-      admin: { readOnly: true, description: 'What the proctor saw, in order.' },
+      admin: { readOnly: true, description: 'Šta je nadzor video, redom.' },
       fields: [
         { name: 'at', type: 'number', required: true },
         {

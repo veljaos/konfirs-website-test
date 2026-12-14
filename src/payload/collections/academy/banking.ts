@@ -19,20 +19,21 @@ export const BankAccounts: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'number',
     defaultColumns: ['number', 'bank', 'inUseFrom', 'forAcademy'],
-    description: 'Bank accounts, and which one the Akademija is paid into.',
+    description: 'Bankovni računi, i koji od njih je račun Akademije.',
   },
   access: { read: editorOrAdmin, create: adminOnly, update: adminOnly, delete: adminOnly },
   hooks: { afterChange: [logRowChanges('bankAccounts')] },
   fields: [
     {
       name: 'number',
+      label: 'Broj računa',
       type: 'text',
       required: true,
       unique: true,
       validate: (value: unknown) => {
-        if (typeof value !== 'string') return 'The account number.';
+        if (typeof value !== 'string') return 'Broj računa.';
         const digits = value.replace(/\D/g, '');
-        if (digits.length !== 18) return 'A Serbian account has eighteen digits.';
+        if (digits.length !== 18) return 'Srpski račun ima osamnaest cifara.';
         // The last two digits check the first sixteen, by ISO 7064 MOD 97-10.
         const body = digits.slice(0, 3) + digits.slice(3, 16);
         let remainder = 0;
@@ -42,59 +43,68 @@ export const BankAccounts: CollectionConfig = {
         const control = 98 - remainder;
         return String(control).padStart(2, '0') === digits.slice(16)
           ? true
-          : 'Those check digits do not match the rest of the number.';
+          : 'Kontrolne cifre ne odgovaraju ostatku broja.';
       },
       admin: {
-        description: 'Eighteen digits, with or without dashes: 340-0001000152520-11.',
+        description: 'Osamnaest cifara, sa crticama ili bez njih: 340-0001000152520-11.',
       },
     },
-    { name: 'bank', type: 'text', required: true },
+    { name: 'bank', label: 'Banka', type: 'text', required: true },
     dayOnlyField({
       name: 'inUseFrom',
+      label: 'U upotrebi od',
       required: true,
       admin: {
-        description: 'An invoice takes the account that was in use on the day it was issued.',
+        description: 'Faktura nosi račun koji je važio na dan izdavanja.',
       },
     }),
-    dayOnlyField({ name: 'inUseUntil' }),
+    dayOnlyField({ name: 'inUseUntil', label: 'U upotrebi do' }),
     {
       name: 'forAcademy',
+      label: 'Račun Akademije',
       type: 'checkbox',
       defaultValue: false,
-      admin: { description: 'The account the Akademija’s invoices and QR codes carry.' },
+      admin: { description: 'Račun koji stoji na fakturama i QR kodovima Akademije.' },
     },
     {
       name: 'statementMapping',
       type: 'group',
-      label: 'How a statement from this bank is read',
+      label: 'Kako se čita izvod iz ove banke',
       admin: {
         description:
-          'Saved once per account: which column of an exported statement holds which field. A new bank is a new mapping, not new code.',
+          'Čuva se jednom po računu: koja kolona izvoza nosi koji podatak. Nova banka je novo mapiranje, a ne nov kod.',
       },
       fields: [
         {
           name: 'delimiter',
+          label: 'Razdvajač',
           type: 'select',
           defaultValue: ';',
           options: [
-            { label: 'Semicolon ;', value: ';' },
-            { label: 'Comma ,', value: ',' },
-            { label: 'Tab', value: '\t' },
+            { label: 'Tačka i zarez ;', value: ';' },
+            { label: 'Zarez ,', value: ',' },
+            { label: 'Tabulator', value: '\t' },
           ],
         },
-        { name: 'date', type: 'text', admin: { description: 'The column heading for the date.' } },
-        { name: 'amount', type: 'text' },
-        { name: 'payerName', type: 'text' },
-        { name: 'payerAccount', type: 'text' },
-        { name: 'model', type: 'text' },
-        { name: 'reference', type: 'text' },
-        { name: 'purpose', type: 'text' },
+        {
+          name: 'date',
+          label: 'Datum',
+          type: 'text',
+          admin: { description: 'Naziv kolone sa datumom.' },
+        },
+        { name: 'amount', label: 'Iznos', type: 'text' },
+        { name: 'payerName', label: 'Naziv platioca', type: 'text' },
+        { name: 'payerAccount', label: 'Račun platioca', type: 'text' },
+        { name: 'model', label: 'Model', type: 'text' },
+        { name: 'reference', label: 'Poziv na broj', type: 'text' },
+        { name: 'purpose', label: 'Svrha', type: 'text' },
         {
           name: 'decimalComma',
+          label: 'Decimalni zarez',
           type: 'checkbox',
           defaultValue: true,
           admin: {
-            description: 'On, 1.234,56 is read as one thousand two hundred and thirty-four.',
+            description: 'Uključeno, 1.234,56 se čita kao hiljadu dvesta trideset četiri.',
           },
         },
       ],
@@ -117,40 +127,46 @@ export const Payments: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'reference',
     defaultColumns: ['receivedOn', 'amount', 'payerName', 'reference', 'status', 'order'],
-    description: 'Money that arrived, and which pro forma it belongs to.',
+    description: 'Novac koji je stigao, i kom predračunu pripada.',
   },
   access: { read: editorOrAdmin, create: editorOrAdmin, update: editorOrAdmin, delete: adminOnly },
   fields: [
-    dayOnlyField({ name: 'receivedOn', required: true }),
+    dayOnlyField({
+      name: 'receivedOn',
+      label: 'Datum uplate',
+      required: true,
+    }),
     {
       name: 'amount',
+      label: 'Iznos',
       type: 'number',
       required: true,
-      admin: { description: 'In dinars, as the statement writes it: 28800.00' },
+      admin: { description: 'U dinarima, onako kako piše u izvodu: 28800.00' },
     },
-    { name: 'payerName', type: 'text' },
-    { name: 'payerAccount', type: 'text' },
-    { name: 'payerPib', type: 'text', label: 'Payer PIB' },
-    { name: 'model', type: 'text', defaultValue: '97' },
-    { name: 'reference', type: 'text', index: true },
-    { name: 'purpose', type: 'text' },
-    { name: 'statementNumber', type: 'text' },
+    { name: 'payerName', label: 'Naziv platioca', type: 'text' },
+    { name: 'payerAccount', label: 'Račun platioca', type: 'text' },
+    { name: 'payerPib', type: 'text', label: 'PIB uplatioca' },
+    { name: 'model', label: 'Model', type: 'text', defaultValue: '97' },
+    { name: 'reference', label: 'Poziv na broj', type: 'text', index: true },
+    { name: 'purpose', label: 'Svrha', type: 'text' },
+    { name: 'statementNumber', label: 'Broj izvoda', type: 'text' },
     {
       name: 'status',
+      label: 'Stanje',
       type: 'select',
       required: true,
       defaultValue: 'unmatched',
       index: true,
       options: [
-        { label: 'Waiting to be matched', value: 'unmatched' },
-        { label: 'Matched', value: 'matched' },
-        { label: 'Not ours', value: 'ignored' },
+        { label: 'Čeka povezivanje', value: 'unmatched' },
+        { label: 'Povezano', value: 'matched' },
+        { label: 'Nije naše', value: 'ignored' },
       ],
     },
-    { name: 'order', type: 'relationship', relationTo: 'orders', index: true },
-    { name: 'matchedBy', type: 'text', admin: { readOnly: true } },
-    { name: 'note', type: 'textarea' },
-    { name: 'importBatch', type: 'text', admin: { readOnly: true } },
+    { name: 'order', label: 'Porudžbina', type: 'relationship', relationTo: 'orders', index: true },
+    { name: 'matchedBy', label: 'Povezano po', type: 'text', admin: { readOnly: true } },
+    { name: 'note', label: 'Beleška', type: 'textarea' },
+    { name: 'importBatch', label: 'Uvoz', type: 'text', admin: { readOnly: true } },
     {
       name: 'actions',
       type: 'ui',
@@ -166,10 +182,10 @@ export const PaymentImports: CollectionConfig = {
   admin: { group: 'Akademija', useAsTitle: 'batch', hidden: true },
   access: { read: editorOrAdmin, create: noOne, update: noOne, delete: adminOnly },
   fields: [
-    { name: 'batch', type: 'text', required: true },
-    { name: 'account', type: 'relationship', relationTo: 'bankAccounts' },
-    { name: 'rows', type: 'number' },
-    { name: 'matched', type: 'number' },
-    { name: 'note', type: 'textarea' },
+    { name: 'batch', label: 'Oznaka uvoza', type: 'text', required: true },
+    { name: 'account', label: 'Račun', type: 'relationship', relationTo: 'bankAccounts' },
+    { name: 'rows', label: 'Redova', type: 'number' },
+    { name: 'matched', label: 'Povezano', type: 'number' },
+    { name: 'note', label: 'Beleška', type: 'textarea' },
   ],
 };

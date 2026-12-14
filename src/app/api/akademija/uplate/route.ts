@@ -14,22 +14,22 @@ import { readCsv, readXlsx, type StatementMapping } from '@/lib/academy/invoices
 
 function say(result: Awaited<ReturnType<typeof matchPayment>>): string {
   if (result.ok) {
-    const how = result.by === 'reference' ? 'the reference' : 'the amount and the PIB';
+    const how = result.by === 'reference' ? 'pozivu na broj' : 'iznosu i PIB-u';
     return result.invoice
-      ? `Matched by ${how}. Advance invoice ${result.invoice} issued and the e-mail sent.`
-      : `Matched by ${how}.`;
+      ? `Povezano po ${how}. Izdata je avansna faktura ${result.invoice} i poslata je poruka.`
+      : `Povezano po ${how}.`;
   }
   switch (result.reason) {
     case 'no-match':
-      return 'Nothing matches this payment. It stays in the queue.';
+      return 'Ovoj uplati ne odgovara nijedan predračun. Ostaje u redu.';
     case 'already-paid':
-      return 'That order was already paid. The payment is linked to it, and nothing else happened.';
+      return 'Taj predračun je već plaćen. Uplata je vezana za njega i ništa drugo se nije desilo.';
     case 'partial':
-      return `That is less than the order's amount (${result.detail ?? ''}). A person decides what to do.`;
+      return `To je manje od iznosa na predračunu (${result.detail ?? ''}). Odluku donosi čovek.`;
     case 'excess':
-      return `That is more than the order's amount (${result.detail ?? ''}). A person decides what to do.`;
+      return `To je više od iznosa na predračunu (${result.detail ?? ''}). Odluku donosi čovek.`;
     default:
-      return 'That did not work.';
+      return 'Nije uspelo.';
   }
 }
 
@@ -49,16 +49,14 @@ export async function POST(request: Request): Promise<Response> {
     const file = form.get('file');
     const accountId = Number(form.get('account'));
     if (!(file instanceof File) || !Number.isInteger(accountId)) {
-      return Response.json(
-        { ok: false, message: 'A file and an account, please.' },
-        { status: 400 },
-      );
+      return Response.json({ ok: false, message: 'Treba fajl i račun.' }, { status: 400 });
     }
 
     const account = (await payload
       .findByID({ collection: 'bankAccounts', id: accountId, depth: 0, overrideAccess: true })
       .catch(() => null)) as { statementMapping?: StatementMapping } | null;
-    if (!account) return Response.json({ ok: false, message: 'No such account.' }, { status: 404 });
+    if (!account)
+      return Response.json({ ok: false, message: 'Takav račun ne postoji.' }, { status: 404 });
 
     const mapping = account.statementMapping ?? {};
     const bytes = Buffer.from(await file.arrayBuffer());
@@ -100,7 +98,7 @@ export async function POST(request: Request): Promise<Response> {
 
     return Response.json({
       ok: true,
-      message: `${String(written)} payments read, ${String(matched)} matched.`,
+      message: `Pročitano uplata: ${String(written)}. Povezano: ${String(matched)}.`,
       rows: written,
       matched,
     });
@@ -112,7 +110,7 @@ export async function POST(request: Request): Promise<Response> {
   } | null;
   const paymentId = Number(body?.payment);
   if (!Number.isInteger(paymentId)) {
-    return Response.json({ ok: false, message: 'Which payment?' }, { status: 400 });
+    return Response.json({ ok: false, message: 'Koja uplata?' }, { status: 400 });
   }
 
   if (body?.action === 'ignore') {
@@ -122,7 +120,7 @@ export async function POST(request: Request): Promise<Response> {
       data: { status: 'ignored' },
       overrideAccess: true,
     });
-    return Response.json({ ok: true, message: 'Marked as not ours.' });
+    return Response.json({ ok: true, message: 'Označeno kao tuđe.' });
   }
 
   if (body?.action === 'match') {
@@ -130,7 +128,7 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ ok: result.ok, message: say(result) });
   }
 
-  return Response.json({ ok: false, message: 'Unknown action.' }, { status: 400 });
+  return Response.json({ ok: false, message: 'Nepoznata radnja.' }, { status: 400 });
 }
 
 export const dynamic = 'force-dynamic';

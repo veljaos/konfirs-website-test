@@ -7,6 +7,7 @@ import { refId } from '@/lib/payload/ids';
 import { calendarDay, today } from '@/lib/time/day';
 import { academySettings } from '../settings';
 import {
+  stored,
   advanceDocument,
   amountsFor,
   finalDocument,
@@ -173,8 +174,13 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
     depth: 0,
     overrideAccess: true,
   });
+  // A row that already carries its file is done. A row without one is a
+  // number that was taken and a drawing that did not finish: the engine was
+  // unreachable, or it refused. That number is spent either way, because the
+  // series has to be gapless, so the drawing is tried again onto the same
+  // number rather than a new one being taken.
   const already = existing.docs[0] as Row | undefined;
-  if (already) {
+  if (already?.file) {
     return { ok: true, id: already.id, number: String(already.number), alreadyThere: true };
   }
 
@@ -184,18 +190,20 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
   // The number first, then the document that prints it.
   const day = today();
   const year = Number(day.slice(0, 4));
-  const allocated = await allocateInvoice(payload, {
-    series: 'P',
-    year,
-    data: {
-      order: order.id,
-      user: refId(order.user),
-      issuedOn: day,
-      amountNet: amountsFor(input).net,
-      amountVat: amountsFor(input).vat,
-      amountGross: amountsFor(input).gross,
-    },
-  });
+  const allocated = already
+    ? { id: already.id, number: String(already.number), counter: Number(already.counter) }
+    : await allocateInvoice(payload, {
+        series: 'P',
+        year,
+        data: {
+          order: order.id,
+          user: refId(order.user),
+          issuedOn: day,
+          amountNet: amountsFor(input).net,
+          amountVat: amountsFor(input).vat,
+          amountGross: amountsFor(input).gross,
+        },
+      });
 
   const amounts = amountsFor(input);
   const reference = referenceFor(allocated.number);
@@ -216,7 +224,7 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
     await payload.update({
       collection: 'invoices',
       id: allocated.id,
-      data: { document: JSON.stringify(document), reference, ipsPayload: ips },
+      data: { document: stored(document), reference, ipsPayload: ips },
       overrideAccess: true,
     });
     return {
@@ -242,7 +250,7 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
     collection: 'invoices',
     id: allocated.id,
     data: {
-      document: JSON.stringify(document),
+      document: stored(document),
       reference,
       ipsPayload: ips,
       file: file.id,
@@ -415,7 +423,7 @@ async function finish(
     await payload.update({
       collection: 'invoices',
       id: allocated.id,
-      data: { document: JSON.stringify(document) },
+      data: { document: stored(document) },
       overrideAccess: true,
     });
     return {
@@ -441,7 +449,7 @@ async function finish(
     collection: 'invoices',
     id: allocated.id,
     data: {
-      document: JSON.stringify(document),
+      document: stored(document),
       file: file.id,
       sha256: fileHash(rendered.pdf),
     },

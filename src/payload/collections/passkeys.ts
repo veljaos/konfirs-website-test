@@ -20,7 +20,8 @@ export const Passkeys: CollectionConfig = {
     group: 'People',
     useAsTitle: 'name',
     defaultColumns: ['name', 'user', 'lastUsedAt', 'createdAt'],
-    description: 'Fingerprint, face or screen lock, per device. The private key never leaves it.',
+    description:
+      'Otisak prsta, lice ili zaključan ekran, po uređaju. Tajni ključ nikada ne napušta uređaj.',
   },
   access: { read: ownedByUser('user'), create: noOne, update: noOne, delete: adminOnly },
   indexes: [{ fields: ['user'] }],
@@ -35,7 +36,7 @@ export const Passkeys: CollectionConfig = {
       defaultValue: 0,
       admin: {
         description:
-          'The device’s own counter. A sign-in that reports a number lower than the one before it is refused: that is what a cloned key looks like.',
+          'Brojač samog uređaja. Prijava koja prijavi manji broj od prethodnog se odbija: tako izgleda umnožen ključ.',
       },
     },
     { name: 'transports', type: 'text' },
@@ -44,7 +45,8 @@ export const Passkeys: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       admin: {
-        description: 'The key is synced to the owner’s cloud, so a lost phone is not lost access.',
+        description:
+          'Ključ se sinhronizuje u vlasnikov oblak, pa izgubljen telefon ne znači izgubljen pristup.',
       },
     },
     { name: 'deviceType', type: 'text' },
@@ -52,7 +54,7 @@ export const Passkeys: CollectionConfig = {
       name: 'name',
       type: 'text',
       required: true,
-      admin: { description: 'What the person calls this device. They can change it.' },
+      admin: { description: 'Kako osoba zove ovaj uređaj. Može to da promeni.' },
     },
     { name: 'lastUsedAt', type: 'date', admin: { readOnly: true } },
   ],
@@ -77,8 +79,8 @@ export const WebauthnChallenges: CollectionConfig = {
       type: 'select',
       required: true,
       options: [
-        { label: 'Registration', value: 'registration' },
-        { label: 'Sign-in', value: 'authentication' },
+        { label: 'Upis uređaja', value: 'registration' },
+        { label: 'Prijava', value: 'authentication' },
       ],
     },
     { name: 'user', type: 'relationship', relationTo: 'users' },

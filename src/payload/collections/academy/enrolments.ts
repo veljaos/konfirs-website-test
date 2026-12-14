@@ -22,7 +22,7 @@ export const Enrolments: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'id',
     defaultColumns: ['user', 'course', 'status', 'progress', 'completedAt'],
-    description: 'Who is enrolled in what. Created by the site; an admin may add one by hand.',
+    description: 'Ko je prijavljen na šta. Pravi ih sajt, a administrator može da doda i ručno.',
   },
   access: {
     read: ownedByUser('user'),
@@ -59,9 +59,9 @@ export const Enrolments: CollectionConfig = {
       required: true,
       defaultValue: 'active',
       options: [
-        { label: 'In progress', value: 'active' },
-        { label: 'Finished', value: 'completed' },
-        { label: 'Cancelled', value: 'cancelled' },
+        { label: 'U toku', value: 'active' },
+        { label: 'Završeno', value: 'completed' },
+        { label: 'Otkazano', value: 'cancelled' },
       ],
       index: true,
     },
@@ -75,16 +75,16 @@ export const Enrolments: CollectionConfig = {
       max: 100,
       admin: {
         readOnly: true,
-        description: 'Per cent of the lessons done. Recounted when a lesson is finished.',
+        description: 'Procenat završenih lekcija. Računa se ponovo kada se lekcija završi.',
       },
     },
     {
       name: 'lastLesson',
       type: 'relationship',
       relationTo: 'lessons',
-      admin: { readOnly: true, description: 'Where the player picks up.' },
+      admin: { readOnly: true, description: 'Mesto na kome plejer nastavlja.' },
     },
-    { name: 'notes', type: 'textarea', admin: { description: 'Only staff read this.' } },
+    { name: 'notes', type: 'textarea', admin: { description: 'Ovo čita samo osoblje.' } },
     {
       name: 'actions',
       type: 'ui',
@@ -129,8 +129,8 @@ export const LessonProgress: CollectionConfig = {
       required: true,
       defaultValue: 'started',
       options: [
-        { label: 'Started', value: 'started' },
-        { label: 'Done', value: 'completed' },
+        { label: 'Započeto', value: 'started' },
+        { label: 'Završeno', value: 'completed' },
       ],
     },
     { name: 'videoSeconds', type: 'number', defaultValue: 0, min: 0 },
@@ -155,7 +155,7 @@ export const CourseSeats: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'email',
     defaultColumns: ['email', 'course', 'buyer', 'status', 'acceptedAt'],
-    description: 'Seats bought by a company, and who is sitting in them.',
+    description: 'Mesta koja je kupila firma, i ko ih zauzima.',
   },
   access: {
     read: ({ req }) => {
@@ -180,21 +180,20 @@ export const CourseSeats: CollectionConfig = {
       relationTo: 'users',
       required: true,
       index: true,
-      admin: { description: 'Who paid, and who hands the seats out.' },
+      admin: { description: 'Ko je platio i ko deli mesta.' },
     },
     {
       name: 'email',
       type: 'text',
       admin: {
-        description:
-          'Who the seat was offered to. Empty means a seat nobody has been invited to yet.',
+        description: 'Kome je mesto ponuđeno. Prazno znači da niko još nije pozvan.',
       },
     },
     {
       name: 'user',
       type: 'relationship',
       relationTo: 'users',
-      admin: { description: 'Who took it.' },
+      admin: { description: 'Ko ga je prihvatio.' },
     },
     {
       name: 'status',
@@ -202,10 +201,10 @@ export const CourseSeats: CollectionConfig = {
       required: true,
       defaultValue: 'free',
       options: [
-        { label: 'Not given out', value: 'free' },
-        { label: 'Invited', value: 'invited' },
-        { label: 'Taken', value: 'accepted' },
-        { label: 'Withdrawn', value: 'revoked' },
+        { label: 'Nije podeljeno', value: 'free' },
+        { label: 'Pozvan', value: 'invited' },
+        { label: 'Prihvaćeno', value: 'accepted' },
+        { label: 'Povučeno', value: 'revoked' },
       ],
       index: true,
     },
@@ -215,7 +214,7 @@ export const CourseSeats: CollectionConfig = {
       index: true,
       admin: {
         readOnly: true,
-        description: 'Signs the invitation link. Cleared once the seat is taken.',
+        description: 'Potpisuje link iz pozivnice. Briše se kada se mesto zauzme.',
       },
     },
     { name: 'invitedAt', type: 'date', admin: { readOnly: true } },
@@ -256,7 +255,7 @@ export const LiveSessions: CollectionConfig = {
       required: true,
       admin: {
         date: { pickerAppearance: 'dayAndTime' },
-        description: 'A moment, not a day: the time matters.',
+        description: 'Trenutak, ne dan: vreme je bitno.',
       },
     },
     { name: 'endsAt', type: 'date', admin: { date: { pickerAppearance: 'dayAndTime' } } },
@@ -266,7 +265,7 @@ export const LiveSessions: CollectionConfig = {
       access: { read: joinLinkRead },
       admin: {
         description:
-          'Pasted here, or created through Google Calendar when a Workspace key is configured. Only an enrolled learner sees it, and only from thirty minutes before the start.',
+          'Nalepite ga ovde, ili ga pravi Google Calendar kada je ključ za Workspace podešen. Vidi ga samo prijavljen polaznik, i to tek trideset minuta pre početka.',
       },
     },
     {
@@ -274,14 +273,14 @@ export const LiveSessions: CollectionConfig = {
       type: 'text',
       admin: {
         readOnly: true,
-        description: 'The Calendar event, when the link was made through the API.',
+        description: 'Događaj u kalendaru, kada je link napravljen preko API-ja.',
       },
     },
     {
       name: 'recordingLesson',
       type: 'relationship',
       relationTo: 'lessons',
-      admin: { description: 'The lesson the recording was added to afterwards.' },
+      admin: { description: 'Lekcija u koju je snimak naknadno dodat.' },
     },
     {
       name: 'attendance',
@@ -290,7 +289,7 @@ export const LiveSessions: CollectionConfig = {
       access: { read: staffFieldOnly },
       admin: {
         description:
-          'Who was there. Tick a box, or import a list of e-mail addresses with the button above.',
+          'Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak e-adresa.',
       },
       fields: [
         { name: 'user', type: 'relationship', relationTo: 'users', required: true },

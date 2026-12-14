@@ -33,7 +33,7 @@ export function StatementForm({ accounts }: { accounts: { id: number; label: str
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '40rem' }}>
       <label htmlFor="statement-account" style={{ fontWeight: 500 }}>
-        Account
+        Račun
       </label>
       <select
         id="statement-account"
@@ -49,7 +49,7 @@ export function StatementForm({ accounts }: { accounts: { id: number; label: str
       </select>
 
       <label htmlFor="statement-file" style={{ fontWeight: 500 }}>
-        The statement
+        Izvod
       </label>
       <input
         accept=".csv,.xlsx,text/csv"
@@ -66,7 +66,7 @@ export function StatementForm({ accounts }: { accounts: { id: number; label: str
           size="medium"
           type="button"
         >
-          Read it
+          Pročitajte
         </Button>
       </div>
       {message ? <p style={{ margin: 0 }}>{message}</p> : null}

@@ -4,6 +4,7 @@ import { buildConfig } from 'payload';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import sharp from 'sharp';
+import { srLatin } from '@/payload/i18n/serbian';
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/locales';
 import { resendAdapter } from '@/lib/email/adapter';
 import { collections } from '@/payload/collections';
@@ -20,6 +21,9 @@ export default buildConfig({
     meta: {
       titleSuffix: ' · Konfirs',
     },
+    // Dates as they are written in Serbia, and seconds left off: an editor
+    // reads 14.12.2026. 18:42, not 12/14/2026 6:42 PM.
+    dateFormat: 'dd.MM.yyyy. HH:mm',
     // No gravatar: the admin would otherwise send a hash of each editor's
     // e-mail address to a third party, and draw a broken image wherever that
     // host is blocked.
@@ -58,6 +62,17 @@ export default buildConfig({
   collections,
   globals,
   jobs,
+  // The admin in Serbian. Payload has no Serbian pack of its own, so ours is
+  // in src/payload/i18n/serbian.ts, with English behind it for anything not
+  // translated yet.
+  i18n: {
+    // Serbian only. With English among the supported languages, a browser
+    // that asks for English in its headers is given English, which is how
+    // the admin came up in two languages at once.
+    supportedLanguages: { 'rs-latin': srLatin },
+    fallbackLanguage: 'rs-latin',
+  },
+
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? '',
   db: postgresAdapter({

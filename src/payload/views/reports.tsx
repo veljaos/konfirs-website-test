@@ -85,9 +85,9 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
         <h2>Enquiries</h2>
         <Figures
           rows={[
-            ['All time', summary.leads.total],
+            ['Od početka', summary.leads.total],
             [`Last ${String(summary.days)} days`, summary.leads.recent],
-            ['Waiting for an answer', summary.leads.open],
+            ['Čeka odgovor', summary.leads.open],
           ]}
         />
         <Table caption="By status" rows={summary.leads.byStatus} />
@@ -99,11 +99,11 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
         <h2>Orders</h2>
         <Figures
           rows={[
-            ['Pro formas issued', summary.orders.issued],
-            ['Paid', summary.orders.paid],
-            ['Cancelled', summary.orders.cancelled],
-            ['Issued, unpaid (RSD)', summary.orders.unpaidValue],
-            ['Paid (RSD)', summary.orders.paidValue],
+            ['Izdatih predračuna', summary.orders.issued],
+            ['Plaćene', summary.orders.paid],
+            ['Otkazane', summary.orders.cancelled],
+            ['Izdato, neplaćeno (RSD)', summary.orders.unpaidValue],
+            ['Plaćeno (RSD)', summary.orders.paidValue],
           ]}
         />
       </section>
@@ -112,10 +112,10 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
         <h2>Subscriptions</h2>
         <Figures
           rows={[
-            ['Active', summary.subscriptions.active],
-            ['Waiting for payment', summary.subscriptions.pending],
-            ['Expired', summary.subscriptions.expired],
-            ['Cancelled', summary.subscriptions.cancelled],
+            ['Aktivne', summary.subscriptions.active],
+            ['Čeka uplatu', summary.subscriptions.pending],
+            ['Istekle', summary.subscriptions.expired],
+            ['Otkazane', summary.subscriptions.cancelled],
           ]}
         />
       </section>
@@ -124,10 +124,10 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
         <h2>People</h2>
         <Figures
           rows={[
-            ['Accounts', summary.people.accounts],
-            ['Newsletter consent', summary.people.newsletter],
-            ['Tracking consent', summary.people.trackingConsent],
-            ['Second factor enrolled', summary.people.secondFactor],
+            ['Nalozi', summary.people.accounts],
+            ['Pristanak na vesti', summary.people.newsletter],
+            ['Pristanak na praćenje', summary.people.trackingConsent],
+            ['Sa drugim faktorom', summary.people.secondFactor],
           ]}
         />
       </section>
@@ -141,8 +141,8 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
         </p>
         <Figures
           rows={[
-            ['Companies in the register', summary.external.apr?.rows ?? 0],
-            ['Exchange-rate lists stored', summary.external.rates?.lists ?? 0],
+            ['Firmi u registru', summary.external.apr?.rows ?? 0],
+            ['Sačuvanih kursnih lista', summary.external.rates?.lists ?? 0],
           ]}
         />
         <Table

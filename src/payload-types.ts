@@ -1918,7 +1918,7 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Trainings, seminars and courses. One row is one thing a learner can enrol in.
+ * Obuke, seminari i kursevi. Jedan red je jedna stvar na koju polaznik može da se prijavi.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "courses".
@@ -1938,25 +1938,25 @@ export interface Course {
    */
   placeholderNote?: string | null;
   /**
-   * A seeded example. Shown on the site with a "primer" badge so nobody mistakes it for a real training.
+   * Primer iz početnog punjenja. Na sajtu nosi oznaku „primer” da ga niko ne pomeša sa pravom obukom.
    */
   sample?: boolean | null;
   title: string;
   /**
-   * The word a learner reads on the card.
+   * Reč koju polaznik čita na kartici.
    */
   kind: 'obuka' | 'seminar' | 'kurs';
   audience: 'owners' | 'accountants' | 'everyone';
   /**
-   * Two or three sentences. It is the card and the page lead.
+   * Dve ili tri rečenice. To je tekst na kartici i uvod strane.
    */
   summary: string;
   /**
-   * Who this is for, in their own words.
+   * Za koga je, njihovim rečima.
    */
   forWhom?: string | null;
   /**
-   * One line each. Written as something the learner can do afterwards.
+   * Po jedan red. Napisano kao nešto što polaznik posle ume da uradi.
    */
   outcomes?:
     | {
@@ -1965,7 +1965,7 @@ export interface Course {
       }[]
     | null;
   /**
-   * The long description, if the summary is not enough.
+   * Duži opis, ako sažetak nije dovoljan.
    */
   body?: {
     root: {
@@ -1984,15 +1984,15 @@ export interface Course {
   } | null;
   cover?: (number | null) | Media;
   /**
-   * Optional. A short video in the video library that opens on the training page.
+   * Nije obavezno. Kratak snimak iz video biblioteke koji se otvara na strani obuke.
    */
   trailerVideoId?: string | null;
   /**
-   * Who signs it. Veljko on every training today.
+   * Ko potpisuje. Danas Veljko na svakoj obuci.
    */
   author?: (number | null) | Author;
   /**
-   * Printed on the Sertifikat as what the training covered.
+   * Štampa se na sertifikatu kao ono što je obuka obuhvatila.
    */
   topics?:
     | {
@@ -2002,28 +2002,28 @@ export interface Course {
     | null;
   format: 'self-paced' | 'cohort';
   /**
-   * The day the group starts. A day in Serbia, not a moment.
+   * Dan kada grupa počinje. Dan po srpskom vremenu, a ne trenutak.
    */
   startsOn?: string | null;
   endsOn?: string | null;
   /**
-   * Empty means no limit. Enrolment stops when the seats are taken.
+   * Prazno znači bez ograničenja. Prijave staju kada se mesta popune.
    */
   seatLimit?: number | null;
   /**
-   * How many hours it is. Printed on the document and shown on the page.
+   * Koliko traje u časovima. Štampa se na dokumentu i stoji na strani.
    */
   hours?: number | null;
   pricing: 'free' | 'paid';
   /**
-   * One net price in dinars, for one seat. PDV is added the way it is everywhere else on the site.
+   * Jedna neto cena u dinarima, za jedno mesto. PDV se dodaje kao i svuda na sajtu.
    */
   priceNet?: number | null;
   lessonOrder: 'free' | 'sequential';
   completion: {
     rule: 'lessons' | 'test' | 'attendance' | 'combination';
     /**
-     * Per cent on the final test.
+     * Procenat na završnom testu.
      */
     minScore?: number | null;
     needsLessons?: boolean | null;
@@ -2031,19 +2031,19 @@ export interface Course {
     needsAttendance?: boolean | null;
   };
   /**
-   * The graded test at the end. The proctoring level is set on the test itself.
+   * Završni test koji se ocenjuje. Nivo nadzora se bira na samom testu.
    */
   finalTest?: (number | null) | Test;
   /**
-   * The Open Badge’s picture: square, at least 600 × 600 px, PNG. Empty, the badge carries the square crop of the certificate’s rosette.
+   * Slika za Open Badge: kvadratna, najmanje 600 × 600 piksela, PNG. Prazno, bedž nosi kvadratni isečak rozete sa sertifikata.
    */
   badgeImage?: (number | null) | Media;
   /**
-   * What a learner gets when they finish. Both is the usual case: the Sertifikat is the one they show, the Potvrda is the formal one.
+   * Šta polaznik dobija kada završi. Oba su uobičajen slučaj: sertifikat je onaj koji se pokazuje, potvrda je formalna.
    */
   documentKind: 'none' | 'potvrda' | 'sertifikat' | 'both';
   /**
-   * On, the Sertifikat waits in the signing queue with the Potvrda. Off, it is issued as soon as it is earned. A Potvrda always waits: that is what it is.
+   * Uključeno, sertifikat čeka u redu za potpis zajedno sa potvrdom. Isključeno, izdaje se čim je zaslužen. Potvrda uvek čeka: to je ono što ona jeste.
    */
   requireSignature?: boolean | null;
   /**
@@ -2060,7 +2060,7 @@ export interface Course {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * A graded test. The proctoring level is set here, per test.
+ * Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tests".
@@ -2070,33 +2070,33 @@ export interface Test {
   title: string;
   course?: (number | null) | Course;
   /**
-   * What the test covers and how it works. Shown before it starts.
+   * Šta test obuhvata i kako radi. Stoji pre početka.
    */
   intro?: string | null;
   proctoring: '0' | '1' | '2';
   /**
-   * Per cent needed to pass.
+   * Procenat potreban za prolaz.
    */
   passMark: number;
   /**
-   * Empty or zero means no limit.
+   * Prazno ili nula znači bez ograničenja.
    */
   timeLimitMinutes?: number | null;
   attemptsAllowed: number;
   /**
-   * How many questions each attempt draws. Empty draws them all.
+   * Koliko pitanja izvlači svaki pokušaj. Prazno izvlači sva.
    */
   drawCount?: number | null;
   /**
-   * Show the right answers once the attempt is graded.
+   * Prikažite tačne odgovore kada se pokušaj oceni.
    */
   showAnswers?: boolean | null;
   /**
-   * One question per screen, with no going back.
+   * Jedno pitanje po ekranu, bez vraćanja nazad.
    */
   oneAtATime?: boolean | null;
   /**
-   * Read from SEB Configuration Tool, under Exam. Leave empty to check only the Config Key.
+   * Pročitajte ga u SEB Configuration Tool, pod Exam. Ostavite prazno da bi se proveravao samo Config Key.
    */
   browserExamKeys?:
     | {
@@ -2109,7 +2109,7 @@ export interface Test {
       }[]
     | null;
   /**
-   * Asked for before SEB will quit. Stored hashed in the published configuration.
+   * Traži se pre nego što SEB pristane da se zatvori. U objavljenoj konfiguraciji stoji kao otisak.
    */
   quitPassword?: string | null;
   questions: {
@@ -2125,11 +2125,11 @@ export interface Test {
       | null;
     answerNumber?: number | null;
     /**
-     * Plus or minus. Zero means exactly.
+     * Plus ili minus. Nula znači tačno.
      */
     tolerance?: number | null;
     /**
-     * Case, accents and extra spaces are ignored when matching.
+     * Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.
      */
     accepted?:
       | {
@@ -2138,7 +2138,7 @@ export interface Test {
         }[]
       | null;
     /**
-     * Shown with the right answer, if the test shows answers.
+     * Prikazuje se uz tačan odgovor, ako test prikazuje odgovore.
      */
     explanation?: string | null;
     id?: string | null;
@@ -2161,7 +2161,7 @@ export interface CourseModule {
   createdAt: string;
 }
 /**
- * One lesson. Written from blocks, previewed as a learner sees it.
+ * Jedna lekcija. Piše se blokovima, a pregleda onako kako je vidi polaznik.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lessons".
@@ -2183,22 +2183,22 @@ export interface Lesson {
   title: string;
   course: number | Course;
   /**
-   * Which module it sits under. Empty puts it before the first module.
+   * Pod koju celinu spada. Prazno je stavlja ispred prve celine.
    */
   module?: (number | null) | CourseModule;
   order: number;
   summary?: string | null;
   /**
-   * Roughly how long it takes. Shown next to the title.
+   * Otprilike koliko traje. Stoji pored naslova.
    */
   durationMinutes?: number | null;
   /**
-   * Open to everyone, enrolled or not. Give every training one.
+   * Otvorena svima, prijavljenima i neprijavljenima. Dajte je svakoj obuci.
    */
   preview?: boolean | null;
   access: 'public' | 'email' | 'subscription';
   /**
-   * The lesson itself. Text, pictures and animations first; video is one block among them.
+   * Sama lekcija. Prvo tekst, slike i animacije, a snimak je jedan blok među njima.
    */
   body?:
     | (
@@ -2215,7 +2215,7 @@ export interface Lesson {
       )[]
     | null;
   /**
-   * Not shown to a learner. Notes to yourself about this lesson.
+   * Polaznik ovo ne vidi. Vaše beleške o ovoj lekciji.
    */
   notes?: {
     root: {
@@ -2316,7 +2316,7 @@ export interface LessonAnimationBlock {
   blockType: 'lessonAnimation';
 }
 /**
- * Attachments and animations. Served only to an enrolled learner.
+ * Prilozi i animacije. Dobija ih samo prijavljen polaznik.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "academyFiles".
@@ -2324,11 +2324,11 @@ export interface LessonAnimationBlock {
 export interface AcademyFile {
   id: number;
   /**
-   * What it is, for your own list.
+   * Šta je to, za Vaš spisak.
    */
   title?: string | null;
   /**
-   * Which training it belongs to. Empty means any lesson may use it.
+   * Kojoj obuci pripada. Prazno znači da ga sme koristiti svaka lekcija.
    */
   course?: (number | null) | Course;
   updatedAt: string;
@@ -2500,24 +2500,24 @@ export interface LiveSession {
   title: string;
   course: number | Course;
   /**
-   * A moment, not a day: the time matters.
+   * Trenutak, ne dan: vreme je bitno.
    */
   startsAt: string;
   endsAt?: string | null;
   /**
-   * Pasted here, or created through Google Calendar when a Workspace key is configured. Only an enrolled learner sees it, and only from thirty minutes before the start.
+   * Nalepite ga ovde, ili ga pravi Google Calendar kada je ključ za Workspace podešen. Vidi ga samo prijavljen polaznik, i to tek trideset minuta pre početka.
    */
   joinLink?: string | null;
   /**
-   * The Calendar event, when the link was made through the API.
+   * Događaj u kalendaru, kada je link napravljen preko API-ja.
    */
   meetEventId?: string | null;
   /**
-   * The lesson the recording was added to afterwards.
+   * Lekcija u koju je snimak naknadno dodat.
    */
   recordingLesson?: (number | null) | Lesson;
   /**
-   * Who was there. Tick a box, or import a list of e-mail addresses with the button above.
+   * Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak e-adresa.
    */
   attendance?:
     | {
@@ -2631,7 +2631,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Attempts, and the queue of the ones a proctor flagged.
+ * Pokušaji, i red onih koje je nadzor označio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testAttempts".
@@ -2644,12 +2644,12 @@ export interface TestAttempt {
   status: 'started' | 'submitted' | 'review' | 'accepted' | 'annulled';
   startedAt: string;
   /**
-   * Written when the attempt starts. The server reads this, never the browser.
+   * Upisuje se kada pokušaj počne. Čita ga server, nikada pregledač.
    */
   dueAt?: string | null;
   submittedAt?: string | null;
   /**
-   * The questions drawn and the order of their options.
+   * Izvučena pitanja i redosled njihovih odgovora.
    */
   drawn?:
     | {
@@ -2675,19 +2675,19 @@ export interface TestAttempt {
     level?: ('0' | '1' | '2') | null;
     consentAt?: string | null;
     /**
-     * The exact words the learner agreed to, kept as they were on the day.
+     * Tačne reči na koje je polaznik pristao, sačuvane onakve kakve su bile tog dana.
      */
     consentText?: string | null;
     userAgent?: string | null;
     screens?: number | null;
     displaySurface?: string | null;
     /**
-     * The Safe Exam Browser keys checked out on every request.
+     * Ključevi Safe Exam Browsera, provereni na svakom zahtevu.
      */
     sebVerified?: boolean | null;
   };
   /**
-   * What the proctor saw, in order.
+   * Šta je nadzor video, redom.
    */
   events?:
     | {
@@ -2720,7 +2720,7 @@ export interface TestAttempt {
   createdAt: string;
 }
 /**
- * Who is enrolled in what. Created by the site; an admin may add one by hand.
+ * Ko je prijavljen na šta. Pravi ih sajt, a administrator može da doda i ručno.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "enrolments".
@@ -2736,15 +2736,15 @@ export interface Enrolment {
   enrolledAt: string;
   completedAt?: string | null;
   /**
-   * Per cent of the lessons done. Recounted when a lesson is finished.
+   * Procenat završenih lekcija. Računa se ponovo kada se lekcija završi.
    */
   progress?: number | null;
   /**
-   * Where the player picks up.
+   * Mesto na kome plejer nastavlja.
    */
   lastLesson?: (number | null) | Lesson;
   /**
-   * Only staff read this.
+   * Ovo čita samo osoblje.
    */
   notes?: string | null;
   updatedAt: string;
@@ -2969,7 +2969,7 @@ export interface Lead {
   createdAt: string;
 }
 /**
- * Seats bought by a company, and who is sitting in them.
+ * Mesta koja je kupila firma, i ko ih zauzima.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "courseSeats".
@@ -2979,20 +2979,20 @@ export interface CourseSeat {
   course: number | Course;
   order: number | Order;
   /**
-   * Who paid, and who hands the seats out.
+   * Ko je platio i ko deli mesta.
    */
   buyer: number | User;
   /**
-   * Who the seat was offered to. Empty means a seat nobody has been invited to yet.
+   * Kome je mesto ponuđeno. Prazno znači da niko još nije pozvan.
    */
   email?: string | null;
   /**
-   * Who took it.
+   * Ko ga je prihvatio.
    */
   user?: (number | null) | User;
   status: 'free' | 'invited' | 'accepted' | 'revoked';
   /**
-   * Signs the invitation link. Cleared once the seat is taken.
+   * Potpisuje link iz pozivnice. Briše se kada se mesto zauzme.
    */
   token?: string | null;
   invitedAt?: string | null;
@@ -3018,7 +3018,7 @@ export interface LessonProgress {
   createdAt: string;
 }
 /**
- * Potvrde and Sertifikati. The queue "Za potpis" is the rows with status queued.
+ * Potvrde i sertifikati. Red „Za potpis” čine redovi u stanju „čeka potpis”.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "certificates".
@@ -3026,7 +3026,7 @@ export interface LessonProgress {
 export interface Certificate {
   id: number;
   /**
-   * KA-C86A-K842-06FX-4VTR. Taken from the document’s own data with the server’s key, so it cannot be guessed or counted.
+   * KA-C86A-K842-06FX-4VTR. Izveden iz podataka samog dokumenta i ključa sa servera, pa se ne može ni pogoditi ni izbrojati.
    */
   number?: string | null;
   kind: 'potvrda' | 'sertifikat';
@@ -3034,16 +3034,16 @@ export interface Certificate {
   course: number | Course;
   enrolment?: (number | null) | Enrolment;
   /**
-   * The name as it is printed. Corrected by reissuing, never by editing a printed file.
+   * Ime onako kako je odštampano. Ispravlja se novim izdavanjem, nikada izmenom već izdatog fajla.
    */
   holderName: string;
   /**
-   * The training’s name on the day it was issued.
+   * Naziv obuke na dan izdavanja.
    */
   courseTitle?: string | null;
   hours?: number | null;
   /**
-   * Printed on a Sertifikat.
+   * Štampa se na sertifikatu.
    */
   topics?:
     | {
@@ -3052,33 +3052,33 @@ export interface Certificate {
       }[]
     | null;
   /**
-   * The date printed on it.
+   * Datum koji stoji na dokumentu.
    */
   issuedOn: string;
   status: 'queued' | 'issued' | 'revoked' | 'replaced' | 'failed';
   /**
-   * A Potvrda always does. A Sertifikat only when its training asks for it.
+   * Potvrda uvek. Sertifikat samo kada njegova obuka to traži.
    */
   needsSignature?: boolean | null;
   /**
-   * The language the learner chose. It is the one that is e-mailed; the others are on the verification page.
+   * Jezik koji je polaznik izabrao. Taj se šalje na e-adresu, a ostali stoje na strani za proveru.
    */
   locale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
   /**
-   * One number, one record, and a PDF per language. Each has its own fingerprint, because each is its own file.
+   * Jedan broj, jedan zapis i po jedan PDF za svaki jezik. Svaki ima svoj otisak, jer je svaki svoj fajl.
    */
   versions?:
     | {
         lang: 'sr-Latn' | 'sr-Cyrl' | 'en';
         /**
-         * SHA-256 over the canonical JSON of what this version prints.
+         * SHA-256 nad kanonskim JSON-om onoga što ova verzija štampa.
          */
         fingerprint?: string | null;
         canonicalJson?: string | null;
         unsignedFile?: (number | null) | CertificateFile;
         file?: (number | null) | CertificateFile;
         /**
-         * The hash of the file a learner holds.
+         * Otisak fajla koji polaznik ima u rukama.
          */
         fileSha256?: string | null;
         signed?: boolean | null;
@@ -3090,7 +3090,7 @@ export interface Certificate {
     | null;
   issuedAt?: string | null;
   /**
-   * A Sertifikat is also a verifiable credential, so an employer’s own software can check it without asking us. The place in the revocation list is given once and never reused.
+   * Sertifikat je i proverljiva isprava, pa poslodavčev program može da ga proveri bez pitanja nas. Mesto u spisku poništenih dodeljuje se jednom i nikada se ne koristi ponovo.
    */
   badge?: {
     statusIndex?: number | null;
@@ -3104,7 +3104,7 @@ export interface Certificate {
     by?: (number | null) | User;
   };
   /**
-   * The number this one supersedes, after a name correction.
+   * Broj koji ovaj dokument zamenjuje, posle ispravke imena.
    */
   replaces?: (number | null) | Certificate;
   renderError?: string | null;
@@ -3118,7 +3118,7 @@ export interface Certificate {
 export interface CertificateFile {
   id: number;
   /**
-   * The hash of these exact bytes.
+   * Otisak baš ovih bajtova.
    */
   sha256?: string | null;
   updatedAt: string;
@@ -3134,7 +3134,7 @@ export interface CertificateFile {
   focalY?: number | null;
 }
 /**
- * Predračuni, avansne i konačne fakture. Numbered here, drawn by Liro Folio, and never edited after they are issued.
+ * Predračuni, avansne i konačne fakture. Ovde dobijaju broj, crta ih Liro Folio, i posle izdavanja se ne menjaju.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "invoices".
@@ -3150,18 +3150,18 @@ export interface Invoice {
   issuedOn: string;
   supplyDate?: string | null;
   /**
-   * In para, as it was computed. The PDF carries the printed strings.
+   * U parama, onako kako je izračunato. U PDF-u stoje odštampani iznosi.
    */
   amountNet?: number | null;
   amountVat?: number | null;
   amountGross?: number | null;
   /**
-   * The model 97 reference.
+   * Poziv na broj po modelu 97.
    */
   reference?: string | null;
   ipsPayload?: string | null;
   /**
-   * The JSON Liro Folio was given. Kept so the file can be drawn again.
+   * JSON koji je dobio Liro Folio, bez slika. Čuva se da bi fajl mogao ponovo da se nacrta.
    */
   document?: string | null;
   file?: (number | null) | CertificateFile;
@@ -3169,7 +3169,7 @@ export interface Invoice {
   sentAt?: string | null;
   sef?: {
     /**
-     * The buyer is registered in SEF, so this invoice belongs there.
+     * Kupac je u sistemu elektronskih faktura, pa ova faktura pripada tamo.
      */
     required?: boolean | null;
     sentAt?: string | null;
@@ -3180,7 +3180,7 @@ export interface Invoice {
   createdAt: string;
 }
 /**
- * Bank accounts, and which one the Akademija is paid into.
+ * Bankovni računi, i koji od njih je račun Akademije.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bankAccounts".
@@ -3188,26 +3188,26 @@ export interface Invoice {
 export interface BankAccount {
   id: number;
   /**
-   * Eighteen digits, with or without dashes: 340-0001000152520-11.
+   * Osamnaest cifara, sa crticama ili bez njih: 340-0001000152520-11.
    */
   number: string;
   bank: string;
   /**
-   * An invoice takes the account that was in use on the day it was issued.
+   * Faktura nosi račun koji je važio na dan izdavanja.
    */
   inUseFrom: string;
   inUseUntil?: string | null;
   /**
-   * The account the Akademija’s invoices and QR codes carry.
+   * Račun koji stoji na fakturama i QR kodovima Akademije.
    */
   forAcademy?: boolean | null;
   /**
-   * Saved once per account: which column of an exported statement holds which field. A new bank is a new mapping, not new code.
+   * Čuva se jednom po računu: koja kolona izvoza nosi koji podatak. Nova banka je novo mapiranje, a ne nov kod.
    */
   statementMapping?: {
     delimiter?: (';' | ',' | '\t') | null;
     /**
-     * The column heading for the date.
+     * Naziv kolone sa datumom.
      */
     date?: string | null;
     amount?: string | null;
@@ -3217,7 +3217,7 @@ export interface BankAccount {
     reference?: string | null;
     purpose?: string | null;
     /**
-     * On, 1.234,56 is read as one thousand two hundred and thirty-four.
+     * Uključeno, 1.234,56 se čita kao hiljadu dvesta trideset četiri.
      */
     decimalComma?: boolean | null;
   };
@@ -3225,7 +3225,7 @@ export interface BankAccount {
   createdAt: string;
 }
 /**
- * Money that arrived, and which pro forma it belongs to.
+ * Novac koji je stigao, i kom predračunu pripada.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payments".
@@ -3234,7 +3234,7 @@ export interface Payment {
   id: number;
   receivedOn: string;
   /**
-   * In dinars, as the statement writes it: 28800.00
+   * U dinarima, onako kako piše u izvodu: 28800.00
    */
   amount: number;
   payerName?: string | null;
@@ -3267,7 +3267,7 @@ export interface PaymentImport {
   createdAt: string;
 }
 /**
- * Fingerprint, face or screen lock, per device. The private key never leaves it.
+ * Otisak prsta, lice ili zaključan ekran, po uređaju. Tajni ključ nikada ne napušta uređaj.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "passkeys".
@@ -3278,17 +3278,17 @@ export interface Passkey {
   credentialId: string;
   publicKey: string;
   /**
-   * The device’s own counter. A sign-in that reports a number lower than the one before it is refused: that is what a cloned key looks like.
+   * Brojač samog uređaja. Prijava koja prijavi manji broj od prethodnog se odbija: tako izgleda umnožen ključ.
    */
   counter: number;
   transports?: string | null;
   /**
-   * The key is synced to the owner’s cloud, so a lost phone is not lost access.
+   * Ključ se sinhronizuje u vlasnikov oblak, pa izgubljen telefon ne znači izgubljen pristup.
    */
   backedUp?: boolean | null;
   deviceType?: string | null;
   /**
-   * What the person calls this device. They can change it.
+   * Kako osoba zove ovaj uređaj. Može to da promeni.
    */
   name: string;
   lastUsedAt?: string | null;
@@ -3309,7 +3309,7 @@ export interface WebauthnChallenge {
   createdAt: string;
 }
 /**
- * Who changed which setting, when, and what it said before.
+ * Ko je promenio koje podešavanje, kada, i šta je tu pisalo pre toga.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settingsChanges".
@@ -3330,7 +3330,7 @@ export interface SettingsChange {
   createdAt: string;
 }
 /**
- * Questions from learners. Answering one e-mails the learner.
+ * Pitanja polaznika. Kada odgovorite, polazniku stiže poruka.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lessonQuestions".
@@ -3345,7 +3345,7 @@ export interface LessonQuestion {
   answer?: string | null;
   answeredAt?: string | null;
   /**
-   * On, the question and the answer are shown under the lesson to every learner.
+   * Uključeno, pitanje i odgovor stoje ispod lekcije i vide ih svi polaznici.
    */
   published?: boolean | null;
   notified?: boolean | null;
@@ -3353,7 +3353,7 @@ export interface LessonQuestion {
   createdAt: string;
 }
 /**
- * Camera and screen of a watched test. Deleted by the retention job.
+ * Kamera i ekran nadziranog testa. Briše ih posao koji pazi na rok čuvanja.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "proctorRecordings".
@@ -3363,12 +3363,12 @@ export interface ProctorRecording {
   attempt: number | TestAttempt;
   stream: 'camera' | 'screen' | 'face';
   /**
-   * Seconds from the start of the attempt, so the timeline can jump here.
+   * Sekunde od početka pokušaja, da bi vremenska traka mogla da skoči ovde.
    */
   offsetSeconds?: number | null;
   deleteAfter?: string | null;
   /**
-   * AES-256-GCM. The key never leaves the server.
+   * AES-256-GCM. Ključ nikada ne napušta server.
    */
   encryption?: {
     algorithm?: string | null;
@@ -6316,59 +6316,59 @@ export interface Billing {
 export interface Academy {
   id: number;
   /**
-   * What is recorded, why, and for how long, in plain words. A Level 1 or Level 2 test cannot be published while this is empty. [PLACEHOLDER] until Veljko writes it.
+   * Šta se snima, zašto i koliko dugo, običnim rečima. Test nivoa 1 ili 2 ne može da se objavi dok je ovo prazno. Stoji [PLACEHOLDER] dok Veljko ne napiše tekst.
    */
   proctoringConsent?: string | null;
   /**
-   * The paragraph for the privacy notice about watched tests.
+   * Pasus za obaveštenje o privatnosti, o nadziranim testovima.
    */
   proctoringPrivacy?: string | null;
   /**
-   * Refunds and the right to withdraw. Shown on the checkout. Empty, the page says the terms are given in writing on request.
+   * Povraćaj novca i pravo na odustanak. Stoji na strani za plaćanje. Prazno, strana kaže da se uslovi daju pisano na zahtev.
    */
   refundTerms?: string | null;
   /**
-   * How many days a camera or screen recording is kept. There is no default: a promise nobody made is not a promise we keep. A Level 1 or Level 2 test cannot be published while this is empty.
+   * Koliko dana se čuva snimak kamere ili ekrana. Nema podrazumevane vrednosti: obećanje koje niko nije dao nije obećanje koje držimo. Test nivoa 1 ili 2 ne može da se objavi dok je ovo prazno.
    */
   retentionDays?: number | null;
   /**
-   * The subject line of Veljko’s qualified certificate, as the signing tool prints it. The upload step refuses a PDF signed by anybody else.
+   * Red „subject” Veljkovog kvalifikovanog sertifikata, onako kako ga ispisuje alat za potpisivanje. Otpremanje odbija PDF koji je potpisao bilo ko drugi.
    */
   signerSubject?: string | null;
   /**
-   * The certificate’s serial number, if you have it. Checked when it is set.
+   * Serijski broj sertifikata, ako ga imate. Proverava se kada je upisan.
    */
   signerSerial?: string | null;
   /**
-   * The name printed under the signature line.
+   * Ime koje se štampa ispod linije za potpis.
    */
   signatureName?: string | null;
   /**
-   * The title printed under the name.
+   * Zvanje koje se štampa ispod imena.
    */
   signatureTitle?: string | null;
   /**
-   * Printed in the author box and on the document.
+   * Štampa se u okviru o autoru i na dokumentu.
    */
   membershipNumber?: string | null;
   /**
-   * Where the Akademija’s e-mail comes from. It may only be an address on a domain the mail provider has verified for sending, so that a typo cannot stop every e-mail.
+   * Sa koje adrese stižu poruke Akademije. Sme biti samo adresa na domenu koji je pošiljalac potvrdio za slanje, da jedna greška u kucanju ne zaustavi svaku poruku.
    */
   senderEmail?: string | null;
   /**
-   * Where a training is held. It is printed on every document, in the language of the document.
+   * Gde se obuka održava. Štampa se na svakom dokumentu, na jeziku tog dokumenta.
    */
   place?: string | null;
   /**
-   * Who taught it, as the Potvrda’s table prints it.
+   * Ko je predavao, onako kako to ispisuje tabela na potvrdi.
    */
   lecturer?: string | null;
   /**
-   * The letters a document number starts with: KA-2027-000123.
+   * Slova kojima počinje broj dokumenta: KA-2027-000123.
    */
   numberPrefix?: string | null;
   /**
-   * Konfirs’s LinkedIn company id, so "Dodaj na LinkedIn" attaches the certificate to the right company. Empty, the link still works without it.
+   * Konfirsov LinkedIn id firme, da bi „Dodajte na LinkedIn” vezao sertifikat za pravu firmu. Prazno, link i dalje radi.
    */
   linkedinOrganisationId?: string | null;
   updatedAt?: string | null;

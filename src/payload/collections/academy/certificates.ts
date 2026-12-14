@@ -24,7 +24,7 @@ export const Certificates: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'number',
     defaultColumns: ['number', 'kind', 'holderName', 'course', 'status', 'issuedAt'],
-    description: 'Potvrde and Sertifikati. The queue "Za potpis" is the rows with status queued.',
+    description: 'Potvrde i sertifikati. Red „Za potpis” čine redovi u stanju „čeka potpis”.',
   },
   access: {
     // A learner reads their own. The verification page reads by number
@@ -43,7 +43,7 @@ export const Certificates: CollectionConfig = {
       admin: {
         readOnly: true,
         description:
-          'KA-C86A-K842-06FX-4VTR. Taken from the document’s own data with the server’s key, so it cannot be guessed or counted.',
+          'KA-C86A-K842-06FX-4VTR. Izveden iz podataka samog dokumenta i ključa sa servera, pa se ne može ni pogoditi ni izbrojati.',
       },
     },
     {
@@ -65,25 +65,25 @@ export const Certificates: CollectionConfig = {
       required: true,
       admin: {
         description:
-          'The name as it is printed. Corrected by reissuing, never by editing a printed file.',
+          'Ime onako kako je odštampano. Ispravlja se novim izdavanjem, nikada izmenom već izdatog fajla.',
       },
     },
     {
       name: 'courseTitle',
       type: 'text',
-      admin: { description: 'The training’s name on the day it was issued.' },
+      admin: { description: 'Naziv obuke na dan izdavanja.' },
     },
     { name: 'hours', type: 'number', min: 0 },
     {
       name: 'topics',
       type: 'array',
       fields: [{ name: 'text', type: 'text', required: true }],
-      admin: { description: 'Printed on a Sertifikat.' },
+      admin: { description: 'Štampa se na sertifikatu.' },
     },
     dayOnlyField({
       name: 'issuedOn',
       required: true,
-      admin: { description: 'The date printed on it.' },
+      admin: { description: 'Datum koji stoji na dokumentu.' },
     }),
     {
       name: 'status',
@@ -110,7 +110,7 @@ export const Certificates: CollectionConfig = {
       type: 'checkbox',
       defaultValue: true,
       admin: {
-        description: 'A Potvrda always does. A Sertifikat only when its training asks for it.',
+        description: 'Potvrda uvek. Sertifikat samo kada njegova obuka to traži.',
       },
     },
     {
@@ -120,7 +120,7 @@ export const Certificates: CollectionConfig = {
       options: DOCUMENT_LANGUAGES.map((value) => ({ label: value, value })),
       admin: {
         description:
-          'The language the learner chose. It is the one that is e-mailed; the others are on the verification page.',
+          'Jezik koji je polaznik izabrao. Taj se šalje na e-adresu, a ostali stoje na strani za proveru.',
       },
     },
     {
@@ -130,7 +130,7 @@ export const Certificates: CollectionConfig = {
       admin: {
         readOnly: true,
         description:
-          'One number, one record, and a PDF per language. Each has its own fingerprint, because each is its own file.',
+          'Jedan broj, jedan zapis i po jedan PDF za svaki jezik. Svaki ima svoj otisak, jer je svaki svoj fajl.',
       },
       fields: [
         {
@@ -143,7 +143,7 @@ export const Certificates: CollectionConfig = {
           name: 'fingerprint',
           type: 'text',
           index: true,
-          admin: { description: 'SHA-256 over the canonical JSON of what this version prints.' },
+          admin: { description: 'SHA-256 nad kanonskim JSON-om onoga što ova verzija štampa.' },
         },
         { name: 'canonicalJson', type: 'textarea' },
         { name: 'unsignedFile', type: 'relationship', relationTo: 'certificateFiles' },
@@ -152,7 +152,7 @@ export const Certificates: CollectionConfig = {
           name: 'fileSha256',
           type: 'text',
           index: true,
-          admin: { description: 'The hash of the file a learner holds.' },
+          admin: { description: 'Otisak fajla koji polaznik ima u rukama.' },
         },
         { name: 'signed', type: 'checkbox', defaultValue: false },
         { name: 'signedAt', type: 'date' },
@@ -168,7 +168,7 @@ export const Certificates: CollectionConfig = {
       admin: {
         readOnly: true,
         description:
-          'A Sertifikat is also a verifiable credential, so an employer’s own software can check it without asking us. The place in the revocation list is given once and never reused.',
+          'Sertifikat je i proverljiva isprava, pa poslodavčev program može da ga proveri bez pitanja nas. Mesto u spisku poništenih dodeljuje se jednom i nikada se ne koristi ponovo.',
       },
       fields: [
         { name: 'statusIndex', type: 'number', index: true },
@@ -190,7 +190,7 @@ export const Certificates: CollectionConfig = {
       name: 'replaces',
       type: 'relationship',
       relationTo: 'certificates',
-      admin: { description: 'The number this one supersedes, after a name correction.' },
+      admin: { description: 'Broj koji ovaj dokument zamenjuje, posle ispravke imena.' },
     },
     { name: 'renderError', type: 'textarea', admin: { readOnly: true } },
     {
@@ -210,7 +210,7 @@ export const LessonQuestions: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'question',
     defaultColumns: ['question', 'lesson', 'user', 'answeredAt', 'published'],
-    description: 'Questions from learners. Answering one e-mails the learner.',
+    description: 'Pitanja polaznika. Kada odgovorite, polazniku stiže poruka.',
   },
   access: { read: ownedByUser('user'), create: anyone, update: editorOrAdmin, delete: adminOnly },
   hooks: { afterChange: [notifyAnswer] },
@@ -227,7 +227,7 @@ export const LessonQuestions: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       admin: {
-        description: 'On, the question and the answer are shown under the lesson to every learner.',
+        description: 'Uključeno, pitanje i odgovor stoje ispod lekcije i vide ih svi polaznici.',
       },
     },
     { name: 'notified', type: 'checkbox', defaultValue: false, admin: { readOnly: true } },
