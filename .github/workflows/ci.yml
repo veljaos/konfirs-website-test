@@ -182,6 +182,16 @@ jobs:
       - name: The documents still look like the approved samples
         run: /opt/documents-venv/bin/python documents/konfirs_documents/cli.py check
 
+      # Drawn, not photographed, and carrying their own fonts: a document
+      # that borrows the reader's fonts prints differently on every machine.
+      - name: The documents are vector and carry their fonts
+        run: /opt/documents-venv/bin/python documents/konfirs_documents/cli.py vectors
+
+      # The Serbian б is not the Russian б. This proves the substitution is
+      # really happening, rather than merely being asked for.
+      - name: The Cyrillic documents use the Serbian letter shapes
+        run: /opt/documents-venv/bin/python documents/konfirs_documents/cli.py serbian
+
       - name: Start the document worker
         run: |
           AKADEMIJA_DOCUMENTS_API_KEYS="$AKADEMIJA_DOCUMENTS_API_KEY" \

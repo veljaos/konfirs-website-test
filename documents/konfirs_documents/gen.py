@@ -17,6 +17,35 @@ import qrcode
 OUT = Path(__file__).parent / "out"
 OUT.mkdir(exist_ok=True)
 
+
+def node_modules():
+    """Where the self-hosted fonts are, whoever installed them and where.
+
+    The reference layout kept `node_modules` beside the Python files; this
+    repository keeps it one level up, beside `package.json`, and the Docker
+    image keeps it beside the package again. A font that is merely asked for
+    and not found is the worst outcome of all, because the page still renders,
+    in whatever the machine happens to have, and only a pixel comparison
+    notices.
+    """
+    here = Path(__file__).resolve().parent
+    for base in (here, here.parent):
+        if (base / "node_modules").is_dir():
+            return base / "node_modules"
+    raise FileNotFoundError(
+        "the document fonts are not installed: run `npm ci` in documents/"
+    )
+
+
+def font_links(css_fonts):
+    """Stylesheet links as absolute file URLs, so the page finds its fonts
+    wherever the HTML is written."""
+    base = node_modules()
+    return "".join(
+        f'<link rel="stylesheet" href="{(base / "@fontsource" / (f + ".css")).as_uri()}">'
+        for f in css_fonts
+    )
+
 D = dict(
     org="Primer Akademija",
     title="Sertifikat",
@@ -205,7 +234,7 @@ def sign_box(x, y, w, h, color="#9a9a9a", label_color="#8a8a8a", font="IBM Plex 
 
 def page_html(name, svg_body, css_fonts, bg="#fff", lang="sr"):
     """The A4 landscape page as a string. Geometry, fonts and CSS unchanged."""
-    links = "".join(f'<link rel="stylesheet" href="../node_modules/@fontsource/{f}.css">' for f in css_fonts)
+    links = font_links(css_fonts)
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{name}</title>{links}
 <style>@page{{size:297mm 210mm;margin:0}}html,body{{margin:0;padding:0;background:{bg}}}
 svg{{display:block;width:297mm;height:210mm}}text{{font-kerning:normal;text-rendering:geometricPrecision}}</style></head>

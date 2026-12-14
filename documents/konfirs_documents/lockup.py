@@ -7,8 +7,10 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
+import gen
+
 WORD = str(pathlib.Path(__file__).resolve().parent.parent / "assets" / "konfirs-natpis-crna.svg")
-FONT = str(pathlib.Path(__file__).resolve().parent / "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff")
+FONT = str(gen.node_modules() / "@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff")
 
 
 def lockup(text="AKADEMIJA", ink="#4b2a9e", out="logo-akademija.svg"):

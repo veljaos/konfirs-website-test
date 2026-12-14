@@ -2,6 +2,8 @@
 
   python cli.py goldens            draw every sample into goldens/
   python cli.py check              draw them again and compare, pixel by pixel
+  python cli.py vectors            no raster pages, every font embedded
+  python cli.py serbian            the Cyrillic pages use the Serbian shapes
   python cli.py render <file.json> one document, from a data file
 
 A golden is a Chrome screenshot at device scale factor 2, taken by the same
@@ -84,6 +86,14 @@ def main(argv):
         return 0
     if command == "check":
         return check()
+    if command == "vectors":
+        import checks
+
+        return checks.vectors()
+    if command == "serbian":
+        import checks
+
+        return checks.serbian()
     if command == "render":
         data = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
         out = documents.build(data["kind"], data["lang"], data["data"], png=False)

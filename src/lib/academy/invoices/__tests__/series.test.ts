@@ -20,8 +20,8 @@ function fakePayload() {
     payload: {
       async find({ where, sort }: { where: Record<string, unknown>; sort?: string }) {
         const clauses = (where.and ?? []) as Record<string, { equals: unknown }>[];
-        const series = clauses.find((clause) => 'series' in clause)?.series.equals;
-        const year = clauses.find((clause) => 'year' in clause)?.year.equals;
+        const series = clauses.find((clause) => 'series' in clause)?.series?.equals;
+        const year = clauses.find((clause) => 'year' in clause)?.year?.equals;
         // Yield, so another allocation can read the same state.
         await Promise.resolve();
         const mine = rows

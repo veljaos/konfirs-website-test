@@ -128,7 +128,7 @@ def confirmation_html(data, lang="sr-Latn"):
     topics = "".join(f"<li><span>({i + 1})</span><span style='flex:1'>{esc(t)}</span></li>" for i, t in enumerate(L["topics"]))
     two = ' class="two"' if len(L["topics"]) > 5 else ""
     fonts = ["noto-sans/400", "noto-sans/500", "noto-sans/600", "noto-sans/700", "noto-sans-mono/400"]
-    links = "".join(f'<link rel="stylesheet" href="../node_modules/@fontsource/{f}.css">' for f in fonts)
+    links = gen.font_links(fonts)
     html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{L['title']} {esc(D['number'])}</title>{links}
 <style>
 @page{{size:210mm 297mm;margin:0}}
