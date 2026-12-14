@@ -1,5 +1,5 @@
 {
-  "note": "Hand-computed cases for the calculators, against the 2026 parameters bundled in src/lib/calculators/parameters.ts. Veljko is to check every number here before the calculators are presented as authoritative, and to supply the 2027 table.",
+  "note": "Hand-computed cases for the calculators, against the 2026 figures bundled in src/lib/calculators/parameters.ts. Those figures carry the act each comes from; the two contribution bases are the ones still to be read at the source. Veljko checks every number here before the calculators are presented as settled.",
   "parametersYear": 2026,
   "parametersConfirmed": false,
   "salary": [
@@ -7,13 +7,13 @@
       "case": "A salary in the ordinary range",
       "gross": 100000,
       "expect": {
-        "net": 72942,
+        "net": 73522,
         "contributionBase": 100000,
-        "incomeTax": 7158,
+        "incomeTax": 6578,
         "employeeTotal": 19900,
         "employerTotal": 15150,
         "employerCost": 115150,
-        "totalBurden": 42208
+        "totalBurden": 41628
       }
     },
     {
@@ -22,7 +22,7 @@
       "expect": {
         "contributionBase": 45950,
         "baseAtFloor": true,
-        "incomeTax": 1158
+        "incomeTax": 578
       }
     },
     {
@@ -35,7 +35,7 @@
     },
     {
       "case": "Net back to gross",
-      "net": 72942,
+      "net": 73522,
       "expect": {
         "gross": 100000
       }
@@ -136,9 +136,9 @@
       "accountingFee": 12000,
       "expect": {
         "monthsCounted": 6,
-        "oneOffTotal": 10600,
+        "oneOffTotal": 12100,
         "monthlyTotal": 28105,
-        "total": 179230
+        "total": 180730
       }
     },
     {
@@ -149,9 +149,9 @@
       "activityCode": "62.01",
       "expect": {
         "monthsCounted": 12,
-        "oneOffTotal": 6200,
+        "oneOffTotal": 6500,
         "monthlyTotal": 51629,
-        "total": 625748
+        "total": 626048
       }
     }
   ],

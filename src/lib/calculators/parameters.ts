@@ -10,9 +10,11 @@ import { calendarDay } from '@/lib/time/day';
  * global has no row for the year it was asked about. Either way the page says
  * which year the figures belong to.
  *
- * The 2027 row is carried over from 2026 and marked unconfirmed, because the
- * 2027 table is one of the things Veljko supplies. A calculator that reads an
- * unconfirmed row says so on the page rather than presenting it as settled.
+ * Every row here is marked unconfirmed, and a calculator that reads one says
+ * so on the page rather than presenting it as settled. The figures are the
+ * ones researched in docs/2027-PORESKE-VREDNOSTI.md, with the act each comes
+ * from written beside it; what nobody has published yet is marked, and a
+ * number nobody could source is not here at all.
  */
 
 export interface SalaryParameters {
@@ -105,9 +107,33 @@ export interface YearParameters {
 }
 
 const SALARY_2026: SalaryParameters = {
+  // Published for 2026 and not read at the source here, which is why the row
+  // is unconfirmed. The two bases are the ones to check first each January.
   minimumBase: 45_950,
   maximumBase: 656_425,
-  taxFreeAmount: 28_423,
+  // Zakon o porezu na dohodak građana, član 15a, as it stood for 2026.
+  taxFreeAmount: 34_221,
+  // Član 16 of the same act.
+  incomeTaxRate: 10,
+  // Zakon o doprinosima, član 44 stav 2, and član 8 stav 2 for the employer's
+  // health contribution.
+  pensionEmployee: 14,
+  pensionEmployer: 10,
+  healthEmployee: 5.15,
+  healthEmployer: 5.15,
+  unemploymentEmployee: 0.75,
+};
+
+/**
+ * 2027, as researched in December 2026. The two bases were published in
+ * "Sl. glasnik RS" 123/2026; the non-taxable amount is the one the law
+ * carries after 80/2026, and the yearly indexation of it had not been
+ * published when this was written.
+ */
+const SALARY_2027: SalaryParameters = {
+  minimumBase: 57_172,
+  maximumBase: 816_740,
+  taxFreeAmount: 37_369,
   incomeTaxRate: 10,
   pensionEmployee: 14,
   pensionEmployer: 10,
@@ -117,12 +143,15 @@ const SALARY_2026: SalaryParameters = {
 };
 
 const VAT_2026: VatParameters = {
+  // Zakon o PDV, član 33 and član 38 stav 1 for the threshold, član 23 for
+  // the two rates. Unchanged by the amendments through 80/2026.
   registrationThreshold: 8_000_000,
   standardRate: 20,
   reducedRate: 10,
 };
 
 const FLAT_TAX_2026: FlatTaxParameters = {
+  // Zakon o porezu na dohodak građana, član 40 stav 2 tačka 4.
   revenueLimit: 6_000_000,
   incomeTaxRate: 10,
   pensionRate: 24,
@@ -143,8 +172,13 @@ const FLAT_TAX_2026: FlatTaxParameters = {
 };
 
 const FORMATION_2026: FormationParameters = {
-  aprFeeDoo: 6_500,
-  aprFeeEntrepreneur: 2_200,
+  // Odluka o naknadama za poslove registracije koje pruža APR,
+  // "Sl. glasnik RS" 95/25, in force from 1 January 2026.
+  aprFeeDoo: 8_000,
+  aprFeeEntrepreneur: 2_500,
+  // Neither of these is a published figure: a seal and a bank account are
+  // priced by whoever makes and opens them. They are a stand-in until Veljko
+  // says what he sees in practice.
   sealAndBank: 4_000,
   minimumCapital: 100,
 };
@@ -161,11 +195,10 @@ export const BUNDLED_PARAMETERS: YearParameters[] = [
     values: [],
   },
   {
-    // Carried over from 2026 and awaiting the 2027 table.
     year: 2027,
     confirmed: false,
     validFrom: '2027-01-01',
-    salary: SALARY_2026,
+    salary: SALARY_2027,
     vat: VAT_2026,
     flatTax: FLAT_TAX_2026,
     formation: FORMATION_2026,

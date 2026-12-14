@@ -134,7 +134,7 @@ export const CalculatorParameters: GlobalConfig = {
         {
           name: 'vat',
           type: 'group',
-          label: 'VAT',
+          label: 'PDV',
           fields: [
             {
               name: 'registrationThreshold',
