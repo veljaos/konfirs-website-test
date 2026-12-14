@@ -44,11 +44,40 @@ function fileHash(bytes: Buffer | Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+/**
+ * The account an invoice is paid into: the one in use on the day it is
+ * issued, and marked as the Akademija's. A document keeps the account it
+ * was issued with, which is why this is a lookup by day rather than a field.
+ */
+export async function accountForDay(
+  payload: Payload,
+  day: string,
+): Promise<{ number: string; bank: string } | null> {
+  const found = await payload.find({
+    collection: 'bankAccounts',
+    where: {
+      and: [
+        { forAcademy: { equals: true } },
+        { inUseFrom: { less_than_equal: `${day}T23:59:59.999Z` } },
+      ],
+    },
+    sort: '-inUseFrom',
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const row = found.docs[0] as unknown as { number?: unknown; bank?: unknown } | undefined;
+  return row?.number ? { number: String(row.number), bank: String(row.bank ?? '') } : null;
+}
+
 /** Everything about the buyer and the training, read once per invoice. */
 async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | null> {
   const billing = await billingDetails();
   const settings = await academySettings();
   const assets = await invoiceAssets();
+  // The account in use today, from the admin. The one on the billing global
+  // is the company's general account and is the fallback.
+  const account = await accountForDay(payload, today());
 
   const courseId = refId(order.course);
   const course = courseId
@@ -92,7 +121,7 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
     seller: {
       name: billing.companyName ?? 'Konfirs d.o.o. Beograd',
       email: settings.senderEmail,
-      account: billing.bankAccount ?? '',
+      account: account?.number ?? billing.bankAccount ?? '',
       street: billing.address ?? '',
       city: billing.city ?? '',
       lines: [
@@ -101,7 +130,9 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
         billing.city ?? '',
         billing.pib ? `PIB: ${billing.pib}` : '',
         billing.mb ? `MB: ${billing.mb}` : '',
-        billing.bankAccount ? `Tekući račun: ${billing.bankAccount}` : '',
+        account?.number || billing.bankAccount
+          ? `Tekući račun: ${account?.number ?? billing.bankAccount ?? ''}`
+          : '',
         settings.senderEmail,
       ].filter(Boolean),
     },

@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { logGlobalChanges } from '../hooks/settings-log';
 import { SITE_KEYS, SITES } from '@/lib/site';
 import { adminOnly, anyone, editorOrAdmin } from '../access';
 
@@ -25,6 +26,7 @@ const navItem = {
  */
 export const SiteSettings: GlobalConfig = {
   slug: 'siteSettings',
+  hooks: { afterChange: [logGlobalChanges('siteSettings')] },
   label: 'Site settings',
   admin: { group: 'Settings' },
   access: { read: anyone, update: editorOrAdmin },

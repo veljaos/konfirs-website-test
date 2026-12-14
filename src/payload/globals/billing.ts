@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { logGlobalChanges } from '../hooks/settings-log';
 import { adminOnly, editorOrAdmin } from '../access';
 import { ipsAccount, ipsProblems, ipsPayload, ipsPurpose } from '../../lib/commerce/ips';
 
@@ -16,6 +17,7 @@ import { ipsAccount, ipsProblems, ipsPayload, ipsPurpose } from '../../lib/comme
  */
 export const Billing: GlobalConfig = {
   slug: 'billing',
+  hooks: { afterChange: [logGlobalChanges('billing')] },
   label: 'Billing and the pro forma',
   admin: { group: 'Commerce' },
   access: { read: editorOrAdmin, update: adminOnly },

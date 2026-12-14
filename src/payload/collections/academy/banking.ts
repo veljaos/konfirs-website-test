@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { adminOnly, editorOrAdmin, noOne } from '../../access';
+import { logRowChanges } from '../../hooks/settings-log';
 import { dayOnlyField } from '../../fields/day';
 
 /**
@@ -21,6 +22,7 @@ export const BankAccounts: CollectionConfig = {
     description: 'Bank accounts, and which one the Akademija is paid into.',
   },
   access: { read: editorOrAdmin, create: adminOnly, update: adminOnly, delete: adminOnly },
+  hooks: { afterChange: [logRowChanges('bankAccounts')] },
   fields: [
     {
       name: 'number',

@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { logGlobalChanges } from '../hooks/settings-log';
 import { anyone, editorOrAdmin } from '../access';
 
 /**
@@ -8,6 +9,7 @@ import { anyone, editorOrAdmin } from '../access';
  */
 export const Deadlines: GlobalConfig = {
   slug: 'deadlines',
+  hooks: { afterChange: [logGlobalChanges('deadlines')] },
   label: 'Deadline calendar',
   admin: { group: 'Settings' },
   access: { read: anyone, update: editorOrAdmin },

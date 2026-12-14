@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { logGlobalChanges } from '../hooks/settings-log';
 import { anyone, editorOrAdmin } from '../access';
 import { dayOnlyField } from '../fields/day';
 
@@ -20,6 +21,7 @@ import { dayOnlyField } from '../fields/day';
  */
 export const CalculatorParameters: GlobalConfig = {
   slug: 'calculatorParameters',
+  hooks: { afterChange: [logGlobalChanges('calculatorParameters')] },
   label: 'Calculator parameters',
   admin: { group: 'Settings' },
   access: { read: anyone, update: editorOrAdmin },

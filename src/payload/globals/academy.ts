@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { logGlobalChanges } from '../hooks/settings-log';
 import { adminOnly, editorOrAdmin } from '../access';
 
 /**
@@ -19,6 +20,7 @@ import { adminOnly, editorOrAdmin } from '../access';
  */
 export const Academy: GlobalConfig = {
   slug: 'academy',
+  hooks: { afterChange: [logGlobalChanges('academy')] },
   label: 'Akademija',
   admin: { group: 'Akademija' },
   access: { read: editorOrAdmin, update: adminOnly },

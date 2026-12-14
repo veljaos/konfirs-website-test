@@ -98,6 +98,7 @@ export interface Config {
     paymentImports: PaymentImport;
     passkeys: Passkey;
     webauthnChallenges: WebauthnChallenge;
+    settingsChanges: SettingsChange;
     lessonQuestions: LessonQuestion;
     academyFiles: AcademyFile;
     certificateFiles: CertificateFile;
@@ -153,6 +154,7 @@ export interface Config {
     paymentImports: PaymentImportsSelect<false> | PaymentImportsSelect<true>;
     passkeys: PasskeysSelect<false> | PasskeysSelect<true>;
     webauthnChallenges: WebauthnChallengesSelect<false> | WebauthnChallengesSelect<true>;
+    settingsChanges: SettingsChangesSelect<false> | SettingsChangesSelect<true>;
     lessonQuestions: LessonQuestionsSelect<false> | LessonQuestionsSelect<true>;
     academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
     certificateFiles: CertificateFilesSelect<false> | CertificateFilesSelect<true>;
@@ -3307,6 +3309,27 @@ export interface WebauthnChallenge {
   createdAt: string;
 }
 /**
+ * Who changed which setting, when, and what it said before.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settingsChanges".
+ */
+export interface SettingsChange {
+  id: number;
+  where: string;
+  by?: (number | null) | User;
+  changes?:
+    | {
+        field: string;
+        before?: string | null;
+        after?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Questions from learners. Answering one e-mails the learner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3775,6 +3798,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'webauthnChallenges';
         value: number | WebauthnChallenge;
+      } | null)
+    | ({
+        relationTo: 'settingsChanges';
+        value: number | SettingsChange;
       } | null)
     | ({
         relationTo: 'lessonQuestions';
@@ -5518,6 +5545,24 @@ export interface WebauthnChallengesSelect<T extends boolean = true> {
   kind?: T;
   user?: T;
   expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settingsChanges_select".
+ */
+export interface SettingsChangesSelect<T extends boolean = true> {
+  where?: T;
+  by?: T;
+  changes?:
+    | T
+    | {
+        field?: T;
+        before?: T;
+        after?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
