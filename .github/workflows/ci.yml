@@ -170,19 +170,23 @@ jobs:
           unzip -q /tmp/chrome.zip -d /opt
           echo "CHROME_PATH=/opt/chrome-linux64/chrome" >> "$GITHUB_ENV"
           /opt/chrome-linux64/chrome --version
-          python3 -m pip install --quiet -r documents/requirements.txt -r documents/requirements-signing.txt
+          # A virtual environment, because the runner's Python refuses to be
+          # installed into directly.
+          python3 -m venv /opt/documents-venv
+          /opt/documents-venv/bin/pip install --quiet -r documents/requirements.txt -r documents/requirements-signing.txt
+          echo "/opt/documents-venv/bin" >> "$GITHUB_PATH"
           (cd documents && npm ci --omit=dev)
 
       # The approved samples, drawn again and compared pixel by pixel with
       # the goldens. The fake signature is the one in the repository: the
       # real one is Veljko's hand and is never committed.
       - name: The documents still look like the approved samples
-        run: python3 documents/konfirs_documents/cli.py check
+        run: /opt/documents-venv/bin/python documents/konfirs_documents/cli.py check
 
       - name: Start the document worker
         run: |
           AKADEMIJA_DOCUMENTS_API_KEYS="$AKADEMIJA_DOCUMENTS_API_KEY" \
-          PORT=8082 python3 -I documents/konfirs_documents/server.py &
+          PORT=8082 /opt/documents-venv/bin/python -I documents/konfirs_documents/server.py &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8082/health > /dev/null; then exit 0; fi
             sleep 1
