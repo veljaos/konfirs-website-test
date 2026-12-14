@@ -87,9 +87,15 @@ Goes in **Admin → Commerce → Plans**, one row each.
 Five calculators read these figures. They carry the 2026 values marked
 unconfirmed, and every calculator prints a warning saying so.
 
-I research the 2027 values from official sources, with a source for every
-figure, and they arrive as a separate file for you to confirm. Nothing in
-the calculators changes until you have confirmed them.
+The file has arrived: **`docs/2027-PORESKE-VREDNOSTI.md`**. Every figure in
+it carries its source, and every figure that does not exist yet says so.
+Nothing in the calculators changes until you have confirmed them.
+
+What it found that needs a decision from you, beyond confirming the
+figures: the admin's "Grupe opština" field was built from the decree on
+flat-rate taxation that was replaced in 2020. The decree in force computes
+the base from a formula, not from a table of municipality groups. The file
+sets out the two ways forward in its section 3.
 
 They are typed into **Admin → Settings → Calculator parameters**, one row
 per year, each row with the day it starts applying from. Every field says
