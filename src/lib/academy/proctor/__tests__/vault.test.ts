@@ -18,8 +18,13 @@ describe('the recording vault', () => {
   });
 
   it('uses a fresh initialisation vector every time', () => {
-    const first = seal(Buffer.from('x'));
-    const second = seal(Buffer.from('x'));
+    // Long enough that two sealings of the same bytes cannot collide by
+    // chance. With a single byte they collide once in two hundred and fifty
+    // six runs, which is a test that fails on its own about twice a year and
+    // tells you nothing when it does.
+    const same = Buffer.from('isti sadrzaj, dva puta zapecacen, trideset dva bajta i vise');
+    const first = seal(same);
+    const second = seal(same);
     expect(second.iv).not.toBe(first.iv);
     expect(second.bytes.equals(first.bytes)).toBe(false);
   });
