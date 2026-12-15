@@ -107,10 +107,11 @@ export interface YearParameters {
 }
 
 const SALARY_2026: SalaryParameters = {
-  // Published for 2026 and not read at the source here, which is why the row
-  // is unconfirmed. The two bases are the ones to check first each January.
-  minimumBase: 45_950,
-  maximumBase: 656_425,
+  // "Sl. glasnik RS" 112/2025, in force from 1 January 2026: thirty-five per
+  // cent of the average wage, and five times it. The figures that stood here
+  // before were neither, and nobody could say where they came from.
+  minimumBase: 51_297,
+  maximumBase: 732_820,
   // Zakon o porezu na dohodak građana, član 15a, as it stood for 2026.
   taxFreeAmount: 34_221,
   // Član 16 of the same act.

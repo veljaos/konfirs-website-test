@@ -48,6 +48,14 @@ Ništa nije prepisano po sećanju. Gde nisam našao izvor, tu tako i piše.
 2. **CROSO i dalje objavljuje PIO poslodavca kao 12 %.** Tabela na
    `croso.gov.rs` nije usklađena sa članom 44, koji kaže 10 %. Uzeo sam
    zakon, ne tabelu.
+3. **Osnovice za 2026. koje su stajale u kodu bile su pogrešne.** Pisalo je
+   45.950 i 656.425, a prave su **51.297** i **732.820**, objavljene u
+   „Sl. glasniku RS” 112/2025, u primeni od 1. januara 2026. Ispravljeno je,
+   i ručno izračunati testovi su preračunati.
+4. **Osnovice za 2026. koje su stajale u kodu bile su pogrešne.** Pisalo je
+   45.950 i 656.425, a prave su **51.297** i **732.820**, objavljene u
+   „Sl. glasniku RS” 112/2025, u primeni od 1. januara 2026. Ispravljeno je,
+   i ručno izračunati testovi su preračunati.
 
 ## 2. PDV
 
@@ -197,6 +205,10 @@ osniva firmu. Nijedan izvor ne pominje izmenu za 2027.
   https://www.paragraf.rs/statistika/pregled_uskladjenih_neoporezivih_iznosa_po_zakonu_o_porezu_na_dohodak_gradjana.html
 - Najniža mesečna osnovica doprinosa za 2027:
   https://www.cekos.rs/najniza-mesecna-osnovica-za-placanje-doprinosa-u-2027-godini
+- Najniža osnovica za 2026, „Sl. glasnik RS” 112/25:
+  https://www.cekos.rs/najniza-mesecna-osnovica-za-placanje-doprinosa-u-2026-godini
+- Najniža i najviša osnovica za 2026:
+  https://aktivasistem.com/news/najvisa-i-najniza-mesecna-osnovica-za-placanje-doprinosa-za-2026-godinu/
 - Najniža i najviša mesečna osnovica doprinosa za 2027:
   https://www.neobilten.com/nove-osnovice-doprinosa-najniza-i-najvisa-mesecna-osnovica-doprinosa-za-2027-godinu/?lang=lat
 - Stope doprinosa, CROSO:

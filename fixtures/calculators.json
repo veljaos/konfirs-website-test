@@ -20,7 +20,7 @@
       "case": "A salary under the contribution floor",
       "gross": 40000,
       "expect": {
-        "contributionBase": 45950,
+        "contributionBase": 51297,
         "baseAtFloor": true,
         "incomeTax": 578
       }
@@ -29,7 +29,7 @@
       "case": "A salary over the contribution ceiling",
       "gross": 800000,
       "expect": {
-        "contributionBase": 656425,
+        "contributionBase": 732820,
         "baseAtCeiling": true
       }
     },
@@ -137,8 +137,8 @@
       "expect": {
         "monthsCounted": 6,
         "oneOffTotal": 12100,
-        "monthlyTotal": 28105,
-        "total": 180730
+        "monthlyTotal": 29980,
+        "total": 191980
       }
     },
     {
