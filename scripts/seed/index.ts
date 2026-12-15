@@ -7,6 +7,7 @@ import { seedCommerce } from './commerce';
 import { seedContent } from './content';
 import { collectRefs } from './refs';
 import { seedPages } from './pages';
+import { seedEnglishChrome } from './chrome-en';
 import { seedSettings } from './settings';
 import { seedTaxonomy } from './taxonomy';
 import { seedUsers } from './users';
@@ -86,6 +87,8 @@ async function main(): Promise<void> {
   void adminId;
 
   await seedSettings(payload);
+  // The same frame in English, written only where nobody has written it.
+  await seedEnglishChrome(payload);
   console.log('  settings, calculator parameters and deadlines');
 
   const taxonomy = await seedTaxonomy(payload);

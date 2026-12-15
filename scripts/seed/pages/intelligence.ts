@@ -65,6 +65,7 @@ export const intelligencePages: PageBuilder = (refs) => [
       slug: 'home',
       title: 'Decisions that are calculated',
       seo: {
+        title: 'Konfirs Intelligence, Business Decision Intelligence',
         description:
           'Operations research, statistics and simulation on your own data. First a model of the decision, then the answer, then the limits within which it holds.',
       },
@@ -437,6 +438,7 @@ export const intelligencePages: PageBuilder = (refs) => [
       slug: 'finance-director',
       title: 'Your finance director',
       seo: {
+        title: 'A finance director, by the month',
         description:
           'The plan, cash flow, prices and margins, investment and the conversation with the bank. Monthly, in writing, on your own numbers.',
       },
@@ -852,6 +854,7 @@ export const intelligencePages: PageBuilder = (refs) => [
       slug: 'methods',
       title: 'Methods',
       seo: {
+        title: 'The methods behind the answers',
         description:
           'Which methods we use and which question each of them answers. Linear programming, queueing, time series, Monte Carlo, decision trees.',
       },
@@ -1278,6 +1281,7 @@ export const intelligencePages: PageBuilder = (refs) => [
       slug: 'one-question',
       title: 'Ask one question',
       seo: {
+        title: 'One question, answered in writing',
         description:
           'Write the question and attach the data. The answer comes in writing, with the model and the sources, seven days from the confirmed scope.',
       },

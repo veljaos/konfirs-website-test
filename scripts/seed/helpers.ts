@@ -160,6 +160,44 @@ export async function seedGlobal(
   record(`global:${slug}`, 'created');
 }
 
+/**
+ * The same global in another language.
+ *
+ * A localized field holds one value per language, and a global that exists
+ * in Serbian is still empty in English. This writes that other language and
+ * keeps the rule the rest of the seed keeps: it writes only where nothing
+ * has been written, so a translation somebody edited is never overwritten.
+ */
+export async function seedGlobalLocale(
+  payload: Payload,
+  slug: string,
+  locale: string,
+  data: Record<string, unknown>,
+  filled: (current: Record<string, unknown>) => boolean,
+): Promise<void> {
+  const current = (await payload.findGlobal({
+    slug: slug as never,
+    locale: locale as never,
+    fallbackLocale: false as never,
+    depth: 0,
+    overrideAccess: true,
+  })) as Record<string, unknown>;
+
+  if (filled(current)) {
+    record(`global:${slug}:${locale}`, 'kept');
+    return;
+  }
+
+  await payload.updateGlobal({
+    slug: slug as never,
+    locale: locale as never,
+    data: data as never,
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+  });
+  record(`global:${slug}:${locale}`, 'created');
+}
+
 /** True when an array field already holds something. */
 export function hasRows(value: unknown): boolean {
   return Array.isArray(value) && value.length > 0;

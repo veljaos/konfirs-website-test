@@ -67,52 +67,93 @@ prijavu.
 
 ## 3. Paušal
 
-| Vrednost                       | 2027.             | Izvor                                                                         | Stanje              |
-| ------------------------------ | ----------------- | ----------------------------------------------------------------------------- | ------------------- |
-| Limit prometa za paušal        | **6.000.000** RSD | Zakon o porezu na dohodak građana, član 40 stav 2 tačka 4                     | Potvrđeno u propisu |
-| Polazna osnovica po delatnosti | vidi dole         | Uredba o bližim uslovima, kriterijumima i elementima za paušalno oporezivanje | **Nije dobavljeno** |
+| Vrednost                    | 2027.             | Izvor                                                     | Stanje                         |
+| --------------------------- | ----------------- | --------------------------------------------------------- | ------------------------------ |
+| Limit prometa za paušal     | **6.000.000** RSD | Zakon o porezu na dohodak građana, član 40 stav 2 tačka 4 | Potvrđeno u propisu            |
+| Koeficijenti delatnosti     | vidi tabelu dole  | Uredba o paušalnom oporezivanju, Prilog 1                 | Pročitano u prečišćenom tekstu |
+| Polazna osnovica u dinarima | ne objavljuje se  | računa se po formuli iz člana 4                           | **Ne postoji kao broj**        |
 
-**Ovo je nalaz koji menja posao, pa ga pišem odvojeno.**
+**Uredba koja važi** je ona sa izmenom iz „Sl. glasnika RS” broj **115/2025 od
+19.12.2025**, na snazi od **27. decembra 2025**. Prečišćen tekst nosi zaglavlje
+„(„Sl. glasnik RS”, br. 94/2019, 96/2019 - ispr., 156/2020, 141/2022, 89/2023 i
+115/2025)”. Ta izmena je promenila samo dve stvari: spisak glasnika u članu 1 i
+jednu reč u članu 6, „2025.” u „2027.”.
 
-Polazna osnovica za paušalca **nije tabela grupa opština sa koeficijentima**.
-Takva je bila stara uredba, ona iz 2001. sa izmenama do 69/19: sedam grupa
-delatnosti, svaka sa svojim procentom prosečne zarade. Ta verzija je bila u
-primeni **do 31. decembra 2019.**
+### Osnovica se računa, ne prepisuje
 
-Uredba koja je zamenila („Sl. glasnik RS” br. 94/19, 96/19 ispravka, 156/20,
-141/22 i 89/23) računa osnovicu **formulom**: prosečna mesečna zarada po
-zaposlenom u opštini za poslednjih dvanaest meseci, puta broj zaposlenih u
-toj opštini, puta koeficijent delatnosti iz Priloga 1, podeljeno brojem
-stanovnika te opštine. Za niz delatnosti, među kojima je i **6201,
-računarsko programiranje**, uzima se republički prosek umesto opštinskog.
-Na to se množe koeficijenti: po zoni (od 1,1 do 0,7), po vremenu od
-registracije (0,5 u godini registracije, pa 0,8, 0,85, 0,9 i 1), po
-godinama života i po nekim delatnostima. Proizvod tih koeficijenata ne sme
-biti manji od 0,5.
+Član 4: polazna osnovica je **prosečna mesečna zarada u opštini, puta broj
+zaposlenih u toj opštini, puta koeficijent delatnosti iz Priloga 1, podeljeno
+brojem stanovnika te opštine**, sve po poslednjim podacima Republičkog zavoda
+za statistiku.
 
-Polje „Grupe opština” je zato **izbačeno iz admina**. Na njegovo mesto je
-došla **tabela koeficijenata koju popunjavate Vi**: koliko ih ima, kako se
-zovu i koliko iznose. Kalkulator množi polaznu osnovicu onim koeficijentima
-koje korisnik štiklira, a proizvod, kako uredba kaže, nikada ne pada ispod
-0,5. Dok u tabeli nema nijednog reda, kalkulator ne pokazuje nikakav izbor i
-računa sa samom polaznom osnovicom.
+Dva izuzetka: za deset centralnih beogradskih opština računa se zbirno, kao da
+su jedna; a za niz delatnosti uzima se republički prosek umesto opštinskog, i
+među njima je **6201, računarsko programiranje**, kao i 6202, 6209, 6311, 6312,
+6399, 7022, 7111, 7112, 7410, 9001, 9002, 4932 i 4939.
 
-Ostaje Vaša odluka šta kalkulator treba da bude:
+### Koeficijenti delatnosti iz Priloga 1
 
-- **a)** kalkulator paušala računa po formuli iz važeće uredbe, pa mu umesto
-  grupa opština trebaju koeficijenti delatnosti iz Priloga 1 i podaci o
-  opštini (prosečna zarada, broj zaposlenih, broj stanovnika), koje objavljuje
-  Republički zavod za statistiku;
-- **b)** kalkulator ostaje gruba procena i jasno kaže da je procena, a tačan
-  iznos daje rešenje Poreske uprave.
+Prilog 1 ima četiri kolone, a ona koja sada važi je „2023. god. i dalje”:
 
-Dok ne izaberete, ništa ne menjam.
+| Šifra | Delatnost                                 | Koeficijent |
+| ----- | ----------------------------------------- | ----------- |
+| 6201  | Računarsko programiranje                  | **4,025**   |
+| 6920  | Računovodstveni i knjigovodstveni poslovi | **2,102**   |
+| 9602  | Frizerski i kozmetički saloni             | **1,941**   |
+| 4321  | Postavljanje električnih instalacija      | **2,193**   |
+| 5610  | Restorani                                 | **2,061**   |
+| 8559  | Ostalo obrazovanje                        | **2,885**   |
 
-**Još jedno upozorenje.** Verzija uredbe koju sam pročitao sama kaže:
-„ova verzija bila je u primeni od 1. januara 2024. do 26. decembra 2025.”
-Znači da postoji novija, koju nisam uspeo da pročitam. Prilog 1 sa
-koeficijentima po delatnosti **nije prepisan ovde**, jer ga nisam video u
-važećoj verziji, a tabelu koeficijenata ne prepisujem iz druge ruke.
+**4791, trgovina preko interneta, nije u Prilogu 1.** Te šifre u uredbi nema.
+Za nju član 4 stav 5 kaže da poreski organ sam upodobljava delatnost nekoj iz
+Priloga 1, „polazeći od kriterijuma profitabilnosti i obima prometa”. Najbliža
+je 4799, ostala trgovina izvan prodavnica, sa koeficijentom 1,546, ali to
+uredba ne kaže, nego je zaključak.
+
+### Ostali koeficijenti, član 5
+
+- **Po zoni**, i to samo za određene delatnosti, među njima 5610 i 9602: od
+  **1,1** za zonu najviše vrednosti do **0,7** za poslednje zone, zavisno od
+  toga koliko zona opština ima.
+- **Po vremenu od registracije**: **0,5** u godini registracije, pa **0,8** do
+  12 meseci, **0,85** do 24, **0,9** do 36 i **1** preko toga.
+- **Po godinama**: **0,9** za mlađe od 30 ili starije od 55; **0,7** za mlađe
+  od 30 ili starije od 60 u nabrojanim delatnostima, među kojima je 6910;
+  **0,85** uz rešenje o umanjenoj radnoj sposobnosti ili uz odsustvo duže od
+  90 dana zbog trudnoće i nege deteta.
+- **Stari zanati**: **0,5**.
+- Proizvod svih koeficijenata **ne sme biti manji od 0,5**, a na taksi prevoz
+  (4932) koeficijenti se uopšte ne primenjuju.
+
+### Ograničenje rasta
+
+Član 6 stav 1, posle izmene: ako se osnovica zbog promene načina obračuna
+poveća za više od 10 % u odnosu na prethodnu godinu, primenjuje se povećanje
+od 10 % godišnje **zaključno za 2027. godinu**. To je, doslovno, cela suština
+izmene 115/2025. Ograničenje ne važi kada se promeni šifra delatnosti, opština
+ili mesto registracije.
+
+### Šta to znači za kalkulator, i šta je Vaša odluka
+
+Polje „Polazna osnovica” u adminu traži **iznos u dinarima**, a uredba taj
+iznos ne objavljuje: objavljuje koeficijent, iz kog iznos izlazi po formuli.
+Brojevi koji su do sada stajali u tom polju (103.000 za programiranje i tako
+redom) **su moja procena iz ranijeg kruga i nemaju izvor**. Zato sam u opis
+polja upisao šta uredba stvarno daje, da niko ne pomisli da je taj iznos
+prepisan iz propisa.
+
+Dve su mogućnosti, i to je Vaša odluka:
+
+- **a) Kalkulator računa po formuli.** Onda mu uz koeficijent delatnosti
+  trebaju i tri podatka o opštini: prosečna zarada, broj zaposlenih i broj
+  stanovnika. Sva tri objavljuje Republički zavod za statistiku, i sva tri
+  mogu da stoje u adminu, po opštini, kao i sve ostalo. Posetilac bira
+  opštinu, kalkulator računa isto što i poreski organ.
+- **b) Kalkulator ostaje gruba procena** i to kaže otvoreno, a tačan iznos je
+  ono što piše u rešenju Poreske uprave.
+
+Dok ne izaberete, ništa ne menjam. Napominjem samo da je **a** izvodljivo:
+formula je jednostavna, podaci su javni, a sve brojke bi se unosile u admin.
 
 ## 4. Osnivanje firme
 
@@ -134,7 +175,8 @@ osniva firmu. Nijedan izvor ne pominje izmenu za 2027.
 
 1. **Potvrda, broj po broj**, iz tabela 1 i 2. To su brojevi koje odmah
    mogu da upišem u admin i da skinem oznaku „nepotvrđeno”.
-2. **Odluka o paušalu**: a) ili b) iz odeljka 3.
+2. **Odluka o paušalu**: a) ili b) iz odeljka 3. Uredba je pročitana do kraja,
+   pa je **a** sada stvarno izvodljivo.
 3. **Provera dve naknade APR-a** na njihovom sajtu, koji odavde ne mogu da
    otvorim: 8.000 za osnivanje d.o.o. i 2.500 za preduzetnika.
 4. **Radni primeri za testove**, po jedan za svaki kalkulator: ulaz i
@@ -159,6 +201,10 @@ osniva firmu. Nijedan izvor ne pominje izmenu za 2027.
   https://www.neobilten.com/nove-osnovice-doprinosa-najniza-i-najvisa-mesecna-osnovica-doprinosa-za-2027-godinu/?lang=lat
 - Stope doprinosa, CROSO:
   https://www.croso.gov.rs/lat/Statistika/Stope_doprinosa/
+- Uredba o paušalnom oporezivanju, prečišćen tekst sa izmenom 115/2025:
+  https://www.paragraf.rs/propisi/uredba_o_blizim_uslovima_kriterijumima_i_elementima_za_pausalno_oporezivanje_obveznika_poreza.html
+- Sama izmena, „Sl. glasnik RS” 115/25:
+  https://www.paragraf.rs/glasila/rs/sluzbeni-glasnik-republike-srbije-115-2025.html
 - Uredba o paušalnom oporezivanju, verzija u primeni do 26.12.2025:
   https://porezionline.rs/propis_prikaz.php?cID=2990
 - Uredba o paušalnom oporezivanju, verzija do 31.12.2019:

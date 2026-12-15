@@ -178,6 +178,7 @@ export const liroPages: PageBuilder = (refs) => [
       slug: 'home',
       title: 'Liro Business Apps',
       seo: {
+        title: 'Liro Business Apps, the whole company in one place',
         description:
           'Invoices, payments, payroll, documents and the till, on your phone and on your computer. Connected to your bank and to your accountant.',
       },
@@ -499,6 +500,7 @@ export const liroPages: PageBuilder = (refs) => [
       slug: 'pricing',
       title: 'Pricing',
       seo: {
+        title: 'Liro Business Apps pricing',
         description:
           'One price per company, two users included, your accountant free. Three plans: Regular, Pro and Enterprise.',
       },
@@ -901,6 +903,7 @@ export const liroPages: PageBuilder = (refs) => [
       slug: 'demo',
       title: 'Demo',
       seo: {
+        title: 'The Liro Business Apps demo',
         description:
           'The public Liro Business Apps demo: a finished company with data in it, no registration and no account.',
       },
@@ -979,6 +982,7 @@ export const liroPages: PageBuilder = (refs) => [
       slug: 'enquiry',
       title: 'Send an enquiry',
       seo: {
+        title: 'Send an enquiry about Liro Business Apps',
         description:
           'Tell us what the company does and what you need. We answer in writing, with a proposal for what to switch on in Liro Business Apps.',
       },

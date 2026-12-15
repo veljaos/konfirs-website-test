@@ -61,6 +61,7 @@ export const wwwPages: PageBuilder = (refs) => [
       slug: 'home',
       title: 'Accounting with the app included',
       seo: {
+        title: 'Konfirs, accounting for companies',
         description:
           'We keep the books, the payroll and the filings. The service comes with Liro Business Apps, where you approve an invoice with one tap.',
       },
@@ -197,6 +198,7 @@ export const wwwPages: PageBuilder = (refs) => [
       slug: 'accounting',
       title: 'Accounting',
       seo: {
+        title: 'Accounting for companies in Serbia',
         description:
           'Accounting for companies: books, VAT, payroll and the annual accounts, with Liro Business Apps included. The offer is made for the volume of work.',
       },
@@ -539,6 +541,7 @@ export const wwwPages: PageBuilder = (refs) => [
       slug: 'administration',
       title: 'Administration and company formation',
       seo: {
+        title: 'Administration and starting a company',
         description:
           'Company formation, registrations and filings, employment records and the paperwork a business carries. All in writing, with a date you can count on.',
       },

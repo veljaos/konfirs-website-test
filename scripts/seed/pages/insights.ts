@@ -43,6 +43,7 @@ export const insightsPages: PageBuilder = () => [
       slug: 'home',
       title: 'The report an owner actually reads',
       seo: {
+        title: 'Konfirs Insights, reports an owner understands',
         description:
           'Five numbers, an explanation and one recommendation for the month. The same report in Liro Business Apps or in Metabase.',
       },
@@ -370,6 +371,7 @@ export const insightsPages: PageBuilder = () => [
       slug: 'trial-report',
       title: 'A trial report',
       seo: {
+        title: 'A trial report from your own figures',
         description:
           'Send a trial balance and get a trial report. Free, with no obligation, and the documents are deleted on request.',
       },

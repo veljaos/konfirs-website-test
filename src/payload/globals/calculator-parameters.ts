@@ -221,7 +221,7 @@ export const CalculatorParameters: GlobalConfig = {
               labels: { singular: 'Delatnost', plural: 'Delatnosti' },
               admin: {
                 description:
-                  'Uredba o paušalnom oporezivanju, prilog sa polaznim osnovicama po delatnosti. Šifre su iz Uredbe o klasifikaciji delatnosti.',
+                  'Mesečna polazna osnovica po delatnosti. Uredba je ne objavljuje kao broj: ona daje koeficijent delatnosti u Prilogu 1, a osnovica se iz njega računa po formuli iz člana 4, sa prosečnom zaradom, brojem zaposlenih i brojem stanovnika opštine. Ovde upisujete iznos koji ste tako dobili, za opštinu koju kalkulator pretpostavlja.',
               },
               fields: [
                 {
@@ -236,7 +236,10 @@ export const CalculatorParameters: GlobalConfig = {
                   type: 'number',
                   required: true,
                   label: 'Polazna osnovica',
-                  admin: { description: 'Mesečna polazna osnovica za ovu delatnost, iz Uredbe.' },
+                  admin: {
+                    description:
+                      'Iznos u dinarima, mesečno. Nije koeficijent iz Priloga 1: koeficijent za 62.01 je 4,025, a osnovica je ono što iz njega izađe po formuli.',
+                  },
                 },
               ],
             },

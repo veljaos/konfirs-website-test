@@ -89,6 +89,32 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
       },
     );
 
+    // A page that already exists is left alone, except for one thing: an
+    // English title that was never written. The first English pages were
+    // seeded without one, so every English page wore the Serbian title in
+    // the browser tab and in a search result. An empty field is not somebody's
+    // work, so filling it overwrites nothing.
+    if (page.en?.seo?.title && !created) {
+      const existing = (await payload.findByID({
+        collection: 'pages',
+        id,
+        locale: 'en',
+        fallbackLocale: false as never,
+        depth: 0,
+        overrideAccess: true,
+      })) as { seo?: { title?: string | null } };
+      if (!existing.seo?.title) {
+        await payload.update({
+          collection: 'pages',
+          id,
+          locale: 'en',
+          data: { seo: { ...existing.seo, title: page.en.seo.title } },
+          overrideAccess: true,
+          context: { skipRevalidate: true },
+        });
+      }
+    }
+
     if (page.en && created) {
       // The same document in the other locale: localized fields take the
       // English values and the Serbian ones are left as they are. Only for a
