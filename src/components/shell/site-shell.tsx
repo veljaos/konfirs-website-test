@@ -54,15 +54,28 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
   // is a fact about the page and not about the platform.
   const languages = await languageOptions(site, locale, script, path);
 
+  /*
+   * A link written in the admin is written once and read in every language.
+   * It has to carry the reader's language with it, or an English reader
+   * clicking the navigation lands on the Serbian page. A link to another
+   * host is left exactly as it was typed: its language is that host's
+   * business, not ours.
+   */
+  const inThisLanguage = (href: string): string =>
+    href.startsWith('/') ? localePath(href, locale) : href;
+
   const nav: NavLink[] = (settings?.nav ?? []).map((item) => ({
     label: item.label,
-    href: item.href,
+    href: inThisLanguage(item.href),
     description: item.description ?? undefined,
   }));
 
   const columns: FooterColumn[] = (settings?.footerColumns ?? []).map((column) => ({
     heading: column.heading,
-    links: (column.links ?? []).map((link) => ({ label: link.label, href: link.href })),
+    links: (column.links ?? []).map((link) => ({
+      label: link.label,
+      href: inThisLanguage(link.href),
+    })),
   }));
 
   /*
@@ -76,7 +89,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
 
   const primary = resolveDemoCta(
     settings?.primaryCta?.label && settings?.primaryCta?.href
-      ? { label: settings.primaryCta.label, href: settings.primaryCta.href }
+      ? { label: settings.primaryCta.label, href: inThisLanguage(settings.primaryCta.href) }
       : null,
     {
       demo: t('liro.demoCta'),

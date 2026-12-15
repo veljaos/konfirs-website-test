@@ -6176,7 +6176,7 @@ export interface CalculatorParameter {
               }[]
             | null;
           /**
-           * Uredba o paušalnom oporezivanju, prilog sa polaznim osnovicama po delatnosti. Šifre su iz Uredbe o klasifikaciji delatnosti.
+           * Mesečna polazna osnovica po delatnosti. Uredba je ne objavljuje kao broj: ona daje koeficijent delatnosti u Prilogu 1, a osnovica se iz njega računa po formuli iz člana 4, sa prosečnom zaradom, brojem zaposlenih i brojem stanovnika opštine. Ovde upisujete iznos koji ste tako dobili, za opštinu koju kalkulator pretpostavlja.
            */
           activityCoefficients?:
             | {
@@ -6186,7 +6186,7 @@ export interface CalculatorParameter {
                 code: string;
                 label?: string | null;
                 /**
-                 * Mesečna polazna osnovica za ovu delatnost, iz Uredbe.
+                 * Iznos u dinarima, mesečno. Nije koeficijent iz Priloga 1: koeficijent za 62.01 je 4,025, a osnovica je ono što iz njega izađe po formuli.
                  */
                 coefficient: number;
                 id?: string | null;

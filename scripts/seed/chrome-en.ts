@@ -205,21 +205,64 @@ function written(current: Record<string, unknown>): boolean {
   });
 }
 
-export async function seedEnglishChrome(payload: Payload): Promise<void> {
-  await seedGlobalLocale(
-    payload,
-    'siteSettings',
-    'en',
-    {
-      sites: ENGLISH_CHROME.map((site) => ({
-        site: site.site,
-        tagline: site.tagline,
-        nav: site.nav,
-        footerColumns: site.footerColumns,
-        contact: { note: site.note },
-        primaryCta: { label: site.primaryCta },
+type Row = Record<string, unknown>;
+
+/**
+ * The English words laid over the rows that are already there.
+ *
+ * This is the whole difficulty of translating an array in Payload. The rows
+ * are shared between languages and the text inside them is not, so a row is
+ * matched by its id. Send a fresh array and the rows are replaced: the new
+ * rows have new ids, the old ids carried the Serbian words, and the Serbian
+ * disappears. So every row goes back exactly as it came, id and all, with
+ * only the words swapped.
+ */
+function withEnglish(sites: Row[]): Row[] {
+  return sites.map((row) => {
+    const key = String(row.site ?? '');
+    const english = ENGLISH_CHROME.find((entry) => entry.site === key);
+    if (!english) return row;
+
+    const nav = Array.isArray(row.nav) ? (row.nav as Row[]) : [];
+    const columns = Array.isArray(row.footerColumns) ? (row.footerColumns as Row[]) : [];
+
+    return {
+      ...row,
+      tagline: english.tagline,
+      // A row keeps its place: the English list is written in the order the
+      // Serbian one has, and a row the English draft does not name keeps the
+      // Serbian word rather than losing it.
+      nav: nav.map((item, index) => ({
+        ...item,
+        label: english.nav[index]?.label ?? item.label,
       })),
-    },
-    written,
-  );
+      footerColumns: columns.map((column, index) => {
+        const source = english.footerColumns[index];
+        const links = Array.isArray(column.links) ? (column.links as Row[]) : [];
+        return {
+          ...column,
+          heading: source?.heading ?? column.heading,
+          links: links.map((link, position) => ({
+            ...link,
+            label: source?.links[position]?.label ?? link.label,
+          })),
+        };
+      }),
+      contact: { ...(row.contact as Row | undefined), note: english.note },
+      primaryCta: { ...(row.primaryCta as Row | undefined), label: english.primaryCta },
+    };
+  });
+}
+
+export async function seedEnglishChrome(payload: Payload): Promise<void> {
+  // Read the rows as they stand, so that their ids come with them.
+  const current = (await payload.findGlobal({
+    slug: 'siteSettings' as never,
+    depth: 0,
+    overrideAccess: true,
+  })) as { sites?: Row[] };
+  const sites = Array.isArray(current.sites) ? current.sites : [];
+  if (sites.length === 0) return;
+
+  await seedGlobalLocale(payload, 'siteSettings', 'en', { sites: withEnglish(sites) }, written);
 }
