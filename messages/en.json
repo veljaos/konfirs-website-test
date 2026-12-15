@@ -43,7 +43,8 @@
     "sitesHeading": "Konfirs group",
     "newsletterHeading": "Newsletter",
     "newsletterNote": "One message a month, no commitment. Unsubscribing is one click.",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "mainSiteName": "Accounting"
   },
   "forms": {
     "name": "Name",

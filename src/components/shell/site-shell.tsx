@@ -171,6 +171,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         }}
         labels={{
           sitesHeading: t('footer.sitesHeading'),
+          mainSiteName: t('footer.mainSiteName'),
           legalHeading: t('footer.legalHeading'),
           privacy: t('legal.privacy'),
           terms: t('legal.terms'),

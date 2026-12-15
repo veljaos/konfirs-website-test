@@ -50,6 +50,18 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // own attempts rather than assuming a fresh seed.
   const course = await findOne<Row>(page, 'courses', `where[slug][equals]=${FREE_SLUG}`);
   const quiz = await findOne<Row>(page, 'tests', `where[course][equals]=${String(course?.id)}`);
+  // A document that failed to be drawn, because the worker was down when an
+  // earlier run went through, is cleared the same way. It is not re-issued by
+  // itself: the training is already finished, so nothing asks for it again,
+  // and every later run on that database reads the failed row.
+  const broken = await api<{ docs: { id: number }[] }>(
+    page,
+    `/certificates?where[course][equals]=${String(course?.id)}&where[status][equals]=failed&limit=20&depth=0`,
+  );
+  for (const row of broken.docs) {
+    await api(page, `/certificates/${String(row.id)}`, { method: 'DELETE' });
+  }
+
   const spent = await api<{ docs: { id: number }[] }>(
     page,
     `/testAttempts?where[test][equals]=${String(quiz?.id)}&limit=50&depth=0`,
@@ -89,10 +101,13 @@ test('a free training: from the catalogue to a document in the signing queue', a
   await expect(page.getByRole('heading', { name: 'Završene' })).toBeVisible();
 
   // The document itself: drawn, numbered, and waiting for the card.
+  // The Potvrda of this training, not the newest Potvrda on the database.
+  // The paid journey issues one too, and when the two run side by side the
+  // newest is as likely to be its as ours.
   const certificate = await findOne<Row>(
     page,
     'certificates',
-    'where[kind][equals]=potvrda&sort=-createdAt',
+    `where[kind][equals]=potvrda&where[course][equals]=${String(course?.id)}&sort=-createdAt`,
   );
   expect(certificate).toBeDefined();
   // The number is an HMAC of the document's own data, not a counter: four

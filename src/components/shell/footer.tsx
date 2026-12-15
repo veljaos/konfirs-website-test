@@ -11,6 +11,7 @@ export interface FooterColumn {
 
 export interface FooterLabels {
   sitesHeading: string;
+  mainSiteName: string;
   legalHeading: string;
   privacy: string;
   terms: string;
@@ -104,7 +105,7 @@ export function Footer({
                   {/* Full names, even under a heading that says Konfirs:
                       a product name is never shortened. The main host is the
                       exception, because there it names the service. */}
-                  {entry.key === 'www' ? 'Računovodstvo' : entry.name}
+                  {entry.key === 'www' ? labels.mainSiteName : entry.name}
                 </a>
               </li>
             ))}
