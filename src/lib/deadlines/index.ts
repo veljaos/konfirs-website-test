@@ -125,6 +125,20 @@ export interface DeadlineRule {
   authority?: string | null;
   formName?: string | null;
   link?: string | null;
+  /**
+   * The day this rule starts applying, and the day after which it stops.
+   *
+   * A deadline is not forever: a law moves a return from the 15th to the
+   * 20th, or retires an obligation altogether. Editing the row in place
+   * would redraw last year's calendar with this year's rule, so a change is
+   * a second row that starts where the first one ends, and the calendar for
+   * any year is drawn with the rules that applied in it.
+   *
+   * Both are optional. A rule with neither has always applied and still
+   * does, which is what every row seeded before this field existed means.
+   */
+  validFrom?: string | null;
+  validUntil?: string | null;
 }
 
 export interface DeadlineOccurrence extends DeadlineRule {
@@ -162,7 +176,16 @@ export function parseRule(row: Record<string, unknown>): DeadlineRule | null {
     authority: typeof row.authority === 'string' ? row.authority : null,
     formName: typeof row.formName === 'string' ? row.formName : null,
     link: typeof row.link === 'string' ? row.link : null,
+    validFrom: calendarDay(row.validFrom as string | Date | undefined) || null,
+    validUntil: calendarDay(row.validUntil as string | Date | undefined) || null,
   };
+}
+
+/** Whether a rule applies on a given calendar day. */
+export function ruleApplies(rule: DeadlineRule, day: string): boolean {
+  if (rule.validFrom && day < rule.validFrom) return false;
+  if (rule.validUntil && day > rule.validUntil) return false;
+  return true;
 }
 
 export function parseRules(rows: unknown): DeadlineRule[] {
@@ -220,6 +243,10 @@ export function occurrencesForYear(
       // by naming a day no month is shorter than.
       const day = Math.min(rule.dayOfMonth, daysInMonth(year, month));
       const nominal = new Date(Date.UTC(year, month - 1, day));
+      // A rule counts for the day it falls on, before the weekend shift:
+      // a rule that stopped applying on 31 December does not reappear
+      // because its last occurrence was pushed into January.
+      if (!ruleApplies(rule, isoDay(nominal))) continue;
       const due = nextWorkingDay(nominal, holidays);
       out.push({
         ...rule,

@@ -8,6 +8,7 @@ import {
   nextWorkingDay,
   occurrencesForYear,
   parseHolidays,
+  parseRule,
   parseRules,
   upcoming,
   type DeadlineRule,
@@ -309,5 +310,48 @@ describe('the holidays an editor keeps', () => {
   it('says a year is unknown when the table holds nothing for it', () => {
     const table = holidayTable(parseHolidays([{ date: '2028-01-01', name: 'Nova godina' }]));
     expect(holidaysKnown(2027, table)).toBe(false);
+  });
+});
+
+describe('a rule that applied only for a while', () => {
+  const base = {
+    title: 'PPP-PD',
+    profiles: ['doo'],
+    recurrence: 'monthly',
+    dayOfMonth: 15,
+  };
+
+  it('is drawn in the years it applied in, and in no other', () => {
+    const rule = parseRule({ ...base, validFrom: '2027-04-01', validUntil: '2027-09-30' });
+    expect(rule).not.toBeNull();
+    const months = occurrencesForYear([rule!], 2027).map((entry) => entry.nominal.slice(0, 7));
+    expect(months).toEqual(['2027-04', '2027-05', '2027-06', '2027-07', '2027-08', '2027-09']);
+    expect(occurrencesForYear([rule!], 2026)).toEqual([]);
+    expect(occurrencesForYear([rule!], 2028)).toEqual([]);
+  });
+
+  it('counts for the day it falls on, not the day it is moved to', () => {
+    // 31 December 2027 is a Friday, so nothing moves it; the rule ends that
+    // day and its January occurrence must not appear.
+    const rule = parseRule({ ...base, dayOfMonth: 31, validUntil: '2027-12-31' })!;
+    const last = occurrencesForYear([rule], 2027).at(-1);
+    expect(last?.nominal).toBe('2027-12-31');
+    expect(occurrencesForYear([rule], 2028)).toEqual([]);
+  });
+
+  it('with no dates written applies always, as every older row does', () => {
+    const rule = parseRule(base)!;
+    expect(rule.validFrom).toBeNull();
+    expect(rule.validUntil).toBeNull();
+    expect(occurrencesForYear([rule], 2024)).toHaveLength(12);
+    expect(occurrencesForYear([rule], 2030)).toHaveLength(12);
+  });
+
+  it('reads the ISO string Payload returns for a day-only field', () => {
+    // Stored as Belgrade midnight, served as the UTC instant before it.
+    const rule = parseRule({ ...base, validFrom: '2026-12-31T23:00:00.000Z' })!;
+    expect(rule.validFrom).toBe('2027-01-01');
+    expect(occurrencesForYear([rule], 2026)).toEqual([]);
+    expect(occurrencesForYear([rule], 2027)).toHaveLength(12);
   });
 });

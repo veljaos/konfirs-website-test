@@ -6,6 +6,7 @@ import { resolveEveryPeriod } from '@/lib/calculators/resolve';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { changedFrom, FIGURES, inForceOn, periodsOf, type Period } from '@/lib/calculators/history';
 import { parseTable } from '@/lib/codelists/parse';
+import { parseRules, ruleApplies, type DeadlineRule } from '@/lib/deadlines';
 import { today } from '@/lib/time/day';
 import { dan } from './format';
 
@@ -42,6 +43,15 @@ const cell: React.CSSProperties = {
 };
 
 const head: React.CSSProperties = { ...cell, textAlign: 'left', fontWeight: 600 };
+
+/** The same words the deadline's own field offers, so one screen reads like the other. */
+const PROFILE_LABELS: Record<string, string> = {
+  pausalac: 'Paušalac',
+  'preduzetnik-knjige': 'Preduzetnik, knjige',
+  doo: 'd.o.o.',
+  employer: 'Sa zaposlenima',
+  vat: 'U sistemu PDV-a',
+};
 
 function Mark({ children }: { children: React.ReactNode }) {
   return (
@@ -181,6 +191,19 @@ export default async function Values({
         overrideAccess: true,
       })
     : { docs: [] };
+
+  const deadlines = isEditor(user)
+    ? parseRules(
+        (
+          (await req.payload.findGlobal({
+            slug: 'deadlines',
+            depth: 0,
+            locale: DEFAULT_LOCALE,
+            overrideAccess: true,
+          })) as { items?: unknown }
+        ).items,
+      )
+    : [];
 
   const years = new Map<number, number>();
   for (const row of holidays.docs as { date?: string }[]) {
@@ -392,6 +415,59 @@ export default async function Values({
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            )}
+
+            <h2 style={{ marginTop: '2rem' }}>Rokovi</h2>
+            <p style={{ opacity: 0.7, marginTop: 0, maxWidth: '52rem' }}>
+              Rok koji se promeni ne prepravlja se: stari se zatvori danom do kog je važio, a nov se
+              upiše od svog dana. Kalendar za neku godinu crta rokove koji su u njoj važili, pa
+              prošlogodišnji kalendar ostaje tačan.
+            </p>
+            {deadlines.length === 0 ? (
+              <p style={{ opacity: 0.7 }}>Nijedan nije upisan.</p>
+            ) : (
+              <table style={{ borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                <thead>
+                  <tr>
+                    <th style={head}>Rok</th>
+                    <th style={head}>Za koga</th>
+                    <th style={head}>Kada</th>
+                    <th style={head}>Važi od</th>
+                    <th style={head}>Važi do</th>
+                    <th style={head}>Stanje</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {deadlines.map((rule: DeadlineRule, index: number) => (
+                    <tr key={`${rule.title}-${index}`}>
+                      <td style={cell}>{rule.title}</td>
+                      <td style={cell}>
+                        {rule.profiles.map((key) => PROFILE_LABELS[key] ?? key).join(', ') || '-'}
+                      </td>
+                      <td style={cell}>
+                        {rule.recurrence === 'monthly'
+                          ? `svakog meseca, ${rule.dayOfMonth}.`
+                          : rule.recurrence === 'quarterly'
+                            ? `svakog tromesečja, ${rule.dayOfMonth}.`
+                            : `jednom godišnje, ${rule.dayOfMonth}. ${rule.month ?? 1}.`}
+                      </td>
+                      <td style={cell}>
+                        {rule.validFrom ? dan(`${rule.validFrom}T00:00:00.000Z`) : 'oduvek'}
+                      </td>
+                      <td style={cell}>
+                        {rule.validUntil ? dan(`${rule.validUntil}T00:00:00.000Z`) : 'i dalje'}
+                      </td>
+                      <td style={cell}>
+                        {ruleApplies(rule, today()) ? (
+                          <Mark>danas važi</Mark>
+                        ) : (
+                          <span style={{ opacity: 0.6 }}>ne važi</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             )}

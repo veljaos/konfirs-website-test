@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload';
 import { logGlobalChanges } from '../hooks/settings-log';
 import { anyone, editorOrAdmin } from '../access';
+import { dayOnlyField } from '../fields/day';
 
 /**
  * The deadline calendar, as data. The page renders it month by month and the
@@ -74,6 +75,29 @@ export const Deadlines: GlobalConfig = {
           admin: { description: 'Obrazac, ako ga ima. „PPP-PD”.' },
         },
         { name: 'link', type: 'text' },
+        {
+          type: 'row',
+          fields: [
+            dayOnlyField({
+              name: 'validFrom',
+              label: 'Važi od',
+              admin: {
+                width: '50%',
+                description:
+                  'Dan od kog rok važi. Prazno znači da je važio oduvek. Kada se rok promeni, ovaj se zatvori i upiše se nov red.',
+              },
+            }),
+            dayOnlyField({
+              name: 'validUntil',
+              label: 'Važi do',
+              admin: {
+                width: '50%',
+                description:
+                  'Poslednji dan kada rok važi. Prazno znači da i dalje važi. Kalendar za neku godinu crta rokove koji su u njoj važili.',
+              },
+            }),
+          ],
+        },
       ],
     },
   ],

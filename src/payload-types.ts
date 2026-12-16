@@ -6264,6 +6264,14 @@ export interface Deadline {
          */
         formName?: string | null;
         link?: string | null;
+        /**
+         * Dan od kog rok važi. Prazno znači da je važio oduvek. Kada se rok promeni, ovaj se zatvori i upiše se nov red.
+         */
+        validFrom?: string | null;
+        /**
+         * Poslednji dan kada rok važi. Prazno znači da i dalje važi. Kalendar za neku godinu crta rokove koji su u njoj važili.
+         */
+        validUntil?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -6565,6 +6573,8 @@ export interface DeadlinesSelect<T extends boolean = true> {
         authority?: T;
         formName?: T;
         link?: T;
+        validFrom?: T;
+        validUntil?: T;
         id?: T;
       };
   updatedAt?: T;

@@ -1868,3 +1868,20 @@ the languages a page has its own slug and title in. The page now agrees with
 the switch: asked for in a language it is not written in, it takes the
 reader to the language it is. Nothing 404s, and one page keeps one address
 per language.
+
+## A deadline is a rule with a beginning and an end
+
+The deadline calendar was a list of rules with no dates on them: the day of
+the month, how often, and for whom. Edit one because the law moved it, and
+last year's calendar is redrawn with this year's rule.
+
+So each rule now carries "važi od" and "važi do". Both may be empty, which
+is what every row written before this means: it has always applied and still
+does. A rule that changes is not edited: the old one is closed on its last
+day and a new one starts the day after. The calendar for a year draws the
+rules that applied in it, deciding by the day the deadline falls on and not
+by the day the weekend moved it to, so a rule that ended on 31 December does
+not reappear in January.
+
+They are listed, with everything else that has a day, on "Vrednosti kroz
+vreme".
