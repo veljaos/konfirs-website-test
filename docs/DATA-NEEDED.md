@@ -94,8 +94,11 @@ Nothing in the calculators changes until you have confirmed them.
 What it found that needs a decision from you, beyond confirming the
 figures: the admin's "Grupe opština" field was built from the decree on
 flat-rate taxation that was replaced in 2020. The decree in force computes
-the base from a formula, not from a table of municipality groups. The file
-sets out the two ways forward in its section 3.
+the base from a formula, not from a table of municipality groups. That field
+is gone, and in its place is a free table of coefficients: a key, a name and
+a number, as many rows as the decree has. The calculator offers exactly what
+is in the table. **The decision is yours**: the file sets out the two ways
+forward in its section 3, the formula or an estimate that says it is one.
 
 They are typed into **Admin → Settings → Calculator parameters**, one row
 per year, each row with the day it starts applying from. Every field says
@@ -103,6 +106,12 @@ which act its figure comes from, so you can check it against the source
 rather than against my memory. A figure that changes in the middle of a
 year is a second row for that year: a calculation for an earlier day reads
 the row that was in force then.
+
+**To read them rather than type them**, open **Admin → Vrednosti kroz
+vreme**: every figure is a line, every period a column, the column in force
+today is marked, and a figure that moved from the period before it is in
+bold. Each line names the act it comes from, and each column says whether
+somebody typed it in and whether it has been confirmed.
 
 What is needed from you:
 
@@ -178,6 +187,14 @@ What is open is **the list of deadlines per profile** (paušalac,
 preduzetnik sa knjigama, d.o.o.): what is due, on what date, and for whom.
 That list is edited in **Admin → Settings → Deadline calendar**, and what is
 seeded there now is a first state to correct rather than a finished list.
+
+Each deadline carries **"važi od"** and **"važi do"**, both of which may be
+left empty, meaning it has always applied and still does. When a deadline
+moves, do not edit it: close the old row on its last day and write a new one
+from the day the new rule starts. The calendar for a year then draws the
+rules that applied in that year, and last year's calendar stays right. Every
+deadline, with its two dates and whether it applies today, is on
+**Admin → Vrednosti kroz vreme**.
 
 ---
 
