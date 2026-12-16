@@ -49044,8 +49044,8 @@
           "notNull": false,
           "default": false
         },
-        "salary_minimum_gross": {
-          "name": "salary_minimum_gross",
+        "salary_minimum_base": {
+          "name": "salary_minimum_base",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
@@ -51830,6 +51830,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "aeca3dd1-645f-47d2-97ed-cb45f4de9bf1",
+  "id": "b86d4fc1-7d0b-44df-b016-100bc29141cc",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -329,7 +329,7 @@ export const FIELD_LABELS: Record<string, string> = {
   membershipNumber: 'Članski broj',
   minScore: 'Najmanji rezultat',
   minimumCapital: 'Najmanji osnovni kapital',
-  minimumGross: 'Najniža bruto zarada',
+  minimumBase: 'Najniža osnovica doprinosa',
   mostChosen: 'Najčešće biran',
   nameCyrl: 'Ime ćirilicom',
   needsAttendance: 'Traži prisustvo',

@@ -254,7 +254,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
         validFrom: new Date(Date.UTC(row.year, 0, 1)).toISOString(),
         confirmed: row.confirmed,
         salary: {
-          minimumGross: row.salary.minimumBase,
+          minimumBase: row.salary.minimumBase,
           maximumBase: row.salary.maximumBase,
           taxFreeAmount: row.salary.taxFreeAmount,
           incomeTaxRate: row.salary.incomeTaxRate,

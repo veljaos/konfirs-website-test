@@ -15,6 +15,25 @@ import {
  * the code. The answer always carries the year it belongs to, so the page can
  * say which year it used and whether the figures are confirmed.
  */
+/**
+ * Every period there is, oldest first: the rows an editor typed, and the
+ * bundled ones for a day nobody has typed yet. A screen that shows the
+ * history needs all of them, where a calculator needs only the one.
+ */
+export async function resolveEveryPeriod(locale: Locale): Promise<YearParameters[]> {
+  try {
+    const global = await calculatorParameters(locale);
+    const rows = (global.years ?? [])
+      .map(fromGlobalRow)
+      .filter((row): row is YearParameters => !!row);
+    if (rows.length) return rows;
+  } catch {
+    // Same reason as below: a database that is not reachable is not a reason
+    // to show nothing.
+  }
+  return BUNDLED_PARAMETERS;
+}
+
 export async function resolveParameters(
   locale: Locale,
   /**
@@ -93,7 +112,7 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
     confirmed: Boolean(row.confirmed),
     validFrom,
     salary: {
-      minimumBase: pick(salary.minimumGross, fallback.salary.minimumBase),
+      minimumBase: pick(salary.minimumBase, fallback.salary.minimumBase),
       maximumBase: pick(salary.maximumBase, fallback.salary.maximumBase),
       taxFreeAmount: pick(salary.taxFreeAmount, fallback.salary.taxFreeAmount),
       incomeTaxRate: pick(salary.incomeTaxRate, fallback.salary.incomeTaxRate),

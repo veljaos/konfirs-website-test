@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { anyone, editorOrAdmin } from '../access';
 import { dayOnlyField } from '../fields/day';
+import { logRowChanges } from '../hooks/settings-log';
 
 /**
  * Neradni dani: the days nobody files on.
@@ -30,6 +31,8 @@ export const Holidays: CollectionConfig = {
     description:
       'Državni i drugi praznici. Rok koji padne na ovaj dan pomera se na prvi radni dan.',
   },
+  // A holiday moves a deadline, so a changed one is worth a line in the log.
+  hooks: { afterChange: [logRowChanges('holidays')] },
   access: {
     read: anyone,
     create: editorOrAdmin,

@@ -51,12 +51,18 @@ export default buildConfig({
           path: '/izvod',
           exact: true,
         },
+        values: {
+          Component: '@/payload/views/values#default',
+          path: '/vrednosti',
+          exact: true,
+        },
       },
       afterNavLinks: [
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',
         '@/payload/views/signing-link#SigningLink',
         '@/payload/views/statement-link#StatementLink',
+        '@/payload/views/values-link#ValuesLink',
       ],
     },
   },

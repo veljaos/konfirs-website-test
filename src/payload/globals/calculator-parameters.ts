@@ -67,9 +67,9 @@ export const CalculatorParameters: GlobalConfig = {
           label: 'Zarade i doprinosi',
           fields: [
             {
-              name: 'minimumGross',
+              name: 'minimumBase',
               type: 'number',
-              label: 'Minimalna osnovica',
+              label: 'Najniža osnovica doprinosa',
               admin: {
                 description:
                   'Zakon o doprinosima za obavezno socijalno osiguranje, član 37. Objavljuje se u Službenom glasniku za svaku godinu.',
@@ -78,7 +78,7 @@ export const CalculatorParameters: GlobalConfig = {
             {
               name: 'maximumBase',
               type: 'number',
-              label: 'Najviša osnovica',
+              label: 'Najviša osnovica doprinosa',
               admin: {
                 description:
                   'Zakon o doprinosima za obavezno socijalno osiguranje, član 42. Petostruka prosečna zarada, objavljuje je RZS.',

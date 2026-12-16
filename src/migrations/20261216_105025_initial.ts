@@ -4142,7 +4142,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"year" numeric NOT NULL,
   	"valid_from" timestamp(3) with time zone NOT NULL,
   	"confirmed" boolean DEFAULT false,
-  	"salary_minimum_gross" numeric,
+  	"salary_minimum_base" numeric,
   	"salary_maximum_base" numeric,
   	"salary_tax_free_amount" numeric,
   	"salary_income_tax_rate" numeric,

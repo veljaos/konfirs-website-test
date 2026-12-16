@@ -1804,3 +1804,40 @@ no choice at all and reckons with the starting base alone.
 The same rule now covers anything else: "Ostale vrednosti" takes a key, a
 name and a number, so a yearly figure that has no field yet is a row in the
 admin rather than a deploy.
+
+## What applies today, and what applied before, on one screen
+
+A figure that changes with the year is edited year by year, which is the
+right way to type it in and the wrong way to read it: a row in Settings
+shows one period at a time, so "when did the lowest contribution base move,
+and to what" takes four screens and a good memory.
+
+`/admin/vrednosti`, "Vrednosti kroz vreme", is the reading screen. Every
+figure is a line, every period is a column, oldest on the left, and the
+column that applies today is marked. A figure that moved from the period
+before it is drawn in bold, so a year's changes are three numbers rather
+than forty. Each line names the act it comes from. Each column says whether
+somebody typed it in or whether it is the fallback bundled in the code, and
+whether it has been confirmed; an unconfirmed period is still the one the
+calculators use, and they still say so to the visitor.
+
+The same screen answers the question for everything else that has a day:
+the bank accounts (the one in use today, and the ones an old invoice still
+carries), the public holidays by year, and the code lists with the day each
+starts applying from. What changed, when and by whom stays where it was, in
+Dnevnik, Izmene podešavanja, and that log now covers the holidays and the
+code lists too.
+
+Nothing on that screen reads the database by itself: `src/lib/calculators/
+history.ts` is given the rows and answers about them, which is why the
+periods, "what is in force on this day" and "what changed from the period
+before" are tested without one.
+
+## The lowest contribution base is called what it is
+
+The field was `minimumGross`, labelled "Minimalna osnovica". It is neither
+a gross wage nor the minimum wage: it is the lowest base contributions are
+reckoned on, article 37 of the Law on Contributions, and it stands next to
+the highest base from article 42. A name that says something else is a trap
+for whoever edits it next, so it is `minimumBase`, "Najniža osnovica
+doprinosa", and the pair reads as the act writes it.

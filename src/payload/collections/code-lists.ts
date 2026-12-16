@@ -4,6 +4,7 @@ import { placeholderField, seoField, siteField, slugField } from '../fields/comm
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { dayOnlyField } from '../fields/day';
+import { logRowChanges } from '../hooks/settings-log';
 
 /**
  * A code list: payment codes, municipality codes, the activity
@@ -39,7 +40,7 @@ export const CodeLists: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [uniqueSlugPerSiteAndLocale('code-lists')],
-    afterChange: [indexOnChange],
+    afterChange: [indexOnChange, logRowChanges('codeLists')],
     afterDelete: [dropFromIndex],
   },
   fields: [

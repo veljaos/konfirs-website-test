@@ -6098,7 +6098,7 @@ export interface CalculatorParameter {
           /**
            * Zakon o doprinosima za obavezno socijalno osiguranje, član 37. Objavljuje se u Službenom glasniku za svaku godinu.
            */
-          minimumGross?: number | null;
+          minimumBase?: number | null;
           /**
            * Zakon o doprinosima za obavezno socijalno osiguranje, član 42. Petostruka prosečna zarada, objavljuje je RZS.
            */
@@ -6486,7 +6486,7 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
         salary?:
           | T
           | {
-              minimumGross?: T;
+              minimumBase?: T;
               maximumBase?: T;
               taxFreeAmount?: T;
               incomeTaxRate?: T;
