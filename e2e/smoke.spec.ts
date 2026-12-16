@@ -87,3 +87,27 @@ test('nowhere on the site is there a telephone number', async ({ page }) => {
     expect(text, `a phone number on ${address.path}`).not.toMatch(/\+381[\s\-0-9]{6,}/);
   }
 });
+
+test('a page with no English goes to the language it is written in', async ({ page }) => {
+  // Payload falls back field by field, so an untranslated page answers in
+  // English with Serbian words in it: one page at two addresses, and the
+  // language switch does not even offer the second. The address takes the
+  // reader to the language the page is really written in.
+  await page.goto(url({ site: 'akademija', path: '/en' }));
+  await expect(page).toHaveURL(url({ site: 'akademija', path: '/' }));
+
+  // And a page that does have English stays where it was asked for.
+  await page.goto(url({ site: 'www', path: '/en' }));
+  await expect(page).toHaveURL(url({ site: 'www', path: '/en' }));
+});
+
+test('the Akademija home is the written page, and the catalogue is at its own address', async ({
+  page,
+}) => {
+  await page.goto(url({ site: 'akademija', path: '/' }));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/dokumentom/i);
+  await expect(page.locator('body')).not.toContainText(/uskoro/i);
+
+  await page.goto(url({ site: 'akademija', path: '/kursevi' }));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Konfirs Akademija/i);
+});

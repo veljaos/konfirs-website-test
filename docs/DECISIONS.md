@@ -1841,3 +1841,30 @@ reckoned on, article 37 of the Law on Contributions, and it stands next to
 the highest base from article 42. A name that says something else is a trap
 for whoever edits it next, so it is `minimumBase`, "Najniža osnovica
 doprinosa", and the pair reads as the act writes it.
+
+## The Akademija has a home page again, and the catalogue has one address
+
+While there was nothing to list, the Akademija home was a written page that
+said the material was being written. When the platform was built, the home
+became the catalogue itself from the moment a training was published: one
+list answering at `/` and at `/kursevi`, with the home still wearing the old
+page's title and description. That is how the host came to say "uskoro" in
+the browser tab over a catalogue with two trainings in it.
+
+So the catalogue lives at `/kursevi` and nowhere else, and the host has a
+written home like the other four: what a lesson is made of (text,
+illustrations, animations and checks, with video where it helps and never as
+the whole of it), how a training runs from enrolment to document, what the
+two documents are and how anyone verifies one, what changes when a firm
+pays, and the questions people actually ask. No price list: a price is set
+per training, and a training with no price cannot be ordered.
+
+## A page nobody has translated does not answer in that language
+
+Payload falls back field by field, so `/en/<page>` renders Serbian words
+under an English address whenever the English was never written. The
+language switch already refused to offer that address, because it lists only
+the languages a page has its own slug and title in. The page now agrees with
+the switch: asked for in a language it is not written in, it takes the
+reader to the language it is. Nothing 404s, and one page keeps one address
+per language.

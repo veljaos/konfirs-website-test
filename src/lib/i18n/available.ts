@@ -187,6 +187,19 @@ function everywhereIn(slugs: PathByLocale, toPath: (slug: string) => string): Pa
  * The switch's options for this request, or none at all when there is no
  * choice to make: one option is not a menu.
  */
+/**
+ * The addresses one page has, per language, counting only a language the
+ * page is really written in.
+ *
+ * `languageOptions` uses it to draw the switch. The page itself uses it to
+ * answer a different question: somebody has asked for `/en/…` of a page that
+ * has no English, so there is nothing to serve under that address.
+ */
+export const localePaths = cache(
+  async (site: SiteKey, locale: Locale, path: string): Promise<PathByLocale> =>
+    pathsFor(site, locale, path),
+);
+
 export const languageOptions = cache(
   async (
     site: SiteKey,

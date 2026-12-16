@@ -4,7 +4,9 @@ import { JsonLdScript } from '@/components/seo/json-ld';
 import { PageTitle } from '@/components/sections/page-title';
 import { RenderBlocks } from './render-blocks';
 import { applyScript } from '@/lib/i18n/script';
-import { isLocale, type Locale } from '@/lib/i18n/locales';
+import { localePaths } from '@/lib/i18n/available';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
 import { pageBySlug, siteSettings } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { faqJsonLd, hostJsonLd } from '@/lib/seo/json-ld';
@@ -38,6 +40,19 @@ export async function renderPage({
 
   const document = await pageBySlug(site, slug || 'pocetna', locale);
   if (!document) notFound();
+
+  // A page nobody has translated still answers in the other language,
+  // because Payload falls back field by field. What the reader then gets is
+  // Serbian under an English address: a second address for one page, which
+  // the language switch does not even offer. So the address takes them to
+  // the language the page is written in, rather than pretending.
+  if (locale !== DEFAULT_LOCALE) {
+    const here = slug && slug !== 'pocetna' ? `/${slug}` : '/';
+    const written = await localePaths(site, locale, here);
+    if (written[locale] === undefined) {
+      redirect(localePath(written[DEFAULT_LOCALE] ?? here, DEFAULT_LOCALE));
+    }
+  }
 
   const page = applyScript(document, locale, script) as Record<string, unknown>;
   const blocks = (page.blocks ?? []) as (Record<string, unknown> & { blockType: string })[];

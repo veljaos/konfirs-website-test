@@ -1,14 +1,18 @@
-import { ctaPanel, faq, form, heroBand, prose, valueCards } from '../blocks';
+import { ctaPanel, faq, form, heroBand, prose, stepLine, valueCards } from '../blocks';
 import type { PageBuilder } from './types';
 
 /**
- * akademija.konfirs.com: later.
+ * akademija.konfirs.com: the one page in front of the catalogue.
  *
- * The redesign says to build nothing here beyond the host route, so this is
- * one page: what the academy will be, and a way to say you want to know
- * when it starts. No course list, no price, no date. The four pages the
- * first build seeded promised a curriculum that does not exist, and a page
- * that describes lessons nobody has written is a promise, not a draft.
+ * It used to say the academy was still being written, which was true when
+ * there was nothing behind it. There is now: a catalogue, enrolment, lessons,
+ * tests, two completion documents and a verification page. So this page says
+ * what the academy is and how a training runs, and sends the reader to the
+ * catalogue rather than to a waiting list.
+ *
+ * What it does not do is quote a price. Prices are set per training, in the
+ * admin, and until one is set a training cannot be ordered. A price list here
+ * would be a promise the platform cannot keep.
  */
 
 export const akademijaPages: PageBuilder = () => [
@@ -17,69 +21,134 @@ export const akademijaPages: PageBuilder = () => [
     slug: 'pocetna',
     title: 'Konfirs Akademija',
     seo: {
-      title: 'Konfirs Akademija, uskoro',
+      title: 'Konfirs Akademija',
       description:
-        'Kursevi o čitanju bilansa za vlasnike i o poreskom postupku za knjigovođe. Još ih pišemo. Ostavite e-adresu i javljamo kada počnu.',
+        'Obuke, seminari i kursevi za vlasnike i za knjigovođe. Lekcije se čitaju, znanje se proverava, a na kraju dobijate potvrdu ili sertifikat sa brojem koji svako može da proveri.',
     },
     blocks: [
       heroBand({
         label: 'Konfirs Akademija',
-        heading: 'Još je pišemo.',
-        lead: 'Akademija će imati dva smera: čitanje sopstvenih knjiga za vlasnike i poreski postupak iz prakse za knjigovođe. Dok prvi kurs ne bude gotov, ovde nema ni spiska lekcija ni cene, zato što ih još nema.',
-        primaryCta: { label: 'Javite mi kada počne', href: '#prijava' },
-        reassurance: 'Pišemo Vam jednom, kada prvi kurs bude spreman. Ništa drugo.',
+        heading: 'Obuka koja se završava dokumentom.',
+        lead: 'Lekcije se čitaju i gledaju svojim tempom, znanje se proverava testom, a na kraju dobijate potvrdu ili sertifikat sa brojem koji svako može da proveri. Prve obuke počinju 1. januara 2027.',
+        primaryCta: { label: 'Pogledajte obuke', href: '/kursevi' },
+        secondaryCta: { label: 'Kako teče obuka', href: '#kako' },
+        reassurance:
+          'Prijava i kupovina idu kroz Konfirs nalog. Nalog za Liro Business Apps nije potreban.',
       }),
       valueCards({
-        eyebrow: 'Dva smera',
-        heading: 'Šta će u njoj biti.',
-        columns: '2',
+        eyebrow: 'Šta je u lekciji',
+        heading: 'Lekcija je tekst, slika i provera, a video je dodatak.',
+        columns: '3',
         items: [
           {
-            title: 'Za vlasnike',
-            text: 'Pet brojeva, čitanje bilansa i pitanja koja vredi postaviti svom knjigovođi.',
+            title: 'Tekst i ilustracije',
+            text: 'Lekcija se čita. Uz nju idu sheme, tabele i primeri sa izmišljenom firmom, a ne sa tuđim podacima.',
           },
           {
-            title: 'Za knjigovođe',
-            text: 'Poreski postupak, rokovi i kontrola, iz prakse, a ne iz teksta propisa.',
+            title: 'Animacije i provere',
+            text: 'Tamo gde se nešto menja kroz vreme stoji animacija, a posle svakog dela ide kratko pitanje koje se ne ocenjuje.',
+          },
+          {
+            title: 'Video gde pomaže',
+            text: 'Snimak ekrana ili govor pred kamerom ide tamo gde se nešto mora videti. Nijedna obuka nije samo spisak snimaka.',
           },
         ],
-        note: 'Redosled, obim i cena nisu određeni. Kada budu, pisaće ovde.',
+        note: 'Gde ste stali pamti se, pa obuku nastavljate na drugom uređaju.',
+      }),
+      stepLine({
+        eyebrow: 'Kako to ide',
+        heading: 'Od prijave do dokumenta.',
+        anchor: 'kako',
+        items: [
+          {
+            title: 'Prijavite se i platite',
+            text: 'Konfirs nalogom, istim kojim ulazite u ostatak sajta. Besplatna obuka se otvara odmah; za onu koja se plaća stiže predračun sa IPS QR kodom, i otvara se kada uplata legne.',
+          },
+          {
+            title: 'Radite lekcije',
+            text: 'Svojim tempom, ili u grupi koja ima datum početka i jednu živu sesiju, zavisno od obuke.',
+          },
+          {
+            title: 'Položite proveru',
+            text: 'Test se izvlači iz skupa pitanja, pa dva polaznika ne dobijaju isti. Uslov za završetak piše na strani obuke.',
+          },
+          {
+            title: 'Dobijate dokument',
+            text: 'Potvrdu o završenoj obuci ili sertifikat, sa brojem i adresom na kojoj svako može da proveri da je naš.',
+          },
+        ],
       }),
       prose({
-        heading: 'Zašto ovde još nema kursa',
+        heading: 'Dokument koji dobijate',
         paragraphs: [
-          'Kurs se piše jednom i onda ga ljudi gledaju godinama. Dok ne budemo sigurni da je tačan i da vredi vremena koje tražite od sebe, nećemo ga objaviti.',
+          'Potvrda kaže da ste obuku završili. Sertifikat kaže da ste položili ispit i izdaje se samo tamo gde obuka to traži. Oba nose broj, datum i adresu za proveru, i oba se mogu proveriti bez naloga: otvorite adresu sa dokumenta ili otpremite sam PDF, pa se vidi da li je to baš onaj fajl koji smo izdali.',
+          'Sertifikat potpisuje Veljko Stanojević kvalifikovanim elektronskim potpisom, pa se potpis vidi i u čitaču PDF-a. Ako Vam se promeni ime, dokument se izdaje ponovo, a stari broj ostaje zapisan kao zamenjen.',
         ],
         variant: 'callout',
       }),
-      form({
-        heading: 'Javite mi kada počne',
-        intro:
-          'Ostavite e-adresu i, ako želite, napišite koji smer Vas zanima. Pišemo Vam jednom, kada bude šta.',
-        formKind: 'academy-interest',
-        anchor: 'prijava',
-        whatHappensNext:
-          'Čuvamo samo ono što ovde napišete. Odjavljujete se jednim klikom iz te poruke.',
+      valueCards({
+        eyebrow: 'Za firme',
+        heading: 'Kada obuku plaća firma.',
+        columns: '2',
+        items: [
+          {
+            title: 'Mesta, ne nalozi',
+            text: 'Firma kupi onoliko mesta koliko joj treba i sama ih dodeljuje ljudima. Mesto koje se oslobodi dodeljuje se drugom.',
+          },
+          {
+            title: 'Jedan predračun, jedan račun',
+            text: 'Predračun na firmu, sa PDV-om, i konačan račun kada uplata legne. Ko je dokle stigao vidite na jednom mestu.',
+          },
+        ],
       }),
       faq({
         heading: 'Česta pitanja',
         items: [
           {
-            question: 'Kada počinje prvi kurs?',
+            question: 'Kada počinju obuke?',
             answer:
-              'Nemamo datum. Kada ga budemo imali, pisaće ovde i javićemo svima koji su ostavili e-adresu.',
+              'Prve obuke počinju 1. januara 2027. Spisak objavljenih obuka je na strani Obuke i dopunjava se kako koja bude gotova.',
           },
           {
-            question: 'Koliko će koštati?',
+            question: 'Koliko košta?',
             answer:
-              'Nije određeno. Cena će stajati na ovoj strani pre nego što se bilo šta bude moglo kupiti.',
+              'Cena stoji na strani svake obuke. Dok cena nije upisana, obuka ne može da se naruči, pa ne može ni da se desi da platite nešto čija cena nije objavljena. Ima i besplatnih obuka.',
+          },
+          {
+            question: 'Kako se plaća?',
+            answer:
+              'Predračunom, sa IPS QR kodom koji se skenira bankarskom aplikacijom. Plaćanje karticom uključujemo kada banka odobri elektronsko plaćanje; do tada ga nigde ne nudimo.',
+          },
+          {
+            question: 'Treba li mi nalog za Liro Business Apps?',
+            answer:
+              'Ne. Akademija radi sa Konfirs nalogom, istim kojim ulazite u ostatak sajta, sa istom dvostrukom proverom. Nalog za Liro Business Apps je odvojen i ovde se ne koristi.',
+          },
+          {
+            question: 'Šta ako obuka koja me zanima još nije objavljena?',
+            answer:
+              'Na njenoj strani stoji „Javite mi kada počne”. Ostavite e-adresu i pišemo Vam jednom, kada bude objavljena.',
+          },
+          {
+            question: 'Mogu li da radim obuku na telefonu?',
+            answer:
+              'Lekcije možete. Nadgledani ispit ne: on traži računar sa kamerom, i to Vam piše pre nego što ga počnete.',
           },
         ],
       }),
+      form({
+        heading: 'Javite mi kada bude nove obuke',
+        intro:
+          'Ako na spisku još nema onoga što Vas zanima, ostavite e-adresu i napišite koja tema. Pišemo Vam kada bude objavljena, i ništa drugo.',
+        formKind: 'academy-interest',
+        anchor: 'prijava',
+        whatHappensNext:
+          'Čuvamo samo ono što ovde napišete. Odjavljujete se jednim klikom iz te poruke.',
+      }),
       ctaPanel({
-        heading: 'Do tada, znanje je na konfirs.com.',
-        lead: 'Blog, kalkulatori, baza znanja i dokumenti za preuzimanje, bez naplate.',
-        cta: { label: 'Otvorite Znanje', href: 'https://konfirs.com/znanje' },
+        heading: 'Spisak obuka je otvoren.',
+        lead: 'Besplatne i one koje se plaćaju, za vlasnike i za knjigovođe, sa uslovom za završetak na svakoj strani.',
+        cta: { label: 'Pogledajte obuke', href: '/kursevi' },
       }),
     ],
   },
