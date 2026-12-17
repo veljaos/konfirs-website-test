@@ -51,6 +51,34 @@ export function replyToAddress(): string {
 }
 
 /**
+ * A record of what was sent, for a machine that is not sending.
+ *
+ * `EMAIL_LOG_FILE` names a file that gets one line per message: who it went
+ * to, what it was about, which tag it carried and the names of its
+ * attachments. Not the body, which is the message itself and belongs in the
+ * inbox it was meant for.
+ *
+ * It is a development aid, and the end-to-end suite reads it to prove that
+ * the predračun really travels with its PDF and that one payment never sends
+ * two messages. Never set it in production: an address is personal data, and
+ * this would be a file full of them that nobody asked for.
+ */
+async function writeToLog(email: OutgoingEmail, sent: boolean): Promise<void> {
+  const file = process.env.EMAIL_LOG_FILE;
+  if (!file) return;
+  const line = JSON.stringify({
+    at: new Date().toISOString(),
+    to: Array.isArray(email.to) ? email.to : [email.to],
+    subject: email.subject,
+    tag: email.tag ?? null,
+    attachments: (email.attachments ?? []).map((one) => one.filename),
+    sent,
+  });
+  const { appendFile } = await import('node:fs/promises');
+  await appendFile(file, `${line}\n`, 'utf8').catch(() => undefined);
+}
+
+/**
  * Send one message. Without a key configured the message is written to the
  * log instead of being sent, so a development machine never posts to a real
  * inbox and a missing key never breaks a form.
@@ -66,6 +94,7 @@ export async function deliver(email: OutgoingEmail): Promise<DeliveryResult> {
         Array.isArray(email.to) ? email.to.join(', ') : email.to
       }${files ? ` (prilog: ${files})` : ''}`,
     );
+    await writeToLog(email, false);
     return { delivered: false, error: 'no-api-key' };
   }
 
@@ -100,6 +129,7 @@ export async function deliver(email: OutgoingEmail): Promise<DeliveryResult> {
     }
 
     const json = (await response.json()) as { id?: string };
+    await writeToLog(email, true);
     return { delivered: true, id: json.id };
   } catch (error) {
     return { delivered: false, error: error instanceof Error ? error.message : String(error) };

@@ -80,7 +80,16 @@ export const Orders: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'amount', type: 'number', required: true, admin: { width: '50%' } },
+        {
+          name: 'amount',
+          type: 'number',
+          required: true,
+          admin: {
+            width: '50%',
+            description:
+              'Koliko kupac duguje, sa PDV-om: isti iznos koji piše na predračunu i koji se traži od uplate. Iznos bez PDV-a se računa iz ovoga, i stoji na fakturi.',
+          },
+        },
         {
           name: 'currency',
           type: 'text',

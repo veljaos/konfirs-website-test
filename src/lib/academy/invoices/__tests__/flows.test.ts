@@ -68,7 +68,8 @@ const order = {
   id: 11,
   user: 7,
   course: 3,
-  amount: 28_800_00,
+  // In dinars, as an order is written and as a statement writes a payment.
+  amount: 28_800,
   proformaNumber: 'KA-P-2026-000001',
   buyer: { pib: '114457216', name: 'Kupac d.o.o.' },
 };

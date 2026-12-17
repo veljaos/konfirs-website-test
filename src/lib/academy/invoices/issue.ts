@@ -3,7 +3,7 @@ import type { Payload } from 'payload';
 import { payloadClient } from '@/lib/payload/client';
 import { billingDetails } from '@/lib/commerce/billing';
 import { renderInvoice } from '@/lib/commerce/folio';
-import { refId } from '@/lib/payload/ids';
+import { refId, relationId } from '@/lib/payload/ids';
 import { calendarDay, today } from '@/lib/time/day';
 import { academySettings } from '../settings';
 import {
@@ -18,7 +18,7 @@ import {
 import { ipsPayload, qrAllowed } from './ips';
 import { referenceFor } from './model97';
 import { allocateInvoice } from './series';
-import { vatFromGross } from './money';
+import { toPara, vatFromGross } from './money';
 
 /**
  * Issuing an invoice.
@@ -80,7 +80,7 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
   // is the company's general account and is the fallback.
   const account = await accountForDay(payload, today());
 
-  const courseId = refId(order.course);
+  const courseId = relationId(order.course);
   const course = courseId
     ? ((await payload
         .findByID({
@@ -96,7 +96,9 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
   // The other thing an order can be: a subscription to a plan. One predračun
   // series covers both, because a company keeps one series per document type
   // and not one per product.
-  const planId = refId(order.plan);
+  // `relationId`, not `refId`: an order is a training or a subscription, so
+  // one of the two is always empty and that is not a fault.
+  const planId = relationId(order.plan);
   const plan = planId
     ? ((await payload
         .findByID({
@@ -110,7 +112,10 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
     : null;
 
   const seats = Math.max(1, Number(order.seats ?? 1));
-  const gross = Number(order.amount ?? 0);
+  // The order's amount is written in dinars, the way it is shown and the way
+  // a bank statement writes one. Everything inside an invoice is counted in
+  // para, so it is converted once, here.
+  const gross = toPara(Number(order.amount ?? 0));
   if (!Number.isFinite(gross) || gross <= 0) return null;
   // What the order holds is the gross: the price a buyer was shown. The net
   // per seat is what the invoice's lines are built from.

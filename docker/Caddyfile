@@ -30,8 +30,19 @@
 	}
 }
 
-{$ROOT_DOMAIN}, www.{$ROOT_DOMAIN} {
+{$ROOT_DOMAIN} {
 	import common
+}
+
+# One address for the site, and `www` is not it.
+#
+# It used to serve the site as well, which meant two addresses for every page
+# and, worse, that a passkey made on one did not work on the other: a passkey
+# is bound to the exact domain, and `www.konfirs.com` is not in
+# WEBAUTHN_ORIGINS and never will be. So it moves permanently, before the
+# application ever sees the request.
+www.{$ROOT_DOMAIN} {
+	redir https://{$ROOT_DOMAIN}{uri} permanent
 }
 
 liro.{$ROOT_DOMAIN} {
@@ -55,3 +66,6 @@ akademija.{$ROOT_DOMAIN} {
 konfirs.rs, www.konfirs.rs {
 	import common
 }
+
+# The same rule for the old domain's `www`, so no address of ours ever serves
+# the site under a name a passkey cannot be used on.

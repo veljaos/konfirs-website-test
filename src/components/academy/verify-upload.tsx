@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -11,10 +11,21 @@ import { Button } from '@/components/ui/button';
  * The file is hashed on the server and the hash is thrown away with it:
  * nothing anybody uploads here is stored. That is why it is a separate,
  * small thing rather than part of the page's form.
+ *
+ * It is a drop zone rather than the browser's own file control. That control
+ * reads "Choose File / No file chosen" in whatever language the browser is
+ * in, which on a Serbian page is both wrong and the one English thing on the
+ * screen; and a document is usually dragged out of a folder, which the bare
+ * control does not take.
  */
 export function VerifyUpload() {
   const t = useTranslations('academy');
+  const input = useRef<HTMLInputElement>(null);
+  const hintId = useId();
+  const inputId = useId();
   const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
+  const [name, setName] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<{
     matches: boolean;
     number?: string;
@@ -23,6 +34,7 @@ export function VerifyUpload() {
 
   const check = async (file: File) => {
     setBusy(true);
+    setName(file.name);
     setOutcome(null);
     try {
       const data = new FormData();
@@ -42,21 +54,63 @@ export function VerifyUpload() {
     }
   };
 
+  const take = (files: FileList | null | undefined) => {
+    const file = files?.[0];
+    if (file) void check(file);
+  };
+
   return (
     <div className="flex flex-col gap-3">
-      <label className="self-start">
-        <span className="sr-only">{t('verifyUpload')}</span>
-        <input
-          type="file"
-          accept="application/pdf,.pdf"
-          disabled={busy}
-          className="text-small file:border-border-control file:bg-surface file:text-ink file:rounded-[var(--radius-sm)] file:border file:px-4 file:py-2"
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            if (file) void check(file);
-          }}
-        />
+      {/*
+        The real control, out of the way but still a labelled control: the
+        drop zone below is what a person sees and clicks, and this is what
+        opens the file picker and holds the file.
+      */}
+      <input
+        ref={input}
+        id={inputId}
+        type="file"
+        accept="application/pdf,.pdf"
+        className="sr-only"
+        disabled={busy}
+        aria-describedby={hintId}
+        onChange={(event) => {
+          take(event.currentTarget.files);
+          event.currentTarget.value = '';
+        }}
+      />
+      <label htmlFor={inputId} className="sr-only">
+        {t('verifyUpload')}
       </label>
+
+      <button
+        type="button"
+        disabled={busy}
+        aria-describedby={hintId}
+        onClick={() => input.current?.click()}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setOver(false);
+          take(event.dataTransfer.files);
+        }}
+        className={[
+          'border-border-control flex w-full flex-col items-center gap-2 rounded-[var(--radius-md)]',
+          'border-2 border-dashed px-6 py-8 text-center transition-colors',
+          'focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2',
+          over ? 'border-accent bg-accent/5' : 'bg-surface-sunken hover:border-accent',
+          busy ? 'cursor-wait opacity-70' : 'cursor-pointer',
+        ].join(' ')}
+      >
+        <span className="font-medium">{busy ? t('verifyChecking') : t('verifyDropTitle')}</span>
+        <span className="text-small text-ink-body" id={hintId}>
+          {name && !busy ? name : t('verifyDropHint')}
+        </span>
+      </button>
 
       {outcome ? (
         <Alert tone={outcome.matches ? 'success' : 'warning'} role="status">

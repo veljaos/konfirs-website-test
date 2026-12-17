@@ -91,10 +91,18 @@ describe('applyPayment', () => {
     expect(seatCalls).toEqual([]);
   });
 
-  it('counts VAT in the sum it expects, so the net price alone is short', async () => {
-    expect(await applyPayment(outcome({ amount: 10_000 }))).toEqual({
+  it('expects exactly what the order says is owed, and no more arithmetic', async () => {
+    // The order holds the sum with VAT, because that is what the predračun
+    // asked for; the card is charged that and nothing is added on the way.
+    // A callback that took the price before tax is short.
+    expect(await applyPayment(outcome({ amount: 8_334 }))).toEqual({
       ok: false,
       reason: 'amount',
+    });
+    expect(await applyPayment(outcome({ amount: 10_000 }))).toEqual({
+      ok: true,
+      changed: true,
+      status: 'paid',
     });
   });
 

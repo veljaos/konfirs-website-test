@@ -46,6 +46,12 @@ export interface RawOrder {
   };
 }
 
+/** The figure without VAT, from the figure with it. */
+function netOf(gross: unknown, vatRegistered: boolean): number {
+  const amount = typeof gross === 'number' ? gross : 0;
+  return vatRegistered ? Math.round(amount / 1.2) : amount;
+}
+
 export function proformaFromOrder(options: {
   order: RawOrder;
   number: string;
@@ -64,11 +70,17 @@ export function proformaFromOrder(options: {
     number: String(order.proformaNumber ?? options.number),
     issuedAt: String(order.createdAt ?? now),
     validUntil: String(order.validUntil ?? order.createdAt ?? now),
-    amount: typeof order.amount === 'number' ? order.amount : 0,
+    // The order holds the gross, which is what the buyer owes. A pro forma is
+    // built from the net and adds the VAT line itself, so it is taken back
+    // out here rather than counted twice.
+    amount: netOf(order.amount, options.billing.vatRegistered === true),
     planName: forTraining ? String(course?.title ?? '') : String(plan?.name ?? ''),
     period: forTraining ? null : plan?.period === 'year' ? 'year' : 'month',
     quantity: seats,
-    unitAmount: forTraining && seats > 1 ? Math.round(Number(order.amount ?? 0) / seats) : null,
+    unitAmount:
+      forTraining && seats > 1
+        ? Math.round(netOf(order.amount, options.billing.vatRegistered === true) / seats)
+        : null,
     purpose: forTraining ? 'Obuka po predracunu' : null,
     buyer: {
       name: String(order.buyer?.name ?? ''),

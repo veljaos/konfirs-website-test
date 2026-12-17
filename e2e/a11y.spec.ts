@@ -21,6 +21,13 @@ async function violations(page: Page): Promise<string[]> {
   );
 }
 
+// Reveal animations fade things in, and axe judges what is on the screen at
+// the moment it looks. The Liro home failed now and then because a button was
+// caught halfway through its fade and its contrast was measured against the
+// colour it was passing through. Reduced motion puts every page in its final
+// state, which is the state a reader actually reads.
+test.use({ reducedMotion: 'reduce' });
+
 for (const address of PUBLIC_PAGES) {
   test(`${address.site}${address.path} has no accessibility violations`, async ({ page }) => {
     const response = await page.goto(url(address), { waitUntil: 'networkidle' });

@@ -51,7 +51,7 @@ export default async function VerifyIndex({
         <p className="text-ink-body mt-3">{t('verifyLead')}</p>
 
         <form action={go} className="mt-8 flex flex-col gap-4">
-          <Field id="number" label={t('verifyNumber')} hint="KA-2027-000123">
+          <Field id="number" label={t('verifyNumber')} hint="KA-C86A-K842-06FX-4VTR">
             {(props) => <Input {...props} name="number" autoComplete="off" className="max-w-sm" />}
           </Field>
           <Button type="submit" size="hero" className="self-start">

@@ -88,12 +88,16 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
     return { status: 'success', number: open.proformaNumber, message: 'orderAlreadyOpen' };
   }
 
+  // The same rule as a training: the order holds what the buyer owes, VAT
+  // included, because that is what a payment is matched against.
+  const gross = billing.vatRegistered ? Math.round(plan.price * 1.2) : plan.price;
+
   const order = (await payload.create({
     collection: 'orders',
     data: {
       user: viewer.id,
       plan: plan.id,
-      amount: plan.price,
+      amount: gross,
       currency: 'RSD',
       status: 'issued',
       validUntil: validUntil.toISOString(),
@@ -122,7 +126,6 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
 
   // One predračun series for the company, drawn and sent now. A subscription
   // and a training are the same document with two different lines in it.
-  const gross = billing.vatRegistered ? Math.round(plan.price * 1.2) : plan.price;
   const { number } = await issueAndSendProforma({
     orderId: order.id,
     to: viewer.email,

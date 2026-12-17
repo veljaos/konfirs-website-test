@@ -20,8 +20,9 @@ import { isRegisteredInSef } from './sef';
  */
 export async function issueDueFinals(
   payload: Payload,
-  day: string = today(),
+  day: string | undefined = undefined,
 ): Promise<{ issued: number; skipped: number; failed: number }> {
+  const asOf = day ?? today();
   // Every paid training order whose advance invoice exists: the final one
   // closes an advance, so without an advance there is nothing to close.
   const advances = await payload.find({
@@ -62,7 +63,7 @@ export async function issueDueFinals(
     // the learner's own pace is delivered when it is finished, and that is
     // marked elsewhere; here it is simply not due.
     const startsOn = typeof course?.startsOn === 'string' ? calendarDay(course.startsOn) : null;
-    if (!startsOn || startsOn > day) {
+    if (!startsOn || startsOn > asOf) {
       skipped += 1;
       continue;
     }

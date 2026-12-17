@@ -142,9 +142,9 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // joins the same queue.
   await page.goto(academy('/nalog/obuke'));
   await page.getByRole('button', { name: 'Zatražite potvrdu' }).first().click();
-  await expect(page.getByText(/Potvrda je napravljena|Potvrdu ste već/)).toBeVisible({
-    timeout: 30_000,
-  });
+  // The page is drawn again once the Potvrda exists, and the button is gone:
+  // what stands in its place is what is happening to the document.
+  await expect(page.getByText('Potvrda čeka potpis')).toBeVisible({ timeout: 30_000 });
 
   const potvrda = await findOne<Row>(
     page,

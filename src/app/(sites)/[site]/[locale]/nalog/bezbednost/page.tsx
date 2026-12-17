@@ -36,17 +36,23 @@ export default async function SecurityPage({
     lastUsedAt: row.lastUsedAt ? formatDate(String(row.lastUsedAt), locale) : null,
   }));
 
+  // The site's own container, as every other page of the account has. Without
+  // it the text touched both edges of a phone.
   return (
-    <div className="measure flex flex-col gap-8">
-      <div>
-        <h1 className="text-3xl">{t('securityTitle')}</h1>
-        <p className="text-ink-body mt-2">{t('passkeyLead')}</p>
-        <p className="text-ink-body mt-2">{t('passkeyPrivacy')}</p>
+    <div className="section">
+      <div className="container-site">
+        <div className="measure flex flex-col gap-8">
+          <div>
+            <h1 className="text-3xl">{t('securityTitle')}</h1>
+            <p className="text-ink-body mt-2">{t('passkeyLead')}</p>
+            <p className="text-ink-body mt-2">{t('passkeyPrivacy')}</p>
+          </div>
+
+          <PasskeyList passkeys={rows} canRemoveAll />
+
+          <p className="text-small text-ink-muted">{t('passkeyFallback')}</p>
+        </div>
       </div>
-
-      <PasskeyList passkeys={rows} canRemoveAll />
-
-      <p className="text-small text-ink-muted">{t('passkeyFallback')}</p>
     </div>
   );
 }

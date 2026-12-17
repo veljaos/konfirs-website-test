@@ -9,8 +9,10 @@ import { generateSecret, otpauthUri, secretAsText, totp } from '../../src/lib/au
  * An account that exists is never touched. Not its password, not its secret,
  * not its roles. A seed run after launch must not hand back an account whose
  * password was changed, and a password that lives in a public repository is
- * not a password at all: `SEED_ADMIN_PASSWORD` says what to use, and without
- * it the seed makes one up and prints it once.
+ * not a password at all: `SEED_ADMIN_PASSWORD` and `SEED_EDITOR_PASSWORD` say
+ * what to use, and without them the seed makes one up per account and prints
+ * it once. They are two accounts and they get two passwords; the editor used
+ * to be given the administrator's, which made the second account pointless.
  */
 export async function seedUsers(payload: Payload): Promise<{ adminId: string | number }> {
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'office@konfirs.com';
@@ -29,6 +31,7 @@ export async function seedUsers(payload: Payload): Promise<{ adminId: string | n
       newsletter: false,
     },
     withCode: true,
+    passwordFrom: 'SEED_ADMIN_PASSWORD',
   });
 
   await account(payload, {
@@ -42,6 +45,7 @@ export async function seedUsers(payload: Payload): Promise<{ adminId: string | n
       sites: ['www', 'liro', 'intelligence', 'insights', 'akademija'],
     },
     withCode: false,
+    passwordFrom: 'SEED_EDITOR_PASSWORD',
   });
 
   return { adminId: admin };
@@ -59,6 +63,12 @@ async function account(
     label: string;
     data: Record<string, unknown>;
     withCode: boolean;
+    /**
+     * Which variable names this account's password, if any. Two accounts with
+     * one password is one account: the editor used to be handed the
+     * administrator's, which is the opposite of what two accounts are for.
+     */
+    passwordFrom?: string;
   },
 ): Promise<string | number> {
   const found = await payload.find({
@@ -78,8 +88,9 @@ async function account(
     return existing.id;
   }
 
-  const password = process.env.SEED_ADMIN_PASSWORD ?? madeUpPassword();
-  const invented = !process.env.SEED_ADMIN_PASSWORD;
+  const chosen = options.passwordFrom ? process.env[options.passwordFrom] : undefined;
+  const password = chosen ?? madeUpPassword();
+  const invented = !chosen;
   const secret = generateSecret();
 
   const created = await payload.create({
@@ -100,7 +111,11 @@ async function account(
   console.log(`  ${options.label}`);
   console.log(`    e-mail          ${options.email}`);
   console.log(
-    `    password        ${password}${invented ? '   (made up for this run; set SEED_ADMIN_PASSWORD to choose one)' : ''}`,
+    `    password        ${password}${
+      invented && options.passwordFrom
+        ? `   (made up for this run; set ${options.passwordFrom} to choose one)`
+        : ''
+    }`,
   );
   console.log(`    TOTP secret     ${secretAsText(secret)}`);
   if (options.withCode) {

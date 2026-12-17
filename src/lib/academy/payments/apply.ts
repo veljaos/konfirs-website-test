@@ -33,10 +33,7 @@ interface OrderRow {
   kind?: string | null;
 }
 
-export async function applyPayment(
-  outcome: PaymentOutcome,
-  options?: { vatRate?: number },
-): Promise<ApplyResult> {
+export async function applyPayment(outcome: PaymentOutcome): Promise<ApplyResult> {
   const payload = await payloadClient();
   const orderId = Number(outcome.orderId);
   if (!Number.isInteger(orderId)) return { ok: false, reason: 'unknown-order' };
@@ -59,7 +56,7 @@ export async function applyPayment(
   const paying = outcome.status === 'authorised' || outcome.status === 'captured';
 
   if (paying) {
-    const expected = chargedAmount(order, options?.vatRate ?? 0.2);
+    const expected = chargedAmount(order);
     if (expected > 0 && outcome.amount > 0 && outcome.amount < expected) {
       await payload.update({
         collection: 'orders',

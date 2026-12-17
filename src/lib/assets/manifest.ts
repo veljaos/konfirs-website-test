@@ -363,13 +363,13 @@ const entries: AssetEntry[] = [
     status: 'delivered',
     kind: 'photo',
     site: 'intelligence',
-    file: '/media/intelligence/broj-n01_intelligence_putanje-odluke_2000.webp',
-    fallbackFile: '/media/intelligence/broj-n01_intelligence_putanje-odluke_2000.jpg',
-    sourceWidth: 2000,
+    file: '/media/intelligence/broj-n01_intelligence_putanje-odluke_2400.webp',
+    fallbackFile: '/media/intelligence/broj-n01_intelligence_putanje-odluke_2400.jpg',
+    sourceWidth: 2400,
     bleed: true,
     // Drawn in the hero's right column, beside the text, so the display
     // width is the column's, not the page's. The ratio is the file's own
-    // 2000x1333.
+    // 2400x1600, which is 3:2.
     width: 640,
     height: 427,
     alt: 'Od mnogo mogućih ishoda, jedan izračunat kao najbolji',

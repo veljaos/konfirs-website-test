@@ -75,7 +75,7 @@ async function orderByAmountAndPib(
     where: {
       and: [
         { status: { equals: 'issued' } },
-        { amount: { equals: amountPara } },
+        { amount: { equals: amountPara / 100 } },
         { 'buyer.pib': { equals: pib } },
       ],
     },
@@ -117,7 +117,8 @@ export async function matchPayment(paymentId: number): Promise<MatchOutcome> {
     return { ok: false, reason: 'already-paid' };
   }
 
-  const owed = Number(order.amount ?? 0);
+  // Both in para. The order's amount is written in dinars, like the payment's.
+  const owed = toPara(Number(order.amount ?? 0));
   if (amountPara < owed)
     return { ok: false, reason: 'partial', detail: formatRsd(amountPara, true) };
   if (amountPara > owed)

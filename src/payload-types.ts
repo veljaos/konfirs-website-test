@@ -2765,6 +2765,9 @@ export interface Order {
    * Uključuje se kada mesta postoje, da dvostruko označavanje plaćanja ne bi napravilo dupla mesta.
    */
   seatsCreated?: boolean | null;
+  /**
+   * Koliko kupac duguje, sa PDV-om: isti iznos koji piše na predračunu i koji se traži od uplate. Iznos bez PDV-a se računa iz ovoga, i stoji na fakturi.
+   */
   amount: number;
   currency: string;
   status: 'issued' | 'paid' | 'cancelled';
@@ -3098,6 +3101,9 @@ export interface Certificate {
    * Sertifikat je i proverljiva isprava, pa poslodavčev program može da ga proveri bez pitanja nas. Mesto u spisku poništenih dodeljuje se jednom i nikada se ne koristi ponovo.
    */
   badge?: {
+    /**
+     * Mesto ovog bedža u javnom spisku važenja. Bira se nasumično iz celog spiska, a ne redom: broj je javan, pa bi brojač svakome rekao koliko je bedževa izdato, a dva bedža napravljena u istom trenutku bi uzela isto mesto.
+     */
     statusIndex?: number | null;
     salt?: string | null;
     credential?: string | null;

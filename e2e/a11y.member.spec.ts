@@ -19,6 +19,10 @@ async function violations(page: Page): Promise<string[]> {
   );
 }
 
+// The same as the public pass: axe judges the final state, not a frame of
+// an animation on its way there.
+test.use({ reducedMotion: 'reduce' });
+
 for (const address of MEMBER_PAGES) {
   test(`${address.path} has no accessibility violations`, async ({ page }) => {
     const response = await page.goto(url(address), { waitUntil: 'networkidle' });

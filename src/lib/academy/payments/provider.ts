@@ -83,7 +83,14 @@ export function cardAvailable(): boolean {
   return configuredProviderName() !== null;
 }
 
-/** The sum the holder was asked for, in dinars with VAT. */
-export function chargedAmount(order: { amount?: number | null }, vatRate = 0.2): number {
-  return Math.round(Number(order.amount ?? 0) * (1 + vatRate));
+/**
+ * The sum the holder was asked for, in dinars with VAT.
+ *
+ * The order already holds it: `amount` is what the buyer owes, which is what
+ * the predračun asked for and what a payment is matched against. It used to
+ * hold the figure before tax and VAT was added here, which meant the card
+ * was charged one sum and the transfer another.
+ */
+export function chargedAmount(order: { amount?: number | null }): number {
+  return Math.round(Number(order.amount ?? 0));
 }

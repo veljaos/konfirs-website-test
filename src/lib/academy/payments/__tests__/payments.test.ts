@@ -132,8 +132,9 @@ describe('whether the card is offered', () => {
 
 describe('chargedAmount', () => {
   it('is the net sum with VAT, which is what the holder sees', () => {
-    expect(chargedAmount({ amount: 10_000 })).toBe(12_000);
-    expect(chargedAmount({ amount: 10_000 }, 0)).toBe(10_000);
+    // The order holds what the buyer owes, VAT included, so the card is
+    // charged exactly that and nothing is added on the way.
+    expect(chargedAmount({ amount: 12_000 })).toBe(12_000);
     expect(chargedAmount({ amount: null })).toBe(0);
   });
 });

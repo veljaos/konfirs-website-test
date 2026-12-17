@@ -146,7 +146,9 @@ export async function issuePotvrda(options: {
       kind: 'potvrda',
       user: userId,
       course: courseId,
-      enrolment: options.enrolmentId,
+      // A number, not the string a form field hands over: Payload refuses a
+      // relationship it cannot read as an id.
+      enrolment: Number(options.enrolmentId),
       holderName,
       courseTitle: String(course.title ?? ''),
       hours: hours ?? null,

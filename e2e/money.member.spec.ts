@@ -1,0 +1,302 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { academy, api, findOne, PAID_SLUG } from './academy';
+import { haveAccount } from './sign-in';
+
+/**
+ * The three ways money reaches Konfirs, each walked from end to end.
+ *
+ * The flow tests beside the code mock the engine and prove the rules. These
+ * do not mock it: Liro Folio draws every document, the numbers come out of
+ * the real series, and what the buyer is sent is read back out of the mail
+ * log. What they are for is the thing a mock cannot show, which is whether
+ * the pieces fit: an order, a predračun with one number, a payment matched
+ * by that number, an invoice that follows from it or deliberately does not,
+ * and one message per step however many times the step is repeated.
+ *
+ * SEF is the one thing that is stood in for, because Konfirs has no key.
+ * `scripts/sef-mock.mjs` answers the one call the application makes, and
+ * decides by the PIB: one that begins with 9 is registered in SEF.
+ */
+
+interface Order {
+  id: number;
+  proformaNumber?: string;
+  paymentReference?: string;
+  amount?: number;
+  status?: string;
+  requiresFiscalReceipt?: boolean;
+}
+interface Invoice {
+  id: number;
+  number?: string;
+  series?: string;
+  amountGross?: number;
+  file?: unknown;
+}
+interface Payment {
+  id: number;
+  status?: string;
+  order?: unknown;
+}
+
+const LOG = process.env.EMAIL_LOG_FILE;
+
+/** Every message the server has written down, newest last. */
+function messages(): {
+  to: string[];
+  subject: string;
+  tag: string | null;
+  attachments: string[];
+}[] {
+  if (!LOG) return [];
+  const text = (() => {
+    try {
+      return readFileSync(LOG, 'utf8');
+    } catch {
+      return '';
+    }
+  })();
+  return text
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as never);
+}
+
+function since(mark: number) {
+  return messages().slice(mark);
+}
+
+test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-in tests.');
+test.skip(!LOG, 'Set EMAIL_LOG_FILE so the suite can read what was sent.');
+
+/**
+ * One order for the paid seminar, bought through the checkout form, with the
+ * buyer the test asks for. Returns the order as the database holds it.
+ */
+async function buy(page: Page, buyer: { pib: string; name: string } | null): Promise<Order> {
+  // An open order for this training would be handed back instead of a new
+  // one, so the ones left by an earlier run are closed first. Cancelled
+  // rather than deleted: an order that has been paid has seats and an
+  // enrolment hanging off it, and tearing those out would be the test
+  // rewriting history rather than starting a new one.
+  await page.goto(academy('/nalog/obuke'));
+  const open = await api<{ docs: Order[] }>(
+    page,
+    '/orders?where[status][equals]=issued&where[kind][equals]=course&limit=50&depth=0',
+  );
+  for (const row of open.docs) {
+    // The number goes with it. An order is unique by its predračun number,
+    // and a run that cleaned up after itself can leave a cancelled order
+    // holding a number the series is about to hand out again.
+    await api(page, `/orders/${String(row.id)}`, {
+      method: 'PATCH',
+      data: { status: 'cancelled', proformaNumber: null, paymentReference: null },
+    });
+  }
+
+  await page.goto(academy(`/kupovina/${PAID_SLUG}`));
+  await page.fill('#checkout-seats', '1');
+  if (buyer) {
+    await page.fill('#checkout-pib', buyer.pib);
+    const name = page.locator('#checkout-name');
+    await name.fill(buyer.name);
+  } else {
+    // A private person: a name and nothing else. The PIB is what decides
+    // whether anybody gets an invoice at all.
+    await page.fill('#checkout-name', 'Jelena Marković');
+  }
+  await page.getByRole('button', { name: 'Kupite' }).first().click();
+  await expect(page.getByText('Čekamo uplatu')).toBeVisible({ timeout: 30_000 });
+
+  const order = await findOne<Order>(page, 'orders', 'where[kind][equals]=course&sort=-createdAt');
+  expect(order?.proformaNumber).toMatch(/^KA-P-\d{4}-\d{6}$/);
+  return order as Order;
+}
+
+/** The payment, entered by hand the way Veljko enters one off a statement. */
+async function enterPayment(page: Page, order: Order, payerPib: string | null): Promise<number> {
+  const created = await api<{ doc: Payment }>(page, '/payments', {
+    method: 'POST',
+    data: {
+      receivedOn: new Date().toISOString(),
+      amount: Number(order.amount ?? 0),
+      payerName: 'Uplatilac',
+      payerPib,
+      model: '97',
+      reference: order.paymentReference,
+      purpose: `Obuka po predracunu ${String(order.proformaNumber)}`,
+      statementNumber: '1',
+      status: 'unmatched',
+    },
+  });
+  return created.doc.id;
+}
+
+async function settle(page: Page, paymentId: number): Promise<string> {
+  const answer = await api<{ ok: boolean; message: string }>(page, '/akademija/uplate', {
+    method: 'POST',
+    data: { action: 'match', payment: paymentId },
+  });
+  return answer.message;
+}
+
+test('B2B, not in SEF: predračun, payment, avansna faktura, konačna faktura', async ({ page }) => {
+  const mark = messages().length;
+  const order = await buy(page, { pib: '114457216', name: 'Konfirs d.o.o. Beograd' });
+
+  // The predračun went out, with the PDF on it, under the number the order
+  // carries. One number, not two.
+  const sent = since(mark).filter((one) => one.tag === 'predracun');
+  expect(sent).toHaveLength(1);
+  expect(sent[0]?.subject).toBe(`Predračun ${String(order.proformaNumber)}`);
+  expect(sent[0]?.attachments).toEqual([`${String(order.proformaNumber)}.pdf`]);
+
+  const proforma = await findOne<Invoice>(
+    page,
+    'invoices',
+    `where[order][equals]=${String(order.id)}&where[series][equals]=P`,
+  );
+  expect(proforma?.number).toBe(order.proformaNumber);
+  expect(proforma?.file).toBeTruthy();
+
+  // The money arrives and is matched by the reference the predračun printed.
+  const afterProforma = messages().length;
+  const payment = await enterPayment(page, order, '114457216');
+  expect(await settle(page, payment)).toContain('Povezano');
+
+  const settled = await findOne<Payment>(page, 'payments', `where[id][equals]=${String(payment)}`);
+  expect(settled?.status).toBe('matched');
+
+  const paidOrder = await findOne<Order>(page, 'orders', `where[id][equals]=${String(order.id)}`);
+  expect(paidOrder?.status).toBe('paid');
+
+  // The advance invoice followed, and travelled with the payment message.
+  const advance = await findOne<Invoice>(
+    page,
+    'invoices',
+    `where[order][equals]=${String(order.id)}&where[series][equals]=A`,
+  );
+  expect(advance?.number).toMatch(/^KA-A-\d{4}-\d{6}$/);
+
+  const paidMail = since(afterProforma).filter((one) => one.tag === 'uplata');
+  expect(paidMail).toHaveLength(1);
+  expect(paidMail[0]?.attachments).toEqual([`${String(advance?.number)}.pdf`]);
+
+  // The same statement line, read in again: nothing is issued twice and
+  // nothing is sent twice.
+  const afterPaid = messages().length;
+  const twice = await enterPayment(page, order, '114457216');
+  await settle(page, twice);
+  const advances = await api<{ docs: Invoice[] }>(
+    page,
+    `/invoices?where[order][equals]=${String(order.id)}&where[series][equals]=A&limit=10&depth=0`,
+  );
+  expect(advances.docs).toHaveLength(1);
+  expect(since(afterPaid).filter((one) => one.tag === 'uplata')).toHaveLength(0);
+
+  // The training was held, so the final invoice closes the advance. The job
+  // does this every morning; here it is called for the day the seminar is
+  // held, because that is the day the supply happens.
+  const course = await findOne<{ startsOn?: string }>(
+    page,
+    'courses',
+    `where[slug][equals]=${PAID_SLUG}`,
+  );
+  const held = String(course?.startsOn ?? '').slice(0, 10);
+  await api(page, '/akademija/fakture/konacne', { method: 'POST', data: { day: held } });
+  const final = await findOne<Invoice>(
+    page,
+    'invoices',
+    `where[order][equals]=${String(order.id)}&where[series][equals]=F`,
+  );
+  expect(final?.number).toMatch(/^KA-F-\d{4}-\d{6}$/);
+
+  // Nothing is left to pay: the advance covered it.
+  expect(Number(final?.amountGross ?? 0)).toBe(Number(advance?.amountGross ?? -1));
+
+  // And asking again does not take a second number.
+  await api(page, '/akademija/fakture/konacne', { method: 'POST', data: { day: held } });
+  const finals = await api<{ docs: Invoice[] }>(
+    page,
+    `/invoices?where[order][equals]=${String(order.id)}&where[series][equals]=F&limit=10&depth=0`,
+  );
+  expect(finals.docs).toHaveLength(1);
+});
+
+test('B2B, in SEF: no PDF, and the message says where the invoice goes', async ({ page }) => {
+  const order = await buy(page, { pib: '900000001', name: 'Elektronska Firma d.o.o.' });
+
+  const mark = messages().length;
+  const payment = await enterPayment(page, order, '900000001');
+  await settle(page, payment);
+
+  // No advance invoice was drawn, and no number was spent on one.
+  const advances = await api<{ docs: Invoice[] }>(
+    page,
+    `/invoices?where[order][equals]=${String(order.id)}&where[series][equals]=A&limit=10&depth=0`,
+  );
+  expect(advances.docs).toHaveLength(0);
+
+  const mail = since(mark).filter((one) => one.tag === 'uplata');
+  expect(mail).toHaveLength(1);
+  expect(mail[0]?.attachments).toEqual([]);
+
+  // Nor a final one: a buyer in SEF receives both through SEF.
+  const course = await findOne<{ startsOn?: string }>(
+    page,
+    'courses',
+    `where[slug][equals]=${PAID_SLUG}`,
+  );
+  await api(page, '/akademija/fakture/konacne', {
+    method: 'POST',
+    data: { day: String(course?.startsOn ?? '').slice(0, 10) },
+  });
+  const finals = await api<{ docs: Invoice[] }>(
+    page,
+    `/invoices?where[order][equals]=${String(order.id)}&where[series][equals]=F&limit=10&depth=0`,
+  );
+  expect(finals.docs).toHaveLength(0);
+});
+
+test('a private person: the payment message, a fiscal receipt, and no invoice', async ({
+  page,
+}) => {
+  const order = await buy(page, null);
+  expect(order.requiresFiscalReceipt).toBe(true);
+
+  const mark = messages().length;
+  const payment = await enterPayment(page, order, null);
+  await settle(page, payment);
+
+  const invoices = await api<{ docs: Invoice[] }>(
+    page,
+    `/invoices?where[order][equals]=${String(order.id)}&limit=10&depth=0`,
+  );
+  // The predračun and nothing else: no avansna, no konačna.
+  expect(invoices.docs.map((one) => one.series)).toEqual(['P']);
+
+  const mail = since(mark).filter((one) => one.tag === 'uplata');
+  expect(mail).toHaveLength(1);
+  expect(mail[0]?.attachments).toEqual([]);
+
+  // The order keeps saying a fiscal receipt is owed, because none is attached.
+  const paid = await findOne<Order>(page, 'orders', `where[id][equals]=${String(order.id)}`);
+  expect(paid?.status).toBe('paid');
+  expect(paid?.requiresFiscalReceipt).toBe(true);
+
+  const course = await findOne<{ startsOn?: string }>(
+    page,
+    'courses',
+    `where[slug][equals]=${PAID_SLUG}`,
+  );
+  await api(page, '/akademija/fakture/konacne', {
+    method: 'POST',
+    data: { day: String(course?.startsOn ?? '').slice(0, 10) },
+  });
+  const after = await api<{ docs: Invoice[] }>(
+    page,
+    `/invoices?where[order][equals]=${String(order.id)}&limit=10&depth=0`,
+  );
+  expect(after.docs.map((one) => one.series)).toEqual(['P']);
+});

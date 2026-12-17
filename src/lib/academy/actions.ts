@@ -192,7 +192,10 @@ export async function orderTraining(
       kind: 'course',
       course: course.id,
       seats: parsed.data.seats,
-      amount: price.net,
+      // What the buyer owes, VAT included. A payment is matched against this
+      // figure, and a buyer pays what the predračun asks for, not the price
+      // before tax.
+      amount: price.total,
       currency: 'RSD',
       status: 'issued',
       validUntil: validUntil.toISOString(),

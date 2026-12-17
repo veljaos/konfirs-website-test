@@ -306,11 +306,13 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
   expect(certificate?.needsSignature).toBe(true);
 
   // The badge is made with the document, so it can travel inside the PDF,
-  // but nobody can fetch it until the signed Sertifikat is released.
-  const badge = await page.request.get(
-    academy(`/api/akademija/bedz/${String(certificate?.number)}`),
-  );
-  expect(badge.status()).toBe(404);
+  // but nobody can fetch it until the signed Sertifikat is released. Fetched
+  // from inside the page: Node does not resolve *.konfirs.localhost.
+  const badgeStatus = await page.evaluate(async (number) => {
+    const response = await fetch(`/api/akademija/bedz/${number}`);
+    return response.status;
+  }, String(certificate?.number));
+  expect(badgeStatus).toBe(404);
 
   // The verification page says what is true: the document is not out yet.
   await page.goto(academy(`/provera/${String(certificate?.number)}`));

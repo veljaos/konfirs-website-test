@@ -173,7 +173,17 @@ export const Certificates: CollectionConfig = {
           'Sertifikat je i proverljiva isprava, pa poslodavčev program može da ga proveri bez pitanja nas. Mesto u spisku poništenih dodeljuje se jednom i nikada se ne koristi ponovo.',
       },
       fields: [
-        { name: 'statusIndex', type: 'number', index: true },
+        {
+          name: 'statusIndex',
+          type: 'number',
+          index: true,
+          unique: true,
+          admin: {
+            readOnly: true,
+            description:
+              'Mesto ovog bedža u javnom spisku važenja. Bira se nasumično iz celog spiska, a ne redom: broj je javan, pa bi brojač svakome rekao koliko je bedževa izdato, a dva bedža napravljena u istom trenutku bi uzela isto mesto.',
+          },
+        },
         { name: 'salt', type: 'text' },
         { name: 'credential', type: 'textarea' },
         { name: 'signed', type: 'checkbox', defaultValue: false },
