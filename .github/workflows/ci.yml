@@ -81,6 +81,14 @@ jobs:
       AKADEMIJA_NUMBER_KEY: ci-number-key-not-a-real-one
       WEBAUTHN_RP_ID: konfirs.localhost
       WEBAUTHN_ORIGINS: http://www.konfirs.localhost:3000,http://akademija.konfirs.localhost:3000,http://liro.konfirs.localhost:3000,http://insights.konfirs.localhost:3000,http://intelligence.konfirs.localhost:3000
+      # SEF is stood in for: Konfirs has no key, and the money journeys have
+      # to walk both sides of the rule. `scripts/sef-mock.mjs` answers.
+      SEF_API_URL: http://127.0.0.1:8099
+      SEF_API_KEY: mock-not-a-real-key
+      # What was sent, for a machine that is not sending: the money journeys
+      # read this file to prove a predračun travels with its PDF and that one
+      # payment never sends two messages.
+      EMAIL_LOG_FILE: /tmp/konfirs-mail.log
       # The machine the site will run on.
       TZ: Europe/Belgrade
     steps:
@@ -210,6 +218,19 @@ jobs:
             sleep 1
           done
           echo "the document worker did not come up" >&2
+          exit 1
+
+      # A stand-in for the system of electronic invoices, so the money
+      # journeys can walk both sides of the rule without a key Konfirs does
+      # not have. It decides by the PIB: one beginning with 9 is registered.
+      - name: Start the SEF mock
+        run: |
+          node scripts/sef-mock.mjs &
+          for i in $(seq 1 20); do
+            if curl -fsS "http://127.0.0.1:8099/Company/CheckIfCompanyRegisteredOnEfakturaPublic?Vat=114457216" > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "the SEF mock did not come up" >&2
           exit 1
 
       - name: Install the browser

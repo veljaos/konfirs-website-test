@@ -69,6 +69,13 @@ function since(mark: number) {
 
 test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-in tests.');
 test.skip(!LOG, 'Set EMAIL_LOG_FILE so the suite can read what was sent.');
+// Liro Folio draws every document here, and it lives in a repository of its
+// own. Without it there is nothing to walk, so the journeys stand aside
+// rather than pass on a technicality.
+test.skip(
+  !process.env.LIRO_FOLIO_URL,
+  'Set LIRO_FOLIO_URL to the invoice engine to walk the money journeys.',
+);
 
 /**
  * One order for the paid seminar, bought through the checkout form, with the

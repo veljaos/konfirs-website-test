@@ -255,6 +255,17 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
       data: { document: stored(document), reference, ipsPayload: ips },
       overrideAccess: true,
     });
+    // The number is spent whether or not the drawing finished, so the order
+    // carries it either way. Without this the order kept no number at all
+    // when the engine was unreachable, and the buyer had a predračun they
+    // could not be told about; the page and the download route both draw it
+    // again, onto this same number.
+    await payload.update({
+      collection: 'orders',
+      id: order.id,
+      data: { proformaNumber: allocated.number, paymentReference: reference, ipsQr: ips ?? '' },
+      overrideAccess: true,
+    });
     return {
       ok: false,
       reason: rendered.reason === 'not-configured' ? 'not-configured' : 'engine',

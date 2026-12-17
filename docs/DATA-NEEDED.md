@@ -411,6 +411,29 @@ These are the things that are not code.
   but a fingerprint cannot be scripted. Add one on your phone, sign out, and
   sign back in with it.
 
+## 15. Two switches only you can turn on
+
+Neither is a decision about the business; both are a key or a setting that
+lives outside this repository.
+
+**The invoice engine in CI.** The three money journeys walk an order from the
+predračun to the final invoice, and every document in them is drawn by **Liro
+Folio**, which is a repository of its own and a private one. The public
+repository's own token cannot read it, so in CI the journeys stand aside and
+say so rather than pass without drawing anything. To turn them on, add a
+token that may read `veljaos/liro-folio` as a repository secret and let the
+workflow check it out and start it. Until then they run on your machine,
+where both repositories are, and that is where I ran them.
+
+**The SEF key.** `SEF_API_KEY` decides whether a buyer registered in the
+system of electronic invoices gets their invoice there instead of as a PDF.
+Until it is set, nothing is guessed: SEF is simply not asked, and the admin
+says so. In CI and on my machine a mock answers in its place
+(`scripts/sef-mock.mjs`), which lets both sides of the rule be walked but
+proves nothing about the real service.
+
+---
+
 ## What I do when each of these arrives
 
 Most of it is typed into the admin and needs no code at all. These do:
