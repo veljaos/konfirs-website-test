@@ -9,10 +9,10 @@ import { anchorField, headingFields, variantField } from './shared';
  */
 export const FormBlock: Block = {
   slug: 'form',
-  labels: { singular: 'Form', plural: 'Forms' },
+  labels: { singular: 'Obrazac', plural: 'Obrasci' },
   fields: [
     variantField([
-      { label: 'On the page', value: 'inline' },
+      { label: 'Na strani', value: 'inline' },
       { label: 'Boxed', value: 'boxed' },
     ]),
     ...headingFields(),
@@ -26,7 +26,7 @@ export const FormBlock: Block = {
       name: 'whatHappensNext',
       type: 'textarea',
       localized: true,
-      admin: { description: 'Shown above the button. What we do, and when we answer.' },
+      admin: { description: 'Stoji iznad dugmeta: šta radimo i kada odgovaramo.' },
     },
     anchorField,
   ],

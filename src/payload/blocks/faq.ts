@@ -3,7 +3,7 @@ import { anchorField, ctaField, headingFields, variantField } from './shared';
 
 export const Faq: Block = {
   slug: 'faq',
-  labels: { singular: 'Questions', plural: 'Question sections' },
+  labels: { singular: 'Pitanja', plural: 'Odeljci sa pitanjima' },
   fields: [
     variantField([
       { label: 'Accordion', value: 'accordion' },
@@ -13,9 +13,12 @@ export const Faq: Block = {
     {
       name: 'items',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 1,
       required: true,
-      labels: { singular: 'Question', plural: 'Questions' },
+      labels: { singular: 'Pitanje', plural: 'Pitanja' },
       fields: [
         { name: 'question', type: 'text', localized: true, required: true },
         { name: 'answer', type: 'textarea', localized: true, required: true },
@@ -30,7 +33,7 @@ export const Faq: Block = {
       name: 'emitJsonLd',
       type: 'checkbox',
       defaultValue: true,
-      label: 'Also tell search engines these are questions and answers',
+      label: 'Reci i pretraživačima da su ovo pitanja i odgovori',
       admin: { position: 'sidebar' },
     },
     anchorField,

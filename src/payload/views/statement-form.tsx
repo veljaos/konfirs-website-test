@@ -51,12 +51,35 @@ export function StatementForm({ accounts }: { accounts: { id: number; label: str
       <label htmlFor="statement-file" style={{ fontWeight: 500 }}>
         Izvod
       </label>
+      {/*
+        The browser's own file control reads "Choose File / No file chosen"
+        in whatever language the browser is in, which on a Serbian screen is
+        both wrong and the only English on it. So the control is hidden and
+        its label is one of Payload's own buttons.
+      */}
       <input
         accept=".csv,.xlsx,text/csv"
         id="statement-file"
         onChange={(event) => setFile(event.currentTarget.files?.[0] ?? null)}
         type="file"
+        style={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          padding: 0,
+          margin: -1,
+          overflow: 'hidden',
+          clip: 'rect(0 0 0 0)',
+          whiteSpace: 'nowrap',
+          border: 0,
+        }}
       />
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <label className="btn btn--style-secondary btn--size-medium" htmlFor="statement-file">
+          Izaberite fajl
+        </label>
+        <span style={{ opacity: 0.75 }}>{file ? file.name : 'Nijedan fajl nije izabran.'}</span>
+      </div>
 
       <div>
         <Button

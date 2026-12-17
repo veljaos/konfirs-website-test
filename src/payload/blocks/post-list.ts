@@ -3,12 +3,12 @@ import { anchorField, headingFields, variantField } from './shared';
 
 export const PostList: Block = {
   slug: 'postList',
-  labels: { singular: 'Articles', plural: 'Article lists' },
+  labels: { singular: 'Tekstovi', plural: 'Spiskovi tekstova' },
   fields: [
     variantField([
-      { label: 'The latest', value: 'latest' },
-      { label: 'The ones I pick', value: 'featured' },
-      { label: 'A series, in order', value: 'series' },
+      { label: 'Najnovije', value: 'latest' },
+      { label: 'One koje izaberem', value: 'featured' },
+      { label: 'Serijal, redom', value: 'series' },
     ]),
     ...headingFields(),
     { name: 'count', type: 'number', defaultValue: 3, min: 1, max: 24 },

@@ -6,6 +6,7 @@ import { reservedSlug } from '../hooks/reserved-slug';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
+import { noPlaceholderWhenPublished } from '../hooks/publish-guards';
 
 /**
  * Every marketing page is one of these: a site, a slug and a list of
@@ -20,7 +21,7 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'Sadržaj',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'site', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'slug', 'site', '_status', 'placeholderNote', 'updatedAt'],
     livePreview: {
       url: ({ data }) => {
         const slug = typeof data?.slug === 'string' ? data.slug : '';
@@ -41,7 +42,7 @@ export const Pages: CollectionConfig = {
     readVersions: editorForTheirSites,
   },
   hooks: {
-    beforeValidate: [reservedSlug, uniqueSlugPerSiteAndLocale('pages')],
+    beforeValidate: [reservedSlug, uniqueSlugPerSiteAndLocale('pages'), noPlaceholderWhenPublished],
     afterChange: [revalidateAfterChange('pages'), indexOnChange],
     afterDelete: [revalidateAfterDelete('pages'), dropFromIndex],
   },

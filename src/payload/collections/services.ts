@@ -31,6 +31,9 @@ export const Services: CollectionConfig = {
     {
       name: 'pricing',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#PriceRow' },
+      },
       labels: { singular: 'Paket', plural: 'Paketi' },
       fields: [
         { name: 'name', type: 'text', localized: true, required: true },
@@ -50,11 +53,17 @@ export const Services: CollectionConfig = {
         {
           name: 'includes',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
+          },
           fields: [{ name: 'item', type: 'text', localized: true, required: true }],
         },
         {
           name: 'excludes',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
+          },
           fields: [{ name: 'item', type: 'text', localized: true, required: true }],
         },
         { name: 'highlighted', type: 'checkbox', defaultValue: false },
@@ -63,6 +72,9 @@ export const Services: CollectionConfig = {
     {
       name: 'process',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       labels: { singular: 'Korak', plural: 'Koraci' },
       fields: [
         { name: 'title', type: 'text', localized: true, required: true },
@@ -72,6 +84,9 @@ export const Services: CollectionConfig = {
     {
       name: 'faq',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#QuestionRow' },
+      },
       fields: [
         { name: 'question', type: 'text', localized: true, required: true },
         { name: 'answer', type: 'textarea', localized: true, required: true },

@@ -437,7 +437,7 @@ const serbian: Partialable = {
     submit: 'Pošaljite',
     submitting: 'Slanje...',
     success: 'Gotovo',
-    successfullyCreated: '{{label}} je napravljeno.',
+    successfullyCreated: 'Napravljeno: {{label}}.',
     successfullyDuplicated: '{{label}} je umnoženo.',
     successfullyReindexed:
       'Ponovo je indeksirano {{count}} od {{total}} zapisa iz {{collections}}, a preskočeno je {{skips}} nacrta.',
@@ -460,7 +460,7 @@ const serbian: Partialable = {
     updatedAt: 'Izmenjeno',
     updatedCountSuccessfully: 'Izmenjeno: {{count}} {{label}}.',
     updatedLabelSuccessfully: '{{label}} je izmenjeno.',
-    updatedSuccessfully: 'Izmenjeno.',
+    updatedSuccessfully: 'Sačuvano.',
     updateForEveryone: 'Izmenite za sve',
     updating: 'Menjanje',
     uploading: 'Otpremanje',
@@ -658,6 +658,15 @@ function merge(base: Partialable, over: Partialable): Partialable {
   return out;
 }
 
+/*
+ * One note on grammar. Serbian verbs agree with the gender of the noun:
+ * "Obuka je napravljena", "Dokument je napravljen", "Pitanje je napravljeno".
+ * Payload puts the collection's name into one sentence, and there is no way
+ * to tell it which gender that name is. So the sentences that carry a name
+ * are written without agreement at all: "Napravljeno: Obuka." That is
+ * correct Serbian for every collection, which "{{label}} je napravljeno" was
+ * for only a third of them.
+ */
 export const srLatin: Language = {
   dateFNSKey: 'rs-Latin',
   translations: merge(

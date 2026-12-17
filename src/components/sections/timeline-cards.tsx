@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
-import { Asset } from '@/components/media/asset';
+import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { Card, CardText, CardTitle } from '@/components/ui/card';
 import { Section, SectionHeading, SectionNote } from './section';
@@ -8,6 +8,8 @@ import { Section, SectionHeading, SectionNote } from './section';
 export interface TimelineCardItem {
   id?: string | number;
   asset?: string | null;
+  /** A picture chosen in the admin, drawn instead of the code. */
+  picture?: Picture | null;
   when?: string | null;
   who?: string | null;
   /** `you` is a step the visitor takes, and it is the one that stands out. */
@@ -58,7 +60,9 @@ export function TimelineCards({
             className="flex flex-col overflow-hidden"
           >
             <div className="bg-surface-sunken flex h-[190px] items-center justify-center overflow-hidden p-5">
-              {item.asset ? <Asset code={item.asset} alt="" fit /> : null}
+              {item.asset || item.picture ? (
+                <Asset code={item.asset ?? ''} media={item.picture} alt="" fit />
+              ) : null}
             </div>
             <div className="flex flex-col gap-2 px-6 pt-5 pb-6">
               {item.when || item.who ? (

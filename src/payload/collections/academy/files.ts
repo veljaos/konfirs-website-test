@@ -12,7 +12,7 @@ import { ACADEMY_DIR, CERTIFICATE_DIR, PROCTOR_DIR } from '../../upload-dirs';
  */
 export const AcademyFiles: CollectionConfig = {
   slug: 'academyFiles',
-  labels: { singular: 'Akademija file', plural: 'Akademija files' },
+  labels: { singular: 'Fajl Akademije', plural: 'Fajlovi Akademije' },
   admin: {
     group: 'Akademija',
     useAsTitle: 'filename',
@@ -64,7 +64,7 @@ export const AcademyFiles: CollectionConfig = {
  */
 export const CertificateFiles: CollectionConfig = {
   slug: 'certificateFiles',
-  labels: { singular: 'Certificate file', plural: 'Certificate files' },
+  labels: { singular: 'Fajl dokumenta', plural: 'Fajlovi dokumenata' },
   admin: {
     group: 'Akademija',
     useAsTitle: 'filename',
@@ -93,7 +93,7 @@ export const CertificateFiles: CollectionConfig = {
  */
 export const ProctorRecordings: CollectionConfig = {
   slug: 'proctorRecordings',
-  labels: { singular: 'Proctor recording', plural: 'Proctor recordings' },
+  labels: { singular: 'Snimak nadzora', plural: 'Snimci nadzora' },
   admin: {
     group: 'Akademija',
     useAsTitle: 'filename',

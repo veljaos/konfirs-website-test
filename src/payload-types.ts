@@ -242,16 +242,16 @@ export interface UserAuthOperations {
 export interface Page {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   title: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -262,38 +262,42 @@ export interface Page {
     | (
         | {
             /**
-             * Sentence case, in the accent colour. Not an uppercase eyebrow.
+             * Piše se kao rečenica, u boji naglaska. Ne velikim slovima.
              */
             label?: string | null;
             /**
-             * One sentence that answers why the visitor came.
+             * Jedna rečenica koja odgovara na ono zbog čega je posetilac došao.
              */
             heading: string;
             lead?: string | null;
             primaryCta?: {
               label?: string | null;
               /**
-               * A path such as /upitnik, or a full address for another host.
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                */
               href?: string | null;
             };
             secondaryCta?: {
               label?: string | null;
               /**
-               * A path such as /upitnik, or a full address for another host.
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                */
               href?: string | null;
             };
             /**
-             * One line under the buttons: how long it takes, what happens next.
+             * Jedan red ispod dugmadi: koliko traje i šta sledi.
              */
             reassurance?: string | null;
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            assetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             asset?: string | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -302,7 +306,7 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -310,7 +314,11 @@ export interface Page {
             columns?: ('2' | '3' | '4') | null;
             items: {
               /**
-               * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+               * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+               */
+              assetMedia?: (number | null) | Media;
+              /**
+               * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
                */
               asset?: string | null;
               title: string;
@@ -321,12 +329,12 @@ export interface Page {
             cta?: {
               label?: string | null;
               /**
-               * A path such as /upitnik, or a full address for another host.
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                */
               href?: string | null;
             };
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -340,16 +348,20 @@ export interface Page {
             cta?: {
               label?: string | null;
               /**
-               * A path such as /upitnik, or a full address for another host.
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                */
               href?: string | null;
             };
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            assetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             asset?: string | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -358,14 +370,18 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
             items: {
               /**
-               * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+               * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+               */
+              assetMedia?: (number | null) | Media;
+              /**
+               * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
                */
               asset?: string | null;
               /**
@@ -373,11 +389,11 @@ export interface Page {
                */
               when?: string | null;
               /**
-               * Who does it: Konfirs, or Vi, u Liro Business Apps.
+               * Ko to radi: Konfirs, ili Vi, u Liro Business Apps.
                */
               who?: string | null;
               /**
-               * The two steps the visitor takes are the ones that stand out.
+               * Dva koraka koja posetilac radi su ona koja se ističu.
                */
               tone?: ('us' | 'you') | null;
               title: string;
@@ -386,7 +402,7 @@ export interface Page {
             }[];
             note?: string | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -395,7 +411,7 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -403,7 +419,7 @@ export interface Page {
             cta?: {
               label?: string | null;
               /**
-               * A path such as /upitnik, or a full address for another host.
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                */
               href?: string | null;
             };
@@ -414,7 +430,7 @@ export interface Page {
               id?: string | null;
             }[];
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -423,7 +439,7 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -434,7 +450,7 @@ export interface Page {
               id?: string | null;
             }[];
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -446,7 +462,7 @@ export interface Page {
             heading: string;
             lead?: string | null;
             /**
-             * A short word beside the heading, for example "uskoro".
+             * Kratka reč pored naslova, na primer „uskoro”.
              */
             badge?: string | null;
             bullets?:
@@ -456,20 +472,32 @@ export interface Page {
                 }[]
               | null;
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            assetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             asset?: string | null;
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            secondAssetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             secondAsset?: string | null;
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            thirdAssetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             thirdAsset?: string | null;
             side?: ('right' | 'left') | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -478,23 +506,23 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
             plans: {
               /**
-               * A stable id, for the list key. Never shown.
+               * Stalna oznaka, za ključ spiska. Nigde se ne prikazuje.
                */
               key: string;
               name: string;
               /**
-               * The amount, or [CENA] while it is not decided.
+               * Iznos, ili [CENA] dok nije određen.
                */
               price?: string | null;
               /**
-               * RSD mesečno, po korisniku, and so on.
+               * RSD mesečno, po korisniku, i slično.
                */
               per?: string | null;
               note?: string | null;
@@ -507,7 +535,7 @@ export interface Page {
               cta?: {
                 label?: string | null;
                 /**
-                 * A path such as /upitnik, or a full address for another host.
+                 * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                  */
                 href?: string | null;
               };
@@ -528,7 +556,7 @@ export interface Page {
             };
             note?: string | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -537,20 +565,28 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            assetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             asset?: string | null;
             cards?:
               | {
                   key: string;
                   /**
-                   * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+                   * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+                   */
+                  assetMedia?: (number | null) | Media;
+                  /**
+                   * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
                    */
                   asset?: string | null;
                   title: string;
@@ -558,14 +594,14 @@ export interface Page {
                   forWhom?: string | null;
                   ctaLabel?: string | null;
                   /**
-                   * The public demo address. While this is empty the button is not shown at all.
+                   * Adresa javnog prikaza. Dok je prazna, dugme se uopšte ne prikazuje.
                    */
                   demoUrl?: string | null;
                   id?: string | null;
                 }[]
               | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -574,7 +610,7 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -601,7 +637,7 @@ export interface Page {
                 | null;
             };
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -610,13 +646,17 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            assetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             asset?: string | null;
             people?:
@@ -625,14 +665,14 @@ export interface Page {
                   name: string;
                   role?: string | null;
                   /**
-                   * One or two sentences: education, and what qualifies them.
+                   * Jedna ili dve rečenice: školovanje i ono što ga kvalifikuje.
                    */
                   note?: string | null;
                   id?: string | null;
                 }[]
               | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -641,19 +681,23 @@ export interface Page {
           }
         | {
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
             /**
-             * A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.
+             * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
+             */
+            assetMedia?: (number | null) | Media;
+            /**
+             * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
              */
             asset?: string | null;
             cta?: {
               label?: string | null;
               /**
-               * A path such as /upitnik, or a full address for another host.
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                */
               href?: string | null;
             };
@@ -665,7 +709,7 @@ export interface Page {
               | null;
             side?: ('right' | 'left') | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -678,12 +722,12 @@ export interface Page {
             cta: {
               label: string;
               /**
-               * A path such as /upitnik, or a full address for another host.
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                */
               href: string;
             };
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -692,7 +736,7 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'default' | 'narrow' | 'callout';
             heading?: string | null;
@@ -712,7 +756,7 @@ export interface Page {
               [k: string]: unknown;
             };
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -721,11 +765,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'accordion' | 'plain';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -736,7 +780,7 @@ export interface Page {
               link?: {
                 label?: string | null;
                 /**
-                 * A path such as /upitnik, or a full address for another host.
+                 * Putanja kao /upitnik, ili cela adresa za drugi sajt.
                  */
                 href?: string | null;
               };
@@ -744,7 +788,7 @@ export interface Page {
             }[];
             emitJsonLd?: boolean | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -753,17 +797,17 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'single' | 'grid' | 'quoteWithLogo';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
             testimonials: (number | Testimonial)[];
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -772,14 +816,14 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'embedded' | 'linked';
             heading: string;
             intro?: string | null;
             calculator: number | Calculator;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -788,11 +832,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'list' | 'cards';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -802,7 +846,7 @@ export interface Page {
             category?: string | null;
             limit?: number | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -811,11 +855,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'inline' | 'boxed';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -836,11 +880,11 @@ export interface Page {
               | 'kalkulator'
               | 'newsletter';
             /**
-             * Shown above the button. What we do, and when we answer.
+             * Stoji iznad dugmeta: šta radimo i kada odgovaramo.
              */
             whatHappensNext?: string | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -849,11 +893,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'latest' | 'featured' | 'series';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -863,7 +907,7 @@ export interface Page {
             posts?: (number | Post)[] | null;
             series?: (number | null) | Series;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -872,21 +916,21 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'alphabet' | 'compact';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
             /**
-             * 0 means all of them.
+             * Nula znači sve.
              */
             limit?: number | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -895,11 +939,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'twoColumn' | 'multiColumn';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -914,7 +958,7 @@ export interface Page {
               cells: {
                 value: string;
                 /**
-                 * Colour is never the only signal; a word is shown too.
+                 * Boja nikada nije jedini znak: uz nju stoji i reč.
                  */
                 tone?: ('neutral' | 'good' | 'bad') | null;
                 id?: string | null;
@@ -922,11 +966,11 @@ export interface Page {
               id?: string | null;
             }[];
             /**
-             * When this was checked, and against which plan of theirs.
+             * Kada je provereno i prema kom njihovom paketu.
              */
             note?: string | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -935,11 +979,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'three' | 'four' | 'inline';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -950,7 +994,7 @@ export interface Page {
               id?: string | null;
             }[];
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -959,11 +1003,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'static' | 'grid';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -973,7 +1017,7 @@ export interface Page {
               id?: string | null;
             }[];
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -982,11 +1026,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'cards' | 'list';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -994,7 +1038,7 @@ export interface Page {
             caseStudies?: (number | CaseStudy)[] | null;
             limit?: number | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -1003,11 +1047,11 @@ export interface Page {
           }
         | {
             /**
-             * The shape of this section. The copy is the same in each.
+             * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'latest' | 'topic';
             /**
-             * A short line above the heading. Leave empty if it adds nothing.
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
             eyebrow?: string | null;
             heading: string;
@@ -1015,7 +1059,7 @@ export interface Page {
             topic?: string | null;
             limit?: number | null;
             /**
-             * Optional id, so a link can point straight at this section.
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
             id?: string | null;
@@ -1025,7 +1069,7 @@ export interface Page {
       )[]
     | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1036,35 +1080,6 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "testimonials".
- */
-export interface Testimonial {
-  id: number;
-  /**
-   * Which host this document belongs to.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  company: string;
-  person: string;
-  role?: string | null;
-  industry?: string | null;
-  quote: string;
-  photo?: (number | null) | Media;
-  logo?: (number | null) | Media;
-  /**
-   * Na sajtu se ne prikazuje ništa dok ovo nije štiklirano, uz pristanak u dosijeu.
-   */
-  consentGiven: boolean;
-  consentAt?: string | null;
-  /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
-   */
-  placeholderNote?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1141,21 +1156,50 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  company: string;
+  person: string;
+  role?: string | null;
+  industry?: string | null;
+  quote: string;
+  photo?: (number | null) | Media;
+  logo?: (number | null) | Media;
+  /**
+   * Na sajtu se ne prikazuje ništa dok ovo nije štiklirano, uz pristanak u dosijeu.
+   */
+  consentGiven: boolean;
+  consentAt?: string | null;
+  /**
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   */
+  placeholderNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "calculators".
  */
 export interface Calculator {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -1185,7 +1229,7 @@ export interface Calculator {
     | boolean
     | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1203,16 +1247,16 @@ export interface Calculator {
 export interface Document {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   title: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   description: string;
@@ -1230,7 +1274,7 @@ export interface Document {
       }[]
     | null;
   /**
-   * The document engine's type key, such as act.decision or contract.standard. Copy it from the catalogue (pnpm folio:types); a key the engine does not know is refused when the document is drawn.
+   * Oznaka vrste u pogonu za dokumente, na primer act.decision ili contract.standard. Copy it from the catalogue (pnpm folio:types); a key the engine does not know is refused when the document is drawn.
    */
   engineType?: string | null;
   /**
@@ -1294,12 +1338,12 @@ export interface Document {
 export interface Category {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   description?: string | null;
@@ -1313,16 +1357,16 @@ export interface Category {
 export interface Post {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   title: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -1354,7 +1398,7 @@ export interface Post {
   validFrom?: string | null;
   validUntil?: string | null;
   /**
-   * Shown in the banner. "Važi za 2027." Leave empty to derive it from the dates.
+   * Stoji na traci. „Važi za 2027.” Prazno, izvodi se iz datuma.
    */
   validityNote?: string | null;
   category?: (number | null) | Category;
@@ -1397,7 +1441,7 @@ export interface Post {
    */
   publishedAt: string;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1417,11 +1461,11 @@ export interface Author {
   id: number;
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * What they do here. "Vlasnik i ovlašćeni računovođa".
+   * Čime se bavi. „Vlasnik i ovlašćeni računovođa”.
    */
   title?: string | null;
   /**
@@ -1456,12 +1500,12 @@ export interface Author {
 export interface Series {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   description?: string | null;
@@ -1475,16 +1519,16 @@ export interface Series {
 export interface CaseStudy {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   title: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -1517,7 +1561,7 @@ export interface CaseStudy {
     [k: string]: unknown;
   } | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1536,16 +1580,16 @@ export interface CaseStudy {
 export interface Service {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   summary: string;
@@ -1601,7 +1645,7 @@ export interface Service {
     | null;
   proof?: (number | Testimonial)[] | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1621,15 +1665,15 @@ export interface Industry {
   id: number;
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
-   * Šifra delatnosti. Used by the questionnaire to match an activity.
+   * Šifra delatnosti. Po njoj upitnik prepoznaje delatnost.
    */
   code?: string | null;
   summary?: string | null;
@@ -1681,7 +1725,7 @@ export interface Industry {
     [k: string]: unknown;
   } | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1700,16 +1744,16 @@ export interface Industry {
 export interface Glossary {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   term: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -1733,7 +1777,7 @@ export interface Glossary {
   } | null;
   relatedTerms?: (number | Glossary)[] | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1752,20 +1796,20 @@ export interface Glossary {
 export interface KnowledgeBase {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   title: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
-   * Where it comes from. "Mišljenje Ministarstva finansija br. 011-00-123/2027-04".
+   * Odakle potiče. „Mišljenje Ministarstva finansija br. 011-00-123/2027-04”.
    */
   source: string;
   date: string;
@@ -1812,16 +1856,16 @@ export interface KnowledgeBase {
 export interface CodeList {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -1849,7 +1893,7 @@ export interface CodeList {
    */
   note?: string | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1868,16 +1912,16 @@ export interface CodeList {
 export interface Event {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   kind: 'petak-pitanja' | 'webinar' | 'course-intake';
@@ -1906,7 +1950,7 @@ export interface Event {
     [k: string]: unknown;
   } | null;
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -1927,15 +1971,15 @@ export interface Event {
 export interface Course {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -2040,11 +2084,15 @@ export interface Course {
    */
   badgeImage?: (number | null) | Media;
   /**
+   * Uključeno, obuka sme da se objavi i bez ijedne lekcije: strana onda nosi „Javite mi kada počne” umesto prijave. Isključite je kada objavite prvu lekciju.
+   */
+  comingSoon?: boolean | null;
+  /**
    * Šta polaznik dobija kada završi. Sertifikat čeka u redu za potpis i izdaje se kada ga potpišete. Potvrda se ne izdaje automatski: polaznik je traži sa strane „Moje obuke” kada mu zatreba.
    */
   documentKind: 'none' | 'sertifikat';
   /**
-   * Left empty, the title and the first paragraph are used.
+   * Prazno, uzimaju se naslov i prvi pasus.
    */
   seo?: {
     title?: string | null;
@@ -2150,9 +2198,13 @@ export interface Test {
  */
 export interface CourseModule {
   id: number;
+  _order?: string | null;
   title: string;
   course: number | Course;
-  order: number;
+  /**
+   * Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.
+   */
+  order?: number | null;
   summary?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2165,16 +2217,17 @@ export interface CourseModule {
  */
 export interface Lesson {
   id: number;
+  _order?: string | null;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
-   * Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
    */
   placeholderNote?: string | null;
   title: string;
@@ -2183,7 +2236,10 @@ export interface Lesson {
    * Pod koju celinu spada. Prazno je stavlja ispred prve celine.
    */
   module?: (number | null) | CourseModule;
-  order: number;
+  /**
+   * Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.
+   */
+  order?: number | null;
   summary?: string | null;
   /**
    * Otprilike koliko traje. Stoji pored naslova.
@@ -2239,7 +2295,7 @@ export interface Lesson {
  */
 export interface LessonTextBlock {
   /**
-   * Headings, lists and tables. The body of the lesson.
+   * Naslovi, spiskovi i tabele. Telo lekcije.
    */
   body: {
     root: {
@@ -2268,11 +2324,11 @@ export interface LessonImageBlock {
   items: {
     image: number | Media;
     /**
-     * Shown under it. Leave empty if the picture says it itself.
+     * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
      */
     caption?: string | null;
     /**
-     * What the picture shows, for a reader who cannot see it.
+     * Šta slika prikazuje, za onoga ko je ne vidi.
      */
     alt?: string | null;
     id?: string | null;
@@ -2289,23 +2345,23 @@ export interface LessonImageBlock {
 export interface LessonAnimationBlock {
   source: 'lottie' | 'rive' | 'video';
   /**
-   * The animation itself. Lottie and Rive play inline; a video loops with no sound and no controls.
+   * Sama animacija. Lottie i Rive se puštaju u strani; snimak ide u petlji, bez zvuka i bez dugmadi.
    */
   file: number | AcademyFile;
   /**
-   * A still frame. Shown while the animation loads and instead of it when the reader has asked their system for less motion.
+   * Nepokretna slika. Stoji dok se animacija učitava, i umesto nje kada je čitalac tražio od svog uređaja manje pokreta.
    */
   poster?: (number | null) | Media;
   /**
-   * What the animation shows. Required: it is the only text a screen reader gets.
+   * Šta animacija prikazuje. Obavezno: to je jedini tekst koji čitač ekrana dobije.
    */
   alt: string;
   /**
-   * Shown under it. Leave empty if the picture says it itself.
+   * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
    */
   caption?: string | null;
   /**
-   * Off plays it once, with a button to play it again.
+   * Isključeno je pušta jednom, uz dugme da se pusti ponovo.
    */
   loop?: boolean | null;
   id?: string | null;
@@ -2372,7 +2428,7 @@ export interface LessonNoteBlock {
  */
 export interface LessonCheckBlock {
   /**
-   * A question to think about. It is not graded and nothing is recorded.
+   * Pitanje za razmišljanje. Ne ocenjuje se i ništa se ne beleži.
    */
   prompt: string;
   kind: 'single' | 'multiple';
@@ -2380,7 +2436,7 @@ export interface LessonCheckBlock {
     text: string;
     correct?: boolean | null;
     /**
-     * Shown the moment this answer is chosen.
+     * Prikazuje se čim se izabere ovaj odgovor.
      */
     feedback?: string | null;
     id?: string | null;
@@ -2427,7 +2483,7 @@ export interface LessonEmbedBlock {
   url: string;
   title: string;
   /**
-   * Shown under it. Leave empty if the picture says it itself.
+   * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
    */
   caption?: string | null;
   ratio: '16-9' | '4-3' | '1-1';
@@ -2441,18 +2497,18 @@ export interface LessonEmbedBlock {
  */
 export interface LessonVideoBlock {
   /**
-   * The id in the video library. Uploading from here fills it in; it can also be pasted.
+   * Oznaka u video biblioteci. Otpremanje odavde je upisuje samo, a može i da se nalepi.
    */
   videoId: string;
   title?: string | null;
   /**
-   * Used for the progress figure. Filled in by the upload.
+   * Koristi se za procenat napretka. Upisuje ga otpremanje.
    */
   durationSeconds?: number | null;
   chapters?:
     | {
         /**
-         * Seconds from the start.
+         * Sekundi od početka.
          */
         at: number;
         title: string;
@@ -2460,11 +2516,11 @@ export interface LessonVideoBlock {
       }[]
     | null;
   /**
-   * The spoken text, written out. It is shown under the player and it is what search finds.
+   * Izgovoreni tekst, ispisan. Stoji ispod plejera i po njemu pretraga pronalazi lekciju.
    */
   transcript?: string | null;
   /**
-   * On, the lesson counts as done when this video is watched to ninety per cent. Off, the reader marks the lesson done themselves.
+   * Uključeno, lekcija je završena kada se snimak odgleda do devedeset odsto. Isključeno, polaznik je sam označava kao završenu.
    */
   countsForCompletion?: boolean | null;
   id?: string | null;
@@ -2477,11 +2533,11 @@ export interface LessonVideoBlock {
  */
 export interface LessonLiveSessionBlock {
   /**
-   * The session this lesson is about. The join link lives on it, and so does the attendance list.
+   * Sesija o kojoj je lekcija. Na njoj stoji veza za priključenje i spisak prisutnih.
    */
   session: number | LiveSession;
   /**
-   * What to prepare, what to bring.
+   * Šta pripremiti i šta poneti.
    */
   note?: string | null;
   id?: string | null;
@@ -2542,7 +2598,7 @@ export interface User {
   customerType: 'company' | 'individual';
   locale?: ('sr' | 'en') | null;
   /**
-   * Asked at enrolment. Serbian verbs agree with the person: “uspešno je završila” or “uspešno je završio”.
+   * Pita se pri prijavi. Glagol se slaže sa osobom: „uspešno je završila” ili „uspešno je završio”.
    */
   grammaticalGender?: ('f' | 'm') | null;
   /**
@@ -2840,7 +2896,7 @@ export interface Plan {
   id: number;
   name: string;
   /**
-   * The last part of the address. Lower case, words joined by hyphens.
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
   /**
@@ -3243,6 +3299,7 @@ export interface BankAccount {
  */
 export interface Payment {
   id: number;
+  title?: string | null;
   receivedOn: string;
   /**
    * U dinarima, onako kako piše u izvodu: 28800.00
@@ -3329,6 +3386,7 @@ export interface SettingsChange {
   id: number;
   where: string;
   by?: (number | null) | User;
+  byName?: string | null;
   changes?:
     | {
         field: string;
@@ -3549,7 +3607,7 @@ export interface Holiday {
 export interface Redirect {
   id: number;
   /**
-   * Which host this document belongs to.
+   * Kom sajtu ovaj zapis pripada.
    */
   site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
   /**
@@ -3954,6 +4012,7 @@ export interface PagesSelect<T extends boolean = true> {
                     href?: T;
                   };
               reassurance?: T;
+              assetMedia?: T;
               asset?: T;
               anchor?: T;
               id?: T;
@@ -3969,6 +4028,7 @@ export interface PagesSelect<T extends boolean = true> {
               items?:
                 | T
                 | {
+                    assetMedia?: T;
                     asset?: T;
                     title?: T;
                     text?: T;
@@ -3997,6 +4057,7 @@ export interface PagesSelect<T extends boolean = true> {
                     label?: T;
                     href?: T;
                   };
+              assetMedia?: T;
               asset?: T;
               anchor?: T;
               id?: T;
@@ -4011,6 +4072,7 @@ export interface PagesSelect<T extends boolean = true> {
               items?:
                 | T
                 | {
+                    assetMedia?: T;
                     asset?: T;
                     when?: T;
                     who?: T;
@@ -4078,8 +4140,11 @@ export interface PagesSelect<T extends boolean = true> {
                     text?: T;
                     id?: T;
                   };
+              assetMedia?: T;
               asset?: T;
+              secondAssetMedia?: T;
               secondAsset?: T;
+              thirdAssetMedia?: T;
               thirdAsset?: T;
               side?: T;
               anchor?: T;
@@ -4140,11 +4205,13 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               heading?: T;
               intro?: T;
+              assetMedia?: T;
               asset?: T;
               cards?:
                 | T
                 | {
                     key?: T;
+                    assetMedia?: T;
                     asset?: T;
                     title?: T;
                     text?: T;
@@ -4198,6 +4265,7 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               heading?: T;
               intro?: T;
+              assetMedia?: T;
               asset?: T;
               people?:
                 | T
@@ -4218,6 +4286,7 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               heading?: T;
               intro?: T;
+              assetMedia?: T;
               asset?: T;
               cta?:
                 | T
@@ -5008,6 +5077,7 @@ export interface CoursesSelect<T extends boolean = true> {
       };
   finalTest?: T;
   badgeImage?: T;
+  comingSoon?: T;
   documentKind?: T;
   seo?:
     | T
@@ -5026,6 +5096,7 @@ export interface CoursesSelect<T extends boolean = true> {
  * via the `definition` "courseModules_select".
  */
 export interface CourseModulesSelect<T extends boolean = true> {
+  _order?: T;
   title?: T;
   course?: T;
   order?: T;
@@ -5038,6 +5109,7 @@ export interface CourseModulesSelect<T extends boolean = true> {
  * via the `definition` "lessons_select".
  */
 export interface LessonsSelect<T extends boolean = true> {
+  _order?: T;
   site?: T;
   slug?: T;
   placeholderNote?: T;
@@ -5502,6 +5574,7 @@ export interface BankAccountsSelect<T extends boolean = true> {
  * via the `definition` "payments_select".
  */
 export interface PaymentsSelect<T extends boolean = true> {
+  title?: T;
   receivedOn?: T;
   amount?: T;
   payerName?: T;
@@ -5568,6 +5641,7 @@ export interface WebauthnChallengesSelect<T extends boolean = true> {
 export interface SettingsChangesSelect<T extends boolean = true> {
   where?: T;
   by?: T;
+  byName?: T;
   changes?:
     | T
     | {
@@ -6270,7 +6344,7 @@ export interface Deadline {
          */
         month?: number | null;
         /**
-         * Kome se podnosi. „Poreska uprava”, „APR”.
+         * Na primer „Poreska uprava” ili „APR”.
          */
         authority?: string | null;
         /**

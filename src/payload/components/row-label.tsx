@@ -1,0 +1,86 @@
+'use client';
+
+import { useRowLabel } from '@payloadcms/ui';
+
+/**
+ * A row that says what is in it.
+ *
+ * Payload numbers the rows of an array: "Sajt 01", "Godina 01", "Rok 01".
+ * That is fine for two rows and useless for twenty: to find the deadline you
+ * meant you have to open them one by one. So each list says which of its own
+ * fields to show, and the row shows it.
+ *
+ * One component, parameterised by the field names it should try, in order.
+ * The first one with something in it wins, and a row that is still empty
+ * keeps the number Payload gave it.
+ */
+function label(
+  data: Record<string, unknown>,
+  keys: string[],
+  fallback: string,
+  index: number,
+): string {
+  for (const key of keys) {
+    const value = data[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  }
+  return `${fallback} ${String(index + 1).padStart(2, '0')}`;
+}
+
+function make(
+  keys: string[],
+  fallback: string,
+  decorate?: (row: Record<string, unknown>, text: string) => string,
+) {
+  return function RowLabel() {
+    const { data, rowNumber } = useRowLabel<Record<string, unknown>>();
+    const text = label(data ?? {}, keys, fallback, rowNumber ?? 0);
+    return <span>{decorate ? decorate(data ?? {}, text) : text}</span>;
+  };
+}
+
+/** `Konfirs`, `Liro`, `Insights`: the site a row of settings is for. */
+export const SiteRow = make(['site'], 'Sajt');
+
+/** `PPP-PD za zarade`: a deadline by its own name. */
+export const DeadlineRow = make(['title'], 'Rok', (row, text) => {
+  const day = Number(row.dayOfMonth);
+  return Number.isFinite(day) ? `${text} · ${String(day)}.` : text;
+});
+
+/** `2026, važi od 01.01.2026.`: a year of calculator figures. */
+export const YearRow = function YearRow() {
+  const { data, rowNumber } = useRowLabel<Record<string, unknown>>();
+  const year = Number(data?.year);
+  const from = typeof data?.validFrom === 'string' ? data.validFrom.slice(0, 10) : '';
+  const written = from ? from.split('-').reverse().join('.') : '';
+  if (!Number.isFinite(year)) return <span>Godina {String((rowNumber ?? 0) + 1)}</span>;
+  return (
+    <span>
+      {String(year)}
+      {written ? `, važi od ${written}.` : ''}
+    </span>
+  );
+};
+
+/** The text of a topic, an outcome, a bullet: whatever the row is made of. */
+export const TextRow = make(['text', 'title', 'label', 'question', 'name'], 'Stavka');
+
+/** A link, by what it says. */
+export const LinkRow = make(['label', 'heading', 'title'], 'Veza');
+
+/** A card or a step, by its title. */
+export const CardRow = make(['title', 'heading', 'label', 'text'], 'Kartica');
+
+/** A price, by its name. */
+export const PriceRow = make(['name', 'label', 'title'], 'Stavka');
+
+/** A holiday or any other named day. */
+export const DayRow = make(['name', 'title'], 'Dan');
+
+/** A coefficient or a named value: its own name, or its key. */
+export const ValueRow = make(['label', 'name', 'key'], 'Vrednost');
+
+/** A question in a test, by the question itself. */
+export const QuestionRow = make(['prompt', 'question', 'text'], 'Pitanje');

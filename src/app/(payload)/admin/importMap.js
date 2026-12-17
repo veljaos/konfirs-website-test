@@ -1,3 +1,7 @@
+import { PlaceholderCell as PlaceholderCell_788d299126aafc96538e32a62633b66e } from '@/payload/components/placeholder-cell'
+import { CardRow as CardRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { TextRow as TextRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { PriceRow as PriceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -21,10 +25,17 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { LinkRow as LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { QuestionRow as QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { EnrolmentActions as EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97 } from '@/payload/components/enrolment-actions'
 import { CertificateActions as CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b } from '@/payload/components/certificate-actions'
 import { PaymentActions as PaymentActions_c30ea0bfe57ce88290fd314545e5d242 } from '@/payload/components/payment-actions'
 import { OrderActions as OrderActions_e023683c615120fc922b918f66efe13e } from '@/payload/components/order-actions'
+import { SiteRow as SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { ValueRow as ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { YearRow as YearRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { RowFilter as RowFilter_c16453baf11ed7d500617da8967680d7 } from '@/payload/components/row-filter'
+import { DeadlineRow as DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { ReportsLink as ReportsLink_c9629f6b29506047c4b284e2906480b1 } from '@/payload/views/reports-link'
 import { ReviewLink as ReviewLink_4a8b63d15cc1570db791219ec835e92d } from '@/payload/views/review-link'
 import { SigningLink as SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08 } from '@/payload/views/signing-link'
@@ -39,6 +50,10 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/payload/components/placeholder-cell#PlaceholderCell": PlaceholderCell_788d299126aafc96538e32a62633b66e,
+  "@/payload/components/row-label#CardRow": CardRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#TextRow": TextRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#PriceRow": PriceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -62,10 +77,17 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/payload/components/row-label#LinkRow": LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#QuestionRow": QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/enrolment-actions#EnrolmentActions": EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97,
   "@/payload/components/certificate-actions#CertificateActions": CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b,
   "@/payload/components/payment-actions#PaymentActions": PaymentActions_c30ea0bfe57ce88290fd314545e5d242,
   "@/payload/components/order-actions#OrderActions": OrderActions_e023683c615120fc922b918f66efe13e,
+  "@/payload/components/row-label#SiteRow": SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#ValueRow": ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#YearRow": YearRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-filter#RowFilter": RowFilter_c16453baf11ed7d500617da8967680d7,
+  "@/payload/components/row-label#DeadlineRow": DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/views/reports-link#ReportsLink": ReportsLink_c9629f6b29506047c4b284e2906480b1,
   "@/payload/views/review-link#ReviewLink": ReviewLink_4a8b63d15cc1570db791219ec835e92d,
   "@/payload/views/signing-link#SigningLink": SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08,

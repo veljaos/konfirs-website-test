@@ -3,11 +3,11 @@ import { anchorField, headingFields, variantField } from './shared';
 
 export const CaseStudyList: Block = {
   slug: 'caseStudyList',
-  labels: { singular: 'Case studies', plural: 'Case study lists' },
+  labels: { singular: 'Primer iz prakse', plural: 'Spiskovi primera iz prakse' },
   fields: [
     variantField([
-      { label: 'Cards', value: 'cards' },
-      { label: 'List', value: 'list' },
+      { label: 'Kartice', value: 'cards' },
+      { label: 'Spisak', value: 'list' },
     ]),
     ...headingFields(),
     { name: 'caseStudies', type: 'relationship', relationTo: 'caseStudies', hasMany: true },

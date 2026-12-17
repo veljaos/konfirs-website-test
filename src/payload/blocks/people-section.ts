@@ -11,10 +11,13 @@ export const PeopleSectionBlock: Block = {
   labels: { singular: 'People', plural: 'People' },
   fields: [
     ...headingFields(),
-    assetField('asset', 'Photograph'),
+    ...assetField('asset', 'Fotografija'),
     {
       name: 'people',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       fields: [
         { name: 'key', type: 'text', required: true },
         { name: 'name', type: 'text', localized: true, required: true },
@@ -23,7 +26,7 @@ export const PeopleSectionBlock: Block = {
           name: 'note',
           type: 'textarea',
           localized: true,
-          admin: { description: 'One or two sentences: education, and what qualifies them.' },
+          admin: { description: 'Jedna ili dve rečenice: školovanje i ono što ga kvalifikuje.' },
         },
       ],
     },

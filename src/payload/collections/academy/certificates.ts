@@ -78,7 +78,10 @@ export const Certificates: CollectionConfig = {
       name: 'topics',
       type: 'array',
       fields: [{ name: 'text', type: 'text', required: true }],
-      admin: { description: 'Štampa se na sertifikatu.' },
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+        description: 'Štampa se na sertifikatu.',
+      },
     },
     dayOnlyField({
       name: 'issuedOn',

@@ -6,8 +6,8 @@ export const CalculatorBlock: Block = {
   labels: { singular: 'Calculator', plural: 'Calculators' },
   fields: [
     variantField([
-      { label: 'On the page', value: 'embedded' },
-      { label: 'A card that links to it', value: 'linked' },
+      { label: 'Na strani', value: 'embedded' },
+      { label: 'Kartica sa vezom ka njemu', value: 'linked' },
     ]),
     ...headingFields({ eyebrow: false }),
     { name: 'calculator', type: 'relationship', relationTo: 'calculators', required: true },

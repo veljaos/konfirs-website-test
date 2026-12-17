@@ -47,8 +47,7 @@ export const KnowledgeBase: CollectionConfig = {
       localized: true,
       required: true,
       admin: {
-        description:
-          'Where it comes from. "Mišljenje Ministarstva finansija br. 011-00-123/2027-04".',
+        description: 'Odakle potiče. „Mišljenje Ministarstva finansija br. 011-00-123/2027-04”.',
       },
     },
     {
@@ -79,6 +78,9 @@ export const KnowledgeBase: CollectionConfig = {
     {
       name: 'topics',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       fields: [{ name: 'topic', type: 'text', localized: true, required: true }],
     },
     { name: 'file', type: 'upload', relationTo: 'documents' },

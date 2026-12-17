@@ -17,12 +17,13 @@ export function OrderActions() {
   const [message, setMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const net = useFormFields(([fields]) => Number(fields?.amount?.value ?? 0));
+  // The order's amount is what the buyer owed, VAT included: nothing is
+  // added here, because nothing was added when the card was charged.
+  const paid = useFormFields(([fields]) => Number(fields?.amount?.value ?? 0));
   const status = useFormFields(([fields]) => String(fields?.status?.value ?? ''));
   const method = useFormFields(([fields]) => String(fields?.method?.value ?? ''));
   const already = useFormFields(([fields]) => Number(fields?.refundedAmount?.value ?? 0));
 
-  const paid = Math.round(net * 1.2);
   const left = Math.max(0, paid - already);
   const [amount, setAmount] = useState<string>('');
 
@@ -30,11 +31,7 @@ export function OrderActions() {
   if (status !== 'paid' || method !== 'card') return null;
 
   if (left === 0) {
-    return (
-      <p style={{ margin: '1rem 0 0' }}>
-        Everything that was paid has been refunded ({already} RSD).
-      </p>
-    );
+    return <p style={{ margin: '1rem 0 0' }}>Sve što je plaćeno je vraćeno ({already} RSD).</p>;
   }
 
   const refund = async () => {
@@ -53,11 +50,13 @@ export function OrderActions() {
         error?: string;
       } | null;
       if (!data?.ok) {
-        setMessage(data?.error ?? 'The refund did not go through.');
+        setMessage(data?.error ?? 'Povraćaj nije prošao.');
         return;
       }
       setDone(true);
-      setMessage(`Refunded ${data.refunded} RSD of ${paid} RSD. Reload to see the order.`);
+      setMessage(
+        `Vraćeno ${data.refunded} RSD od ${paid} RSD. Osvežite stranu da vidite porudžbinu.`,
+      );
     } finally {
       setBusy(false);
     }
@@ -66,7 +65,7 @@ export function OrderActions() {
   return (
     <div style={{ marginTop: '1rem' }}>
       <label style={{ display: 'block', marginBottom: '0.5rem' }}>
-        Amount to refund, in dinars with VAT (up to {left})
+        Iznos za povraćaj, u dinarima sa PDV-om (najviše {left})
         <input
           type="number"
           min={1}
@@ -83,7 +82,7 @@ export function OrderActions() {
         disabled={busy || done}
         onClick={() => void refund()}
       >
-        Refund
+        Vratite novac
       </button>
       {message ? <p style={{ margin: '0.5rem 0 0' }}>{message}</p> : null}
     </div>

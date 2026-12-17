@@ -43,6 +43,9 @@ export const CaseStudies: CollectionConfig = {
       // fail. See docs/DECISIONS.md.
       name: 'metrics',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       labels: { singular: 'Broj', plural: 'Brojevi' },
       fields: [
         { name: 'label', type: 'text', localized: true, required: true },

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Asset } from '@/components/media/asset';
+import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { Section, SectionHeading } from './section';
 
@@ -24,6 +24,7 @@ export function PeopleSection({
   heading,
   intro,
   assetCode,
+  assetMedia,
   people,
   anchor,
 }: {
@@ -31,15 +32,17 @@ export function PeopleSection({
   heading?: string | null;
   intro?: string | null;
   assetCode?: string | null;
+  /** A picture chosen in the admin, which wins over the code. */
+  assetMedia?: Picture | null;
   people: PersonLine[];
   anchor?: string | null;
 }) {
   return (
     <Section anchor={anchor} spacing="loose">
       <div className="flex flex-wrap items-center gap-10 md:gap-14">
-        {assetCode ? (
+        {assetCode || assetMedia ? (
           <div className="flex min-w-0 flex-[1_1_480px] justify-center" aria-hidden>
-            <Asset code={assetCode} alt="" />
+            <Asset code={assetCode ?? ''} media={assetMedia} alt="" />
           </div>
         ) : null}
         <InView className="motion-section flex min-w-0 flex-[1_1_420px] flex-col gap-5">

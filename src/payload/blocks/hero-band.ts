@@ -8,20 +8,20 @@ import { anchorField, assetField, ctaField } from './shared';
  */
 export const HeroBandBlock: Block = {
   slug: 'heroBand',
-  labels: { singular: 'Hero band', plural: 'Hero bands' },
+  labels: { singular: 'Uvodna traka', plural: 'Uvodne trake' },
   fields: [
     {
       name: 'label',
       type: 'text',
       localized: true,
-      admin: { description: 'Sentence case, in the accent colour. Not an uppercase eyebrow.' },
+      admin: { description: 'Piše se kao rečenica, u boji naglaska. Ne velikim slovima.' },
     },
     {
       name: 'heading',
       type: 'textarea',
       localized: true,
       required: true,
-      admin: { description: 'One sentence that answers why the visitor came.' },
+      admin: { description: 'Jedna rečenica koja odgovara na ono zbog čega je posetilac došao.' },
     },
     { name: 'lead', type: 'textarea', localized: true },
     ctaField('primaryCta', 'Primary action'),
@@ -30,9 +30,9 @@ export const HeroBandBlock: Block = {
       name: 'reassurance',
       type: 'textarea',
       localized: true,
-      admin: { description: 'One line under the buttons: how long it takes, what happens next.' },
+      admin: { description: 'Jedan red ispod dugmadi: koliko traje i šta sledi.' },
     },
-    assetField('asset', 'Picture on the right'),
+    ...assetField('asset', 'Slika desno'),
     anchorField,
   ],
 };

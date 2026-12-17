@@ -4,14 +4,17 @@ import { anchorField, assetField, ctaField, headingFields } from './shared';
 /** Words on one side, one picture on the other. */
 export const AssetSectionBlock: Block = {
   slug: 'assetSection',
-  labels: { singular: 'Picture and words', plural: 'Pictures and words' },
+  labels: { singular: 'Slika i tekst', plural: 'Slike i tekst' },
   fields: [
     ...headingFields(),
-    assetField(),
+    ...assetField(),
     ctaField('cta', 'Action'),
     {
       name: 'bullets',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       fields: [{ name: 'text', type: 'text', localized: true, required: true }],
     },
     {
@@ -19,8 +22,8 @@ export const AssetSectionBlock: Block = {
       type: 'select',
       defaultValue: 'right',
       options: [
-        { label: 'Picture on the right', value: 'right' },
-        { label: 'Picture on the left', value: 'left' },
+        { label: 'Slika desno', value: 'right' },
+        { label: 'Slika levo', value: 'left' },
       ],
     },
     anchorField,

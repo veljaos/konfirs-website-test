@@ -7,12 +7,12 @@ import { anchorField, headingFields, variantField } from './shared';
  */
 export const Proof: Block = {
   slug: 'proof',
-  labels: { singular: 'Proof', plural: 'Proof sections' },
+  labels: { singular: 'Potvrda iz prakse', plural: 'Odeljci sa potvrdom iz prakse' },
   fields: [
     variantField([
-      { label: 'One quote', value: 'single' },
+      { label: 'Jedna izjava', value: 'single' },
       { label: 'Grid', value: 'grid' },
-      { label: 'Quote beside a logo', value: 'quoteWithLogo' },
+      { label: 'Izjava pored logotipa', value: 'quoteWithLogo' },
     ]),
     ...headingFields({ intro: false }),
     {

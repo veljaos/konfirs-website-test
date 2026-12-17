@@ -151,9 +151,12 @@ export const Tests: CollectionConfig = {
     {
       name: 'questions',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#QuestionRow' },
+      },
       minRows: 1,
       required: true,
-      labels: { singular: 'Question', plural: 'Questions' },
+      labels: { singular: 'Pitanje', plural: 'Pitanja' },
       fields: [
         {
           name: 'type',
@@ -163,9 +166,9 @@ export const Tests: CollectionConfig = {
           options: QUESTION_TYPES.map((value) => ({
             label:
               value === 'single'
-                ? 'One right answer'
+                ? 'Jedan tačan odgovor'
                 : value === 'multiple'
-                  ? 'Several right answers'
+                  ? 'Više tačnih odgovora'
                   : value === 'number'
                     ? 'A number, within a tolerance'
                     : 'Short text, matched against a list',
@@ -185,6 +188,7 @@ export const Tests: CollectionConfig = {
           type: 'array',
           labels: { singular: 'Option', plural: 'Options' },
           admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
             condition: (_, sibling) => sibling?.type === 'single' || sibling?.type === 'multiple',
           },
           fields: [
@@ -210,8 +214,9 @@ export const Tests: CollectionConfig = {
         {
           name: 'accepted',
           type: 'array',
-          labels: { singular: 'Accepted answer', plural: 'Accepted answers' },
+          labels: { singular: 'Prihvaćen odgovor', plural: 'Prihvaćeni odgovori' },
           admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
             condition: (_, sibling) => sibling?.type === 'text',
             description: 'Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.',
           },
@@ -332,7 +337,7 @@ export const TestAttempts: CollectionConfig = {
     {
       name: 'events',
       type: 'array',
-      labels: { singular: 'Event', plural: 'Timeline' },
+      labels: { singular: 'Događaj', plural: 'Redosled' },
       admin: { readOnly: true, description: 'Šta je nadzor video, redom.' },
       fields: [
         { name: 'at', type: 'number', required: true },

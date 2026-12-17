@@ -8,7 +8,7 @@ import { anchorField, ctaField } from './shared';
  */
 export const CtaPanelBlock: Block = {
   slug: 'ctaPanel',
-  labels: { singular: 'Closing panel', plural: 'Closing panels' },
+  labels: { singular: 'Završna traka', plural: 'Završne trake' },
   fields: [
     { name: 'heading', type: 'textarea', localized: true, required: true },
     { name: 'lead', type: 'textarea', localized: true },

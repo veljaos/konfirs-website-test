@@ -18,6 +18,9 @@ export const CompareTwoBlock: Block = {
         {
           name: 'rows',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
+          },
           fields: [
             { name: 'key', type: 'text', required: true },
             { name: 'label', type: 'text', localized: true, required: true },
@@ -34,6 +37,9 @@ export const CompareTwoBlock: Block = {
         {
           name: 'lines',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
+          },
           fields: [
             { name: 'key', type: 'text', required: true },
             { name: 'text', type: 'text', localized: true, required: true },

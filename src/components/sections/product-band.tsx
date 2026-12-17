@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Asset } from '@/components/media/asset';
+import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { LiroLockup } from '@/components/shell/wordmark';
 import { Action } from './action';
@@ -20,6 +20,7 @@ export function ProductBand({
   lead,
   cta,
   assetCode,
+  assetMedia,
   anchor,
 }: {
   wordmark?: boolean;
@@ -27,6 +28,8 @@ export function ProductBand({
   lead?: string | null;
   cta?: LinkLike | null;
   assetCode?: string | null;
+  /** A picture chosen in the admin, which wins over the code. */
+  assetMedia?: Picture | null;
   anchor?: string | null;
 }) {
   return (
@@ -41,9 +44,9 @@ export function ProductBand({
             {lead ? <p className="text-lead max-w-[30rem]">{lead}</p> : null}
             <Action cta={cta} variant="onLight" size="hero" />
           </InView>
-          {assetCode ? (
+          {assetCode || assetMedia ? (
             <div className="flex min-w-0 flex-[1_1_440px] justify-center">
-              <Asset code={assetCode} alt="" />
+              <Asset code={assetCode ?? ''} media={assetMedia} alt="" />
             </div>
           ) : null}
         </div>

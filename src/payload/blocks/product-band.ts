@@ -7,13 +7,13 @@ import { anchorField, assetField, ctaField } from './shared';
  */
 export const ProductBandBlock: Block = {
   slug: 'productBand',
-  labels: { singular: 'Product band', plural: 'Product bands' },
+  labels: { singular: 'Traka proizvoda', plural: 'Trake proizvoda' },
   fields: [
-    { name: 'wordmark', type: 'checkbox', defaultValue: true, label: 'Show the Liro lockup' },
+    { name: 'wordmark', type: 'checkbox', defaultValue: true, label: 'Prikaži Liro znak' },
     { name: 'heading', type: 'textarea', localized: true, required: true },
     { name: 'lead', type: 'textarea', localized: true },
     ctaField('cta', 'Action'),
-    assetField('asset', 'Screen'),
+    ...assetField('asset', 'Ekran'),
     anchorField,
   ],
 };

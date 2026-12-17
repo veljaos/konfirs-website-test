@@ -1,7 +1,7 @@
 import { draftMode } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
-import { Asset } from '@/components/media/asset';
+import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { publicBlock } from '@/lib/blocks/placeholders';
@@ -114,7 +114,8 @@ async function RenderBlock({
       // background and carries its own alt text: it is the picture, not
       // decoration around it, so it keeps its text and is not hidden.
       const heroAsset = asText(block.asset);
-      const speaks = heroAsset ? asset(heroAsset).bleed === true : false;
+      const heroMedia = pictureOf(block.assetMedia);
+      const speaks = heroMedia ? true : heroAsset ? asset(heroAsset).bleed === true : false;
       return (
         <HeroBand
           label={asText(block.label)}
@@ -124,7 +125,14 @@ async function RenderBlock({
           secondary={action(block.secondaryCta)}
           reassurance={asText(block.reassurance)}
           media={
-            heroAsset ? <Asset code={heroAsset} priority {...(speaks ? {} : { alt: '' })} /> : null
+            heroAsset || heroMedia ? (
+              <Asset
+                code={heroAsset ?? ''}
+                media={heroMedia}
+                priority
+                {...(speaks ? {} : { alt: '' })}
+              />
+            ) : null
           }
           mediaDecorative={!speaks}
         />
@@ -141,6 +149,7 @@ async function RenderBlock({
           items={asArray(block.items).map((entry, position) => ({
             id: idOf(entry.id, position),
             asset: asText(entry.asset),
+            picture: pictureOf(entry.assetMedia),
             title: text(entry.title),
             text: asText(entry.text),
           }))}
@@ -158,6 +167,7 @@ async function RenderBlock({
           lead={asText(block.lead)}
           cta={link(block.cta)}
           assetCode={asText(block.asset)}
+          assetMedia={pictureOf(block.assetMedia)}
           anchor={anchor}
         />
       );
@@ -171,6 +181,7 @@ async function RenderBlock({
           items={asArray(block.items).map((entry, position) => ({
             id: idOf(entry.id, position),
             asset: asText(entry.asset),
+            picture: pictureOf(entry.assetMedia),
             when: asText(entry.when),
             who: asText(entry.who),
             tone: entry.tone === 'you' ? ('you' as const) : ('us' as const),
@@ -225,6 +236,9 @@ async function RenderBlock({
           assets={[block.asset, block.secondAsset, block.thirdAsset]
             .map((entry) => asText(entry))
             .filter((entry): entry is string => Boolean(entry))}
+          pictures={[block.assetMedia, block.secondAssetMedia, block.thirdAssetMedia]
+            .map((entry) => pictureOf(entry))
+            .filter((entry): entry is Picture => entry !== null)}
           side={block.side === 'left' ? 'left' : 'right'}
           anchor={anchor}
         />
@@ -259,6 +273,7 @@ async function RenderBlock({
           heading={asText(block.heading)}
           intro={asText(block.intro)}
           assetCode={asText(block.asset)}
+          assetMedia={pictureOf(block.assetMedia)}
           cards={asArray(block.cards).map((entry, position) => ({
             key: text(entry.key) || String(idOf(entry.id, position)),
             asset: asText(entry.asset),
@@ -309,6 +324,7 @@ async function RenderBlock({
           heading={asText(block.heading)}
           intro={asText(block.intro)}
           assetCode={asText(block.asset)}
+          assetMedia={pictureOf(block.assetMedia)}
           people={asArray(block.people).map((entry, position) => ({
             key: text(entry.key) || String(idOf(entry.id, position)),
             name: text(entry.name),
@@ -326,6 +342,7 @@ async function RenderBlock({
           heading={asText(block.heading)}
           intro={asText(block.intro)}
           assetCode={asText(block.asset)}
+          assetMedia={pictureOf(block.assetMedia)}
           cta={link(block.cta)}
           bullets={asTexts(block.bullets)}
           side={block.side === 'left' ? 'left' : 'right'}

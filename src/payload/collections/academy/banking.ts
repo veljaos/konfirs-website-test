@@ -125,12 +125,39 @@ export const Payments: CollectionConfig = {
   labels: { singular: 'Uplata', plural: 'Uplate' },
   admin: {
     group: 'Akademija',
-    useAsTitle: 'reference',
+    useAsTitle: 'title',
     defaultColumns: ['receivedOn', 'amount', 'payerName', 'reference', 'status', 'order'],
     description: 'Novac koji je stigao, i kom predračunu pripada.',
   },
   access: { read: editorOrAdmin, create: editorOrAdmin, update: editorOrAdmin, delete: adminOnly },
   fields: [
+    {
+      // A payment with no title read as "[Bez naziva]" in every list it
+      // appeared in, because its only name was a reference that is typed in
+      // last. This is what it is: how much, and when. Written rather than
+      // computed on read, because Payload will only title a document by a
+      // field it can sort and search.
+      name: 'title',
+      type: 'text',
+      label: 'Naziv',
+      index: true,
+      admin: { readOnly: true, position: 'sidebar' },
+      hooks: {
+        beforeChange: [
+          ({ siblingData }) => {
+            const row = siblingData as Record<string, unknown>;
+            const amount = Number(row.amount ?? 0);
+            const day = String(row.receivedOn ?? '').slice(0, 10);
+            const written = day ? day.split('-').reverse().join('.') : '';
+            if (!amount && !written) return 'Nova uplata';
+            const sum = new Intl.NumberFormat('sr-Latn-RS', {
+              minimumFractionDigits: 2,
+            }).format(amount);
+            return `${sum} RSD${written ? ` · ${written}.` : ''}`;
+          },
+        ],
+      },
+    },
     dayOnlyField({
       name: 'receivedOn',
       label: 'Datum uplate',

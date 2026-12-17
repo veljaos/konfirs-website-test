@@ -2,7 +2,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { Asset } from '@/components/media/asset';
+import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -30,6 +30,7 @@ export function ReportExample({
   heading,
   intro,
   assetCode,
+  assetMedia,
   cards,
   level = 2,
   anchor,
@@ -38,6 +39,8 @@ export function ReportExample({
   heading?: string | null;
   intro?: string | null;
   assetCode?: string | null;
+  /** A picture chosen in the admin, which wins over the code. */
+  assetMedia?: Picture | null;
   cards: ReportCard[];
   /** 1 when this section opens the page and carries its only h1. */
   level?: 1 | 2;
@@ -59,9 +62,9 @@ export function ReportExample({
         align="center"
         className="mb-10 md:mb-12"
       />
-      {assetCode ? (
+      {assetCode || assetMedia ? (
         <div className="mb-6 flex justify-center">
-          <Asset code={assetCode} />
+          <Asset code={assetCode ?? ''} media={assetMedia} />
         </div>
       ) : null}
       {cards.length ? (

@@ -99,7 +99,7 @@ export const Users: CollectionConfig = {
           ],
           admin: {
             description:
-              'Asked at enrolment. Serbian verbs agree with the person: “uspešno je završila” or “uspešno je završio”.',
+              'Pita se pri prijavi. Glagol se slaže sa osobom: „uspešno je završila” ili „uspešno je završio”.',
           },
         },
         {

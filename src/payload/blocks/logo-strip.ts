@@ -3,20 +3,23 @@ import { anchorField, headingFields, variantField } from './shared';
 
 export const LogoStrip: Block = {
   slug: 'logoStrip',
-  labels: { singular: 'Logos', plural: 'Logo strips' },
+  labels: { singular: 'Logotipi', plural: 'Trake sa logotipima' },
   fields: [
     variantField([
-      { label: 'One row, still', value: 'static' },
+      { label: 'Jedan red, nepokretan', value: 'static' },
       { label: 'Grid', value: 'grid' },
     ]),
     ...headingFields({ intro: false }),
     {
       name: 'logos',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 1,
       maxRows: 24,
       required: true,
-      labels: { singular: 'Logo', plural: 'Logos' },
+      labels: { singular: 'Logotip', plural: 'Logotipi' },
       fields: [
         { name: 'name', type: 'text', required: true },
         { name: 'image', type: 'upload', relationTo: 'media', required: true },

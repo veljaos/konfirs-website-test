@@ -22,7 +22,7 @@ import {
 import { coursePrice, orderable } from '@/lib/academy/pricing';
 import { isLocale } from '@/lib/i18n/locales';
 import { formatDate, formatMoney } from '@/lib/i18n/format';
-import { localePath } from '@/lib/i18n/paths';
+import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
@@ -31,6 +31,7 @@ import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
 import { calendarDay, dayStart } from '@/lib/time/day';
 import { documentKindOf } from '@/lib/academy/model';
+import { LeadForm } from '@/components/forms/lead-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -229,7 +230,25 @@ export default async function TrainingPage({
               </dl>
 
               <div className="mt-6">
-                {enrolment ? (
+                {course.comingSoon === true ? (
+                  // Published and not started: the page says so and takes an
+                  // address, rather than offering a button that opens nothing.
+                  <div className="flex flex-col gap-3">
+                    <Alert tone="info">
+                      <p>{t('comingSoon')}</p>
+                    </Alert>
+                    <LeadForm
+                      kind="academy-interest"
+                      site="akademija"
+                      fields={['message']}
+                      messageLabel={t('waitlistMessage')}
+                      submitLabel={t('waitlistSubmit')}
+                      whatHappensNext={t('waitlistNext')}
+                      sourceUrl={`/kursevi/${slug}`}
+                      privacyHref={privacyUrl('akademija', locale)}
+                    />
+                  </div>
+                ) : enrolment ? (
                   <Button asChild size="hero" block>
                     <Link href={openHref}>{t('enrolAgain')}</Link>
                   </Button>

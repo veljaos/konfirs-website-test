@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { Asset } from '@/components/media/asset';
+import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { SectionLabel } from '@/components/brand/product-mark';
 
@@ -18,6 +18,7 @@ export function ModuleSection({
   badge,
   bullets,
   assets,
+  pictures = [],
   side = 'right',
   anchor,
 }: {
@@ -27,6 +28,8 @@ export function ModuleSection({
   badge?: string | null;
   bullets?: string[];
   assets: string[];
+  /** Pictures chosen in the admin, drawn before the manifest's own. */
+  pictures?: Picture[];
   side?: 'left' | 'right';
   anchor?: string | null;
 }) {
@@ -67,8 +70,11 @@ export function ModuleSection({
             </ul>
           ) : null}
         </InView>
-        {assets.length ? (
+        {assets.length || pictures.length ? (
           <div className="flex min-w-0 flex-[1_1_480px] flex-wrap items-center justify-center gap-5">
+            {pictures.map((picture) => (
+              <Asset key={picture.url ?? ''} code="" media={picture} alt="" />
+            ))}
             {assets.map((code) => (
               <Asset key={code} code={code} alt="" />
             ))}

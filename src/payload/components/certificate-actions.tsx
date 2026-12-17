@@ -60,7 +60,7 @@ export function CertificateActions() {
           className="btn btn--style-secondary"
           disabled={busy || !reason.trim()}
           onClick={() =>
-            void call({ action: 'revoke', reason }, () => 'Revoked. Reload to see it.')
+            void call({ action: 'revoke', reason }, () => 'Poništeno. Osvežite stranu da vidite.')
           }
         >
           Revoke
@@ -70,7 +70,7 @@ export function CertificateActions() {
       <label
         style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', maxWidth: '36rem' }}
       >
-        <span>Reason for revoking, shown to nobody but kept with the record</span>
+        <span>Razlog poništenja: ne prikazuje se nikome, ali ostaje uz zapis</span>
         <input
           type="text"
           value={reason}

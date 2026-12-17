@@ -4,7 +4,7 @@ import { anchorField, assetField, ctaField, headingFields } from './shared';
 /** Two to four cards, each with a picture above its title. */
 export const ValueCardsBlock: Block = {
   slug: 'valueCards',
-  labels: { singular: 'Value cards', plural: 'Value cards' },
+  labels: { singular: 'Kartice sa vrednostima', plural: 'Kartice sa vrednostima' },
   fields: [
     ...headingFields(),
     {
@@ -20,11 +20,14 @@ export const ValueCardsBlock: Block = {
     {
       name: 'items',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 2,
       maxRows: 4,
       required: true,
       fields: [
-        assetField(),
+        ...assetField(),
         { name: 'title', type: 'text', localized: true, required: true },
         { name: 'text', type: 'textarea', localized: true },
       ],

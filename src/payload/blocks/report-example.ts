@@ -9,18 +9,21 @@ import { anchorField, assetField, headingFields } from './shared';
  */
 export const ReportExampleBlock: Block = {
   slug: 'reportExample',
-  labels: { singular: 'Report example', plural: 'Report examples' },
+  labels: { singular: 'Primer izveštaja', plural: 'Primeri izveštaja' },
   fields: [
     ...headingFields(),
-    assetField('asset', 'The report itself'),
+    ...assetField('asset', 'Sam izveštaj'),
     {
       name: 'cards',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 1,
       maxRows: 2,
       fields: [
         { name: 'key', type: 'text', required: true },
-        assetField(),
+        ...assetField(),
         { name: 'title', type: 'text', localized: true, required: true },
         { name: 'text', type: 'textarea', localized: true },
         { name: 'forWhom', type: 'textarea', localized: true },
@@ -29,8 +32,7 @@ export const ReportExampleBlock: Block = {
           name: 'demoUrl',
           type: 'text',
           admin: {
-            description:
-              'The public demo address. While this is empty the button is not shown at all.',
+            description: 'Adresa javnog prikaza. Dok je prazna, dugme se uopšte ne prikazuje.',
           },
         },
       ],

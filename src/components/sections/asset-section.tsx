@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { Asset } from '@/components/media/asset';
+import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { Action } from './action';
 import { Section, SectionHeading } from './section';
@@ -13,6 +13,7 @@ export function AssetSection({
   heading,
   intro,
   assetCode,
+  assetMedia,
   cta,
   bullets,
   side = 'right',
@@ -22,6 +23,8 @@ export function AssetSection({
   heading?: string | null;
   intro?: string | null;
   assetCode?: string | null;
+  /** A picture chosen in the admin, which wins over the code. */
+  assetMedia?: Picture | null;
   cta?: LinkLike | null;
   bullets?: string[];
   side?: 'left' | 'right';
@@ -56,9 +59,9 @@ export function AssetSection({
           ) : null}
           <Action cta={cta} />
         </InView>
-        {assetCode ? (
+        {assetCode || assetMedia ? (
           <div className="flex min-w-0 flex-[1_1_440px] justify-center">
-            <Asset code={assetCode} />
+            <Asset code={assetCode ?? ''} media={assetMedia} />
           </div>
         ) : null}
       </div>

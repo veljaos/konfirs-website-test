@@ -49,7 +49,10 @@ export const Calculators: CollectionConfig = {
       type: 'array',
       labels: { singular: 'Pretpostavka', plural: 'Pretpostavke' },
       fields: [{ name: 'text', type: 'text', localized: true, required: true }],
-      admin: { description: 'Šta rezultat uzima zdravo za gotovo. Stoji ispod rezultata.' },
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+        description: 'Šta rezultat uzima zdravo za gotovo. Stoji ispod rezultata.',
+      },
     },
     {
       name: 'parametersByYear',

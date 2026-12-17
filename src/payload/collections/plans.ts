@@ -40,6 +40,9 @@ export const Plans: CollectionConfig = {
     {
       name: 'features',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       labels: { singular: 'Šta je uključeno', plural: 'Šta je uključeno' },
       fields: [{ name: 'item', type: 'text', localized: true, required: true }],
     },

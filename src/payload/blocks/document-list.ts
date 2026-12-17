@@ -3,11 +3,11 @@ import { anchorField, headingFields, variantField } from './shared';
 
 export const DocumentList: Block = {
   slug: 'documentList',
-  labels: { singular: 'Documents', plural: 'Document lists' },
+  labels: { singular: 'Dokumenti', plural: 'Spiskovi dokumenata' },
   fields: [
     variantField([
-      { label: 'List', value: 'list' },
-      { label: 'Cards', value: 'cards' },
+      { label: 'Spisak', value: 'list' },
+      { label: 'Kartice', value: 'cards' },
     ]),
     ...headingFields(),
     {
@@ -18,8 +18,8 @@ export const DocumentList: Block = {
       type: 'select',
       defaultValue: 'manual',
       options: [
-        { label: 'The documents I pick', value: 'manual' },
-        { label: 'Everything in a category', value: 'category' },
+        { label: 'Dokumenti koje izaberem', value: 'manual' },
+        { label: 'Sve iz jedne kategorije', value: 'category' },
       ],
     },
     {

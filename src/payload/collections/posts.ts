@@ -5,6 +5,7 @@ import { placeholderField, seoField, siteField, slugField, validityFields } from
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
+import { noPlaceholderWhenPublished } from '../hooks/publish-guards';
 
 /**
  * An article. Rule 5 of the acceptance list applies here above all: author,
@@ -17,7 +18,7 @@ export const Posts: CollectionConfig = {
   admin: {
     group: 'Sadržaj',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'site', 'category', 'publishedAt', '_status'],
+    defaultColumns: ['title', 'site', 'category', 'publishedAt', '_status', 'placeholderNote'],
     livePreview: {
       url: ({ data }) =>
         `/api/preview?collection=posts&slug=${encodeURIComponent(String(data?.slug ?? ''))}&site=${String(data?.site ?? 'www')}`,
@@ -32,7 +33,7 @@ export const Posts: CollectionConfig = {
     readVersions: editorForTheirSites,
   },
   hooks: {
-    beforeValidate: [uniqueSlugPerSiteAndLocale('posts')],
+    beforeValidate: [uniqueSlugPerSiteAndLocale('posts'), noPlaceholderWhenPublished],
     afterChange: [revalidateAfterChange('posts'), indexOnChange],
     afterDelete: [revalidateAfterDelete('posts'), dropFromIndex],
   },
@@ -75,8 +76,7 @@ export const Posts: CollectionConfig = {
           type: 'text',
           localized: true,
           admin: {
-            description:
-              'Shown in the banner. "Važi za 2027." Leave empty to derive it from the dates.',
+            description: 'Stoji na traci. „Važi za 2027.” Prazno, izvodi se iz datuma.',
           },
         },
       ],
@@ -96,12 +96,18 @@ export const Posts: CollectionConfig = {
         {
           name: 'tags',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
+          },
           fields: [{ name: 'tag', type: 'text', localized: true, required: true }],
         },
         { name: 'relatedPosts', type: 'relationship', relationTo: 'posts', hasMany: true },
         {
           name: 'crossSiteLinks',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#LinkRow' },
+          },
           labels: { singular: 'Link na drugi sajt', plural: 'Linkovi na druge sajtove' },
           fields: [
             {
@@ -152,6 +158,9 @@ export const Posts: CollectionConfig = {
     {
       name: 'faq',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#QuestionRow' },
+      },
       labels: { singular: 'Pitanje', plural: 'Pitanja' },
       fields: [
         { name: 'question', type: 'text', localized: true, required: true },

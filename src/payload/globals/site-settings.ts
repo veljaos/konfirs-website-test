@@ -35,7 +35,10 @@ export const SiteSettings: GlobalConfig = {
       name: 'sites',
       type: 'array',
       labels: { singular: 'Sajt', plural: 'Sajtovi' },
-      admin: { initCollapsed: true },
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#SiteRow' },
+        initCollapsed: true,
+      },
       fields: [
         {
           name: 'site',
@@ -47,6 +50,9 @@ export const SiteSettings: GlobalConfig = {
         {
           name: 'nav',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#LinkRow' },
+          },
           label: 'Navigacija u zaglavlju',
           maxRows: 7,
           ...navItem,
@@ -54,6 +60,9 @@ export const SiteSettings: GlobalConfig = {
         {
           name: 'footerColumns',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#LinkRow' },
+          },
           label: 'Kolone u futeru',
           maxRows: 4,
           fields: [
@@ -81,6 +90,9 @@ export const SiteSettings: GlobalConfig = {
         {
           name: 'social',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#LinkRow' },
+          },
           maxRows: 5,
           fields: [
             {

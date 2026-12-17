@@ -165,7 +165,9 @@ export const programme = cache(
         collection: 'courseModules',
         where: { course: { equals: courseId } },
         locale,
-        sort: 'order',
+        // `_order` is what dragging a row in the admin writes; `order` is
+        // the number rows carried before that and is the tie-break.
+        sort: ['_order', 'order'],
         limit: 100,
         depth: 0,
         overrideAccess: true,
@@ -176,7 +178,9 @@ export const programme = cache(
           and: [{ course: { equals: courseId } }, ...(await publishedWhere())],
         },
         locale,
-        sort: 'order',
+        // `_order` is what dragging a row in the admin writes; `order` is
+        // the number rows carried before that and is the tie-break.
+        sort: ['_order', 'order'],
         limit: 300,
         depth: 0,
         draft,

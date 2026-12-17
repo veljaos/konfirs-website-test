@@ -8,7 +8,7 @@ import { anchorField, assetField } from './shared';
  */
 export const ModuleSectionBlock: Block = {
   slug: 'moduleSection',
-  labels: { singular: 'Module', plural: 'Modules' },
+  labels: { singular: 'Celina', plural: 'Celine' },
   fields: [
     { name: 'label', type: 'text', localized: true },
     { name: 'heading', type: 'textarea', localized: true, required: true },
@@ -17,23 +17,26 @@ export const ModuleSectionBlock: Block = {
       name: 'badge',
       type: 'text',
       localized: true,
-      admin: { description: 'A short word beside the heading, for example "uskoro".' },
+      admin: { description: 'Kratka reč pored naslova, na primer „uskoro”.' },
     },
     {
       name: 'bullets',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       fields: [{ name: 'text', type: 'text', localized: true, required: true }],
     },
-    assetField('asset', 'Main screen'),
-    assetField('secondAsset', 'A second screen, if the module has one'),
-    assetField('thirdAsset', 'A third screen, if the module has one'),
+    ...assetField('asset', 'Glavni ekran'),
+    ...assetField('secondAsset', 'Drugi ekran, ako ga celina ima'),
+    ...assetField('thirdAsset', 'Treći ekran, ako ga celina ima'),
     {
       name: 'side',
       type: 'select',
       defaultValue: 'right',
       options: [
-        { label: 'Screen on the right', value: 'right' },
-        { label: 'Screen on the left', value: 'left' },
+        { label: 'Ekran desno', value: 'right' },
+        { label: 'Ekran levo', value: 'left' },
       ],
     },
     anchorField,

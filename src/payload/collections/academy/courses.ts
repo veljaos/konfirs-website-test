@@ -20,6 +20,7 @@ import { lessonRead, staffFieldOnly } from '../../access/academy';
 import { uniqueSlugPerSiteAndLocale } from '../../hooks/unique-slug';
 import { notifyWaitlist } from '../../hooks/academy-waitlist';
 import { lessonPublishGuard } from '../../hooks/lesson-publish-guard';
+import { noPlaceholderWhenPublished, trainingNeedsALesson } from '../../hooks/publish-guards';
 
 /** The one place a training's lessons are gated, so the rule reads once. */
 const sampleField: Field = {
@@ -59,7 +60,14 @@ export const Courses: CollectionConfig = {
     update: editorOrAdmin,
     delete: editorOrAdmin,
   },
-  hooks: { beforeValidate: [uniqueSlugPerSiteAndLocale('courses')], afterChange: [notifyWaitlist] },
+  hooks: {
+    beforeValidate: [
+      uniqueSlugPerSiteAndLocale('courses'),
+      noPlaceholderWhenPublished,
+      trainingNeedsALesson,
+    ],
+    afterChange: [notifyWaitlist],
+  },
   fields: [
     siteField({ defaultValue: 'akademija' }),
     slugField(),
@@ -108,11 +116,12 @@ export const Courses: CollectionConfig = {
               name: 'outcomes',
               type: 'array',
               labels: {
-                singular: 'What You will be able to do',
-                plural: 'What You will be able to do',
+                singular: 'Šta ćete umeti',
+                plural: 'Šta ćete umeti',
               },
               fields: [{ name: 'text', type: 'text', required: true, localized: true }],
               admin: {
+                components: { RowLabel: '@/payload/components/row-label#TextRow' },
                 description: 'Po jedan red. Napisano kao nešto što polaznik posle ume da uradi.',
               },
             },
@@ -140,9 +149,12 @@ export const Courses: CollectionConfig = {
             {
               name: 'topics',
               type: 'array',
-              labels: { singular: 'Topic', plural: 'Topics' },
+              labels: { singular: 'Tema', plural: 'Teme' },
               fields: [{ name: 'text', type: 'text', required: true, localized: true }],
-              admin: { description: 'Štampa se na sertifikatu kao ono što je obuka obuhvatila.' },
+              admin: {
+                components: { RowLabel: '@/payload/components/row-label#TextRow' },
+                description: 'Štampa se na sertifikatu kao ono što je obuka obuhvatila.',
+              },
             },
           ],
         },
@@ -292,6 +304,17 @@ export const Courses: CollectionConfig = {
               },
             },
             {
+              name: 'comingSoon',
+              type: 'checkbox',
+              defaultValue: false,
+              label: 'Uskoro, sa listom čekanja',
+              admin: {
+                position: 'sidebar',
+                description:
+                  'Uključeno, obuka sme da se objavi i bez ijedne lekcije: strana onda nosi „Javite mi kada počne” umesto prijave. Isključite je kada objavite prvu lekciju.',
+              },
+            },
+            {
               name: 'documentKind',
               type: 'select',
               required: true,
@@ -319,6 +342,7 @@ export const Courses: CollectionConfig = {
  */
 export const CourseModules: CollectionConfig = {
   slug: 'courseModules',
+  orderable: true,
   labels: { singular: 'Modul', plural: 'Moduli' },
   admin: {
     group: 'Akademija',
@@ -333,9 +357,12 @@ export const CourseModules: CollectionConfig = {
     {
       name: 'order',
       type: 'number',
-      required: true,
       defaultValue: 1,
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.',
+      },
     },
     { name: 'summary', type: 'textarea', localized: true },
   ],
@@ -352,6 +379,10 @@ export const CourseModules: CollectionConfig = {
  */
 export const Lessons: CollectionConfig = {
   slug: 'lessons',
+  // Drag a lesson where it belongs, instead of typing numbers into twenty
+  // rows to put one in the middle. Payload keeps the order in `_order` with
+  // fractional indexing, so moving one row rewrites one row.
+  orderable: true,
   labels: { singular: 'Lekcija', plural: 'Lekcije' },
   admin: {
     group: 'Akademija',
@@ -388,9 +419,12 @@ export const Lessons: CollectionConfig = {
     {
       name: 'order',
       type: 'number',
-      required: true,
       defaultValue: 1,
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.',
+      },
     },
     { name: 'summary', type: 'textarea', localized: true },
     {

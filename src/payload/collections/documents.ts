@@ -73,6 +73,9 @@ export const Documents: CollectionConfig = {
     {
       name: 'tags',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       fields: [{ name: 'tag', type: 'text', localized: true, required: true }],
     },
     {
@@ -89,7 +92,7 @@ export const Documents: CollectionConfig = {
           type: 'text',
           admin: {
             description:
-              "The document engine's type key, such as act.decision or contract.standard. " +
+              'Oznaka vrste u pogonu za dokumente, na primer act.decision ili contract.standard. ' +
               'Copy it from the catalogue (pnpm folio:types); a key the engine does not know ' +
               'is refused when the document is drawn.',
           },
@@ -116,6 +119,7 @@ export const Documents: CollectionConfig = {
           type: 'array',
           label: 'Polja koja posetilac popunjava',
           admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
             description: 'Svako postaje polje na strani. U telu dokumenta se poziva kao {{name}}.',
           },
           fields: [
@@ -142,6 +146,7 @@ export const Documents: CollectionConfig = {
           type: 'array',
           label: 'Sam dokument',
           admin: {
+            components: { RowLabel: '@/payload/components/row-label#CardRow' },
             description:
               'Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad.',
           },

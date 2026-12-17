@@ -39,8 +39,30 @@ function readSvg(file: string): string {
   return svg;
 }
 
+/**
+ * A picture chosen in the admin, as the page needs it.
+ *
+ * `media` is an uploaded file with its own alt text; `code` names a file in
+ * the design manifest. Both may be set, and the chosen one wins: a page
+ * built before the picker existed keeps drawing its code.
+ */
+export interface Picture {
+  url?: string | null;
+  alt?: string | null;
+  width?: number | null;
+  height?: number | null;
+}
+
+/** The uploaded picture of a block's field, where one was chosen. */
+export function pictureOf(value: unknown): Picture | null {
+  if (!value || typeof value !== 'object') return null;
+  const row = value as Record<string, unknown>;
+  return typeof row.url === 'string' && row.url ? (row as Picture) : null;
+}
+
 export function Asset({
   code,
+  media,
   className,
   priority = false,
   /** Override the alt text, or pass '' for a drawing that says nothing. */
@@ -53,11 +75,34 @@ export function Asset({
   fit = false,
 }: {
   code: string;
+  /** A picture chosen from the library, which wins over the code. */
+  media?: Picture | null;
   className?: string;
   priority?: boolean;
   alt?: string;
   fit?: boolean;
 }) {
+  // What an editor chose comes first. The manifest code is what the design
+  // package delivered, and it stays as the fallback and as the advanced way
+  // to put a drawing on a page.
+  const chosen = pictureOf(media);
+  if (chosen?.url) {
+    const width = Number(chosen.width ?? 0) || 1200;
+    const height = Number(chosen.height ?? 0) || 800;
+    return (
+      <Image
+        src={chosen.url}
+        alt={alt ?? chosen.alt ?? ''}
+        width={width}
+        height={height}
+        sizes={`(max-width: ${String(width)}px) 100vw, ${String(width)}px`}
+        {...(priority ? { priority: true } : { loading: 'lazy' as const })}
+        className={cn(fit ? 'h-full w-full object-contain' : 'block h-auto w-full', className)}
+        style={fit ? undefined : { maxWidth: width }}
+      />
+    );
+  }
+
   const entry = asset(code);
   const label = alt ?? entry.alt;
 

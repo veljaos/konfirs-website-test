@@ -16,7 +16,7 @@ export function siteField(options: { required?: boolean; defaultValue?: string }
     options: SITE_KEYS.map((key) => ({ label: SITES[key].name, value: key })),
     admin: {
       position: 'sidebar',
-      description: 'Which host this document belongs to.',
+      description: 'Kom sajtu ovaj zapis pripada.',
     },
   };
 }
@@ -35,7 +35,7 @@ export function slugField(from = 'title'): Field {
     index: true,
     admin: {
       position: 'sidebar',
-      description: 'The last part of the address. Lower case, words joined by hyphens.',
+      description: 'Poslednji deo adrese. Mala slova, reči spojene crticama.',
     },
     hooks: {
       beforeValidate: [
@@ -54,8 +54,8 @@ export function seoField(): Field {
   return {
     name: 'seo',
     type: 'group',
-    label: 'Search engines',
-    admin: { description: 'Left empty, the title and the first paragraph are used.' },
+    label: 'Pretraživači',
+    admin: { description: 'Prazno, uzimaju se naslov i prvi pasus.' },
     fields: [
       { name: 'title', type: 'text', localized: true, maxLength: 70 },
       { name: 'description', type: 'textarea', localized: true, maxLength: 180 },
@@ -63,7 +63,7 @@ export function seoField(): Field {
         name: 'noindex',
         type: 'checkbox',
         defaultValue: false,
-        label: 'Keep this page out of search engines',
+        label: 'Ne nudi ovu stranu pretraživačima',
       },
       { name: 'ogImage', type: 'upload', relationTo: 'media' },
     ],
@@ -79,9 +79,9 @@ export function accessField(defaultValue: (typeof ACCESS_LEVELS)[number] = 'publ
     defaultValue,
     index: true,
     options: [
-      { label: 'Open to everyone', value: 'public' },
-      { label: 'Needs an account', value: 'email' },
-      { label: 'Needs a subscription', value: 'subscription' },
+      { label: 'Otvoreno svima', value: 'public' },
+      { label: 'Traži nalog', value: 'email' },
+      { label: 'Traži pretplatu', value: 'subscription' },
     ],
     admin: { position: 'sidebar' },
   };
@@ -115,9 +115,19 @@ export function placeholderField(): Field {
   return {
     name: 'placeholderNote',
     type: 'text',
+    label: 'Napomena: tekst još nije potvrđen',
     admin: {
       position: 'sidebar',
-      description: 'Seeded copy is marked [PLACEHOLDER] here. Clear it once the copy is real.',
+      components: { Cell: '@/payload/components/placeholder-cell#PlaceholderCell' },
+      // Shown only while it is filled. An empty field with a long warning
+      // under it stood on every page, including the ones that were finished
+      // long ago, which taught everybody to ignore it.
+      condition: (_data, siblingData) =>
+        typeof (siblingData as { placeholderNote?: unknown } | undefined)?.placeholderNote ===
+          'string' &&
+        String((siblingData as { placeholderNote?: unknown }).placeholderNote).trim() !== '',
+      description:
+        'Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.',
     },
   };
 }

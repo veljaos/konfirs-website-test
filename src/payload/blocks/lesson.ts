@@ -20,13 +20,13 @@ function captionField(): Field {
     name: 'caption',
     type: 'text',
     localized: true,
-    admin: { description: 'Shown under it. Leave empty if the picture says it itself.' },
+    admin: { description: 'Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.' },
   };
 }
 
 export const LessonText: Block = {
   slug: 'lessonText',
-  labels: { singular: 'Text', plural: 'Text' },
+  labels: { singular: 'Tekst', plural: 'Tekst' },
   interfaceName: 'LessonTextBlock',
   fields: [
     {
@@ -34,7 +34,7 @@ export const LessonText: Block = {
       type: 'richText',
       required: true,
       localized: true,
-      admin: { description: 'Headings, lists and tables. The body of the lesson.' },
+      admin: { description: 'Naslovi, spiskovi i tabele. Telo lekcije.' },
     },
   ],
 };
@@ -52,7 +52,7 @@ export const LessonNote: Block = {
       options: [
         { label: 'Info', value: 'info' },
         { label: 'Warning', value: 'warning' },
-        { label: 'Example', value: 'example' },
+        { label: 'Primer', value: 'example' },
       ],
     },
     { name: 'title', type: 'text', localized: true },
@@ -62,12 +62,15 @@ export const LessonNote: Block = {
 
 export const LessonImage: Block = {
   slug: 'lessonImage',
-  labels: { singular: 'Image or gallery', plural: 'Images' },
+  labels: { singular: 'Slika ili galerija', plural: 'Slike' },
   interfaceName: 'LessonImageBlock',
   fields: [
     {
       name: 'items',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 1,
       maxRows: 8,
       required: true,
@@ -78,7 +81,7 @@ export const LessonImage: Block = {
           name: 'alt',
           type: 'text',
           localized: true,
-          admin: { description: 'What the picture shows, for a reader who cannot see it.' },
+          admin: { description: 'Šta slika prikazuje, za onoga ko je ne vidi.' },
         },
       ],
     },
@@ -88,8 +91,8 @@ export const LessonImage: Block = {
       required: true,
       defaultValue: 'single',
       options: [
-        { label: 'One, full width', value: 'single' },
-        { label: 'Side by side', value: 'grid' },
+        { label: 'Jedna, preko cele širine', value: 'single' },
+        { label: 'Jedna pored druge', value: 'grid' },
       ],
     },
   ],
@@ -97,7 +100,7 @@ export const LessonImage: Block = {
 
 export const LessonAnimation: Block = {
   slug: 'lessonAnimation',
-  labels: { singular: 'Animation', plural: 'Animations' },
+  labels: { singular: 'Animacija', plural: 'Animacije' },
   interfaceName: 'LessonAnimationBlock',
   admin: {
     // The hint is here because the three formats behave differently and an
@@ -113,7 +116,7 @@ export const LessonAnimation: Block = {
       options: [
         { label: 'Lottie (.json)', value: 'lottie' },
         { label: 'Rive (.riv)', value: 'rive' },
-        { label: 'Looping video (.mp4 or .webm)', value: 'video' },
+        { label: 'Snimak u petlji (.mp4 ili .webm)', value: 'video' },
       ],
     },
     {
@@ -123,7 +126,7 @@ export const LessonAnimation: Block = {
       required: true,
       admin: {
         description:
-          'The animation itself. Lottie and Rive play inline; a video loops with no sound and no controls.',
+          'Sama animacija. Lottie i Rive se puštaju u strani; snimak ide u petlji, bez zvuka i bez dugmadi.',
       },
     },
     {
@@ -132,7 +135,7 @@ export const LessonAnimation: Block = {
       relationTo: 'media',
       admin: {
         description:
-          'A still frame. Shown while the animation loads and instead of it when the reader has asked their system for less motion.',
+          'Nepokretna slika. Stoji dok se animacija učitava, i umesto nje kada je čitalac tražio od svog uređaja manje pokreta.',
       },
     },
     {
@@ -142,7 +145,7 @@ export const LessonAnimation: Block = {
       localized: true,
       admin: {
         description:
-          'What the animation shows. Required: it is the only text a screen reader gets.',
+          'Šta animacija prikazuje. Obavezno: to je jedini tekst koji čitač ekrana dobije.',
       },
     },
     captionField(),
@@ -150,7 +153,7 @@ export const LessonAnimation: Block = {
       name: 'loop',
       type: 'checkbox',
       defaultValue: true,
-      admin: { description: 'Off plays it once, with a button to play it again.' },
+      admin: { description: 'Isključeno je pušta jednom, uz dugme da se pusti ponovo.' },
     },
   ],
 };
@@ -166,7 +169,7 @@ export const LessonVideo: Block = {
       required: true,
       admin: {
         description:
-          'The id in the video library. Uploading from here fills it in; it can also be pasted.',
+          'Oznaka u video biblioteci. Otpremanje odavde je upisuje samo, a može i da se nalepi.',
       },
     },
     { name: 'title', type: 'text', localized: true },
@@ -174,11 +177,14 @@ export const LessonVideo: Block = {
       name: 'durationSeconds',
       type: 'number',
       min: 0,
-      admin: { description: 'Used for the progress figure. Filled in by the upload.' },
+      admin: { description: 'Koristi se za procenat napretka. Upisuje ga otpremanje.' },
     },
     {
       name: 'chapters',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       labels: { singular: 'Chapter', plural: 'Chapters' },
       fields: [
         {
@@ -186,7 +192,7 @@ export const LessonVideo: Block = {
           type: 'number',
           required: true,
           min: 0,
-          admin: { description: 'Seconds from the start.' },
+          admin: { description: 'Sekundi od početka.' },
         },
         { name: 'title', type: 'text', required: true, localized: true },
       ],
@@ -197,7 +203,7 @@ export const LessonVideo: Block = {
       localized: true,
       admin: {
         description:
-          'The spoken text, written out. It is shown under the player and it is what search finds.',
+          'Izgovoreni tekst, ispisan. Stoji ispod plejera i po njemu pretraga pronalazi lekciju.',
       },
     },
     {
@@ -206,7 +212,7 @@ export const LessonVideo: Block = {
       defaultValue: true,
       admin: {
         description:
-          'On, the lesson counts as done when this video is watched to ninety per cent. Off, the reader marks the lesson done themselves.',
+          'Uključeno, lekcija je završena kada se snimak odgleda do devedeset odsto. Isključeno, polaznik je sam označava kao završenu.',
       },
     },
   ],
@@ -214,7 +220,7 @@ export const LessonVideo: Block = {
 
 export const LessonFile: Block = {
   slug: 'lessonFile',
-  labels: { singular: 'File to download', plural: 'Files' },
+  labels: { singular: 'Fajl za preuzimanje', plural: 'Fajlovi' },
   interfaceName: 'LessonFileBlock',
   fields: [
     { name: 'file', type: 'upload', relationTo: 'academyFiles', required: true },
@@ -225,7 +231,7 @@ export const LessonFile: Block = {
 
 export const LessonCheck: Block = {
   slug: 'lessonCheck',
-  labels: { singular: 'Check', plural: 'Checks' },
+  labels: { singular: 'Provera razumevanja', plural: 'Provere razumevanja' },
   interfaceName: 'LessonCheckBlock',
   admin: { group: 'Interactive' },
   fields: [
@@ -235,7 +241,7 @@ export const LessonCheck: Block = {
       required: true,
       localized: true,
       admin: {
-        description: 'A question to think about. It is not graded and nothing is recorded.',
+        description: 'Pitanje za razmišljanje. Ne ocenjuje se i ništa se ne beleži.',
       },
     },
     {
@@ -244,13 +250,16 @@ export const LessonCheck: Block = {
       required: true,
       defaultValue: 'single',
       options: [
-        { label: 'One right answer', value: 'single' },
-        { label: 'Several right answers', value: 'multiple' },
+        { label: 'Jedan tačan odgovor', value: 'single' },
+        { label: 'Više tačnih odgovora', value: 'multiple' },
       ],
     },
     {
       name: 'options',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       minRows: 2,
       required: true,
       fields: [
@@ -260,7 +269,7 @@ export const LessonCheck: Block = {
           name: 'feedback',
           type: 'text',
           localized: true,
-          admin: { description: 'Shown the moment this answer is chosen.' },
+          admin: { description: 'Prikazuje se čim se izabere ovaj odgovor.' },
         },
       ],
     },
@@ -277,6 +286,9 @@ export const LessonFlashcards: Block = {
     {
       name: 'cards',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 1,
       required: true,
       fields: [
@@ -330,7 +342,7 @@ export const LessonEmbed: Block = {
 
 export const LessonLiveSession: Block = {
   slug: 'lessonLiveSession',
-  labels: { singular: 'Live session', plural: 'Live sessions' },
+  labels: { singular: 'Živa sesija', plural: 'Žive sesije' },
   interfaceName: 'LessonLiveSessionBlock',
   fields: [
     {
@@ -340,14 +352,14 @@ export const LessonLiveSession: Block = {
       required: true,
       admin: {
         description:
-          'The session this lesson is about. The join link lives on it, and so does the attendance list.',
+          'Sesija o kojoj je lekcija. Na njoj stoji veza za priključenje i spisak prisutnih.',
       },
     },
     {
       name: 'note',
       type: 'textarea',
       localized: true,
-      admin: { description: 'What to prepare, what to bring.' },
+      admin: { description: 'Šta pripremiti i šta poneti.' },
     },
   ],
 };

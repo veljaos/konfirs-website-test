@@ -7,11 +7,11 @@ import { anchorField, headingFields, variantField } from './shared';
  */
 export const KbList: Block = {
   slug: 'kbList',
-  labels: { singular: 'Knowledge base', plural: 'Knowledge base lists' },
+  labels: { singular: 'Baza znanja', plural: 'Spiskovi iz baze znanja' },
   fields: [
     variantField([
-      { label: 'The latest', value: 'latest' },
-      { label: 'By topic', value: 'topic' },
+      { label: 'Najnovije', value: 'latest' },
+      { label: 'Po temi', value: 'topic' },
     ]),
     ...headingFields(),
     {

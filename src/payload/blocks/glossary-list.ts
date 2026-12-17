@@ -3,18 +3,18 @@ import { anchorField, headingFields, variantField } from './shared';
 
 export const GlossaryList: Block = {
   slug: 'glossaryList',
-  labels: { singular: 'Glossary', plural: 'Glossary lists' },
+  labels: { singular: 'Rečnik pojmova', plural: 'Spiskovi pojmova' },
   fields: [
     variantField([
-      { label: 'By letter', value: 'alphabet' },
-      { label: 'Compact list', value: 'compact' },
+      { label: 'Po slovu', value: 'alphabet' },
+      { label: 'Zbijen spisak', value: 'compact' },
     ]),
     ...headingFields(),
     {
       name: 'limit',
       type: 'number',
       defaultValue: 0,
-      admin: { description: '0 means all of them.' },
+      admin: { description: 'Nula znači sve.' },
     },
     anchorField,
   ],

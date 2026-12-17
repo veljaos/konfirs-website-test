@@ -20,7 +20,7 @@ export const Authors: CollectionConfig = {
       name: 'title',
       type: 'text',
       localized: true,
-      admin: { description: 'What they do here. "Vlasnik i ovlašćeni računovođa".' },
+      admin: { description: 'Čime se bavi. „Vlasnik i ovlašćeni računovođa”.' },
     },
     {
       name: 'answerTitle',
@@ -34,6 +34,9 @@ export const Authors: CollectionConfig = {
     {
       name: 'licenses',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       labels: { singular: 'Licenca', plural: 'Licence' },
       fields: [
         { name: 'name', type: 'text', required: true },

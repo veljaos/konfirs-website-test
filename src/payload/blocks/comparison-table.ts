@@ -10,13 +10,16 @@ export const ComparisonTable: Block = {
   labels: { singular: 'Comparison', plural: 'Comparisons' },
   fields: [
     variantField([
-      { label: 'Us and one other', value: 'twoColumn' },
+      { label: 'Mi i još jedan', value: 'twoColumn' },
       { label: 'Several', value: 'multiColumn' },
     ]),
     ...headingFields(),
     {
       name: 'columns',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 2,
       maxRows: 5,
       required: true,
@@ -29,9 +32,12 @@ export const ComparisonTable: Block = {
     {
       name: 'rows',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+      },
       minRows: 1,
       required: true,
-      labels: { singular: 'Row', plural: 'Rows' },
+      labels: { singular: 'Red', plural: 'Redovi' },
       fields: [
         { name: 'label', type: 'text', localized: true, required: true },
         {
@@ -47,10 +53,10 @@ export const ComparisonTable: Block = {
               defaultValue: 'neutral',
               options: [
                 { label: 'Neutral', value: 'neutral' },
-                { label: 'In our favour', value: 'good' },
-                { label: 'Against us', value: 'bad' },
+                { label: 'U našu korist', value: 'good' },
+                { label: 'Protiv nas', value: 'bad' },
               ],
-              admin: { description: 'Colour is never the only signal; a word is shown too.' },
+              admin: { description: 'Boja nikada nije jedini znak: uz nju stoji i reč.' },
             },
           ],
         },
@@ -60,7 +66,7 @@ export const ComparisonTable: Block = {
       name: 'note',
       type: 'textarea',
       localized: true,
-      admin: { description: 'When this was checked, and against which plan of theirs.' },
+      admin: { description: 'Kada je provereno i prema kom njihovom paketu.' },
     },
     anchorField,
   ],

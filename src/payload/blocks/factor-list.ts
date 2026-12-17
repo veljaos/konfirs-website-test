@@ -4,7 +4,7 @@ import { anchorField, ctaField, headingFields } from './shared';
 /** A heading and an action on one side, numbered factors on the other. */
 export const FactorListBlock: Block = {
   slug: 'factorList',
-  labels: { singular: 'Factor list', plural: 'Factor lists' },
+  labels: { singular: 'Spisak činilaca', plural: 'Spiskovi činilaca' },
   fields: [
     ...headingFields(),
     ctaField('cta', 'Action'),
@@ -12,6 +12,9 @@ export const FactorListBlock: Block = {
     {
       name: 'items',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 2,
       required: true,
       fields: [

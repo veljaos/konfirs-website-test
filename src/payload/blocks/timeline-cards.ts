@@ -7,17 +7,20 @@ import { anchorField, assetField, headingFields } from './shared';
  */
 export const TimelineCardsBlock: Block = {
   slug: 'timelineCards',
-  labels: { singular: 'Timeline cards', plural: 'Timeline cards' },
+  labels: { singular: 'Kartice redosleda', plural: 'Kartice redosleda' },
   fields: [
     ...headingFields(),
     {
       name: 'items',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 2,
       maxRows: 4,
       required: true,
       fields: [
-        assetField(),
+        ...assetField(),
         {
           name: 'when',
           type: 'text',
@@ -28,17 +31,17 @@ export const TimelineCardsBlock: Block = {
           name: 'who',
           type: 'text',
           localized: true,
-          admin: { description: 'Who does it: Konfirs, or Vi, u Liro Business Apps.' },
+          admin: { description: 'Ko to radi: Konfirs, ili Vi, u Liro Business Apps.' },
         },
         {
           name: 'tone',
           type: 'select',
           defaultValue: 'us',
           options: [
-            { label: 'We do it', value: 'us' },
-            { label: 'The visitor does it', value: 'you' },
+            { label: 'Mi radimo', value: 'us' },
+            { label: 'Posetilac radi', value: 'you' },
           ],
-          admin: { description: 'The two steps the visitor takes are the ones that stand out.' },
+          admin: { description: 'Dva koraka koja posetilac radi su ona koja se ističu.' },
         },
         { name: 'title', type: 'text', localized: true, required: true },
         { name: 'text', type: 'textarea', localized: true },

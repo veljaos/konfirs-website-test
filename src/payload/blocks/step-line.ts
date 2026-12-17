@@ -4,12 +4,15 @@ import { anchorField, headingFields } from './shared';
 /** Three numbered steps on a line that draws itself. */
 export const StepLineBlock: Block = {
   slug: 'stepLine',
-  labels: { singular: 'Step line', plural: 'Step lines' },
+  labels: { singular: 'Niz koraka', plural: 'Nizovi koraka' },
   fields: [
     ...headingFields(),
     {
       name: 'items',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#CardRow' },
+      },
       minRows: 2,
       maxRows: 4,
       required: true,

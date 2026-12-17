@@ -1268,6 +1268,7 @@
     "checkoutTitle": "Kupovina obuke",
     "cohort": "Grupa sa datumom početka",
     "cohortFull": "Sva mesta u ovoj grupi su zauzeta.",
+    "comingSoon": "Obuka još nije počela. Ostavite e-adresu i javljamo Vam kada bude objavljena.",
     "coursesCta": "Obuke",
     "document": "Dokument",
     "documentNone": "Bez dokumenta",
@@ -1485,6 +1486,9 @@
     "videoRule": "Lekcija se broji kao završena kada video pogledate do devedeset odsto.",
     "videoUnavailable": "Video trenutno ne možemo da prikažemo. Tekst lekcije je ispod.",
     "waitlistLead": "Ostavite adresu i javljamo Vam se kada obuka bude objavljena. Ništa drugo ne šaljemo.",
+    "waitlistMessage": "Šta Vas najviše zanima u ovoj obuci (nije obavezno)",
+    "waitlistNext": "Pišemo Vam jednom, kada obuka bude objavljena. Ništa drugo.",
+    "waitlistSubmit": "Javite mi kada počne",
     "waitlistTitle": "Javite mi kada počne",
     "whatYouGet": "Šta dobijate"
   }

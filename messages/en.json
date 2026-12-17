@@ -1268,6 +1268,7 @@
     "checkoutTitle": "Buying a training",
     "cohort": "A group with a start date",
     "cohortFull": "Every seat in this group is taken.",
+    "comingSoon": "This training has not started yet. Leave your address and we will write when it is published.",
     "coursesCta": "Trainings",
     "document": "Document",
     "documentNone": "No document",
@@ -1485,6 +1486,9 @@
     "videoRule": "A lesson counts as finished when you have watched the video to ninety per cent.",
     "videoUnavailable": "We cannot show the video at the moment. The text of the lesson is below.",
     "waitlistLead": "Leave an address and we write to you when the training is published. We send nothing else.",
+    "waitlistMessage": "What interests you most about it (optional)",
+    "waitlistNext": "We write once, when the training is published. Nothing else.",
+    "waitlistSubmit": "Tell me when it starts",
     "waitlistTitle": "Tell me when it starts",
     "whatYouGet": "What you get"
   }

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
-import { Asset } from '@/components/media/asset';
+import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { Card, CardText, CardTitle } from '@/components/ui/card';
 import { Action } from './action';
@@ -10,6 +10,8 @@ import type { LinkLike } from './types';
 export interface ValueCardItem {
   id?: string | number;
   asset?: string | null;
+  /** A picture chosen in the admin, drawn instead of the code. */
+  picture?: Picture | null;
   title: string;
   text?: string | null;
 }
@@ -74,9 +76,9 @@ export function ValueCards({
             padding="md"
             className="flex flex-col overflow-hidden"
           >
-            {item.asset ? (
+            {item.asset || item.picture ? (
               <div className="bg-surface-sunken border-border -m-6 mb-6 flex h-[150px] items-center justify-center overflow-hidden border-b p-6">
-                <Asset code={item.asset} alt="" />
+                <Asset code={item.asset ?? ''} media={item.picture} alt="" />
               </div>
             ) : null}
             <CardTitle as={headingLevel === 2 ? 'h3' : 'h4'}>{item.title}</CardTitle>

@@ -3,10 +3,10 @@ import { anchorField, variantField } from './shared';
 
 export const RichTextBlock: Block = {
   slug: 'richText',
-  labels: { singular: 'Text', plural: 'Text sections' },
+  labels: { singular: 'Tekst', plural: 'Odeljci sa tekstom' },
   fields: [
     variantField([
-      { label: 'Reading width', value: 'default' },
+      { label: 'Širina za čitanje', value: 'default' },
       { label: 'Narrow', value: 'narrow' },
       { label: 'Set apart', value: 'callout' },
     ]),

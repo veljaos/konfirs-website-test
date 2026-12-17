@@ -1,4 +1,5 @@
 import type { CollectionAfterChangeHook, GlobalAfterChangeHook } from 'payload';
+import { FIELD_LABELS } from '../i18n/field-labels';
 
 /**
  * Who changed which setting, when, and what it said before.
@@ -49,19 +50,61 @@ export function differences(
   return changes;
 }
 
+/**
+ * Where a change happened, in words.
+ *
+ * The log used to write the slug: "academy", "codeLists#1", "holidays#11".
+ * That is what the database calls the place, and nobody reading a log knows
+ * what it means. This writes what the admin calls it, and names the row.
+ */
+const PLACES: Record<string, string> = {
+  academy: 'Akademija',
+  billing: 'Naplata',
+  calculatorParameters: 'Vrednosti za kalkulatore',
+  deadlines: 'Kalendar rokova',
+  siteSettings: 'Podešavanja sajtova',
+  bankAccounts: 'Bankovni računi',
+  holidays: 'Neradni dani',
+  codeLists: 'Šifarnici',
+};
+
+export function placeOf(slug: string, row?: Record<string, unknown>): string {
+  const place = PLACES[slug] ?? slug;
+  if (!row) return place;
+  const named =
+    [row.name, row.title, row.number, row.slug].find(
+      (one) => typeof one === 'string' && one.trim(),
+    ) ?? row.id;
+  return named ? `${place} → ${String(named)}` : place;
+}
+
+/** The Serbian name of a field, so the log says what was changed. */
+function fieldName(slug: string, field: string): string {
+  if (field === '(new row)') return 'Nov red';
+  return FIELD_LABELS[field] ?? field;
+}
+
 async function record(options: {
   req: { payload: { create: (args: unknown) => Promise<unknown> }; user?: unknown };
   where: string;
   changes: Change[];
 }): Promise<void> {
   if (!options.changes.length) return;
-  const user = options.req.user as { id?: unknown } | null;
+  const user = options.req.user as { id?: unknown; name?: unknown; email?: unknown } | null;
+  // The name as well as the link: a log read at depth 0 would otherwise show
+  // the number of a row, and a log read after that account is deleted would
+  // show nothing at all.
+  const byName =
+    (typeof user?.name === 'string' && user.name.trim()) ||
+    (typeof user?.email === 'string' && user.email.trim()) ||
+    'početno punjenje';
   try {
     await options.req.payload.create({
       collection: 'settingsChanges',
       data: {
         where: options.where,
         by: user?.id ? Number(user.id) : null,
+        byName,
         changes: options.changes,
       },
       overrideAccess: true,
@@ -78,11 +121,11 @@ export function logGlobalChanges(slug: string): GlobalAfterChangeHook {
   return async ({ doc, previousDoc, req }) => {
     await record({
       req: req as never,
-      where: slug,
+      where: placeOf(slug),
       changes: differences(
         previousDoc as Record<string, unknown> | undefined,
         doc as Record<string, unknown>,
-      ),
+      ).map((change) => ({ ...change, field: fieldName(slug, change.field) })),
     });
     return doc;
   };
@@ -94,11 +137,11 @@ export function logRowChanges(slug: string): CollectionAfterChangeHook {
     const row = doc as Record<string, unknown>;
     await record({
       req: req as never,
-      where: `${slug}#${String(row.id)}`,
-      changes:
-        operation === 'create'
-          ? [{ field: '(new row)', before: '', after: say(row) }]
-          : differences(previousDoc as Record<string, unknown> | undefined, row),
+      where: placeOf(slug, row),
+      changes: (operation === 'create'
+        ? [{ field: '(new row)', before: '', after: say(row) }]
+        : differences(previousDoc as Record<string, unknown> | undefined, row)
+      ).map((change) => ({ ...change, field: fieldName(slug, change.field) })),
     });
     return doc;
   };

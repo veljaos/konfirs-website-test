@@ -36,6 +36,9 @@ export const CalculatorParameters: GlobalConfig = {
     {
       name: 'years',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#YearRow' },
+      },
       labels: { singular: 'Godina', plural: 'Godine' },
       fields: [
         {
@@ -175,6 +178,7 @@ export const CalculatorParameters: GlobalConfig = {
               type: 'array',
               labels: { singular: 'Koeficijent', plural: 'Koeficijenti' },
               admin: {
+                components: { RowLabel: '@/payload/components/row-label#ValueRow' },
                 description:
                   'Koeficijenti kojima se množi polazna osnovica, iz Uredbe o paušalnom oporezivanju koja je na snazi: po zoni, po vremenu od registracije, po godinama života i ostali. Upisujete koliko ih ima, kako se zovu i koliko iznose. Kalkulator nudi tačno ono što ovde stoji.',
               },
@@ -220,6 +224,7 @@ export const CalculatorParameters: GlobalConfig = {
               dbName: 'calc_activity',
               labels: { singular: 'Delatnost', plural: 'Delatnosti' },
               admin: {
+                components: { RowLabel: '@/payload/components/row-label#ValueRow' },
                 description:
                   'Mesečna polazna osnovica po delatnosti. Uredba je ne objavljuje kao broj: ona daje koeficijent delatnosti u Prilogu 1, a osnovica se iz njega računa po formuli iz člana 4, sa prosečnom zaradom, brojem zaposlenih i brojem stanovnika opštine. Ovde upisujete iznos koji ste tako dobili, za opštinu koju kalkulator pretpostavlja.',
               },
@@ -290,6 +295,7 @@ export const CalculatorParameters: GlobalConfig = {
           label: 'Ostale vrednosti za ovu godinu',
           labels: { singular: 'Vrednost', plural: 'Vrednosti' },
           admin: {
+            components: { RowLabel: '@/payload/components/row-label#ValueRow' },
             description:
               'Bilo koji godišnji broj koji nema svoje polje iznad: upišete mu ključ, naziv i iznos i on postoji, bez izmene koda. Kalkulator ga traži po ključu.',
           },

@@ -33,7 +33,7 @@ export const Industries: CollectionConfig = {
       name: 'code',
       type: 'text',
       index: true,
-      admin: { description: 'Šifra delatnosti. Used by the questionnaire to match an activity.' },
+      admin: { description: 'Šifra delatnosti. Po njoj upitnik prepoznaje delatnost.' },
     },
     { name: 'summary', type: 'textarea', localized: true },
     { name: 'specifics', type: 'richText', localized: true },

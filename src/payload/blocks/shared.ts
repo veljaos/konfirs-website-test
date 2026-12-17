@@ -17,7 +17,7 @@ export function variantField(
     required: true,
     defaultValue: defaultValue ?? options[0]?.value,
     options,
-    admin: { description: 'The shape of this section. The copy is the same in each.' },
+    admin: { description: 'Oblik ovog odeljka. Tekst je u svakom isti.' },
   };
 }
 
@@ -33,7 +33,7 @@ export function ctaField(name: string, label: string, required = false): Field {
         name: 'href',
         type: 'text',
         required,
-        admin: { description: 'A path such as /upitnik, or a full address for another host.' },
+        admin: { description: 'Putanja kao /upitnik, ili cela adresa za drugi sajt.' },
       },
     ],
   };
@@ -48,7 +48,7 @@ export function headingFields(
       name: 'eyebrow',
       type: 'text',
       localized: true,
-      admin: { description: 'A short line above the heading. Leave empty if it adds nothing.' },
+      admin: { description: 'Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.' },
     });
   }
   if (options.heading !== false) {
@@ -61,21 +61,47 @@ export function headingFields(
 }
 
 /**
- * A picture, by its code in the manifest. The codes are what the design
- * package calls its files, so an editor picking EKRAN-W04 gets the file the
- * designer meant, and a code whose file has not arrived gets a frame of the
- * right size instead of a hole.
+ * A picture: chosen from the library, or named by its code in the manifest.
+ *
+ * It used to be the code alone, typed in. The codes are what the design
+ * package calls its files, which is right for a drawing that came from the
+ * designer, and wrong for everything else: an editor who wants to put a
+ * picture on a page should choose it, see it, and give it its alt text,
+ * rather than remember that EKRAN-W04 is the one with the invoice in it.
+ *
+ * So the picker comes first and the code is folded away under "Napredno".
+ * Both are read: a chosen picture wins, and the code is the fallback, so
+ * every page built before this still draws what it drew.
  */
-export function assetField(name = 'asset', label = 'Picture'): Field {
-  return {
-    name,
-    type: 'text',
-    label,
-    admin: {
-      description:
-        'A code from the asset manifest, for example EKRAN-W01 or LINIJA-W01. Leave empty for no picture.',
+export function assetField(name = 'asset', label = 'Slika'): Field[] {
+  return [
+    {
+      name: `${name}Media`,
+      type: 'upload',
+      relationTo: 'media',
+      label,
+      admin: {
+        description:
+          'Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.',
+      },
     },
-  };
+    {
+      type: 'collapsible',
+      label: 'Napredno: slika iz spiska priloga',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name,
+          type: 'text',
+          label: 'Oznaka priloga',
+          admin: {
+            description:
+              'Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.',
+          },
+        },
+      ],
+    },
+  ];
 }
 
 /** Anchor, so a link can point at one section of a long page. */
@@ -84,7 +110,7 @@ export const anchorField: Field = {
   type: 'text',
   admin: {
     position: 'sidebar',
-    description: 'Optional id, so a link can point straight at this section.',
+    description: 'Oznaka, ako želite da veza vodi pravo na ovaj odeljak.',
   },
 };
 

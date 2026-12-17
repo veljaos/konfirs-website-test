@@ -18,6 +18,12 @@ export const Deadlines: GlobalConfig = {
     {
       name: 'items',
       type: 'array',
+      admin: {
+        components: {
+          RowLabel: '@/payload/components/row-label#DeadlineRow',
+          Description: '@/payload/components/row-filter#RowFilter',
+        },
+      },
       labels: { singular: 'Rok', plural: 'Rokovi' },
       fields: [
         { name: 'title', type: 'text', localized: true, required: true },
@@ -66,8 +72,9 @@ export const Deadlines: GlobalConfig = {
         {
           name: 'authority',
           type: 'text',
+          label: 'Kome se podnosi',
           localized: true,
-          admin: { description: 'Kome se podnosi. „Poreska uprava”, „APR”.' },
+          admin: { description: 'Na primer „Poreska uprava” ili „APR”.' },
         },
         {
           name: 'formName',

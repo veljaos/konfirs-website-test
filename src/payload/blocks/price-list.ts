@@ -8,12 +8,15 @@ import { anchorField, ctaField, headingFields } from './shared';
  */
 export const PriceListBlock: Block = {
   slug: 'priceList',
-  labels: { singular: 'Price list', plural: 'Price lists' },
+  labels: { singular: 'Cenovnik', plural: 'Cenovnici' },
   fields: [
     ...headingFields(),
     {
       name: 'plans',
       type: 'array',
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#PriceRow' },
+      },
       minRows: 1,
       required: true,
       fields: [
@@ -21,25 +24,28 @@ export const PriceListBlock: Block = {
           name: 'key',
           type: 'text',
           required: true,
-          admin: { description: 'A stable id, for the list key. Never shown.' },
+          admin: { description: 'Stalna oznaka, za ključ spiska. Nigde se ne prikazuje.' },
         },
         { name: 'name', type: 'text', localized: true, required: true },
         {
           name: 'price',
           type: 'text',
           localized: true,
-          admin: { description: 'The amount, or [CENA] while it is not decided.' },
+          admin: { description: 'Iznos, ili [CENA] dok nije određen.' },
         },
         {
           name: 'per',
           type: 'text',
           localized: true,
-          admin: { description: 'RSD mesečno, po korisniku, and so on.' },
+          admin: { description: 'RSD mesečno, po korisniku, i slično.' },
         },
         { name: 'note', type: 'textarea', localized: true },
         {
           name: 'features',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#TextRow' },
+          },
           fields: [{ name: 'text', type: 'text', localized: true, required: true }],
         },
         ctaField('cta', 'Action'),
@@ -54,6 +60,9 @@ export const PriceListBlock: Block = {
         {
           name: 'items',
           type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#CardRow' },
+          },
           fields: [
             { name: 'key', type: 'text', required: true },
             { name: 'label', type: 'text', localized: true, required: true },
