@@ -124,6 +124,15 @@ export const Academy: GlobalConfig = {
           },
         },
         {
+          name: 'fiscalLine',
+          type: 'textarea',
+          defaultValue: 'Fiskalni račun šaljemo na ovu e-adresu.',
+          admin: {
+            description:
+              'Stoji u poruci o primljenoj uplati, i to samo kupcu bez PIB-a: fizičko lice dobija fiskalni račun, a ne fakturu. Kada ESIR bude povezan, ovde se upiše šta tačno stiže i kada.',
+          },
+        },
+        {
           name: 'place',
           type: 'text',
           defaultValue: 'Beograd',
@@ -148,7 +157,16 @@ export const Academy: GlobalConfig = {
           name: 'numberPrefix',
           type: 'text',
           defaultValue: 'KA',
-          admin: { description: 'Slova kojima počinje broj dokumenta: KA-2027-000123.' },
+          admin: { description: 'Slova kojima počinje broj dokumenta: KA-C86A-K842-06FX-4VTR.' },
+        },
+        {
+          name: 'potvrdaNumbered',
+          type: 'checkbox',
+          defaultValue: true,
+          admin: {
+            description:
+              'Uključeno, potvrda nosi svoj broj i QR kod ka strani za proveru, kao i sertifikat, pa poslodavac ili banka mogu sami da provere da je naša. Isključeno, potvrda je običan dopis sa datumom.',
+          },
         },
         {
           name: 'linkedinOrganisationId',

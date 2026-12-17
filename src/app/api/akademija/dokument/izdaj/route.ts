@@ -1,6 +1,7 @@
 import { currentViewer } from '@/lib/auth/viewer';
 import { payloadClient } from '@/lib/payload/client';
 import { issueDocument, issueDocuments } from '@/lib/academy/documents/issue';
+import { issuePotvrda } from '@/lib/academy/documents/issue-potvrda';
 
 /**
  * The three things a person does to a document by hand.
@@ -49,9 +50,23 @@ export async function POST(request: Request): Promise<Response> {
     if (!row || !Number.isInteger(enrolmentId))
       return Response.json({ ok: false }, { status: 404 });
 
+    // A Potvrda is reissued by drawing it again from Liro Folio; a Sertifikat
+    // by the worker. The old one is marked as replaced either way, so a
+    // corrected name never leaves two documents saying different things.
+    if (row.kind === 'potvrda') {
+      await payload.update({
+        collection: 'certificates',
+        id: certificateId,
+        data: { status: 'replaced' } as never,
+        overrideAccess: true,
+      });
+      const again = await issuePotvrda({ enrolmentId });
+      return Response.json(again, { status: again.ok ? 200 : 422 });
+    }
+
     const result = await issueDocument({
       enrolmentId,
-      kind: row.kind === 'potvrda' ? 'potvrda' : 'sertifikat',
+      kind: 'sertifikat',
       replaces: certificateId,
       holderName: typeof body.holderName === 'string' ? body.holderName : (row.holderName ?? null),
     });

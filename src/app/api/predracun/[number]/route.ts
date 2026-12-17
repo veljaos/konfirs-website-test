@@ -1,10 +1,7 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { currentViewer } from '@/lib/auth/viewer';
+import { fileOf } from '@/lib/academy/invoices/file';
 import { issueProforma } from '@/lib/academy/invoices/issue';
 import { payloadClient } from '@/lib/payload/client';
-import { CERTIFICATE_DIR } from '@/payload/upload-dirs';
-import { relationId } from '@/lib/payload/ids';
 
 /**
  * The pro forma as a file.
@@ -45,7 +42,9 @@ export async function GET(
       collection: 'orders',
       where: {
         and: [
-          { proformaNumber: { equals: number } },
+          {
+            or: [{ proformaNumber: { equals: number } }, { legacyNumber: { equals: number } }],
+          },
           ...(staff ? [] : [{ user: { equals: viewer.id } }]),
         ],
       },
@@ -73,32 +72,14 @@ export async function GET(
     })) as unknown as Record<string, unknown>;
   }
 
-  const fileId = relationId(invoice.file);
-  if (fileId === null) return new Response('notFound', { status: 404 });
+  const file = await fileOf(payload, invoice);
+  if (!file) return new Response('notFound', { status: 404 });
 
-  const row = (await payload
-    .findByID({
-      collection: 'certificateFiles',
-      id: Number(fileId),
-      depth: 0,
-      overrideAccess: true,
-    })
-    .catch(() => null)) as { filename?: unknown } | null;
-  const filename = typeof row?.filename === 'string' ? path.basename(row.filename) : '';
-  if (!filename) return new Response('notFound', { status: 404 });
-
-  const full = path.join(CERTIFICATE_DIR, filename);
-  if (path.dirname(path.resolve(full)) !== path.resolve(CERTIFICATE_DIR)) {
-    return new Response('notFound', { status: 404 });
-  }
-  const bytes = await readFile(full).catch(() => null);
-  if (!bytes) return new Response('notFound', { status: 404 });
-
-  return new Response(new Uint8Array(bytes), {
+  return new Response(new Uint8Array(file.bytes), {
     headers: {
       'content-type': 'application/pdf',
-      'content-disposition': `attachment; filename="${String(invoice.number)}.pdf"`,
-      'content-length': String(bytes.byteLength),
+      'content-disposition': `attachment; filename="${file.filename}"`,
+      'content-length': String(file.bytes.byteLength),
       'cache-control': 'private, no-store',
     },
   });

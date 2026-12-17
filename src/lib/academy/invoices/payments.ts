@@ -5,6 +5,7 @@ import { paymentReceivedEmail } from '@/lib/email/templates';
 import { refId } from '@/lib/payload/ids';
 import { formatRsd, toPara } from './money';
 import { isValidReference } from './model97';
+import { invoicePdf } from './file';
 import { issueAdvance } from './issue';
 import { isRegisteredInSef } from './sef';
 import { academySettings } from '../settings';
@@ -157,9 +158,17 @@ export async function matchPayment(paymentId: number): Promise<MatchOutcome> {
 /**
  * Everything that follows a payment: the invoice, and the one e-mail.
  *
- * A buyer registered in SEF gets neither a PDF nor an attachment: their
- * invoice belongs in SEF, and the e-mail says so. Where SEF cannot be asked,
- * the invoice is still drawn and the admin shows that SEF was not consulted.
+ * Who gets an invoice at all is decided by the PIB. A buyer without one is a
+ * natural person, and a natural person gets a fiscal receipt, never an
+ * avansna or a konačna faktura; issuing both would record the same turnover
+ * twice, and it would spend a number out of a series that has to be gapless.
+ * So for them the series does not move and the e-mail carries the fiscal
+ * sentence from the admin.
+ *
+ * Of the buyers who do have a PIB, one registered in SEF gets neither a PDF
+ * nor an attachment: their invoice belongs in SEF, and the e-mail says so.
+ * Where SEF cannot be asked, the invoice is still drawn and the admin shows
+ * that SEF was not consulted.
  */
 export async function settle(
   payload: Payload,
@@ -168,24 +177,33 @@ export async function settle(
 ): Promise<{ invoice?: string }> {
   const settings = await academySettings();
   const buyer = (order.buyer ?? {}) as Record<string, string | null>;
-  const pib = buyer.pib ?? null;
-  const sef = pib ? await isRegisteredInSef(pib) : { registered: null, checkedAt: '' };
+  const pib = (buyer.pib ?? '').trim() || null;
+  const b2b = pib !== null;
+  const sef = b2b ? await isRegisteredInSef(pib) : { registered: null, checkedAt: '' };
 
   let invoiceNumber: string | undefined;
-  let invoiceLine = 'Avansnu fakturu ćete primiti kroz sistem elektronskih faktura (SEF).';
+  let invoiceFile: { filename: string; bytes: Buffer } | null = null;
+  let invoiceLine = settings.fiscalLine;
 
-  if (sef.registered !== true) {
-    const issued = await issueAdvance({
-      orderId: order.id,
-      receivedPara: options.amountPara,
-      paidDay: options.paidDay,
-      statementNumber: options.statementNumber ?? null,
-    });
-    if (issued.ok) {
-      invoiceNumber = issued.number;
-      invoiceLine = `U prilogu Vam šaljemo avansnu fakturu ${issued.number}.`;
-    } else {
-      invoiceLine = 'Avansnu fakturu šaljemo odmah po izdavanju.';
+  if (b2b) {
+    invoiceLine = 'Avansnu fakturu ćete primiti kroz sistem elektronskih faktura (SEF).';
+
+    if (sef.registered !== true) {
+      const issued = await issueAdvance({
+        orderId: order.id,
+        receivedPara: options.amountPara,
+        paidDay: options.paidDay,
+        statementNumber: options.statementNumber ?? null,
+      });
+      if (issued.ok) {
+        invoiceNumber = issued.number;
+        invoiceFile = await invoicePdf(payload, issued.id);
+        invoiceLine = invoiceFile
+          ? `U prilogu Vam šaljemo avansnu fakturu ${issued.number}.`
+          : `Avansna faktura ${issued.number} je izdata; šaljemo je odmah.`;
+      } else {
+        invoiceLine = 'Avansnu fakturu šaljemo odmah po izdavanju.';
+      }
     }
   }
 
@@ -216,7 +234,14 @@ export async function settle(
       proformaNumber: typeof order.proformaNumber === 'string' ? order.proformaNumber : null,
       invoiceLine,
     });
-    await deliver({ to: email, ...message }).catch(() => undefined);
+    await deliver({
+      to: email,
+      ...message,
+      tag: 'uplata',
+      attachments: invoiceFile
+        ? [{ filename: invoiceFile.filename, content: invoiceFile.bytes }]
+        : undefined,
+    }).catch(() => undefined);
   }
 
   return invoiceNumber ? { invoice: invoiceNumber } : {};

@@ -27,16 +27,17 @@ numbering, signing, verification, invoicing and Open Badges, and prove it with t
 
 ## 1. Who gets what
 
-| Document                                                       | Who                                     | Format                                         | Produced by                               |
-| -------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
-| Predračun (proforma)                                           | legal entities and preduzetnici (B2B)   | PDF, sr-Latn                                   | liro-folio `invoice.proforma`             |
-| Avansna faktura (advance invoice)                              | B2B buyers **not** registered in SEF    | PDF, sr-Latn                                   | liro-folio `invoice.advance`              |
-| Konačna faktura (final invoice)                                | B2B buyers **not** registered in SEF    | PDF, sr-Latn                                   | liro-folio `invoice.final`                |
-| Advance and final invoice                                      | B2B buyers registered in SEF            | UBL e-invoice                                  | SEF API (no PDF from us)                  |
-| Fiscal receipt                                                 | natural persons                         | fiscal system                                  | **out of scope here**, handled separately |
-| Payment success                                                | everyone                                | **email only**, no document                    | backend mailer                            |
-| Sertifikat (certificate)                                       | every attendee who completed a training | PDF, A4 landscape, signed, plus Open Badge 3.0 | reference/cert_konfirs.py                 |
-| Potvrda o završenoj obuci (confirmation of completed training) | every attendee who completed a training | PDF, A4 portrait, signed                       | reference/potvrda_konfirs.py              |
+| Document                                                                                                                                                                                                                                                                    | Who                                     | Format                                         | Produced by                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
+| Predračun (proforma)                                                                                                                                                                                                                                                        | legal entities and preduzetnici (B2B)   | PDF, sr-Latn                                   | liro-folio `invoice.proforma`             |
+| Avansna faktura (advance invoice)                                                                                                                                                                                                                                           | B2B buyers **not** registered in SEF    | PDF, sr-Latn                                   | liro-folio `invoice.advance`              |
+| Konačna faktura (final invoice)                                                                                                                                                                                                                                             | B2B buyers **not** registered in SEF    | PDF, sr-Latn                                   | liro-folio `invoice.final`                |
+| Advance and final invoice                                                                                                                                                                                                                                                   | B2B buyers registered in SEF            | UBL e-invoice                                  | SEF API (no PDF from us)                  |
+| Fiscal receipt                                                                                                                                                                                                                                                              | natural persons                         | fiscal system                                  | **out of scope here**, handled separately |
+| Payment success                                                                                                                                                                                                                                                             | everyone                                | **email only**, no document                    | backend mailer                            |
+| Sertifikat (certificate)                                                                                                                                                                                                                                                    | every attendee who completed a training | PDF, A4 landscape, signed, plus Open Badge 3.0 | reference/cert_konfirs.py                 |
+| **Note, round 6**: every document the Akademija issues waits in "Za potpis". There is no longer a way to release one unsigned, and the Open Badge becomes downloadable when the signed Sertifikat is released. The badge travels inside the Sertifikat as an embedded file. |                                         |                                                |
+| Potvrda o završenoj obuci (confirmation of completed training)                                                                                                                                                                                                              | on request, from "Moje obuke"           | PDF, sr-Latn, signed                           | liro-folio `statement.certificate`        |
 
 There is no printed edition of anything. There is no "potvrda o realizovanom plaćanju"
 document; payment is confirmed by email only (section 10).
@@ -168,7 +169,25 @@ obuci`), lead label, attendee name, completion line, course title (violet), deta
   6 mm left (see `signature()` in `reference/cert_konfirs.py`). It is decoration over the
   invisible qualified e-signature, not the legal signature.
 
-### 4.3 Confirmation of completed training (Potvrda o završenoj obuci)
+### 4.3 Confirmation of completed training (Potvrda o završenoj obuci) — WITHDRAWN
+
+**Withdrawn in round 6, by Veljko's decision. Nothing in this section is built any more.**
+
+Why: a training gives one document, and that is the Sertifikat. The designed Potvrda was
+a second document saying the same thing in a different frame, issued to everybody whether
+they needed it or not, and nobody asked for either half of that.
+
+What replaced it: a Potvrda is now the plain business document a bank or an employer asks
+for. It is made on request, from "Moje obuke", and it is drawn by **Liro Folio** as
+`statement.certificate`, "a certificate of a fact the issuer knows". It is `sr-Latn` only,
+it carries the same kind of HMAC number as the Sertifikat (docType `P`) and a QR to
+`/provera/<number>` unless Veljko turns those off in the admin, and it goes through the
+same signing queue and the same validation. The builder is
+`src/lib/academy/documents/potvrda.ts`; its golden is Liro Folio's.
+
+The drawing code (`confirmation.py`), its wording and its four goldens were removed.
+
+The design that was here, kept for the record:
 
 A4 portrait, 210 × 297 mm. Golden samples: `private/samples/confirmation/`. It must look like an
 official document, not like a second certificate.

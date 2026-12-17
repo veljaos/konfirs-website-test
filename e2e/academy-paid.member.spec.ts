@@ -22,6 +22,7 @@ test.setTimeout(300_000);
 interface Order {
   id: number;
   proformaNumber?: string;
+  paymentReference?: string;
   status?: string;
   seats?: number;
   ipsQr?: string;
@@ -36,6 +37,7 @@ interface Certificate {
   number?: string;
   status?: string;
   kind?: string;
+  needsSignature?: boolean;
 }
 interface Session {
   id: number;
@@ -170,7 +172,9 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
   const order = await findOne<Order>(page, 'orders', 'where[kind][equals]=course&sort=-createdAt');
   expect(order?.seats).toBe(2);
   expect(order?.status).toBe('issued');
-  expect(order?.proformaNumber).toMatch(/^PF-\d{4}-\d{4}$/);
+  // One number: the one the predračun itself carries, from the gapless series.
+  expect(order?.proformaNumber).toMatch(/^KA-P-\d{4}-\d{6}$/);
+  expect(order?.paymentReference ?? '').toMatch(/^\d{12}$/);
 
   // The pro forma itself: its number, and the IPS QR a bank app can read.
   await page.goto(academy(`/nalog/predracun/${String(order?.proformaNumber)}`));
@@ -214,13 +218,8 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
   );
   expect(enrolment?.user).toBeTruthy();
 
-  // The run starts from a clean slate: a Sertifikat this training issues
-  // without the signature queue, so the verification page can be walked,
-  // and no attempt left over from an earlier run.
-  await api(page, `/courses/${String(course?.id)}`, {
-    method: 'PATCH',
-    data: { requireSignature: false },
-  });
+  // The run starts from a clean slate: no attempt and no document left over
+  // from an earlier run.
   const test1 = await findOne<{ id: number }>(
     page,
     'tests',
@@ -283,6 +282,8 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
   // Passing it finishes the training, and the documents follow.
   await submit(page, Number(test1?.id), 'right');
 
+  // Every Sertifikat waits for the signature now, so what follows passing is
+  // a document in the queue rather than one a stranger can already check.
   await expect
     .poll(
       async () => {
@@ -295,13 +296,32 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
       },
       { timeout: 30_000 },
     )
-    .toBe('issued');
+    .toBe('queued');
 
   const certificate = await findOne<Certificate>(
     page,
     'certificates',
     `where[kind][equals]=sertifikat&where[course][equals]=${String(course?.id)}&sort=-createdAt`,
   );
+  expect(certificate?.needsSignature).toBe(true);
+
+  // The badge is made with the document, so it can travel inside the PDF,
+  // but nobody can fetch it until the signed Sertifikat is released.
+  const badge = await page.request.get(
+    academy(`/api/akademija/bedz/${String(certificate?.number)}`),
+  );
+  expect(badge.status()).toBe(404);
+
+  // The verification page says what is true: the document is not out yet.
+  await page.goto(academy(`/provera/${String(certificate?.number)}`));
+  await expect(page.getByText('Dokument važi.')).toHaveCount(0);
+
+  // Veljko signs it. There is no key here, so the release is the same update
+  // the signing queue makes once eUprava hands the file back.
+  await api(page, `/certificates/${String(certificate?.id)}`, {
+    method: 'PATCH',
+    data: { status: 'issued', issuedAt: new Date().toISOString() },
+  });
 
   // A stranger with the number alone sees that it stands, and nothing else.
   await page.goto(academy(`/provera/${String(certificate?.number)}`));

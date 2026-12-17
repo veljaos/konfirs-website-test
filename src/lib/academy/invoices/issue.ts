@@ -93,6 +93,22 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
         .catch(() => null)) as unknown as Row | null)
     : null;
 
+  // The other thing an order can be: a subscription to a plan. One predračun
+  // series covers both, because a company keeps one series per document type
+  // and not one per product.
+  const planId = refId(order.plan);
+  const plan = planId
+    ? ((await payload
+        .findByID({
+          collection: 'plans',
+          id: planId,
+          locale: 'sr',
+          depth: 0,
+          overrideAccess: true,
+        })
+        .catch(() => null)) as unknown as Row | null)
+    : null;
+
   const seats = Math.max(1, Number(order.seats ?? 1));
   const gross = Number(order.amount ?? 0);
   if (!Number.isFinite(gross) || gross <= 0) return null;
@@ -111,12 +127,17 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
 
   const hours = typeof course?.hours === 'number' ? course.hours : null;
   const startsOn = typeof course?.startsOn === 'string' ? printDay(course.startsOn) : null;
-  const subtitleParts = [
-    'Konfirs Akademija',
-    hours ? `${hours} časa` : null,
-    `uživo, ${settings.place}`,
-    startsOn,
-  ].filter(Boolean);
+  const period = plan?.period === 'year' ? 'godišnje' : 'mesečno';
+  const subtitleParts = course
+    ? [
+        'Konfirs Akademija',
+        hours ? `${hours} časa` : null,
+        `uživo, ${settings.place}`,
+        startsOn,
+      ].filter(Boolean)
+    : plan
+      ? ['Liro Business Apps', `pretplata, ${period}`]
+      : [];
 
   return {
     seller: {
@@ -138,15 +159,17 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
       ].filter(Boolean),
     },
     buyer: { name: String(buyer.name ?? ''), lines: buyerLines },
-    courseTitle: String(course?.title ?? 'Obuka'),
+    courseTitle: String(course?.title ?? plan?.name ?? 'Usluga'),
     courseSubtitle: subtitleParts.join(' · '),
-    finalSubtitle: [
-      'Konfirs Akademija',
-      hours ? `${hours} časa` : null,
-      startsOn ? `održana ${startsOn} u ${settings.place}u` : null,
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    finalSubtitle: course
+      ? [
+          'Konfirs Akademija',
+          hours ? `${hours} časa` : null,
+          startsOn ? `održana ${startsOn} u ${settings.place}u` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : subtitleParts.join(' · '),
     unitPricePara: Math.round(net / seats),
     seats,
     place: settings.place,
@@ -214,7 +237,7 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
         payeeName: input.seller.name,
         amountPara: amounts.gross,
         paymentCode: input.paymentCode,
-        purpose: `Predracun ${allocated.number}`,
+        purpose: `${order.plan ? 'Pretplata' : 'Obuka'} po predracunu ${allocated.number}`,
         reference,
       })
     : null;
@@ -259,10 +282,13 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
     overrideAccess: true,
   });
 
+  // The order carries what the document carries: the same number, the same
+  // reference and the same QR, so a figure on the screen and a figure in the
+  // file cannot drift apart.
   await payload.update({
     collection: 'orders',
     id: order.id,
-    data: { proformaNumber: allocated.number, paymentReference: reference },
+    data: { proformaNumber: allocated.number, paymentReference: reference, ipsQr: ips ?? '' },
     overrideAccess: true,
   });
 

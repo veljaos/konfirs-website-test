@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { CERTIFICATE_STATUSES } from '@/lib/academy/model';
+import { CERTIFICATE_STATUS_LABELS, CERTIFICATE_STATUSES } from '@/lib/academy/model';
 import { DOCUMENT_LANGUAGES } from '@/lib/academy/documents/worker';
 import { adminOnly, anyone, editorOrAdmin, ownedByUser } from '../../access';
 import { dayOnlyField } from '../../fields/day';
@@ -92,16 +92,7 @@ export const Certificates: CollectionConfig = {
       defaultValue: 'queued',
       index: true,
       options: CERTIFICATE_STATUSES.map((value) => ({
-        label:
-          value === 'queued'
-            ? 'Waiting for the signature'
-            : value === 'issued'
-              ? 'Issued'
-              : value === 'revoked'
-                ? 'Revoked'
-                : value === 'replaced'
-                  ? 'Replaced by a newer one'
-                  : 'Rendering failed',
+        label: CERTIFICATE_STATUS_LABELS[value],
         value,
       })),
     },
@@ -110,7 +101,18 @@ export const Certificates: CollectionConfig = {
       type: 'checkbox',
       defaultValue: true,
       admin: {
-        description: 'Potvrda uvek. Sertifikat samo kada njegova obuka to traži.',
+        description:
+          'Svaki dokument koji Akademija izdaje čeka Vaš kvalifikovani potpis. Dokument koji izdavalac nije potpisao ne govori ništa.',
+      },
+    },
+    {
+      name: 'requestedAt',
+      type: 'date',
+      index: true,
+      admin: {
+        readOnly: true,
+        description:
+          'Kada je polaznik zatražio potvrdu. Sertifikat se izdaje sam, potvrda samo na zahtev, pa ovo polje popunjava samo potvrda.',
       },
     },
     {

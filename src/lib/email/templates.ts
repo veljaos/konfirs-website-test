@@ -304,20 +304,31 @@ export function proformaEmail(options: {
   validUntil: string;
   url: string;
   payable: boolean;
+  /** `97 162026000001`, so it can be copied out of the message. */
+  reference?: string | null;
+  /** What was bought, so the message does not call a training a subscription. */
+  kind?: 'course' | 'subscription';
+  /** True when the PDF travels with the message. */
+  attached?: boolean;
 }): { subject: string; html: string; text: string } {
   const subject = `Predračun ${options.number}`;
   const rows: [string, string][] = [
     ['Predračun', options.number],
-    ['Pretplata', options.planName],
+    [options.kind === 'course' ? 'Obuka' : 'Pretplata', options.planName],
     ['Iznos', options.amount],
+    ...(options.reference ? ([['Poziv na broj', options.reference]] as [string, string][]) : []),
     ['Plativo do', options.validUntil],
   ];
 
   const lines = options.payable
     ? [
         'Dobar dan,',
-        'predračun je spreman. Na njemu su podaci za uplatu i IPS QR kod, koji većina bankarskih aplikacija čita i sama popuni nalog.',
-        'Pretplatu uključujemo ručno, kada vidimo uplatu na računu. Javljamo se pisano kada bude aktivna.',
+        options.attached
+          ? 'predračun je u prilogu. Na njemu su podaci za uplatu i IPS QR kod, koji većina bankarskih aplikacija čita i sama popuni nalog.'
+          : 'predračun je spreman. Na njemu su podaci za uplatu i IPS QR kod, koji većina bankarskih aplikacija čita i sama popuni nalog.',
+        options.kind === 'course'
+          ? 'Mesto na obuci je Vaše kada uplata legne. Javljamo se pisano istog radnog dana.'
+          : 'Pretplatu uključujemo ručno, kada vidimo uplatu na računu. Javljamo se pisano kada bude aktivna.',
       ]
     : [
         'Dobar dan,',

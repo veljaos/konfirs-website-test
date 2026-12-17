@@ -286,8 +286,7 @@ export const Courses: CollectionConfig = {
               type: 'upload',
               relationTo: 'media',
               admin: {
-                condition: (data) =>
-                  data?.documentKind === 'sertifikat' || data?.documentKind === 'both',
+                condition: (data) => data?.documentKind === 'sertifikat',
                 description:
                   'Slika za Open Badge: kvadratna, najmanje 600 × 600 piksela, PNG. Prazno, bedž nosi kvadratni isečak rozete sa sertifikata.',
               },
@@ -296,22 +295,11 @@ export const Courses: CollectionConfig = {
               name: 'documentKind',
               type: 'select',
               required: true,
-              defaultValue: 'both',
+              defaultValue: 'sertifikat',
               options: DOCUMENT_KINDS.map((value) => ({ label: DOCUMENT_LABELS[value], value })),
               admin: {
                 description:
-                  'Šta polaznik dobija kada završi. Oba su uobičajen slučaj: sertifikat je onaj koji se pokazuje, potvrda je formalna.',
-              },
-            },
-            {
-              name: 'requireSignature',
-              type: 'checkbox',
-              defaultValue: true,
-              admin: {
-                condition: (data) =>
-                  data?.documentKind === 'sertifikat' || data?.documentKind === 'both',
-                description:
-                  'Uključeno, sertifikat čeka u redu za potpis zajedno sa potvrdom. Isključeno, izdaje se čim je zaslužen. Potvrda uvek čeka: to je ono što ona jeste.',
+                  'Šta polaznik dobija kada završi. Sertifikat čeka u redu za potpis i izdaje se kada ga potpišete. Potvrda se ne izdaje automatski: polaznik je traži sa strane „Moje obuke” kada mu zatreba.',
               },
             },
           ],

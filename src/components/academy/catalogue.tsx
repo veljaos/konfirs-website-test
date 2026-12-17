@@ -10,6 +10,7 @@ import { TRAINING_KINDS } from '@/lib/academy/model';
 import type { SiteKey } from '@/lib/site';
 import { requestContext } from '@/lib/request-context';
 import { TrainingCard, type TrainingCardData } from './training-card';
+import { documentKindOf } from '@/lib/academy/model';
 
 /**
  * The catalogue: every published training, with three filters.
@@ -64,11 +65,7 @@ export async function Catalogue({
         ? t('audienceEveryone')
         : t('audienceOwners');
   const documentLabel = (value: string) =>
-    value === 'potvrda'
-      ? t('documentPotvrda')
-      : value === 'sertifikat'
-        ? t('documentSertifikat')
-        : null;
+    documentKindOf(value) === 'sertifikat' ? t('documentSertifikat') : null;
 
   const filtered = Boolean(kind || pricing || startingSoon);
 

@@ -5,6 +5,7 @@ import { billingDetails } from '@/lib/commerce/billing';
 import { siteOrigin } from '@/lib/site';
 import { track } from '@/lib/events/track';
 import { calendarDay, today } from '@/lib/time/day';
+import { documentKindOf } from '../model';
 import { academySettings } from '../settings';
 import { fingerprint, canonicalJson } from './canonical';
 import { documentNumber } from './numbers';
@@ -23,10 +24,14 @@ import {
  * on it. Then each language is drawn: one document, one number, three PDFs,
  * each with its own fingerprint, because each is its own file.
  *
- * A document that needs the qualified signature stops at `queued` and waits
- * in "Za potpis"; one that does not is issued on the spot. It is never issued
- * twice for one enrolment: correcting a name is a reissue, with a new number,
- * and the old one marked as replaced.
+ * Every one of them stops at `queued` and waits in "Za potpis". A completion
+ * document the issuer has not signed says nothing, so there is no way to skip
+ * that step. It is never issued twice for one enrolment: correcting a name is
+ * a reissue, with a new number, and the old one marked as replaced.
+ *
+ * Only the Sertifikat is issued this way. The Potvrda is a plain business
+ * document now, drawn by Liro Folio when somebody asks for one: see
+ * `potvrda.ts`.
  */
 
 export type IssueOutcome =
@@ -96,18 +101,14 @@ export async function issueDocuments(options: {
     overrideAccess: true,
   })) as unknown as Row;
 
-  const asked = String(course.documentKind ?? 'none');
-  const kinds: ('sertifikat' | 'potvrda')[] =
-    asked === 'both'
-      ? ['sertifikat', 'potvrda']
-      : asked === 'sertifikat' || asked === 'potvrda'
-        ? [asked]
-        : [];
-  if (!kinds.length) return [{ ok: false, reason: 'no-document' }];
+  // One document is automatic, and it is the Sertifikat. The Potvrda is a
+  // plain business document now, drawn by Liro Folio when somebody asks for
+  // one, so finishing a training never produces it.
+  if (documentKindOf(course.documentKind) === 'none') {
+    return [{ ok: false, reason: 'no-document' }];
+  }
 
-  const out: IssueOutcome[] = [];
-  for (const kind of kinds) out.push(await issueDocument({ ...options, kind }));
-  return out;
+  return [await issueDocument({ ...options, kind: 'sertifikat' })];
 }
 
 export async function issueDocument(options: {
@@ -177,15 +178,10 @@ export async function issueDocument(options: {
       .catch(() => null),
   ])) as unknown as [Row, Row | null];
 
-  const asked = String(courseSr.documentKind ?? 'none');
-  const kind =
-    options.kind ??
-    (asked === 'sertifikat' || asked === 'potvrda'
-      ? (asked as 'sertifikat' | 'potvrda')
-      : asked === 'both'
-        ? 'sertifikat'
-        : null);
-  if (kind === null) return { ok: false, reason: 'no-document' };
+  if (documentKindOf(courseSr.documentKind) === 'none') {
+    return { ok: false, reason: 'no-document' };
+  }
+  const kind = 'sertifikat' as const;
 
   const user = (await payload.findByID({
     collection: 'users',
@@ -204,9 +200,11 @@ export async function issueDocument(options: {
         ? calendarDay(enrolment.finishedAt)
         : day;
 
-  // A Potvrda always carries the qualified signature: that is what it is. A
-  // Sertifikat carries one when its training says so.
-  const needsSignature = kind === 'potvrda' || courseSr.requireSignature === true;
+  // Every Sertifikat waits in "Za potpis". It used to be a choice on the
+  // training, and a training with it turned off released an unsigned PDF that
+  // said "Dokument važi". A document the issuer has not signed says nothing,
+  // so there is no longer a way to turn it off.
+  const needsSignature = true;
   const holderName = (options.holderName ?? String(user.name ?? user.email ?? '')).trim();
   const hours = typeof courseSr.hours === 'number' ? courseSr.hours : 0;
   const place = settings.place;
@@ -249,6 +247,22 @@ export async function issueDocument(options: {
     },
     overrideAccess: true,
   })) as unknown as Row;
+
+  // The badge before the drawing, not after it. The Sertifikat carries its
+  // Open Badge inside the PDF, and a signature covers the bytes of the file,
+  // so anything put in afterwards is either outside the signature or breaks
+  // it. The credential is complete by now: the number, the holder and the
+  // training are all decided.
+  const { prepareBadge } = await import('../badges/issue');
+  await prepareBadge(created.id).catch(() => undefined);
+  const withBadge = (await payload
+    .findByID({ collection: 'certificates', id: created.id, depth: 0, overrideAccess: true })
+    .catch(() => null)) as unknown as Row | null;
+  const credential = (withBadge?.badge as { credential?: unknown } | undefined)?.credential;
+  const attachments =
+    typeof credential === 'string' && credential
+      ? [{ name: `${number}.json`, data: Buffer.from(credential, 'utf8').toString('base64') }]
+      : undefined;
 
   const verifyUrl = `${siteOrigin('akademija')}/provera/${number}`;
   const versions: Record<string, unknown>[] = [];
@@ -296,6 +310,7 @@ export async function issueDocument(options: {
       kind: KIND_FOR_WORKER[kind] as DocumentKind,
       lang,
       data,
+      attachments,
     });
     if (!rendered.ok) {
       await payload.update({
@@ -347,14 +362,6 @@ export async function issueDocument(options: {
     },
     overrideAccess: true,
   });
-
-  // A Sertifikat that needs no signature is released as it is drawn, so its
-  // badge is made here; one that waits for the signature gets its badge when
-  // the signed file comes back.
-  if (!needsSignature && kind === 'sertifikat') {
-    const { issueBadge } = await import('../badges/issue');
-    await issueBadge(created.id).catch(() => undefined);
-  }
 
   await track({
     kind: 'certificate_issued',

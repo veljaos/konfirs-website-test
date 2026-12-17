@@ -29,3 +29,7 @@ playwright-report/
 **/potpis.svg
 **/eUprava-signed-sample.pdf
 /documents/diffs/
+
+# Python leaves these beside the source; they are a build artefact.
+__pycache__/
+*.pyc

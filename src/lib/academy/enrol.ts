@@ -7,7 +7,7 @@ import { cohortHasRoom } from './seats';
 import { completionState, enrolmentFor, programme, verdictOf } from './data';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { siteOrigin } from '@/lib/site';
-import type { EnrolmentSource } from './model';
+import { documentKindOf, type EnrolmentSource } from './model';
 
 /**
  * Enrolling, and everything that follows from it.
@@ -197,8 +197,7 @@ async function issueOnFinish(
   enrolmentId: string | number,
   course: Record<string, unknown>,
 ): Promise<void> {
-  const kind = String(course.documentKind ?? 'none');
-  if (kind === 'none') return;
+  if (documentKindOf(course.documentKind) === 'none') return;
 
   try {
     const { issueDocuments } = await import('./documents/issue');

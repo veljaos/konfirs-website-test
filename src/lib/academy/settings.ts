@@ -21,11 +21,13 @@ export interface AcademySettings {
   signatureTitle: string;
   membershipNumber: string | null;
   numberPrefix: string;
+  potvrdaNumbered: boolean;
   linkedinOrganisationId: string | null;
   /** Where the Akademija's e-mail comes from. */
   senderEmail: string;
   /** Where a training is held, and so what a document prints. */
   place: string;
+  fiscalLine: string;
   /** Who taught it, as the Potvrda's table prints it. */
   lecturer: string;
 }
@@ -58,9 +60,11 @@ export const academySettings = cache(
       signatureTitle: visible(global?.signatureTitle) ?? 'ovlašćeni računovođa',
       membershipNumber: visible(global?.membershipNumber),
       numberPrefix: visible(global?.numberPrefix) ?? 'KA',
+      potvrdaNumbered: global?.potvrdaNumbered !== false,
       linkedinOrganisationId: visible(global?.linkedinOrganisationId),
       senderEmail: visible(global?.senderEmail) ?? 'office@konfirs.com',
       place: visible(global?.place) ?? 'Beograd',
+      fiscalLine: visible(global?.fiscalLine) ?? 'Fiskalni račun šaljemo na ovu e-adresu.',
       lecturer: visible(global?.lecturer) ?? 'Veljko Stanojević, ovlašćeni računovođa',
     };
   },

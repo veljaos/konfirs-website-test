@@ -2,15 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { currentViewer } from '@/lib/auth/viewer';
-import { deliver, officeAddress } from '@/lib/email/transport';
-import { proformaEmail } from '@/lib/email/templates';
+import { issueAndSendProforma } from '@/lib/academy/invoices/send';
 import { track } from '@/lib/events/track';
-import { formatDate, formatMoney } from '@/lib/i18n/format';
 import { payloadClient } from '@/lib/payload/client';
 import { requestContext } from '@/lib/request-context';
-import { siteOrigin } from '@/lib/site';
 import { billingDetails } from './billing';
-import { buildProforma } from './proforma';
 import { orderSchema } from './schemas';
 import type { OrderState } from './state';
 
@@ -113,8 +109,6 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
     overrideAccess: true,
   })) as unknown as { id: number | string; proformaNumber?: string };
 
-  const number = order.proformaNumber ?? '';
-
   await payload.create({
     collection: 'subscriptions',
     data: {
@@ -126,50 +120,23 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
     overrideAccess: true,
   });
 
-  const proforma = buildProforma({
-    number,
-    issuedAt: issuedAt.toISOString(),
-    validUntil: validUntil.toISOString(),
-    amount: plan.price,
-    planName: String(plan.name ?? ''),
-    period: plan.period === 'year' ? 'year' : 'month',
-    buyer: {
-      name: parsed.data.buyerName,
-      address: parsed.data.buyerAddress,
-      city: parsed.data.buyerCity,
-      pib: parsed.data.buyerPib ?? null,
-      mb: parsed.data.buyerMb ?? null,
-      email: viewer.email,
-    },
-    billing,
-  });
-
-  const url = `${siteOrigin(site)}/nalog/predracun/${number}`;
-  const message = proformaEmail({
-    number,
-    planName: proforma.planName,
-    amount: formatMoney(proforma.total, locale),
-    validUntil: formatDate(validUntil.toISOString(), locale),
-    url,
-    payable: proforma.payable,
-  });
-
-  await deliver({
+  // One predračun series for the company, drawn and sent now. A subscription
+  // and a training are the same document with two different lines in it.
+  const gross = billing.vatRegistered ? Math.round(plan.price * 1.2) : plan.price;
+  const { number } = await issueAndSendProforma({
+    orderId: order.id,
     to: viewer.email,
-    subject: message.subject,
-    html: message.html,
-    text: message.text,
-  });
-  await deliver({
-    to: officeAddress(),
-    subject: `${message.subject} — ${proforma.buyer.name}`,
-    html: message.html,
-    text: message.text,
+    site,
+    locale,
+    kind: 'subscription',
+    planName: String(plan.name ?? ''),
+    amountGross: gross,
+    validUntil: validUntil.toISOString(),
   });
 
-  if (!proforma.payable) {
+  if (!number) {
     console.warn(
-      `Pro forma ${number} was issued without payment details. Fill in Billing in the admin.`,
+      `Pro forma for order ${String(order.id)} was not drawn. Check Billing in the admin and the Liro Folio engine.`,
     );
   }
 

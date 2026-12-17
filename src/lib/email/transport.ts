@@ -22,6 +22,12 @@ export interface OutgoingEmail {
    * reader finds it without opening the message.
    */
   headers?: Record<string, string>;
+  /**
+   * Files sent with the message. A predračun travels as a PDF, because a
+   * buyer forwards it to whoever pays, and a link that asks them to sign in
+   * is no use to that person.
+   */
+  attachments?: { filename: string; content: Buffer | Uint8Array }[];
 }
 
 export interface DeliveryResult {
@@ -54,10 +60,11 @@ export async function deliver(email: OutgoingEmail): Promise<DeliveryResult> {
   const from = email.from ?? defaultFrom();
 
   if (!key) {
+    const files = email.attachments?.map((file) => file.filename).join(', ');
     console.info(
       `[email] no RESEND_API_KEY, not sent: "${email.subject}" to ${
         Array.isArray(email.to) ? email.to.join(', ') : email.to
-      }`,
+      }${files ? ` (prilog: ${files})` : ''}`,
     );
     return { delivered: false, error: 'no-api-key' };
   }
@@ -80,6 +87,10 @@ export async function deliver(email: OutgoingEmail): Promise<DeliveryResult> {
         text: email.text,
         tags: email.tag ? [{ name: 'kind', value: email.tag }] : undefined,
         headers: email.headers,
+        attachments: email.attachments?.map((file) => ({
+          filename: file.filename,
+          content: Buffer.from(file.content).toString('base64'),
+        })),
       }),
     });
 

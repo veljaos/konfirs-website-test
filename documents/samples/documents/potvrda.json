@@ -1,0 +1,116 @@
+{
+  "type": "statement.certificate",
+  "schemaVersion": "1",
+  "locale": {
+    "lang": "sr",
+    "script": "Latn"
+  },
+  "issuer": {
+    "name": "Konfirs d.o.o. Beograd",
+    "email": "office@konfirs.com",
+    "logo": {
+      "asset": "logo"
+    }
+  },
+  "options": {
+    "pdfStandard": "a-2b"
+  },
+  "assets": {
+    "logo": {
+      "mime": "image/svg+xml",
+      "data": "LOGO"
+    },
+    "qr": {
+      "mime": "image/png",
+      "data": "QR"
+    }
+  },
+  "document": {
+    "number": "KA-C86A-K842-06FX-4VTR",
+    "footer": "Konfirs d.o.o. Beograd · Konfirs Akademija · MB: 22026429 · office@konfirs.com",
+    "qr": {
+      "asset": "qr"
+    },
+    "blocks": [
+      {
+        "k": "letterhead",
+        "gap": 0,
+        "name": "Konfirs d.o.o. Beograd",
+        "lines": ["Timočka 22", "11118 Beograd-Vračar", "PIB: 114457216", "MB: 22026429"],
+        "logo": true,
+        "qr": true
+      },
+      {
+        "k": "meta",
+        "gap": 5,
+        "rows": [
+          {
+            "key": "number",
+            "value": "KA-C86A-K842-06FX-4VTR"
+          },
+          {
+            "key": "date",
+            "value": "17.12.2026."
+          }
+        ]
+      },
+      {
+        "k": "preamble",
+        "gap": 4.8,
+        "text": "Direktor privrednog društva Konfirs d.o.o. Beograd, Veljko Stanojević, dana 17. decembra 2026. godine izdaje"
+      },
+      {
+        "k": "title",
+        "gap": 5.04,
+        "lines": ["P O T V R D U", "O ZAVRŠENOJ OBUCI"]
+      },
+      {
+        "k": "point",
+        "gap": 4.8,
+        "text": "Potvrđuje se da je Jelena Marković završila obuku „Čitanje bilansa za vlasnike” u trajanju od 6 časova, u organizaciji Konfirs Akademije, i da je obuka završena 15.12.2026. u Beogradu."
+      },
+      {
+        "k": "point",
+        "gap": 4.8,
+        "text": "Obuka je obuhvatila sledeće teme:"
+      },
+      {
+        "k": "numbered-sub",
+        "gap": 0,
+        "text": "prihod i trošak;"
+      },
+      {
+        "k": "numbered-sub",
+        "gap": 0,
+        "text": "rezultat godine;"
+      },
+      {
+        "k": "numbered-sub",
+        "gap": 0,
+        "text": "potraživanja i gotovina;"
+      },
+      {
+        "k": "point",
+        "gap": 4.8,
+        "text": "Potvrda se izdaje na zahtev polaznika i služi za ostvarivanje prava kod trećih lica."
+      },
+      {
+        "k": "plain",
+        "gap": 4.8,
+        "text": "Verodostojnost ove potvrde proverava se na adresi akademija.konfirs.com/provera."
+      },
+      {
+        "k": "plain",
+        "gap": 4.8,
+        "text": "u Beogradu,\n17. decembra 2026. godine"
+      },
+      {
+        "k": "signature",
+        "gap": 0,
+        "role": "DIREKTOR",
+        "lines": ["Veljko Stanojević"],
+        "area": true
+      }
+    ]
+  }
+}

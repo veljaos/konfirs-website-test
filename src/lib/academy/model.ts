@@ -28,7 +28,16 @@ export const COMPLETION_RULES = ['lessons', 'test', 'attendance', 'combination']
 export type CompletionRule = (typeof COMPLETION_RULES)[number];
 
 /** What the learner receives at the end, if anything. */
-export const DOCUMENT_KINDS = ['none', 'potvrda', 'sertifikat', 'both'] as const;
+/**
+ * What a training gives at the end.
+ *
+ * There were four: none, a Potvrda, a Sertifikat, or both. There are two.
+ * The Potvrda is no longer issued by finishing a training: it is a plain
+ * business document, drawn by Liro Folio, and it is made when somebody asks
+ * for one. So a training either gives a Sertifikat or it gives nothing, and
+ * what used to be `potvrda` or `both` is read as `sertifikat`.
+ */
+export const DOCUMENT_KINDS = ['none', 'sertifikat'] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 /** How strictly a test is watched. The levels are the brief's, unchanged. */
@@ -59,6 +68,14 @@ export type AttemptStatus = (typeof ATTEMPT_STATUSES)[number];
  */
 export const CERTIFICATE_STATUSES = ['queued', 'issued', 'revoked', 'replaced', 'failed'] as const;
 export type CertificateStatus = (typeof CERTIFICATE_STATUSES)[number];
+
+export const CERTIFICATE_STATUS_LABELS: Record<CertificateStatus, string> = {
+  queued: 'Čeka potpis',
+  issued: 'Izdat',
+  revoked: 'Poništen',
+  replaced: 'Zamenjen novijim',
+  failed: 'Crtanje nije uspelo',
+};
 
 /** The flags the browser proctor can raise. Nothing here fails an attempt. */
 export const PROCTOR_FLAGS = [
@@ -98,11 +115,14 @@ export const COMPLETION_LABELS: Record<CompletionRule, string> = {
 };
 
 export const DOCUMENT_LABELS: Record<DocumentKind, string> = {
-  none: 'No document',
-  potvrda: 'Potvrda only',
-  sertifikat: 'Sertifikat only',
-  both: 'Both: Sertifikat and Potvrda',
+  none: 'Bez dokumenta',
+  sertifikat: 'Sertifikat',
 };
+
+/** An older row may still say `potvrda` or `both`; both mean a Sertifikat. */
+export function documentKindOf(value: unknown): DocumentKind {
+  return value === 'none' || value === undefined || value === null ? 'none' : 'sertifikat';
+}
 
 export const PROCTORING_LABELS: Record<ProctoringLevel, string> = {
   0: 'Level 0: none',

@@ -3,6 +3,7 @@ import { DefaultTemplate } from '@payloadcms/next/templates';
 import { Gutter } from '@payloadcms/ui';
 import { isAdmin, type Role } from '@/lib/access';
 import { SigningActions } from './signing-actions';
+import { CERTIFICATE_STATUS_LABELS, type CertificateStatus } from '@/lib/academy/model';
 import { dan, VRSTA } from './format';
 
 /**
@@ -62,6 +63,18 @@ export default async function Signing({
     overrideAccess: true,
   });
 
+  // Every Potvrda somebody has asked for, and where it has got to. A
+  // Sertifikat is issued by finishing a training and needs no such list; a
+  // Potvrda is made because a person asked, so the asking is worth seeing.
+  const requests = await req.payload.find({
+    collection: 'certificates',
+    where: { and: [{ kind: { equals: 'potvrda' } }, { requestedAt: { exists: true } }] },
+    sort: '-requestedAt',
+    limit: 50,
+    depth: 0,
+    overrideAccess: true,
+  });
+
   const rows = queued.docs as unknown as {
     id: number;
     number: string;
@@ -107,6 +120,51 @@ export default async function Signing({
         </table>
       ) : (
         <p style={{ marginTop: '2rem' }}>Nijedan dokument ne čeka potpis.</p>
+      )}
+
+      <h2 style={{ marginTop: '2.5rem' }}>Zatražene potvrde</h2>
+      <p style={{ opacity: 0.7, marginTop: 0, maxWidth: '44rem' }}>
+        Potvrdu o završenoj obuci polaznik traži sa strane „Moje obuke”, kada mu zatreba za banku
+        ili poslodavca. Crta je Liro Folio i odmah stiže u red iznad, na potpis.
+      </p>
+      {requests.docs.length ? (
+        <table style={{ width: '100%', marginTop: '1rem', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr style={{ textAlign: 'left' }}>
+              <th style={{ padding: '0.5rem 0' }}>Broj</th>
+              <th style={{ padding: '0.5rem 0' }}>Polaznik</th>
+              <th style={{ padding: '0.5rem 0' }}>Obuka</th>
+              <th style={{ padding: '0.5rem 0' }}>Zatraženo</th>
+              <th style={{ padding: '0.5rem 0' }}>Stanje</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(
+              requests.docs as unknown as {
+                id: number;
+                number: string;
+                holderName?: string;
+                courseTitle?: string;
+                requestedAt?: string | null;
+                status?: string;
+              }[]
+            ).map((row) => (
+              <tr key={row.id} style={{ borderTop: '1px solid rgba(128,128,128,0.3)' }}>
+                <td style={{ padding: '0.5rem 0' }}>
+                  <a href={`/admin/collections/certificates/${row.id}`}>{row.number}</a>
+                </td>
+                <td style={{ padding: '0.5rem 0' }}>{row.holderName}</td>
+                <td style={{ padding: '0.5rem 0' }}>{row.courseTitle}</td>
+                <td style={{ padding: '0.5rem 0' }}>{dan(row.requestedAt)}</td>
+                <td style={{ padding: '0.5rem 0' }}>
+                  {CERTIFICATE_STATUS_LABELS[(row.status ?? 'queued') as CertificateStatus]}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p style={{ marginTop: '1rem' }}>Nijedna potvrda nije zatražena.</p>
       )}
 
       {failed.docs.length ? (

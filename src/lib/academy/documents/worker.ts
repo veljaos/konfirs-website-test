@@ -21,6 +21,11 @@ export interface RenderRequest {
   lang: DocumentLanguage;
   data: Record<string, unknown>;
   png?: boolean;
+  /**
+   * Files put inside the PDF before it is signed. The Sertifikat carries its
+   * Open Badge this way, so whoever has the file has the credential.
+   */
+  attachments?: { name: string; data: string }[];
 }
 
 export type RenderResult =

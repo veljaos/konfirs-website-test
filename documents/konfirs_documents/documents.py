@@ -1,21 +1,25 @@
-"""The two documents, by name, from one data object.
+"""The Sertifikat, from one data object.
 
 This is what the worker and the tests call. Everything above it draws; this
-only decides which generator, which page size, and where the signature comes
-from.
+only decides which generator and where the signature comes from.
+
+There used to be a second document here, the Potvrda o završenoj obuci, drawn
+in portrait with a guilloche frame of its own. Veljko's decision in round 6
+was that a training gives one document, the Sertifikat. A Potvrda is now the
+plain business document a bank or an employer asks for, made on request and
+drawn by Liro Folio, so nothing here draws one. See SPEC.md §4.3.
 """
 
 import os
 from pathlib import Path
 
 import certificate
-import confirmation
 import render as render_module
 
 HERE = Path(__file__).resolve().parent
 FAKE_SIGNATURE = HERE.parent / "assets" / "potpis-primer.svg"
 
-KINDS = ("certificate", "confirmation")
+KINDS = ("certificate",)
 
 
 def signature_path():
@@ -36,12 +40,10 @@ def build_html(kind, lang, data):
         raise ValueError(f"unknown document: {kind}")
     payload = dict(data)
     payload.setdefault("signature", str(signature_path()))
-    if kind == "certificate":
-        return certificate.certificate_html(payload, lang)
-    return confirmation.confirmation_html(payload, lang)
+    return certificate.certificate_html(payload, lang)
 
 
 def build(kind, lang, data, png=False, chrome=None):
     """The document as bytes: `{pdf, png}`."""
     html = build_html(kind, lang, data)
-    return render_module.render(html, portrait=kind == "confirmation", png=png, chrome=chrome)
+    return render_module.render(html, portrait=False, png=png, chrome=chrome)

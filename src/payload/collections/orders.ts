@@ -1,12 +1,15 @@
 import type { CollectionConfig } from 'payload';
 import { adminOnly, ownedByUser } from '../access';
-import { proformaNumber } from '../hooks/proforma-number';
 import { courseOrderPaid } from '../hooks/course-order-paid';
 
 /**
- * An order carries the pro forma invoice. The number is sequential within a
- * year (`PF-2027-0001`), generated in a hook so two orders cannot share one;
- * the PDF and the IPS QR string are produced by a job.
+ * An order carries the pro forma invoice.
+ *
+ * Its number is the one the predračun itself carries, `KA-P-2027-000001`,
+ * allocated from the gapless series when the order is made and written here
+ * by the same call that draws the PDF. It used to have a number of its own,
+ * `PF-2027-0001`, while the PDF carried a second one taken the first time
+ * somebody opened it: one predračun, two numbers and two references.
  *
  * An individual buyer needs a fiscal receipt. The fields that record it are
  * here and the admin shows a reminder; wiring the fiscal service itself is
@@ -21,7 +24,7 @@ export const Orders: CollectionConfig = {
     defaultColumns: ['proformaNumber', 'user', 'amount', 'status', 'createdAt'],
   },
   access: { read: ownedByUser('user'), create: adminOnly, update: adminOnly, delete: adminOnly },
-  hooks: { beforeChange: [proformaNumber], afterChange: [courseOrderPaid] },
+  hooks: { afterChange: [courseOrderPaid] },
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
     {
@@ -104,7 +107,11 @@ export const Orders: CollectionConfig = {
       type: 'text',
       unique: true,
       index: true,
-      admin: { readOnly: true, description: 'PF-{godina}-{0001}. Pravi ga sistem, ne kuca se.' },
+      admin: {
+        readOnly: true,
+        description:
+          'KA-P-{godina}-{000001}. Dodeljuje ga sistem kada se porudžbina napravi, iz niza predračuna bez rupa. Ne kuca se.',
+      },
     },
     { name: 'proformaPdf', type: 'upload', relationTo: 'documents', admin: { readOnly: true } },
     {
@@ -119,6 +126,17 @@ export const Orders: CollectionConfig = {
     },
     { name: 'paidAt', type: 'date' },
     { name: 'paymentReference', type: 'text' },
+    {
+      name: 'legacyNumber',
+      type: 'text',
+      index: true,
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description:
+          'Stari broj porudžbine, PF-{godina}-{0001}, iz vremena kada je porudžbina imala svoj broj odvojen od predračuna. Stoji samo da bi stara veza i dalje radila.',
+      },
+    },
     {
       // The final invoice goes through SEF from Konfirs's own accounting.
       // The site does not issue it; it records which one covered this order.

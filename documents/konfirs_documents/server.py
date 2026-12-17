@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import documents  # noqa: E402
+import embed  # noqa: E402
 import render as render_module  # noqa: E402
 import signing  # noqa: E402
 
@@ -129,7 +130,25 @@ class Handler(BaseHTTPRequestHandler):
             self._send(500, {"error": f"the document could not be drawn: {error}"})
             return
 
-        answer = {"pdf": base64.b64encode(out["pdf"]).decode()}
+        # Files that travel inside the PDF, put there before anybody signs it:
+        # a signature covers the bytes of the file, so anything added after it
+        # is either outside the signature or breaks it.
+        try:
+            files = []
+            for one in request.get("attachments") or []:
+                files.append(
+                    {
+                        "name": one.get("name"),
+                        "data": base64.b64decode(one.get("data") or "", validate=True),
+                    }
+                )
+            pdf = embed.attach(out["pdf"], files)
+        except Exception as error:  # noqa: BLE001 - the caller gets the reason
+            self.log_message("attaching failed: %s", error)
+            self._send(400, {"error": f"the attachment could not be put in: {error}"})
+            return
+
+        answer = {"pdf": base64.b64encode(pdf).decode()}
         if out.get("png"):
             answer["png"] = base64.b64encode(out["png"]).decode()
         self._send(200, answer)

@@ -208,6 +208,7 @@ export interface Config {
       'company-register': TaskCompanyRegister;
       'proctor-cleanup': TaskProctorCleanup;
       'exam-sweep': TaskExamSweep;
+      'final-invoices': TaskFinalInvoices;
       inline: {
         input: unknown;
         output: unknown;
@@ -2039,13 +2040,9 @@ export interface Course {
    */
   badgeImage?: (number | null) | Media;
   /**
-   * Šta polaznik dobija kada završi. Oba su uobičajen slučaj: sertifikat je onaj koji se pokazuje, potvrda je formalna.
+   * Šta polaznik dobija kada završi. Sertifikat čeka u redu za potpis i izdaje se kada ga potpišete. Potvrda se ne izdaje automatski: polaznik je traži sa strane „Moje obuke” kada mu zatreba.
    */
-  documentKind: 'none' | 'potvrda' | 'sertifikat' | 'both';
-  /**
-   * Uključeno, sertifikat čeka u redu za potpis zajedno sa potvrdom. Isključeno, izdaje se čim je zaslužen. Potvrda uvek čeka: to je ono što ona jeste.
-   */
-  requireSignature?: boolean | null;
+  documentKind: 'none' | 'sertifikat';
   /**
    * Left empty, the title and the first paragraph are used.
    */
@@ -2772,7 +2769,7 @@ export interface Order {
   currency: string;
   status: 'issued' | 'paid' | 'cancelled';
   /**
-   * PF-{godina}-{0001}. Pravi ga sistem, ne kuca se.
+   * KA-P-{godina}-{000001}. Dodeljuje ga sistem kada se porudžbina napravi, iz niza predračuna bez rupa. Ne kuca se.
    */
   proformaNumber?: string | null;
   proformaPdf?: (number | null) | Document;
@@ -2786,6 +2783,10 @@ export interface Order {
   validUntil?: string | null;
   paidAt?: string | null;
   paymentReference?: string | null;
+  /**
+   * Stari broj porudžbine, PF-{godina}-{0001}, iz vremena kada je porudžbina imala svoj broj odvojen od predračuna. Stoji samo da bi stara veza i dalje radila.
+   */
+  legacyNumber?: string | null;
   /**
    * Broj fakture izdate kroz SEF za ovu porudžbinu.
    */
@@ -3057,9 +3058,13 @@ export interface Certificate {
   issuedOn: string;
   status: 'queued' | 'issued' | 'revoked' | 'replaced' | 'failed';
   /**
-   * Potvrda uvek. Sertifikat samo kada njegova obuka to traži.
+   * Svaki dokument koji Akademija izdaje čeka Vaš kvalifikovani potpis. Dokument koji izdavalac nije potpisao ne govori ništa.
    */
   needsSignature?: boolean | null;
+  /**
+   * Kada je polaznik zatražio potvrdu. Sertifikat se izdaje sam, potvrda samo na zahtev, pa ovo polje popunjava samo potvrda.
+   */
+  requestedAt?: string | null;
   /**
    * Jezik koji je polaznik izabrao. Taj se šalje na e-adresu, a ostali stoje na strani za proveru.
    */
@@ -3619,7 +3624,8 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep';
+        taskSlug:
+          'inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep' | 'final-invoices';
         taskID: string;
         input?:
           | {
@@ -3652,7 +3658,8 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep') | null;
+  taskSlug?:
+    ('inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep' | 'final-invoices') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -4996,7 +5003,6 @@ export interface CoursesSelect<T extends boolean = true> {
   finalTest?: T;
   badgeImage?: T;
   documentKind?: T;
-  requireSignature?: T;
   seo?:
     | T
     | {
@@ -5388,6 +5394,7 @@ export interface CertificatesSelect<T extends boolean = true> {
   issuedOn?: T;
   status?: T;
   needsSignature?: T;
+  requestedAt?: T;
   locale?: T;
   versions?:
     | T
@@ -5842,6 +5849,7 @@ export interface OrdersSelect<T extends boolean = true> {
   validUntil?: T;
   paidAt?: T;
   paymentReference?: T;
+  legacyNumber?: T;
   invoiceNumber?: T;
   method?: T;
   provider?: T;
@@ -6374,6 +6382,10 @@ export interface Academy {
    */
   senderEmail?: string | null;
   /**
+   * Stoji u poruci o primljenoj uplati, i to samo kupcu bez PIB-a: fizičko lice dobija fiskalni račun, a ne fakturu. Kada ESIR bude povezan, ovde se upiše šta tačno stiže i kada.
+   */
+  fiscalLine?: string | null;
+  /**
    * Gde se obuka održava. Štampa se na svakom dokumentu, na jeziku tog dokumenta.
    */
   place?: string | null;
@@ -6382,9 +6394,13 @@ export interface Academy {
    */
   lecturer?: string | null;
   /**
-   * Slova kojima počinje broj dokumenta: KA-2027-000123.
+   * Slova kojima počinje broj dokumenta: KA-C86A-K842-06FX-4VTR.
    */
   numberPrefix?: string | null;
+  /**
+   * Uključeno, potvrda nosi svoj broj i QR kod ka strani za proveru, kao i sertifikat, pa poslodavac ili banka mogu sami da provere da je naša. Isključeno, potvrda je običan dopis sa datumom.
+   */
+  potvrdaNumbered?: boolean | null;
   /**
    * Konfirsov LinkedIn id firme, da bi „Dodajte na LinkedIn” vezao sertifikat za pravu firmu. Prazno, link i dalje radi.
    */
@@ -6618,9 +6634,11 @@ export interface AcademySelect<T extends boolean = true> {
   signatureTitle?: T;
   membershipNumber?: T;
   senderEmail?: T;
+  fiscalLine?: T;
   place?: T;
   lecturer?: T;
   numberPrefix?: T;
+  potvrdaNumbered?: T;
   linkedinOrganisationId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -6689,6 +6707,18 @@ export interface TaskExamSweep {
   input?: unknown;
   output: {
     closed?: number | null;
+    failed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskFinal-invoices".
+ */
+export interface TaskFinalInvoices {
+  input?: unknown;
+  output: {
+    issued?: number | null;
+    skipped?: number | null;
     failed?: number | null;
   };
 }

@@ -101,13 +101,13 @@ test('a free training: from the catalogue to a document in the signing queue', a
   await expect(page.getByRole('heading', { name: 'Završene' })).toBeVisible();
 
   // The document itself: drawn, numbered, and waiting for the card.
-  // The Potvrda of this training, not the newest Potvrda on the database.
+  // The Sertifikat of this training, not the newest one on the database.
   // The paid journey issues one too, and when the two run side by side the
   // newest is as likely to be its as ours.
   const certificate = await findOne<Row>(
     page,
     'certificates',
-    `where[kind][equals]=potvrda&where[course][equals]=${String(course?.id)}&sort=-createdAt`,
+    `where[kind][equals]=sertifikat&where[course][equals]=${String(course?.id)}&sort=-createdAt`,
   );
   expect(certificate).toBeDefined();
   // The number is an HMAC of the document's own data, not a counter: four
@@ -136,4 +136,31 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // Nothing is handed over before it is signed: the public page says so.
   await page.goto(academy(`/provera/${String(certificate?.number)}`));
   await expect(page.getByText('Ovaj broj ne postoji kod nas.')).toBeVisible();
+
+  // And a Potvrda, which is a different document and a different engine: it
+  // is made because the learner asked for one, drawn by Liro Folio, and it
+  // joins the same queue.
+  await page.goto(academy('/nalog/obuke'));
+  await page.getByRole('button', { name: 'Zatražite potvrdu' }).first().click();
+  await expect(page.getByText(/Potvrda je napravljena|Potvrdu ste već/)).toBeVisible({
+    timeout: 30_000,
+  });
+
+  const potvrda = await findOne<Row>(
+    page,
+    'certificates',
+    `where[kind][equals]=potvrda&where[course][equals]=${String(course?.id)}&sort=-createdAt`,
+  );
+  expect(potvrda?.number).toMatch(/^KA-[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/);
+  expect(potvrda?.status).toBe('queued');
+  // One language, because a Potvrda is sr-Latn and nothing else.
+  expect((potvrda?.versions ?? []).map((version) => version.lang)).toEqual(['sr-Latn']);
+
+  // Asking twice does not make a second one.
+  await page.goto(academy('/nalog/obuke'));
+  const again = await api<{ docs: Row[] }>(
+    page,
+    `/certificates?where[kind][equals]=potvrda&where[course][equals]=${String(course?.id)}&limit=50&depth=0`,
+  );
+  expect(again.docs).toHaveLength(1);
 });

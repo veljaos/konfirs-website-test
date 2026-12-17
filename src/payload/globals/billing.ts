@@ -168,7 +168,7 @@ export function billingProblems(billing: BillingDetails): string[] {
     paymentCode: billing.paymentCode ?? undefined,
     // The same rule a real pro forma follows, so the check here agrees with
     // what gets printed: a pro forma carries its number under RO as well.
-    purpose: ipsPurpose(billing.purpose ?? 'Pretplata', 'PF-2027-0001', true),
+    purpose: ipsPurpose(billing.purpose ?? 'Pretplata', 'KA-P-2027-000001', true),
     reference: '9716320270001',
   });
   if (missing.length === 0 && !example) {

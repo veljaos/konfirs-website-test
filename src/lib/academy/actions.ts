@@ -4,11 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { currentViewer } from '@/lib/auth/viewer';
 import { billingDetails } from '@/lib/commerce/billing';
-import { buildProforma } from '@/lib/commerce/proforma';
 import { deliver, officeAddress } from '@/lib/email/transport';
-import { enrolmentEmail, proformaEmail, seatInviteEmail } from '@/lib/email/templates';
+import { enrolmentEmail, seatInviteEmail } from '@/lib/email/templates';
 import { track } from '@/lib/events/track';
-import { formatDate, formatMoney } from '@/lib/i18n/format';
+import { formatDate } from '@/lib/i18n/format';
 import { payloadClient } from '@/lib/payload/client';
 import { refId } from '@/lib/payload/ids';
 import { requestContext } from '@/lib/request-context';
@@ -19,6 +18,7 @@ import { enrolmentFor } from './data';
 import { coursePrice, orderable } from './pricing';
 import { countSeats } from './seats';
 import { cardAvailable } from './payments';
+import { issueAndSendProforma } from './invoices/send';
 import type { AcademyState } from './state';
 
 /**
@@ -211,49 +211,18 @@ export async function orderTraining(
     overrideAccess: true,
   })) as unknown as { id: number | string; proformaNumber?: string };
 
-  const number = order.proformaNumber ?? '';
-  const proforma = buildProforma({
-    number,
-    issuedAt: issuedAt.toISOString(),
-    validUntil: validUntil.toISOString(),
-    amount: price.net,
-    planName: String(course.title ?? ''),
-    period: null,
-    quantity: price.seats,
-    unitAmount: price.unit,
-    purpose: 'Obuka po predracunu',
-    buyer: {
-      name: parsed.data.buyerName,
-      address: parsed.data.buyerAddress || null,
-      city: parsed.data.buyerCity || null,
-      pib: parsed.data.buyerPib || null,
-      mb: parsed.data.buyerMb || null,
-      email: viewer.email,
-    },
-    billing,
-  });
-
-  await payload.update({
-    collection: 'orders',
-    id: order.id,
-    data: { ipsQr: proforma.ips ?? '' } as never,
-    overrideAccess: true,
-  });
-
-  const url = `${siteOrigin(site)}/nalog/predracun/${number}`;
-  const message = proformaEmail({
-    number,
-    planName: proforma.planName,
-    amount: formatMoney(proforma.total, locale),
-    validUntil: formatDate(validUntil.toISOString(), locale),
-    url,
-    payable: proforma.payable,
-  });
-  await deliver({
+  // The number, the document and the message, in that order and once. The
+  // predračun is drawn now rather than the first time somebody opens it, so
+  // the gapless series follows orders and not downloads.
+  const { number } = await issueAndSendProforma({
+    orderId: order.id,
     to: viewer.email,
-    subject: message.subject,
-    html: message.html,
-    text: message.text,
+    site,
+    locale,
+    kind: 'course',
+    planName: String(course.title ?? ''),
+    amountGross: price.total,
+    validUntil: validUntil.toISOString(),
   });
 
   await track({
@@ -519,4 +488,51 @@ export async function askAboutLesson(
   });
 
   return { status: 'success', message: 'askSent' };
+}
+
+/**
+ * "Zatražite potvrdu": the learner asks for a Potvrda o završenoj obuci.
+ *
+ * The Sertifikat is issued by finishing the training. A Potvrda is the plain
+ * business document a bank or an employer sometimes asks for, so it is made
+ * when somebody needs one rather than for everybody who might. It is drawn at
+ * once and joins the signing queue; the learner is told that it is coming.
+ */
+export async function requestPotvrda(
+  _prev: AcademyState,
+  formData: FormData,
+): Promise<AcademyState> {
+  const viewer = await currentViewer();
+  if (!viewer) return { status: 'error', message: 'signInFirst' };
+
+  const enrolmentId = String(formData.get('enrolment') ?? '').trim();
+  if (!enrolmentId) return { status: 'error', message: 'trainingGone' };
+
+  const payload = await payloadClient();
+  const enrolment = (await payload
+    .findByID({ collection: 'enrolments', id: enrolmentId, depth: 0, overrideAccess: true })
+    .catch(() => null)) as Record<string, unknown> | null;
+
+  // Only the person the enrolment belongs to may ask for their own document.
+  if (!enrolment || String(refId(enrolment.user) ?? '') !== String(viewer.id)) {
+    return { status: 'error', message: 'trainingGone' };
+  }
+  if (enrolment.status !== 'completed') return { status: 'error', message: 'notFinishedYet' };
+
+  const { issuePotvrda } = await import('./documents/issue-potvrda');
+  const issued = await issuePotvrda({ enrolmentId, requestedBy: viewer.id });
+
+  revalidatePath('/nalog/obuke');
+
+  if (!issued.ok) {
+    return {
+      status: 'error',
+      message: issued.reason === 'not-finished' ? 'notFinishedYet' : 'potvrdaNotDrawn',
+    };
+  }
+  return {
+    status: 'success',
+    number: issued.number,
+    message: issued.alreadyThere ? 'potvrdaAlreadyAsked' : 'potvrdaAsked',
+  };
 }

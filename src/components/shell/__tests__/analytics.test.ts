@@ -35,7 +35,7 @@ describe('analyticsScript', () => {
 
   it('stays out of the members area and the preview', () => {
     expect(analyticsScript('/nalog')).toBeNull();
-    expect(analyticsScript('/nalog/pretplata/predracun/PF-2027-0001')).toBeNull();
+    expect(analyticsScript('/nalog/pretplata/predracun/KA-P-2027-000001')).toBeNull();
     expect(analyticsScript('/preview/posts/17')).toBeNull();
   });
 

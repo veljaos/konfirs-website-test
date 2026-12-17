@@ -7,7 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
 import { currentViewer } from '@/lib/auth/viewer';
-import { certificatesOf, courseOrdersOf, enrolmentsOf, liveSessionsOf } from '@/lib/academy/data';
+import {
+  certificatesOf,
+  courseOrdersOf,
+  documentsOf,
+  enrolmentsOf,
+  liveSessionsOf,
+} from '@/lib/academy/data';
 import { academySettings } from '@/lib/academy/settings';
 import { linkedInAddUrl } from '@/lib/academy/linkedin';
 import { formatDate } from '@/lib/i18n/format';
@@ -16,6 +22,7 @@ import { refId } from '@/lib/payload/ids';
 import { siteOrigin } from '@/lib/site';
 import { currentInstant } from '@/lib/time/day';
 import { accountContext } from '../_lib';
+import { RequestPotvrda } from '@/components/academy/request-potvrda';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,9 +50,34 @@ export default async function MyTrainingsPage({
   const enrolments = await enrolmentsOf(viewer.id, locale);
   const orders = await courseOrdersOf(viewer.id, locale);
   const documents = await certificatesOf(viewer.id);
+  // Including the ones still in the signing queue: a training whose document
+  // exists is finished, released or not.
+  const everyDocument = await documentsOf(viewer.id);
 
-  const active = enrolments.filter((row) => row.status !== 'completed');
-  const finished = enrolments.filter((row) => row.status === 'completed');
+  // A training whose document has been issued is finished, whatever the
+  // enrolment row still says. The seminar in the seed sat under "U toku" at
+  // 0 % with its Sertifikat already drawn, because attendance finishes it and
+  // no lesson was ever opened.
+  const withDocument = new Set(
+    everyDocument
+      .filter((document) => document.status !== 'failed')
+      .map((document) => String(refId(document.enrolment) ?? ''))
+      .filter(Boolean),
+  );
+  const isFinished = (row: { id?: unknown; status?: unknown }) =>
+    row.status === 'completed' || withDocument.has(String(row.id));
+
+  // Which finished trainings already have a Potvrda asked for, so the button
+  // is replaced by what is happening rather than offered a second time.
+  const askedFor = new Set(
+    everyDocument
+      .filter((document) => document.kind === 'potvrda' && document.status !== 'failed')
+      .map((document) => String(refId(document.enrolment) ?? ''))
+      .filter(Boolean),
+  );
+
+  const active = enrolments.filter((row) => !isFinished(row));
+  const finished = enrolments.filter((row) => isFinished(row));
 
   const now = currentInstant();
   const sessionsByCourse = new Map<string, Awaited<ReturnType<typeof liveSessionsOf>>>();
@@ -99,6 +131,7 @@ export default async function MyTrainingsPage({
                   key={String(row.id)}
                   row={row}
                   locale={locale}
+                  done
                   labels={{
                     progress: t('progress'),
                     done: t('finishedOn'),
@@ -107,6 +140,16 @@ export default async function MyTrainingsPage({
                   }}
                   sessions={[]}
                   now={now}
+                  extra={
+                    askedFor.has(String(row.id)) ? (
+                      <p className="text-small text-ink-body">{t('potvrdaWaiting')}</p>
+                    ) : (
+                      <div className="flex flex-col gap-1">
+                        <RequestPotvrda enrolment={String(row.id)} />
+                        <p className="text-small text-ink-body">{t('requestPotvrdaHint')}</p>
+                      </div>
+                    )
+                  }
                 />
               ))}
             </ul>
@@ -239,12 +282,18 @@ function EnrolmentRow({
   labels,
   sessions,
   now,
+  done: finished,
+  extra,
 }: {
   row: Record<string, unknown> & { id: string | number };
   locale: string;
   labels: { progress: string; open: string; upcoming: string; done: string };
   sessions: Record<string, unknown>[];
   now: number;
+  /** The caller may know it is finished even when the row does not say so. */
+  done?: boolean;
+  /** Anything that belongs under the row: the Potvrda button, for one. */
+  extra?: React.ReactNode;
 }) {
   const course = (typeof row.course === 'object' ? row.course : null) as Record<
     string,
@@ -255,7 +304,7 @@ function EnrolmentRow({
   // A finished training has no bar. It was finished, and a seminar finished
   // by attendance would otherwise sit under "Završene" showing nought per
   // cent, which reads as a failure rather than as a completion.
-  const done = row.status === 'completed';
+  const done = finished === true || row.status === 'completed';
   const doneOn = typeof row.completedAt === 'string' ? row.completedAt : null;
   const soon = sessions.filter((session) => {
     const at = new Date(String(session.startsAt ?? '')).getTime();
@@ -306,6 +355,8 @@ function EnrolmentRow({
           </ul>
         </div>
       ) : null}
+
+      {extra ? <div className="mt-4">{extra}</div> : null}
     </li>
   );
 }

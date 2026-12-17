@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildProforma, proformaReference, proformaReferenceDigits } from '../proforma';
+import { proformaFromOrder } from '../proforma-order';
+import { referenceFor } from '@/lib/academy/invoices/model97';
 import { ipsProblems } from '../ips';
 
 const BUYER = {
@@ -148,5 +150,44 @@ describe('the purpose line', () => {
       }),
     );
     expect(proforma.purpose).toHaveLength(35);
+  });
+});
+
+describe('one number, whichever series wrote it', () => {
+  it('reads the number the predračun itself carries', () => {
+    expect(proformaReferenceDigits('KA-P-2026-000001')).toBe('2026000001');
+    const reference = proformaReference('KA-P-2026-000001') as string;
+    expect(reference.startsWith('97')).toBe(true);
+    expect(reference.endsWith('2026000001')).toBe(true);
+  });
+
+  it('still reads an order placed under the retired scheme', () => {
+    expect(proformaReferenceDigits('PF-2027-0001')).toBe('20270001');
+  });
+
+  it('agrees with the reference the drawn document carries', () => {
+    // The page prints the model and the reference together; the file prints
+    // the model in its own field. The digits have to be the same digits.
+    expect(proformaReference('KA-P-2026-000001')).toBe(`97${referenceFor('KA-P-2026-000001')}`);
+  });
+
+  it('shows what the document says, not what it would compute', () => {
+    const proforma = proformaFromOrder({
+      order: {
+        proformaNumber: 'KA-P-2026-000007',
+        paymentReference: '162026000007',
+        ipsQr: 'K:PR|V:01|C:1|R:340000100015252011|N:Konfirs|I:RSD1200,00',
+        amount: 1_000,
+        kind: 'course',
+        course: { title: 'Obuka' },
+        buyer: { name: 'Kupac d.o.o.' },
+      },
+      number: 'KA-P-2026-000007',
+      billing: { companyName: 'Konfirs d.o.o. Beograd', city: 'Beograd' },
+      email: 'kupac@example.com',
+    });
+    expect(proforma.reference).toBe('97162026000007');
+    expect(proforma.ips).toContain('R:340000100015252011');
+    expect(proforma.payable).toBe(true);
   });
 });

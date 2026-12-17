@@ -23,6 +23,11 @@ export interface RawCourse {
 export interface RawOrder {
   id?: number | string;
   proformaNumber?: string;
+  legacyNumber?: string | null;
+  /** What the drawn document carries, without the model in front of it. */
+  paymentReference?: string | null;
+  /** The IPS string the drawn document's QR was made from. */
+  ipsQr?: string | null;
   amount?: number;
   status?: string;
   createdAt?: string;
@@ -55,7 +60,7 @@ export function proformaFromOrder(options: {
   const seats = forTraining ? Math.max(1, Number(order.seats ?? 1)) : 1;
   const now = new Date().toISOString();
 
-  return buildProforma({
+  const built = buildProforma({
     number: String(order.proformaNumber ?? options.number),
     issuedAt: String(order.createdAt ?? now),
     validUntil: String(order.validUntil ?? order.createdAt ?? now),
@@ -75,4 +80,14 @@ export function proformaFromOrder(options: {
     },
     billing: options.billing,
   });
+
+  // What the drawn document says wins over what this would compute. They
+  // agree, and the point is that they cannot stop agreeing: the file is the
+  // document, and the page only shows it.
+  return {
+    ...built,
+    reference: order.paymentReference ? `97${order.paymentReference}` : built.reference,
+    ips: order.ipsQr ? order.ipsQr : built.ips,
+    payable: order.ipsQr ? true : built.payable,
+  };
 }

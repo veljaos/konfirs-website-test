@@ -65,7 +65,30 @@ export default async function ProformaPage({
     overrideAccess: true,
   });
 
-  const order = found.docs[0] as unknown as RawOrder | undefined;
+  let order = found.docs[0] as unknown as RawOrder | undefined;
+
+  // An address from before the two numbers became one. The order still knows
+  // the number it was e-mailed under, so the link takes the reader to the
+  // number the predračun actually carries rather than to a 404.
+  if (!order) {
+    const old = await payload.find({
+      collection: 'orders',
+      where: {
+        and: [
+          { legacyNumber: { equals: number } },
+          ...(staff ? [] : [{ user: { equals: viewer.id } }]),
+        ],
+      },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    });
+    const moved = old.docs[0] as unknown as RawOrder | undefined;
+    if (moved?.proformaNumber) {
+      redirect(localePath(`/nalog/predracun/${moved.proformaNumber}`, locale));
+    }
+    order = moved;
+  }
   if (!order) notFound();
 
   const t = await getTranslations('proforma');

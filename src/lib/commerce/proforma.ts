@@ -71,9 +71,14 @@ export interface Proforma {
   signatory: string | null;
 }
 
-/** The eight digits a pro forma number carries: `PF-2027-0001` is 20270001. */
+/**
+ * The digits a pro forma number carries, which is the year and the counter:
+ * `KA-P-2027-000001` is 2027000001, and the retired `PF-2027-0001` is
+ * 20270001. The old shape is still read, because an order placed before the
+ * series was unified keeps the reference its buyer was given.
+ */
 export function proformaReferenceDigits(number: string): string | null {
-  const parts = /^PF-(\d{4})-(\d{4})$/.exec(number.trim());
+  const parts = /^(?:KA-P|PF)-(\d{4})-(\d{4,6})$/.exec(number.trim());
   if (!parts) return null;
   return `${parts[1] as string}${parts[2] as string}`;
 }

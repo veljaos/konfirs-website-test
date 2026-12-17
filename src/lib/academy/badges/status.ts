@@ -15,12 +15,18 @@ import { encodeList, LIST_BITS, statusListCredential } from './bitstring';
  * answer at once.
  */
 
-/** Which badges have been revoked. */
+/** Which badges are not valid right now: revoked, or not yet released. */
 export async function revokedIndexes(): Promise<number[]> {
   const payload = await payloadClient();
   const found = await payload.find({
     collection: 'certificates',
-    where: { and: [{ status: { equals: 'revoked' } }, { kind: { equals: 'sertifikat' } }] },
+    // Revoked, and also not yet released: a badge is prepared while its
+    // Sertifikat is still waiting to be signed, so its bit has to say "not
+    // valid" until the signed document is out. The bit is flipped back by
+    // the release, and nothing has to remember to do it.
+    where: {
+      and: [{ kind: { equals: 'sertifikat' } }, { status: { not_equals: 'issued' } }],
+    },
     limit: 5000,
     depth: 0,
     pagination: false,

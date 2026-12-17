@@ -25,14 +25,40 @@ export type BadgeOutcome =
   | { ok: true; signed: boolean; alreadyThere: boolean }
   | { ok: false; reason: 'not-a-certificate' | 'not-issued' | 'no-course' };
 
+/**
+ * The badge of a Sertifikat that has been released.
+ *
+ * A badge is a claim that somebody finished a training, and a Sertifikat only
+ * says that once it has been signed and released, so this is the gate.
+ */
 export async function issueBadge(certificateId: number | string): Promise<BadgeOutcome> {
+  return await makeBadge(certificateId, { onlyWhenIssued: true });
+}
+
+/**
+ * The same credential, made while the document is still being drawn.
+ *
+ * The Sertifikat carries its badge inside it as an embedded file, and a
+ * signature covers the bytes of the file, so the credential has to exist
+ * before the PDF is drawn rather than after it is released. It is the same
+ * credential either way: the number, the holder and the training are all
+ * decided by then, and the status index is taken once and kept.
+ */
+export async function prepareBadge(certificateId: number | string): Promise<BadgeOutcome> {
+  return await makeBadge(certificateId, { onlyWhenIssued: false });
+}
+
+async function makeBadge(
+  certificateId: number | string,
+  options: { onlyWhenIssued: boolean },
+): Promise<BadgeOutcome> {
   const payload = await payloadClient();
   const row = (await payload
     .findByID({ collection: 'certificates', id: certificateId, depth: 0, overrideAccess: true })
     .catch(() => null)) as unknown as Row | null;
   if (!row) return { ok: false, reason: 'not-a-certificate' };
   if (row.kind !== 'sertifikat') return { ok: false, reason: 'not-a-certificate' };
-  if (row.status !== 'issued') return { ok: false, reason: 'not-issued' };
+  if (options.onlyWhenIssued && row.status !== 'issued') return { ok: false, reason: 'not-issued' };
 
   const badge = (row.badge ?? {}) as { credential?: unknown; statusIndex?: unknown };
   if (typeof badge.credential === 'string' && badge.credential) {

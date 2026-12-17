@@ -30,6 +30,7 @@ import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
 import { calendarDay, dayStart } from '@/lib/time/day';
+import { documentKindOf } from '@/lib/academy/model';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,11 +78,9 @@ export default async function TrainingPage({
         ? t('audienceEveryone')
         : t('audienceOwners');
   const documentLabel =
-    course.documentKind === 'potvrda'
-      ? t('documentPotvrda')
-      : course.documentKind === 'sertifikat'
-        ? t('documentSertifikat')
-        : t('documentNone');
+    documentKindOf(course.documentKind) === 'sertifikat'
+      ? t('documentSertifikat')
+      : t('documentNone');
 
   const billing = await billingDetails();
   const price = coursePrice({

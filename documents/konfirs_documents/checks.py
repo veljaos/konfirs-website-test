@@ -118,12 +118,10 @@ def serbian():
 
     # And the documents themselves say which language they are in.
     import certificate
-    import confirmation
     import documents
 
     for name, kind, data in (
         ("sertifikat", "certificate", certificate.demo_data("sr-Cyrl")),
-        ("potvrda", "confirmation", confirmation.demo_data("sr-Cyrl")),
     ):
         html = documents.build_html(kind, "sr-Cyrl", data)
         if 'lang="sr-Cyrl"' not in html:

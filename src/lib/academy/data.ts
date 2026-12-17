@@ -480,6 +480,27 @@ export async function certificatesOf(userId: string | number): Promise<Row[]> {
   return found.docs as unknown as Row[];
 }
 
+/**
+ * Every document of a reader, including the ones still waiting to be signed.
+ *
+ * `certificatesOf` is the list a reader sees and can download, so it holds
+ * only what has been released. This one answers two other questions: whether
+ * a training is finished (its document exists, whatever the enrolment says)
+ * and whether a Potvrda has already been asked for.
+ */
+export async function documentsOf(userId: string | number): Promise<Row[]> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'certificates',
+    where: { user: { equals: userId } },
+    sort: '-createdAt',
+    limit: 200,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as Row[];
+}
+
 /** The live sessions of a training, soonest first. */
 export const liveSessionsOf = cache(async (courseId: string | number): Promise<Row[]> => {
   const payload = await payloadClient();

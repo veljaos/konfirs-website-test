@@ -37,7 +37,16 @@ vi.mock('../issue', () => ({
 
 vi.mock('../../settings', () => ({
   academySettings: () =>
-    Promise.resolve({ place: 'Beograd', lecturer: 'Veljko Stanojević', senderEmail: null }),
+    Promise.resolve({
+      place: 'Beograd',
+      lecturer: 'Veljko Stanojević',
+      senderEmail: null,
+      fiscalLine: 'Fiskalni račun šaljemo na ovu e-adresu.',
+    }),
+}));
+
+vi.mock('../file', () => ({
+  invoicePdf: () => Promise.resolve(null),
 }));
 
 const { settle } = await import('../payments');
@@ -132,7 +141,7 @@ describe('a company that is in the system of electronic invoices', () => {
 describe('a private person', () => {
   const person = { ...order, buyer: { pib: null, name: 'Jelena Marković' } };
 
-  it('is never asked about in SEF, and gets the invoice', async () => {
+  it('gets no invoice at all, and no number out of the series', async () => {
     const asked = vi.fn();
     vi.stubGlobal('fetch', asked);
 
@@ -141,9 +150,43 @@ describe('a private person', () => {
       paidDay: '2026-12-14',
     });
 
+    // Neither SEF nor the invoice: a natural person gets a fiscal receipt,
+    // and issuing an avansna faktura as well would record the same turnover
+    // twice and spend a number out of a series that must be gapless.
     expect(asked).not.toHaveBeenCalled();
-    expect(outcome.invoice).toBe('KA-A-2026-000001');
+    expect(outcome.invoice).toBeUndefined();
+    expect(advances).toEqual([]);
     expect(sent).toHaveLength(1);
+    expect(sent[0]?.text).toContain('Fiskalni račun');
+    expect(sent[0]?.text).not.toContain('avansn');
+  });
+
+  it('is B2B as soon as there is a PIB, preduzetnik included', async () => {
+    sefAnswers('false');
+    const entrepreneur = {
+      ...order,
+      buyer: { pib: '110000000', name: 'Marko Marković pr' },
+    };
+    const outcome = await settle(fakePayload(), entrepreneur, {
+      amountPara: 28_800_00,
+      paidDay: '2026-12-14',
+    });
+
+    expect(outcome.invoice).toBe('KA-A-2026-000001');
+    expect(advances).toHaveLength(1);
+  });
+
+  it('is a person even when the PIB field holds only spaces', async () => {
+    const asked = vi.fn();
+    vi.stubGlobal('fetch', asked);
+    const spaces = { ...order, buyer: { pib: '   ', name: 'Jelena Marković' } };
+
+    const outcome = await settle(fakePayload(), spaces, {
+      amountPara: 28_800_00,
+      paidDay: '2026-12-14',
+    });
+    expect(asked).not.toHaveBeenCalled();
+    expect(outcome.invoice).toBeUndefined();
   });
 
   it('needs a fiscal receipt, which this version does not issue by itself', async () => {

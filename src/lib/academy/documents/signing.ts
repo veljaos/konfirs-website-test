@@ -8,6 +8,10 @@ import { relationId } from '@/lib/payload/ids';
 import { academySettings } from '../settings';
 import { normaliseNumber } from './numbers';
 import { validateSignedPdf, type DocumentLanguage } from './worker';
+import { certificateEmail } from '@/lib/email/templates';
+import { deliver } from '@/lib/email/transport';
+import { siteOrigin } from '@/lib/site';
+import type { Payload } from 'payload';
 
 /**
  * The signing queue.
@@ -266,13 +270,19 @@ export async function acceptSignedFile(name: string, pdf: Buffer): Promise<Signi
     overrideAccess: true,
   });
 
-  // A Sertifikat is also a verifiable credential, and it is made when the
-  // document is released rather than when it is drawn: a badge for a
-  // certificate nobody holds would be a claim about nothing.
+  // A Sertifikat is also a verifiable credential. The credential itself is
+  // made when the document is drawn, because it travels inside the PDF, but
+  // it only counts as valid once the signed document is out: until then the
+  // status list says it is not. This is where that flips.
   if (allSigned && row.kind === 'sertifikat') {
     const { issueBadge } = await import('../badges/issue');
     await issueBadge(row.id).catch(() => undefined);
   }
+
+  // And the person it belongs to is told, once, when the whole document is
+  // signed. Before this nobody was: the queue released the file and said
+  // nothing to the learner waiting for it.
+  if (allSigned) await tellTheHolder(payload, row).catch(() => undefined);
 
   return { number: named.number, lang: named.lang as DocumentLanguage, ok: true };
 }
@@ -305,4 +315,66 @@ export function sayWhy(result: SigningResult): string {
     default:
       return 'Signed and released.';
   }
+}
+
+/**
+ * The one message that says a document is ready.
+ *
+ * It carries the signed PDF, because the thing the learner was waiting for
+ * is the file, and it names the verification address so whoever they show it
+ * to can check it without an account.
+ */
+async function tellTheHolder(payload: Payload, row: Row): Promise<void> {
+  const user = (await payload
+    .findByID({
+      collection: 'users',
+      id: relationId(row.user) ?? 0,
+      depth: 0,
+      overrideAccess: true,
+    })
+    .catch(() => null)) as { email?: unknown; documentLocale?: unknown } | null;
+  const to = typeof user?.email === 'string' ? user.email : '';
+  if (!to) return;
+
+  const number = String(row.number);
+  const kind = row.kind === 'potvrda' ? 'potvrda' : 'sertifikat';
+  const message = certificateEmail({
+    kind,
+    number,
+    title: String(row.courseTitle ?? ''),
+    url: `${siteOrigin('akademija')}/api/akademija/dokument/${number}`,
+    verifyUrl: `${siteOrigin('akademija')}/provera/${number}`,
+  });
+
+  // The language the learner reads their own documents in, where there is
+  // one; otherwise the one the document was drawn in.
+  const wanted =
+    typeof user?.documentLocale === 'string'
+      ? user.documentLocale
+      : String(row.locale ?? 'sr-Latn');
+  const versions = (Array.isArray(row.versions) ? row.versions : []) as Version[];
+  const version = versions.find((one) => one.lang === wanted) ?? versions[0];
+  const bytes = version?.file ? await signedBytes(payload, version.file) : null;
+
+  await deliver({
+    to,
+    ...message,
+    tag: 'dokument',
+    attachments: bytes ? [{ filename: `${number}.pdf`, content: bytes }] : undefined,
+  });
+}
+
+/** The signed file off disk, by the same rule the download route follows. */
+async function signedBytes(payload: Payload, fileId: unknown): Promise<Buffer | null> {
+  const id = relationId(fileId);
+  if (!id) return null;
+  const row = (await payload
+    .findByID({ collection: 'certificateFiles', id, depth: 0, overrideAccess: true })
+    .catch(() => null)) as { filename?: unknown } | null;
+  const stored = typeof row?.filename === 'string' ? path.basename(row.filename) : '';
+  if (!stored) return null;
+
+  const full = path.join(CERTIFICATE_DIR, stored);
+  if (path.dirname(path.resolve(full)) !== path.resolve(CERTIFICATE_DIR)) return null;
+  return await readFile(full).catch(() => null);
 }

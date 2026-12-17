@@ -2,6 +2,7 @@ import type { JobsConfig, TaskConfig } from 'payload';
 
 import { importRegister } from '@/lib/apr/import';
 import { closeAbandonedAttempts } from '@/lib/academy/exam/sweep';
+import { issueDueFinals } from '@/lib/academy/invoices/finals';
 import { deleteExpiredRecordings } from '@/lib/academy/proctor/retention';
 import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
 
@@ -132,6 +133,30 @@ const examSweep: TaskConfig<'exam-sweep'> = {
   },
 };
 
+const finalInvoices: TaskConfig<'final-invoices'> = {
+  slug: 'final-invoices',
+  label: 'Issue the final invoices that are due',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'issued', type: 'number' },
+    { name: 'skipped', type: 'number' },
+    { name: 'failed', type: 'number' },
+  ],
+  retries: { attempts: 2, backoff: { type: 'exponential', delay: 10 * 60_000 } },
+  // Early every morning: a training held yesterday has its final invoice
+  // before anybody opens the admin, and one held today gets it today.
+  schedule: [{ cron: '* 20 4 * * *', queue: 'invoices' }],
+  handler: async ({ req }) => {
+    const result = await issueDueFinals(req.payload);
+    if (result.issued || result.failed) {
+      req.payload.logger.info(
+        `Invoices: ${String(result.issued)} final invoices issued, ${String(result.failed)} would not issue`,
+      );
+    }
+    return { output: result };
+  },
+};
+
 /**
  * Off during a build and in tests: both start Payload, and neither should
  * open a connection to the bank or download sixty megabytes from APR.
@@ -145,7 +170,7 @@ function shouldRun(): boolean {
 }
 
 export const jobs: JobsConfig = {
-  tasks: [exchangeRates, companyRegister, proctorCleanup, examSweep],
+  tasks: [exchangeRates, companyRegister, proctorCleanup, examSweep, finalInvoices],
   autoRun: shouldRun() ? [{ cron: '* 0/5 * * * *', allQueues: true }] : [],
   shouldAutoRun: () => shouldRun(),
   deleteJobOnComplete: false,
