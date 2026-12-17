@@ -1,4 +1,12 @@
-import { ctaPanel, faq, form, heroBand, prose, stepLine, valueCards } from '../blocks';
+import {
+  certificateShowcase,
+  ctaPanel,
+  faq,
+  form,
+  heroBand,
+  stepLine,
+  valueCards,
+} from '../blocks';
 import type { PageBuilder } from './types';
 
 /**
@@ -34,6 +42,7 @@ export const akademijaPages: PageBuilder = () => [
         secondaryCta: { label: 'Kako teče obuka', href: '#kako' },
         reassurance:
           'Prijava i kupovina idu kroz Konfirs nalog. Nalog za Liro Business Apps nije potreban.',
+        composition: 'lesson',
       }),
       valueCards({
         eyebrow: 'Šta je u lekciji',
@@ -78,13 +87,26 @@ export const akademijaPages: PageBuilder = () => [
           },
         ],
       }),
-      prose({
-        heading: 'Dokument koji dobijate',
-        paragraphs: [
-          'Potvrda kaže da ste obuku završili. Sertifikat kaže da ste položili ispit i izdaje se samo tamo gde obuka to traži. Oba nose broj, datum i adresu za proveru, i oba se mogu proveriti bez naloga: otvorite adresu sa dokumenta ili otpremite sam PDF, pa se vidi da li je to baš onaj fajl koji smo izdali.',
-          'Sertifikat potpisuje Veljko Stanojević kvalifikovanim elektronskim potpisom, pa se potpis vidi i u čitaču PDF-a. Ako Vam se promeni ime, dokument se izdaje ponovo, a stari broj ostaje zapisan kao zamenjen.',
+      certificateShowcase({
+        eyebrow: 'Ono zbog čega se obuka i završava',
+        heading: 'Sertifikat koji svako može da proveri.',
+        intro:
+          'Ovako izgleda. Potvrda kaže da ste obuku završili; sertifikat kaže da ste položili ispit i izdaje se samo tamo gde obuka to traži.',
+        points: [
+          {
+            title: 'Kvalifikovani elektronski potpis',
+            text: 'Potpisuje ga Veljko Stanojević, pa se potpis vidi i u čitaču PDF-a, kao na svakom dokumentu koji ima pravnu težinu.',
+          },
+          {
+            title: 'Broj i QR kod za proveru',
+            text: 'Otvorite adresu sa dokumenta ili otpremite sam PDF: vidi se da li je baš taj fajl naš. Bez naloga i bez prijave.',
+          },
+          {
+            title: 'Open Badge za LinkedIn',
+            text: 'Uz sertifikat ide i značka po standardu Open Badges, koja se dodaje na LinkedIn profil u par klikova.',
+          },
         ],
-        variant: 'callout',
+        note: 'Na slici je sertifikat nacrtan istim kodom kojim se crtaju pravi, sa očigledno lažnim potpisom. Ako Vam se promeni ime, dokument se izdaje ponovo, a stari broj ostaje zapisan kao zamenjen.',
       }),
       valueCards({
         eyebrow: 'Za firme',

@@ -305,7 +305,7 @@ export interface Page {
             /**
              * Sastav se crta u kodu: tabela, kartica, zelena linija i kvačica.
              */
-            composition?: ('none' | 'balance') | null;
+            composition?: ('none' | 'balance' | 'lesson') | null;
             /**
              * Prazno znači isporučeni crtež bruto bilansa. Zamenite ga samo ako je nacrtan novi.
              */
@@ -1181,6 +1181,29 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'library';
+          }
+        | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            points?:
+              | {
+                  title: string;
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            note?: string | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'certificateShowcase';
           }
       )[]
     | null;
@@ -4782,6 +4805,24 @@ export interface PagesSelect<T extends boolean = true> {
               intro?: T;
               popularHeading?: T;
               searchPlaceholder?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        certificateShowcase?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              points?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              note?: T;
               anchor?: T;
               id?: T;
               blockName?: T;

@@ -79,36 +79,47 @@ export async function Catalogue({
           </div>
         ) : null}
 
-        <nav className="mt-8 flex flex-col gap-3" aria-label={t('catalogue')}>
-          <Row label={t('filterKind')}>
-            <Chip href={link({ vrsta: null })} active={!kind}>
-              {t('filterAll')}
-            </Chip>
-            {TRAINING_KINDS.map((value) => (
-              <Chip key={value} href={link({ vrsta: value })} active={kind === value}>
-                {kindLabel(value)}
-              </Chip>
-            ))}
-          </Row>
-          <Row label={t('filterPrice')}>
-            <Chip href={link({ cena: null })} active={!pricing}>
-              {t('filterAll')}
-            </Chip>
-            <Chip href={link({ cena: 'free' })} active={pricing === 'free'}>
-              {t('free')}
-            </Chip>
-            <Chip href={link({ cena: 'paid' })} active={pricing === 'paid'}>
-              {t('paid')}
-            </Chip>
-          </Row>
-          <Row label={t('filterStart')}>
-            <Chip href={link({ pocetak: null })} active={!startingSoon}>
-              {t('filterAll')}
-            </Chip>
-            <Chip href={link({ pocetak: 'soon' })} active={startingSoon}>
-              {t('startingSoon')}
-            </Chip>
-          </Row>
+        {/*
+         * The kind is the filter people use, so it is the one that reads as
+         * a control: a segmented row, like the tabs everywhere else on the
+         * site. The other two are narrower questions and sit beside it as
+         * plain links, rather than as three rows of chips of equal weight.
+         */}
+        <nav className="mt-8 flex flex-col gap-4" aria-label={t('catalogue')}>
+          <Segmented
+            label={t('filterKind')}
+            items={[
+              { key: 'all', label: t('filterAll'), href: link({ vrsta: null }), active: !kind },
+              ...TRAINING_KINDS.map((value) => ({
+                key: value,
+                label: kindLabel(value),
+                href: link({ vrsta: value }),
+                active: kind === value,
+              })),
+            ]}
+          />
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <Narrow label={t('filterPrice')}>
+              <Toggle href={link({ cena: null })} active={!pricing}>
+                {t('filterAll')}
+              </Toggle>
+              <Toggle href={link({ cena: 'free' })} active={pricing === 'free'}>
+                {t('free')}
+              </Toggle>
+              <Toggle href={link({ cena: 'paid' })} active={pricing === 'paid'}>
+                {t('paid')}
+              </Toggle>
+            </Narrow>
+            <Narrow label={t('filterStart')}>
+              <Toggle href={link({ pocetak: null })} active={!startingSoon}>
+                {t('filterAll')}
+              </Toggle>
+              <Toggle href={link({ pocetak: 'soon' })} active={startingSoon}>
+                {t('startingSoon')}
+              </Toggle>
+            </Narrow>
+          </div>
         </nav>
 
         {/*
@@ -170,16 +181,53 @@ function pick(value: string | string[] | undefined): string | null {
   return typeof first === 'string' && first ? first : null;
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * The kind, as a segmented control: one surface, one choice lit.
+ *
+ * It is the filter that is actually used, so it is the one that looks like
+ * a control rather than one row of chips among three.
+ */
+function Segmented({
+  label,
+  items,
+}: {
+  label: string;
+  items: { key: string; label: string; href: string; active: boolean }[];
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="text-small text-ink-muted">{label}</span>
+      <div className="border-border bg-surface-sunken inline-flex rounded-full border p-1">
+        {items.map((item) => (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            className={
+              item.active
+                ? 'bg-surface text-ink text-small inline-flex min-h-9 items-center rounded-full px-4 font-medium shadow-[var(--shadow-card)]'
+                : 'text-ink-body hover:text-ink text-small inline-flex min-h-9 items-center rounded-full px-4'
+            }
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A narrower question: a label and two or three plain links. */
+function Narrow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-small text-ink-muted w-20 shrink-0">{label}</span>
+      <span className="text-ink-muted">{label}</span>
       {children}
     </div>
   );
 }
 
-function Chip({
+function Toggle({
   href,
   active,
   children,
@@ -194,8 +242,8 @@ function Chip({
       aria-current={active ? 'page' : undefined}
       className={
         active
-          ? 'border-accent bg-accent-soft text-small rounded-full border px-4 py-2 font-medium'
-          : 'border-border text-small hover:bg-surface-sunken rounded-full border px-4 py-2'
+          ? 'text-ink font-medium underline underline-offset-4'
+          : 'text-accent-text hover:underline hover:underline-offset-4'
       }
     >
       {children}

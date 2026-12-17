@@ -292,7 +292,13 @@
     "statusPending": "Waiting for payment",
     "statusExpired": "Expired {date}",
     "statusNone": "No subscription",
-    "trainings": "My trainings"
+    "trainings": "My trainings",
+    "security": "Security",
+    "appMenu": "Account",
+    "signedInAs": "Signed in as",
+    "backToSite": "Back to the site",
+    "trainingsCount": "{count, plural, one {# training} few {# trainings} other {# trainings}}",
+    "noTrainingsShort": "None yet"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -1528,7 +1534,13 @@
     "waitlistNext": "We write once, when the training is published. Nothing else.",
     "waitlistSubmit": "Tell me when it starts",
     "waitlistTitle": "Tell me when it starts",
-    "whatYouGet": "What you get"
+    "whatYouGet": "What you get",
+    "lessonOfShort": "of",
+    "shortcuts": "Arrow keys move between lessons, M marks one finished.",
+    "askPanel": "Ask the author",
+    "answersPanel": "The author's answers",
+    "resume": "Pick up where you left off",
+    "resumeAction": "Continue"
   },
   "prices": {
     "onRequest": "On request",
@@ -1549,5 +1561,16 @@
     "empty": "Nothing in this category yet.",
     "popular": "Frequently used",
     "open": "Open"
+  },
+  "academyHero": {
+    "lesson": "Lesson 3 of 8",
+    "lessonTitle": "How to read a balance sheet",
+    "question": "What do the assets show?",
+    "answer": "What the company holds and is owed",
+    "correct": "correct",
+    "certificate": "Certificate",
+    "holder": "Jovana Marković",
+    "course": "Reading the accounts, for owners",
+    "certificateAlt": "A Konfirs Akademija certificate, with the holder, the training, its number and a QR code for checking it"
   }
 }

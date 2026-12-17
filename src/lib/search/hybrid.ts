@@ -35,6 +35,30 @@ import { nearestPassages, vectorsReady } from './vectors';
 /** RRF's constant. 60 is the value from the paper and the usual default. */
 const K = 60;
 
+/**
+ * How near the nearest passage has to be before the semantic half says
+ * anything at all.
+ *
+ * A vector search always has an answer: the nearest neighbour of "zzzqqq"
+ * is whichever passage happens to be least unlike it, and a page of those
+ * is worse than "nema rezultata". Measured on this content, a real question
+ * lands at a cosine distance of about 0.26 to 0.36 from the passage that
+ * answers it; "zzzqqq", "qwertyuiop asdf" and "recipe for bread" all land
+ * at 0.50 and up. The gate sits between, and the forty-question evaluation
+ * was run on either side of it: hit@3 is the same with it as without, so it
+ * costs nothing and it is what makes a nonsense query say so.
+ */
+const NEAREST_MUST_BE = 0.45;
+
+/**
+ * And how much further than the best a hit may be and still be shown.
+ *
+ * Without it one good answer drags a tail of loosely related pages behind
+ * it, which is the other way a vector search lies: everything is a little
+ * bit similar to everything.
+ */
+const WINDOW = 0.25;
+
 export interface HybridHit extends SearchHit {
   /** The passage that matched, when the semantic half found it. */
   passage?: string;
@@ -147,9 +171,14 @@ export async function semantic(
   if (!(await vectorsReady(payload))) return [];
   const vector = await embedQuery(query);
   if (!vector) return [];
-  return nearestPassages(payload, vector, {
+
+  const found = await nearestPassages(payload, vector, {
     sites: sitesOf(options),
     locale: options.locale,
     limit,
   });
+
+  const nearest = found[0]?.distance;
+  if (nearest === undefined || nearest > NEAREST_MUST_BE) return [];
+  return found.filter((hit) => hit.distance <= nearest + WINDOW);
 }

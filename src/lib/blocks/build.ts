@@ -28,7 +28,7 @@ export function heroBand(input: {
   reassurance?: string;
   asset?: string;
   /** The composition drawn in code, in place of one picture. */
-  composition?: 'none' | 'balance';
+  composition?: 'none' | 'balance' | 'lesson';
   compositionAlt?: string;
   anchor?: string;
 }): Block {
@@ -46,6 +46,17 @@ export function valueCards(input: {
   anchor?: string;
 }): Block {
   return { blockType: 'valueCards', ...input, columns: input.columns ?? '3' };
+}
+
+export function certificateShowcase(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  points: { title: string; text?: string }[];
+  note?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'certificateShowcase', ...input };
 }
 
 export function library(input: {

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { PageHeading } from '@/components/content/page-heading';
-import { SignOutButton } from '@/components/auth/sign-out-button';
+import { enrolmentsOf } from '@/lib/academy/data';
 import { currentViewer } from '@/lib/auth/viewer';
 import { formatDate } from '@/lib/i18n/format';
 import { localePath } from '@/lib/i18n/paths';
@@ -23,6 +23,7 @@ export default async function AccountPage({
 
   const t = await getTranslations('account');
   const auth = await getTranslations('auth');
+  const trainings = (await enrolmentsOf(viewer.id, locale)).length;
 
   const active = viewer.subscriptions.find((each) => each.status === 'active');
   const pending = viewer.subscriptions.find((each) => each.status === 'pending');
@@ -38,27 +39,38 @@ export default async function AccountPage({
           })
         : t('statusNone');
 
+  // Only what has something to say. The sidebar is the navigation now, and
+  // six cards that repeat it are six more things to read past.
   const sections = [
     { href: '/nalog/pretplata', label: t('subscription'), value: subscription },
-    { href: '/nalog/obuke', label: t('trainings') },
-    { href: '/nalog/preuzimanja', label: t('downloads') },
-    { href: '/nalog/upiti', label: t('inquiries') },
-    { href: '/nalog/2fa', label: t('twoFactor') },
-    { href: '/nalog/podaci', label: t('data') },
+    {
+      href: '/nalog/obuke',
+      label: t('trainings'),
+      value: trainings > 0 ? t('trainingsCount', { count: trainings }) : t('noTrainingsShort'),
+    },
+    {
+      href: '/nalog/bezbednost',
+      label: t('security'),
+      value: auth('enrolledAt', {
+        date: viewer.totpEnrolledAt ? formatDate(viewer.totpEnrolledAt, locale) : '—',
+      }),
+    },
   ];
 
   return (
     <div className="section">
       <div className="container-site">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="measure">
-            <PageHeading>{t('title')}</PageHeading>
-            <p className="mt-4 text-ink-body">{viewer.email}</p>
-          </div>
-          <SignOutButton />
+        {/*
+         * No sign-out button here: the shell carries one, and two of them on
+         * one page is two of them for a screen reader to read out and one
+         * for a test to trip over.
+         */}
+        <div className="measure">
+          <PageHeading>{t('title')}</PageHeading>
+          <p className="text-ink-body mt-4">{viewer.email}</p>
         </div>
 
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-3">
           {sections.map((section) => (
             <li key={section.href}>
               <Link
@@ -73,12 +85,6 @@ export default async function AccountPage({
             </li>
           ))}
         </ul>
-
-        <p className="mt-10 measure text-sm text-ink-body">
-          {auth('enrolledAt', {
-            date: viewer.totpEnrolledAt ? formatDate(viewer.totpEnrolledAt, locale) : '—',
-          })}
-        </p>
       </div>
     </div>
   );

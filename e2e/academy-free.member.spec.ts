@@ -144,14 +144,28 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // This training's own row, not the first one on the page: when the paid
   // journey has run too there are two finished trainings here, and `.first()`
   // asked for the other one's Potvrda.
-  const row = page
+  // The row of THIS training. A nested list (a live session, a document)
+  // also contains the title, so the row is the one that carries the control.
+  const title = String((course as { title?: string } | undefined)?.title ?? '');
+  const ask = page
     .locator('li')
-    .filter({ hasText: String((course as { title?: string } | undefined)?.title ?? '') })
-    .last();
-  await row.getByRole('button', { name: 'Zatražite potvrdu' }).click();
-  // The page is drawn again once the Potvrda exists, and the button is gone:
-  // what stands in its place is what is happening to the document.
-  await expect(row.getByText('Potvrda čeka potpis')).toBeVisible({ timeout: 30_000 });
+    .filter({ hasText: title })
+    .filter({ has: page.getByRole('button', { name: 'Zatražite potvrdu' }) })
+    .first();
+
+  // On a database this suite has already run against, the Potvrda is there
+  // and the button is gone: what stands in its place is what is happening to
+  // the document. Both are a pass; asking twice is what must not make two.
+  if (await ask.count()) {
+    await ask.getByRole('button', { name: 'Zatražite potvrdu' }).click();
+  }
+  await expect(
+    page
+      .locator('li')
+      .filter({ hasText: title })
+      .filter({ hasText: 'Potvrda čeka potpis' })
+      .first(),
+  ).toBeVisible({ timeout: 30_000 });
 
   const potvrda = await findOne<Row>(
     page,

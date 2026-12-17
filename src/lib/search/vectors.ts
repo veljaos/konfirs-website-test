@@ -140,6 +140,12 @@ export async function countChunks(payload: Payload): Promise<number> {
  * close to a question about it, so without `distinct on` the first page of
  * results would be the same article five times. The passage kept is the
  * nearest one, which is the one worth showing.
+ *
+ * Two queries deep, for a reason worth remembering: Postgres requires
+ * `distinct on (x)` to be ordered by `x` first, so a `limit` beside it cuts
+ * by document id and not by distance. Written as one query it looked right
+ * and quietly returned whichever documents happened to have the smallest
+ * ids, which is how a search for "zzzqqq" came back with sixty results.
  */
 export async function nearestPassages(
   payload: Payload,
@@ -155,13 +161,21 @@ export async function nearestPassages(
   const rows = await rowsOf(
     payload,
     sql.raw(
-      `select distinct on (document_id)
-         document_id, collection, site, title, path, access, text,
-         vector <=> '${literal}'::vector(${String(DIMENSIONS)}) as distance
-       from ${TABLE}
-       where site in (${hosts}) and locale = '${options.locale}'
-       order by document_id, distance
-       limit ${String(limit * 8)}`,
+      // `distinct on` has to be ordered by its own key first, so the limit
+      // cannot live in the same query: it would take the rows with the
+      // lowest document_id rather than the nearest ones. The nearest
+      // passage per document is chosen inside, and the nearest documents
+      // are chosen outside.
+      `select * from (
+         select distinct on (document_id)
+           document_id, collection, site, title, path, access, text,
+           vector <=> '${literal}'::vector(${String(DIMENSIONS)}) as distance
+         from ${TABLE}
+         where site in (${hosts}) and locale = '${options.locale}'
+         order by document_id, distance
+       ) as nearest
+       order by distance
+       limit ${String(limit)}`,
     ),
   );
 

@@ -6,8 +6,8 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
 import { LessonBody } from '@/components/academy/lesson-body';
+import { LessonBar } from '@/components/academy/lesson-bar';
 import { PlayerSidebar } from '@/components/academy/player-sidebar';
-import { MarkLessonDone } from '@/components/academy/lesson-actions';
 import { AskForm } from '@/components/academy/ask-form';
 import { currentViewer } from '@/lib/auth/viewer';
 import {
@@ -94,7 +94,9 @@ export default async function LessonPage({
   const answers = await publishedAnswers(found.id);
 
   return (
-    <div className="section">
+    // Room at the foot for the bar, which is fixed: without it the last
+    // paragraph of every lesson sits under the buttons.
+    <div className="section pb-28">
       <div className="container-site">
         <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
           <aside className="lg:sticky lg:top-28 lg:self-start">
@@ -125,7 +127,7 @@ export default async function LessonPage({
             </div>
           </aside>
 
-          <article className="min-w-0">
+          <article className="min-w-0 lg:max-w-[46rem]">
             <p className="text-small text-ink-muted">
               {t('lessonOf', { current: index + 1, total: plan.lessons.length })}
             </p>
@@ -146,34 +148,11 @@ export default async function LessonPage({
             </div>
 
             {enrolled ? (
-              <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
-                {hasCountingVideo && !done ? (
-                  <p className="text-small text-ink-body">{t('videoRule')}</p>
-                ) : (
-                  <MarkLessonDone
-                    lessonId={String(found.id)}
-                    done={done}
-                    nextHref={next ? localePath(`/kursevi/${slug}/${next.slug}`, locale) : null}
-                  />
-                )}
-
-                <div className="flex gap-2">
-                  {previous ? (
-                    <Button asChild variant="secondary" size="sm">
-                      <Link href={localePath(`/kursevi/${slug}/${previous.slug}`, locale)}>
-                        {t('previousLesson')}
-                      </Link>
-                    </Button>
-                  ) : null}
-                  {next ? (
-                    <Button asChild size="sm">
-                      <Link href={localePath(`/kursevi/${slug}/${next.slug}`, locale)}>
-                        {t('nextLesson')}
-                      </Link>
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
+              hasCountingVideo && !done ? (
+                <p className="text-small text-ink-body border-border mt-10 border-t pt-6">
+                  {t('videoRule')}
+                </p>
+              ) : null
             ) : (
               <div className="mt-10">
                 <Button asChild size="hero">
@@ -182,10 +161,17 @@ export default async function LessonPage({
               </div>
             )}
 
+            {/*
+             * The questions are not part of the lesson, so they are not part
+             * of the column it is read in: they sit in panels that open, out
+             * of the way of somebody who is reading.
+             */}
             {answers.length ? (
-              <section className="measure mt-12">
-                <h2 className="text-2xl">{t('answers')}</h2>
-                <dl className="mt-4 flex flex-col gap-6">
+              <details className="border-border bg-surface-sunken mt-12 rounded-[var(--radius-lg)] border">
+                <summary className="font-heading text-ink min-h-12 cursor-pointer px-5 py-3 font-medium">
+                  {t('answersPanel')} ({answers.length})
+                </summary>
+                <dl className="flex flex-col gap-6 px-5 pt-2 pb-5">
                   {answers.map((row) => (
                     <div key={String(row.id)}>
                       <dt className="font-medium">{String(row.question ?? '')}</dt>
@@ -195,17 +181,43 @@ export default async function LessonPage({
                     </div>
                   ))}
                 </dl>
-              </section>
+              </details>
             ) : null}
 
             {enrolled ? (
-              <section className="measure mt-12">
-                <AskForm lessonId={String(found.id)} />
-              </section>
+              <details className="border-border bg-surface-sunken mt-4 rounded-[var(--radius-lg)] border">
+                <summary className="font-heading text-ink min-h-12 cursor-pointer px-5 py-3 font-medium">
+                  {t('askPanel')}
+                </summary>
+                <div className="px-5 pt-2 pb-5">
+                  <AskForm lessonId={String(found.id)} />
+                </div>
+              </details>
             ) : null}
           </article>
         </div>
       </div>
+
+      {enrolled ? (
+        <LessonBar
+          previousHref={previous ? localePath(`/kursevi/${slug}/${previous.slug}`, locale) : null}
+          nextHref={next ? localePath(`/kursevi/${slug}/${next.slug}`, locale) : null}
+          position={index + 1}
+          total={plan.lessons.length}
+          percent={percent}
+          canMark={!hasCountingVideo}
+          done={done}
+          lessonId={String(found.id)}
+          labels={{
+            previous: t('previousLesson'),
+            next: t('nextLesson'),
+            of: t('lessonOfShort'),
+            markDone: t('markDone'),
+            marked: t('markedDone'),
+            shortcuts: t('shortcuts'),
+          }}
+        />
+      ) : null}
     </div>
   );
 }

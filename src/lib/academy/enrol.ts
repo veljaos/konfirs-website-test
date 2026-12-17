@@ -179,9 +179,34 @@ export async function recount(
   // Finishing is what issues the document. It happens here, in the one place
   // that knows a learner has just crossed the line, rather than in each of
   // the three things that can push them over it.
-  if (justFinished) await issueOnFinish(enrolmentId, course);
+  //
+  // And not only on the crossing: if the drawing engine was down at that
+  // moment, `issueOnFinish` swallowed the failure, because a learner who
+  // finished a course has finished it whatever a service is doing. Without
+  // this second condition that certificate was then lost for good, and the
+  // only way to get one was to un-finish the training. Issuing is
+  // idempotent, so a finished training with no document tries again the
+  // next time anything recomputes its progress.
+  if (verdict.finished && (justFinished || !(await hasDocument(enrolmentId)))) {
+    await issueOnFinish(enrolmentId, course);
+  }
 
   return { percent: verdict.percent, finished: verdict.finished, justFinished };
+}
+
+/** Does this enrolment already have a document that did not fail? */
+async function hasDocument(enrolmentId: string | number): Promise<boolean> {
+  const payload = await payloadClient();
+  const found = await payload
+    .count({
+      collection: 'certificates',
+      where: {
+        and: [{ enrolment: { equals: enrolmentId } }, { status: { not_equals: 'failed' } }],
+      },
+      overrideAccess: true,
+    })
+    .catch(() => null);
+  return (found?.totalDocs ?? 0) > 0;
 }
 
 /**

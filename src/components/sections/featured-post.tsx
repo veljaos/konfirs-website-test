@@ -35,8 +35,15 @@ export function FeaturedPost({
   return (
     <Section spacing="tight">
       <article className="border-border bg-surface grid overflow-hidden rounded-[var(--radius-lg)] border md:grid-cols-2">
-        <Link href={href} className="relative block aspect-[16/10] md:aspect-auto" tabIndex={-1}>
-          {post.cover?.url ? (
+        {/*
+         * With a picture this is a second way into the article, and the
+         * picture is its name. Without one it is an empty rectangle, and an
+         * empty rectangle that is a link is a link with no text, which a
+         * screen reader reads out as the address. So it is only a link when
+         * there is something in it.
+         */}
+        {post.cover?.url ? (
+          <Link href={href} className="relative block aspect-[16/10] md:aspect-auto" tabIndex={-1}>
             <Image
               src={post.cover.url}
               alt={post.cover.alt ?? ''}
@@ -45,10 +52,13 @@ export function FeaturedPost({
               className="object-cover"
               priority
             />
-          ) : (
-            <span className="bg-surface-sunken block h-full w-full" />
-          )}
-        </Link>
+          </Link>
+        ) : (
+          <span
+            className="bg-surface-sunken block aspect-[16/10] w-full md:aspect-auto"
+            aria-hidden
+          />
+        )}
 
         <div className="flex flex-col gap-3 p-6 md:p-10">
           <p className="flex flex-wrap items-center gap-2">

@@ -13,6 +13,7 @@ import {
   documentsOf,
   enrolmentsOf,
   liveSessionsOf,
+  resumeLesson,
 } from '@/lib/academy/data';
 import { academySettings } from '@/lib/academy/settings';
 import { linkedInAddUrl } from '@/lib/academy/linkedin';
@@ -88,10 +89,52 @@ export default async function MyTrainingsPage({
     }
   }
 
+  // Where to pick up: the first unfinished lesson of the training that was
+  // touched most recently. One button, at the top, because that is what a
+  // person opens this page to press.
+  const resumeFrom = active[0];
+  const resume = resumeFrom
+    ? await resumeLesson({
+        enrolmentId: resumeFrom.id as string | number,
+        courseId: refId(resumeFrom.course) ?? '',
+        locale,
+      })
+    : null;
+  const resumeCourse =
+    resumeFrom && resumeFrom.course && typeof resumeFrom.course === 'object'
+      ? (resumeFrom.course as Record<string, unknown>)
+      : null;
+
   return (
     <div className="section">
       <div className="container-site">
         <PageHeading>{t('myTrainings')}</PageHeading>
+
+        {resume && resumeCourse ? (
+          <section className="border-accent bg-accent-soft mt-8 rounded-[var(--radius-lg)] border p-6">
+            <p className="text-accent-text text-xs font-semibold tracking-wide uppercase">
+              {t('resume')}
+            </p>
+            <h2 className="font-heading text-ink mt-2 text-xl font-semibold">
+              {String(resumeCourse.title ?? '')}
+            </h2>
+            <p className="text-ink-body mt-1">
+              {t('lessonOf', { current: resume.position, total: resume.total })} · {resume.title}
+            </p>
+            <p className="mt-4">
+              <Button asChild size="hero">
+                <Link
+                  href={localePath(
+                    `/kursevi/${String(resumeCourse.slug ?? '')}/${resume.slug}`,
+                    locale,
+                  )}
+                >
+                  {t('resumeAction')}
+                </Link>
+              </Button>
+            </p>
+          </section>
+        ) : null}
 
         {!enrolments.length ? (
           <Alert tone="info" className="mt-8">

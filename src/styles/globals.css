@@ -579,6 +579,48 @@
     }
   }
 
+  /*
+   * The Akademija's hero, once on load: the bars of the lesson's animation
+   * grow, the answer is marked correct, the Sertifikat slides in. Same rule
+   * as HERO-01: `both` holds the end state, and the reduced-motion rule
+   * shortens every step to nothing and lands on the same picture.
+   */
+  .academy-hero-bar {
+    animation: grow-up 600ms var(--ease) both;
+    animation-delay: calc(var(--bar) * 90ms);
+    transform-origin: bottom center;
+  }
+
+  .academy-hero-answer {
+    animation: rise 400ms var(--ease) both;
+    animation-delay: 700ms;
+  }
+
+  .academy-hero-certificate {
+    animation: slide-in 600ms var(--ease) both;
+    animation-delay: 1100ms;
+  }
+
+  @keyframes grow-up {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translate(24px, 16px) rotate(2deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   .motion-arrive.in-view {
     animation: arrive var(--duration-arrive) var(--ease) both;
   }

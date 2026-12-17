@@ -1,6 +1,8 @@
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { AppShell, accountItems, currentItem } from '@/components/shell/app-shell';
 import { SiteShell } from '@/components/shell/site-shell';
+import { currentViewer } from '@/lib/auth/viewer';
 import { isLocale } from '@/lib/i18n/locales';
 import { requestContext } from '@/lib/request-context';
 import { isSiteKey } from '@/lib/site';
@@ -18,6 +20,15 @@ const FOCUSED = [
   /^\/nalog\/registracija$/,
   /^\/nalog\/lozinka$/,
 ];
+
+/**
+ * Signed in, the site is not a brochure: it is a thing somebody works in.
+ * These paths get the app shell instead of the marketing chrome — a sidebar
+ * on a desktop, a bottom bar on a phone, no announcement bar and no footer.
+ * The sign-in pages are not among them: they are in FOCUSED above, because
+ * nobody is signed in yet when they are read.
+ */
+const APP = [/^\/nalog(?:\/|$)/];
 
 /**
  * The path as the patterns above expect it: without the query.
@@ -46,6 +57,37 @@ export default async function SiteLayout({
   const { path } = await requestContext();
   const bare = withoutQuery(path);
   if (FOCUSED.some((pattern) => pattern.test(bare))) return <>{children}</>;
+
+  if (APP.some((pattern) => pattern.test(bare))) {
+    const t = await getTranslations('account');
+    const viewer = await currentViewer();
+    const items = accountItems({
+      overview: t('overview'),
+      trainings: t('trainings'),
+      downloads: t('downloads'),
+      subscription: t('subscription'),
+      inquiries: t('inquiries'),
+      security: t('security'),
+      data: t('data'),
+    });
+
+    return (
+      <AppShell
+        items={items}
+        current={currentItem(items, bare)}
+        locale={locale}
+        site={site}
+        email={viewer?.email ?? null}
+        labels={{
+          menu: t('appMenu'),
+          signedInAs: t('signedInAs'),
+          backToSite: t('backToSite'),
+        }}
+      >
+        {children}
+      </AppShell>
+    );
+  }
 
   return <SiteShell>{children}</SiteShell>;
 }

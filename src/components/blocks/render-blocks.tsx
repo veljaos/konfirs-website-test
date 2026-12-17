@@ -1,6 +1,8 @@
 import { draftMode } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
+import { AcademyHero } from '@/components/academy/academy-hero';
+import { CertificateShowcase } from '@/components/academy/certificate-showcase';
 import { BalanceHero } from '@/components/media/balance-hero';
 import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
@@ -135,6 +137,7 @@ async function RenderBlock({
       // to the delivered files, and its alt text is the picture's point, so
       // it is never hidden from a screen reader.
       const balance = block.composition === 'balance';
+      const lesson = block.composition === 'lesson';
       const balanceAlt =
         asText(block.compositionAlt) ??
         'Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom';
@@ -154,7 +157,20 @@ async function RenderBlock({
           secondary={action(block.secondaryCta)}
           reassurance={asText(block.reassurance)}
           media={
-            balance ? (
+            lesson ? (
+              <AcademyHero
+                labels={{
+                  lesson: t('academyHero.lesson'),
+                  lessonTitle: t('academyHero.lessonTitle'),
+                  question: t('academyHero.question'),
+                  answer: t('academyHero.answer'),
+                  correct: t('academyHero.correct'),
+                  certificate: t('academyHero.certificate'),
+                  holder: t('academyHero.holder'),
+                  course: t('academyHero.course'),
+                }}
+              />
+            ) : balance ? (
               <BalanceHero
                 sheet={pictureOf(block.compositionSheet)?.url ?? undefined}
                 card={pictureOf(block.compositionCard)?.url ?? undefined}
@@ -491,6 +507,22 @@ async function RenderBlock({
         />
       );
     }
+
+    case 'certificateShowcase':
+      return (
+        <CertificateShowcase
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          points={asArray(block.points).map((entry) => ({
+            title: text(entry.title),
+            text: asText(entry.text),
+          }))}
+          note={asText(block.note)}
+          anchor={anchor}
+          alt={t('academyHero.certificateAlt')}
+        />
+      );
 
     case 'library': {
       const of = block.of === 'documents' ? 'documents' : 'calculators';

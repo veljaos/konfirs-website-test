@@ -292,7 +292,13 @@
     "statusPending": "Čeka uplatu",
     "statusExpired": "Istekla {date}",
     "statusNone": "Nemate pretplatu",
-    "trainings": "Moje obuke"
+    "trainings": "Moje obuke",
+    "security": "Bezbednost",
+    "appMenu": "Nalog",
+    "signedInAs": "Prijavljeni ste kao",
+    "backToSite": "Nazad na sajt",
+    "trainingsCount": "{count, plural, one {# obuka} few {# obuke} other {# obuka}}",
+    "noTrainingsShort": "Još nijedna"
   },
   "auth": {
     "loginTitle": "Prijava",
@@ -359,7 +365,7 @@
     "unknownDevice": "Nepoznat uređaj",
     "deviceTrustedAt": "Od {date}",
     "deviceExpires": "Važi do {date}",
-    "enrolledAt": "Drugi korak je uključen {date}.",
+    "enrolledAt": "Drugi korak je uključen {date}",
     "recoveryUsedNotice": "Ušli ste rezervnim kodom. Ako ste menjali telefon, postavite drugi korak ponovo.",
     "whyTwoFactor": "Drugi korak je obavezan na svakom nalogu. Sama lozinka ne otvara ništa.",
     "errors": {
@@ -1528,7 +1534,13 @@
     "waitlistNext": "Pišemo Vam jednom, kada obuka bude objavljena. Ništa drugo.",
     "waitlistSubmit": "Javite mi kada počne",
     "waitlistTitle": "Javite mi kada počne",
-    "whatYouGet": "Šta dobijate"
+    "whatYouGet": "Šta dobijate",
+    "lessonOfShort": "od",
+    "shortcuts": "Strelice listaju lekcije, M označava završeno.",
+    "askPanel": "Pitajte autora",
+    "answersPanel": "Odgovori autora",
+    "resume": "Nastavite gde ste stali",
+    "resumeAction": "Nastavite"
   },
   "prices": {
     "onRequest": "Na upit",
@@ -1549,5 +1561,16 @@
     "empty": "U ovoj kategoriji još nema ničega.",
     "popular": "Često korišćeno",
     "open": "Otvorite"
+  },
+  "academyHero": {
+    "lesson": "Lekcija 3 od 8",
+    "lessonTitle": "Kako se čita bilans stanja",
+    "question": "Šta pokazuje aktiva?",
+    "answer": "Šta firma ima i šta joj duguju",
+    "correct": "tačno",
+    "certificate": "Sertifikat",
+    "holder": "Jovana Marković",
+    "course": "Čitanje bilansa za vlasnike",
+    "certificateAlt": "Sertifikat Konfirs Akademije, sa imenom polaznika, nazivom obuke, brojem i QR kodom za proveru"
   }
 }

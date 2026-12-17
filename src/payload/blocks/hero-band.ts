@@ -45,6 +45,7 @@ export const HeroBandBlock: Block = {
       options: [
         { label: 'Bez sastava, samo slika desno', value: 'none' },
         { label: 'Bruto bilans sa karticom iz Liro Business Apps', value: 'balance' },
+        { label: 'Lekcija, provera i sertifikat', value: 'lesson' },
       ],
       admin: {
         description: 'Sastav se crta u kodu: tabela, kartica, zelena linija i kvačica.',

@@ -8,6 +8,7 @@ import * as migration_20261217_123910_round_six_pages from './20261217_123910_ro
 import * as migration_20261217_132125_search_questions from './20261217_132125_search_questions';
 import * as migration_20261217_140000_search_chunks from './20261217_140000_search_chunks';
 import * as migration_20261217_145909_round_six_libraries from './20261217_145909_round_six_libraries';
+import * as migration_20261217_151358_round_six_academy from './20261217_151358_round_six_academy';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261217_145909_round_six_libraries.up,
     down: migration_20261217_145909_round_six_libraries.down,
-    name: '20261217_145909_round_six_libraries'
+    name: '20261217_145909_round_six_libraries',
+  },
+  {
+    up: migration_20261217_151358_round_six_academy.up,
+    down: migration_20261217_151358_round_six_academy.down,
+    name: '20261217_151358_round_six_academy'
   },
 ];

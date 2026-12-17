@@ -1,6 +1,7 @@
 import type { Block } from 'payload';
 import { AssetSectionBlock } from './asset-section';
 import { CalculatorBlock } from './calculator';
+import { CertificateShowcaseBlock } from './certificate-showcase';
 import { CaseStudyList } from './case-study-list';
 import { CompareTwoBlock } from './compare-two';
 import { ComparisonTable } from './comparison-table';
@@ -68,6 +69,7 @@ export const pageBlocks: Block[] = [
   CaseStudyList,
   KbList,
   LibraryBlock,
+  CertificateShowcaseBlock,
 ];
 
 export const BLOCK_SLUGS = pageBlocks.map((block) => block.slug);
@@ -76,6 +78,7 @@ export {
   AssetSectionBlock,
   CalculatorBlock,
   CaseStudyList,
+  CertificateShowcaseBlock,
   CompareTwoBlock,
   ComparisonTable,
   CtaPanelBlock,

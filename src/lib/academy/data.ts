@@ -348,6 +348,39 @@ export async function progressByLesson(
 }
 
 /**
+ * Where to pick a training back up: the first lesson not finished.
+ *
+ * "Nastavite gde ste stali" is the one button a learner wants on the page
+ * they open, and it has to be a lesson rather than the training's front
+ * page: a reader who left off in lesson nine should not land on lesson one
+ * and scroll. A training with nothing started resumes at its first lesson,
+ * which is where picking it up begins.
+ */
+export async function resumeLesson(options: {
+  enrolmentId: string | number;
+  courseId: string | number;
+  locale: Locale;
+}): Promise<{ slug: string; title: string; position: number; total: number } | null> {
+  const plan = await programme(options.courseId, options.locale);
+  if (plan.lessons.length === 0) return null;
+
+  const progress = await progressByLesson(options.enrolmentId);
+  const index = plan.lessons.findIndex(
+    (lesson) => progress.get(String(lesson.id))?.status !== 'done',
+  );
+  const at = index < 0 ? plan.lessons.length - 1 : index;
+  const lesson = plan.lessons[at];
+  if (!lesson) return null;
+
+  return {
+    slug: lesson.slug,
+    title: lesson.title,
+    position: at + 1,
+    total: plan.lessons.length,
+  };
+}
+
+/**
  * Everything the completion rule needs, counted once.
  *
  * The best score counts only an attempt that stands: a graded attempt, or one
