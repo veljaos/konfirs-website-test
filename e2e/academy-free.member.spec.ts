@@ -14,6 +14,20 @@ import { academy, api, findOne, finishEveryLesson, progressOf, FREE_SLUG } from 
  */
 
 test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-in tests.');
+/*
+ * The pro forma and the Potvrda are drawn by Liro Folio, which is a separate
+ * and private service: it is here on a development machine and it is not in
+ * CI, where there is no licence to check it out. Without it an order is
+ * still placed and still carries its number, but the page cannot say
+ * "Čekamo uplatu" over a document that does not exist, so the journey is
+ * skipped rather than failed. `money.member.spec.ts` skips for the same
+ * reason and says so in the same words.
+ */
+test.skip(
+  !process.env.LIRO_FOLIO_URL,
+  'Set LIRO_FOLIO_URL to the invoice engine to walk this journey.',
+);
+
 test.describe.configure({ mode: 'serial' });
 
 interface Row {
