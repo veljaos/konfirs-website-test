@@ -312,6 +312,9 @@ interface SeedDocument {
   slug: string;
   title: string;
   description: string;
+  /** When this document is used, in one line, for the library's cards. */
+  answers: string;
+  popular?: boolean;
   category: string;
   access: 'public' | 'email' | 'subscription';
   tags: string[];
@@ -340,6 +343,8 @@ interface SeedDocument {
 const DOCUMENTS: SeedDocument[] = [
   {
     slug: 'odluka-o-popisu',
+    answers: 'Kada radite godišnji popis i treba Vam odluka o komisiji i roku.',
+    popular: true,
     title: 'Odluka o popisu',
     description:
       'Odluka kojom se određuje komisija i rok za popis na kraju godine. Popunjava se pre početka popisa.',
@@ -393,6 +398,8 @@ const DOCUMENTS: SeedDocument[] = [
   },
   {
     slug: 'ugovor-o-delu',
+    answers: 'Kada angažujete nekoga na kratko, van radnog odnosa.',
+    popular: true,
     title: 'Ugovor o delu',
     description:
       'Šablon ugovora o delu, sa mestom za predmet posla, rok i naknadu. Uz ugovor ide i prijava poreza po odbitku.',
@@ -407,6 +414,7 @@ const DOCUMENTS: SeedDocument[] = [
   },
   {
     slug: 'kontrolna-lista-za-poresku-kontrolu',
+    answers: 'Kada Vam je najavljena poreska kontrola.',
     title: 'Kontrolna lista za poresku kontrolu',
     description:
       'Šta se traži, u kom redu, i gde se najčešće zapinje. Pripremljeno iz prakse, za firmu koja je dobila obaveštenje o kontroli.',
@@ -435,6 +443,8 @@ async function seedDocuments(payload: Payload): Promise<void> {
         title: entry.title,
         slug: entry.slug,
         description: entry.description,
+        answers: entry.answers,
+        popular: entry.popular ?? false,
         category: entry.category,
         access: entry.access,
         tags: entry.tags.map((tag) => ({ tag })),
@@ -558,10 +568,18 @@ async function seedCalculators(payload: Payload): Promise<void> {
     name: string;
     kind: string;
     description: string;
+    /** The question it answers, in one line, for the library's cards. */
+    answers: string;
+    /** What the reader has to have ready before they start. */
+    inputs: string[];
+    popular?: boolean;
     assumptions: string[];
   }[] = [
     {
       slug: 'neto-bruto',
+      answers: 'Koliko ostaje zaposlenom od bruto plate, i koliko ta plata košta poslodavca.',
+      inputs: ['Neto ili bruto iznos'],
+      popular: true,
       name: 'Neto u bruto, i obrnuto',
       kind: 'neto-bruto',
       description:
@@ -573,6 +591,9 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'pausalni-porez',
+      answers: 'Koliko paušalac plaća mesečno za svoju delatnost.',
+      inputs: ['Šifra delatnosti', 'Opština'],
+      popular: true,
       name: 'Paušalni porez',
       kind: 'pausalni-porez',
       description:
@@ -584,6 +605,9 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'troskovi-prve-godine',
+      answers: 'Na koliko para da računate do kraja prve godine firme.',
+      inputs: ['Oblik firme', 'Mesec osnivanja', 'Knjigovodstvena naknada'],
+      popular: true,
       name: 'Troškovi prve godine',
       kind: 'troskovi-prve-godine',
       description:
@@ -592,6 +616,8 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'pdv-prag',
+      answers: 'Kada ćete po sadašnjem tempu morati u sistem PDV-a.',
+      inputs: ['Prihod do sada', 'Period na koji se odnosi'],
       name: 'Kada ulazim u PDV',
       kind: 'pdv-prag',
       description:
@@ -603,6 +629,8 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'isplati-li-se',
+      answers: 'Isplati li se otvoriti firmu za dopunski rad uz zaposlenje.',
+      inputs: ['Očekivani godišnji prihod', 'Da li ste zaposleni'],
       name: 'Isplati li se dopunski rad',
       kind: 'isplati-li-se',
       description:
@@ -614,6 +642,8 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'kursna-lista',
+      answers: 'Po kom kursu da preračunate iznos u dinare, na dan koji Vam treba.',
+      inputs: ['Valuta', 'Iznos', 'Datum'],
       name: 'Kursna lista i konverzija',
       kind: 'kursna-lista',
       description:
@@ -638,6 +668,9 @@ async function seedCalculators(payload: Payload): Promise<void> {
         slug: entry.slug,
         kind: entry.kind,
         description: entry.description,
+        answers: entry.answers,
+        inputs: entry.inputs.map((text) => ({ text })),
+        popular: entry.popular ?? false,
         assumptions: entry.assumptions.map((text) => ({ text })),
       },
     );

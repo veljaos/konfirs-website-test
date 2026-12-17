@@ -12,6 +12,7 @@ import { FormBlock } from './form';
 import { GlossaryList } from './glossary-list';
 import { HeroBandBlock } from './hero-band';
 import { KbList } from './kb-list';
+import { LibraryBlock } from './library';
 import { LogoStrip } from './logo-strip';
 import { ModuleSectionBlock } from './module-section';
 import { PeopleSectionBlock } from './people-section';
@@ -66,6 +67,7 @@ export const pageBlocks: Block[] = [
   LogoStrip,
   CaseStudyList,
   KbList,
+  LibraryBlock,
 ];
 
 export const BLOCK_SLUGS = pageBlocks.map((block) => block.slug);
@@ -84,6 +86,7 @@ export {
   GlossaryList,
   HeroBandBlock,
   KbList,
+  LibraryBlock,
   LogoStrip,
   ModuleSectionBlock,
   PeopleSectionBlock,

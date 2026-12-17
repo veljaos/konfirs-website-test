@@ -1,4 +1,4 @@
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { accessVerdict } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
 import {
@@ -9,6 +9,14 @@ import {
   readFields,
 } from '@/lib/documents/envelope';
 import { EngineError, engineConfigured, renderDocument } from '@/lib/documents/engine';
+import {
+  DEVICE_COOKIE,
+  addressOf,
+  allowanceFor,
+  hashAddress,
+  newDeviceKey,
+  recordDocument,
+} from '@/lib/documents/limit';
 import { track } from '@/lib/events/track';
 import { payloadClient } from '@/lib/payload/client';
 import { isSiteKey, siteFromHost, type SiteKey } from '@/lib/site';
@@ -22,7 +30,9 @@ import { isSiteKey, siteFromHost, type SiteKey } from '@/lib/site';
  *
  * The same access rule as the uploaded files: a document marked `email` or
  * `subscription` is refused here as well as behind the page, so the route
- * cannot be used to go round the page.
+ * cannot be used to go round the page. The free limit is enforced here too,
+ * and for the same reason: a limit that only the page knows about is a
+ * limit anybody can skip by posting the form themselves.
  */
 export async function POST(
   request: Request,
@@ -66,6 +76,15 @@ export async function POST(
 
   const parsed = formSchema(fields).safeParse(typed);
   if (!parsed.success) return plain(422, 'invalid-fields');
+
+  // How many are left. The device key is read here and written back on the
+  // way out, so a visitor who arrives without one is counted from now on
+  // rather than being given a fresh allowance on every request.
+  const jar = await cookies();
+  const deviceKey = jar.get(DEVICE_COOKIE)?.value ?? newDeviceKey();
+  const ipHash = hashAddress(addressOf(headerList));
+  const allowance = await allowanceFor(payload, { viewer, deviceKey, ipHash });
+  if (!allowance.allowed) return plain(402, 'free-documents-spent');
 
   const billing = await payload.findGlobal({ slug: 'billing', overrideAccess: true });
   const issuer = issuerFrom(
@@ -120,6 +139,8 @@ export async function POST(
     user: viewer ? { id: viewer.id, eventTrackingConsent: viewer.eventTrackingConsent } : null,
   });
 
+  await recordDocument(payload, { documentId: numericId, viewer, deviceKey, ipHash });
+
   const filename = `${String(row.slug ?? 'dokument')}.pdf`;
 
   return new Response(pdf as BodyInit, {
@@ -129,6 +150,12 @@ export async function POST(
       'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
       'cache-control': 'private, no-store',
       'x-content-type-options': 'nosniff',
+      // The device key, so the next document is counted against the same
+      // visitor. It carries no information about them: it is a random value
+      // whose only job is to be the same value twice.
+      'set-cookie': `${DEVICE_COOKIE}=${deviceKey}; Path=/; Max-Age=${String(
+        60 * 60 * 24 * 400,
+      )}; SameSite=Lax; HttpOnly`,
     },
   });
 }

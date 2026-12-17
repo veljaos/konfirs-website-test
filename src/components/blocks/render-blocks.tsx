@@ -19,6 +19,7 @@ import { FormSection } from '@/components/sections/form-section';
 import { GlossaryList } from '@/components/sections/glossary-list';
 import { HeroBand } from '@/components/sections/hero-band';
 import { KbList } from '@/components/sections/kb-list';
+import { Library } from '@/components/sections/library';
 import { LogoStrip } from '@/components/sections/logo-strip';
 import { ModuleSection } from '@/components/sections/module-section';
 import { PeopleSection } from '@/components/sections/people-section';
@@ -50,6 +51,12 @@ import type { SiteKey } from '@/lib/site';
 export interface BlockContext {
   site: SiteKey;
   locale: Locale;
+  /**
+   * The address's query. A library's category is a query parameter rather
+   * than client state, so that a category can be linked to, and the block
+   * needs to be able to read it.
+   */
+  query?: Record<string, string | string[] | undefined>;
 }
 
 type Block = Record<string, unknown> & { blockType: string; id?: string };
@@ -107,6 +114,12 @@ async function RenderBlock({
     enquiryHref: enquiryPath(locale),
   };
   const link = (value: unknown) => resolveDemoCta(asLink(value), labels);
+  /** One value of the address's query, for a section filtered by one. */
+  const query = (name: string): string | null => {
+    const value = context.query?.[name];
+    const one = Array.isArray(value) ? value[0] : value;
+    return typeof one === 'string' && one.trim() ? one : null;
+  };
   const action = (value: unknown) => resolveDemoCta(asAction(value), labels);
 
   switch (block.blockType) {
@@ -475,6 +488,50 @@ async function RenderBlock({
           locale={locale}
           anchor={anchor}
           questions={asArray(block.questions)}
+        />
+      );
+    }
+
+    case 'library': {
+      const of = block.of === 'documents' ? 'documents' : 'calculators';
+      const rows = (await listByCollection(of, { site, locale, limit: 200, sort: 'name' }))
+        .docs as Record<string, unknown>[];
+      const chosen = query('kategorija');
+
+      return (
+        <Library
+          of={of}
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          locale={locale}
+          prefix={of === 'documents' ? '/dokumenti' : '/kalkulatori'}
+          category={chosen}
+          popularHeading={asText(block.popularHeading) ?? t('library.popular')}
+          anchor={anchor}
+          items={rows.map((row, position) => ({
+            id: idOf(row.id, position),
+            title: text(row.title ?? row.name),
+            slug: text(row.slug),
+            answers: asText(row.answers),
+            description: asText(row.description),
+            category: asText(row.category),
+            inputs: asTexts(row.inputs),
+            popular: row.popular === true,
+            locked: typeof row.access === 'string' && row.access !== 'public',
+            made: typeof row.engineType === 'string' && row.engineType.trim() !== '',
+          }))}
+          labels={{
+            searchLabel: t('library.searchLabel'),
+            searchPlaceholder: asText(block.searchPlaceholder) ?? t('library.searchPlaceholder'),
+            searchSubmit: t('library.searchSubmit'),
+            all: t('library.all'),
+            needs: t('library.needs'),
+            locked: t('library.locked'),
+            made: t('library.made'),
+            empty: t('library.empty'),
+            open: t('library.open'),
+          }}
         />
       );
     }

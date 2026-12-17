@@ -36,6 +36,8 @@ export const FIELD_LABELS: Record<string, string> = {
   description: 'Opis',
   summary: 'Sažetak',
   intro: 'Uvod',
+  ask: 'Pitanje',
+  expect: 'Strana koja odgovara',
   note: 'Beleška',
   notes: 'Beleške',
   label: 'Natpis',

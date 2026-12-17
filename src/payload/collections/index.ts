@@ -28,6 +28,8 @@ import { Plans } from './plans';
 import { Posts } from './posts';
 import { PrivateUploads } from './private-uploads';
 import { Redirects } from './redirects';
+import { SearchQuestions } from './search-questions';
+import { DocumentUses } from './document-uses';
 import { Series } from './series';
 import { Services } from './services';
 import { Subscriptions } from './subscriptions';
@@ -89,4 +91,6 @@ export const collections: CollectionConfig[] = [
   // Settings
   Holidays,
   Redirects,
+  SearchQuestions,
+  DocumentUses,
 ];

@@ -48,6 +48,18 @@ export function valueCards(input: {
   return { blockType: 'valueCards', ...input, columns: input.columns ?? '3' };
 }
 
+export function library(input: {
+  of: 'calculators' | 'documents';
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  popularHeading?: string;
+  searchPlaceholder?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'library', ...input };
+}
+
 export function processLine(input: {
   eyebrow?: string;
   heading: string;

@@ -25,6 +25,7 @@
     "migrate:data": "payload run scripts/migrate/run.ts --",
     "seed": "payload run scripts/seed/index.ts --",
     "reindex": "payload run scripts/reindex.ts",
+    "search:eval": "payload run scripts/search-eval.ts",
     "newsletter": "payload run scripts/send-newsletter.ts",
     "format": "prettier . --write",
     "format:check": "prettier . --check",

@@ -10,3 +10,4 @@ src/migrations
 # against the real schema. Reformatting it would change the file we claim
 # to have downloaded.
 src/lib/academy/badges/schema/
+shot.tmp.mjs

@@ -10,6 +10,7 @@ import {
   form,
   heroBand,
   kbList,
+  library,
   postList,
   processLine,
   productBand,
@@ -1339,6 +1340,14 @@ export const wwwPages: PageBuilder = (refs) => [
           { title: 'Troškovi prve godine', text: 'Šta zaista odlazi u prvoj godini rada.' },
         ],
       }),
+      library({
+        of: 'calculators',
+        anchor: 'spisak',
+        heading: 'Svi kalkulatori',
+        intro: 'Svaki kaže na šta odgovara i šta treba da pripremite pre nego što počnete.',
+        popularHeading: 'Najčešće korišćeno',
+        searchPlaceholder: 'Na primer: koliko ostaje od bruto plate',
+      }),
       prose({
         heading: 'Rezultat je procena, rešenje je ono što važi',
         paragraphs: [
@@ -1369,13 +1378,14 @@ export const wwwPages: PageBuilder = (refs) => [
         lead: 'Svaki dokument ima opis, godinu za koju važi i kratko objašnjenje šta se popunjava. Ništa nije zaključano bez razloga.',
         primaryCta: { label: 'Vidite spisak', href: '#spisak' },
       }),
-      documentList({
+      library({
+        of: 'documents',
         anchor: 'spisak',
         heading: 'Svi dokumenti',
-        variant: 'cards',
-        chooseBy: 'category',
-        category: '',
-        limit: 24,
+        intro:
+          'Deo se preuzima gotov, deo Liro Folio sastavlja za Vas pošto popunite nekoliko polja.',
+        popularHeading: 'Najčešće traženo',
+        searchPlaceholder: 'Na primer: odluka o godišnjem odmoru',
       }),
       prose({
         heading: 'Zašto su neki dokumenti zaključani',

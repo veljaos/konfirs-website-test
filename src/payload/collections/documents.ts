@@ -62,6 +62,22 @@ export const Documents: CollectionConfig = {
     placeholderField(),
     { name: 'description', type: 'textarea', localized: true, required: true },
     {
+      name: 'answers',
+      label: 'Na šta odgovara',
+      type: 'text',
+      localized: true,
+      admin: {
+        description: 'Jedna rečenica, na spisku dokumenata: kada se ovaj dokument koristi.',
+      },
+    },
+    {
+      name: 'popular',
+      label: 'Često korišćen',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: 'Stoji u redu „Popularno” na vrhu spiska.' },
+    },
+    {
       name: 'category',
       type: 'text',
       localized: true,

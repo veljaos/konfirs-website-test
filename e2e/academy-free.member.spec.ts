@@ -144,7 +144,10 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // This training's own row, not the first one on the page: when the paid
   // journey has run too there are two finished trainings here, and `.first()`
   // asked for the other one's Potvrda.
-  const row = page.locator('li').filter({ hasText: String(course?.title ?? '') }).last();
+  const row = page
+    .locator('li')
+    .filter({ hasText: String((course as { title?: string } | undefined)?.title ?? '') })
+    .last();
   await row.getByRole('button', { name: 'Zatražite potvrdu' }).click();
   // The page is drawn again once the Potvrda exists, and the button is gone:
   // what stands in its place is what is happening to the document.

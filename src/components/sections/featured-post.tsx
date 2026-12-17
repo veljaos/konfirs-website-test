@@ -1,0 +1,89 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Section } from './section';
+import { formatDate } from '@/lib/i18n/format';
+import type { Locale } from '@/lib/i18n/locales';
+import { localePath } from '@/lib/i18n/paths';
+import type { PostCard } from './post-list';
+
+/**
+ * The newest post, given the room the rest of the grid does not have.
+ *
+ * An index that is twelve identical cards gives a reader nothing to start
+ * with. One post across the width, with its picture and its first two
+ * sentences, says what the blog is about before anybody reads a title.
+ */
+export function FeaturedPost({
+  post,
+  locale,
+  label,
+  readLabel,
+  readingTime,
+}: {
+  post: PostCard;
+  locale: Locale;
+  /** "Izdvojeno", in the reader's language. */
+  label: string;
+  /** "Pročitajte", for the link under the lead. */
+  readLabel: string;
+  readingTime: (minutes: number) => string;
+}) {
+  const href = localePath(`/blog/${post.slug}`, locale);
+
+  return (
+    <Section spacing="tight">
+      <article className="border-border bg-surface grid overflow-hidden rounded-[var(--radius-lg)] border md:grid-cols-2">
+        <Link href={href} className="relative block aspect-[16/10] md:aspect-auto" tabIndex={-1}>
+          {post.cover?.url ? (
+            <Image
+              src={post.cover.url}
+              alt={post.cover.alt ?? ''}
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+              priority
+            />
+          ) : (
+            <span className="bg-surface-sunken block h-full w-full" />
+          )}
+        </Link>
+
+        <div className="flex flex-col gap-3 p-6 md:p-10">
+          <p className="flex flex-wrap items-center gap-2">
+            <Badge tone="accent">{label}</Badge>
+            {post.categoryName ? <Badge>{post.categoryName}</Badge> : null}
+          </p>
+          <h2 className="font-heading text-h3 text-ink font-semibold">
+            <Link href={href} className="hover:text-accent-text">
+              {post.title}
+            </Link>
+          </h2>
+          {post.excerpt ? (
+            <p className="text-ink-body line-clamp-3 text-base">{post.excerpt}</p>
+          ) : null}
+          <p className="text-ink-muted mt-auto pt-2 text-sm">
+            {[
+              post.authorName,
+              post.publishedAt ? formatDate(post.publishedAt, locale) : null,
+              post.readingMinutes ? readingTime(post.readingMinutes) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          <p>
+            <Link
+              href={href}
+              className="text-accent-text inline-flex items-center gap-1 font-medium hover:underline"
+            >
+              {readLabel}
+              <span className="sr-only"> {post.title}</span>
+              <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
+            </Link>
+          </p>
+        </div>
+      </article>
+    </Section>
+  );
+}

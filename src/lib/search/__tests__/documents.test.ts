@@ -46,11 +46,17 @@ describe('toDocument', () => {
     expect(toDocument(row({ site: null }), glossary!, 'sr')).toBeNull();
   });
 
-  it('leaves seeded copy out of the index', () => {
+  it('leaves a document whose own name is unwritten out of the index', () => {
+    expect(toDocument(row({ term: '[PLACEHOLDER] napiši pojam' }), glossary!, 'sr')).toBeNull();
+  });
+
+  it("keeps a document the admin has a note about, because the note is the admin's", () => {
+    // Almost every seeded row carries one ("pročitati i potvrditi pre
+    // objave"). Skipping on it left the index with the calculators and the
+    // glossary in it and nothing else.
     expect(
-      toDocument(row({ placeholderNote: 'Waiting on real numbers' }), glossary!, 'sr'),
-    ).toBeNull();
-    expect(toDocument(row({ placeholderNote: '   ' }), glossary!, 'sr')).not.toBeNull();
+      toDocument(row({ placeholderNote: '[PLACEHOLDER] seed strana' }), glossary!, 'sr'),
+    ).not.toBeNull();
   });
 
   it('treats a page slug as the whole address', () => {

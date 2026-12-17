@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Download } from 'lucide-react';
@@ -10,10 +11,18 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { accessVerdict } from '@/lib/access';
 import { readFields } from '@/lib/documents/envelope';
+import {
+  DEVICE_COOKIE,
+  addressOf,
+  allowanceFor,
+  documentSettings,
+  hashAddress,
+} from '@/lib/documents/limit';
 import { currentViewer } from '@/lib/auth/viewer';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
+import { payloadClient } from '@/lib/payload/client';
 import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
@@ -43,6 +52,7 @@ export default async function DocumentPage({
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const viewer = await currentViewer();
+  const payload = await payloadClient();
   const verdict = accessVerdict(viewer, found as { access?: 'public' | 'email' | 'subscription' });
 
   const t = await getTranslations('documents');
@@ -60,6 +70,20 @@ export default async function DocumentPage({
   const engineType = String(row.engineType ?? '').trim();
   const engineFields = readFields(row.engineFields);
   const generated = engineType !== '' && engineFields.length > 0;
+
+  // How many free documents are left. Asked here as well as in the route, so
+  // the page can say what is happening rather than let a visitor fill in a
+  // form that is going to be refused.
+  const jar = await cookies();
+  const headerList = await headers();
+  const allowance = generated
+    ? await allowanceFor(payload, {
+        viewer,
+        deviceKey: jar.get(DEVICE_COOKIE)?.value ?? null,
+        ipHash: hashAddress(addressOf(headerList)),
+      })
+    : { allowed: true, used: 0, allowance: null };
+  const limits = generated ? await documentSettings(payload) : null;
   const siblings = category
     ? await listByCollection('documents', {
         site,
@@ -97,7 +121,22 @@ export default async function DocumentPage({
           </div>
 
           <div className="mt-8">
-            {verdict.allowed && generated ? (
+            {verdict.allowed && generated && !allowance.allowed ? (
+              <div className="border-border bg-surface-sunken rounded-[var(--radius-lg)] border p-6">
+                <h2 className="text-h4 font-heading">{t('generateHeading')}</h2>
+                <p className="measure text-ink-body mt-2">{limits?.lockedMessage}</p>
+                <p className="mt-4 flex flex-wrap gap-3">
+                  <Button asChild>
+                    <a href={localePath('/nalog/pretplata', locale)}>{t('generateSubscribe')}</a>
+                  </Button>
+                  {viewer ? null : (
+                    <Button asChild variant="secondary">
+                      <a href={localePath('/nalog/prijava', locale)}>{wall('loginAction')}</a>
+                    </Button>
+                  )}
+                </p>
+              </div>
+            ) : verdict.allowed && generated ? (
               <>
                 <h2 className="text-h4 font-heading">{t('generateHeading')}</h2>
                 <p className="text-small text-ink-muted mt-1">{t('generateIntro')}</p>

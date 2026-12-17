@@ -4,6 +4,7 @@ import type { AccessLevel } from '@/lib/access';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { serves, type CodeRoute } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
+import { PLACEHOLDER_MARK, publicRichText } from '@/lib/blocks/placeholders';
 
 /**
  * What the index holds.
@@ -213,8 +214,16 @@ export function toDocument(
   // A page's slug is its whole address; everything else sits under a prefix.
   const path = source.prefix ? `${source.prefix}/${slug}` : slug === 'home' ? '/' : `/${slug}`;
 
-  // Seeded copy is not something to find. It says so in its own note.
-  if (typeof row.placeholderNote === 'string' && row.placeholderNote.trim() !== '') return null;
+  // Copy nobody has read is not something to find, and the mark says which
+  // copy that is. The admin's own note is not the mark: almost every seeded
+  // row carries one ("pročitati i potvrditi pre objave"), and skipping on it
+  // left the index with nothing in it but the calculators and the glossary.
+  // What is skipped is a document whose title is still a placeholder, and
+  // inside a body the marked paragraphs are dropped exactly as the page
+  // drops them, so the index and the page hold the same words.
+  if (title.includes(PLACEHOLDER_MARK)) return null;
+
+  const excerpt = source.excerptFields.map((field) => text(row[field])).find(Boolean) ?? '';
 
   return {
     id: documentId(source.collection, row.id as string | number, locale),
@@ -222,7 +231,7 @@ export function toDocument(
     site,
     locale,
     title,
-    excerpt: source.excerptFields.map((field) => text(row[field])).find(Boolean) ?? '',
+    excerpt: excerpt.includes(PLACEHOLDER_MARK) ? '' : excerpt,
     body: source.bodyFields
       .map((field) => richText(row[field]))
       .filter(Boolean)
@@ -240,7 +249,11 @@ function text(value: unknown): string {
 function richText(value: unknown): string {
   if (!value || typeof value !== 'object') return '';
   try {
-    return convertLexicalToPlaintext({ data: value as never }).trim();
+    // The same filter the page uses, so a paragraph a visitor cannot read is
+    // not a paragraph the search can find.
+    const cleaned = publicRichText(value as never, false);
+    if (!cleaned) return '';
+    return convertLexicalToPlaintext({ data: cleaned as never }).trim();
   } catch {
     return '';
   }

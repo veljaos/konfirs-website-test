@@ -9,9 +9,14 @@ export { generatePageMetadata as generateMetadata } from '@/components/blocks/re
  */
 export default async function CatchAllPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ site: string; locale: string; slug: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { site, locale, slug } = await params;
-  return renderPage({ site, locale, slug: slug.join('/') });
+  // The query goes through to the sections: a library's category is an
+  // address, not client state, so the block has to be able to read it.
+  const query = await searchParams;
+  return renderPage({ site, locale, slug: slug.join('/'), query });
 }

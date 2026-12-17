@@ -24,10 +24,13 @@ export async function renderPage({
   site,
   locale,
   slug,
+  query,
 }: {
   site: string;
   locale: string;
   slug: string;
+  /** The address's query, for a section that is filtered by one. */
+  query?: Record<string, string | string[] | undefined>;
 }) {
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   const { script } = await requestContext();
@@ -95,7 +98,7 @@ export async function renderPage({
         ]}
       />
       {ownsTitle ? null : <PageTitle title={String(page.title ?? '')} />}
-      <RenderBlocks blocks={blocks} context={{ site, locale }} />
+      <RenderBlocks blocks={blocks} context={{ site, locale, query }} />
     </>
   );
 }

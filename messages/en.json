@@ -241,12 +241,21 @@
       "industries": "Industry",
       "calculators": "Calculator",
       "services": "Service",
-      "pages": "Page"
+      "pages": "Page",
+      "code-lists": "Code list",
+      "deadlines": "Deadline"
     },
     "locked": {
       "account": "Needs an account",
       "subscription": "Needs a subscription"
-    }
+    },
+    "ask": "Ask it the way you would say it: \"When is the VAT due if I invoice in December and am paid in January?\"",
+    "submit": "Search",
+    "groupOther": "Other",
+    "inThisText": "In the text",
+    "moreOfKind": "{count} more in this group",
+    "bySense": "Found by meaning",
+    "noAnswers": "The search shows the texts Konfirs has written. It does not compose a new answer."
   },
   "calculators": {
     "title": "Calculators",
@@ -504,7 +513,16 @@
     "page": "Page {page} of {total}",
     "newer": "Newer",
     "older": "Older",
-    "rss": "RSS"
+    "rss": "RSS",
+    "searchLabel": "Search the blog",
+    "searchPlaceholder": "Ask it the way you would say it",
+    "featured": "Featured",
+    "loadMore": "Load more",
+    "contents": "Contents",
+    "related": "Related",
+    "mentioned": "Mentioned in this text",
+    "backToBlog": "All topics",
+    "read": "Read it"
   },
   "postCta": {
     "intakeHeading": "To answer precisely, we need to know where you stand",
@@ -550,7 +568,22 @@
     "subscribeNote": "The link works in Google Calendar, Outlook and Apple Calendar. When we add deadlines, your calendar refreshes itself.",
     "copyLink": "Copy the link",
     "empty": "We have no deadlines recorded for this profile.",
-    "holidayNoteChecked": "Public holidays are accounted for in {year}. A deadline that falls on a Saturday, a Sunday or a public holiday moves to the next working day."
+    "holidayNoteChecked": "Public holidays are accounted for in {year}. A deadline that falls on a Saturday, a Sunday or a public holiday moves to the next working day.",
+    "weekdaysShort": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+    "next14": "Coming up",
+    "next14Lead": "What falls due in the next fourteen days.",
+    "daysLeft": "{days, plural, one {# day left} few {# days left} other {# days left}}",
+    "overdue": "past due",
+    "forWhom": "For",
+    "viewCalendar": "Calendar",
+    "viewList": "List, for printing",
+    "monthGrid": "The year, month by month",
+    "chosenDay": "Deadlines on {day}",
+    "noneThatDay": "Nothing is due that day.",
+    "movedFrom": "moved from",
+    "allDays": "Back to the whole month",
+    "nothingSoon": "Nothing is due in the next fourteen days for this profile.",
+    "dueToday": "today"
   },
   "documents": {
     "title": "Documents",
@@ -569,7 +602,8 @@
     "generating": "Making the document...",
     "generateFailed": "The document could not be made. Try again, and if it happens twice write to office@konfirs.com.",
     "generateUnavailable": "Document generation is not switched on yet. Write to office@konfirs.com and we will send you the form.",
-    "generateMissing": "Check the fields: something required is empty or not in the right form."
+    "generateMissing": "Check the fields: something required is empty or not in the right form.",
+    "generateSubscribe": "Subscribe"
   },
   "kb": {
     "title": "Knowledge base",
@@ -1503,5 +1537,17 @@
     "included": "included",
     "available": "can be added",
     "no": "not available"
+  },
+  "library": {
+    "searchLabel": "Search",
+    "searchPlaceholder": "Ask it the way you would say it",
+    "searchSubmit": "Search",
+    "all": "All",
+    "needs": "You need",
+    "locked": "Subscription needed",
+    "made": "Made for you",
+    "empty": "Nothing in this category yet.",
+    "popular": "Frequently used",
+    "open": "Open"
   }
 }

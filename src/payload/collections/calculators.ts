@@ -45,6 +45,38 @@ export const Calculators: CollectionConfig = {
     },
     { name: 'description', type: 'textarea', localized: true, required: true },
     {
+      name: 'answers',
+      label: 'Na šta odgovara',
+      type: 'text',
+      localized: true,
+      admin: {
+        description:
+          'Jedna rečenica, na spisku kalkulatora: pitanje na koje ovaj kalkulator odgovara.',
+      },
+    },
+    {
+      name: 'inputs',
+      label: 'Šta treba uneti',
+      type: 'array',
+      labels: { singular: 'Unos', plural: 'Unosi' },
+      fields: [{ name: 'text', type: 'text', localized: true, required: true }],
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+        description:
+          'Kratko, dve do četiri stavke. Stoji na kartici, da se vidi šta treba pripremiti.',
+      },
+    },
+    {
+      name: 'popular',
+      label: 'Često korišćen',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Stoji u redu „Popularno” na vrhu spiska.',
+      },
+    },
+    {
       name: 'assumptions',
       type: 'array',
       labels: { singular: 'Pretpostavka', plural: 'Pretpostavke' },

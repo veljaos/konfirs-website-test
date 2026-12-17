@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Calculator, FileText } from 'lucide-react';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 import { AuthorBox, type AuthorLike } from '@/components/blog/author-box';
 import { CrossSiteLinks, type CrossSiteLink } from '@/components/blog/cross-site-links';
@@ -15,11 +16,13 @@ import { PostList, type PostCard } from '@/components/sections/post-list';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
+import { mentionedIn } from '@/lib/blog/mentions';
 import { tableOfContents } from '@/lib/blog/toc';
 import { formatDateLong, isoDate } from '@/lib/i18n/format';
 import { isLocale, type Locale, type Script } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
+import { payloadClient } from '@/lib/payload/client';
 import { docBySlug, listPosts, postBySlug } from '@/lib/payload/queries';
 import { needsTableOfContents, readingMinutes } from '@/lib/reading-time';
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/json-ld';
@@ -123,6 +126,10 @@ export default async function PostOrCategory({
 
   const minutes = readingMinutes(body);
   const toc = needsTableOfContents(body) ? tableOfContents(body) : [];
+
+  // What the article sends the reader to next: the calculators and the
+  // documents it links to, read out of its own text.
+  const mentions = await mentionedIn(await payloadClient(), body, { site: key, locale: loc });
 
   const [related, seriesPosts] = await Promise.all([
     relatedPosts(post, key, loc, script),
@@ -287,6 +294,44 @@ export default async function PostOrCategory({
       </Section>
 
       {faq.length ? <Faq heading={t('faq')} items={faq} /> : null}
+
+      {mentions.length ? (
+        <Section spacing="tight" tone="sunken">
+          <h2 className="font-heading text-ink text-lg font-semibold">{index('mentioned')}</h2>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {mentions.map((one) => (
+              <li
+                key={`${one.kind}-${String(one.id)}`}
+                className="border-border bg-surface rounded-[var(--radius-lg)] border p-5"
+              >
+                <p className="text-accent-text">
+                  {one.kind === 'calculators' ? (
+                    <Calculator aria-hidden strokeWidth={1.5} className="size-5" />
+                  ) : (
+                    <FileText aria-hidden strokeWidth={1.5} className="size-5" />
+                  )}
+                </p>
+                <h3 className="font-heading text-ink mt-2 font-semibold">
+                  <a
+                    href={localePath(
+                      `${one.kind === 'calculators' ? '/kalkulatori' : '/dokumenti'}/${one.slug}`,
+                      loc,
+                    )}
+                    className="hover:text-accent-text"
+                  >
+                    {one.title}
+                  </a>
+                </h3>
+                {(one.answers ?? one.description) ? (
+                  <p className="text-ink-body mt-1 line-clamp-2 text-sm">
+                    {one.answers ?? one.description}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       {related.length ? (
         <PostList heading={t('related')} posts={related} locale={loc} labels={labels} />

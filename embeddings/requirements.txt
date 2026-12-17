@@ -1,0 +1,7 @@
+# The embedding worker: bge-m3 on the CPU, nothing else.
+#
+# torch is the CPU wheel on purpose: the server has no GPU, and the CUDA
+# wheel is about ten times the size for nothing.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1
+transformers==4.57.1

@@ -1,23 +1,27 @@
 import { getPayload } from 'payload';
+import type { Payload } from 'payload';
 import config from '@payload-config';
-import { buildDocuments } from '../src/lib/search/documents';
+import { buildDocuments, type SearchDocument } from '../src/lib/search/documents';
 import { meiliConfigured, replaceAll } from '../src/lib/search/meili';
+import { chunksOf } from '../src/lib/search/chunks';
+import { BATCH, embedTexts, embeddingsConfigured } from '../src/lib/search/embed';
+import { clearChunks, countChunks, vectorsReady, writeChunks } from '../src/lib/search/vectors';
 
 /**
  * `pnpm reindex` — build the search index from the database.
  *
+ * Two indexes now, and each can be absent without the other failing. The
+ * lexical one is Meilisearch; the semantic one is passages and their vectors
+ * in Postgres, which is what makes a question in plain language find the
+ * article that answers it.
+ *
  * Run it after a seed, after a bulk import, and after anything that changed
- * content outside the admin. Day to day the index keeps itself up to date
- * through the collection hooks; this is the one that makes it right again
- * when it has drifted.
+ * content outside the admin. Day to day the lexical index keeps itself up to
+ * date through the collection hooks; the vectors are rebuilt here, because
+ * embedding a document costs real CPU and doing it inside a save would make
+ * every save in the admin wait for it.
  */
 async function main(): Promise<void> {
-  if (!meiliConfigured()) {
-    console.log('\n  MEILI_HOST is not set. There is no index to fill.');
-    console.log('  Search still works: it falls back to the database.\n');
-    return;
-  }
-
   const payload = await getPayload({ config });
   console.log('Reading the content.');
   const documents = await buildDocuments(payload);
@@ -27,17 +31,95 @@ async function main(): Promise<void> {
     counts.set(document.collection, (counts.get(document.collection) ?? 0) + 1);
   }
 
-  const written = await replaceAll(documents);
-  if (written === null) {
-    console.log('\n  MEILI_MASTER_KEY is not set, so nothing could be written.\n');
-    return;
-  }
-
   console.log('');
   for (const [collection, count] of [...counts].sort()) {
     console.log(`  ${String(count).padStart(5)}  ${collection}`);
   }
-  console.log(`  ${String(written).padStart(5)}  in the index\n`);
+
+  if (!meiliConfigured()) {
+    console.log('\n  MEILI_HOST is not set, so there is no lexical index to fill.');
+    console.log('  Search still works: it falls back to the database.');
+  } else {
+    const written = await replaceAll(documents);
+    if (written === null) {
+      console.log('\n  MEILI_MASTER_KEY is not set, so nothing could be written.');
+    } else {
+      console.log(`  ${String(written).padStart(5)}  in the lexical index`);
+    }
+  }
+
+  await embedAll(payload, documents);
+  console.log('');
+}
+
+/**
+ * The passages and their vectors.
+ *
+ * Done in one pass, in batches the worker accepts, with the count printed as
+ * it goes: on real content this is minutes rather than seconds, and a
+ * command that prints nothing for four minutes looks hung.
+ */
+async function embedAll(payload: Payload, documents: SearchDocument[]): Promise<void> {
+  if (!embeddingsConfigured()) {
+    console.log('\n  EMBEDDING_URL is not set, so there are no vectors.');
+    console.log('  Search still works: it is then the lexical half alone.');
+    return;
+  }
+  if (!(await vectorsReady(payload))) {
+    console.log('\n  The search_chunks table is not there. Run the migrations first.');
+    return;
+  }
+
+  console.log('\n  Cutting the text into passages and embedding them.');
+  const rows: {
+    documentId: string;
+    collection: string;
+    site: SearchDocument['site'];
+    locale: SearchDocument['locale'];
+    title: string;
+    path: string;
+    access: string;
+    position: number;
+    text: string;
+  }[] = [];
+
+  for (const document of documents) {
+    for (const chunk of chunksOf(document.title, document.body, document.excerpt)) {
+      rows.push({
+        documentId: document.id,
+        collection: document.collection,
+        site: document.site,
+        locale: document.locale,
+        title: document.title,
+        path: document.path,
+        access: document.access,
+        position: chunk.position,
+        text: chunk.text,
+      });
+    }
+  }
+
+  await clearChunks(payload);
+
+  let done = 0;
+  for (let start = 0; start < rows.length; start += BATCH) {
+    const slice = rows.slice(start, start + BATCH);
+    const vectors = await embedTexts(slice.map((row) => row.text));
+    if (!vectors) {
+      console.log('  The embedding worker stopped answering. The vectors are incomplete.');
+      return;
+    }
+    await writeChunks(
+      payload,
+      slice.map((row, index) => ({ ...row, vector: vectors[index] ?? [] })),
+    );
+    done += slice.length;
+    if (done % (BATCH * 5) === 0 || done === rows.length) {
+      console.log(`  ${String(done).padStart(5)} / ${String(rows.length)} passages`);
+    }
+  }
+
+  console.log(`  ${String(await countChunks(payload)).padStart(5)}  passages with a vector`);
 }
 
 try {

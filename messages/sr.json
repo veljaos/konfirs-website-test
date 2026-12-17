@@ -241,12 +241,21 @@
       "industries": "Delatnost",
       "calculators": "Kalkulator",
       "services": "Usluga",
-      "pages": "Strana"
+      "pages": "Strana",
+      "code-lists": "Šifarnik",
+      "deadlines": "Rok"
     },
     "locked": {
       "account": "Potreban nalog",
       "subscription": "Potrebna pretplata"
-    }
+    },
+    "ask": "Pitajte kao što biste rekli: „Kada mi stiže PDV ako fakturišem u decembru, a plate mi u januaru?”",
+    "submit": "Tražite",
+    "groupOther": "Ostalo",
+    "inThisText": "U tekstu",
+    "moreOfKind": "Još {count} u ovoj grupi",
+    "bySense": "Nađeno po smislu",
+    "noAnswers": "Pretraga pokazuje tekstove koje je Konfirs napisao. Ne sastavlja nov odgovor."
   },
   "calculators": {
     "title": "Kalkulatori",
@@ -504,7 +513,16 @@
     "page": "Strana {page} od {total}",
     "newer": "Noviji tekstovi",
     "older": "Stariji tekstovi",
-    "rss": "RSS"
+    "rss": "RSS",
+    "searchLabel": "Tražite po blogu",
+    "searchPlaceholder": "Pitajte kao što biste rekli",
+    "featured": "Izdvojeno",
+    "loadMore": "Učitajte još",
+    "contents": "Sadržaj",
+    "related": "Slično",
+    "mentioned": "Spomenuto u tekstu",
+    "backToBlog": "Sve teme",
+    "read": "Pročitajte"
   },
   "postCta": {
     "intakeHeading": "Da odgovorimo konkretno, treba nam da znamo gde stojite",
@@ -550,7 +568,22 @@
     "subscribeNote": "Veza radi u Google kalendaru, Outlooku i Apple kalendaru. Kad dopunimo rokove, Vaš kalendar se sam osveži.",
     "copyLink": "Kopirajte vezu",
     "empty": "Za ovaj profil nemamo upisane rokove.",
-    "holidayNoteChecked": "Praznici su uračunati za {year}. Rok koji padne u subotu, nedelju ili na praznik pomeramo na prvi radni dan."
+    "holidayNoteChecked": "Praznici su uračunati za {year}. Rok koji padne u subotu, nedelju ili na praznik pomeramo na prvi radni dan.",
+    "weekdaysShort": "pon,uto,sre,čet,pet,sub,ned",
+    "next14": "Sledeći rokovi",
+    "next14Lead": "Šta dospeva u narednih četrnaest dana.",
+    "daysLeft": "{days, plural, one {još # dan} few {još # dana} other {još # dana}}",
+    "overdue": "rok je prošao",
+    "forWhom": "Za koga",
+    "viewCalendar": "Kalendar",
+    "viewList": "Spisak za štampu",
+    "monthGrid": "Godina po mesecima",
+    "chosenDay": "Rokovi za {day}",
+    "noneThatDay": "Tog dana nema rokova.",
+    "movedFrom": "pomereno sa",
+    "allDays": "Nazad na ceo mesec",
+    "nothingSoon": "U narednih četrnaest dana nema rokova za izabrani profil.",
+    "dueToday": "danas"
   },
   "documents": {
     "title": "Dokumenti",
@@ -569,7 +602,8 @@
     "generating": "Pravimo dokument...",
     "generateFailed": "Dokument nije mogao da se napravi. Pokušajte ponovo, a ako se ponovi, javite nam na office@konfirs.com.",
     "generateUnavailable": "Pravljenje dokumenata još nije uključeno na ovom sajtu. Javite nam na office@konfirs.com i poslaćemo Vam obrazac.",
-    "generateMissing": "Proverite polja: nešto obavezno nije popunjeno ili nije u ispravnom obliku."
+    "generateMissing": "Proverite polja: nešto obavezno nije popunjeno ili nije u ispravnom obliku.",
+    "generateSubscribe": "Pretplatite se"
   },
   "kb": {
     "title": "Baza znanja",
@@ -1503,5 +1537,17 @@
     "included": "uključeno",
     "available": "može da se doda",
     "no": "nije dostupno"
+  },
+  "library": {
+    "searchLabel": "Tražite",
+    "searchPlaceholder": "Pitajte kao što biste rekli",
+    "searchSubmit": "Tražite",
+    "all": "Sve",
+    "needs": "Treba Vam",
+    "locked": "Potrebna pretplata",
+    "made": "Pravi se za Vas",
+    "empty": "U ovoj kategoriji još nema ničega.",
+    "popular": "Često korišćeno",
+    "open": "Otvorite"
   }
 }

@@ -5,6 +5,9 @@ import * as migration_20261217_114001_badge_index_unique from './20261217_114001
 import * as migration_20261217_120451_round_six_admin from './20261217_120451_round_six_admin';
 import * as migration_20261217_120827_settings_log_name from './20261217_120827_settings_log_name';
 import * as migration_20261217_123910_round_six_pages from './20261217_123910_round_six_pages';
+import * as migration_20261217_132125_search_questions from './20261217_132125_search_questions';
+import * as migration_20261217_140000_search_chunks from './20261217_140000_search_chunks';
+import * as migration_20261217_145909_round_six_libraries from './20261217_145909_round_six_libraries';
 
 export const migrations = [
   {
@@ -40,6 +43,21 @@ export const migrations = [
   {
     up: migration_20261217_123910_round_six_pages.up,
     down: migration_20261217_123910_round_six_pages.down,
-    name: '20261217_123910_round_six_pages'
+    name: '20261217_123910_round_six_pages',
+  },
+  {
+    up: migration_20261217_132125_search_questions.up,
+    down: migration_20261217_132125_search_questions.down,
+    name: '20261217_132125_search_questions',
+  },
+  {
+    up: migration_20261217_140000_search_chunks.up,
+    down: migration_20261217_140000_search_chunks.down,
+    name: '20261217_140000_search_chunks',
+  },
+  {
+    up: migration_20261217_145909_round_six_libraries.up,
+    down: migration_20261217_145909_round_six_libraries.down,
+    name: '20261217_145909_round_six_libraries'
   },
 ];

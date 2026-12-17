@@ -4,12 +4,13 @@ import { getTranslations } from 'next-intl/server';
 import { DeadlineCalendar } from '@/components/deadlines/calendar';
 import { CopyLink } from '@/components/ui/copy-link';
 import {
+  daysBetween,
   forProfile,
   holidaysKnown,
   isDeadlineProfile,
   occurrencesForYear,
   parseRules,
-  upcoming,
+  withinDays,
   type DeadlineProfile,
 } from '@/lib/deadlines';
 import { isLocale } from '@/lib/i18n/locales';
@@ -71,17 +72,40 @@ export default async function DeadlineCalendarPage({
 
   const feedUrl = `${siteOrigin(site)}/kalendar-rokova.ics${profile ? `?profil=${profile}` : ''}`;
 
+  // The day a reader chose in the address, and the view they asked for.
+  const askedDay = first(query.dan);
+  const day = askedDay && /^\d{4}-\d{2}-\d{2}$/.test(askedDay) ? askedDay : null;
+  const view = first(query.prikaz) === 'spisak' ? 'list' : 'calendar';
+
+  // The next fortnight, with how far off each one is. The window is the
+  // page's, not the data's: fourteen days is what a person plans around.
+  const soon = withinDays(forThisProfile, now, 14).map((entry) => ({
+    ...entry,
+    daysLeft: daysBetween(now, entry.due),
+  }));
+
   return (
     <DeadlineCalendar
       occurrences={forThisProfile}
-      upcoming={upcoming(forThisProfile, now, 5)}
+      soon={soon}
       profile={profile}
       year={year}
       years={years}
-      hrefFor={({ profile: nextProfile, year: nextYear }) => {
+      day={day}
+      view={view}
+      hrefFor={(next) => {
         const search = new URLSearchParams();
-        if (nextProfile) search.set('profil', nextProfile);
+        const nextProfile = next.profile === undefined ? profile : next.profile;
+        const nextYear = next.year ?? year;
+        const nextDay = next.day === undefined ? day : next.day;
+        const nextView = next.view ?? view;
+        // "Svi" carries a value of its own rather than no parameter at
+        // all: without it the remembered profile would put itself back the
+        // moment a reader asked for every profile.
+        search.set('profil', nextProfile ?? 'svi');
         if (nextYear !== years[0]) search.set('godina', String(nextYear));
+        if (nextDay) search.set('dan', nextDay);
+        if (nextView === 'list') search.set('prikaz', 'spisak');
         const rest = search.toString();
         return `${localePath('/kalendar-rokova', locale)}${rest ? `?${rest}` : ''}`;
       }}
@@ -95,12 +119,27 @@ export default async function DeadlineCalendarPage({
         profileAll: t('profileAll'),
         profileName: (option) => t(profileKey(option)),
         yearLabel: t('yearLabel'),
-        upcoming: t('upcoming'),
         movedNote: (from) => t('movedNote', { from }),
+        movedFrom: t('movedFrom'),
         authority: t('authority'),
         form: t('form'),
+        forWhom: t('forWhom'),
         empty: t('empty'),
         months: common('months'),
+        weekdaysShort: t('weekdaysShort'),
+        next14: t('next14'),
+        next14Lead: t('next14Lead'),
+        // Zero is not a plural form in either language: "još 0 dana"
+        // and "0 days left" are both the wrong sentence for today.
+        daysLeft: (days) => (days <= 0 ? t('dueToday') : t('daysLeft', { days })),
+        overdue: t('overdue'),
+        viewCalendar: t('viewCalendar'),
+        viewList: t('viewList'),
+        monthGrid: t('monthGrid'),
+        chosenDay: (one) => t('chosenDay', { day: one }),
+        noneThatDay: t('noneThatDay'),
+        allDays: t('allDays'),
+        nothingSoon: t('nothingSoon'),
       }}
       subscribe={
         <div className="measure">

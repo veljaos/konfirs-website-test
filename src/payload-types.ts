@@ -115,6 +115,8 @@ export interface Config {
     authAttempts: AuthAttempt;
     holidays: Holiday;
     redirects: Redirect;
+    searchQuestions: SearchQuestion;
+    documentUses: Documentus;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -171,6 +173,8 @@ export interface Config {
     authAttempts: AuthAttemptsSelect<false> | AuthAttemptsSelect<true>;
     holidays: HolidaysSelect<false> | HolidaysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    searchQuestions: SearchQuestionsSelect<false> | SearchQuestionsSelect<true>;
+    documentUses: DocumentUsesSelect<false> | DocumentUsesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -187,6 +191,7 @@ export interface Config {
     deadlines: Deadline;
     billing: Billing;
     academy: Academy;
+    documentSettings: DocumentSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -195,6 +200,7 @@ export interface Config {
     deadlines: DeadlinesSelect<false> | DeadlinesSelect<true>;
     billing: BillingSelect<false> | BillingSelect<true>;
     academy: AcademySelect<false> | AcademySelect<true>;
+    documentSettings: DocumentSettingsSelect<false> | DocumentSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'sr' | 'en';
@@ -1155,6 +1161,27 @@ export interface Page {
             blockName?: string | null;
             blockType: 'kbList';
           }
+        | {
+            of: 'calculators' | 'documents';
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Ostavite prazno i red „Popularno” se ne prikazuje.
+             */
+            popularHeading?: string | null;
+            searchPlaceholder?: string | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'library';
+          }
       )[]
     | null;
   /**
@@ -1297,6 +1324,23 @@ export interface Calculator {
   kind: 'neto-bruto' | 'pausalni-porez' | 'troskovi-prve-godine' | 'pdv-prag' | 'isplati-li-se' | 'kursna-lista';
   description: string;
   /**
+   * Jedna rečenica, na spisku kalkulatora: pitanje na koje ovaj kalkulator odgovara.
+   */
+  answers?: string | null;
+  /**
+   * Kratko, dve do četiri stavke. Stoji na kartici, da se vidi šta treba pripremiti.
+   */
+  inputs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Stoji u redu „Popularno” na vrhu spiska.
+   */
+  popular?: boolean | null;
+  /**
    * Šta rezultat uzima zdravo za gotovo. Stoji ispod rezultata.
    */
   assumptions?:
@@ -1349,6 +1393,14 @@ export interface Document {
    */
   placeholderNote?: string | null;
   description: string;
+  /**
+   * Jedna rečenica, na spisku dokumenata: kada se ovaj dokument koristi.
+   */
+  answers?: string | null;
+  /**
+   * Stoji u redu „Popularno” na vrhu spiska.
+   */
+  popular?: boolean | null;
   /**
    * Grupiše dokumente na spisku. „Obrasci”, „Ugovori”, „Odluke”.
    */
@@ -3709,6 +3761,54 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Kako bi neko stvarno pitao, i koja strana na to odgovara. Služi za merenje pretrage, i ne prikazuje se nigde na sajtu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchQuestions".
+ */
+export interface SearchQuestion {
+  id: number;
+  /**
+   * Rečenica kakvu biste čuli, ne ključne reči.
+   */
+  ask: string;
+  /**
+   * Putanja, na primer /blog/kada-ulazim-u-pdv ili /kalkulatori/neto-bruto.
+   */
+  expect: string;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  /**
+   * Zašto je baš ta strana tačan odgovor, ako nije očigledno.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Brojanje besplatnih dokumenata. Ne sadrži ništa što je posetilac upisao u formu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documentUses".
+ */
+export interface Documentus {
+  id: number;
+  /**
+   * Nasumična oznaka iz kolačića. Ne govori ko je posetilac.
+   */
+  deviceKey?: string | null;
+  /**
+   * Hash adrese sa koje je zahtev došao, ne i sama adresa.
+   */
+  ipHash?: string | null;
+  user?: (number | null) | User;
+  document?: (number | null) | Document;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -4026,6 +4126,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'searchQuestions';
+        value: number | SearchQuestion;
+      } | null)
+    | ({
+        relationTo: 'documentUses';
+        value: number | Documentus;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -4665,6 +4773,19 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        library?:
+          | T
+          | {
+              of?: T;
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              popularHeading?: T;
+              searchPlaceholder?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   seo?:
     | T
@@ -4932,6 +5053,8 @@ export interface DocumentsSelect<T extends boolean = true> {
   slug?: T;
   placeholderNote?: T;
   description?: T;
+  answers?: T;
+  popular?: T;
   category?: T;
   access?: T;
   validFrom?: T;
@@ -5014,6 +5137,14 @@ export interface CalculatorsSelect<T extends boolean = true> {
   placeholderNote?: T;
   kind?: T;
   description?: T;
+  answers?: T;
+  inputs?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  popular?: T;
   assumptions?:
     | T
     | {
@@ -6156,6 +6287,30 @@ export interface RedirectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchQuestions_select".
+ */
+export interface SearchQuestionsSelect<T extends boolean = true> {
+  ask?: T;
+  expect?: T;
+  site?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documentUses_select".
+ */
+export interface DocumentUsesSelect<T extends boolean = true> {
+  deviceKey?: T;
+  ipHash?: T;
+  user?: T;
+  document?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -6625,6 +6780,37 @@ export interface Academy {
   createdAt?: string | null;
 }
 /**
+ * Koliko dokumenata posetilac napravi besplatno, i šta otključava ostale. Odnosi se samo na dokumente koje sastavlja Liro Folio, ne i na one koji se preuzimaju gotovi.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documentSettings".
+ */
+export interface DocumentSetting {
+  id: number;
+  /**
+   * Koliko dokumenata napravi neko ko nije prijavljen. Broji se po uređaju i po adresi sa koje dolazi.
+   */
+  freeWithoutAccount: number;
+  /**
+   * Dodatno, za prijavljenog korisnika bez pretplate. Nula znači ništa dodatno.
+   */
+  freeWithAccount: number;
+  /**
+   * Brojanje se resetuje posle ovoliko dana.
+   */
+  windowDays: number;
+  /**
+   * Korisnik sa jednom od ovih pretplata pravi dokumente bez ograničenja. Prazno znači da nijedna pretplata to ne radi.
+   */
+  unlockedBy?: (number | Plan)[] | null;
+  /**
+   * Rečenica koju posetilac vidi umesto forme.
+   */
+  lockedMessage: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -6855,6 +7041,20 @@ export interface AcademySelect<T extends boolean = true> {
   numberPrefix?: T;
   potvrdaNumbered?: T;
   linkedinOrganisationId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documentSettings_select".
+ */
+export interface DocumentSettingsSelect<T extends boolean = true> {
+  freeWithoutAccount?: T;
+  freeWithAccount?: T;
+  windowDays?: T;
+  unlockedBy?: T;
+  lockedMessage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

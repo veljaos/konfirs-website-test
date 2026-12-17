@@ -57,9 +57,9 @@ describe('syncDocument', () => {
     expect(drop).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en']);
   });
 
-  it('takes a row that has become a placeholder out of the index', async () => {
+  it('takes a row whose own name has become a placeholder out of the index', async () => {
     await syncDocument(
-      payloadWith({ sr: { ...published, placeholderNote: 'Waiting on Veljko' }, en: null }),
+      payloadWith({ sr: { ...published, term: '[PLACEHOLDER] napiši pojam' }, en: null }),
       'glossary',
       7,
     );

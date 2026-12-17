@@ -281,6 +281,46 @@ export function byMonth(occurrences: DeadlineOccurrence[]): Map<number, Deadline
   return out;
 }
 
+/** A day, this many days after another. Both are calendar days in Belgrade. */
+export function dayAfter(day: string, days: number): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** How many days from one calendar day to another. Negative is in the past. */
+export function daysBetween(from: string, to: string): number {
+  const one = Date.parse(`${from}T12:00:00Z`);
+  const two = Date.parse(`${to}T12:00:00Z`);
+  return Math.round((two - one) / 86_400_000);
+}
+
+/**
+ * Everything due in the next so many days, soonest first.
+ *
+ * The page's own window, rather than "the next five whatever they are": a
+ * reader wants to know what is coming before the month turns, and five
+ * deadlines can be five months apart or all in one week.
+ */
+export function withinDays(
+  occurrences: DeadlineOccurrence[],
+  from: string,
+  days: number,
+): DeadlineOccurrence[] {
+  const until = dayAfter(from, days);
+  return occurrences.filter((entry) => entry.due >= from && entry.due <= until);
+}
+
+/** The occurrences of one calendar day. */
+export function onDay(occurrences: DeadlineOccurrence[], day: string): DeadlineOccurrence[] {
+  return occurrences.filter((entry) => entry.due === day);
+}
+
+/** Which days of a year have anything due, as a set of ISO days. */
+export function daysWithDeadlines(occurrences: DeadlineOccurrence[]): Set<string> {
+  return new Set(occurrences.map((entry) => entry.due));
+}
+
 /** The occurrences still ahead of a given day, soonest first. */
 export function upcoming(
   occurrences: DeadlineOccurrence[],
