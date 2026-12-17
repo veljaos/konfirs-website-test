@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/cn';
 import { Section } from './section';
 import { formatDate } from '@/lib/i18n/format';
 import type { Locale } from '@/lib/i18n/locales';
@@ -34,7 +35,16 @@ export function FeaturedPost({
 
   return (
     <Section spacing="tight">
-      <article className="border-border bg-surface grid overflow-hidden rounded-[var(--radius-lg)] border md:grid-cols-2">
+      {/*
+       * Two columns with a picture, one without: an empty grey rectangle the
+       * height of a photograph is not a design, it is a missing photograph.
+       */}
+      <article
+        className={cn(
+          'border-border bg-surface grid overflow-hidden rounded-[var(--radius-lg)] border',
+          post.cover?.url && 'md:grid-cols-2',
+        )}
+      >
         {/*
          * With a picture this is a second way into the article, and the
          * picture is its name. Without one it is an empty rectangle, and an
@@ -53,12 +63,7 @@ export function FeaturedPost({
               priority
             />
           </Link>
-        ) : (
-          <span
-            className="bg-surface-sunken block aspect-[16/10] w-full md:aspect-auto"
-            aria-hidden
-          />
-        )}
+        ) : null}
 
         <div className="flex flex-col gap-3 p-6 md:p-10">
           <p className="flex flex-wrap items-center gap-2">
