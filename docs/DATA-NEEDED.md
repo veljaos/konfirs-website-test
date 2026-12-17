@@ -450,13 +450,51 @@ Most of it is typed into the admin and needs no code at all. These do:
 
 ---
 
+## 16. What round six added to this list
+
+**The free document limit.** Admin → Podešavanja → Dokumenti: besplatno
+pravljenje. The defaults are one free document without an account, none
+extra with a free one, counted over thirty days, and no subscription
+unlocking the rest. The last of those is the decision: until a plan is named
+there, nobody can buy their way past the limit.
+
+A note on what the limit is, because it is worth knowing before it is
+relied on. It counts three keys: a random value in a cookie, the address the
+request came from, and the account when there is one. None is reliable on
+its own. A whole office shares one address and so does a mobile network, so
+counting by it alone locks out the second person in a building; a cookie is
+cleared by anybody who wants to; and most people making their first document
+have no account. All three together make it a speed bump for somebody being
+careless and nothing at all for somebody being deliberate. That is the most
+an unauthenticated limit can be. Requiring an account for the first document
+would make it real, and that is a decision about how many people turn away
+at the door, which is yours.
+
+**The search's own questions.** Admin → Podešavanja → Pitanja za pretragu.
+Forty are in `fixtures/search-eval.json`; the ones you actually hear belong
+here, and `pnpm search:eval` reads both. The search is measured by whether
+it finds the right thing for a question nobody wrote the article for, and
+that measurement is only as good as the questions in it.
+
+**The embedding worker needs a machine with room.** `embeddings/README.md`
+has the measurements: the model holds about 1.6 GB and peaks near 1.9 GB
+under load, so a server with 4 GB of RAM runs it beside everything else and
+one with 2 GB does not. It is the one new thing to run, it is on the same
+machine as the rest, and no visitor's question leaves Konfirs.
+
+**Meilisearch's Serbian stop words** are in
+`src/lib/search/meili.ts`. If a word there turns out to be a word somebody
+searches for, it is one line to remove.
+
+---
+
 ## If you want to launch with less
 
 The smallest set that makes the site honest rather than complete:
 
 1. **Scan one pro forma QR code** (§1) — or nobody can pay with confidence.
 2. **The Liro prices** (§3) — or the one price list on the platform reads
-   `[CENA]`.
+   "Na upit" on every line.
 3. **The 2027 tax table** (§4) — or every calculator carries a warning.
 4. **Your biography** (§5) — one paragraph, and the author box is complete.
 
