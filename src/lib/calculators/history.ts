@@ -130,7 +130,6 @@ export const FIGURES: Figure[] = [
     act: 'Odluka o naknadama APR',
     unit: 'rsd',
   },
-  { key: 'formation.sealAndBank', label: 'Pečat i otvaranje računa', unit: 'rsd' },
   {
     key: 'formation.minimumCapital',
     label: 'Najmanji osnovni kapital',

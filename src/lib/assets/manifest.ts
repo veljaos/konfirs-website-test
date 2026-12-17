@@ -56,14 +56,20 @@ export interface AssetEntry {
 
 const entries: AssetEntry[] = [
   {
+    // The sheet layer of the home page's composition, drawn by Veljko and a
+    // friend: 760 x 600, every figure outlined in Outfit with tabular
+    // numerals, so it needs no font. The composition around it is three
+    // layers and a drawn line, in components/media/balance-hero.tsx, which
+    // reads this file rather than the manifest; the entry stays so that a
+    // page which still names HERO-01 draws the sheet instead of a frame.
     code: 'HERO-01',
-    status: 'placeholder',
+    status: 'delivered',
     kind: 'drawing',
     site: 'www',
+    file: '/media/www/hero-01_www_bruto-bilans.svg',
     width: 520,
-    height: 420,
-    alt: 'Kartica ulazne fakture iz Liro Business Apps preko bruto bilansa, sa zelenom kvačicom',
-    note: 'Bruto bilans, kartica iz Liro Business Apps koja stiže, kvačica i zelena linija',
+    height: 411,
+    alt: 'Bruto bilans firme Dunavik Solutions, sa označenim redom za dobavljače u zemlji',
   },
   {
     code: 'EKRAN-W01',

@@ -67,7 +67,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           ],
           contact: {
             ...COMPANY,
-            note: 'Ne držimo telefon. Sve ide pisano, da ostane zapisano i da odgovor bude proveren.',
+            note: 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
           },
           social: [{ network: 'linkedin', url: 'https://www.linkedin.com/company/konfirs' }],
           // No announcement bar: the boards do not have one, and the page
@@ -185,7 +185,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           ],
           contact: {
             ...COMPANY,
-            note: 'Pošaljite bilans i dobijate izveštaj. Bez poziva i bez prezentacije.',
+            note: 'Pošaljite bilans i dobijate izveštaj, pisano, radnim danom u roku od 24 sata.',
           },
           announcement: { enabled: false },
           primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
@@ -211,7 +211,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           ],
           contact: {
             ...COMPANY,
-            note: 'Prijava i sva komunikacija idu pisano, na e-adresu.',
+            note: 'Prijavu i odgovore šaljemo na Vašu e-adresu, radnim danom u roku od 24 sata.',
           },
           announcement: { enabled: false },
           primaryCta: { label: 'Javite mi kada počne', href: '/#prijava' },
@@ -280,7 +280,6 @@ export async function seedSettings(payload: Payload): Promise<void> {
         formation: {
           aprFeeDoo: row.formation.aprFeeDoo,
           aprFeeEntrepreneur: row.formation.aprFeeEntrepreneur,
-          sealAndBank: row.formation.sealAndBank,
           minimumCapital: row.formation.minimumCapital,
         },
       })),

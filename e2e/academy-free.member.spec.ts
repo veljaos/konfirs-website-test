@@ -141,10 +141,14 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // is made because the learner asked for one, drawn by Liro Folio, and it
   // joins the same queue.
   await page.goto(academy('/nalog/obuke'));
-  await page.getByRole('button', { name: 'Zatražite potvrdu' }).first().click();
+  // This training's own row, not the first one on the page: when the paid
+  // journey has run too there are two finished trainings here, and `.first()`
+  // asked for the other one's Potvrda.
+  const row = page.locator('li').filter({ hasText: String(course?.title ?? '') }).last();
+  await row.getByRole('button', { name: 'Zatražite potvrdu' }).click();
   // The page is drawn again once the Potvrda exists, and the button is gone:
   // what stands in its place is what is happening to the document.
-  await expect(page.getByText('Potvrda čeka potpis')).toBeVisible({ timeout: 30_000 });
+  await expect(row.getByText('Potvrda čeka potpis')).toBeVisible({ timeout: 30_000 });
 
   const potvrda = await findOne<Row>(
     page,

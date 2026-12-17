@@ -4,6 +4,8 @@ import { InView } from '@/components/motion/in-view';
 import { LiroLockup } from '@/components/shell/wordmark';
 import { Action } from './action';
 import type { LinkLike } from './types';
+import { RHYTHM } from './section';
+import { cn } from '@/lib/cn';
 
 /**
  * The one dark band a light page is allowed: Liro Business Apps on the
@@ -33,7 +35,7 @@ export function ProductBand({
   anchor?: string | null;
 }) {
   return (
-    <section id={anchor ?? undefined} className="relative py-10 md:py-14">
+    <section id={anchor ?? undefined} className={cn('relative', RHYTHM.tight)}>
       <div className="container-site">
         <div className="band-dark gradient-panel text-ink-body flex flex-wrap items-center gap-10 p-8 md:gap-12 md:p-16">
           <InView className="motion-section flex min-w-0 flex-[1_1_400px] flex-col items-start gap-5">

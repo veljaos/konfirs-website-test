@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { InView } from '@/components/motion/in-view';
 import { Card } from '@/components/ui/card';
@@ -17,10 +18,14 @@ export interface PricePlan {
   highlight?: boolean | null;
 }
 
+export type PlanState = 'included' | 'available' | 'no';
+
 export interface PriceExtra {
   key: string;
   label: string;
   price?: string | null;
+  /** What this add-on is in each package, by the package's key. */
+  availability?: { plan: string; state: PlanState }[];
 }
 
 /** A price nobody has decided yet, so a report can count them. */
@@ -33,9 +38,12 @@ function isPlaceholder(value?: string | null): boolean {
  * work is priced per client after the questionnaire, so no other host has
  * one.
  *
- * A price that has not been decided is printed as it stands, `[CENA]`, and
- * carries `data-placeholder`, so the admin's report can count what is still
- * open instead of the page inventing a number.
+ * A price that has not been decided reads "Na upit" and carries
+ * `data-placeholder`, so the admin's report can still count what is open
+ * while a visitor reads a sentence rather than a note to ourselves. The
+ * add-ons are a table of their own under the packages, with a column per
+ * package: an add-on that is already in Pro should not look like one more
+ * thing to buy.
  */
 export function PriceList({
   eyebrow,
@@ -45,6 +53,7 @@ export function PriceList({
   extras,
   note,
   anchor,
+  labels,
 }: {
   eyebrow?: string | null;
   heading?: string | null;
@@ -53,10 +62,21 @@ export function PriceList({
   extras?: { heading?: string | null; items: PriceExtra[]; note?: string | null } | null;
   note?: string | null;
   anchor?: string | null;
+  /** The words of the table, in the reader's language. */
+  labels: {
+    onRequest: string;
+    addOn: string;
+    price: string;
+    included: string;
+    available: string;
+    no: string;
+  };
 }) {
   if (!plans.length) return null;
-  const cards = plans.length + (extras?.items.length ? 1 : 0);
-  const grid = cards >= 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2';
+  const grid = plans.length >= 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2';
+  const priceOf = (value?: string | null) =>
+    !value || isPlaceholder(value) ? labels.onRequest : value;
+  const open = (value?: string | null) => !value || isPlaceholder(value);
 
   return (
     <Section anchor={anchor}>
@@ -77,17 +97,20 @@ export function PriceList({
             className={cn('flex flex-col gap-4', plan.highlight && 'border-accent border-2')}
           >
             <h3 className="text-h3 font-heading text-ink font-semibold">{plan.name}</h3>
-            {plan.price ? (
-              <p className="flex flex-wrap items-baseline gap-2">
-                <span
-                  className="text-stat font-heading text-ink font-semibold [letter-spacing:var(--tracking-stat)]"
-                  data-placeholder={isPlaceholder(plan.price) ? 'price' : undefined}
-                >
-                  {plan.price}
-                </span>
-                {plan.per ? <span className="text-small text-ink-muted">{plan.per}</span> : null}
-              </p>
-            ) : null}
+            <p className="flex flex-wrap items-baseline gap-2">
+              <span
+                className={cn(
+                  'font-heading text-ink font-semibold',
+                  open(plan.price) ? 'text-h3' : 'text-stat [letter-spacing:var(--tracking-stat)]',
+                )}
+                data-placeholder={open(plan.price) ? 'price' : undefined}
+              >
+                {priceOf(plan.price)}
+              </span>
+              {plan.per && !open(plan.price) ? (
+                <span className="text-small text-ink-muted">{plan.per}</span>
+              ) : null}
+            </p>
             {plan.features?.length ? (
               <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                 {plan.features.map((text, index) => (
@@ -101,37 +124,82 @@ export function PriceList({
             <Action cta={plan.cta} className="mt-auto" block arrow={false} />
           </Card>
         ))}
-
-        {extras?.items.length ? (
-          <Card as="article" size="lg" padding="lg" className="flex flex-col gap-4">
-            {extras.heading ? (
-              <h3 className="text-h3 font-heading text-ink font-semibold">{extras.heading}</h3>
-            ) : null}
-            <dl className="m-0 flex flex-col gap-3">
-              {extras.items.map((item, index) => (
-                <div
-                  key={item.key}
-                  className={cn(
-                    'text-small flex items-baseline justify-between gap-4',
-                    index < extras.items.length - 1 && 'border-border border-b pb-2.5',
-                  )}
-                >
-                  <dt className="text-ink-body">{item.label}</dt>
-                  <dd
-                    className="text-ink m-0 font-medium"
-                    data-placeholder={isPlaceholder(item.price) ? 'price' : undefined}
-                  >
-                    {item.price}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {extras.note ? (
-              <p className="text-caption text-ink-muted mt-auto">{extras.note}</p>
-            ) : null}
-          </Card>
-        ) : null}
       </InView>
+
+      {extras?.items.length ? (
+        <div className="mt-12">
+          {extras.heading ? (
+            <h3 className="text-h3 font-heading text-ink mb-5 font-semibold">{extras.heading}</h3>
+          ) : null}
+          <div className="border-border overflow-x-auto rounded-[var(--radius-lg)] border">
+            <table className="w-full border-collapse text-left">
+              <caption className="sr-only">{extras.heading ?? labels.addOn}</caption>
+              <thead>
+                <tr className="bg-surface-sunken border-border border-b">
+                  <th scope="col" className="text-small text-ink px-4 py-3 font-semibold">
+                    {labels.addOn}
+                  </th>
+                  {plans.map((plan) => (
+                    <th
+                      key={plan.key}
+                      scope="col"
+                      className="text-small text-ink px-4 py-3 text-center font-semibold"
+                    >
+                      {plan.name}
+                    </th>
+                  ))}
+                  <th scope="col" className="text-small text-ink px-4 py-3 text-end font-semibold">
+                    {labels.price}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {extras.items.map((item) => (
+                  <tr key={item.key} className="border-border border-b last:border-0">
+                    <th
+                      scope="row"
+                      className="text-small text-ink-body px-4 py-3 text-start font-normal"
+                    >
+                      {item.label}
+                    </th>
+                    {plans.map((plan) => {
+                      const state =
+                        item.availability?.find((entry) => entry.plan === plan.key)?.state ?? 'no';
+                      return (
+                        <td
+                          key={`${item.key}-${plan.key}`}
+                          className="text-small px-4 py-3 text-center"
+                        >
+                          {state === 'included' ? (
+                            <span className="text-accent-text inline-flex items-center gap-1.5">
+                              <Check className="size-4" aria-hidden strokeWidth={2} />
+                              {labels.included}
+                            </span>
+                          ) : state === 'available' ? (
+                            <span className="text-ink-body">{labels.available}</span>
+                          ) : (
+                            <span className="text-ink-muted">
+                              <span aria-hidden>&minus;</span>
+                              <span className="sr-only">{labels.no}</span>
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td
+                      className="text-small text-ink px-4 py-3 text-end font-medium"
+                      data-placeholder={open(item.price) ? 'price' : undefined}
+                    >
+                      {priceOf(item.price)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {extras.note ? <SectionNote>{extras.note}</SectionNote> : null}
+        </div>
+      ) : null}
       {note ? <SectionNote>{note}</SectionNote> : null}
     </Section>
   );

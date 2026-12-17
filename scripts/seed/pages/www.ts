@@ -11,6 +11,7 @@ import {
   heroBand,
   kbList,
   postList,
+  processLine,
   productBand,
   proof,
   prose,
@@ -39,10 +40,14 @@ import type { PageBuilder } from './types';
 
 const ANSWER_PROMISE = 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.';
 
-const NO_PHONE = [
-  'Nemamo telefon i to je odluka, ne nedostatak.',
-  'Poresko pitanje zaslužuje odgovor koji može da se sačuva, pošalje dalje i pročita ponovo kroz godinu. Telefonski razgovor ne ostavlja ništa od toga. Zato se sve piše: Vaše pitanje i naš odgovor.',
-];
+/**
+ * The note on a page whose process copy was written to carry it until
+ * Veljko writes his own. It is a sidebar field in the admin and reaches no
+ * visitor: the text on the page is usable, it simply has not been confirmed
+ * by the person who signs it.
+ */
+const REVIEW_PROCESS =
+  'Tok posla po nedeljama i rečenica o ceni su napisani uz ovu rundu. Pročitati i potvrditi pre nego što se smatraju gotovim.';
 
 /** The Liro site, so a link out of konfirs.com works in development too. */
 const LIRO = siteOrigin('liro');
@@ -74,7 +79,9 @@ export const wwwPages: PageBuilder = (refs) => [
           secondaryCta: { label: 'How we work', href: '/en/accounting' },
           reassurance:
             'Three minutes, with a trial balance if you have one. We answer in writing, to your e-mail address, on working days within 24 hours.',
-          asset: 'HERO-01',
+          composition: 'balance',
+          compositionAlt:
+            'A supplier invoice card from Liro Business Apps lands on a trial balance, with a green check',
         }),
         valueCards({
           heading: 'Why Konfirs',
@@ -131,7 +138,9 @@ export const wwwPages: PageBuilder = (refs) => [
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         secondaryCta: { label: 'Kako radimo', href: '/racunovodstvo' },
         reassurance: `Tri minuta, uz bruto bilans ako ga imate. ${ANSWER_PROMISE}`,
-        asset: 'HERO-01',
+        composition: 'balance',
+        compositionAlt:
+          'Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom',
       }),
       valueCards({
         heading: 'Zašto Konfirs',
@@ -180,7 +189,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       ctaPanel({
         heading: 'Pošaljite bruto bilans, dobijte ponudu za 24 sata.',
-        lead: 'Bez poziva i bez obaveze. Odgovaramo pisano, na Vašu e-adresu.',
+        lead: 'Bez obaveze. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
@@ -399,7 +408,7 @@ export const wwwPages: PageBuilder = (refs) => [
           },
           {
             question: 'Kako Vas kontaktiram kad imam pitanje?',
-            answer: `Pišete svom računovođi, iz Liro Business Apps ili na e-adresu. ${ANSWER_PROMISE} Telefon nemamo, da bi svaki odgovor ostao zapisan.`,
+            answer: `Pišete svom računovođi, iz Liro Business Apps ili na e-adresu. ${ANSWER_PROMISE}`,
           },
           {
             question: 'Kako se formira cena?',
@@ -425,7 +434,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       ctaPanel({
         heading: 'Pošaljite bruto bilans, dobijte ponudu za 24 sata.',
-        lead: 'Bez poziva i bez obaveze. Odgovaramo pisano, na Vašu e-adresu.',
+        lead: 'Bez obaveze. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
@@ -438,7 +447,7 @@ export const wwwPages: PageBuilder = (refs) => [
     seo: {
       title: 'Za preduzetnike, paušalce i one sa knjigama',
       description:
-        'Usluga u kojoj Konfirs radi sve umesto Vas: prijave, rokovi, limit i papiri. Vi samo odobrite u Liro Business Apps. Bez telefona, sve pisano.',
+        'Usluga u kojoj Konfirs radi sve umesto Vas: prijave, rokovi, limit i papiri. Vi samo odobrite u Liro Business Apps.',
     },
     blocks: [
       heroBand({
@@ -447,8 +456,7 @@ export const wwwPages: PageBuilder = (refs) => [
         lead: 'Ne vodimo Vam knjige pa da Vas onda zovemo kad nešto treba. Radimo sve umesto Vas, a Vi u Liro Business Apps odobrite ono što samo Vi možete da odobrite.',
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik?entity=preduzetnik' },
         secondaryCta: { label: 'Paušal ili knjige', href: '/pausal-ili-doo' },
-        reassurance:
-          'Bez telefona i bez zakazivanja. Sve ide pisano, a odgovor dobijate radnim danom u roku od 24 sata.',
+        reassurance: 'Sve ide pisano, a odgovor dobijate radnim danom u roku od 24 sata.',
       }),
       valueCards({
         eyebrow: 'Podela posla',
@@ -507,12 +515,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             question: 'Kako izgleda prelazak sa sadašnjeg knjigovođe?',
             answer:
-              'Vi ne zovete nikoga. Tražimo od Vas jedno ovlašćenje, pa se mi javljamo njemu, preuzimamo knjige i prijave i proveravamo šta je predato. Ako nešto nedostaje, pišemo Vam šta smo našli.',
-          },
-          {
-            question: 'Da li ću morati da zovem telefonom?',
-            answer:
-              'Ne. Nemamo telefon za podršku i to je odluka. Sve ide pisano, pa odgovor možete da sačuvate i pročitate ponovo kroz godinu dana.',
+              'Tražimo od Vas jedno ovlašćenje, pa se mi javljamo prethodnom knjigovođi, preuzimamo knjige i prijave i proveravamo šta je predato. Ako nešto nedostaje, pišemo Vam šta smo našli.',
           },
           {
             question: 'Koliko to košta?',
@@ -521,12 +524,50 @@ export const wwwPages: PageBuilder = (refs) => [
           },
         ],
       }),
+      processLine({
+        eyebrow: 'Nedelju po nedelju',
+        heading: 'Od upitnika do meseca u kom više ne mislite o rokovima.',
+        intro:
+          'Preuzimanje preduzetnika traje nekoliko nedelja i gotovo ceo posao u njima je naš. Ovo je redosled.',
+        steps: [
+          {
+            when: 'Nedelja 1',
+            title: 'Upitnik i ponuda',
+            youGive: 'PIB ili matični broj, čime se bavite i koliko faktura mesečno izdajete.',
+            weDo: 'Pišemo šta preuzimamo i koliko to košta kod Vas, radnim danom u roku od 24 sata. U ponudi stoji i da li je za Vas bolji paušal ili knjige.',
+          },
+          {
+            when: 'Nedelja 1 do 2',
+            title: 'Ovlašćenje',
+            youGive: 'Potpis na ugovor i na ovlašćenje za poresku upravu, elektronski.',
+            weDo: 'Prijavljujemo se kao Vaš punomoćnik i otvaramo Vam nalog u Liro Business Apps. Od tog trenutka prijave gledamo mi.',
+          },
+          {
+            when: 'Nedelja 2 do 3',
+            title: 'Preuzimanje od prethodnog knjigovođe',
+            weDo: 'Javljamo se prethodnom knjigovođi, preuzimamo knjigu prihoda ili poslovne knjige i predate prijave, i proveravamo šta nedostaje. Ako nešto fali, pišemo Vam šta smo našli.',
+          },
+          {
+            when: 'Prvi mesec',
+            title: 'Prva prijava i prvi obračun',
+            youGive: 'Odobrenje u Liro Business Apps kad Vam javi: fakturu, plaćanje, obračun.',
+            weDo: 'Vodimo knjige, predajemo prijavu, pripremamo uplatnice i pratimo limit. Javljamo se samo kada nešto treba da odobrite.',
+          },
+          {
+            when: 'Dalje',
+            title: 'Limit i rokovi su naša briga',
+            weDo: 'Pratimo limit za paušal i za PDV i javljamo pre nego što se pređe, a ne posle. Prijave i odjave radnika, putne naloge i dopise radimo kad zatrebaju, bez dodatnog pitanja.',
+          },
+        ],
+        cost: 'Cenovnik ne postoji: preduzetnici se jako razlikuju po broju faktura i po tome da li imaju zaposlene. Cenu pišemo u ponudi, pošto vidimo obim, i ona se ne menja dok se obim ne promeni. Preuzimanje od prethodnog knjigovođe ne naplaćujemo.',
+      }),
       ctaPanel({
         heading: 'Popunite upitnik i prestanite da mislite o ovome.',
         lead: 'Par minuta sa telefona. Ponudu dobijate pisano, radnim danom u roku od 24 sata.',
         cta: { label: 'Popunite upitnik', href: '/upitnik?entity=preduzetnik' },
       }),
     ],
+    reviewNote: REVIEW_PROCESS,
   },
 
   {
@@ -598,11 +639,6 @@ export const wwwPages: PageBuilder = (refs) => [
               question: 'Can I form a company without coming here?',
               answer:
                 'It depends on what you can sign with. Tell us where you are and whether you hold a qualified electronic certificate, and we will write back with the shortest route and exactly what you have to sign.',
-            },
-            {
-              question: 'Do I need a company stamp?',
-              answer:
-                'A stamp is not required by law. Some banks and public companies still ask for one in practice.',
             },
           ],
         }),
@@ -682,10 +718,6 @@ export const wwwPages: PageBuilder = (refs) => [
             answer:
               'Zavisi od toga čime možete da potpišete. Recite nam gde se nalazite i da li imate kvalifikovani elektronski sertifikat, pa Vam pisano kažemo koji je put najkraći i šta tačno treba da potpišete.',
           },
-          {
-            question: 'Da li mi treba pečat?',
-            answer: 'Pečat nije obavezan. Neke banke i javna preduzeća ga i dalje traže u praksi.',
-          },
         ],
       }),
       ctaPanel({
@@ -727,17 +759,38 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       valueCards({
         heading: 'Teme na kojima radimo',
-        columns: '2',
+        intro: 'Gde se tema nastavlja na drugom mestu, kartica vodi pravo tamo.',
+        columns: '3',
         items: [
           {
             title: 'Oblik i poreski status',
             text: 'Paušal, knjige ili d.o.o., sa projekcijom za Vaše brojeve.',
+            link: { label: 'Paušal ili d.o.o.', href: '/pausal-ili-doo' },
           },
-          { title: 'Zapošljavanje', text: 'Šta zaposleni zaista košta i kakve obaveze nosi.' },
-          { title: 'PDV', text: 'Kada ulazite u sistem i šta se tada menja u fakturisanju.' },
           {
-            title: 'Test samostalnosti',
-            text: 'Pregled ugovora pre potpisa, sa kriterijumima koji se gledaju.',
+            title: 'Zapošljavanje',
+            text: 'Šta zaposleni zaista košta i kakve obaveze nosi.',
+            link: { label: 'Kalkulator zarade', href: '/kalkulatori/zarada' },
+          },
+          {
+            title: 'PDV',
+            text: 'Kada ulazite u sistem i šta se tada menja u fakturisanju.',
+            link: { label: 'Kalkulator praga za PDV', href: '/kalkulatori/prag-za-pdv' },
+          },
+          {
+            title: 'Zalihe, raspored i cena',
+            text: 'Pitanja na koja odgovara model, a ne propis: koliko držati, koga rasporediti, po kojoj ceni.',
+            link: { label: 'Konfirs Intelligence', href: 'https://intelligence.konfirs.com' },
+          },
+          {
+            title: 'Izveštaji i poređenje sa granom',
+            text: 'Gde Vaša firma stoji u odnosu na granu, po podacima koji se objavljuju.',
+            link: { label: 'Konfirs Insights', href: 'https://insights.konfirs.com' },
+          },
+          {
+            title: 'Mišljenja iz prakse',
+            text: 'Rešenja i tumačenja, sa objašnjenjem šta menjaju u radu.',
+            link: { label: 'Baza znanja', href: '/baza-znanja' },
           },
         ],
       }),
@@ -749,9 +802,10 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       assetSection({
         eyebrow: 'Kada je pitanje računsko',
-        heading: 'Oblik firme je pitanje propisa. Zaliha i raspored su pitanje računa.',
+        heading:
+          'Za pitanja iz propisa pišemo mišljenje. Za pitanja koja se rešavaju brojevima, tu je Konfirs Intelligence.',
         intro:
-          'Za odluke koje se rešavaju modelom, a ne propisom, postoji Konfirs Intelligence: raspored ljudi, nivo zaliha, cena i elastičnost, isplativost ulaganja kroz scenarije. Tamo je i usluga u kojoj posao finansijskog direktora radimo mi.',
+          'Raspored ljudi, nivo zaliha, cena i elastičnost, isplativost ulaganja kroz scenarije: to su pitanja koja se rešavaju modelom, a ne propisom. Tamo je i usluga u kojoj posao finansijskog direktora radimo mi.',
         bullets: [
           'Operaciona istraživanja, statistika i simulacija',
           'Model ostaje Vaš i može ponovo da se pusti',
@@ -970,8 +1024,68 @@ export const wwwPages: PageBuilder = (refs) => [
       calculator({
         heading: 'Koliko košta prva godina',
         intro:
-          'Osnivanje je najmanji trošak. Kalkulator pokazuje i ono što se ponavlja svakog meseca.',
+          'Osnivanje je najmanji trošak. Kalkulator pokazuje i ono što se ponavlja svakog meseca, pa odmah vidite na šta računate do kraja prve godine.',
         calculator: refs.calculators['troskovi-prve-godine'] as string | number,
+        variant: 'feature',
+        questions: [
+          {
+            question: 'Šta je u ovom računu, a šta nije?',
+            answer:
+              'U računu su naknada APR-a, osnovni kapital kod d.o.o., doprinosi ili paušalni porez za mesece do kraja godine i knjigovodstvena naknada ako je unesete. Nije u njemu ništa što zavisi od posla: zakup, oprema, roba, putovanja, niti porez na dobit koji se računa tek na kraju godine.',
+          },
+          {
+            question: 'Zašto iznos nije isti ako firmu otvorim u julu?',
+            answer:
+              'Jednokratni troškovi su isti, a mesečni se računaju samo za mesece do kraja godine. Zato kalkulator traži mesec osnivanja i broji od njega.',
+          },
+          {
+            question: 'Da li su brojevi potvrđeni?',
+            answer:
+              'Iznad rezultata piše za koju godinu važe parametri. Dok godina nije potvrđena, stoji oznaka „nepotvrđeno” i broj treba čitati kao procenu.',
+            link: { label: 'Poreski parametri po godinama', href: '/kalkulatori' },
+          },
+        ],
+      }),
+      processLine({
+        eyebrow: 'Nedelju po nedelju',
+        heading: 'Šta se dešava od prvog razgovora do prvog izlaznog dokumenta.',
+        intro:
+          'Registracija je jedan dan u APR-u, a osnivanje je nekoliko nedelja oko tog dana. Ovo je redosled koji radimo.',
+        steps: [
+          {
+            when: 'Nedelja 1',
+            title: 'Oblik i poreski status',
+            youGive:
+              'Šta planirate da radite, za koga, koliki prihod očekujete i da li ćete imati zaposlene.',
+            weDo: 'Računamo paušal, knjige i d.o.o. na Vašim brojevima i pišemo šta bismo uzeli i zašto. Oblik se bira jednom, a plaća se godinama.',
+          },
+          {
+            when: 'Nedelja 1 do 2',
+            title: 'Dokumentacija za registraciju',
+            youGive:
+              'Podatke osnivača, naziv firme koji želite, adresu sedišta i pretežnu delatnost.',
+            weDo: 'Pripremamo osnivački akt, odluke i registracionu prijavu, i šaljemo Vam ih na potpis sa objašnjenjem čemu svaki dokument služi.',
+          },
+          {
+            when: 'Nedelja 2',
+            title: 'Registracija u APR-u',
+            youGive: 'Potpis, elektronski ili kod javnog beležnika.',
+            weDo: 'Podnosimo prijavu i javljamo Vam dan podnošenja. Kad rešenje stigne, javljamo i njega, istog dana.',
+          },
+          {
+            when: 'Nedelja 2 do 3',
+            title: 'Poreski status i banka',
+            youGive: 'Izbor banke i potpis na karton deponovanih potpisa.',
+            weDo: 'Prijavljujemo poreski status i, za paušal, podnosimo zahtev za paušalno oporezivanje u roku. Pripremamo šta banka traži za otvaranje računa.',
+          },
+          {
+            when: 'Prvi mesec',
+            title: 'Prvi izlazni dokument',
+            youGive: 'Odobrenje prve fakture u Liro Business Apps.',
+            weDo: 'Otvaramo Vam Liro Business Apps, postavljamo podatke firme i izdajemo prvu fakturu zajedno sa Vama. Od tog meseca rokovi su naša briga.',
+          },
+        ],
+        cost: 'Naknade APR-a i osnovni kapital su propisani i stoje u kalkulatoru iznad. Naš rad na osnivanju dajemo po ponudi, pisano i pre nego što se počne, i zavisi od toga da li se potpisuje elektronski ili kod beležnika.',
       }),
       documentList({
         heading: 'Dokumenti koji Vam trebaju',
@@ -1004,6 +1118,7 @@ export const wwwPages: PageBuilder = (refs) => [
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
+    reviewNote: REVIEW_PROCESS,
   },
 
   {
@@ -1054,6 +1169,46 @@ export const wwwPages: PageBuilder = (refs) => [
           },
         ],
       }),
+      processLine({
+        eyebrow: 'Nedelju po nedelju',
+        heading: 'Kako prelazak teče, od prvog dokumenta do prve naše prijave.',
+        intro:
+          'Prelazak nije jedan dan nego nekoliko nedelja, i najveći deo posla u njima radimo mi. Ovo je redosled koji radi u praksi.',
+        steps: [
+          {
+            when: 'Nedelja 1',
+            title: 'Pregled knjiga',
+            youGive:
+              'Bruto bilans za tekuću godinu, poslednje prijave (PPP-PD, POPDV ili PP PDV) i poslednji završni račun.',
+            weDo: 'Čitamo dokumentaciju i pišemo nalaz: da li su knjige ažurne, da li se stanja poklapaju sa prijavama i šta bi na kontroli bilo problem. Pregled je besplatan.',
+          },
+          {
+            when: 'Nedelja 2',
+            title: 'Ponuda i odluka',
+            youGive: 'Odgovor na nalaz i odluku da li idemo dalje.',
+            weDo: 'Dajemo jednu cenu, sa spiskom šta ulazi i šta ne ulazi, i rok do kog ponuda važi. Ako je knjigama potrebna ispravka pre preuzimanja, to stoji posebno.',
+          },
+          {
+            when: 'Nedelja 2 do 3',
+            title: 'Ovlašćenje i najava',
+            youGive:
+              'Potpis na ugovor i na ovlašćenje za poresku upravu. Potpisuje se elektronski.',
+            weDo: 'Prijavljujemo se kao Vaš punomoćnik i pišemo prethodnom knjigovođi. Vi ne morate da budete u sredini tog razgovora.',
+          },
+          {
+            when: 'Nedelja 3 do 4',
+            title: 'Preuzimanje dokumentacije',
+            weDo: 'Preuzimamo analitiku, kartice, osnovna sredstva, ugovore i ulazne fakture, i upisujemo ih u naše knjige. Ono što nedostaje tražimo pisano, po spisku.',
+          },
+          {
+            when: 'Prvi mesec',
+            title: 'Prva prijava iz naših knjiga',
+            youGive: 'Dokumenta za tekući mesec, u Liro Business Apps ili e-poštom.',
+            weDo: 'Predajemo prvu prijavu iz naših knjiga i javljamo Vam šta je predato i kada. Od tog meseca rokovi su naša briga.',
+          },
+        ],
+        cost: 'Pregled knjiga je besplatan. Preuzimanje dokumentacije ulazi u mesečnu naknadu i ne naplaćuje se posebno. Ispravka ranijih perioda, ako je potrebna, ide po ponudi, pisano i pre nego što se počne.',
+      }),
       form({
         anchor: 'pregled',
         heading: 'Pošaljite knjige na pregled',
@@ -1062,8 +1217,8 @@ export const wwwPages: PageBuilder = (refs) => [
         formKind: 'prelazak',
         whatHappensNext: `Pregledamo dokumentaciju i pišemo Vam nalaz. ${ANSWER_PROMISE}`,
       }),
-      prose({ heading: 'Zašto nema telefona', paragraphs: NO_PHONE, variant: 'callout' }),
     ],
+    reviewNote: REVIEW_PROCESS,
   },
 
   {
@@ -1077,7 +1232,7 @@ export const wwwPages: PageBuilder = (refs) => [
     blocks: [
       heroBand({
         label: 'Za knjigovođe',
-        heading: 'Predaja portfelja, uz dogovor koji stoji na papiru.',
+        heading: 'Predaja knjigovodstvene kancelarije, bez prekida za Vaše klijente.',
         lead: 'Ako se povlačite iz posla, klijenti ne moraju da ostanu bez knjigovođe preko noći. Preuzimamo portfelj uz prelazni period i uz Vaše uslove.',
         primaryCta: { label: 'Pišite nam', href: '/kontakt' },
       }),
@@ -1099,6 +1254,46 @@ export const wwwPages: PageBuilder = (refs) => [
           },
         ],
       }),
+      processLine({
+        eyebrow: 'Nedelju po nedelju',
+        heading: 'Kako predaja teče, bez dana u kom klijent ostane bez knjigovođe.',
+        intro:
+          'Predaja kancelarije je posao od nekoliko nedelja, a klijenti za to vreme ne smeju ništa da osete. Ovo je redosled po kom radimo.',
+        steps: [
+          {
+            when: 'Nedelja 1',
+            title: 'Razgovor i obim',
+            youGive:
+              'Broj klijenata, njihov oblik i delatnost, obim dokumentacije mesečno i to kada želite da se povučete.',
+            weDo: 'Čitamo šta ste poslali i kažemo pisano šta možemo da preuzmemo i u kom roku. Sve što razmenimo ostaje poverljivo, i pre nego što se bilo šta dogovori.',
+          },
+          {
+            when: 'Nedelja 2',
+            title: 'Uslovi, pisano',
+            youGive: 'Odgovor na predlog uslova.',
+            weDo: 'Dajemo uslove predaje, naknadu i prelazni period, u jednom dokumentu. Ništa od toga ne ostaje na obećanju.',
+          },
+          {
+            when: 'Nedelja 2 do 3',
+            title: 'Pismo klijentima',
+            youGive: 'Potpis na pismo kojim svoje klijente obaveštavate i preporučujete nas.',
+            weDo: 'Pišemo nacrt pisma i spisak pitanja koja klijenti najčešće postave, da odgovor bude isti kome god se obrate. Nijedan klijent nije kontaktiran pre Vašeg potpisa.',
+          },
+          {
+            when: 'Nedelja 3 do 6',
+            title: 'Preuzimanje, klijent po klijent',
+            youGive: 'Dokumentaciju i pristup knjigama, po dogovorenom redosledu.',
+            weDo: 'Preuzimamo knjige klijenta po klijenta, proveravamo stanja i javljamo Vam svaki nalaz. Klijent koji ne želi da pređe dobija svoju dokumentaciju i ide gde hoće.',
+          },
+          {
+            when: 'Prelazni period',
+            title: 'Vi ostajete u kontaktu',
+            youGive: 'Odgovor na pitanje koje samo Vi znate, koliko je dogovoreno.',
+            weDo: 'Vodimo rokove i prijave, a Vas pitamo samo ono što se iz dokumentacije ne vidi. Posle prelaznog perioda prestajete da budete potrebni.',
+          },
+        ],
+        cost: 'Naknadu za predaju portfelja dogovaramo pisano, po ponudi, i ona zavisi od broja klijenata i dužine prelaznog perioda. Klijentima se ništa ne naplaćuje za prelazak.',
+      }),
       prose({
         heading: 'Uslovi',
         paragraphs: [
@@ -1114,6 +1309,7 @@ export const wwwPages: PageBuilder = (refs) => [
         cta: { label: 'Pišite nam', href: '/kontakt' },
       }),
     ],
+    reviewNote: REVIEW_PROCESS,
   },
 
   {
@@ -1288,7 +1484,6 @@ export const wwwPages: PageBuilder = (refs) => [
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         secondaryCta: { label: 'office@konfirs.com', href: 'mailto:office@konfirs.com' },
       }),
-      prose({ heading: 'Zašto nema telefona', paragraphs: NO_PHONE }),
       form({
         heading: 'Ili napišite ovde',
         formKind: 'contact',
@@ -1315,7 +1510,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             heading: 'Koje podatke prikupljamo',
             paragraphs: [
-              'Podatke koje sami unesete u obrasce: ime, e-adresu, naziv firme, PIB i tekst Vašeg pitanja, kao i dokumente koje priložite. Telefon ne tražimo i nemamo polje za njega.',
+              'Podatke koje sami unesete u obrasce: ime, e-adresu, naziv firme, PIB i tekst Vašeg pitanja, kao i dokumente koje priložite.',
               'Tehničke podatke o poseti u anonimnom obliku, bez kolačića za praćenje i bez profilisanja.',
             ],
           },

@@ -32,6 +32,10 @@ const SHOWN = [
   /\bgroup:\s*'((?:[^'\\]|\\.)+)'/g,
   /\bdescription:\s*\n?\s*'((?:[^'\\]|\\.)+)'/g,
   /\bdescription:\s*\n?\s*"((?:[^"\\]|\\.)+)"/g,
+  // The helpers take the words a person reads as plain arguments, not as a
+  // `label:` key: `ctaField('cta', 'Dugme')`, `assetField('asset', 'Ekran')`.
+  // They were missed for a whole round because of that.
+  /\b(?:ctaField|assetField)\(\s*'[^']*',\s*'((?:[^'\\]|\\.)+)'/g,
 ];
 
 function filesIn(folder: string): string[] {

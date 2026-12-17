@@ -7,7 +7,7 @@ export const FactorListBlock: Block = {
   labels: { singular: 'Spisak činilaca', plural: 'Spiskovi činilaca' },
   fields: [
     ...headingFields(),
-    ctaField('cta', 'Action'),
+    ctaField('cta', 'Dugme'),
     { name: 'listHeading', type: 'text', localized: true },
     {
       name: 'items',

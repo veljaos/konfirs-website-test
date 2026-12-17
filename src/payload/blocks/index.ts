@@ -17,6 +17,7 @@ import { ModuleSectionBlock } from './module-section';
 import { PeopleSectionBlock } from './people-section';
 import { PostList } from './post-list';
 import { PriceListBlock } from './price-list';
+import { ProcessLineBlock } from './process-line';
 import { ProductBandBlock } from './product-band';
 import { Proof } from './proof';
 import { ReportExampleBlock } from './report-example';
@@ -44,6 +45,7 @@ export const pageBlocks: Block[] = [
   TimelineCardsBlock,
   FactorListBlock,
   StepLineBlock,
+  ProcessLineBlock,
   ModuleSectionBlock,
   PriceListBlock,
   ReportExampleBlock,
@@ -87,6 +89,7 @@ export {
   PeopleSectionBlock,
   PostList,
   PriceListBlock,
+  ProcessLineBlock,
   ProductBandBlock,
   Proof,
   ReportExampleBlock,

@@ -58,6 +58,8 @@ export const NEVER_CONVERTED_KEYS = new Set([
   '_status',
   'action',
   'audience',
+  'composition',
+  'state',
   'chooseBy',
   'icon',
   'period',

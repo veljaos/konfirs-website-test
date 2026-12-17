@@ -19,8 +19,12 @@ export interface FaqProps {
 }
 
 /**
- * The questions are also emitted as structured data by the page that holds
- * this block; see lib/seo/json-ld. The copy is the same either way.
+ * The questions and answers of one page.
+ *
+ * One component on every host and every page: the same row height, the same
+ * question size, the same mark on the open one. They are also emitted as
+ * structured data by the page that holds this block; see lib/seo/json-ld.
+ * The copy is the same either way.
  */
 export function Faq({ variant = 'accordion', eyebrow, heading, intro, items, anchor }: FaqProps) {
   return (
@@ -39,7 +43,7 @@ export function Faq({ variant = 'accordion', eyebrow, heading, intro, items, anc
           ))}
         </dl>
       ) : (
-        <Accordion type="single" collapsible className="measure border-t border-border">
+        <Accordion type="single" collapsible className="measure border-border mt-8 border-t">
           {items.map((item, index) => (
             <AccordionItem key={`item-${String(index)}`} value={`item-${String(index)}`}>
               <AccordionTrigger>{item.question}</AccordionTrigger>

@@ -13,7 +13,7 @@ export const FormBlock: Block = {
   fields: [
     variantField([
       { label: 'Na strani', value: 'inline' },
-      { label: 'Boxed', value: 'boxed' },
+      { label: 'U okviru', value: 'boxed' },
     ]),
     ...headingFields(),
     {

@@ -340,6 +340,19 @@ const ENGLISH = new Set([
   'button',
   'show',
   'shows',
+  'accordion',
+  'grid',
+  'boxed',
+  'narrow',
+  'several',
+  'three',
+  'four',
+  'action',
+  'primary',
+  'secondary',
+  'apart',
+  'set',
+  'all',
 ]);
 
 /**

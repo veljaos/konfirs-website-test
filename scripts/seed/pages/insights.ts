@@ -27,7 +27,7 @@ import type { PageBuilder } from './types';
  * no button at all.
  */
 
-const PROMISE = 'Pošaljete bilans, dobijete izveštaj. Bez poziva, bez prezentacije i bez sastanka.';
+const PROMISE = 'Pošaljete bilans, dobijete izveštaj, pisano, radnim danom u roku od 24 sata.';
 
 export const insightsPages: PageBuilder = () => [
   {
@@ -201,7 +201,7 @@ export const insightsPages: PageBuilder = () => [
 
       stepLine({
         eyebrow: 'Kako do izveštaja',
-        heading: 'Tri koraka, bez sastanka.',
+        heading: 'Tri koraka, sve pisano.',
         items: [
           {
             title: 'Pošaljete bilans',

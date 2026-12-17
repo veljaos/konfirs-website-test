@@ -11,8 +11,8 @@ import { siteConfig, type SiteKey } from '@/lib/site';
  * The logo, by the Brand Book's rules.
  *
  * Konfirs shows the wordmark, never the wordmark and the symbol together.
- * Liro shows the Liro wordmark followed by "Business Apps" in Space Grotesk
- * 500, because the product is always called Liro Business Apps. Insights,
+ * Liro is the three words "Liro Business Apps", set alike: the product has
+ * one name and it reads as one name. Insights,
  * Intelligence and Akademija show the Konfirs wordmark, a one pixel divider
  * and the product name in Outfit 500.
  *
@@ -26,7 +26,6 @@ import { siteConfig, type SiteKey } from '@/lib/site';
  */
 
 const WORDMARK_RATIO = 483.5 / 80.698; // ~5.99
-const LIRO_RATIO = 173.5 / 72.1; // ~2.41
 
 export function Wordmark({
   site,
@@ -93,21 +92,29 @@ export function LiroLockup({
   white?: boolean;
   className?: string;
 }) {
+  /*
+   * Three words, one style.
+   *
+   * The lockup used to be the drawn Liro wordmark with "Business Apps" set
+   * beside it in type: two faces, two weights and two sizes for one name,
+   * which read as a product called Liro with something written after it.
+   * The product is called Liro Business Apps, so all three words are set the
+   * same way, in Space Grotesk 500, at one size.
+   *
+   * The drawn wordmark is still the mark: it is the icon, the favicon and
+   * what the application itself carries. It is not how the name is written
+   * in a sentence or in a header, which is what this is.
+   */
   return (
-    <span className={cn('inline-flex items-center gap-2 whitespace-nowrap', className)}>
-      <img
-        src={white ? '/brand/liro-wordmark-white.svg' : '/brand/liro-wordmark-blue.svg'}
-        alt="Liro"
-        width={Math.round(height * LIRO_RATIO)}
-        height={height}
-        style={{ height, width: 'auto' }}
-      />
-      <span
-        className="font-liro leading-none font-medium"
-        style={{ fontSize: Math.round(height * 0.62) }}
-      >
-        Business Apps
-      </span>
+    <span
+      className={cn(
+        'font-liro inline-flex items-baseline leading-none font-medium whitespace-nowrap',
+        white ? 'text-white' : 'text-[#0078D4]',
+        className,
+      )}
+      style={{ fontSize: Math.round(height * 0.82) }}
+    >
+      Liro Business Apps
     </span>
   );
 }

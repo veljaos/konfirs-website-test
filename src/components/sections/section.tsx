@@ -10,6 +10,26 @@ import { SectionLabel } from '@/components/brand/product-mark';
  * Every section is `position: relative`, whatever its spacing: the hero's
  * gradient band is absolutely positioned and paints over a static sibling.
  */
+/**
+ * The vertical rhythm, in three sizes and one place.
+ *
+ * Two sections of the same kind used to sit differently on two pages,
+ * because each component carried its own `py-` numbers. Now there are three
+ * values and everything that is a band of the page uses one of them, whether
+ * or not it goes through `Section`.
+ *
+ *   tight  a band that sits close to what is around it: a product strip
+ *   normal everything else
+ *   loose  a band that is meant to stand alone: a closing call to action
+ */
+export const RHYTHM = {
+  tight: 'py-10 md:py-14',
+  normal: 'py-14 md:py-24',
+  loose: 'py-16 md:py-32',
+} as const;
+
+export type Rhythm = keyof typeof RHYTHM;
+
 export function Section({
   children,
   anchor,
@@ -20,16 +40,12 @@ export function Section({
 }: {
   children: React.ReactNode;
   anchor?: string | null;
-  spacing?: 'normal' | 'tight' | 'loose' | null;
+  spacing?: Rhythm | null;
   tone?: 'default' | 'sunken' | 'surface' | 'accent';
   className?: string;
   as?: 'section' | 'div' | 'aside';
 }) {
-  const padding = {
-    tight: 'py-10 md:py-14',
-    normal: 'section',
-    loose: 'py-16 md:py-32',
-  }[spacing ?? 'normal'];
+  const padding = RHYTHM[spacing ?? 'normal'];
 
   const tones = {
     default: '',

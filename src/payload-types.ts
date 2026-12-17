@@ -297,6 +297,19 @@ export interface Page {
              */
             asset?: string | null;
             /**
+             * Sastav se crta u kodu: tabela, kartica, zelena linija i kvačica.
+             */
+            composition?: ('none' | 'balance') | null;
+            /**
+             * Prazno znači isporučeni crtež bruto bilansa. Zamenite ga samo ako je nacrtan novi.
+             */
+            compositionSheet?: (number | null) | Media;
+            /**
+             * Prazno znači isporučeni snimak ekrana EKRAN-W01.
+             */
+            compositionCard?: (number | null) | Media;
+            compositionAlt?: string | null;
+            /**
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
@@ -323,6 +336,13 @@ export interface Page {
               asset?: string | null;
               title: string;
               text?: string | null;
+              link?: {
+                label?: string | null;
+                /**
+                 * Putanja kao /upitnik, ili cela adresa za drugi sajt.
+                 */
+                href?: string | null;
+              };
               id?: string | null;
             }[];
             note?: string | null;
@@ -458,6 +478,42 @@ export interface Page {
             blockType: 'stepLine';
           }
         | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Redom, kako se dešavaju. Linija se crta kroz onoliko tačaka koliko ima redova.
+             */
+            steps: {
+              /**
+               * Nedelja 1, Nedelja 2 do 3, Prvi mesec.
+               */
+              when: string;
+              title: string;
+              /**
+               * Ostavite prazno ako u ovom koraku ne treba ništa od njega.
+               */
+              youGive?: string | null;
+              weDo: string;
+              id?: string | null;
+            }[];
+            /**
+             * Raspon ako postoji, inače „po ponudi”. Stoji ispod koraka, da se ne traži po strani.
+             */
+            cost?: string | null;
+            note?: string | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'processLine';
+          }
+        | {
             label?: string | null;
             heading: string;
             lead?: string | null;
@@ -518,7 +574,7 @@ export interface Page {
               key: string;
               name: string;
               /**
-               * Iznos, ili [CENA] dok nije određen.
+               * Iznos. Ostavite prazno dok cena nije određena: strana tada piše „Na upit”.
                */
               price?: string | null;
               /**
@@ -548,7 +604,23 @@ export interface Page {
                 | {
                     key: string;
                     label: string;
+                    /**
+                     * Ostavite prazno dok cena nije određena: tabela tada piše „Na upit”.
+                     */
                     price?: string | null;
+                    /**
+                     * Oznaka paketa iz spiska iznad, pa šta važi za njega. Paket koji ovde ne stoji čita se kao „nije dostupno”.
+                     */
+                    availability?:
+                      | {
+                          /**
+                           * Oznaka paketa: regular, pro, enterprise.
+                           */
+                          plan: string;
+                          state: 'included' | 'available' | 'no';
+                          id?: string | null;
+                        }[]
+                      | null;
                     id?: string | null;
                   }[]
                 | null;
@@ -818,10 +890,27 @@ export interface Page {
             /**
              * Oblik ovog odeljka. Tekst je u svakom isti.
              */
-            variant: 'embedded' | 'linked';
+            variant: 'embedded' | 'feature' | 'linked';
             heading: string;
             intro?: string | null;
             calculator: number | Calculator;
+            /**
+             * Samo za istaknut oblik. Pitanja o ovom računu stoje odmah ispod njega, a ne na dnu strane.
+             */
+            questions?:
+              | {
+                  question: string;
+                  answer: string;
+                  link?: {
+                    label?: string | null;
+                    /**
+                     * Putanja kao /upitnik, ili cela adresa za drugi sajt.
+                     */
+                    href?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
             /**
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
@@ -4014,6 +4103,10 @@ export interface PagesSelect<T extends boolean = true> {
               reassurance?: T;
               assetMedia?: T;
               asset?: T;
+              composition?: T;
+              compositionSheet?: T;
+              compositionCard?: T;
+              compositionAlt?: T;
               anchor?: T;
               id?: T;
               blockName?: T;
@@ -4032,6 +4125,12 @@ export interface PagesSelect<T extends boolean = true> {
                     asset?: T;
                     title?: T;
                     text?: T;
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          href?: T;
+                        };
                     id?: T;
                   };
               note?: T;
@@ -4127,6 +4226,27 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        processLine?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              steps?:
+                | T
+                | {
+                    when?: T;
+                    title?: T;
+                    youGive?: T;
+                    weDo?: T;
+                    id?: T;
+                  };
+              cost?: T;
+              note?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
         moduleSection?:
           | T
           | {
@@ -4190,6 +4310,13 @@ export interface PagesSelect<T extends boolean = true> {
                           key?: T;
                           label?: T;
                           price?: T;
+                          availability?:
+                            | T
+                            | {
+                                plan?: T;
+                                state?: T;
+                                id?: T;
+                              };
                           id?: T;
                         };
                     note?: T;
@@ -4373,6 +4500,19 @@ export interface PagesSelect<T extends boolean = true> {
               heading?: T;
               intro?: T;
               calculator?: T;
+              questions?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          href?: T;
+                        };
+                    id?: T;
+                  };
               anchor?: T;
               id?: T;
               blockName?: T;
@@ -6131,7 +6271,7 @@ export interface SiteSetting {
           pib?: string | null;
           mb?: string | null;
           /**
-           * Zašto nema broja telefona. Jedna poštena rečenica.
+           * Jedna rečenica ispod podataka o firmi: kako i kada odgovaramo. Ne pominjite šta nemamo.
            */
           note?: string | null;
         };
@@ -6290,10 +6430,6 @@ export interface CalculatorParameter {
            * Odluka o naknadama APR, tarifa za registraciju preduzetnika.
            */
           aprFeeEntrepreneur?: number | null;
-          /**
-           * Nije propisano: tržišna procena troška pečata i otvaranja računa. Zato je i označeno kao procena.
-           */
-          sealAndBank?: number | null;
           /**
            * Zakon o privrednim društvima, član 145.
            */
@@ -6634,7 +6770,6 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
           | {
               aprFeeDoo?: T;
               aprFeeEntrepreneur?: T;
-              sealAndBank?: T;
               minimumCapital?: T;
             };
         values?:

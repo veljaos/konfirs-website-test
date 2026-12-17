@@ -4,6 +4,7 @@ import * as migration_20261217_110524_round_six_documents from './20261217_11052
 import * as migration_20261217_114001_badge_index_unique from './20261217_114001_badge_index_unique';
 import * as migration_20261217_120451_round_six_admin from './20261217_120451_round_six_admin';
 import * as migration_20261217_120827_settings_log_name from './20261217_120827_settings_log_name';
+import * as migration_20261217_123910_round_six_pages from './20261217_123910_round_six_pages';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261217_120827_settings_log_name.up,
     down: migration_20261217_120827_settings_log_name.down,
-    name: '20261217_120827_settings_log_name'
+    name: '20261217_120827_settings_log_name',
+  },
+  {
+    up: migration_20261217_123910_round_six_pages.up,
+    down: migration_20261217_123910_round_six_pages.down,
+    name: '20261217_123910_round_six_pages'
   },
 ];

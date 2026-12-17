@@ -1,4 +1,10 @@
 import { Calculator } from 'lucide-react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { CalculatorRuntime } from '@/components/calculators/registry';
 import { Section, SectionHeading } from './section';
 import { isCalculatorKind } from '@/lib/calculators/kinds';
@@ -7,13 +13,15 @@ import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 
 export interface CalculatorEmbedProps {
-  variant?: 'embedded' | 'linked' | null;
+  variant?: 'embedded' | 'feature' | 'linked' | null;
   heading?: string | null;
   intro?: string | null;
   calculator: { kind: string; name: string; slug: string; description: string } | null;
   parameters: YearParameters;
   locale: Locale;
   anchor?: string | null;
+  /** Questions about this one calculation, shown under the feature band. */
+  questions?: { question: string; answer: string }[];
 }
 
 export function CalculatorEmbed({
@@ -24,6 +32,7 @@ export function CalculatorEmbed({
   parameters,
   locale,
   anchor,
+  questions = [],
 }: CalculatorEmbedProps) {
   if (!calculator || !isCalculatorKind(calculator.kind)) return null;
 
@@ -44,6 +53,36 @@ export function CalculatorEmbed({
             </span>
           </span>
         </a>
+      </Section>
+    );
+  }
+
+  /**
+   * The feature band: a calculator a page is partly about, rather than one
+   * more section on it. It gets a band of its own, the calculator in a card,
+   * and its own questions under it, because a reader who has just seen the
+   * figure asks about that figure and not about the page.
+   */
+  if (variant === 'feature') {
+    return (
+      <Section anchor={anchor} tone="sunken">
+        <SectionHeading
+          heading={heading ?? calculator.name}
+          intro={intro ?? calculator.description}
+        />
+        <div className="border-border bg-surface mt-8 rounded-[var(--radius-lg)] border p-5 shadow-[var(--shadow-card)] md:p-8">
+          <CalculatorRuntime kind={calculator.kind} parameters={parameters} />
+        </div>
+        {questions.length ? (
+          <Accordion type="single" collapsible className="measure border-border mt-10 border-t">
+            {questions.map((item, index) => (
+              <AccordionItem key={`q-${String(index)}`} value={`q-${String(index)}`}>
+                <AccordionTrigger>{item.question}</AccordionTrigger>
+                <AccordionContent>{item.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        ) : null}
       </Section>
     );
   }

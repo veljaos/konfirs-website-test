@@ -16,11 +16,23 @@ async function call(hook: CollectionBeforeValidateHook, args: Partial<Args>) {
   return await hook({ data: {}, req: {}, operation: 'update', ...args } as Args);
 }
 
-describe('a page with the seed marker still in it', () => {
+describe('a page whose own name is still a note to ourselves', () => {
   it('is refused when it is published', async () => {
     await expect(
       call(noPlaceholderWhenPublished, {
-        data: { _status: 'published', blocks: [{ heading: '[PLACEHOLDER] napiši ovo' }] },
+        data: { _status: 'published', title: '[PLACEHOLDER] napiši naslov' },
+      }),
+    ).rejects.toThrow(/PLACEHOLDER/);
+  });
+
+  it('is refused for what a search engine would be told', async () => {
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: {
+          _status: 'published',
+          title: 'Gotov naslov',
+          seo: { description: '[PLACEHOLDER] opis za pretraživače' },
+        },
       }),
     ).rejects.toThrow(/PLACEHOLDER/);
   });
@@ -28,7 +40,7 @@ describe('a page with the seed marker still in it', () => {
   it('is saved happily as a draft', async () => {
     await expect(
       call(noPlaceholderWhenPublished, {
-        data: { _status: 'draft', blocks: [{ heading: '[PLACEHOLDER] napiši ovo' }] },
+        data: { _status: 'draft', title: '[PLACEHOLDER] napiši naslov' },
       }),
     ).resolves.toBeTruthy();
   });
@@ -38,22 +50,27 @@ describe('a page with the seed marker still in it', () => {
       call(noPlaceholderWhenPublished, {
         data: {
           _status: 'published',
+          title: 'Gotov naslov',
           placeholderNote: '[PLACEHOLDER] seed strana',
-          blocks: [{ heading: 'Gotov tekst' }],
         },
       }),
     ).resolves.toBeTruthy();
   });
 
-  it('finds the marker however deep it is', async () => {
+  it('leaves a marker inside a section alone, because no visitor reads it', async () => {
+    // lib/blocks/placeholders.ts drops the line, the row, or the whole
+    // section before it is rendered. Veljko asked for the unwritten lines to
+    // stay in the document and be visible in the admin, so refusing to
+    // publish because of one would refuse a page that is correct.
     await expect(
       call(noPlaceholderWhenPublished, {
         data: {
           _status: 'published',
+          title: 'Gotov naslov',
           blocks: [{ items: [{ card: { text: 'ovde je [PLACEHOLDER]' } }] }],
         },
       }),
-    ).rejects.toThrow(/PLACEHOLDER/);
+    ).resolves.toBeTruthy();
   });
 });
 

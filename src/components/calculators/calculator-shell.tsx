@@ -77,6 +77,23 @@ export function CalculatorShell({
   const assume = useTranslations('calc.assumptions');
   const [copied, setCopied] = React.useState(false);
 
+  /**
+   * Which rows are the headline figure: the first strong row of the result,
+   * and the first of every later group, because a calculator that compares
+   * two things has one answer per thing. Any other strong row stays a row.
+   */
+  const headlines = React.useMemo(() => {
+    const seen = new Set<string>();
+    const found = new Set<number>();
+    rows.forEach((row, position) => {
+      const group = row.group ?? '';
+      if (!row.strong || seen.has(group)) return;
+      seen.add(group);
+      found.add(position);
+    });
+    return found;
+  }, [rows]);
+
   const copy = async () => {
     if (!shareHref) return;
     const href = shareHref();
@@ -154,6 +171,7 @@ export function CalculatorShell({
                   value={row.value}
                   note={row.note}
                   strong={row.strong}
+                  headline={headlines.has(position)}
                 />
               </React.Fragment>
             ))}
@@ -194,30 +212,55 @@ export function CalculatorShell({
   );
 }
 
-/** One line of a result: a label, a figure, and optionally a note. */
+/**
+ * One line of a result: a label, a figure, and optionally a note.
+ *
+ * The figure the calculator exists to produce (`strong`) is not a row at all.
+ * It stands above the rest at display size, because a reader who opens a
+ * calculator wants one number, and a 16 px number in a list of nine is not
+ * found.
+ */
 export function ResultLine({
   label,
   value,
   note,
   strong,
+  headline,
 }: {
   label: string;
   value: string;
   note?: string;
   strong?: boolean;
+  /** The one figure of this result, or of this group of it. */
+  headline?: boolean;
 }) {
+  if (headline) {
+    return (
+      <div className="border-border mb-4 border-b pb-4">
+        <span className="text-ink-body text-sm">
+          {label}
+          {note ? <span className="text-ink-muted block text-xs">{note}</span> : null}
+        </span>
+        <span
+          className="font-heading text-ink tabular mt-1 block text-4xl leading-tight font-semibold md:text-5xl"
+          data-numeric
+        >
+          {value}
+        </span>
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={cn(
-        'flex items-baseline justify-between gap-4 border-b border-border py-2 last:border-0',
-        strong && 'border-b-0 pt-4',
-      )}
-    >
-      <span className={cn('text-sm', strong ? 'font-medium text-ink' : 'text-ink-body')}>
+    <div className="border-border flex items-baseline justify-between gap-4 border-b py-2 last:border-0">
+      <span className={cn('text-sm', strong ? 'text-ink font-medium' : 'text-ink-body')}>
         {label}
-        {note ? <span className="block text-xs text-ink-muted">{note}</span> : null}
+        {note ? <span className="text-ink-muted block text-xs">{note}</span> : null}
       </span>
-      <span className={cn('tabular', strong ? 'font-heading text-2xl' : 'text-base')} data-numeric>
+      <span
+        className={cn('tabular text-base', strong && 'font-heading text-lg font-semibold')}
+        data-numeric
+      >
         {value}
       </span>
     </div>

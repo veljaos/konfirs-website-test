@@ -273,15 +273,6 @@ export const CalculatorParameters: GlobalConfig = {
               },
             },
             {
-              name: 'sealAndBank',
-              type: 'number',
-              label: 'Pečat i banka, procena',
-              admin: {
-                description:
-                  'Nije propisano: tržišna procena troška pečata i otvaranja računa. Zato je i označeno kao procena.',
-              },
-            },
-            {
               name: 'minimumCapital',
               type: 'number',
               label: 'Najmanji osnovni kapital',

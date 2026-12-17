@@ -11,7 +11,7 @@ export const Proof: Block = {
   fields: [
     variantField([
       { label: 'Jedna izjava', value: 'single' },
-      { label: 'Grid', value: 'grid' },
+      { label: 'Mreža', value: 'grid' },
       { label: 'Izjava pored logotipa', value: 'quoteWithLogo' },
     ]),
     ...headingFields({ intro: false }),

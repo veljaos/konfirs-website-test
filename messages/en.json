@@ -261,6 +261,11 @@
     "disclaimer": "This is an estimate. For a binding answer, send the questionnaire.",
     "notConfirmed": "These parameters are not confirmed yet"
   },
+  "process": {
+    "cost": "What it costs",
+    "youGive": "You give",
+    "weDo": "We do"
+  },
   "account": {
     "title": "Account",
     "overview": "Overview",
@@ -677,7 +682,6 @@
       "aprDoo": "Business registry, company incorporation",
       "capitalPaidIn": "Share capital, the part paid in",
       "aprEntrepreneur": "Business registry, entrepreneur registration",
-      "sealAndBank": "Seal and opening a bank account",
       "flatTaxMonthly": "Flat-rate tax and contributions",
       "minimumContributions": "Contributions on the lowest base",
       "accounting": "Accounting",
@@ -1491,5 +1495,13 @@
     "waitlistSubmit": "Tell me when it starts",
     "waitlistTitle": "Tell me when it starts",
     "whatYouGet": "What you get"
+  },
+  "prices": {
+    "onRequest": "On request",
+    "addOn": "Add-on",
+    "price": "Price",
+    "included": "included",
+    "available": "can be added",
+    "no": "not available"
   }
 }

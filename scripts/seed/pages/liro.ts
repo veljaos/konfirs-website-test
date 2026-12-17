@@ -23,9 +23,11 @@ import type { PageBuilder } from './types';
  * closing panel. The name is "Liro Business Apps" everywhere it is written
  * out, never "Liro Apps" and never just "Liro" in a heading or in the nav.
  *
- * This is the only public price list on the platform, and every figure in
- * it is `[CENA]` until Veljko fills it in. A price list whose numbers are
- * invented is worse than one that admits it has none.
+ * This is the only public price list on the platform, and until Veljko types
+ * the figures in, every price field is simply empty and the page reads
+ * "Na upit". A price list whose numbers are invented is worse than one that
+ * admits it has none, and `[CENA]` was a note to ourselves that a visitor
+ * should never have read.
  *
  * Liro Business Apps has its own login, inside the application. Nothing
  * here opens a session; the nav links out to it through LIRO_APP_URL, and
@@ -52,20 +54,19 @@ const ENQUIRY_EN = '/en/enquiry';
 
 /**
  * The one price list, on the home page and on /cenovnik. It is written once
- * so the two pages cannot drift apart, and every figure in it is `[CENA]`
- * until Veljko types the real one in the admin.
+ * so the two pages cannot drift apart. No price is written here: an empty
+ * price field reads "Na upit" until Veljko types the real one in the admin.
  */
 const prices = () =>
   priceList({
     eyebrow: 'Cenovnik',
     heading: 'Tri paketa. Modul koji ne koristite ne plaćate.',
     intro:
-      'Sve cene su mesečne, bez PDV-a. Cena zavisi od modula koje uključite, pa stoji [CENA] dok se ne potvrdi.',
+      'Sve cene su mesečne, bez PDV-a. Cena zavisi od modula koje uključite, pa dok nije potvrđena stoji „Na upit” i dobijate je pisano.',
     plans: [
       {
         key: 'regular',
         name: 'Regular',
-        price: '[CENA]',
         per: 'RSD mesečno',
         note: 'Za firmu koja hoće fakture, plaćanja i dokumente na jednom mestu.',
         features: ['Fakture i plaćanja', 'Dokumenti i e-potpis', 'Knjigovođa besplatno'],
@@ -74,7 +75,6 @@ const prices = () =>
       {
         key: 'pro',
         name: 'Pro',
-        price: '[CENA]',
         per: 'RSD mesečno',
         note: 'Kad se zapošljava, prodaje na kasi i prati mesec po brojevima.',
         features: ['Sve iz paketa Regular', 'Zarade i kasa', 'Izveštaji iz Konfirs Insights'],
@@ -84,7 +84,6 @@ const prices = () =>
       {
         key: 'enterprise',
         name: 'Enterprise',
-        price: '[CENA]',
         per: 'po dogovoru',
         note: 'Više firmi, više lokacija, i veze sa programima koje već koristite.',
         features: ['Sve iz paketa Pro', 'Više firmi u jednom nalogu', 'Integracije i podrška'],
@@ -92,12 +91,53 @@ const prices = () =>
       },
     ],
     extras: {
-      heading: 'Dodaci',
+      heading: 'Dodaci po paketima',
       items: [
-        { key: 'korisnik', label: 'Dodatni korisnik', price: '[CENA]' },
-        { key: 'zarade', label: 'Zarade', price: '[CENA]' },
-        { key: 'kasa', label: 'Prodaja i kasa', price: '[CENA]' },
-        { key: 'izvestaji', label: 'Izveštaji iz Konfirs Insights', price: '[CENA]' },
+        {
+          key: 'korisnik',
+          label: 'Dodatni korisnik',
+          availability: [
+            { plan: 'regular', state: 'available' },
+            { plan: 'pro', state: 'available' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'zarade',
+          label: 'Zarade',
+          availability: [
+            { plan: 'regular', state: 'available' },
+            { plan: 'pro', state: 'included' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'kasa',
+          label: 'Prodaja i kasa',
+          availability: [
+            { plan: 'regular', state: 'available' },
+            { plan: 'pro', state: 'included' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'izvestaji',
+          label: 'Izveštaji iz Konfirs Insights',
+          availability: [
+            { plan: 'regular', state: 'no' },
+            { plan: 'pro', state: 'included' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'integracije',
+          label: 'Integracije sa programima koje već koristite',
+          availability: [
+            { plan: 'regular', state: 'no' },
+            { plan: 'pro', state: 'no' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
       ],
       note: 'Dodatke uključujete i isključujete kad hoćete. Klijenti Konfirsovog računovodstva Liro Business Apps dobijaju kao deo usluge.',
     },
@@ -109,12 +149,11 @@ const pricesEn = () =>
     eyebrow: 'Pricing',
     heading: 'Three plans. You do not pay for a module you do not use.',
     intro:
-      'All prices are monthly, without VAT. The price depends on the modules you switch on, so it reads [CENA] until it is confirmed.',
+      'All prices are monthly, without VAT. The price depends on the modules you switch on, so until it is confirmed it reads "On request" and you get it in writing.',
     plans: [
       {
         key: 'regular',
         name: 'Regular',
-        price: '[CENA]',
         per: 'RSD per month',
         note: 'For a company that wants invoices, payments and documents in one place.',
         features: [
@@ -127,7 +166,6 @@ const pricesEn = () =>
       {
         key: 'pro',
         name: 'Pro',
-        price: '[CENA]',
         per: 'RSD per month',
         note: 'Once you hire staff, sell at a till and follow the month by its numbers.',
         features: [
@@ -141,7 +179,6 @@ const pricesEn = () =>
       {
         key: 'enterprise',
         name: 'Enterprise',
-        price: '[CENA]',
         per: 'by agreement',
         note: 'Several companies, several locations, and links to the programs you already run.',
         features: [
@@ -153,12 +190,53 @@ const pricesEn = () =>
       },
     ],
     extras: {
-      heading: 'Add-ons',
+      heading: 'Add-ons by plan',
       items: [
-        { key: 'korisnik', label: 'An extra user', price: '[CENA]' },
-        { key: 'zarade', label: 'Payroll', price: '[CENA]' },
-        { key: 'kasa', label: 'Sales and the till', price: '[CENA]' },
-        { key: 'izvestaji', label: 'Reports from Konfirs Insights', price: '[CENA]' },
+        {
+          key: 'korisnik',
+          label: 'An extra user',
+          availability: [
+            { plan: 'regular', state: 'available' },
+            { plan: 'pro', state: 'available' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'zarade',
+          label: 'Payroll',
+          availability: [
+            { plan: 'regular', state: 'available' },
+            { plan: 'pro', state: 'included' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'kasa',
+          label: 'Sales and the till',
+          availability: [
+            { plan: 'regular', state: 'available' },
+            { plan: 'pro', state: 'included' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'izvestaji',
+          label: 'Reports from Konfirs Insights',
+          availability: [
+            { plan: 'regular', state: 'no' },
+            { plan: 'pro', state: 'included' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
+        {
+          key: 'integracije',
+          label: 'Links to the programs you already use',
+          availability: [
+            { plan: 'regular', state: 'no' },
+            { plan: 'pro', state: 'no' },
+            { plan: 'enterprise', state: 'included' },
+          ],
+        },
       ],
       note: 'You switch add-ons on and off whenever you like. Clients of Konfirs accounting get Liro Business Apps as part of the service.',
     },
@@ -825,7 +903,7 @@ export const liroPages: PageBuilder = (refs) => [
           },
           {
             label: 'Cena',
-            cells: [{ value: 'već je plaćen', tone: 'good' }, { value: '[CENA] mesečno' }],
+            cells: [{ value: 'već je plaćen', tone: 'good' }, { value: 'po paketu, na upit' }],
           },
           {
             label: 'Izvoz podataka',
@@ -1029,7 +1107,7 @@ export const liroPages: PageBuilder = (refs) => [
       heroBand({
         label: 'Liro Business Apps',
         heading: 'Napišite nam čime se firma bavi.',
-        lead: 'Odgovaramo pisano, sa predlogom šta biste uključili i koliko to košta. Bez poziva i bez sastanka za koji morate da nađete vreme.',
+        lead: 'Odgovaramo pisano, sa predlogom šta biste uključili i koliko to košta, radnim danom u roku od 24 sata.',
         primaryCta: { label: 'Pošaljite upit', href: '#upit' },
         secondaryCta: { label: 'Pogledajte cenovnik', href: '/cenovnik' },
       }),

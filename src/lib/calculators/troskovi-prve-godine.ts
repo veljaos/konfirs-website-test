@@ -76,12 +76,6 @@ export function calculateFirstYear(
     });
   }
 
-  lines.push({
-    label: 'sealAndBank',
-    amount: parameters.formation.sealAndBank,
-    cadence: 'once',
-  });
-
   if (input.form === 'pausal') {
     const flat = calculateFlatTax(
       {

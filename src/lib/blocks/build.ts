@@ -27,6 +27,9 @@ export function heroBand(input: {
   secondaryCta?: Link;
   reassurance?: string;
   asset?: string;
+  /** The composition drawn in code, in place of one picture. */
+  composition?: 'none' | 'balance';
+  compositionAlt?: string;
   anchor?: string;
 }): Block {
   return { blockType: 'heroBand', ...input };
@@ -37,12 +40,24 @@ export function valueCards(input: {
   heading: string;
   intro?: string;
   columns?: '2' | '3' | '4';
-  items: { asset?: string; title: string; text?: string }[];
+  items: { asset?: string; title: string; text?: string; link?: Link }[];
   note?: string;
   cta?: Link;
   anchor?: string;
 }): Block {
   return { blockType: 'valueCards', ...input, columns: input.columns ?? '3' };
+}
+
+export function processLine(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  steps: { when: string; title: string; youGive?: string; weDo: string }[];
+  cost?: string;
+  note?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'processLine', ...input };
 }
 
 export function productBand(input: {
@@ -132,7 +147,12 @@ export function priceList(input: {
   }[];
   extras?: {
     heading?: string;
-    items: { key: string; label: string; price?: string }[];
+    items: {
+      key: string;
+      label: string;
+      price?: string;
+      availability?: { plan: string; state: 'included' | 'available' | 'no' }[];
+    }[];
     note?: string;
   };
   note?: string;
@@ -286,7 +306,8 @@ export function calculator(input: {
   heading: string;
   intro?: string;
   calculator: string | number;
-  variant?: 'embedded' | 'linked';
+  variant?: 'embedded' | 'feature' | 'linked';
+  questions?: { question: string; answer: string; link?: Link }[];
 }): Block {
   return {
     blockType: 'calculator',
@@ -294,6 +315,7 @@ export function calculator(input: {
     heading: input.heading,
     intro: input.intro,
     calculator: input.calculator,
+    questions: input.questions,
   };
 }
 

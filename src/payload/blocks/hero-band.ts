@@ -24,8 +24,8 @@ export const HeroBandBlock: Block = {
       admin: { description: 'Jedna rečenica koja odgovara na ono zbog čega je posetilac došao.' },
     },
     { name: 'lead', type: 'textarea', localized: true },
-    ctaField('primaryCta', 'Primary action'),
-    ctaField('secondaryCta', 'Secondary action'),
+    ctaField('primaryCta', 'Glavno dugme'),
+    ctaField('secondaryCta', 'Drugo dugme'),
     {
       name: 'reassurance',
       type: 'textarea',
@@ -33,6 +33,56 @@ export const HeroBandBlock: Block = {
       admin: { description: 'Jedan red ispod dugmadi: koliko traje i šta sledi.' },
     },
     ...assetField('asset', 'Slika desno'),
+    {
+      // The home page's composition is three layers and a drawn line, not one
+      // picture, so it cannot come out of the picture library. The two layers
+      // are fields of their own, with the delivered files as the default, so
+      // either can be replaced without touching code.
+      name: 'composition',
+      type: 'select',
+      defaultValue: 'none',
+      label: 'Sastav umesto jedne slike',
+      options: [
+        { label: 'Bez sastava, samo slika desno', value: 'none' },
+        { label: 'Bruto bilans sa karticom iz Liro Business Apps', value: 'balance' },
+      ],
+      admin: {
+        description: 'Sastav se crta u kodu: tabela, kartica, zelena linija i kvačica.',
+      },
+    },
+    {
+      name: 'compositionSheet',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Sloj 1: tabela',
+      admin: {
+        description:
+          'Prazno znači isporučeni crtež bruto bilansa. Zamenite ga samo ako je nacrtan novi.',
+        condition: (_, siblings: Partial<{ composition: string }>) =>
+          siblings.composition === 'balance',
+      },
+    },
+    {
+      name: 'compositionCard',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Sloj 2: kartica',
+      admin: {
+        description: 'Prazno znači isporučeni snimak ekrana EKRAN-W01.',
+        condition: (_, siblings: Partial<{ composition: string }>) =>
+          siblings.composition === 'balance',
+      },
+    },
+    {
+      name: 'compositionAlt',
+      type: 'text',
+      localized: true,
+      label: 'Opis sastava za čitače ekrana',
+      admin: {
+        condition: (_, siblings: Partial<{ composition: string }>) =>
+          siblings.composition === 'balance',
+      },
+    },
     anchorField,
   ],
 };

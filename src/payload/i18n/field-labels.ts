@@ -391,7 +391,6 @@ export const FIELD_LABELS: Record<string, string> = {
   salary: 'Zarade',
   scanStatus: 'Provera fajla',
   screens: 'Ekrani',
-  sealAndBank: 'Pečat i otvaranje računa',
   seatLimit: 'Najviše mesta',
   seatsCreated: 'Mesta napravljena',
   sebVerified: 'SEB proveren',

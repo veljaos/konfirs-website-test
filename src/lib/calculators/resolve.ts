@@ -138,7 +138,6 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
     formation: {
       aprFeeDoo: pick(formation.aprFeeDoo, fallback.formation.aprFeeDoo),
       aprFeeEntrepreneur: pick(formation.aprFeeEntrepreneur, fallback.formation.aprFeeEntrepreneur),
-      sealAndBank: pick(formation.sealAndBank, fallback.formation.sealAndBank),
       minimumCapital: pick(formation.minimumCapital, fallback.formation.minimumCapital),
     },
     values,

@@ -261,6 +261,11 @@
     "disclaimer": "Izračun je informativan. Za obavezujući odgovor pošaljite upitnik.",
     "notConfirmed": "Parametri još nisu potvrđeni"
   },
+  "process": {
+    "cost": "Koliko košta",
+    "youGive": "Vi dajete",
+    "weDo": "Mi radimo"
+  },
   "account": {
     "title": "Nalog",
     "overview": "Pregled",
@@ -677,7 +682,6 @@
       "aprDoo": "APR, osnivanje d.o.o.",
       "capitalPaidIn": "Osnovni kapital, uplaćeni deo",
       "aprEntrepreneur": "APR, registracija preduzetnika",
-      "sealAndBank": "Pečat i otvaranje računa",
       "flatTaxMonthly": "Paušalni porez i doprinosi",
       "minimumContributions": "Doprinosi na najnižu osnovicu",
       "accounting": "Računovodstvo",
@@ -1491,5 +1495,13 @@
     "waitlistSubmit": "Javite mi kada počne",
     "waitlistTitle": "Javite mi kada počne",
     "whatYouGet": "Šta dobijate"
+  },
+  "prices": {
+    "onRequest": "Na upit",
+    "addOn": "Dodatak",
+    "price": "Cena",
+    "included": "uključeno",
+    "available": "može da se doda",
+    "no": "nije dostupno"
   }
 }

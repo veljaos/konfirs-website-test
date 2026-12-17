@@ -130,28 +130,28 @@
   ],
   "firstYear": [
     {
-      "case": "A d.o.o. started in July, with bookkeeping",
+      "case": "A d.o.o. started in July, with bookkeeping (8.000 APR + 100 capital)",
       "form": "doo",
       "startMonth": 7,
       "accountingFee": 12000,
       "expect": {
         "monthsCounted": 6,
-        "oneOffTotal": 12100,
+        "oneOffTotal": 8100,
         "monthlyTotal": 29980,
-        "total": 191980
+        "total": 187980
       }
     },
     {
-      "case": "A flat-tax entrepreneur started in January",
+      "case": "A flat-tax entrepreneur started in January (2.500 APR, no other one-off)",
       "form": "pausal",
       "startMonth": 1,
       "accountingFee": 6000,
       "activityCode": "62.01",
       "expect": {
         "monthsCounted": 12,
-        "oneOffTotal": 6500,
+        "oneOffTotal": 2500,
         "monthlyTotal": 51629,
-        "total": 626048
+        "total": 622048
       }
     }
   ],

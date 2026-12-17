@@ -76,7 +76,6 @@ export interface FlatTaxParameters {
 export interface FormationParameters {
   aprFeeDoo: number;
   aprFeeEntrepreneur: number;
-  sealAndBank: number;
   minimumCapital: number;
 }
 
@@ -177,10 +176,6 @@ const FORMATION_2026: FormationParameters = {
   // "Sl. glasnik RS" 95/25, in force from 1 January 2026.
   aprFeeDoo: 8_000,
   aprFeeEntrepreneur: 2_500,
-  // Neither of these is a published figure: a seal and a bank account are
-  // priced by whoever makes and opens them. They are a stand-in until Veljko
-  // says what he sees in practice.
-  sealAndBank: 4_000,
   minimumCapital: 100,
 };
 

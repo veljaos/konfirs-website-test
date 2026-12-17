@@ -84,3 +84,14 @@ export const ValueRow = make(['label', 'name', 'key'], 'Vrednost');
 
 /** A question in a test, by the question itself. */
 export const QuestionRow = make(['prompt', 'question', 'text'], 'Pitanje');
+
+/** `pro: uključeno`: an add-on's state in one package. */
+export const PlanStateRow = make(['plan'], 'Paket', (row, text) => {
+  const states: Record<string, string> = {
+    included: 'uključeno',
+    available: 'može da se doda',
+    no: 'nije dostupno',
+  };
+  const state = typeof row.state === 'string' ? states[row.state] : undefined;
+  return state ? `${text}: ${state}` : text;
+});

@@ -259,7 +259,7 @@ async function seedFreeCourse(payload: Payload, uploads: Uploads): Promise<void>
       body: richTextWithHeadings([
         {
           paragraphs: [
-            'Kurs je napravljen od kratkih lekcija koje se čitaju. Uz tekst idu ilustracije, jedna animacija i provere razumevanja; video je dodatak, a ne sadržaj.',
+            'Kurs je napravljen od kratkih lekcija koje se čitaju. Uz tekst idu ilustracije, jedna animacija, kratak snimak i provere razumevanja.',
           ],
         },
         {

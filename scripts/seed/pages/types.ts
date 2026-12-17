@@ -9,6 +9,12 @@ export interface PageSeed {
   blocks: Block[];
   seo?: { title?: string; description?: string; noindex?: boolean };
   /**
+   * What is open on the Serbian page itself: copy written to carry a page
+   * until Veljko writes his own. Shown in the admin only, never to a
+   * visitor, exactly like the English translation's note.
+   */
+  reviewNote?: string;
+  /**
    * The English version of the same document, where there is one. It is a
    * translation nobody has read yet, which `reviewNote` says in the admin.
    */

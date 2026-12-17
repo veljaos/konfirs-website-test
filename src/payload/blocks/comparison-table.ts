@@ -11,7 +11,7 @@ export const ComparisonTable: Block = {
   fields: [
     variantField([
       { label: 'Mi i još jedan', value: 'twoColumn' },
-      { label: 'Several', value: 'multiColumn' },
+      { label: 'Više njih', value: 'multiColumn' },
     ]),
     ...headingFields(),
     {

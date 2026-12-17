@@ -174,11 +174,6 @@ async function seedServices(payload: Payload): Promise<void> {
       ],
       faq: [
         {
-          question: 'Zašto nema telefona?',
-          answer:
-            'Zato što odgovor na poresko pitanje treba da ostane zapisan. Pisani odgovor možete sačuvati, poslati dalje i vratiti mu se kroz godinu.',
-        },
-        {
           question: 'Koliko traje prelazak od prethodnog knjigovođe?',
           answer:
             'Zavisi od stanja dokumentacije. Posle pregleda bruto bilansa kažemo Vam rok, i on stoji u ponudi.',

@@ -4,7 +4,9 @@ import { anchorField, ctaField, headingFields } from './shared';
 /**
  * The only public price list on the platform: Liro Business Apps. Konfirs
  * work is priced per client after the questionnaire, so no other host has
- * one. Prices are left as `[CENA]` until Veljko types them in.
+ * one. A price that nobody has decided yet is simply empty, and the page
+ * prints "Na upit" in its place: `[CENA]` was a note to ourselves and a
+ * visitor should never have read it.
  */
 export const PriceListBlock: Block = {
   slug: 'priceList',
@@ -31,7 +33,10 @@ export const PriceListBlock: Block = {
           name: 'price',
           type: 'text',
           localized: true,
-          admin: { description: 'Iznos, ili [CENA] dok nije određen.' },
+          admin: {
+            description:
+              'Iznos. Ostavite prazno dok cena nije određena: strana tada piše „Na upit”.',
+          },
         },
         {
           name: 'per',
@@ -48,7 +53,7 @@ export const PriceListBlock: Block = {
           },
           fields: [{ name: 'text', type: 'text', localized: true, required: true }],
         },
-        ctaField('cta', 'Action'),
+        ctaField('cta', 'Dugme'),
         { name: 'highlight', type: 'checkbox', defaultValue: false },
       ],
     },
@@ -66,7 +71,46 @@ export const PriceListBlock: Block = {
           fields: [
             { name: 'key', type: 'text', required: true },
             { name: 'label', type: 'text', localized: true, required: true },
-            { name: 'price', type: 'text', localized: true },
+            {
+              name: 'price',
+              type: 'text',
+              localized: true,
+              admin: {
+                description: 'Ostavite prazno dok cena nije određena: tabela tada piše „Na upit”.',
+              },
+            },
+            {
+              // One row per package, so the table under the packages can say
+              // for each add-on whether it is already in the package, can be
+              // switched on, or is not offered there at all.
+              name: 'availability',
+              type: 'array',
+              label: 'Po paketima',
+              admin: {
+                description:
+                  'Oznaka paketa iz spiska iznad, pa šta važi za njega. Paket koji ovde ne stoji čita se kao „nije dostupno”.',
+                components: { RowLabel: '@/payload/components/row-label#PlanStateRow' },
+              },
+              fields: [
+                {
+                  name: 'plan',
+                  type: 'text',
+                  required: true,
+                  admin: { description: 'Oznaka paketa: regular, pro, enterprise.' },
+                },
+                {
+                  name: 'state',
+                  type: 'select',
+                  required: true,
+                  defaultValue: 'available',
+                  options: [
+                    { label: 'Uključeno u paket', value: 'included' },
+                    { label: 'Može da se doda', value: 'available' },
+                    { label: 'Nije dostupno', value: 'no' },
+                  ],
+                },
+              ],
+            },
           ],
         },
         { name: 'note', type: 'textarea', localized: true },

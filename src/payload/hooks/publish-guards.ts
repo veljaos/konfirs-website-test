@@ -25,29 +25,38 @@ function strings(value: unknown, depth = 0): string[] {
 }
 
 /**
- * A page, a post or anything else written in blocks cannot go live with the
- * seed's marker still in it.
+ * A page cannot go live with the seed's marker in the words that leave the
+ * page: its title, and what a search engine is told about it.
  *
- * The marker means "nobody has read this yet", and the one place it is
- * useful is the admin. A visitor must never see it, and until now the only
- * thing stopping that was somebody remembering.
+ * Inside the sections the marker is not only allowed, it is the point.
+ * Veljko asked in round 2 for the unwritten lines to stay in the document
+ * and be shown in the admin alone, and `lib/blocks/placeholders.ts` does
+ * exactly that: a marked line is dropped, a marked row leaves its list, and
+ * a section whose rows have all gone takes the heading with it. So a
+ * visitor cannot read one, and refusing to publish because of one would
+ * mean refusing to publish a page that is correct.
+ *
+ * The title, the slug and the SEO text are the exception, and the reason
+ * for this hook. They never pass through that filter: they go into the
+ * browser tab, into a search result and into the sitemap, where nothing
+ * hides them. A page whose own name is still a note to ourselves is not a
+ * page that should be live.
  */
+const OWN_WORDS = ['title', 'slug', 'seo'];
+
 export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
   const row = data as Record<string, unknown> | undefined;
   if (!row || row._status !== 'published') return data;
 
-  // The note itself is where the marker belongs: it is the admin's own
-  // reminder, and it is never rendered to anybody.
-  const { placeholderNote: _note, ...rest } = { ...(originalDoc ?? {}), ...row } as Record<
-    string,
-    unknown
-  >;
+  const whole = { ...(originalDoc ?? {}), ...row } as Record<string, unknown>;
+  const own = Object.fromEntries(Object.entries(whole).filter(([key]) => OWN_WORDS.includes(key)));
 
-  const found = strings(rest).filter((text) => text.includes(PLACEHOLDER));
+  const found = strings(own).filter((text) => text.includes(PLACEHOLDER));
   if (found.length) {
     throw new Error(
-      `Ovde još stoji ${PLACEHOLDER}: „${found[0]?.slice(0, 120) ?? ''}”. ` +
-        'Napišite tekst, pa objavite. Dok stoji oznaka, strana ostaje nacrt.',
+      `Naslov ili opis za pretraživače još nosi ${PLACEHOLDER}: ` +
+        `„${found[0]?.slice(0, 120) ?? ''}”. Napišite ga, pa objavite. ` +
+        'Oznaka unutar sekcija je u redu: nju posetilac ne vidi, vidi se samo u adminu.',
     );
   }
 

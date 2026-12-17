@@ -57,7 +57,7 @@ export function HeroBand({
       style={{ '--band-height': `${bandHeight}px` } as React.CSSProperties}
     >
       <div className="gradient-band" aria-hidden />
-      <div className="container-site relative pt-10 pb-16 md:pt-14 md:pb-24">
+      <div className="container-site relative pt-10 pb-14 md:pt-14 md:pb-24">
         <div className="flex flex-wrap items-center gap-12">
           <InView className="motion-section flex min-w-0 flex-[1_1_520px] flex-col gap-6">
             {label ? <SectionLabel label={label} /> : null}

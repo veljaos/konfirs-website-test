@@ -14,10 +14,12 @@ export interface ValueCardItem {
   picture?: Picture | null;
   title: string;
   text?: string | null;
+  /** Where this topic continues: another host, a calculator, the base. */
+  link?: LinkLike | null;
 }
 
 /**
- * Two to four cards, each with one of the imagery elements above its title.
+ * Two to six cards, each with one of the imagery elements above its title.
  * The picture sits on the sunken surface with a border under it, so a card
  * reads as a card whether its picture has arrived or is still a frame.
  */
@@ -83,6 +85,11 @@ export function ValueCards({
             ) : null}
             <CardTitle as={headingLevel === 2 ? 'h3' : 'h4'}>{item.title}</CardTitle>
             {item.text ? <CardText>{item.text}</CardText> : null}
+            {item.link?.label && item.link.href ? (
+              <p className="mt-auto pt-4">
+                <Action cta={item.link} variant="link" />
+              </p>
+            ) : null}
           </Card>
         ))}
       </InView>

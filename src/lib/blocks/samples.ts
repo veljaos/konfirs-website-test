@@ -17,6 +17,7 @@ import {
   peopleSection,
   postList,
   priceList,
+  processLine,
   productBand,
   proof,
   prose,
@@ -113,7 +114,9 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
             primaryCta: { label: 'Glavna akcija', href: '#' },
             secondaryCta: { label: 'Druga akcija', href: '#' },
             reassurance: 'Red ispod dugmeta: koliko traje i šta se dešava posle.',
-            asset: 'HERO-01',
+            composition: 'balance',
+            compositionAlt:
+              'Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom',
           }),
         },
         {
@@ -254,6 +257,45 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
       ],
     },
     {
+      blockType: 'processLine',
+      label: 'Tok posla po nedeljama',
+      variants: [
+        {
+          variant: 'četiri koraka',
+          block: processLine({
+            eyebrow: 'Nedelju po nedelju',
+            heading: 'Kako prelazak teče',
+            intro: 'Linija se crta kroz onoliko tačaka koliko koraka ima.',
+            steps: [
+              {
+                when: 'Nedelja 1',
+                title: 'Pregled knjiga',
+                youGive: 'Bruto bilans i poslednje prijave.',
+                weDo: 'Čitamo dokumentaciju i pišemo nalaz. Pregled je besplatan.',
+              },
+              {
+                when: 'Nedelja 2',
+                title: 'Ponuda',
+                weDo: 'Jedna cena, sa spiskom šta ulazi i šta ne ulazi.',
+              },
+              {
+                when: 'Nedelja 3',
+                title: 'Preuzimanje',
+                weDo: 'Pišemo prethodnom knjigovođi i preuzimamo papire.',
+              },
+              {
+                when: 'Prvi mesec',
+                title: 'Prva prijava',
+                youGive: 'Dokumenta za tekući mesec.',
+                weDo: 'Predajemo prijavu iz naših knjiga i javljamo Vam šta je predato.',
+              },
+            ],
+            cost: 'Pregled je besplatan, preuzimanje ulazi u mesečnu naknadu.',
+          }),
+        },
+      ],
+    },
+    {
       blockType: 'moduleSection',
       label: 'Modul',
       variants: (['right', 'left'] as const).map((side) => ({
@@ -285,21 +327,48 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
               'Jedini javni cenovnik na celoj platformi. Konfirsov posao se ceni po klijentu, posle upitnika.',
             plans: [
               {
-                key: 'core',
-                name: 'Liro Business Apps',
-                price: '[CENA]',
+                key: 'regular',
+                name: 'Regular',
                 per: 'RSD mesečno',
-                features: ['2 korisnika', 'Fakture, plaćanja, dokumenti', 'Knjigovođa besplatno'],
-                cta: { label: 'Probajte 30 dana', href: '#' },
+                features: ['Fakture i plaćanja', 'Dokumenti i e-potpis', 'Knjigovođa besplatno'],
+                cta: { label: 'Pošaljite upit', href: '#' },
+              },
+              {
+                key: 'pro',
+                name: 'Pro',
+                per: 'RSD mesečno',
+                features: ['Sve iz paketa Regular', 'Zarade i kasa', 'Izveštaji iz Insights-a'],
+                cta: { label: 'Pošaljite upit', href: '#' },
                 highlight: true,
               },
             ],
             extras: {
-              heading: 'Dodaci',
+              heading: 'Dodaci po paketima',
               items: [
-                { key: 'user', label: 'Dodatni korisnik', price: '[CENA]' },
-                { key: 'payroll', label: 'Zarade', price: '[CENA]' },
-                { key: 'pos', label: 'Prodaja i kasa', price: '[CENA]' },
+                {
+                  key: 'user',
+                  label: 'Dodatni korisnik',
+                  availability: [
+                    { plan: 'regular', state: 'available' },
+                    { plan: 'pro', state: 'available' },
+                  ],
+                },
+                {
+                  key: 'payroll',
+                  label: 'Zarade',
+                  availability: [
+                    { plan: 'regular', state: 'available' },
+                    { plan: 'pro', state: 'included' },
+                  ],
+                },
+                {
+                  key: 'pos',
+                  label: 'Prodaja i kasa',
+                  availability: [
+                    { plan: 'regular', state: 'no' },
+                    { plan: 'pro', state: 'included' },
+                  ],
+                },
               ],
               note: 'Dodatke uključujete i isključujete kad hoćete.',
             },

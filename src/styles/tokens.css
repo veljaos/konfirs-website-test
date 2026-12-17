@@ -79,7 +79,9 @@
   --space-10: 128px;
   --content-max: 1200px;
 
-  /* The gap between sections. The Liro site overrides it to --space-10. */
+  /* The gap between sections, for anything that still asks for it by name.
+     The rhythm itself is `.section` in globals.css and RHYTHM in
+     section.tsx, and it is the same on every host. */
   --section-gap: var(--space-9);
 
   /* --- Shape ------------------------------------------------------------- */
@@ -162,7 +164,7 @@
   --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
   --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
   --font-heading: var(--font-liro);
-  --section-gap: var(--space-10);
+  /* The rhythm is the same on every host: see .section in globals.css. */
   color-scheme: dark;
 }
 

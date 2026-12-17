@@ -6,8 +6,8 @@ export const Faq: Block = {
   labels: { singular: 'Pitanja', plural: 'Odeljci sa pitanjima' },
   fields: [
     variantField([
-      { label: 'Accordion', value: 'accordion' },
-      { label: 'All open', value: 'plain' },
+      { label: 'Harmonika', value: 'accordion' },
+      { label: 'Svi odgovori otvoreni', value: 'plain' },
     ]),
     ...headingFields(),
     {
@@ -26,7 +26,7 @@ export const Faq: Block = {
         // a field rather than an address typed into the answer, so it can be
         // changed without rewriting the sentence, and so the answer that
         // search engines are given stays a sentence.
-        ctaField('link', 'Where this answer leads, if anywhere'),
+        ctaField('link', 'Kuda vodi ovaj odgovor, ako nekuda vodi'),
       ],
     },
     {

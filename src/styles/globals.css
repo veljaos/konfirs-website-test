@@ -177,14 +177,20 @@
    * The rhythm of the page: 96 px between sections, 128 px on the Liro site,
    * and two thirds of that on a phone.
    */
+  /*
+   * One vertical rhythm. `RHYTHM.normal` in section.tsx is the same pair of
+   * values, so a page written in markup and a section built from a block sit
+   * the same way. The Liro host used to push this to 128px, which is why two
+   * identical sections on two hosts did not line up.
+   */
   .section {
     position: relative; /* the gradient band paints over a static sibling */
-    padding-block: calc(var(--section-gap) * 0.66);
+    padding-block: 56px;
   }
 
   @media (min-width: 48rem) {
     .section {
-      padding-block: var(--section-gap);
+      padding-block: 96px;
     }
   }
 
@@ -497,6 +503,80 @@
   }
   .motion-section.in-view > *:nth-child(n + 6) {
     animation-delay: calc(var(--stagger) * 5);
+  }
+
+  /*
+   * A process line draws itself once: each node pops in, and the line to the
+   * next node grows from it, one step after another. The finished state is
+   * the state in the markup, so a reader who asked for less motion, or who
+   * has no JavaScript, sees the drawing whole.
+   */
+  .process-line.in-view .process-node {
+    animation: pop var(--duration-pop) var(--ease) both;
+    animation-delay: calc(var(--step) * 160ms);
+  }
+
+  .process-line.in-view .process-rail {
+    animation: grow 320ms var(--ease) both;
+    animation-delay: calc(var(--step) * 160ms + 120ms);
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .process-rail {
+    transform-origin: left center;
+  }
+
+  /*
+   * HERO-01, once on load and never again: the card arrives, the line draws
+   * itself, the badge pops. `both` holds the finished state, and the
+   * reduced-motion rule at the end of this file shortens every one of them
+   * to nothing, which lands on exactly the same picture.
+   */
+  .hero-balance-sheet {
+    filter: drop-shadow(0 24px 48px rgb(20 20 19 / 0.1));
+  }
+
+  .hero-balance-card {
+    animation: arrive-up 500ms var(--ease) both;
+  }
+
+  .hero-balance-line {
+    stroke-dasharray: 100;
+    animation: draw-line 1000ms var(--ease) both;
+    animation-delay: 500ms;
+  }
+
+  .hero-balance-badge {
+    animation: pop 300ms var(--ease) both;
+    animation-delay: 1500ms;
+  }
+
+  @keyframes arrive-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes draw-line {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
   }
 
   .motion-arrive.in-view {

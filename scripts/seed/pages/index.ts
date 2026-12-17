@@ -84,6 +84,7 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
         slug: page.slug,
         blocks: page.blocks,
         seo: page.seo,
+        reviewNote: page.reviewNote,
         placeholderNote: `${PLACEHOLDER} seed strana, pročitati i potvrditi tekst pre objave`,
         _status: 'published',
       },

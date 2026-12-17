@@ -6,8 +6,8 @@ export const StatsRow: Block = {
   labels: { singular: 'Numbers', plural: 'Redovi sa brojevima' },
   fields: [
     variantField([
-      { label: 'Three', value: 'three' },
-      { label: 'Four', value: 'four' },
+      { label: 'Tri', value: 'three' },
+      { label: 'Četiri', value: 'four' },
       { label: 'Jedan red', value: 'inline' },
     ]),
     ...headingFields({ intro: false }),

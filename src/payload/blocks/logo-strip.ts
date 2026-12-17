@@ -7,7 +7,7 @@ export const LogoStrip: Block = {
   fields: [
     variantField([
       { label: 'Jedan red, nepokretan', value: 'static' },
-      { label: 'Grid', value: 'grid' },
+      { label: 'Mreža', value: 'grid' },
     ]),
     ...headingFields({ intro: false }),
     {

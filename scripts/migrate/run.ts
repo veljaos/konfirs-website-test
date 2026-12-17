@@ -1,4 +1,5 @@
-import payload from 'payload';
+import { getPayload } from 'payload';
+import config from '@payload-config';
 import { MIGRATIONS } from './index';
 
 /**
@@ -15,9 +16,11 @@ if (list.length === 0) {
   process.exit(1);
 }
 
+const payload = await getPayload({ config });
+
 for (const one of list) {
   console.log(`\n${one.name}: ${one.what}`);
-  await one.run(payload as never);
+  await one.run(payload);
 }
 
 console.log('\nGotovo.');

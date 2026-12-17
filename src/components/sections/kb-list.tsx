@@ -26,21 +26,27 @@ export interface KbListProps {
   anchor?: string | null;
 }
 
-/** Summaries for everyone; the body is behind the subscription, and says so. */
+/**
+ * Summaries for everyone; the body is behind the subscription, and says so.
+ *
+ * Cards rather than a list of rules, the same shape as the blog's, because a
+ * reader scanning for the one that answers their question reads a card and
+ * skips a row.
+ */
 export function KbList({ eyebrow, heading, intro, entries, locale, labels, anchor }: KbListProps) {
   return (
     <Section anchor={anchor}>
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
-      <ul className="flex flex-col">
+      <ul className="mt-8 grid gap-6 md:grid-cols-3">
         {entries.map((entry) => (
-          <li key={entry.id} className="border-b border-border py-6 last:border-0">
-            <p className="flex flex-wrap items-center gap-3 text-xs text-ink-body">
+          <li
+            key={entry.id}
+            className="border-border bg-surface flex flex-col rounded-[var(--radius)] border p-5 transition-shadow duration-[var(--duration-touch)] hover:shadow-[var(--shadow-card)]"
+          >
+            <p className="text-ink-body flex flex-wrap items-center gap-2 text-xs">
               <span>{formatDate(entry.date, locale)}</span>
+              <span>·</span>
               <span>{entry.source}</span>
-              <Badge tone="accent">
-                <Lock className="me-1 size-3" aria-hidden />
-                {labels.needsSubscription}
-              </Badge>
             </p>
             <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
               <a
@@ -50,7 +56,7 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
                 {entry.title}
               </a>
             </CardTitle>
-            <p className="mt-2 measure text-sm text-ink-body">{entry.summary}</p>
+            <p className="text-ink-body mt-2 line-clamp-3 text-sm">{entry.summary}</p>
             {entry.topics?.length ? (
               <p className="mt-3 flex flex-wrap gap-2">
                 {entry.topics.map((topic) => (
@@ -58,6 +64,12 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
                 ))}
               </p>
             ) : null}
+            <p className="mt-auto pt-4">
+              <Badge tone="accent">
+                <Lock className="me-1 size-3" aria-hidden />
+                {labels.needsSubscription}
+              </Badge>
+            </p>
           </li>
         ))}
       </ul>

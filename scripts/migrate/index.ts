@@ -1,5 +1,7 @@
 import type { Payload } from 'payload';
+import { noTalkAboutPhones } from './no-talk-about-phones';
 import { oneNumberPerProforma } from './one-number-per-proforma';
+import { roundSixCopy } from './round-six-copy';
 
 /**
  * One-time data migrations.
@@ -23,5 +25,15 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'one-number-per-proforma',
     what: 'Porudžbine sa starim PF brojem dobijaju broj svog predračuna.',
     run: oneNumberPerProforma,
+  },
+  {
+    name: 'no-talk-about-phones',
+    what: 'Rečenice o tome da nemamo telefon izlaze sa strana i iz futera.',
+    run: noTalkAboutPhones,
+  },
+  {
+    name: 'round-six-copy',
+    what: 'Veljkove rečenice iz šeste runde, naslov Predaje portfelja, i [CENA] izlazi iz cenovnika.',
+    run: roundSixCopy,
   },
 ];

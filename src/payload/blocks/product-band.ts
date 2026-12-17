@@ -12,7 +12,7 @@ export const ProductBandBlock: Block = {
     { name: 'wordmark', type: 'checkbox', defaultValue: true, label: 'Prikaži Liro znak' },
     { name: 'heading', type: 'textarea', localized: true, required: true },
     { name: 'lead', type: 'textarea', localized: true },
-    ctaField('cta', 'Action'),
+    ctaField('cta', 'Dugme'),
     ...assetField('asset', 'Ekran'),
     anchorField,
   ],

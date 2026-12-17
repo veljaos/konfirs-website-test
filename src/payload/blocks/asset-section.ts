@@ -8,7 +8,7 @@ export const AssetSectionBlock: Block = {
   fields: [
     ...headingFields(),
     ...assetField(),
-    ctaField('cta', 'Action'),
+    ctaField('cta', 'Dugme'),
     {
       name: 'bullets',
       type: 'array',

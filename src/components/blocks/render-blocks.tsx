@@ -1,6 +1,7 @@
 import { draftMode } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
+import { BalanceHero } from '@/components/media/balance-hero';
 import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
@@ -22,7 +23,8 @@ import { LogoStrip } from '@/components/sections/logo-strip';
 import { ModuleSection } from '@/components/sections/module-section';
 import { PeopleSection } from '@/components/sections/people-section';
 import { PostList } from '@/components/sections/post-list';
-import { PriceList } from '@/components/sections/price-list';
+import { PriceList, type PlanState, type PriceExtra } from '@/components/sections/price-list';
+import { ProcessLine } from '@/components/sections/process-line';
 import { ProductBand } from '@/components/sections/product-band';
 import { Proof } from '@/components/sections/proof';
 import { ReportExample } from '@/components/sections/report-example';
@@ -115,7 +117,21 @@ async function RenderBlock({
       // decoration around it, so it keeps its text and is not hidden.
       const heroAsset = asText(block.asset);
       const heroMedia = pictureOf(block.assetMedia);
-      const speaks = heroMedia ? true : heroAsset ? asset(heroAsset).bleed === true : false;
+      // The composition is three layers and a drawn line, so it replaces the
+      // single picture rather than sitting beside it. Its two layers default
+      // to the delivered files, and its alt text is the picture's point, so
+      // it is never hidden from a screen reader.
+      const balance = block.composition === 'balance';
+      const balanceAlt =
+        asText(block.compositionAlt) ??
+        'Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom';
+      const speaks = balance
+        ? true
+        : heroMedia
+          ? true
+          : heroAsset
+            ? asset(heroAsset).bleed === true
+            : false;
       return (
         <HeroBand
           label={asText(block.label)}
@@ -125,7 +141,13 @@ async function RenderBlock({
           secondary={action(block.secondaryCta)}
           reassurance={asText(block.reassurance)}
           media={
-            heroAsset || heroMedia ? (
+            balance ? (
+              <BalanceHero
+                sheet={pictureOf(block.compositionSheet)?.url ?? undefined}
+                card={pictureOf(block.compositionCard)?.url ?? undefined}
+                alt={balanceAlt}
+              />
+            ) : heroAsset || heroMedia ? (
               <Asset
                 code={heroAsset ?? ''}
                 media={heroMedia}
@@ -152,6 +174,7 @@ async function RenderBlock({
             picture: pictureOf(entry.assetMedia),
             title: text(entry.title),
             text: asText(entry.text),
+            link: link(entry.link),
           }))}
           note={asText(block.note)}
           cta={link(block.cta)}
@@ -225,6 +248,28 @@ async function RenderBlock({
         />
       );
 
+    case 'processLine':
+      return (
+        <ProcessLine
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          steps={asArray(block.steps).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            when: text(entry.when),
+            title: text(entry.title),
+            youGive: asText(entry.youGive),
+            weDo: text(entry.weDo),
+          }))}
+          cost={asText(block.cost)}
+          costLabel={t('process.cost')}
+          youLabel={t('process.youGive')}
+          usLabel={t('process.weDo')}
+          note={asText(block.note)}
+          anchor={anchor}
+        />
+      );
+
     case 'moduleSection':
       return (
         <ModuleSection
@@ -263,6 +308,14 @@ async function RenderBlock({
           extras={asExtras(block.extras)}
           note={asText(block.note)}
           anchor={anchor}
+          labels={{
+            onRequest: t('prices.onRequest'),
+            addOn: t('prices.addOn'),
+            price: t('prices.price'),
+            included: t('prices.included'),
+            available: t('prices.available'),
+            no: t('prices.no'),
+          }}
         />
       );
 
@@ -421,6 +474,7 @@ async function RenderBlock({
           parameters={parameters}
           locale={locale}
           anchor={anchor}
+          questions={asArray(block.questions)}
         />
       );
     }
@@ -753,7 +807,7 @@ function asColumns(value: unknown): '2' | '3' | '4' {
 /** The extras group of a price list, or null when an editor left it empty. */
 function asExtras(value: unknown): {
   heading?: string | null;
-  items: { key: string; label: string; price?: string | null }[];
+  items: PriceExtra[];
   note?: string | null;
 } | null {
   const group = asDoc(value);
@@ -762,9 +816,18 @@ function asExtras(value: unknown): {
     key: text(entry.key) || String(idOf(entry.id, position)),
     label: text(entry.label),
     price: asText(entry.price),
+    availability: asArray(entry.availability).map((row) => ({
+      plan: text(row.plan),
+      state: asPlanState(row.state),
+    })),
   }));
   if (!items.length) return null;
   return { heading: asText(group.heading), items, note: asText(group.note) };
+}
+
+/** What an add-on is in one package. Anything unknown reads as not offered. */
+function asPlanState(value: unknown): PlanState {
+  return value === 'included' || value === 'available' ? value : 'no';
 }
 
 function asTopics(value: unknown): { topic: string }[] {

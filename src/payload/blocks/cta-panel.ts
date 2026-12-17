@@ -12,7 +12,7 @@ export const CtaPanelBlock: Block = {
   fields: [
     { name: 'heading', type: 'textarea', localized: true, required: true },
     { name: 'lead', type: 'textarea', localized: true },
-    ctaField('cta', 'Action', true),
+    ctaField('cta', 'Dugme', true),
     anchorField,
   ],
 };

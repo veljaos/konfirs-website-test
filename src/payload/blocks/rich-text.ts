@@ -7,8 +7,8 @@ export const RichTextBlock: Block = {
   fields: [
     variantField([
       { label: 'Širina za čitanje', value: 'default' },
-      { label: 'Narrow', value: 'narrow' },
-      { label: 'Set apart', value: 'callout' },
+      { label: 'Uska kolona', value: 'narrow' },
+      { label: 'Izdvojeno', value: 'callout' },
     ]),
     { name: 'heading', type: 'text', localized: true },
     { name: 'content', type: 'richText', localized: true, required: true },

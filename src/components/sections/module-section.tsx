@@ -4,6 +4,7 @@ import { cn } from '@/lib/cn';
 import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
 import { SectionLabel } from '@/components/brand/product-mark';
+import { RHYTHM } from './section';
 
 /**
  * One module of Liro Business Apps: a label, a heading, a paragraph, a few
@@ -34,7 +35,7 @@ export function ModuleSection({
   anchor?: string | null;
 }) {
   return (
-    <section id={anchor ?? undefined} className="section relative">
+    <section id={anchor ?? undefined} className={cn('relative', RHYTHM.normal)}>
       <div
         className={cn(
           'container-site flex flex-wrap items-center gap-10 md:gap-16',

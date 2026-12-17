@@ -83,7 +83,10 @@ export const SiteSettings: GlobalConfig = {
               name: 'note',
               type: 'text',
               localized: true,
-              admin: { description: 'Zašto nema broja telefona. Jedna poštena rečenica.' },
+              admin: {
+                description:
+                  'Jedna rečenica ispod podataka o firmi: kako i kada odgovaramo. Ne pominjite šta nemamo.',
+              },
             },
           ],
         },

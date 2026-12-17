@@ -37,7 +37,7 @@ export const akademijaPages: PageBuilder = () => [
       }),
       valueCards({
         eyebrow: 'Šta je u lekciji',
-        heading: 'Lekcija je tekst, slika i provera, a video je dodatak.',
+        heading: 'Lekcija je tekst, slika, animacija, snimak i provera.',
         columns: '3',
         items: [
           {
@@ -49,8 +49,8 @@ export const akademijaPages: PageBuilder = () => [
             text: 'Tamo gde se nešto menja kroz vreme stoji animacija, a posle svakog dela ide kratko pitanje koje se ne ocenjuje.',
           },
           {
-            title: 'Video gde pomaže',
-            text: 'Snimak ekrana ili govor pred kamerom ide tamo gde se nešto mora videti. Nijedna obuka nije samo spisak snimaka.',
+            title: 'Snimci i žive sesije',
+            text: 'Snimak ekrana, govor pred kamerom i, gde obuka to ima, jedna živa sesija sa pitanjima.',
           },
         ],
         note: 'Gde ste stali pamti se, pa obuku nastavljate na drugom uređaju.',
