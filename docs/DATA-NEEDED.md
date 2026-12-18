@@ -5,7 +5,7 @@ platform deploys. What is left is data: the figures, the names, the files
 and the sentences that only you can supply, because inventing any of them
 would be worse than leaving the gap visible.
 
-This is the whole list as it stands after your answers of December 2026.
+This is the whole list as it stands after round seven.
 Everything you answered then is in the repository and out of this file: the
 company details, the brand files, the people and the signatures, the
 promises about response time and cancellation, the Liro demo, the 2027
@@ -485,6 +485,51 @@ machine as the rest, and no visitor's question leaves Konfirs.
 **Meilisearch's Serbian stop words** are in
 `src/lib/search/meili.ts`. If a word there turns out to be a word somebody
 searches for, it is one line to remove.
+
+---
+
+## 17. What round seven added to this list
+
+**The criteria of the independence test, and the number at which it
+fails.** Admin → Kalkulatori → Test samostalnosti. Nine rows are seeded as
+`[PLACEHOLDER]` and the threshold as five of nine. The article and the Baza
+znanja entry that explained the same criteria in prose are gone; this
+calculator is what answers the question now, and until the nine criteria
+are written in your words it answers nothing. They are the text of a rule,
+so they want quoting rather than paraphrasing.
+
+**Who teaches a training.** Admin → Ljudi → Predavači. Your name and
+"ovlašćeni računovođa" are seeded; the two sentences under them are a
+placeholder, and a visitor never reads a placeholder. The photograph stays
+empty unless you upload one yourself: the standing rule has not changed.
+
+**How long signing a Sertifikat takes.** Admin → Podešavanja → Akademija →
+„Kada potpisujemo sertifikat”. Somebody who has just passed an exam reads
+one sentence about what happens next. Empty, they read that it is signed
+and sent by e-mail, with no promise about when. A time belongs there only
+once it is a time you will keep.
+
+**The quick amounts on the calculators.** Admin → Kalkulatori → Brzi
+iznosi. Three figures per calculator are seeded from what people are likely
+to type; they are a guess, and you hear the real ones every week.
+
+**The recommended package on the Liro price list, and its badge.** Admin →
+strana Cenovnik → Cenovnik → „Najčešći izbor”. Pro carries it. If that is
+not the one you want recommended, it is a checkbox.
+
+**The Ctrl+K quick search is built and switched off.** Admin →
+Podešavanja → „Brza pretraga na Ctrl+K”. The search's own measurement is
+hit@3 of 64 %, against a target of 90 %, so the box does not yet deserve a
+shortcut that says it knows the whole site. The switch is one click when
+the measurement says otherwise; §16's questions are what move that number.
+
+**And a note on the measurement itself.** Some of the expected answers in
+`fixtures/search-eval.json` are debatable, and a debatable expectation
+makes the number look worse than the search is. "POPDV" expects the
+currency code list; "Kalkulator plate" expects the salary calculator and
+the search answers with the list of calculators, which is not wrong. Going
+through the forty questions once, and saying what you would want each to
+answer with, is worth more than any amount of tuning.
 
 ---
 
