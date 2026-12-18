@@ -22,6 +22,8 @@ import { GlossaryList } from '@/components/sections/glossary-list';
 import { HeroBand } from '@/components/sections/hero-band';
 import { KbList } from '@/components/sections/kb-list';
 import { Library } from '@/components/sections/library';
+import { Section, SectionHeading } from '@/components/sections/section';
+import { MoreTrainings, TrainingGrid } from '@/components/academy/training-grid';
 import { LogoStrip } from '@/components/sections/logo-strip';
 import { ModuleSection } from '@/components/sections/module-section';
 import { PeopleSection } from '@/components/sections/people-section';
@@ -524,6 +526,35 @@ async function RenderBlock({
         />
       );
 
+    case 'trainingList': {
+      const kind = typeof block.kind === 'string' && block.kind !== 'all' ? block.kind : null;
+      const pricing =
+        block.pricing === 'free' || block.pricing === 'paid'
+          ? (block.pricing as 'free' | 'paid')
+          : null;
+      const more = asText(block.moreLabel);
+      return (
+        <Section anchor={anchor ?? undefined}>
+          <SectionHeading
+            eyebrow={asText(block.eyebrow)}
+            heading={asText(block.heading)}
+            intro={asText(block.intro)}
+          />
+          <div className="mt-8">
+            <TrainingGrid
+              site={site}
+              locale={locale}
+              count={Number(block.count ?? 6)}
+              kind={kind}
+              pricing={pricing}
+              startingSoon={block.startingSoon === true}
+            />
+          </div>
+          {more ? <MoreTrainings label={more} locale={locale} /> : null}
+        </Section>
+      );
+    }
+
     case 'library': {
       const of = block.of === 'documents' ? 'documents' : 'calculators';
       const rows = (await listByCollection(of, { site, locale, limit: 200, sort: 'name' }))
@@ -550,7 +581,7 @@ async function RenderBlock({
             category: asText(row.category),
             inputs: asTexts(row.inputs),
             popular: row.popular === true,
-            locked: typeof row.access === 'string' && row.access !== 'public',
+            access: typeof row.access === 'string' ? row.access : 'public',
             made: typeof row.engineType === 'string' && row.engineType.trim() !== '',
           }))}
           labels={{
@@ -559,7 +590,8 @@ async function RenderBlock({
             searchSubmit: t('library.searchSubmit'),
             all: t('library.all'),
             needs: t('library.needs'),
-            locked: t('library.locked'),
+            lockedAccount: t('library.lockedAccount'),
+            lockedSubscription: t('library.lockedSubscription'),
             made: t('library.made'),
             empty: t('library.empty'),
             open: t('library.open'),

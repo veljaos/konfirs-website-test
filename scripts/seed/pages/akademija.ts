@@ -5,6 +5,7 @@ import {
   form,
   heroBand,
   stepLine,
+  trainingList,
   valueCards,
 } from '../blocks';
 import type { PageBuilder } from './types';
@@ -31,18 +32,27 @@ export const akademijaPages: PageBuilder = () => [
     seo: {
       title: 'Konfirs Akademija',
       description:
-        'Obuke, seminari i kursevi za vlasnike i za knjigovođe. Lekcije se čitaju, znanje se proverava, a na kraju dobijate potvrdu ili sertifikat sa brojem koji svako može da proveri.',
+        'Obuke, seminari i kursevi za vlasnike i za knjigovođe. Lekcije se čitaju, znanje se proverava, a na kraju dobijate sertifikat sa brojem koji svako može da proveri.',
     },
     blocks: [
       heroBand({
         label: 'Konfirs Akademija',
         heading: 'Obuka koja se završava dokumentom.',
-        lead: 'Lekcije se čitaju i gledaju svojim tempom, znanje se proverava testom, a na kraju dobijate potvrdu ili sertifikat sa brojem koji svako može da proveri. Prve obuke počinju 1. januara 2027.',
+        lead: 'Lekcije se čitaju i gledaju svojim tempom, znanje se proverava testom, a na kraju dobijate sertifikat sa brojem koji svako može da proveri. Prve obuke počinju 1. januara 2027.',
         primaryCta: { label: 'Pogledajte obuke', href: '/kursevi' },
         secondaryCta: { label: 'Kako teče obuka', href: '#kako' },
         reassurance:
           'Prijava i kupovina idu kroz Konfirs nalog. Nalog za Liro Business Apps nije potreban.',
         composition: 'lesson',
+      }),
+      trainingList({
+        eyebrow: 'Obuke',
+        heading: 'Šta je trenutno u ponudi.',
+        intro:
+          'Svaka obuka kaže kada počinje, koliko traje, šta košta i koji dokument se dobija na kraju.',
+        count: 6,
+        moreLabel: 'Pogledajte sve obuke',
+        anchor: 'obuke',
       }),
       valueCards({
         eyebrow: 'Šta je u lekciji',
@@ -83,7 +93,7 @@ export const akademijaPages: PageBuilder = () => [
           },
           {
             title: 'Dobijate dokument',
-            text: 'Potvrdu o završenoj obuci ili sertifikat, sa brojem i adresom na kojoj svako može da proveri da je naš.',
+            text: 'Sertifikat sa brojem i adresom na kojoj svako može da proveri da je naš. Ako Vam uz njega treba i obična potvrda o pohađanju, tražite je iz svog naloga.',
           },
         ],
       }),
@@ -91,7 +101,7 @@ export const akademijaPages: PageBuilder = () => [
         eyebrow: 'Ono zbog čega se obuka i završava',
         heading: 'Sertifikat koji svako može da proveri.',
         intro:
-          'Ovako izgleda. Potvrda kaže da ste obuku završili; sertifikat kaže da ste položili ispit i izdaje se samo tamo gde obuka to traži.',
+          'Ovako izgleda. Sertifikat dobijate kada ispunite uslov za završetak obuke. Potvrda o pohađanju je obično pismo koje tražite iz naloga kada Vam zatreba.',
         points: [
           {
             title: 'Kvalifikovani elektronski potpis',
@@ -159,7 +169,7 @@ export const akademijaPages: PageBuilder = () => [
         ],
       }),
       form({
-        heading: 'Javite mi kada bude nove obuke',
+        heading: 'Javite mi kada bude novih obuka',
         intro:
           'Ako na spisku još nema onoga što Vas zanima, ostavite e-adresu i napišite koja tema. Pišemo Vam kada bude objavljena, i ništa drugo.',
         formKind: 'academy-interest',

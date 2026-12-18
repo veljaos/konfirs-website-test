@@ -96,6 +96,13 @@ export default async function DocumentPage({
       })
     : { docs: [] };
 
+  // "DOCX", "PDF": read off the file's own name, so it is what the visitor
+  // will actually receive rather than what the row claims.
+  const fileFormat =
+    typeof row.filename === 'string' && row.filename.includes('.')
+      ? (row.filename.split('.').pop() ?? '').toUpperCase()
+      : null;
+
   return (
     <>
       <Section spacing="tight">
@@ -103,9 +110,14 @@ export default async function DocumentPage({
           <p className="flex flex-wrap items-center gap-2 text-sm text-ink-body">
             {category ? <Badge>{category}</Badge> : null}
             {downloads > 0 ? <span>{t('downloadCount', { count: downloads })}</span> : null}
-            {typeof row.filesize === 'number' && !generated ? (
+            {/* The format, not the size. "Veličina: 1 kB" told a visitor
+                nothing useful about a one page template, and while the
+                templates are placeholders it read as something broken. The
+                format answers the question people actually have: do I get a
+                PDF or something I can edit. */}
+            {fileFormat && !generated ? (
               <span>
-                {t('fileSize')}: {Math.max(1, Math.round(row.filesize / 1024))} kB
+                {t('fileType')}: {fileFormat}
               </span>
             ) : null}
           </p>

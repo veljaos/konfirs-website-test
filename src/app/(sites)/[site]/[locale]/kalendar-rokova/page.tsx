@@ -21,14 +21,35 @@ import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
-import { today } from '@/lib/time/day';
+import { currentYear, today } from '@/lib/time/day';
 
 export const revalidate = 3600;
 
-/** The years offered. This one and the next, which is as far as rules are known. */
-function offeredYears(): number[] {
-  const now = new Date().getUTCFullYear();
-  return [now, now + 1];
+/**
+ * The years a reader can pick.
+ *
+ * This year and the next, which is as far as the rules are known, plus any
+ * year whose non-working days are already in the admin. The year it is comes
+ * from Serbia, not from the server: on 1 January at 00:30 Belgrade time a
+ * server in UTC still thinks it is December.
+ */
+function offeredYears(known: Iterable<number>): number[] {
+  const now = currentYear();
+  return [...new Set([...known, now, now + 1])].sort((a, b) => a - b);
+}
+
+/**
+ * Which year the calendar opens on.
+ *
+ * Not a year whose non-working days nobody has entered yet: the dates would
+ * move onto Saturdays and holidays. Until the eleven rows for a year are in
+ * the admin, the calendar opens on the last year that has them and says so.
+ */
+function openingYear(known: Set<number>): number {
+  const now = currentYear();
+  if (known.has(now)) return now;
+  const earlier = [...known].filter((year) => year <= now).sort((a, b) => b - a)[0];
+  return earlier ?? now;
 }
 
 /**
@@ -55,15 +76,16 @@ export default async function DeadlineCalendarPage({
   const askedProfile = first(query.profil);
   const profile: DeadlineProfile | null = isDeadlineProfile(askedProfile) ? askedProfile : null;
 
-  const years = offeredYears();
-  const askedYear = Number(first(query.godina));
-  const year = years.includes(askedYear) ? askedYear : (years[0] as number);
-
   const global = await deadlinesGlobal(locale);
   const rules = parseRules(applyScript(global.items, locale, script));
   // The non-working days come from the admin, so a new year is eleven rows
   // typed in rather than a deployment.
   const holidays = await holidayList(locale);
+
+  const years = offeredYears(holidays.years);
+  const opening = openingYear(holidays.years);
+  const askedYear = Number(first(query.godina));
+  const year = years.includes(askedYear) ? askedYear : opening;
   const all = occurrencesForYear(rules, year, holidays);
   const forThisProfile = forProfile(all, profile);
   // Today in Serbia. Between midnight and 01:00 the server's own day is
@@ -103,7 +125,7 @@ export default async function DeadlineCalendarPage({
         // all: without it the remembered profile would put itself back the
         // moment a reader asked for every profile.
         search.set('profil', nextProfile ?? 'svi');
-        if (nextYear !== years[0]) search.set('godina', String(nextYear));
+        if (nextYear !== opening) search.set('godina', String(nextYear));
         if (nextDay) search.set('dan', nextDay);
         if (nextView === 'list') search.set('prikaz', 'spisak');
         const rest = search.toString();
@@ -113,7 +135,9 @@ export default async function DeadlineCalendarPage({
         title: t('title'),
         lead: t('lead'),
         holidayNote: holidaysKnown(year, holidays)
-          ? t('holidayNoteChecked', { year })
+          ? year === currentYear()
+            ? t('holidayNoteChecked', { year })
+            : t('holidayNoteOtherYear', { year, now: currentYear() })
           : t('holidayNote', { year }),
         profileLabel: t('profileLabel'),
         profileAll: t('profileAll'),

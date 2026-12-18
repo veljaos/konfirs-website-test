@@ -250,7 +250,7 @@ export function lockoutNoticeEmail(options: { until: Date | null }): {
     `neko je više puta uneo pogrešan kôd za Vaš nalog. ${when}`,
     'Ako ste to bili Vi, sačekajte i pokušajte ponovo, ili upotrebite jedan od kodova za oporavak.',
     'Ako niste, promenite lozinku čim budete mogli. Dok drugi korak stoji, sama lozinka nikome nije dovoljna.',
-    'Ne odgovaramo telefonom; pišite nam na office@konfirs.com.',
+    'Pišite nam na office@konfirs.com.',
   ];
 
   return {

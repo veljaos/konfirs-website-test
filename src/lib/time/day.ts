@@ -83,6 +83,18 @@ export function today(now: Date = new Date(), timeZone: string = SITE_TIME_ZONE)
 }
 
 /**
+ * The year it is in Serbia, not the year the server thinks it is.
+ *
+ * On a server in UTC, 1 January at 00:30 Belgrade time is still 31 December,
+ * so anything that opens on "this year" would have opened on the old one for
+ * an hour. Every calendar day on this site is read in Europe/Belgrade; the
+ * year is no different.
+ */
+export function currentYear(now: Date = new Date(), timeZone: string = SITE_TIME_ZONE): number {
+  return Number(today(now, timeZone).slice(0, 4));
+}
+
+/**
  * A day as the instant that represents it: UTC midnight.
  *
  * This is the shape a day is stored and compared in, not a moment in

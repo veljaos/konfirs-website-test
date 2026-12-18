@@ -95,23 +95,23 @@ export const PROCTOR_FLAGS = [
 ] as const;
 export type ProctorFlag = (typeof PROCTOR_FLAGS)[number];
 
-/** Labels an editor reads in the admin. English, like the rest of the admin. */
+/** Labels an editor reads in the admin. Serbian, like the rest of the admin. */
 export const KIND_LABELS: Record<TrainingKind, string> = {
-  obuka: 'Obuka (training)',
+  obuka: 'Obuka',
   seminar: 'Seminar',
-  kurs: 'Kurs (course)',
+  kurs: 'Kurs',
 };
 
 export const FORMAT_LABELS: Record<TrainingFormat, string> = {
-  'self-paced': 'Self-paced: starts when the learner enrols',
-  cohort: 'Cohort: one group, one start date',
+  'self-paced': 'Svojim tempom: počinje kada se polaznik prijavi',
+  cohort: 'Grupa: jedna grupa, jedan datum početka',
 };
 
 export const COMPLETION_LABELS: Record<CompletionRule, string> = {
-  lessons: 'Every lesson done',
-  test: 'A minimum score on the final test',
-  attendance: 'Attendance at the live sessions',
-  combination: 'A combination of the three',
+  lessons: 'Sve lekcije završene',
+  test: 'Najmanji broj poena na završnom testu',
+  attendance: 'Prisustvo na živim sesijama',
+  combination: 'Kombinacija ta tri uslova',
 };
 
 export const DOCUMENT_LABELS: Record<DocumentKind, string> = {
@@ -125,9 +125,9 @@ export function documentKindOf(value: unknown): DocumentKind {
 }
 
 export const PROCTORING_LABELS: Record<ProctoringLevel, string> = {
-  0: 'Level 0: none',
-  1: 'Level 1: watched in the browser',
-  2: 'Level 2: Safe Exam Browser',
+  0: 'Nivo 0: bez nadzora',
+  1: 'Nivo 1: nadzor u pregledaču',
+  2: 'Nivo 2: Safe Exam Browser',
 };
 
 /** VAT is added to a training's price exactly as it is on the rest of the site. */

@@ -2,6 +2,7 @@ import type { Payload } from 'payload';
 import { noTalkAboutPhones } from './no-talk-about-phones';
 import { oneNumberPerProforma } from './one-number-per-proforma';
 import { roundSevenChrome } from './round-seven-chrome';
+import { roundSevenCopy } from './round-seven-copy';
 import { roundSixCopy } from './round-six-copy';
 
 /**
@@ -41,5 +42,10 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'round-seven-chrome',
     what: 'Akademijino zaglavlje i podnožje po odlukama sedme runde.',
     run: roundSevenChrome,
+  },
+  {
+    name: 'round-seven-copy',
+    what: 'Akademija više ne nudi „potvrdu ili sertifikat”, a katalog stoji na početnoj.',
+    run: roundSevenCopy,
   },
 ];

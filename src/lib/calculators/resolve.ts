@@ -4,6 +4,7 @@ import { calendarDay } from '@/lib/time/day';
 import {
   BUNDLED_PARAMETERS,
   currentYear,
+  defaultParametersYear,
   parametersFor,
   parametersOn,
   type YearParameters,
@@ -142,4 +143,22 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
     },
     values,
   };
+}
+
+/**
+ * The parameters a page opens on, with the year it would have liked to use.
+ *
+ * A calculator asked for no particular year opens on the last confirmed one,
+ * so nobody is given figures Veljko has not checked. `asked` is the year it
+ * is in Serbia, so a page can say "the 2027 figures are not confirmed yet,
+ * this is calculated on 2026".
+ */
+export async function resolveDefaultParameters(
+  locale: Locale,
+  asked: number = currentYear(),
+): Promise<{ parameters: YearParameters; asked: number; standingIn: boolean }> {
+  const rows = await resolveEveryPeriod(locale);
+  const year = defaultParametersYear(asked, rows);
+  const parameters = parametersFor(year, rows);
+  return { parameters, asked, standingIn: parameters.year !== asked };
 }

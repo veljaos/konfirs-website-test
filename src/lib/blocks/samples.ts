@@ -25,6 +25,7 @@ import {
   stats,
   stepLine,
   timelineCards,
+  trainingList,
   valueCards,
   type Block,
 } from './build';
@@ -712,6 +713,21 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
           limit: 4,
         }),
       })),
+    },
+    {
+      blockType: 'trainingList',
+      label: 'Obuke',
+      variants: [
+        {
+          variant: 'default',
+          block: trainingList({
+            heading: 'Obuke',
+            intro: 'Kartice iz kataloga, bez filtera.',
+            count: 3,
+            moreLabel: 'Pogledajte sve obuke',
+          }),
+        },
+      ],
     },
   ];
 

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { ArrowRight } from 'lucide-react';
 import { CalculatorRuntime } from '@/components/calculators/registry';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { Alert } from '@/components/ui/alert';
 import { isCalculatorKind } from '@/lib/calculators/kinds';
 import { currentYear, PARAMETERS_USED } from '@/lib/calculators/parameters';
-import { resolveParameters } from '@/lib/calculators/resolve';
+import { resolveDefaultParameters, resolveParameters } from '@/lib/calculators/resolve';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
@@ -46,15 +47,22 @@ export default async function CalculatorPage({
   const kind = String(row.kind ?? '');
   if (!isCalculatorKind(kind)) notFound();
 
+  // A year in the address is shown whatever its state; with no year the page
+  // opens on the last confirmed one, so nobody is handed figures that have
+  // not been checked. `standingIn` is true when that is not this year.
   const askedYear = Number(Array.isArray(query.godina) ? query.godina[0] : query.godina);
-  const year = Number.isInteger(askedYear) ? askedYear : currentYear();
-  const parameters = applyScript(await resolveParameters(locale, year), locale, script);
+  const asked = Number.isInteger(askedYear) ? askedYear : currentYear();
+  const resolved = Number.isInteger(askedYear)
+    ? { parameters: await resolveParameters(locale, asked), asked, standingIn: false }
+    : await resolveDefaultParameters(locale, asked);
+  const parameters = applyScript(resolved.parameters, locale, script);
 
   // Only the calculator that converts currency needs the bank's list, and it
   // reads it from our own database: nothing here calls the National Bank.
   const rates = kind === 'kursna-lista' ? await latestList(await payloadClient()) : null;
 
   const t = await getTranslations('calculatorsPage');
+  const library = await getTranslations('library');
   const others = await listByCollection('calculators', { site, locale, limit: 12 });
   const name = String(row.name ?? '');
   const privacyHref = privacyUrl(site, locale);
@@ -67,7 +75,12 @@ export default async function CalculatorPage({
           intro={typeof row.description === 'string' ? row.description : null}
           level={1}
         />
-        {!parameters.confirmed && PARAMETERS_USED[kind].length > 0 ? (
+        {PARAMETERS_USED[kind].length > 0 && resolved.standingIn ? (
+          <Alert tone="info" className="measure">
+            <p>{t('parametersStandingIn', { asked: resolved.asked, year: parameters.year })}</p>
+          </Alert>
+        ) : null}
+        {PARAMETERS_USED[kind].length > 0 && !parameters.confirmed ? (
           <Alert tone="warning" className="measure">
             <p>{t('parametersUnconfirmed', { year: parameters.year })}</p>
           </Alert>
@@ -96,13 +109,24 @@ export default async function CalculatorPage({
               .filter((other) => String(other.slug) !== slug)
               .map((other) => (
                 <li key={String(other.id)}>
+                  {/* The whole card is the link, and it says so: without the
+                      "Otvorite" line and the arrow it read as a panel of
+                      text that happened to be clickable. */}
                   <a
                     href={localePath(`/kalkulatori/${String(other.slug)}`, locale)}
-                    className="block h-full rounded-[var(--radius-lg)] border border-border bg-surface p-5 transition-colors hover:border-accent"
+                    className="group border-border bg-surface hover:border-accent flex h-full flex-col rounded-[var(--radius-lg)] border p-5 transition-colors"
                   >
-                    <span className="block font-heading">{String(other.name ?? '')}</span>
-                    <span className="mt-1 block text-sm text-ink-body">
+                    <span className="font-heading block">{String(other.name ?? '')}</span>
+                    <span className="text-ink-body mt-1 block text-sm">
                       {String(other.description ?? '')}
+                    </span>
+                    <span className="text-accent-text mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium">
+                      {library('open')}
+                      <ArrowRight
+                        aria-hidden
+                        strokeWidth={1.5}
+                        className="size-4 transition-transform group-hover:translate-x-0.5"
+                      />
                     </span>
                   </a>
                 </li>

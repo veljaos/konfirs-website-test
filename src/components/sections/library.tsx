@@ -18,7 +18,12 @@ export interface LibraryItem {
   /** What a reader has to have ready. Calculators only. */
   inputs?: string[];
   popular?: boolean;
-  locked?: boolean;
+  /**
+   * What it takes to open it, straight from the admin setting: `public`,
+   * `email` or `subscription`. The badge is worded from this, so the list,
+   * the search results and the document's own page all say the same word.
+   */
+  access?: string | null;
   /** `made` is drawn by Liro Folio from a short form, not downloaded. */
   made?: boolean;
 }
@@ -60,7 +65,8 @@ export function Library({
     searchSubmit: string;
     all: string;
     needs: string;
-    locked: string;
+    lockedAccount: string;
+    lockedSubscription: string;
     made: string;
     empty: string;
     open: string;
@@ -136,10 +142,12 @@ export function Library({
                 <Icon className="text-accent-text size-5" aria-hidden strokeWidth={1.5} />
                 {item.category ? <Badge>{item.category}</Badge> : null}
                 {item.made ? <Badge tone="accent">{labels.made}</Badge> : null}
-                {item.locked ? (
+                {item.access === 'email' || item.access === 'subscription' ? (
                   <Badge tone="neutral">
                     <Lock className="me-1 size-3" aria-hidden />
-                    {labels.locked}
+                    {item.access === 'subscription'
+                      ? labels.lockedSubscription
+                      : labels.lockedAccount}
                   </Badge>
                 ) : null}
               </p>

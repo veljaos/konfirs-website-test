@@ -18,6 +18,7 @@ import { LogoStrip } from './logo-strip';
 import { ModuleSectionBlock } from './module-section';
 import { PeopleSectionBlock } from './people-section';
 import { PostList } from './post-list';
+import { TrainingList } from './training-list';
 import { PriceListBlock } from './price-list';
 import { ProcessLineBlock } from './process-line';
 import { ProductBandBlock } from './product-band';
@@ -70,6 +71,7 @@ export const pageBlocks: Block[] = [
   KbList,
   LibraryBlock,
   CertificateShowcaseBlock,
+  TrainingList,
 ];
 
 export const BLOCK_SLUGS = pageBlocks.map((block) => block.slug);
@@ -103,5 +105,6 @@ export {
   StatsRow,
   StepLineBlock,
   TimelineCardsBlock,
+  TrainingList,
   ValueCardsBlock,
 };

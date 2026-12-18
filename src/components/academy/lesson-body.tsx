@@ -109,9 +109,12 @@ export async function LessonBody({
           case 'lessonAnimation': {
             const file = block.file as Record<string, unknown> | null;
             const poster = block.poster as Record<string, unknown> | null;
+            // Through the lesson, not through the file alone: a preview
+            // lesson is readable, so its animation has to load for a reader
+            // who is not enrolled. See the route for why.
             const src =
               typeof file?.id === 'number' || typeof file?.id === 'string'
-                ? `/api/akademija/fajl/${String(file.id)}`
+                ? `/api/akademija/lekcija/${lessonId}/fajl/${String(file.id)}`
                 : null;
             if (!src) return null;
             return (
@@ -123,7 +126,7 @@ export async function LessonBody({
                 alt={String(block.alt ?? '')}
                 caption={typeof block.caption === 'string' && block.caption ? block.caption : null}
                 loop={block.loop !== false}
-                labels={{ replay: t('animationReplay') }}
+                labels={{ replay: t('animationReplay'), play: t('animationPlay') }}
               />
             );
           }

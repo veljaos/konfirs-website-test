@@ -77,6 +77,19 @@ export default async function MyTrainingsPage({
       .filter(Boolean),
   );
 
+  // Every document of a training, by training. A finished training can have
+  // two at once: a Sertifikat drawn the moment it was finished and a Potvrda
+  // asked for afterwards. One line said "Potvrda čeka potpis" and nothing at
+  // all about the Sertifikat, so each document now has its own line.
+  const documentsByEnrolment = new Map<string, typeof everyDocument>();
+  for (const document of everyDocument) {
+    const key = String(refId(document.enrolment) ?? '');
+    if (!key) continue;
+    const rows = documentsByEnrolment.get(key) ?? [];
+    rows.push(document);
+    documentsByEnrolment.set(key, rows);
+  }
+
   const active = enrolments.filter((row) => !isFinished(row));
   const finished = enrolments.filter((row) => isFinished(row));
 
@@ -184,14 +197,18 @@ export default async function MyTrainingsPage({
                   sessions={[]}
                   now={now}
                   extra={
-                    askedFor.has(String(row.id)) ? (
-                      <p className="text-small text-ink-body">{t('potvrdaWaiting')}</p>
-                    ) : (
-                      <div className="flex flex-col gap-1">
-                        <RequestPotvrda enrolment={String(row.id)} />
-                        <p className="text-small text-ink-body">{t('requestPotvrdaHint')}</p>
-                      </div>
-                    )
+                    <div className="flex flex-col gap-3">
+                      <DocumentLines
+                        documents={documentsByEnrolment.get(String(row.id)) ?? []}
+                        locale={locale}
+                      />
+                      {askedFor.has(String(row.id)) ? null : (
+                        <div className="flex flex-col gap-1">
+                          <RequestPotvrda enrolment={String(row.id)} />
+                          <p className="text-small text-ink-body">{t('requestPotvrdaHint')}</p>
+                        </div>
+                      )}
+                    </div>
                   }
                 />
               ))}
@@ -316,6 +333,69 @@ export default async function MyTrainingsPage({
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * The documents of one finished training, one line each.
+ *
+ * A training can hold two at the same time, in different states: the
+ * Sertifikat that every completion earns, and a Potvrda asked for later.
+ * Reading one status for both left a learner with a drawn Sertifikat
+ * believing nothing had been issued.
+ */
+async function DocumentLines({
+  documents,
+  locale,
+}: {
+  documents: Record<string, unknown>[];
+  locale: string;
+}) {
+  const t = await getTranslations('academy');
+  if (!documents.length) return null;
+
+  const kinds: Record<string, string> = {
+    sertifikat: t('docKindSertifikat'),
+    potvrda: t('docKindPotvrda'),
+  };
+  const states: Record<string, string> = {
+    queued: t('docStatusQueued'),
+    issued: t('docStatusIssued'),
+    revoked: t('docStatusRevoked'),
+    replaced: t('docStatusReplaced'),
+    failed: t('docStatusFailed'),
+  };
+
+  return (
+    <ul className="flex flex-col gap-1">
+      {documents.map((document) => {
+        const kind = String(document.kind ?? 'sertifikat');
+        const status = String(document.status ?? 'queued');
+        const number = String(document.number ?? '');
+        const issued = status === 'issued' && number;
+        return (
+          <li key={number || `${kind}-${status}`} className="text-small text-ink-body">
+            <span className="text-ink font-medium">{kinds[kind] ?? kind}</span>
+            {': '}
+            {states[status] ?? status}
+            {document.issuedAt && status === 'issued'
+              ? ` · ${formatDate(String(document.issuedAt), locale as never)}`
+              : ''}
+            {issued ? (
+              <>
+                {' · '}
+                <a
+                  href={`/api/akademija/dokument/${number}`}
+                  className="hover:text-accent-text underline underline-offset-4"
+                >
+                  {t('download')}
+                </a>
+              </>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -71,6 +71,20 @@ export function library(input: {
   return { blockType: 'library', ...input };
 }
 
+export function trainingList(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  count?: number;
+  kind?: 'all' | 'obuka' | 'seminar' | 'kurs';
+  pricing?: 'all' | 'free' | 'paid';
+  startingSoon?: boolean;
+  moreLabel?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'trainingList', ...input };
+}
+
 export function processLine(input: {
   eyebrow?: string;
   heading: string;

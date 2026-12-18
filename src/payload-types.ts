@@ -1215,6 +1215,35 @@ export interface Page {
             blockName?: string | null;
             blockType: 'certificateShowcase';
           }
+        | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Najviše koliko obuka se prikazuje.
+             */
+            count?: number | null;
+            kind?: ('all' | 'obuka' | 'seminar' | 'kurs') | null;
+            pricing?: ('all' | 'free' | 'paid') | null;
+            /**
+             * Samo one koje uskoro počinju.
+             */
+            startingSoon?: boolean | null;
+            /**
+             * Tekst na linku ka celom spisku. Prazno znači bez linka.
+             */
+            moreLabel?: string | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'trainingList';
+          }
       )[]
     | null;
   /**
@@ -4988,6 +5017,21 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        trainingList?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              count?: T;
+              kind?: T;
+              pricing?: T;
+              startingSoon?: T;
+              moreLabel?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   seo?:
     | T
@@ -6992,14 +7036,6 @@ export interface Academy {
    */
   retentionDays?: number | null;
   /**
-   * Red „subject” Veljkovog kvalifikovanog sertifikata, onako kako ga ispisuje alat za potpisivanje. Otpremanje odbija PDF koji je potpisao bilo ko drugi.
-   */
-  signerSubject?: string | null;
-  /**
-   * Serijski broj sertifikata, ako ga imate. Proverava se kada je upisan.
-   */
-  signerSerial?: string | null;
-  /**
    * Ime koje se štampa ispod linije za potpis.
    */
   signatureName?: string | null;
@@ -7300,8 +7336,6 @@ export interface AcademySelect<T extends boolean = true> {
   proctoringPrivacy?: T;
   refundTerms?: T;
   retentionDays?: T;
-  signerSubject?: T;
-  signerSerial?: T;
   signatureName?: T;
   signatureTitle?: T;
   membershipNumber?: T;

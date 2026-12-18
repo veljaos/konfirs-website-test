@@ -29,7 +29,7 @@ export function LessonAnimation({
   alt: string;
   caption: string | null;
   loop: boolean;
-  labels: { replay: string };
+  labels: { replay: string; play: string };
 }) {
   const [reducedMotion, setReducedMotion] = React.useState(true);
   const [playing, setPlaying] = React.useState(false);
@@ -58,17 +58,26 @@ export function LessonAnimation({
   }, []);
 
   const still = reducedMotion && !playing;
+  /**
+   * Nothing to show yet: the reader asked for less motion and the animation
+   * has no still frame. The description used to be printed in a bordered box
+   * in its place, which read as a broken image rather than as a drawing, so
+   * now the box goes away with it.
+   */
+  const empty = still && !poster;
 
   return (
     <figure ref={frame} className="my-6">
-      <div className="border-border bg-surface-sunken overflow-hidden rounded-lg border">
+      <div
+        className={
+          empty ? 'contents' : 'border-border bg-surface-sunken overflow-hidden rounded-lg border'
+        }
+      >
         {still ? (
           poster ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={poster} alt={alt} className="block h-auto w-full" />
-          ) : (
-            <p className="text-ink-body p-6 text-center">{alt}</p>
-          )
+          ) : null
         ) : source === 'video' ? (
           <video
             src={visible || playing ? src : undefined}
@@ -95,7 +104,8 @@ export function LessonAnimation({
           className="mt-2"
           onClick={() => setPlaying(true)}
         >
-          {labels.replay}
+          {/* It has not played yet, so it cannot be played "again". */}
+          {playing ? labels.replay : labels.play}
         </Button>
       ) : null}
 
@@ -162,9 +172,7 @@ function LottieFrame({
     return poster ? (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={poster} alt={alt} className="block h-auto w-full" />
-    ) : (
-      <p className="text-ink-body p-6 text-center">{alt}</p>
-    );
+    ) : null;
   }
 
   return <div ref={host} role="img" aria-label={alt} className="min-h-40 w-full" />;
@@ -204,9 +212,7 @@ function RiveFrame({ src, alt, poster }: { src: string; alt: string; poster: str
     return poster ? (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={poster} alt={alt} className="block h-auto w-full" />
-    ) : (
-      <p className="text-ink-body p-6 text-center">{alt}</p>
-    );
+    ) : null;
   }
 
   return <canvas ref={canvas} role="img" aria-label={alt} className="block h-auto w-full" />;

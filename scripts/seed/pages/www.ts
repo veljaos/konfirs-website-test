@@ -454,7 +454,7 @@ export const wwwPages: PageBuilder = (refs) => [
       heroBand({
         label: 'Za preduzetnike',
         heading: 'Za preduzetnike koji ne žele da misle o knjigovodstvu.',
-        lead: 'Ne vodimo Vam knjige pa da Vas onda zovemo kad nešto treba. Radimo sve umesto Vas, a Vi u Liro Business Apps odobrite ono što samo Vi možete da odobrite.',
+        lead: 'Ne vodimo Vam knjige pa da Vas onda tražimo kad nešto treba. Radimo sve umesto Vas, a Vi u Liro Business Apps odobrite ono što samo Vi možete da odobrite.',
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik?entity=preduzetnik' },
         secondaryCta: { label: 'Paušal ili knjige', href: '/pausal-ili-doo' },
         reassurance: 'Sve ide pisano, a odgovor dobijate radnim danom u roku od 24 sata.',
@@ -1327,18 +1327,6 @@ export const wwwPages: PageBuilder = (refs) => [
         heading: 'Kalkulatori koji rade bez prijave.',
         lead: 'Svaki kalkulator kaže za koju godinu važe parametri i na čemu se zasniva rezultat. Link sa Vašim unosima možete sačuvati ili poslati.',
         primaryCta: { label: 'Neto u bruto', href: '/kalkulatori/neto-bruto' },
-      }),
-      valueCards({
-        heading: 'Šta možete da izračunate',
-        columns: '3',
-        items: [
-          {
-            title: 'Neto i bruto zarada',
-            text: 'Koliko poslodavca košta zarada i koliko ostaje zaposlenom.',
-          },
-          { title: 'Paušalni porez', text: 'Procena mesečne obaveze po delatnosti i opštini.' },
-          { title: 'Troškovi prve godine', text: 'Šta zaista odlazi u prvoj godini rada.' },
-        ],
       }),
       library({
         of: 'calculators',

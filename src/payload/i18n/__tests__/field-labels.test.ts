@@ -38,13 +38,17 @@ function fieldsIn(source: string): string[] {
 }
 
 describe('the Serbian name of every field', () => {
+  // The blocks are read too: a block's fields are nested inside the pages
+  // collection, so the same walker labels them, and sixty-three of them were
+  // quietly coming up in English because nothing checked this folder.
   const files = [
     ...sources(path.join(ROOT, 'src/payload/collections')),
     ...sources(path.join(ROOT, 'src/payload/globals')),
+    ...sources(path.join(ROOT, 'src/payload/blocks')),
   ];
 
   it('reads enough files to be worth trusting', () => {
-    expect(files.length).toBeGreaterThan(25);
+    expect(files.length).toBeGreaterThan(50);
   });
 
   it('covers every field that does not name itself', () => {

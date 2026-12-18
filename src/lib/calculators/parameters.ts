@@ -222,8 +222,32 @@ export function parametersFor(
   return first;
 }
 
-export function currentYear(now: Date = new Date()): number {
-  return now.getFullYear();
+/** Re-exported so a calculator reads the year the same way every page does. */
+export { currentYear } from '@/lib/time/day';
+
+/**
+ * Which year a page opens on when nobody asked for one.
+ *
+ * The rule is that an unconfirmed year is never shown by default. Until
+ * Veljko confirms a year's figures, the page opens on the last year he did
+ * confirm, and says so. A year asked for in the address is shown whatever
+ * its state: somebody who typed `?godina=2027` wants 2027.
+ *
+ * With nothing confirmed at all there is nothing better to show than the
+ * row for the year asked about, which names its own year, so the page can
+ * still tell the reader what it used.
+ */
+export function defaultParametersYear(
+  year: number,
+  rows: YearParameters[] = BUNDLED_PARAMETERS,
+): number {
+  const exact = rows.find((row) => row.year === year);
+  if (exact?.confirmed) return year;
+
+  const confirmed = rows
+    .filter((row) => row.confirmed && row.year <= year)
+    .sort((a, b) => b.year - a.year)[0];
+  return confirmed ? confirmed.year : parametersFor(year, rows).year;
 }
 
 /** The day a row starts applying from: its own, or 1 January of its year. */
