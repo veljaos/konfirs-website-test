@@ -8,6 +8,7 @@ import { isValidReference } from './model97';
 import { invoicePdf } from './file';
 import { issueAdvance } from './issue';
 import { isRegisteredInSef } from './sef';
+import { deliverInvoice } from './deliver';
 import { academySettings } from '../settings';
 import { calendarDay, today } from '@/lib/time/day';
 
@@ -187,24 +188,64 @@ export async function settle(
   let invoiceLine = settings.fiscalLine;
 
   if (b2b) {
-    invoiceLine = 'Avansnu fakturu ćete primiti kroz sistem elektronskih faktura (SEF).';
+    // Both branches issue the invoice. Where it goes differs: a buyer in SEF
+    // receives it there and no PDF travels with this message, a buyer who is
+    // not receives it attached. What does not differ is that the invoice
+    // exists and carries its number, because an advance payment from a
+    // company has to be invoiced either way. Before this, a buyer in SEF got
+    // no invoice at all.
+    const issued = await issueAdvance({
+      orderId: order.id,
+      receivedPara: options.amountPara,
+      paidDay: options.paidDay,
+      statementNumber: options.statementNumber ?? null,
+      sefRequired: sef.registered === true,
+    });
 
-    if (sef.registered !== true) {
-      const issued = await issueAdvance({
-        orderId: order.id,
-        receivedPara: options.amountPara,
-        paidDay: options.paidDay,
-        statementNumber: options.statementNumber ?? null,
-      });
+    if (sef.registered === true) {
+      invoiceLine = issued.ok
+        ? `Avansnu fakturu ${issued.number} šaljemo kroz sistem elektronskih faktura (SEF).`
+        : 'Avansnu fakturu ćete primiti kroz sistem elektronskih faktura (SEF).';
       if (issued.ok) {
         invoiceNumber = issued.number;
-        invoiceFile = await invoicePdf(payload, issued.id);
-        invoiceLine = invoiceFile
-          ? `U prilogu Vam šaljemo avansnu fakturu ${issued.number}.`
-          : `Avansna faktura ${issued.number} je izdata; šaljemo je odmah.`;
-      } else {
-        invoiceLine = 'Avansnu fakturu šaljemo odmah po izdavanju.';
+        // Sent where it belongs, not attached here.
+        await deliverInvoice(payload, issued.id).catch(() => null);
       }
+    } else if (issued.ok) {
+      invoiceNumber = issued.number;
+      invoiceFile = await invoicePdf(payload, issued.id);
+      invoiceLine = invoiceFile
+        ? `U prilogu Vam šaljemo avansnu fakturu ${issued.number}.`
+        : `Avansna faktura ${issued.number} je izdata; šaljemo je odmah.`;
+      if (invoiceFile) {
+        // The attachment on this message is how it reaches the buyer, so the
+        // row records that it went out and the nightly job leaves it alone.
+        await payload
+          .update({
+            collection: 'invoices',
+            id: issued.id,
+            data: {
+              sentAt: new Date().toISOString(),
+              sentHow: 'email',
+              sentTo: String(
+                (
+                  await payload
+                    .findByID({
+                      collection: 'users',
+                      id: refId(order.user),
+                      depth: 0,
+                      overrideAccess: true,
+                    })
+                    .catch(() => null)
+                )?.email ?? '',
+              ),
+            },
+            overrideAccess: true,
+          })
+          .catch(() => null);
+      }
+    } else {
+      invoiceLine = 'Avansnu fakturu šaljemo odmah po izdavanju.';
     }
   }
 

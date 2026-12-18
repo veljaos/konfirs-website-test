@@ -421,6 +421,62 @@ export function paymentReceivedEmail(options: {
 }
 
 /**
+ * An invoice on its own, as a PDF.
+ *
+ * The advance invoice usually travels with the "money arrived" message, so
+ * this is mostly the final one: it closes the advance, asks for nothing, and
+ * still has to reach the buyer, because an invoice nobody receives is not an
+ * invoice. A buyer registered in SEF never gets this message: theirs goes
+ * through SEF.
+ */
+export function invoiceEmail(options: {
+  number: string;
+  /** `Avansna faktura` or `Konačna faktura`. */
+  kindName: string;
+  what: string;
+  amount: string;
+  issuedOn: string;
+  /** True when the invoice is already paid and asks for nothing. */
+  settled: boolean;
+}): { subject: string; html: string; text: string } {
+  const subject = `${options.kindName} ${options.number}`;
+  const rows: [string, string][] = [
+    [options.kindName, options.number],
+    ['Za', options.what],
+    ['Iznos', options.amount],
+    ['Datum', options.issuedOn],
+  ];
+
+  const lines = [
+    'Dobar dan,',
+    `u prilogu Vam šaljemo ${options.kindName.toLowerCase()} ${options.number}.`,
+    options.settled
+      ? 'Ova faktura je zatvorena avansom koji ste već uplatili, pa po njoj nema šta da se plati. Služi Vam za knjiženje.'
+      : 'Podaci za uplatu su na samoj fakturi.',
+  ];
+
+  const html = layout(
+    subject,
+    [paragraphs(lines.slice(0, 2)), definitionList(rows), paragraphs(lines.slice(2))].join('\n'),
+  );
+
+  const text = [
+    lines[0],
+    '',
+    lines[1],
+    '',
+    rows.map(([label, value]) => `${label}: ${value}`).join('\n'),
+    '',
+    lines[2],
+    '',
+    'Konfirs Akademija',
+    'akademija.konfirs.com · office@konfirs.com',
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+/**
  * The monthly message. The body is written in the admin and converted from
  * Lexical before it gets here, so this only wraps it and adds the line that
  * says how to stop receiving it — which is at the bottom of every one, in

@@ -39,7 +39,8 @@
     "proctor:assets": "node scripts/proctor-assets.mjs",
     "prebuild": "node scripts/proctor-assets.mjs",
     "seed:keeps": "payload run scripts/seed-keeps.ts --",
-    "badge:key": "node scripts/badge-key.mjs"
+    "badge:key": "node scripts/badge-key.mjs",
+    "sef:demo": "tsx scripts/sef-demo-journey.ts"
   },
   "dependencies": {
     "@digitalbazaar/data-integrity": "2.5.0",

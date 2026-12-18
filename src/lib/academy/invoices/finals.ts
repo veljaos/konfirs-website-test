@@ -3,6 +3,7 @@ import { refId } from '@/lib/payload/ids';
 import { calendarDay, today } from '@/lib/time/day';
 import { issueFinal } from './issue';
 import { isRegisteredInSef } from './sef';
+import { deliverInvoice } from './deliver';
 
 /**
  * The final invoice, on the day the training was delivered.
@@ -12,8 +13,9 @@ import { isRegisteredInSef } from './sef';
  * ends in "Za uplatu 0,00". It is due the day the training happens, so it is
  * issued by a job rather than by somebody remembering.
  *
- * Only a B2B buyer not in SEF gets one here. A natural person gets a fiscal
- * receipt and no invoice at all, and a buyer in SEF gets theirs through SEF.
+ * Only a B2B buyer gets one. A natural person gets a fiscal receipt and no
+ * invoice at all. A buyer registered in SEF gets the same document, sent to
+ * SEF rather than attached to an e-mail.
  *
  * It is safe to run as often as you like: `issueFinal` returns the invoice
  * that is already there rather than taking a second number.
@@ -21,7 +23,7 @@ import { isRegisteredInSef } from './sef';
 export async function issueDueFinals(
   payload: Payload,
   day: string | undefined = undefined,
-): Promise<{ issued: number; skipped: number; failed: number }> {
+): Promise<{ issued: number; skipped: number; failed: number; notSent: number }> {
   const asOf = day ?? today();
   // Every paid training order whose advance invoice exists: the final one
   // closes an advance, so without an advance there is nothing to close.
@@ -37,6 +39,7 @@ export async function issueDueFinals(
   let issued = 0;
   let skipped = 0;
   let failed = 0;
+  let notSent = 0;
 
   for (const row of advances.docs as { order?: unknown }[]) {
     const orderId = refId(row.order);
@@ -75,19 +78,26 @@ export async function issueDueFinals(
       continue;
     }
     const sef = await isRegisteredInSef(pib);
-    if (sef.registered === true) {
-      skipped += 1;
-      continue;
-    }
 
-    const outcome = await issueFinal({ orderId, supplyDay: startsOn });
+    const outcome = await issueFinal({
+      orderId,
+      supplyDay: startsOn,
+      sefRequired: sef.registered === true,
+    });
     if (!outcome.ok) {
       failed += 1;
       continue;
     }
+
+    // Issued is not sent. The final invoice used to stop here, which left
+    // every KA-F sitting in the database with nobody told about it; now it
+    // goes out the same run, by e-mail or to SEF, and the row records which.
+    const delivered = await deliverInvoice(payload, outcome.id);
+    if (!delivered.ok) notSent += 1;
+
     if (outcome.alreadyThere) skipped += 1;
     else issued += 1;
   }
 
-  return { issued, skipped, failed };
+  return { issued, skipped, failed, notSent };
 }

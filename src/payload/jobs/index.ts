@@ -3,6 +3,7 @@ import type { JobsConfig, TaskConfig } from 'payload';
 import { importRegister } from '@/lib/apr/import';
 import { closeAbandonedAttempts } from '@/lib/academy/exam/sweep';
 import { issueDueFinals } from '@/lib/academy/invoices/finals';
+import { deliverPending } from '@/lib/academy/invoices/deliver';
 import { deleteExpiredRecordings } from '@/lib/academy/proctor/retention';
 import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
 
@@ -141,6 +142,7 @@ const finalInvoices: TaskConfig<'final-invoices'> = {
     { name: 'issued', type: 'number' },
     { name: 'skipped', type: 'number' },
     { name: 'failed', type: 'number' },
+    { name: 'notSent', type: 'number' },
   ],
   retries: { attempts: 2, backoff: { type: 'exponential', delay: 10 * 60_000 } },
   // Early every morning: a training held yesterday has its final invoice
@@ -151,6 +153,37 @@ const finalInvoices: TaskConfig<'final-invoices'> = {
     if (result.issued || result.failed) {
       req.payload.logger.info(
         `Invoices: ${String(result.issued)} final invoices issued, ${String(result.failed)} would not issue`,
+      );
+    }
+    return { output: result };
+  },
+};
+
+/**
+ * Every invoice that has not reached its buyer yet.
+ *
+ * Issuing and sending are separate, so something has to carry what was
+ * issued. Mostly that is the same run that issued it; this is the net under
+ * it, for an e-mail that bounced, a SEF that was down, and above all for the
+ * invoices that waited while there was no SEF key at all. It sends nothing
+ * twice: an invoice with `sentAt` is not in the list.
+ */
+const pendingInvoices: TaskConfig<'pending-invoices'> = {
+  slug: 'pending-invoices',
+  label: 'Send the invoices that have not gone out yet',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'sent', type: 'number' },
+    { name: 'waiting', type: 'number' },
+    { name: 'failed', type: 'number' },
+  ],
+  retries: { attempts: 1 },
+  schedule: [{ cron: '* 40 * * * *', queue: 'invoices' }],
+  handler: async ({ req }) => {
+    const result = await deliverPending(req.payload);
+    if (result.sent || result.failed) {
+      req.payload.logger.info(
+        `Invoices: ${String(result.sent)} sent, ${String(result.waiting)} waiting for a SEF key, ${String(result.failed)} would not send`,
       );
     }
     return { output: result };
@@ -170,7 +203,14 @@ function shouldRun(): boolean {
 }
 
 export const jobs: JobsConfig = {
-  tasks: [exchangeRates, companyRegister, proctorCleanup, examSweep, finalInvoices],
+  tasks: [
+    exchangeRates,
+    companyRegister,
+    proctorCleanup,
+    examSweep,
+    finalInvoices,
+    pendingInvoices,
+  ],
   autoRun: shouldRun() ? [{ cron: '* 0/5 * * * *', allQueues: true }] : [],
   shouldAutoRun: () => shouldRun(),
   deleteJobOnComplete: false,

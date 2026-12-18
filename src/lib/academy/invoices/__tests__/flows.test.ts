@@ -12,7 +12,8 @@ import type { Payload } from 'payload';
  */
 
 const sent: { to: string; subject: string; text: string }[] = [];
-const advances: { orderId: number | string }[] = [];
+const advances: { orderId: number | string; sefRequired?: boolean }[] = [];
+const delivered: { id: number | string }[] = [];
 
 // `payments.ts` reaches for the real Payload client at import time, which
 // needs the whole admin configuration; the tests here call `settle` with a
@@ -29,9 +30,16 @@ vi.mock('@/lib/email/transport', () => ({
 }));
 
 vi.mock('../issue', () => ({
-  issueAdvance: (options: { orderId: number | string }) => {
-    advances.push({ orderId: options.orderId });
+  issueAdvance: (options: { orderId: number | string; sefRequired?: boolean }) => {
+    advances.push({ orderId: options.orderId, sefRequired: options.sefRequired });
     return Promise.resolve({ ok: true, number: 'KA-A-2026-000001', id: 1, alreadyThere: false });
+  },
+}));
+
+vi.mock('../deliver', () => ({
+  deliverInvoice: (_payload: unknown, id: number | string) => {
+    delivered.push({ id });
+    return Promise.resolve({ ok: true, how: 'sef', alreadySent: false });
   },
 }));
 
@@ -84,6 +92,7 @@ function sefAnswers(answer: 'true' | 'false') {
 beforeEach(() => {
   sent.length = 0;
   advances.length = 0;
+  delivered.length = 0;
   vi.stubEnv('SEF_API_KEY', 'a-key-for-the-test');
 });
 
@@ -101,7 +110,8 @@ describe('a company that is not in the system of electronic invoices', () => {
     });
 
     expect(outcome.invoice).toBe('KA-A-2026-000001');
-    expect(advances).toEqual([{ orderId: 11 }]);
+    expect(advances).toEqual([{ orderId: 11, sefRequired: false }]);
+    expect(delivered).toEqual([]);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.to).toBe('kupac@example.com');
     expect(sent[0]?.text).toContain('KA-A-2026-000001');
@@ -110,15 +120,19 @@ describe('a company that is not in the system of electronic invoices', () => {
 });
 
 describe('a company that is in the system of electronic invoices', () => {
-  it('is not sent a PDF, and the e-mail says where the invoice will arrive', async () => {
+  it('still gets the invoice, sent to SEF rather than attached', async () => {
     sefAnswers('true');
     const outcome = await settle(fakePayload(), order, {
       amountPara: 28_800_00,
       paidDay: '2026-12-14',
     });
 
-    expect(outcome.invoice).toBeUndefined();
-    expect(advances).toEqual([]);
+    // The invoice exists and carries its number: an advance payment from a
+    // company has to be invoiced whichever way the document travels. What
+    // differs is that it goes to SEF and no PDF is attached here.
+    expect(outcome.invoice).toBe('KA-A-2026-000001');
+    expect(advances).toEqual([{ orderId: 11, sefRequired: true }]);
+    expect(delivered).toEqual([{ id: 1 }]);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.text).toContain('SEF');
   });

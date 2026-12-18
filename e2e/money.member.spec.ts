@@ -14,9 +14,11 @@ import { haveAccount } from './sign-in';
  * by that number, an invoice that follows from it or deliberately does not,
  * and one message per step however many times the step is repeated.
  *
- * SEF is the one thing that is stood in for, because Konfirs has no key.
- * `scripts/sef-mock.mjs` answers the one call the application makes, and
- * decides by the PIB: one that begins with 9 is registered in SEF.
+ * SEF is the one thing that is stood in for, because Konfirs has no key for
+ * the live system. `scripts/sef-mock.mjs` answers the two calls the
+ * application makes, and decides by the PIB: one that begins with 9 is
+ * registered in SEF. It keeps what it was sent, so the suite can read back
+ * that an invoice really arrived there, once, whatever the number of tries.
  */
 
 interface Order {
@@ -33,6 +35,14 @@ interface Invoice {
   series?: string;
   amountGross?: number;
   file?: unknown;
+  sentAt?: string | null;
+  sentHow?: string | null;
+  sef?: {
+    required?: boolean | null;
+    status?: string | null;
+    sefId?: string | null;
+    sentAt?: string | null;
+  } | null;
 }
 interface Payment {
   id: number;
@@ -65,6 +75,17 @@ function messages(): {
 
 function since(mark: number) {
   return messages().slice(mark);
+}
+
+/** What the SEF stand-in has been sent, as it has it. */
+async function filedInSef(page: Page): Promise<{ requestId: string; salesInvoiceId: number }[]> {
+  const base = process.env.SEF_API_URL;
+  if (!base) return [];
+  const answer = await page.request.get(`${base}/__mock/invoices`);
+  const body = (await answer.json()) as {
+    invoices: { requestId: string; salesInvoiceId: number }[];
+  };
+  return body.invoices;
 }
 
 test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-in tests.');
@@ -222,6 +243,22 @@ test('B2B, not in SEF: predračun, payment, avansna faktura, konačna faktura', 
   // Nothing is left to pay: the advance covered it.
   expect(Number(final?.amountGross ?? 0)).toBe(Number(advance?.amountGross ?? -1));
 
+  // And it was sent. Before this round the KA-F was drawn and then sat in the
+  // database with nobody told about it.
+  const finalMail = since(afterPaid).filter((one) => one.tag === 'faktura-f');
+  expect(finalMail).toHaveLength(1);
+  expect(finalMail[0]?.subject).toBe(`Konačna faktura ${String(final?.number)}`);
+  expect(finalMail[0]?.attachments).toEqual([`${String(final?.number)}.pdf`]);
+  expect(final?.sentAt).toBeTruthy();
+  expect(final?.sentHow).toBe('email');
+
+  // The advance went out attached to the payment message, and says so.
+  expect(advance?.sentAt).toBeTruthy();
+  expect(advance?.sentHow).toBe('email');
+
+  // Neither belongs in SEF: this buyer is not registered there.
+  expect(final?.sef?.required).toBeFalsy();
+
   // And asking again does not take a second number.
   await api(page, '/akademija/fakture/konacne', { method: 'POST', data: { day: held } });
   const finals = await api<{ docs: Invoice[] }>(
@@ -231,39 +268,73 @@ test('B2B, not in SEF: predračun, payment, avansna faktura, konačna faktura', 
   expect(finals.docs).toHaveLength(1);
 });
 
-test('B2B, in SEF: no PDF, and the message says where the invoice goes', async ({ page }) => {
+test('B2B, in SEF: no PDF by mail, and both invoices reach SEF once', async ({ page }) => {
   const order = await buy(page, { pib: '900000001', name: 'Elektronska Firma d.o.o.' });
 
   const mark = messages().length;
   const payment = await enterPayment(page, order, '900000001');
   await settle(page, payment);
 
-  // No advance invoice was drawn, and no number was spent on one.
-  const advances = await api<{ docs: Invoice[] }>(
+  // The advance invoice is issued all the same: an advance payment from a
+  // company has to be invoiced whichever way the document travels. What it
+  // does not do is travel by e-mail.
+  const advance = await findOne<Invoice>(
     page,
-    `/invoices?where[order][equals]=${String(order.id)}&where[series][equals]=A&limit=10&depth=0`,
+    'invoices',
+    `where[order][equals]=${String(order.id)}&where[series][equals]=A`,
   );
-  expect(advances.docs).toHaveLength(0);
+  expect(advance?.number).toMatch(/^KA-A-\d{4}-\d{6}$/);
+  expect(advance?.sef?.required).toBe(true);
 
   const mail = since(mark).filter((one) => one.tag === 'uplata');
   expect(mail).toHaveLength(1);
   expect(mail[0]?.attachments).toEqual([]);
 
-  // Nor a final one: a buyer in SEF receives both through SEF.
+  // The final invoice follows on the day of supply, and goes the same way.
   const course = await findOne<{ startsOn?: string }>(
     page,
     'courses',
     `where[slug][equals]=${PAID_SLUG}`,
   );
-  await api(page, '/akademija/fakture/konacne', {
-    method: 'POST',
-    data: { day: String(course?.startsOn ?? '').slice(0, 10) },
-  });
-  const finals = await api<{ docs: Invoice[] }>(
+  const held = String(course?.startsOn ?? '').slice(0, 10);
+  await api(page, '/akademija/fakture/konacne', { method: 'POST', data: { day: held } });
+  const final = await findOne<Invoice>(
     page,
-    `/invoices?where[order][equals]=${String(order.id)}&where[series][equals]=F&limit=10&depth=0`,
+    'invoices',
+    `where[order][equals]=${String(order.id)}&where[series][equals]=F`,
   );
-  expect(finals.docs).toHaveLength(0);
+  expect(final?.number).toMatch(/^KA-F-\d{4}-\d{6}$/);
+
+  // Both reached SEF, and both say so.
+  const filed = await filedInSef(page);
+  const numbers = filed.map((one) => one.requestId);
+  expect(numbers).toContain(String(advance?.number));
+  expect(numbers).toContain(String(final?.number));
+
+  const afterSef = await api<{ docs: Invoice[] }>(
+    page,
+    `/invoices?where[order][equals]=${String(order.id)}&where[series][not_equals]=P&limit=10&depth=0`,
+  );
+  for (const row of afterSef.docs) {
+    expect(row.sentAt).toBeTruthy();
+    expect(row.sentHow).toBe('sef');
+    expect(row.sef?.status).toBe('poslato');
+    expect(row.sef?.sefId).toBeTruthy();
+  }
+
+  // No e-mail carried either of them: a buyer in SEF must not be sent a PDF.
+  expect(since(mark).filter((one) => one.tag?.startsWith('faktura-'))).toHaveLength(0);
+
+  // Sent again: the same document comes back, and nothing is filed twice.
+  await api(page, '/akademija/fakture/posalji', {
+    method: 'POST',
+    data: { id: final?.id, force: true },
+  });
+  const twice = await filedInSef(page);
+  expect(twice.filter((one) => one.requestId === String(final?.number))).toHaveLength(1);
+  expect(twice.find((one) => one.requestId === String(final?.number))?.salesInvoiceId).toBe(
+    filed.find((one) => one.requestId === String(final?.number))?.salesInvoiceId,
+  );
 });
 
 test('a private person: the payment message, a fiscal receipt, and no invoice', async ({

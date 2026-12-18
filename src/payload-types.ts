@@ -215,6 +215,7 @@ export interface Config {
       'proctor-cleanup': TaskProctorCleanup;
       'exam-sweep': TaskExamSweep;
       'final-invoices': TaskFinalInvoices;
+      'pending-invoices': TaskPendingInvoices;
       inline: {
         input: unknown;
         output: unknown;
@@ -3397,14 +3398,29 @@ export interface Invoice {
   document?: string | null;
   file?: (number | null) | CertificateFile;
   sha256?: string | null;
+  /**
+   * Kad je faktura otišla kupcu, e-poštom ili kroz SEF.
+   */
   sentAt?: string | null;
+  sentHow?: ('email' | 'sef' | 'rucno') | null;
+  sentTo?: string | null;
   sef?: {
     /**
      * Kupac je u sistemu elektronskih faktura, pa ova faktura pripada tamo.
      */
     required?: boolean | null;
+    /**
+     * Faktura koja čeka slanje stoji u listi „Čeka slanje na SEF“, dok se ne pošalje ili dok je ne pošaljete ručno.
+     */
+    status?: ('nije-potrebno' | 'ceka' | 'poslato' | 'greska') | null;
     sentAt?: string | null;
     sefId?: string | null;
+    attempts?: number | null;
+    /**
+     * Šta je SEF odgovorio kad slanje nije prošlo.
+     */
+    lastError?: string | null;
+    lastTriedAt?: string | null;
     note?: string | null;
   };
   updatedAt: string;
@@ -3901,7 +3917,13 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          'inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep' | 'final-invoices';
+          | 'inline'
+          | 'exchange-rates'
+          | 'company-register'
+          | 'proctor-cleanup'
+          | 'exam-sweep'
+          | 'final-invoices'
+          | 'pending-invoices';
         taskID: string;
         input?:
           | {
@@ -3935,7 +3957,16 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    ('inline' | 'exchange-rates' | 'company-register' | 'proctor-cleanup' | 'exam-sweep' | 'final-invoices') | null;
+    | (
+        | 'inline'
+        | 'exchange-rates'
+        | 'company-register'
+        | 'proctor-cleanup'
+        | 'exam-sweep'
+        | 'final-invoices'
+        | 'pending-invoices'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -5844,12 +5875,18 @@ export interface InvoicesSelect<T extends boolean = true> {
   file?: T;
   sha256?: T;
   sentAt?: T;
+  sentHow?: T;
+  sentTo?: T;
   sef?:
     | T
     | {
         required?: T;
+        status?: T;
         sentAt?: T;
         sefId?: T;
+        attempts?: T;
+        lastError?: T;
+        lastTriedAt?: T;
         note?: T;
       };
   updatedAt?: T;
@@ -7175,6 +7212,19 @@ export interface TaskFinalInvoices {
   output: {
     issued?: number | null;
     skipped?: number | null;
+    failed?: number | null;
+    notSent?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPending-invoices".
+ */
+export interface TaskPendingInvoices {
+  input?: unknown;
+  output: {
+    sent?: number | null;
+    waiting?: number | null;
     failed?: number | null;
   };
 }

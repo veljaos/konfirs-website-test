@@ -87,7 +87,35 @@ export const Invoices: CollectionConfig = {
     },
     { name: 'file', label: 'Fajl', type: 'relationship', relationTo: 'certificateFiles' },
     { name: 'sha256', label: 'Otisak', type: 'text', index: true },
-    { name: 'sentAt', label: 'Poslato', type: 'date', admin: { readOnly: true } },
+    {
+      name: 'sentAt',
+      label: 'Poslato',
+      type: 'date',
+      admin: {
+        readOnly: true,
+        description: 'Kad je faktura otišla kupcu, e-poštom ili kroz SEF.',
+      },
+    },
+    {
+      name: 'sentHow',
+      label: 'Kako je poslato',
+      type: 'select',
+      options: [
+        { label: 'E-poštom', value: 'email' },
+        { label: 'Kroz SEF', value: 'sef' },
+        { label: 'Ručno', value: 'rucno' },
+      ],
+      admin: { readOnly: true },
+    },
+    { name: 'sentTo', label: 'Kome', type: 'text', admin: { readOnly: true } },
+    {
+      name: 'posaljite',
+      label: 'Slanje',
+      type: 'ui',
+      admin: {
+        components: { Field: '@/payload/components/invoice-actions#InvoiceActions' },
+      },
+    },
     {
       name: 'sef',
       type: 'group',
@@ -102,8 +130,47 @@ export const Invoices: CollectionConfig = {
             description: 'Kupac je u sistemu elektronskih faktura, pa ova faktura pripada tamo.',
           },
         },
+        {
+          name: 'status',
+          label: 'Stanje',
+          type: 'select',
+          defaultValue: 'nije-potrebno',
+          index: true,
+          options: [
+            { label: 'Ne ide kroz SEF', value: 'nije-potrebno' },
+            { label: 'Čeka slanje', value: 'ceka' },
+            { label: 'Poslato', value: 'poslato' },
+            { label: 'Odbijeno', value: 'greska' },
+          ],
+          admin: {
+            description:
+              'Faktura koja čeka slanje stoji u listi „Čeka slanje na SEF“, dok se ne pošalje ili dok je ne pošaljete ručno.',
+          },
+        },
         { name: 'sentAt', label: 'Poslato', type: 'date', admin: { readOnly: true } },
         { name: 'sefId', label: 'Oznaka u SEF-u', type: 'text', admin: { readOnly: true } },
+        {
+          name: 'attempts',
+          label: 'Broj pokušaja',
+          type: 'number',
+          defaultValue: 0,
+          admin: { readOnly: true },
+        },
+        {
+          name: 'lastError',
+          label: 'Poslednja greška',
+          type: 'textarea',
+          admin: {
+            readOnly: true,
+            description: 'Šta je SEF odgovorio kad slanje nije prošlo.',
+          },
+        },
+        {
+          name: 'lastTriedAt',
+          label: 'Poslednji pokušaj',
+          type: 'date',
+          admin: { readOnly: true },
+        },
         { name: 'note', type: 'textarea' },
       ],
     },

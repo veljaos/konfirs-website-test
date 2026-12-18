@@ -187,6 +187,20 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
   };
 }
 
+/**
+ * The SEF group an invoice starts life with.
+ *
+ * An invoice for a buyer registered in SEF is marked as waiting the moment
+ * it is issued, before anything is sent. That is what makes it visible in
+ * the admin list even when there is no key and nothing can be sent: the row
+ * says plainly that this invoice still has to reach SEF.
+ */
+function sefGroup(required: boolean | undefined): Record<string, unknown> {
+  return required
+    ? { required: true, status: 'ceka', attempts: 0 }
+    : { required: false, status: 'nije-potrebno', attempts: 0 };
+}
+
 /** The pro forma a buyer pays against. One per order. */
 export async function issueProforma(orderId: number | string): Promise<InvoiceOutcome> {
   const payload = await payloadClient();
@@ -317,6 +331,8 @@ export async function issueAdvance(options: {
   receivedPara: number;
   paidDay?: string;
   statementNumber?: string | null;
+  /** True when the buyer is registered in SEF, so the invoice belongs there. */
+  sefRequired?: boolean;
 }): Promise<InvoiceOutcome> {
   const payload = await payloadClient();
   const order = (await payload
@@ -367,6 +383,7 @@ export async function issueAdvance(options: {
       amountNet: amounts.net,
       amountVat: amounts.vat,
       amountGross: amounts.gross,
+      sef: sefGroup(options.sefRequired),
     },
   });
 
@@ -387,6 +404,8 @@ export async function issueAdvance(options: {
 export async function issueFinal(options: {
   orderId: number | string;
   supplyDay?: string;
+  /** True when the buyer is registered in SEF, so the invoice belongs there. */
+  sefRequired?: boolean;
 }): Promise<InvoiceOutcome> {
   const payload = await payloadClient();
   const order = (await payload
@@ -435,6 +454,7 @@ export async function issueFinal(options: {
       amountNet: amounts.net,
       amountVat: amounts.vat,
       amountGross: amounts.gross,
+      sef: sefGroup(options.sefRequired),
     },
   });
 

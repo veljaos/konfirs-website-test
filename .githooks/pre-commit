@@ -1,0 +1,44 @@
+#!/bin/sh
+# Nothing secret leaves this machine.
+#
+# The staged changes are scanned before they become a commit. gitleaks is
+# used when it is installed; when it is not, a short check of its own runs
+# instead, so a machine without the tool is not a machine without a check.
+#
+# Turn it on once per clone:  git config core.hooksPath .githooks
+
+set -e
+
+if command -v gitleaks > /dev/null 2>&1; then
+  gitleaks protect --staged --redact --config .gitleaks.toml || {
+    echo ''
+    echo 'Nešto što liči na tajnu je u izmenama koje spremate za commit.'
+    echo 'Izvadite je, pa probajte ponovo. Ključevi idu u .env, nikad u repozitorijum.'
+    exit 1
+  }
+  exit 0
+fi
+
+# Without gitleaks: the shapes that matter here, on the staged text only.
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+found=0
+for file in $staged; do
+  case "$file" in
+    .env.example|pnpm-lock.yaml|.gitleaks.toml|.githooks/pre-commit) continue ;;
+  esac
+  [ -f "$file" ] || continue
+  if git diff --cached -- "$file" | grep -nE '^\+' \
+    | grep -vE 'not-a-real|ci-[a-z-]*key|mock|local-[a-z-]*key|change-me' \
+    | grep -qiE '(SEF_API_KEY|ApiKey)["'"'"'[:space:]:=]{1,6}[0-9a-f]{8}-[0-9a-f]{4}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|(PAYLOAD_SECRET|MEILI_MASTER_KEY|RESEND_API_KEY|NBS_PASSWORD)["'"'"'[:space:]:=]{1,6}[A-Za-z0-9_-]{16,}'; then
+    echo "Tajna u: $file"
+    found=1
+  fi
+done
+
+if [ "$found" = 1 ]; then
+  echo ''
+  echo 'Ključevi idu u .env, nikad u repozitorijum.'
+  exit 1
+fi

@@ -41,6 +41,11 @@ export default buildConfig({
           path: '/pregled',
           exact: true,
         },
+        sef: {
+          Component: '@/payload/views/sef#default',
+          path: '/sef',
+          exact: true,
+        },
         signing: {
           Component: '@/payload/views/signing#default',
           path: '/za-potpis',
@@ -60,6 +65,7 @@ export default buildConfig({
       afterNavLinks: [
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',
+        '@/payload/views/sef-link#SefLink',
         '@/payload/views/signing-link#SigningLink',
         '@/payload/views/statement-link#StatementLink',
         '@/payload/views/values-link#ValuesLink',

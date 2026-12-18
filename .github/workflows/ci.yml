@@ -17,6 +17,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Nothing secret may land in a public repository. The scan runs first and
+  # on every push, because a key that reaches a public history is burnt
+  # whether or not the commit that carried it is reverted.
+  secrets:
+    name: No secret in the tree or the history
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Scan with gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   check:
     # Both ends of what package.json's engines field allows: the line the
     # repository is pinned to in .nvmrc, and the oldest Node still accepted,
@@ -59,7 +74,7 @@ jobs:
           --health-cmd "pg_isready -U konfirs -d konfirs"
           --health-interval 10s --health-timeout 5s --health-retries 10
       search:
-        image: getmeili/meilisearch:v1.60
+        image: getmeili/meilisearch:v1.60.2
         env:
           MEILI_MASTER_KEY: ci-master-key
           MEILI_NO_ANALYTICS: 'true'
@@ -227,7 +242,7 @@ jobs:
         run: |
           node scripts/sef-mock.mjs &
           for i in $(seq 1 20); do
-            if curl -fsS "http://127.0.0.1:8099/Company/CheckIfCompanyRegisteredOnEfakturaPublic?Vat=114457216" > /dev/null; then exit 0; fi
+            if curl -fsS "http://127.0.0.1:8099/__mock/invoices" > /dev/null; then exit 0; fi
             sleep 1
           done
           echo "the SEF mock did not come up" >&2
