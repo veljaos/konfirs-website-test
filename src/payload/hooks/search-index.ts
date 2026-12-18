@@ -1,5 +1,6 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload';
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Payload } from 'payload';
 import { removeDocument, syncDocument } from '@/lib/search/sync';
+import { ensureIndex, meiliConfigured, SEEDED_SYNONYMS, synonymsFrom } from '@/lib/search/meili';
 
 /**
  * The index follows the editor.
@@ -37,3 +38,35 @@ export const dropFromIndex: CollectionAfterDeleteHook = async ({ collection, id,
     req.payload.logger.error({ err: error, msg: `Search index not cleaned: ${collection.slug}` });
   }
 };
+
+/**
+ * A synonym saved in the admin reaches the index at once.
+ *
+ * The whole list is written each time rather than the one row, because
+ * Meilisearch holds synonyms as one setting and not as rows. It is a few
+ * hundred short strings, so rewriting it is cheaper than keeping a diff.
+ */
+export const synonymsOnChange: CollectionAfterChangeHook = async ({ req }) => {
+  await writeSynonyms(req.payload);
+};
+
+export const synonymsOnDelete: CollectionAfterDeleteHook = async ({ req }) => {
+  await writeSynonyms(req.payload);
+};
+
+async function writeSynonyms(payload: Payload): Promise<void> {
+  if (!meiliConfigured()) return;
+  try {
+    const found = await payload.find({
+      collection: 'searchSynonyms' as never,
+      limit: 500,
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+    });
+    const rows = found.docs as { term?: unknown; synonyms?: unknown; both?: unknown }[];
+    await ensureIndex(rows.length ? synonymsFrom(rows) : SEEDED_SYNONYMS);
+  } catch (error) {
+    payload.logger.error({ err: error, msg: 'Search synonyms not written' });
+  }
+}

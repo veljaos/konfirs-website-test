@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 import type { HybridHit } from '@/lib/search/hybrid';
@@ -7,117 +7,92 @@ import { mark, windowAround } from '@/lib/search/highlight';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { siteConfig, siteOrigin, type SiteKey } from '@/lib/site';
+import { ClickedResult } from './clicked';
 
 /**
- * The results, grouped by what they are.
+ * The results: one list, tight, with the whole row a link.
  *
- * A person looking for a calculator and a person looking for an article are
- * served by the same box and want different answers out of it, so a flat
- * list of twenty mixed rows helps neither. The groups are ordered by the
- * best hit in each, so the kind the question was really about comes first.
+ * It used to be grouped by kind, with a heading above each group and the
+ * raw path printed under every title. Both are gone. The kind is a filter
+ * now, with a count, at the top of the page, which is the same information
+ * in one place instead of scattered down the page; and the path under a
+ * title is a slug, which tells a reader nothing and takes a line.
  *
- * Under each title is the passage that matched, with the searched words
- * marked. That is the whole of what this search promises: Konfirs's own
- * words, with the part that answers the question shown. It never writes a
- * new answer, and the line at the bottom of the page says so.
+ * What is left is what a result is for: the title, where it lives when that
+ * is not here, whether it is locked, and the passage that matched with the
+ * searched words marked. Four or five of them fit in the first screen.
+ *
+ * Konfirs never writes an answer. The line at the bottom of the page says
+ * so, because a search that looks like it might have is a promise Konfirs
+ * has not made.
  */
 
-/** The order the kinds are shown in when their best hits tie. */
-const ORDER = [
-  'knowledgeBase',
-  'posts',
-  'calculators',
-  'documents',
-  'glossary',
-  'courses',
-  'code-lists',
-  'caseStudies',
-  'industries',
-  'pages',
-];
-
-export interface ResultGroup {
-  collection: string;
-  hits: HybridHit[];
-}
-
-/** The hits, in groups, best group first. */
-export function groupHits(hits: HybridHit[]): ResultGroup[] {
-  const groups = new Map<string, HybridHit[]>();
-  for (const hit of hits) {
-    const found = groups.get(hit.collection);
-    if (found) found.push(hit);
-    else groups.set(hit.collection, [hit]);
-  }
-
-  return [...groups.entries()]
-    .map(([collection, found]) => ({ collection, hits: found }))
-    .sort((one, two) => {
-      const best = (two.hits[0]?.score ?? 0) - (one.hits[0]?.score ?? 0);
-      if (Math.abs(best) > 1e-9) return best;
-      const left = ORDER.indexOf(one.collection);
-      const right = ORDER.indexOf(two.collection);
-      return (left < 0 ? 99 : left) - (right < 0 ? 99 : right);
-    });
-}
-
 export function SearchResults({
-  groups,
+  hits,
   term,
   locale,
   site,
+  searchId,
   labels,
 }: {
-  groups: ResultGroup[];
+  hits: HybridHit[];
   term: string;
   locale: Locale;
   /** The host the reader is on: a result anywhere else is linked in full. */
   site: SiteKey;
+  /** The row this search wrote down, so a click can be written onto it. */
+  searchId?: string | null;
   labels: {
-    kind: (collection: string) => string;
+    kind: (kind: string) => string;
     locked: (hit: HybridHit) => string | null;
     bySense: string;
   };
 }) {
   return (
-    <div className="mt-8 flex flex-col gap-10">
-      {groups.map((group) => (
-        <section key={group.collection}>
-          <h2 className="text-ink-muted text-xs font-semibold tracking-wide uppercase">
-            {labels.kind(group.collection)}
-          </h2>
-          <ul className="mt-3 flex flex-col">
-            {group.hits.map((hit) => (
-              <li key={hit.id} className="border-border border-b py-5 last:border-0">
-                <p className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={addressOf(hit, locale, site)}
-                    className="font-heading text-ink text-lg font-semibold underline-offset-4 hover:underline"
-                  >
+    <ul className="border-border mt-6 flex flex-col border-t">
+      {hits.map((hit, index) => {
+        const href = addressOf(hit, locale, site);
+        const locked = labels.locked(hit);
+        return (
+          <li key={hit.id} className="border-border border-b">
+            <ClickedResult
+              searchId={searchId ?? null}
+              path={hit.path}
+              position={index + 1}
+              kind={hit.kind}
+            >
+              <Link
+                href={href}
+                className="group hover:bg-surface-raised -mx-3 block rounded-[var(--radius-sm)] px-3 py-4 transition-colors"
+              >
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="font-heading text-ink text-lg font-semibold underline-offset-4 group-hover:underline">
                     {hit.title}
-                  </Link>
+                  </span>
+                  {hit.heading ? (
+                    <span className="text-ink-muted text-sm">· {hit.heading}</span>
+                  ) : null}
+                  <span className="text-ink-muted text-xs tracking-wide uppercase">
+                    {labels.kind(hit.kind)}
+                  </span>
                   {hit.site === site ? null : (
                     <Badge tone="neutral">{siteConfig(hit.site).name}</Badge>
                   )}
-                  {labels.locked(hit) ? <Badge tone="neutral">{labels.locked(hit)}</Badge> : null}
+                  {locked ? (
+                    <Badge tone="warning" className="gap-1">
+                      <Lock aria-hidden strokeWidth={2} className="size-3" />
+                      {locked}
+                    </Badge>
+                  ) : null}
                   {hit.found === 'semantic' ? <Badge tone="accent">{labels.bySense}</Badge> : null}
-                </p>
+                </span>
                 <Passage text={withoutTitle(hit.passage ?? hit.excerpt, hit.title)} term={term} />
-                <p className="mt-2">
-                  <Link
-                    href={addressOf(hit, locale, site)}
-                    className="text-accent-text inline-flex items-center gap-1 text-sm hover:underline"
-                  >
-                    {hit.path}
-                    <ArrowRight aria-hidden strokeWidth={1.5} className="size-3.5" />
-                  </Link>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+              </Link>
+            </ClickedResult>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -151,7 +126,7 @@ function Passage({ text, term }: { text: string; term: string }) {
   if (!text) return null;
   const runs = mark(windowAround(text, term), term);
   return (
-    <p className="measure text-ink-body mt-1.5 text-sm">
+    <span className="measure text-ink-body mt-1 block text-sm">
       {runs.map((run, index) => (
         <span
           key={`${String(index)}-${run.text.slice(0, 8)}`}
@@ -160,6 +135,6 @@ function Passage({ text, term }: { text: string; term: string }) {
           {run.text}
         </span>
       ))}
-    </p>
+    </span>
   );
 }

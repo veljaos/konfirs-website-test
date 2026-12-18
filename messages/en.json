@@ -255,7 +255,23 @@
     "inThisText": "In the text",
     "moreOfKind": "{count} more in this group",
     "bySense": "Found by meaning",
-    "noAnswers": "The search shows the texts Konfirs has written. It does not compose a new answer."
+    "noAnswers": "The search shows the texts Konfirs has written. It does not compose a new answer.",
+    "kinds": {
+      "tekst": "Article",
+      "pojam": "Glossary term",
+      "kalkulator": "Calculator",
+      "dokument": "Document",
+      "sifarnik": "Code list",
+      "obuka": "Training",
+      "delatnost": "Industry",
+      "strana": "Page",
+      "odgovor": "Answer"
+    },
+    "all": "All",
+    "didYouMean": "Did you mean",
+    "noResultsAsk": "Ask us",
+    "noResultsAskHint": "Write your question to us and we answer in writing, on a working day, within 24 hours.",
+    "nearest": "This is the nearest we have"
   },
   "calculators": {
     "title": "Calculators",

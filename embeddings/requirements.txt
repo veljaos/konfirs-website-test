@@ -5,3 +5,8 @@
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.9.1
 transformers==4.57.1
+
+# transformers imports it at load time, whether or not anything is fetched.
+# Pinned, because an unpinned hub client is one more thing that can change
+# the behaviour of a build.
+huggingface_hub==0.36.0

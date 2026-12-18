@@ -1,14 +1,25 @@
-# The production stack on the VPS. One file, five services, no orchestrator.
+# The production stack on the VPS. One file, seven services, no orchestrator.
 #
 # Everything the platform needs runs here: the Next application that carries
-# Payload inside it, Postgres with pgvector, Meilisearch for search, the
-# document engine that draws the PDFs, and Caddy in front doing TLS for all
-# five hosts. Umami is a separate compose file
-# because analytics going down must never take the site with it.
+# Payload inside it, Postgres with pgvector, Meilisearch for the lexical half
+# of the search, the embedding worker for the semantic half, Liro Folio for
+# the invoices and generated documents, the Akademija's own document worker
+# for the Potvrda and the Sertifikat, and Caddy in front doing TLS for all
+# five hosts. Umami is a separate compose file, because analytics going down
+# must never take the site with it.
 #
+#   docker compose --env-file ../.env config     read it back before trusting it
 #   docker compose --env-file ../.env up -d --build
 #
 # Secrets come from the .env file beside this one and are never written here.
+# Every variable the application reads is listed on `web`, so a value that is
+# set nowhere shows as empty rather than being forgotten; `src/__tests__/env.test.ts`
+# fails the build if the code reads one that neither this file nor
+# .env.example names.
+#
+# The machine wants 4 GB of memory. The embedding worker holds about 1.6 GB
+# of it once the model is loaded; the rest is Postgres, Meilisearch, Chrome
+# inside the document worker, and the application.
 
 name: konfirs
 
@@ -23,40 +34,121 @@ services:
         condition: service_healthy
       documents:
         condition: service_started
-      typst:
+      akademija-documents:
         condition: service_started
     environment:
       NODE_ENV: production
       PORT: 3000
+      # The machine the site runs on. Every date on the site is a day in
+      # Serbia, and the code says so itself, but a log that agrees with the
+      # site is easier to read.
+      TZ: Europe/Belgrade
+
+      # --- Database ---------------------------------------------------------
       DATABASE_URI: postgres://${POSTGRES_USER:-konfirs}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-konfirs}
+
+      # --- Payload and the hosts -------------------------------------------
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET}
+      PAYLOAD_PUBLIC_SERVER_URL: ${PAYLOAD_PUBLIC_SERVER_URL}
       NEXT_PUBLIC_ROOT_DOMAIN: ${NEXT_PUBLIC_ROOT_DOMAIN:-konfirs.com}
       NEXT_PUBLIC_SITE_SCHEME: https
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.konfirs.com}
+
+      # --- E-mail -----------------------------------------------------------
       RESEND_API_KEY: ${RESEND_API_KEY}
       EMAIL_FROM: ${EMAIL_FROM}
       EMAIL_REPLY_TO: ${EMAIL_REPLY_TO}
       EMAIL_OFFICE: ${EMAIL_OFFICE}
+      # The domains the provider has verified. The admin refuses a sender
+      # address on any other, so one typo cannot stop every message.
+      MAIL_VERIFIED_DOMAINS: ${MAIL_VERIFIED_DOMAINS:-konfirs.com}
+      # A development aid only: one line per outgoing message. An address is
+      # personal data, so this stays empty on the server.
+      EMAIL_LOG_FILE: ${EMAIL_LOG_FILE}
+
+      # --- Search -----------------------------------------------------------
       MEILI_HOST: http://search:7700
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
       MEILI_SEARCH_KEY: ${MEILI_SEARCH_KEY}
+      # The semantic half. Empty means the lexical half alone, and the search
+      # says nothing about the difference.
+      EMBEDDING_URL: http://embeddings:8084
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set EMBEDDING_API_KEY}
+      EMBEDDING_TIMEOUT_MS: ${EMBEDDING_TIMEOUT_MS}
+
+      # --- Analytics --------------------------------------------------------
       NEXT_PUBLIC_UMAMI_SCRIPT_URL: ${NEXT_PUBLIC_UMAMI_SCRIPT_URL}
       NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+
+      # --- Liro Business Apps ----------------------------------------------
+      # The site only links to these; Liro has its own account and its own
+      # login. While the demo URL is empty there is no demo button anywhere.
+      NEXT_PUBLIC_LIRO_APP_URL: ${NEXT_PUBLIC_LIRO_APP_URL}
+      NEXT_PUBLIC_LIRO_DEMO_URL: ${NEXT_PUBLIC_LIRO_DEMO_URL}
+
+      # --- Uploads ----------------------------------------------------------
       UPLOADS_DIR: /data/uploads
-      # The National Bank's exchange-rate service. Without these three the
-      # job logs that it is waiting; nothing else breaks.
+
+      # --- The National Bank's exchange rates -------------------------------
+      # Without these three the job logs that it is waiting; nothing breaks.
       NBS_USERNAME: ${NBS_USERNAME}
       NBS_PASSWORD: ${NBS_PASSWORD}
       NBS_LICENCE_ID: ${NBS_LICENCE_ID}
-      # The exchange-rate fetch and the monthly APR import run in this
-      # container. One machine only: set false on a standby copy.
+      # A certificate bundle for the APR host, where the system's own is not
+      # enough. Empty on a machine whose trust store already has it.
+      APR_CA_FILE: ${APR_CA_FILE}
+
+      # --- Scheduled jobs ---------------------------------------------------
+      # The exchange-rate fetch, the register import and the invoices run in
+      # this container. One machine only: set false on a standby copy.
       RUN_JOBS: ${RUN_JOBS:-true}
-      # The document engine, on the internal network only.
+
+      # --- Liro Folio: invoices and generated documents ---------------------
       LIRO_FOLIO_URL: http://documents:8080
-      LIRO_FOLIO_API_KEY: ${LIRO_FOLIO_API_KEY}
-      # Akademija's document engine, also on the internal network only.
-      AKADEMIJA_TYPST_URL: http://typst:8081
-      AKADEMIJA_TYPST_API_KEY: ${AKADEMIJA_TYPST_API_KEY}
+      LIRO_FOLIO_API_KEY: ${LIRO_FOLIO_API_KEY:?set LIRO_FOLIO_API_KEY}
+
+      # --- The Akademija's own document worker ------------------------------
+      AKADEMIJA_DOCUMENTS_URL: http://akademija-documents:8082
+      AKADEMIJA_DOCUMENTS_API_KEY: ${AKADEMIJA_DOCUMENTS_API_KEY:?set AKADEMIJA_DOCUMENTS_API_KEY}
+      # The HMAC key a document's number is made from. Set once: changing it
+      # changes every number issued from then on.
+      AKADEMIJA_NUMBER_KEY: ${AKADEMIJA_NUMBER_KEY:?set AKADEMIJA_NUMBER_KEY}
+      # The two halves of the Open Badge signing key. Without the private
+      # half a badge is still built and downloadable; it carries no proof.
+      AKADEMIJA_BADGE_KEY: ${AKADEMIJA_BADGE_KEY}
+      AKADEMIJA_BADGE_PUBLIC_KEY: ${AKADEMIJA_BADGE_PUBLIC_KEY}
+
+      # --- Video ------------------------------------------------------------
+      # Video is not served from this machine. Without these a lesson that
+      # has one cannot be published, so an unwatchable lesson never reaches a
+      # learner; everything else in a lesson works without them.
+      KONFIRS_VIDEO_PROVIDER: ${KONFIRS_VIDEO_PROVIDER}
+      BUNNY_STREAM_LIBRARY_ID: ${BUNNY_STREAM_LIBRARY_ID}
+      BUNNY_STREAM_API_KEY: ${BUNNY_STREAM_API_KEY}
+      BUNNY_STREAM_TOKEN_KEY: ${BUNNY_STREAM_TOKEN_KEY}
+      BUNNY_STREAM_CDN_HOST: ${BUNNY_STREAM_CDN_HOST}
+
+      # --- Card payments ----------------------------------------------------
+      # Empty means no provider: the card option is hidden and a private
+      # person pays by IPS QR, exactly as a firm does.
+      KONFIRS_PAYMENT_PROVIDER: ${KONFIRS_PAYMENT_PROVIDER}
+      KONFIRS_PAYMENT_MOCK_SECRET: ${KONFIRS_PAYMENT_MOCK_SECRET}
+
+      # --- Passkeys ---------------------------------------------------------
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-konfirs.com}
+      WEBAUTHN_ORIGINS: ${WEBAUTHN_ORIGINS}
+
+      # --- SEF, the system of electronic invoices ---------------------------
+      # Until the key is set, SEF is not asked, nothing is sent there, and
+      # every invoice that belongs in SEF waits visibly in the admin.
+      SEF_API_URL: ${SEF_API_URL}
+      SEF_API_KEY: ${SEF_API_KEY}
+
+      # --- Seeding ----------------------------------------------------------
+      # The seed creates and never overwrites. Left empty it makes a password
+      # up and prints it once.
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
+      SEED_EDITOR_EMAIL: ${SEED_EDITOR_EMAIL}
     volumes:
       # Uploads are the one thing on this box that cannot be rebuilt.
       - uploads:/data/uploads
@@ -96,11 +188,11 @@ services:
     expose:
       - '5432'
 
-  # The document engine. It draws every generated PDF and is reachable only
-  # from the application: no ports are published and Caddy does not proxy to
-  # it. It is built from the liro-folio checkout beside this repository,
-  # because the image is not published; set LIRO_FOLIO_PATH if it is
-  # somewhere else. It renders only under its licence (see docs/DATA-NEEDED).
+  # Liro Folio: the predračun, both invoices, and every generated document.
+  # Reachable only from the application: no ports are published and Caddy
+  # does not proxy to it. It is built from the liro-folio checkout beside
+  # this repository, because the image is not published; set LIRO_FOLIO_PATH
+  # if it is somewhere else. It renders only under its licence.
   documents:
     build:
       context: ${LIRO_FOLIO_PATH:-../../liro-folio}
@@ -127,34 +219,78 @@ services:
       retries: 5
       start_period: 20s
 
-  # Akademija's own document engine: Typst, for the Potvrda and the
-  # Sertifikat. It is separate from `documents` above on purpose: those two
-  # are typographic documents with their own design and their own signing
-  # flow, and Liro Folio does not draw them. Internal network only.
-  typst:
+  # The Akademija's own document worker: Python, Chrome pinned to the build
+  # the approved samples were drawn with, and the drawing code in documents/.
+  # It draws the Potvrda and the Sertifikat and judges the signatures eUprava
+  # puts on them. Internal network only.
+  #
+  # It needs no signature file. The tracing of Veljko's hand is private and
+  # never leaves his machine; on the server no hand is drawn at all, because
+  # what signs a document there is the qualified electronic signature, which
+  # has no picture.
+  akademija-documents:
     build:
-      context: ..
-      dockerfile: services/typst/Dockerfile
+      context: ../documents
+      dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      TYPST_API_KEYS: ${AKADEMIJA_TYPST_API_KEY:?set AKADEMIJA_TYPST_API_KEY}
+      # The worker reads several keys, separated by commas, so one can be
+      # rotated without downtime.
+      AKADEMIJA_DOCUMENTS_API_KEYS: ${AKADEMIJA_DOCUMENTS_API_KEY:?set AKADEMIJA_DOCUMENTS_API_KEY}
+      PORT: 8082
     expose:
-      - '8081'
+      - '8082'
     healthcheck:
       test:
         [
-          'CMD',
-          'node',
-          '-e',
-          "fetch('http://127.0.0.1:8081/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+          'CMD-SHELL',
+          'python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen(''http://127.0.0.1:8082/health'', timeout=4).status == 200 else 1)"',
         ]
       interval: 30s
-      timeout: 5s
+      timeout: 10s
       retries: 5
-      start_period: 20s
+      start_period: 30s
+
+  # The semantic half of the search: bge-m3 on the CPU, with the model baked
+  # into the image at a pinned revision. It holds about 1.6 GB once loaded,
+  # and a little under 2 GB while loading, which is what the limit allows for.
+  # Internal network only.
+  embeddings:
+    build:
+      context: ../embeddings
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      EMBEDDING_API_KEYS: ${EMBEDDING_API_KEY:?set EMBEDDING_API_KEY}
+      PORT: 8084
+      # One core's worth of threads by default. More does not make a single
+      # query much faster and does take memory away from everything else.
+      EMBEDDING_THREADS: ${EMBEDDING_THREADS:-4}
+    deploy:
+      resources:
+        limits:
+          memory: 2600M
+        reservations:
+          memory: 1800M
+    expose:
+      - '8084'
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen(''http://127.0.0.1:8084/healthz'', timeout=4).status == 200 else 1)"',
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      # The model takes the better part of a minute to load from cold.
+      start_period: 120s
 
   search:
-    image: getmeili/meilisearch:v1.60
+    # An exact tag, not a floating one: a search that changes its answers
+    # because an image moved is a search nobody can debug. This is the
+    # version the suite is run against.
+    image: getmeili/meilisearch:v1.60.2
     restart: unless-stopped
     environment:
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY}

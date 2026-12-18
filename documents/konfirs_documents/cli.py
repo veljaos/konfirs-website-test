@@ -8,14 +8,22 @@
 
 A golden is a Chrome screenshot at device scale factor 2, taken by the same
 code that renders a real document, with the obviously fake signature. The
-real signature never goes near this repository.
+real signature never goes near this repository, and the server draws no
+signature at all.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# The samples carry a drawn signature so that the approved look can be
+# compared pixel by pixel. The server draws none at all: what signs a
+# document there is the qualified electronic signature, which has no
+# picture, and the real tracing of Veljko's hand is never on the server.
+os.environ.setdefault("KONFIRS_FAKE_SIGNATURE", "1")
 
 import documents  # noqa: E402
 import render as render_module  # noqa: E402

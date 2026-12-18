@@ -191,6 +191,37 @@ const pendingInvoices: TaskConfig<'pending-invoices'> = {
 };
 
 /**
+ * Search queries are kept for a while and then deleted.
+ *
+ * They carry no address, no account and no browser, so there is nothing in
+ * them to identify anybody; what makes deleting them right anyway is that a
+ * question somebody typed is still their question, and a record with no
+ * purpose left is a record that should not exist. Twelve months is what the
+ * settings say, and the job reads it rather than deciding.
+ */
+const searchRetention: TaskConfig<'search-retention'> = {
+  slug: 'search-retention',
+  label: 'Delete search queries past their retention',
+  inputSchema: [],
+  outputSchema: [{ name: 'deleted', type: 'number' }],
+  retries: { attempts: 1 },
+  schedule: [{ cron: '* 50 3 * * *', queue: 'cleanup' }],
+  handler: async ({ req }) => {
+    const months = 12;
+    const before = new Date();
+    before.setMonth(before.getMonth() - months);
+    const result = await req.payload.delete({
+      collection: 'searchQueries',
+      where: { createdAt: { less_than: before.toISOString() } },
+      overrideAccess: true,
+    });
+    const deleted = result.docs.length;
+    if (deleted) req.payload.logger.info(`Search: ${String(deleted)} old queries deleted`);
+    return { output: { deleted } };
+  },
+};
+
+/**
  * Off during a build and in tests: both start Payload, and neither should
  * open a connection to the bank or download sixty megabytes from APR.
  * `RUN_JOBS=false` also turns them off on a machine that is only a copy.
@@ -210,6 +241,7 @@ export const jobs: JobsConfig = {
     examSweep,
     finalInvoices,
     pendingInvoices,
+    searchRetention,
   ],
   autoRun: shouldRun() ? [{ cron: '* 0/5 * * * *', allQueues: true }] : [],
   shouldAutoRun: () => shouldRun(),

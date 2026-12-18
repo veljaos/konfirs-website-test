@@ -6,7 +6,10 @@ signature, and an invisible qualified e-signature: no signature box.
 import os
 from pathlib import Path as _P
 ASSETS = _P(__file__).resolve().parent.parent / "assets"
-# The real signature is private: set KONFIRS_SIGNATURE_SVG to its path. Tests use a fake one.
+# The traced hand is private and optional: set KONFIRS_SIGNATURE_SVG to its
+# path on a machine drawing the samples. Production sets nothing, and then no
+# hand is drawn at all: what signs the document there is the qualified
+# electronic signature, which has no picture.
 SIGNATURE = _P(os.environ.get("KONFIRS_SIGNATURE_SVG", _P(__file__).resolve().parents[2] / "private" / "assets" / "potpis.svg"))
 import hashlib
 import math
@@ -145,7 +148,13 @@ def certificate_html(data, lang="sr-Latn"):
     s.append(f'<rect x="{SX}" y="166.4" width="50" height="0.2" fill="{K}"/>')
     s.append(T(SX, 170.6, L["signer"], 3.2, F, K, 600))
     s.append(T(SX, 174.4, L["role"], 2.6, F, GREY, 400))
-    s.append(signature(SX, 50, 166.4, dx=-6, path=data.get("signature")))
+    # The drawing of a hand is optional, and on the server there is none.
+    # The signature that counts is the qualified electronic one, which is
+    # invisible, and the real tracing of Veljko's hand is private: it is
+    # never in this repository and never on the server. It is set only on a
+    # machine drawing the approved samples.
+    if data.get("signature"):
+        s.append(signature(SX, 50, 166.4, dx=-6, path=data["signature"]))
     s.append(f'<rect x="{X0}" y="181" width="168" height="0.3" fill="{K}"/>')
     s.append(micro_line(X0, 185, 168, 0.5, INK, text=L["note"]))
     s.append(T(X0, 190.5, L["verify"],

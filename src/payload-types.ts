@@ -116,6 +116,9 @@ export interface Config {
     holidays: Holiday;
     redirects: Redirect;
     searchQuestions: SearchQuestion;
+    searchSynonyms: SearchSynonym;
+    searchQueries: SearchQuery;
+    searchPins: SearchPin;
     documentUses: Documentus;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -174,6 +177,9 @@ export interface Config {
     holidays: HolidaysSelect<false> | HolidaysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     searchQuestions: SearchQuestionsSelect<false> | SearchQuestionsSelect<true>;
+    searchSynonyms: SearchSynonymsSelect<false> | SearchSynonymsSelect<true>;
+    searchQueries: SearchQueriesSelect<false> | SearchQueriesSelect<true>;
+    searchPins: SearchPinsSelect<false> | SearchPinsSelect<true>;
     documentUses: DocumentUsesSelect<false> | DocumentUsesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -216,6 +222,7 @@ export interface Config {
       'exam-sweep': TaskExamSweep;
       'final-invoices': TaskFinalInvoices;
       'pending-invoices': TaskPendingInvoices;
+      'search-retention': TaskSearchRetention;
       inline: {
         input: unknown;
         output: unknown;
@@ -1443,11 +1450,7 @@ export interface Document {
    */
   engineType?: string | null;
   /**
-   * Broj koji se štampa u podnožju, na primer OD-2027-0001.
-   */
-  engineNumber?: string | null;
-  /**
-   * Akt, odluka i dopis nose i jedno i drugo. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.
+   * Akt, odluka i dopis nose i jedno i drugo, i tada se posetiocu dodaju pitanja za zaglavlje: naziv njegove firme, sedište, matični broj, PIB, broj i datum. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.
    */
   engineLetterhead?: boolean | null;
   /**
@@ -3827,6 +3830,79 @@ export interface SearchQuestion {
   createdAt: string;
 }
 /**
+ * Reči koje znače isto. Kad neko traži jednu, pretraga nalazi i ostale. Važi odmah posle čuvanja, bez objavljivanja sajta.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchSynonyms".
+ */
+export interface SearchSynonym {
+  id: number;
+  /**
+   * Ono što posetilac otkuca, na primer „plata“.
+   */
+  term: string;
+  /**
+   * Jedna po redu, ili razdvojene zarezom. Na primer: zarada, zarade. Može i izraz od više reči.
+   */
+  synonyms: string;
+  /**
+   * Uključeno: ko traži „zarada“ nalazi i „plata“. Isključeno: samo prvi smer, što odgovara skraćenici.
+   */
+  both?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Upiti bez ijednog podatka o tome ko ih je otkucao. Čuvaju se dok ne isteknu, pa se brišu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchQueries".
+ */
+export interface SearchQuery {
+  id: number;
+  query: string;
+  /**
+   * Bez velikih slova, bez kvačica, oba pisma svedena na latinicu.
+   */
+  normalized?: string | null;
+  results: number;
+  site?: string | null;
+  locale?: string | null;
+  /**
+   * Prazno znači da niko nije otvorio nijedan rezultat.
+   */
+  clickedPath?: string | null;
+  clickedPosition?: number | null;
+  clickedKind?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Za upit koji ima jedan tačan odgovor. Ta strana ide na prvo mesto, bez obzira na to kako je rangirana.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchPins".
+ */
+export interface SearchPin {
+  id: number;
+  /**
+   * Poredi se sveden: velika slova i kvačice ne menjaju ništa.
+   */
+  query: string;
+  /**
+   * Na primer /baza-znanja/prag-za-pdv.
+   */
+  path: string;
+  title: string;
+  excerpt?: string | null;
+  /**
+   * Na kom hostu se ta strana čita.
+   */
+  site?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Brojanje besplatnih dokumenata. Ne sadrži ništa što je posetilac upisao u formu.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3923,7 +3999,8 @@ export interface PayloadJob {
           | 'proctor-cleanup'
           | 'exam-sweep'
           | 'final-invoices'
-          | 'pending-invoices';
+          | 'pending-invoices'
+          | 'search-retention';
         taskID: string;
         input?:
           | {
@@ -3965,6 +4042,7 @@ export interface PayloadJob {
         | 'exam-sweep'
         | 'final-invoices'
         | 'pending-invoices'
+        | 'search-retention'
       )
     | null;
   queue?: string | null;
@@ -4184,6 +4262,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'searchQuestions';
         value: number | SearchQuestion;
+      } | null)
+    | ({
+        relationTo: 'searchSynonyms';
+        value: number | SearchSynonym;
+      } | null)
+    | ({
+        relationTo: 'searchQueries';
+        value: number | SearchQuery;
+      } | null)
+    | ({
+        relationTo: 'searchPins';
+        value: number | SearchPin;
       } | null)
     | ({
         relationTo: 'documentUses';
@@ -5138,7 +5228,6 @@ export interface DocumentsSelect<T extends boolean = true> {
         id?: T;
       };
   engineType?: T;
-  engineNumber?: T;
   engineLetterhead?: T;
   engineFields?:
     | T
@@ -6377,6 +6466,46 @@ export interface SearchQuestionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchSynonyms_select".
+ */
+export interface SearchSynonymsSelect<T extends boolean = true> {
+  term?: T;
+  synonyms?: T;
+  both?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchQueries_select".
+ */
+export interface SearchQueriesSelect<T extends boolean = true> {
+  query?: T;
+  normalized?: T;
+  results?: T;
+  site?: T;
+  locale?: T;
+  clickedPath?: T;
+  clickedPosition?: T;
+  clickedKind?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchPins_select".
+ */
+export interface SearchPinsSelect<T extends boolean = true> {
+  query?: T;
+  path?: T;
+  title?: T;
+  excerpt?: T;
+  site?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documentUses_select".
  */
 export interface DocumentUsesSelect<T extends boolean = true> {
@@ -6885,6 +7014,14 @@ export interface DocumentSetting {
    * Rečenica koju posetilac vidi umesto forme.
    */
   lockedMessage: string;
+  /**
+   * Jedan mali red u dnu dokumenta. Dokument pripada firmi koja ga pravi, pa u njemu nema ni našeg PIB-a ni matičnog broja, samo ovaj red. Isključite ga ako ne želite ni njega.
+   */
+  footerShow?: boolean | null;
+  /**
+   * Kratko. Bez adresa, PIB-a i matičnog broja.
+   */
+  footerLine?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7133,6 +7270,8 @@ export interface DocumentSettingsSelect<T extends boolean = true> {
   windowDays?: T;
   unlockedBy?: T;
   lockedMessage?: T;
+  footerShow?: T;
+  footerLine?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -7226,6 +7365,16 @@ export interface TaskPendingInvoices {
     sent?: number | null;
     waiting?: number | null;
     failed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSearch-retention".
+ */
+export interface TaskSearchRetention {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
   };
 }
 /**

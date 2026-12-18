@@ -255,7 +255,23 @@
     "inThisText": "U tekstu",
     "moreOfKind": "Još {count} u ovoj grupi",
     "bySense": "Nađeno po smislu",
-    "noAnswers": "Pretraga pokazuje tekstove koje je Konfirs napisao. Ne sastavlja nov odgovor."
+    "noAnswers": "Pretraga pokazuje tekstove koje je Konfirs napisao. Ne sastavlja nov odgovor.",
+    "kinds": {
+      "tekst": "Tekst",
+      "pojam": "Pojam iz rečnika",
+      "kalkulator": "Kalkulator",
+      "dokument": "Dokument",
+      "sifarnik": "Šifarnik",
+      "obuka": "Obuka",
+      "delatnost": "Delatnost",
+      "strana": "Strana",
+      "odgovor": "Odgovor"
+    },
+    "all": "Sve",
+    "didYouMean": "Da li ste mislili",
+    "noResultsAsk": "Pitajte nas",
+    "noResultsAskHint": "Napišite nam pitanje i odgovaramo pisano, radnim danom u roku od 24 sata.",
+    "nearest": "Ovo je najbliže što imamo"
   },
   "calculators": {
     "title": "Kalkulatori",

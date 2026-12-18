@@ -2,7 +2,12 @@ import { getPayload } from 'payload';
 import type { Payload } from 'payload';
 import config from '@payload-config';
 import { buildDocuments, type SearchDocument } from '../src/lib/search/documents';
-import { meiliConfigured, replaceAll } from '../src/lib/search/meili';
+import {
+  meiliConfigured,
+  replaceAll,
+  synonymsFrom,
+  SEEDED_SYNONYMS,
+} from '../src/lib/search/meili';
 import { chunksOf } from '../src/lib/search/chunks';
 import { BATCH, embedTexts, embeddingsConfigured } from '../src/lib/search/embed';
 import { clearChunks, countChunks, vectorsReady, writeChunks } from '../src/lib/search/vectors';
@@ -40,7 +45,7 @@ async function main(): Promise<void> {
     console.log('\n  MEILI_HOST is not set, so there is no lexical index to fill.');
     console.log('  Search still works: it falls back to the database.');
   } else {
-    const written = await replaceAll(documents);
+    const written = await replaceAll(documents, await synonyms(payload));
     if (written === null) {
       console.log('\n  MEILI_MASTER_KEY is not set, so nothing could be written.');
     } else {
@@ -50,6 +55,27 @@ async function main(): Promise<void> {
 
   await embedAll(payload, documents);
   console.log('');
+}
+
+/**
+ * The synonyms as Veljko has them, with the seeded list behind them.
+ *
+ * An empty collection means a database nobody has edited yet, not a
+ * decision that there should be no synonyms, so the built-in list stands
+ * until the first row is written.
+ */
+async function synonyms(payload: Payload): Promise<Record<string, string[]>> {
+  const found = await payload
+    .find({
+      collection: 'searchSynonyms' as never,
+      limit: 500,
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+    })
+    .catch(() => null);
+  const rows = (found?.docs ?? []) as { term?: unknown; synonyms?: unknown; both?: unknown }[];
+  return rows.length ? synonymsFrom(rows) : SEEDED_SYNONYMS;
 }
 
 /**

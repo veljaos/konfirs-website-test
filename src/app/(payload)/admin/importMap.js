@@ -40,12 +40,14 @@ import { RowFilter as RowFilter_c16453baf11ed7d500617da8967680d7 } from '@/paylo
 import { DeadlineRow as DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { ReportsLink as ReportsLink_c9629f6b29506047c4b284e2906480b1 } from '@/payload/views/reports-link'
 import { ReviewLink as ReviewLink_4a8b63d15cc1570db791219ec835e92d } from '@/payload/views/review-link'
+import { QueriesLink as QueriesLink_93ec159600e7552a2f3fa42447a2a04d } from '@/payload/views/queries-link'
 import { SefLink as SefLink_26dd473810c9a0e96bb6c7b7149fb745 } from '@/payload/views/sef-link'
 import { SigningLink as SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08 } from '@/payload/views/signing-link'
 import { StatementLink as StatementLink_152c9911bce44596a233d01923bd47df } from '@/payload/views/statement-link'
 import { ValuesLink as ValuesLink_b42e9715c75e698de73a3ea06cb16eb3 } from '@/payload/views/values-link'
 import { default as default_d8c9a0d6d8eadf86e3c50cad23ee2cf9 } from '@/payload/views/reports'
 import { default as default_929586404e55e32973ace73afc1dca29 } from '@/payload/views/review'
+import { default as default_3df980179663f2faeca81059041ba8a5 } from '@/payload/views/queries'
 import { default as default_833d31420f82d1474c7bf07368cfce39 } from '@/payload/views/sef'
 import { default as default_9255bbe203c3424b3b3b6c326c6ac2f9 } from '@/payload/views/signing'
 import { default as default_c4e659bfc91ba93e699c955eb92da39d } from '@/payload/views/statement'
@@ -96,12 +98,14 @@ export const importMap = {
   "@/payload/components/row-label#DeadlineRow": DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/views/reports-link#ReportsLink": ReportsLink_c9629f6b29506047c4b284e2906480b1,
   "@/payload/views/review-link#ReviewLink": ReviewLink_4a8b63d15cc1570db791219ec835e92d,
+  "@/payload/views/queries-link#QueriesLink": QueriesLink_93ec159600e7552a2f3fa42447a2a04d,
   "@/payload/views/sef-link#SefLink": SefLink_26dd473810c9a0e96bb6c7b7149fb745,
   "@/payload/views/signing-link#SigningLink": SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08,
   "@/payload/views/statement-link#StatementLink": StatementLink_152c9911bce44596a233d01923bd47df,
   "@/payload/views/values-link#ValuesLink": ValuesLink_b42e9715c75e698de73a3ea06cb16eb3,
   "@/payload/views/reports#default": default_d8c9a0d6d8eadf86e3c50cad23ee2cf9,
   "@/payload/views/review#default": default_929586404e55e32973ace73afc1dca29,
+  "@/payload/views/queries#default": default_3df980179663f2faeca81059041ba8a5,
   "@/payload/views/sef#default": default_833d31420f82d1474c7bf07368cfce39,
   "@/payload/views/signing#default": default_9255bbe203c3424b3b3b6c326c6ac2f9,
   "@/payload/views/statement#default": default_c4e659bfc91ba93e699c955eb92da39d,

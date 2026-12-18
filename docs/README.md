@@ -98,7 +98,7 @@ query, which is slower and unforgiving about spelling, so start one while
 working on search:
 
 ```bash
-docker run -p 7700:7700 -e MEILI_MASTER_KEY=dev getmeili/meilisearch:v1.60
+docker run -p 7700:7700 -e MEILI_MASTER_KEY=dev getmeili/meilisearch:v1.60.2
 ```
 
 Then put `MEILI_HOST` and `MEILI_MASTER_KEY` in `.env` and run

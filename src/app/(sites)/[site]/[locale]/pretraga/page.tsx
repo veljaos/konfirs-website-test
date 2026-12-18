@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { PageHeading } from '@/components/content/page-heading';
-import { SearchBox } from '@/components/search/search-box';
-import { SearchResults, groupHits } from '@/components/search/results';
+import { SearchFilters } from '@/components/search/filters';
+import { SearchResults } from '@/components/search/results';
+import { SearchTypeahead } from '@/components/search/typeahead';
 import { canAccess } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
 import { isLocale } from '@/lib/i18n/locales';
@@ -11,8 +12,10 @@ import { localePath } from '@/lib/i18n/paths';
 import { payloadClient } from '@/lib/payload/client';
 import { requireRoute } from '@/lib/routes';
 import { hybridSearch, type HybridHit } from '@/lib/search/hybrid';
+import { logSearch } from '@/lib/search/log';
+import { yearIn } from '@/lib/search/serbian';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { isSiteKey } from '@/lib/site';
+import { isSiteKey, SITE_KEYS, siteOrigin } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,13 +49,40 @@ export default async function SearchPage({
 
   const query = await searchParams;
   const term = typeof query.q === 'string' ? query.q : '';
+  const kind = typeof query.vrsta === 'string' ? query.vrsta : undefined;
+  // A year in the question narrows the answer: "prag za PDV 2027" is about
+  // 2027, and the content that names another year is not the answer.
+  const year = yearIn(term) ?? undefined;
 
   const t = await getTranslations('search');
 
   const payload = await payloadClient();
   const viewer = await currentViewer();
 
-  const answer = term.trim() ? await hybridSearch(payload, term, { site, locale }) : null;
+  const answer = term.trim()
+    ? await hybridSearch(payload, term, { site, locale, kind, year })
+    : null;
+
+  // What was asked and how many answers came back, with nothing at all
+  // about who asked. See lib/search/log.ts.
+  const searchId = answer
+    ? await logSearch(payload, {
+        query: term,
+        results: answer.hits.length,
+        site,
+        locale,
+      })
+    : null;
+
+  const base = localePath('/pretraga', locale);
+  const filterHref = (value?: string) => {
+    const params = new URLSearchParams({ q: term });
+    if (value) params.set('vrsta', value);
+    return `${base}?${params.toString()}`;
+  };
+
+  const kindLabel = (one: string) => (t.has(`kinds.${one}`) ? t(`kinds.${one}`) : one);
+  const origins = Object.fromEntries(SITE_KEYS.map((one) => [one, siteOrigin(one)]));
 
   return (
     <div className="section">
@@ -60,50 +90,86 @@ export default async function SearchPage({
         <PageHeading>{t('title')}</PageHeading>
         <p className="measure text-ink-body mt-3">{t('ask')}</p>
 
-        <SearchBox
-          action={localePath('/pretraga', locale)}
+        <SearchTypeahead
+          action={base}
           term={term}
+          locale={locale}
           label={t('placeholder')}
           placeholder={t('placeholder')}
           submit={t('submit')}
+          kindLabels={Object.fromEntries(
+            Object.keys(answer?.counts ?? {}).map((one) => [one, kindLabel(one)]),
+          )}
+          originOf={origins}
           autoFocus
           className="mt-6"
         />
 
         {answer ? (
-          answer.hits.length === 0 ? (
-            <div className="measure mt-10">
-              <p>{t('noResults', { query: term })}</p>
-              <p className="text-ink-body mt-2">{t('noResultsHint')}</p>
-            </div>
-          ) : (
-            <>
-              <p className="text-ink-body mt-10">{t('resultCount', { count: answer.total })}</p>
-              <SearchResults
-                groups={groupHits(answer.hits)}
-                term={term}
-                locale={locale}
-                site={site}
-                labels={{
-                  kind: (collection) => kindLabel(t, collection),
-                  locked: (hit) => lockedLabel(t, hit, viewer),
-                  bySense: t('bySense'),
-                }}
-              />
-              <p className="text-ink-muted measure mt-10 text-sm">{t('noAnswers')}</p>
-            </>
-          )
+          <>
+            {answer.didYouMean ? (
+              <p className="text-ink-body mt-6">
+                {t('didYouMean')}{' '}
+                <a
+                  href={`${base}?q=${encodeURIComponent(answer.didYouMean)}`}
+                  className="text-accent-text font-medium underline underline-offset-4"
+                >
+                  {answer.didYouMean}
+                </a>
+                ?
+              </p>
+            ) : null}
+
+            {answer.hits.length === 0 ? (
+              <div className="measure mt-8">
+                <p>{t('noResults', { query: term })}</p>
+                <p className="text-ink-body mt-2">{t('noResultsHint')}</p>
+                {/* Never a dead end: the question goes straight into the
+                    enquiry form, so a reader who found nothing has
+                    somewhere to go that is not the back button. */}
+                <p className="mt-6">
+                  <a
+                    href={`${localePath('/kontakt', locale)}?pitanje=${encodeURIComponent(term)}`}
+                    className="bg-accent text-accent-ink inline-flex min-h-12 items-center rounded-[var(--radius)] px-6 font-medium"
+                  >
+                    {t('noResultsAsk')}
+                  </a>
+                </p>
+                <p className="text-ink-muted mt-3 text-sm">{t('noResultsAskHint')}</p>
+              </div>
+            ) : (
+              <>
+                <SearchFilters
+                  counts={answer.counts}
+                  current={kind}
+                  href={filterHref}
+                  labels={kindLabel}
+                  allLabel={t('all')}
+                  total={answer.total}
+                />
+                <p className="text-ink-body mt-6 text-sm">
+                  {t('resultCount', { count: answer.total })}
+                </p>
+                <SearchResults
+                  hits={answer.hits}
+                  term={term}
+                  locale={locale}
+                  site={site}
+                  searchId={searchId}
+                  labels={{
+                    kind: kindLabel,
+                    locked: (hit) => lockedLabel(t, hit, viewer),
+                    bySense: t('bySense'),
+                  }}
+                />
+                <p className="text-ink-muted measure mt-10 text-sm">{t('noAnswers')}</p>
+              </>
+            )}
+          </>
         ) : null}
       </div>
     </div>
   );
-}
-
-/** The name of a kind, or the kind's own key where nobody has named it. */
-function kindLabel(t: Awaited<ReturnType<typeof getTranslations>>, collection: string): string {
-  const key = `types.${collection}`;
-  const label = t.has(key) ? t(key) : '';
-  return label || t('groupOther');
 }
 
 function lockedLabel(

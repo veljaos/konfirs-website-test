@@ -3,18 +3,27 @@ import type { AccessLevel } from '@/lib/access';
 import type { Locale } from '@/lib/i18n/locales';
 import { serves } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
-import { SOURCES, documentId, type SearchDocument } from './documents';
+import { KINDS, SOURCES, documentId, type SearchDocument } from './documents';
 import { INDEX, searchClient } from './meili';
+import { fold, lexicalQuery, stemField, yearIn } from './serbian';
 
 export interface SearchHit {
   id: string;
   collection: string;
+  /** What it is, in the reader's words: tekst, pojam, kalkulator. */
+  kind: string;
   /** Which host it is read on. Znanje is spread across several. */
   site: SiteKey;
   title: string;
+  /** The heading of the section the words were found in. */
+  heading?: string;
   excerpt: string;
+  /** The section's own text, for the passage under the title. */
+  body?: string;
   path: string;
   access: AccessLevel;
+  /** True when Veljko named this page as the answer to this question. */
+  pinned?: boolean;
 }
 
 export interface SearchAnswer {
@@ -22,6 +31,10 @@ export interface SearchAnswer {
   total: number;
   /** Which of the two found them. Shown to nobody; logged and tested. */
   engine: 'meilisearch' | 'database';
+  /** How many of each kind there are, for the filter pills. */
+  counts: Record<string, number>;
+  /** A spelling the index does know, when this one found little. */
+  didYouMean?: string | null;
 }
 
 export interface SearchOptions {
@@ -37,6 +50,12 @@ export interface SearchOptions {
   sites?: SiteKey[];
   locale: Locale;
   limit?: number;
+  /** Only this kind of thing: tekst, pojam, kalkulator, dokument, obuka. */
+  kind?: string;
+  /** Only content about this year. */
+  year?: number;
+  /** Off for typeahead, where a second query would cost more than it buys. */
+  suggest?: boolean;
 }
 
 /** Every host, unless the caller named some. */
@@ -61,12 +80,60 @@ export async function search(
 ): Promise<SearchAnswer> {
   const query = term.trim();
   const limit = options.limit ?? 30;
-  if (query.length < 2) return { hits: [], total: 0, engine: 'database' };
+  if (query.length < 2) {
+    return { hits: [], total: 0, engine: 'database', counts: {} };
+  }
 
   const fromIndex = await fromMeili(query, options, limit);
-  if (fromIndex) return fromIndex;
+  const answer = fromIndex ?? (await fromDatabase(payload, query, options, limit));
 
-  return fromDatabase(payload, query, options, limit);
+  // A page Veljko has named as the answer goes first, whatever the ranking
+  // said. It is removed from the rest of the list, so it is not there twice.
+  const pinned = await pinnedFor(payload, query, options);
+  if (pinned) {
+    answer.hits = [pinned, ...answer.hits.filter((hit) => hit.path !== pinned.path)];
+  }
+
+  return answer;
+}
+
+/** The page named as the answer to this question, if there is one. */
+async function pinnedFor(
+  payload: Payload,
+  query: string,
+  options: SearchOptions,
+): Promise<SearchHit | null> {
+  const needle = fold(query);
+  const found = await payload
+    .find({
+      collection: 'searchPins' as never,
+      limit: 200,
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+    })
+    .catch(() => null);
+  if (!found) return null;
+
+  const sites = sitesOf(options);
+  for (const raw of found.docs) {
+    const row = raw as Record<string, unknown>;
+    if (fold(String(row.query ?? '')) !== needle) continue;
+    const site = String(row.site ?? 'www') as SiteKey;
+    if (!sites.includes(site)) continue;
+    return {
+      id: `pin_${String(row.id)}`,
+      collection: 'pins',
+      kind: 'odgovor',
+      site,
+      title: String(row.title ?? ''),
+      excerpt: String(row.excerpt ?? ''),
+      path: String(row.path ?? ''),
+      access: 'public',
+      pinned: true,
+    };
+  }
+  return null;
 }
 
 async function fromMeili(
@@ -77,22 +144,105 @@ async function fromMeili(
   const client = searchClient();
   if (!client) return null;
 
+  const sites = sitesOf(options);
+  const filters = [`site IN [${sites.join(', ')}]`, `locale = ${options.locale}`];
+  if (options.kind) filters.push(`kind = ${options.kind}`);
+  if (options.year) filters.push(`year = ${String(options.year)}`);
+
+  /**
+   * What is actually sent to the index.
+   *
+   * The question's scaffolding is dropped — "šta", "da li", "koliko" pull
+   * common documents up and say nothing about the subject — and the stems
+   * of what is left are added, so a reader who types "poreza" finds a title
+   * that says "porez". The original words are kept in front of the stems,
+   * because `attribute` ranking reads the order and an exact word should
+   * still win.
+   */
+  const lexical = lexicalQuery(query);
+  const stemmed = stemField(lexical);
+
   try {
-    const sites = sitesOf(options);
-    const result = await client.index(INDEX).search(query, {
-      limit,
-      // People type questions, and a question's rarest word is its subject.
-      // Meilisearch's default drops words from the end when it cannot match
-      // them all, which for "šta znači amortizacija" drops "amortizacija"
-      // and keeps "znači": the one word that matters, thrown away first.
-      // "frequency" drops the commonest word instead.
-      matchingStrategy: 'frequency',
-      filter: [`site IN [${sites.join(', ')}]`, `locale = ${options.locale}`],
-      attributesToRetrieve: ['id', 'collection', 'site', 'title', 'excerpt', 'path', 'access'],
+    /**
+     * Two searches, not one, merged by rank.
+     *
+     * The first is the words as typed, which is what should win when the
+     * reader's word is the page's word. The second is their stems, which is
+     * what finds "porez" when somebody typed "porezima". Sending both as one
+     * string was tried and is worse: the two sets of terms compete inside
+     * one `words` score, so a page matching half the words and none of the
+     * stems ranks like a page matching half of each.
+     *
+     * Merging two ranked lists is the same reciprocal-rank fusion the
+     * hybrid search uses, for the same reason: it needs no comparable
+     * scores, only an order from each side.
+     */
+    const { results } = await client.multiSearch({
+      queries: [
+        {
+          indexUid: INDEX,
+          q: lexical,
+          limit: limit * 2,
+          matchingStrategy: 'frequency',
+          filter: filters,
+          facets: ['kind'],
+          attributesToRetrieve: RETRIEVE,
+        },
+        ...(stemmed && stemmed !== lexical
+          ? [
+              {
+                indexUid: INDEX,
+                q: stemmed,
+                limit: limit * 2,
+                matchingStrategy: 'frequency' as const,
+                filter: filters,
+                attributesToRetrieve: RETRIEVE,
+              },
+            ]
+          : []),
+      ],
     });
 
-    const hits = (result.hits as unknown as SearchDocument[]).map(toHit);
-    return { hits, total: result.estimatedTotalHits ?? hits.length, engine: 'meilisearch' };
+    const result = results[0];
+    if (!result) return null;
+    const merged = fuse(
+      (result.hits as unknown as SearchDocument[]).map(toHit),
+      ((results[1]?.hits ?? []) as unknown as SearchDocument[]).map(toHit),
+      limit,
+    );
+    const hits = merged;
+    const counts = (result.facetDistribution?.kind ?? {}) as Record<string, number>;
+    const answer: SearchAnswer = {
+      hits,
+      total: result.estimatedTotalHits ?? hits.length,
+      engine: 'meilisearch',
+      counts,
+    };
+
+    // Little or nothing found: offer a spelling the index does know, and
+    // run it, so the reader sees results rather than an apology.
+    if (options.suggest !== false && hits.length < 3) {
+      const better = await suggest(client, query, filters);
+      if (better && better !== lexical) {
+        answer.didYouMean = better;
+        if (hits.length === 0) {
+          const second = await client.index(INDEX).search(better, {
+            limit,
+            matchingStrategy: 'frequency',
+            filter: filters,
+            facets: ['kind'],
+          });
+          const more = (second.hits as unknown as SearchDocument[]).map(toHit);
+          if (more.length) {
+            answer.hits = more;
+            answer.total = second.estimatedTotalHits ?? more.length;
+            answer.counts = (second.facetDistribution?.kind ?? {}) as Record<string, number>;
+          }
+        }
+      }
+    }
+
+    return answer;
   } catch (error) {
     console.warn(
       `Search: Meilisearch did not answer, falling back to the database. ${
@@ -101,6 +251,111 @@ async function fromMeili(
     );
     return null;
   }
+}
+
+/** The fields a result needs, named once. */
+const RETRIEVE = [
+  'id',
+  'collection',
+  'kind',
+  'site',
+  'title',
+  'heading',
+  'excerpt',
+  'body',
+  'path',
+  'access',
+];
+
+/** How much weight a rank one place further down carries. */
+const K = 60;
+
+/**
+ * Two ranked lists into one, by reciprocal rank.
+ *
+ * Neither list's scores mean anything next to the other's, so only the
+ * order is used. The words list weighs more than the stems list, because a
+ * page that uses the reader's own word is a better answer than one that
+ * merely shares a root with it.
+ */
+function fuse(words: SearchHit[], stemsList: SearchHit[], limit: number): SearchHit[] {
+  const scored = new Map<string, { hit: SearchHit; score: number }>();
+  words.forEach((hit, index) => {
+    scored.set(hit.id, { hit, score: 1.2 / (K + index + 1) });
+  });
+  stemsList.forEach((hit, index) => {
+    const found = scored.get(hit.id);
+    const add = 0.8 / (K + index + 1);
+    if (found) found.score += add;
+    else scored.set(hit.id, { hit, score: add });
+  });
+  return [...scored.values()]
+    .sort((one, two) => two.score - one.score)
+    .slice(0, limit)
+    .map((one) => one.hit);
+}
+
+/**
+ * "Da li ste mislili": a spelling the index does know.
+ *
+ * Rather than keeping a dictionary of our own, each word of the query is
+ * asked of the index on its own, with typo tolerance doing the work it
+ * already does, and the best title it finds supplies the correction. It
+ * costs one query, it needs nothing to be built or kept in step with the
+ * content, and it can only ever suggest words that are really in there.
+ */
+async function suggest(
+  client: NonNullable<ReturnType<typeof searchClient>>,
+  query: string,
+  filters: string[],
+): Promise<string | null> {
+  const words = lexicalQuery(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return null;
+
+  const corrected: string[] = [];
+  let changed = false;
+
+  for (const word of words) {
+    if (word.length < 5) {
+      corrected.push(word);
+      continue;
+    }
+    const result = await client
+      .index(INDEX)
+      .search(word, { limit: 1, filter: filters, attributesToRetrieve: ['title'] })
+      .catch(() => null);
+    const title = (result?.hits?.[0] as { title?: string } | undefined)?.title ?? '';
+    const near = fold(title)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((one) => one.length >= 4)
+      .find((one) => one !== word && distance(one, word) <= 2);
+    if (near) {
+      corrected.push(near);
+      changed = true;
+      continue;
+    }
+    corrected.push(word);
+  }
+
+  return changed ? corrected.join(' ') : null;
+}
+
+/** Levenshtein, capped: anything past the cap is simply "too far". */
+function distance(a: string, b: string, cap = 3): number {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let previous = Array.from({ length: b.length + 1 }, (_value, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(
+        (previous[j] ?? 0) + 1,
+        (current[j - 1] ?? 0) + 1,
+        (previous[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length] ?? cap + 1;
 }
 
 async function fromDatabase(
@@ -148,6 +403,7 @@ async function fromDatabase(
       hits.push({
         id: documentId(source.collection, row.id as string | number, options.locale),
         collection: source.collection,
+        kind: KINDS[source.collection] ?? source.collection,
         site,
         title,
         excerpt:
@@ -165,7 +421,10 @@ async function fromDatabase(
   const needle = query.toLocaleLowerCase('sr-RS');
   hits.sort((a, b) => score(b, needle) - score(a, needle));
 
-  return { hits: hits.slice(0, limit), total: hits.length, engine: 'database' };
+  const counts: Record<string, number> = {};
+  for (const hit of hits) counts[hit.kind] = (counts[hit.kind] ?? 0) + 1;
+
+  return { hits: hits.slice(0, limit), total: hits.length, engine: 'database', counts };
 }
 
 function score(hit: SearchHit, needle: string): number {
@@ -180,10 +439,18 @@ function toHit(document: SearchDocument): SearchHit {
   return {
     id: document.id,
     collection: document.collection,
+    kind: document.kind,
     site: document.site,
     title: document.title,
+    heading: document.heading,
     excerpt: document.excerpt,
+    body: document.body,
     path: document.path,
     access: document.access,
   };
+}
+
+/** A year the query names, used as a filter when the reader did not set one. */
+export function yearFilterFor(query: string): number | undefined {
+  return yearIn(query) ?? undefined;
 }

@@ -2,6 +2,7 @@ import type { Payload } from 'payload';
 import type { AccessLevel } from '@/lib/access';
 import type { Locale } from '@/lib/i18n/locales';
 import type { SiteKey } from '@/lib/site';
+import { KINDS } from './documents';
 import { embedQuery, embeddingsConfigured } from './embed';
 import { search as lexical, sitesOf, type SearchHit } from './query';
 import { nearestPassages, vectorsReady } from './vectors';
@@ -72,6 +73,10 @@ export interface HybridAnswer {
   total: number;
   /** What actually ran, so a page can say "pretraga po rečima" when it must. */
   engines: { lexical: boolean; semantic: boolean };
+  /** How many of each kind, for the filter pills. */
+  counts: Record<string, number>;
+  /** A spelling the index does know, when this one found little. */
+  didYouMean?: string | null;
 }
 
 export interface HybridOptions {
@@ -81,6 +86,10 @@ export interface HybridOptions {
   sites?: SiteKey[];
   locale: Locale;
   limit?: number;
+  /** Only this kind of thing. */
+  kind?: string;
+  /** Only content about this year. */
+  year?: number;
 }
 
 /**
@@ -105,7 +114,7 @@ export async function hybridSearch(
   const query = term.trim();
   const limit = options.limit ?? 30;
   if (query.length < 2) {
-    return { hits: [], total: 0, engines: { lexical: false, semantic: false } };
+    return { hits: [], total: 0, engines: { lexical: false, semantic: false }, counts: {} };
   }
 
   const words = await lexical(payload, query, { ...options, limit: limit * 2 });
@@ -140,6 +149,7 @@ export async function hybridSearch(
     scores.set(hit.documentId, {
       id: hit.documentId,
       collection: hit.collection,
+      kind: KINDS[hit.collection] ?? hit.collection,
       site: hit.site,
       title: hit.title,
       excerpt: hit.passage.slice(0, 220),
@@ -153,10 +163,20 @@ export async function hybridSearch(
 
   const hits = [...scores.values()].sort((one, two) => two.score - one.score).slice(0, limit);
 
+  // The counts are the lexical half's facets where there are any, and the
+  // merged list's own otherwise: the semantic half can add a kind the
+  // lexical half never saw, and a pill with no count is worse than none.
+  const counts: Record<string, number> = { ...words.counts };
+  for (const hit of hits) {
+    if (counts[hit.kind] === undefined) counts[hit.kind] = 0;
+  }
+
   return {
     hits,
     total: scores.size,
     engines: { lexical: words.hits.length > 0, semantic: passages.length > 0 },
+    counts,
+    ...(words.didYouMean ? { didYouMean: words.didYouMean } : {}),
   };
 }
 

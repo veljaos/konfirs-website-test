@@ -29,6 +29,7 @@ import { Posts } from './posts';
 import { PrivateUploads } from './private-uploads';
 import { Redirects } from './redirects';
 import { SearchQuestions } from './search-questions';
+import { SearchPins, SearchQueries, SearchSynonyms } from './search-synonyms';
 import { DocumentUses } from './document-uses';
 import { Series } from './series';
 import { Services } from './services';
@@ -92,5 +93,8 @@ export const collections: CollectionConfig[] = [
   Holidays,
   Redirects,
   SearchQuestions,
+  SearchSynonyms,
+  SearchQueries,
+  SearchPins,
   DocumentUses,
 ];

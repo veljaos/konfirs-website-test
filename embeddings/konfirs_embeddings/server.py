@@ -114,6 +114,21 @@ class Handler(BaseHTTPRequestHandler):
         )
 
 
+def in_container() -> bool:
+    """Whether this process is inside a container.
+
+    Docker leaves a marker file at the root; cgroup v2 names the scope.
+    Either is enough, and neither is a configuration anybody has to set.
+    """
+    if os.path.exists("/.dockerenv"):
+        return True
+    try:
+        with open("/proc/1/cgroup", encoding="utf-8") as handle:
+            return "docker" in handle.read() or "containerd" in handle.read()
+    except OSError:
+        return False
+
+
 def main() -> None:
     if not KEYS:
         raise SystemExit("EMBEDDING_API_KEYS is empty: the worker would refuse every request.")
@@ -128,8 +143,12 @@ def main() -> None:
     )
 
     port = int(os.environ.get("PORT", "8084"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Listening on 127.0.0.1:{port}", flush=True)
+    # Loopback on a laptop, every address inside a container: a worker that
+    # binds only to 127.0.0.1 in its own network namespace is a worker
+    # nothing can reach, which is how the first image was built.
+    host = os.environ.get("EMBEDDING_HOST") or ("0.0.0.0" if in_container() else "127.0.0.1")  # noqa: S104
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f"Listening on {host}:{port}", flush=True)
     server.serve_forever()
 
 

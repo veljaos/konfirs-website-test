@@ -261,6 +261,17 @@ jobs:
           echo "the server did not come up" >&2
           exit 1
 
+      # Search is a core feature, so it is measured rather than assumed.
+      # The gate is the lexical half alone, because the semantic half needs
+      # the embedding worker and two gigabytes of model weights, which is a
+      # server's job and not a build machine's. The hybrid number is
+      # measured on the server after deploy.
+      - name: The search still finds things
+        run: pnpm search:eval
+        env:
+          SEARCH_EVAL_LEXICAL: '1'
+          SEARCH_EVAL_GATE: '40'
+
       - run: pnpm e2e
 
       # Last, because it changes a password and a page on purpose: three
@@ -283,3 +294,59 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # The stack as it will be deployed: the file parses, every variable it
+  # needs is named, and every image it builds really builds. A compose file
+  # that cannot start the site is not something to find out on the server.
+  stack:
+    name: The compose file parses and every image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Liro Folio is built from a checkout beside this one. It is a private
+      # repository of its own; without access the step says so and the rest
+      # of the job still proves the services that live here.
+      - name: Fetch Liro Folio, if this runner may
+        id: folio
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: veljaos/liro-folio
+          path: ../liro-folio
+          token: ${{ secrets.LIRO_FOLIO_TOKEN }}
+
+      # Made-up values, so the file resolves. None of them is a secret and
+      # none of them reaches an image.
+      - name: Write a throwaway .env
+        run: |
+          cat > .env <<'ENV'
+          POSTGRES_PASSWORD=ci-not-a-real-password
+          PAYLOAD_SECRET=ci-not-a-real-secret
+          MEILI_MASTER_KEY=ci-not-a-real-key
+          ACME_EMAIL=office@konfirs.com
+          LIRO_FOLIO_API_KEY=ci-not-a-real-key
+          AKADEMIJA_DOCUMENTS_API_KEY=ci-not-a-real-key
+          AKADEMIJA_NUMBER_KEY=ci-not-a-real-key
+          EMBEDDING_API_KEY=ci-not-a-real-key
+          ENV
+
+      - name: It parses
+        working-directory: docker
+        run: docker compose --env-file ../.env config
+
+      - name: The pinned Meilisearch tag really exists
+        working-directory: docker
+        run: |
+          tag=$(grep -oE 'getmeili/meilisearch:[^ ]+' docker-compose.yml | head -1)
+          docker pull "$tag"
+
+      - name: Every image builds
+        working-directory: docker
+        run: |
+          targets="web akademija-documents embeddings"
+          if [ -d ../../liro-folio ]; then targets="$targets documents"; fi
+          echo "building: $targets"
+          # The embedding image fetches two gigabytes of model weights, so
+          # it is given room rather than a default timeout.
+          docker compose --env-file ../.env build $targets

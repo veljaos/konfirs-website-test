@@ -23,23 +23,30 @@ KINDS = ("certificate",)
 
 
 def signature_path():
-    """Veljko's signature on the server, the obviously fake one anywhere else.
+    """The traced hand, where there is one, and nothing on the server.
 
-    The real one is a person's hand. It is not in this repository, and a
-    document rendered without it must look wrong at a glance rather than
-    nearly right.
+    The real tracing is a person's hand. It is not in this repository and it
+    is not on the server: production draws no hand at all, because what signs
+    a document there is the qualified electronic signature, which has no
+    picture. KONFIRS_SIGNATURE_SVG is set only on a machine drawing the
+    approved samples; KONFIRS_FAKE_SIGNATURE puts the obviously fake one in
+    its place, which is what the goldens are drawn with.
     """
     configured = os.environ.get("KONFIRS_SIGNATURE_SVG")
     if configured and Path(configured).is_file():
         return Path(configured)
-    return FAKE_SIGNATURE
+    if os.environ.get("KONFIRS_FAKE_SIGNATURE") == "1":
+        return FAKE_SIGNATURE
+    return None
 
 
 def build_html(kind, lang, data):
     if kind not in KINDS:
         raise ValueError(f"unknown document: {kind}")
     payload = dict(data)
-    payload.setdefault("signature", str(signature_path()))
+    drawn = signature_path()
+    if drawn is not None:
+        payload.setdefault("signature", str(drawn))
     return certificate.certificate_html(payload, lang)
 
 

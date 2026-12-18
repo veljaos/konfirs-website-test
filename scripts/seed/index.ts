@@ -3,6 +3,7 @@ import config from '@payload-config';
 import { counts, setSeedMode } from './helpers';
 import { seedAcademy } from './academy';
 import { seedCodeLists } from './code-lists';
+import { seedSearch } from './search';
 import { seedCommerce } from './commerce';
 import { seedContent } from './content';
 import { collectRefs } from './refs';
@@ -106,6 +107,9 @@ async function main(): Promise<void> {
 
   await seedCodeLists(payload);
   console.log('  code lists');
+
+  await seedSearch(payload);
+  console.log('  search synonyms');
 
   await seedCommerce(payload);
   console.log('  plans');

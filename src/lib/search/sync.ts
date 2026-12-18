@@ -1,8 +1,8 @@
 import type { Payload, PayloadRequest } from 'payload';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { serves } from '@/lib/routes';
-import { SOURCES, documentId, indexed, toDocument, type SearchDocument } from './documents';
-import { dropDocuments, meiliConfigured, putDocuments } from './meili';
+import { SOURCES, documentId, indexed, toDocuments, type SearchDocument } from './documents';
+import { dropByPages, meiliConfigured, putDocuments } from './meili';
 
 /**
  * Keeping the index level with the database, one saved row at a time.
@@ -55,18 +55,25 @@ export async function documentsFor(
     const raw = row as Record<string, unknown>;
     if (source.drafts && raw._status !== 'published') continue;
 
-    const document = toDocument(raw, source, locale);
-    if (!document) continue;
-    if (source.route && !serves(document.site, source.route)) continue;
-
-    out.push(document);
+    for (const document of toDocuments(raw, source, locale)) {
+      if (source.route && !serves(document.site, source.route)) continue;
+      out.push(document);
+    }
   }
 
   return out;
 }
 
-/** Every id one row could occupy, so the ones it should not can be deleted. */
-function idsFor(collection: string, id: string | number): string[] {
+/**
+ * Every page key one row could occupy, in every language.
+ *
+ * A row is several documents now, one per section, and how many there are
+ * changes when somebody adds a heading. So removal is by page rather than
+ * by id: delete everything that belongs to this row, then write what should
+ * be there. Deleting by id would leave the sections of the older, longer
+ * version behind.
+ */
+function pagesFor(collection: string, id: string | number): string[] {
   return LOCALES.map((locale: Locale) => documentId(collection, id, locale));
 }
 
@@ -80,15 +87,14 @@ export async function syncDocument(
   if (!meiliConfigured() || !indexed(collection)) return;
 
   const documents = await documentsFor(payload, collection, id, req);
-  const kept = new Set(documents.map((document) => document.id));
-  const gone = idsFor(collection, id).filter((candidate) => !kept.has(candidate));
 
+  // Clear first, then write: the row may have fewer sections than it had.
+  await dropByPages(pagesFor(collection, id));
   await putDocuments(documents);
-  await dropDocuments(gone);
 }
 
 /** Take a deleted row out, in every language. */
 export async function removeDocument(collection: string, id: string | number): Promise<void> {
   if (!meiliConfigured() || !indexed(collection)) return;
-  await dropDocuments(idsFor(collection, id));
+  await dropByPages(pagesFor(collection, id));
 }

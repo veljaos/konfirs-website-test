@@ -11,6 +11,7 @@ import { resendAdapter } from '@/lib/email/adapter';
 import { collections } from '@/payload/collections';
 import { globals } from '@/payload/globals';
 import { jobs } from '@/payload/jobs';
+import { warmSearchIndex } from '@/lib/search/warm';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -41,6 +42,11 @@ export default buildConfig({
           path: '/pregled',
           exact: true,
         },
+        queries: {
+          Component: '@/payload/views/queries#default',
+          path: '/sta-ljudi-traze',
+          exact: true,
+        },
         sef: {
           Component: '@/payload/views/sef#default',
           path: '/sef',
@@ -65,6 +71,7 @@ export default buildConfig({
       afterNavLinks: [
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',
+        '@/payload/views/queries-link#QueriesLink',
         '@/payload/views/sef-link#SefLink',
         '@/payload/views/signing-link#SigningLink',
         '@/payload/views/statement-link#StatementLink',
@@ -89,6 +96,18 @@ export default buildConfig({
   },
 
   editor: lexicalEditor(),
+  /**
+   * An empty index is filled on the way up.
+   *
+   * Meilisearch keeps its own data, and that data can be gone: a fresh
+   * container, a volume somebody cleared, a first deploy. The index then
+   * answers every question with nothing, which looks exactly like a site
+   * with no content. So it is counted once at startup and filled if it is
+   * empty, in the background, because the site must come up either way.
+   */
+  onInit: (payload) => {
+    void warmSearchIndex(payload);
+  },
   secret: process.env.PAYLOAD_SECRET ?? '',
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI ?? '' },

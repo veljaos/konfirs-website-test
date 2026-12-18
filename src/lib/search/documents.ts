@@ -1,10 +1,12 @@
 import type { Payload } from 'payload';
-import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext';
 import type { AccessLevel } from '@/lib/access';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { serves, type CodeRoute } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
-import { PLACEHOLDER_MARK, publicRichText } from '@/lib/blocks/placeholders';
+import { PLACEHOLDER_MARK } from '@/lib/blocks/placeholders';
+import { textOfBlocks } from './blocks';
+import { plainTextOf, sectionsOf } from './sections';
+import { fold, latin, looksLikeACode, stemField, tokens } from './serbian';
 
 /**
  * What the index holds.
@@ -21,14 +23,26 @@ import { PLACEHOLDER_MARK, publicRichText } from '@/lib/blocks/placeholders';
  * cannot find what they are paying for.
  */
 export interface SearchDocument {
-  /** `posts:17:sr`, unique across collections and languages. */
+  /** `posts_17_sr_s2`: one row, one language, one section. */
   id: string;
+  /** `posts_17_sr`: every section of the same page shares it. */
+  page: string;
   collection: string;
+  /** What it is, for the filters: a post, a term, a calculator, a code list. */
+  kind: string;
   site: SiteKey;
   locale: Locale;
   title: string;
+  /** The heading this section sits under, empty for the opening section. */
+  heading: string;
   excerpt: string;
   body: string;
+  /** Everything above, stemmed, so a case ending does not hide a word. */
+  stem: string;
+  /** Form codes, PIB-shaped numbers and years, matched letter for letter. */
+  codes: string;
+  /** The year the text is about, where it names one. */
+  year: number | null;
   path: string;
   access: AccessLevel;
   updatedAt: string;
@@ -51,6 +65,8 @@ interface Source {
   bodyFields: string[];
   /** Collections with drafts are indexed published only. */
   drafts?: boolean;
+  /** False where the body is not prose and has no headings to cut at. */
+  chunked?: boolean;
 }
 
 export const SOURCES: Source[] = [
@@ -135,14 +151,19 @@ export const SOURCES: Source[] = [
     // searching for the thing inside the list, not for the list's title.
     bodyFields: ['data'],
     drafts: true,
+    chunked: false,
   },
   {
     collection: 'pages',
     prefix: '',
     titleField: 'title',
-    excerptFields: [],
-    bodyFields: [],
+    excerptFields: ['seo.description'],
+    // Most of the site is not an article: a page is a hero, some cards, a
+    // process line, a price list and an FAQ. Those words are the page, and
+    // the index held nothing but the title until this round.
+    bodyFields: ['blocks'],
     drafts: true,
+    chunked: false,
   },
 ];
 
@@ -176,11 +197,11 @@ export async function buildDocuments(
       if (!found) continue;
 
       for (const raw of found.docs) {
-        const document = toDocument(raw as Record<string, unknown>, source, locale);
-        if (!document) continue;
-        if (!sites.includes(document.site)) continue;
-        if (source.route && !serves(document.site, source.route)) continue;
-        out.push(document);
+        for (const document of toDocuments(raw as Record<string, unknown>, source, locale)) {
+          if (!sites.includes(document.site)) continue;
+          if (source.route && !serves(document.site, source.route)) continue;
+          out.push(document);
+        }
       }
     }
   }
@@ -201,15 +222,70 @@ export function documentId(collection: string, id: string | number, locale: Loca
   return `${collection}_${String(id)}_${locale}`;
 }
 
-export function toDocument(
+/** The id of one section of one page. */
+export function sectionId(page: string, index: number): string {
+  return index === 0 ? page : `${page}_s${String(index)}`;
+}
+
+/**
+ * What a result is called in the filters.
+ *
+ * The collection name is a database word; this is the reader's. Several
+ * collections share one kind on purpose: a reader looking for an article
+ * does not care whether it was written as a post or as an opinion.
+ */
+export const KINDS: Record<string, string> = {
+  posts: 'tekst',
+  knowledgeBase: 'tekst',
+  caseStudies: 'tekst',
+  glossary: 'pojam',
+  calculators: 'kalkulator',
+  documents: 'dokument',
+  'code-lists': 'sifarnik',
+  courses: 'obuka',
+  industries: 'delatnost',
+  pages: 'strana',
+};
+
+/**
+ * The codes inside a text, kept apart so that typo tolerance can be turned
+ * off for them. PPP-PD with one letter wrong is a different form, not a
+ * near miss, and a search that corrects it answers confidently and wrongly.
+ */
+export function codesIn(text: string): string {
+  const out = new Set<string>();
+  for (const raw of text.split(/[^\p{L}\p{N}-]+/u)) {
+    const word = raw.trim();
+    if (!word || word.length < 2) continue;
+    if (looksLikeACode(word)) out.add(fold(word));
+  }
+  return [...out].join(' ');
+}
+
+/** The year a text is about, where its title or opening says one. */
+export function yearOf(text: string): number | null {
+  const found = /\b(20[2-9]\d)\b/.exec(text);
+  return found ? Number(found[1]) : null;
+}
+
+/**
+ * One row, as the sections a reader would be sent to.
+ *
+ * A short row is one section. A long one is cut at its headings, and each
+ * section carries the page's title as well as its own heading, so a hit
+ * reads as "this article, this part of it". Every section carries the same
+ * `page`, and the index is told to show one hit per page, so a long article
+ * never fills the first screen with itself.
+ */
+export function toDocuments(
   row: Record<string, unknown>,
   source: Source,
   locale: Locale,
-): SearchDocument | null {
+): SearchDocument[] {
   const slug = typeof row.slug === 'string' ? row.slug : '';
   const site = source.site ?? (typeof row.site === 'string' ? (row.site as SiteKey) : null);
   const title = text(row[source.titleField]);
-  if (!slug || !site || !title) return null;
+  if (!slug || !site || !title) return [];
 
   // A page's slug is its whole address; everything else sits under a prefix.
   const path = source.prefix ? `${source.prefix}/${slug}` : slug === 'home' ? '/' : `/${slug}`;
@@ -221,40 +297,101 @@ export function toDocument(
   // What is skipped is a document whose title is still a placeholder, and
   // inside a body the marked paragraphs are dropped exactly as the page
   // drops them, so the index and the page hold the same words.
-  if (title.includes(PLACEHOLDER_MARK)) return null;
+  if (title.includes(PLACEHOLDER_MARK)) return [];
 
-  const excerpt = source.excerptFields.map((field) => text(row[field])).find(Boolean) ?? '';
+  const rawExcerpt =
+    source.excerptFields.map((field) => text(fieldOf(row, field))).find(Boolean) ?? '';
+  const excerpt = rawExcerpt.includes(PLACEHOLDER_MARK) ? '' : rawExcerpt;
 
-  return {
-    id: documentId(source.collection, row.id as string | number, locale),
+  const page = documentId(source.collection, row.id as string | number, locale);
+  const common = {
+    page,
     collection: source.collection,
+    kind: KINDS[source.collection] ?? source.collection,
     site,
     locale,
     title,
-    excerpt: excerpt.includes(PLACEHOLDER_MARK) ? '' : excerpt,
-    body: source.bodyFields
-      .map((field) => richText(row[field]))
-      .filter(Boolean)
-      .join('\n\n'),
-    path,
+    excerpt,
     access: (typeof row.access === 'string' ? row.access : 'public') as AccessLevel,
     updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : new Date().toISOString(),
   };
+
+  const pieces: { heading: string; anchor: string; body: string }[] = [];
+  for (const field of source.bodyFields) {
+    const value = fieldOf(row, field);
+    // A code list's rows are not prose and have no headings; everything
+    // else is cut at its own.
+    const cut = source.chunked === false ? [] : sectionsOf(value);
+    if (cut.length > 1) {
+      for (const section of cut) {
+        pieces.push({ heading: section.heading, anchor: section.anchor, body: section.text });
+      }
+      continue;
+    }
+    // A plain text field is itself: a code list's rows are pasted in as
+    // text, not written in the editor, and that is exactly the thing
+    // somebody looking for a code is searching inside. An array of blocks
+    // is walked for the words a reader sees.
+    const whole =
+      typeof value === 'string'
+        ? value.trim()
+        : Array.isArray(value)
+          ? textOfBlocks(value)
+          : cut.length === 1
+            ? cut[0]!.text
+            : plainTextOf(value);
+    if (whole) pieces.push({ heading: '', anchor: '', body: whole });
+  }
+
+  if (pieces.length === 0) pieces.push({ heading: '', anchor: '', body: '' });
+
+  return pieces.map((piece, index) => {
+    const all = [title, piece.heading, excerpt, piece.body].filter(Boolean).join('\n');
+    return {
+      ...common,
+      id: sectionId(page, index),
+      heading: piece.heading,
+      body: piece.body,
+      stem: stemField(all),
+      codes: codesIn(all),
+      year: yearOf(`${title} ${piece.heading} ${excerpt}`),
+      // The anchor is on the first section too when it has one, so a hit
+      // always opens where its words are.
+      path: piece.anchor ? `${path}#${piece.anchor}` : path,
+    };
+  });
+}
+
+/** The first section of a row, for the callers that want one document. */
+export function toDocument(
+  row: Record<string, unknown>,
+  source: Source,
+  locale: Locale,
+): SearchDocument | null {
+  return toDocuments(row, source, locale)[0] ?? null;
 }
 
 function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-function richText(value: unknown): string {
-  if (!value || typeof value !== 'object') return '';
-  try {
-    // The same filter the page uses, so a paragraph a visitor cannot read is
-    // not a paragraph the search can find.
-    const cleaned = publicRichText(value as never, false);
-    if (!cleaned) return '';
-    return convertLexicalToPlaintext({ data: cleaned as never }).trim();
-  } catch {
-    return '';
+/** A field by name, or by a dotted path into a group such as `seo.description`. */
+function fieldOf(row: Record<string, unknown>, name: string): unknown {
+  if (!name.includes('.')) return row[name];
+  let here: unknown = row;
+  for (const part of name.split('.')) {
+    if (!here || typeof here !== 'object') return undefined;
+    here = (here as Record<string, unknown>)[part];
   }
+  return here;
+}
+
+/** Words of a query or a title, folded, for the vocabulary and the suggester. */
+export function wordsOf(value: string): string[] {
+  return tokens(value).filter((word) => word.length >= 3);
+}
+
+/** The exact Latin form of a title, for a prefix match in typeahead. */
+export function titleKey(value: string): string {
+  return latin(value);
 }

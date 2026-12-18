@@ -16,7 +16,7 @@ export const SearchQuestions: CollectionConfig = {
   slug: 'searchQuestions',
   labels: { singular: 'Pitanje za pretragu', plural: 'Pitanja za pretragu' },
   admin: {
-    group: 'Podešavanja',
+    group: 'Pretraga',
     useAsTitle: 'ask',
     defaultColumns: ['ask', 'expect', 'site', 'updatedAt'],
     description:
