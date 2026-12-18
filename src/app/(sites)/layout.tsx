@@ -54,10 +54,21 @@ export default async function SitesLayout({ children }: { children: React.ReactN
     <html lang={lang} dir={meta.dir} data-site={site} data-theme={siteConfig(site).theme}>
       <head>
         {/*
-         * The one font file the first screen cannot do without. Everything
-         * else -- Onest for Cyrillic, Space Grotesk for Liro headings -- is
-         * fetched only if the page needs it, which is what the unicode
-         * ranges are for.
+         * Each page asks for the font files its own first screen needs, and
+         * for no others. The rest are still described in fonts.css and are
+         * fetched by the browser if a character needs them, which is what
+         * the unicode ranges are for.
+         *
+         * Outfit is on every page: it sets Latin everywhere, and even a
+         * Cyrillic page carries Latin in the brand names and the addresses.
+         *
+         * On a Cyrillic page the body text itself is Onest, so its Cyrillic
+         * file is as urgent as Outfit. On a Latin page it is not fetched at
+         * all.
+         *
+         * Space Grotesk sets the Liro headings, and has no Cyrillic: a
+         * Cyrillic heading there falls to Onest through the stack, so the
+         * file is preloaded on Liro's Latin pages only.
          */}
         <link
           rel="preload"
@@ -66,7 +77,16 @@ export default async function SitesLayout({ children }: { children: React.ReactN
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        {site === 'liro' ? (
+        {script === 'cir' ? (
+          <link
+            rel="preload"
+            href="/fonts/onest-cyrillic.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ) : null}
+        {site === 'liro' && script !== 'cir' ? (
           <link
             rel="preload"
             href="/fonts/space-grotesk-latin.woff2"

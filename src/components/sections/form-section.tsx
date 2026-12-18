@@ -46,6 +46,8 @@ export async function FormSection({
 }: FormSectionProps) {
   const meta = LEAD_KIND_META[formKind];
   const t = await getTranslations('postCta');
+  // The liquidation form's own questions live with the other form copy.
+  const formsCopy = await getTranslations('forms');
 
   const questionnaire = localePath('/upitnik', locale);
   const href =
@@ -67,7 +69,8 @@ export async function FormSection({
       <LeadForm
         kind={formKind}
         site={site}
-        fields={['message']}
+        fields={FIELDS[formKind] ?? ['message']}
+        questions={questionsFor(formKind, formsCopy)}
         whatHappensNext={whatHappensNext}
         privacyHref={privacyUrl(site, locale)}
         offerNewsletter
@@ -89,4 +92,42 @@ export async function FormSection({
       </div>
     </Section>
   );
+}
+
+/**
+ * Which fields a kind asks for beyond the name and the address.
+ *
+ * Most forms ask one thing: what is this about. Closing a company down is
+ * the exception, because the firm has to be named before any of it means
+ * anything, and a licence request has to say which company the licence is
+ * for.
+ */
+const FIELDS: Partial<Record<LeadKind, ('company' | 'pib' | 'message')[]>> = {
+  likvidacija: ['company', 'pib', 'message'],
+  licenca: ['company', 'message'],
+};
+
+/**
+ * The radio questions one kind asks. Only the liquidation form has any.
+ *
+ * The translator is not called `t` here on purpose: the test that checks
+ * every message key exists reads a file's calls as belonging to that file's
+ * own namespace, and these keys live under `forms`.
+ */
+function questionsFor(
+  kind: LeadKind,
+  copy: Awaited<ReturnType<typeof getTranslations>>,
+): { name: string; label: string; options: { value: string; label: string }[] }[] {
+  if (kind !== 'likvidacija') return [];
+  const choices = [
+    { value: 'da', label: copy('yes') },
+    { value: 'ne', label: copy('no') },
+    { value: 'nisam-siguran', label: copy('unsure') },
+  ];
+  return [
+    { name: 'active', label: copy('liquidationActive'), options: choices },
+    { name: 'employees', label: copy('liquidationEmployees'), options: choices },
+    { name: 'debts', label: copy('liquidationDebts'), options: choices },
+    { name: 'property', label: copy('liquidationProperty'), options: choices },
+  ];
 }

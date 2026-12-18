@@ -250,8 +250,9 @@ export default async function ProformaPage({
                   </dl>
                   {qr ? (
                     <figure className="flex flex-col items-center gap-2">
-                      {/* A data URI must not go through the image optimiser: it
-                          has no URL to fetch and the QR must stay exact. */}
+                      {/* allow-bare-img: a data URI must not go through the
+                          image optimiser, which has no URL to fetch, and the
+                          QR has to stay exact to the pixel. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={qr} alt={t('qrAlt')} width={160} height={160} className="size-40" />
                       <figcaption className="text-xs text-ink-body">NBS IPS QR</figcaption>

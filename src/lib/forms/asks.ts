@@ -56,6 +56,10 @@ export const ASKS_BY_KIND: Partial<Record<LeadKind, readonly UploadAsk[]>> = {
   cfo: ['bruto-bilans', 'bilans', 'other'],
   // A trial report is read off the statements, so that is all it asks for.
   'trial-report': ['bilans', 'bruto-bilans'],
+  // Closing a firm starts from what state its books are in. Everything here
+  // is optional: somebody whose last accountant left with the papers is
+  // exactly the person who needs to ask.
+  likvidacija: ['bruto-bilans', 'bilans', 'prijave', 'other'],
 };
 
 export function asksFor(kind: LeadKind): readonly UploadAsk[] {

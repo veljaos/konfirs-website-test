@@ -75,6 +75,8 @@ export function LessonAnimation({
       >
         {still ? (
           poster ? (
+            // allow-bare-img: the still frame of an animation, served by
+            // the lesson's own route, in a client component.
             // eslint-disable-next-line @next/next/no-img-element
             <img src={poster} alt={alt} className="block h-auto w-full" />
           ) : null
@@ -170,6 +172,7 @@ function LottieFrame({
 
   if (failed) {
     return poster ? (
+      // allow-bare-img: the still frame, when the player could not load.
       // eslint-disable-next-line @next/next/no-img-element
       <img src={poster} alt={alt} className="block h-auto w-full" />
     ) : null;
@@ -210,6 +213,7 @@ function RiveFrame({ src, alt, poster }: { src: string; alt: string; poster: str
 
   if (failed) {
     return poster ? (
+      // allow-bare-img: the still frame, when the player could not load.
       // eslint-disable-next-line @next/next/no-img-element
       <img src={poster} alt={alt} className="block h-auto w-full" />
     ) : null;

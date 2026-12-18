@@ -443,6 +443,121 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
+    slug: 'likvidacija',
+    title: 'Likvidacija privrednog društva',
+    seo: {
+      title: 'Likvidacija privrednog društva',
+      description:
+        'Zatvaranje firme koja više ne posluje, od odluke do brisanja iz registra. Konfirs vodi postupak, Vi potpisujete ono što mora da potpišete.',
+    },
+    blocks: [
+      heroBand({
+        label: 'Likvidacija',
+        heading: 'Zatvaranje firme, uredno i do kraja.',
+        lead: 'Firma koja više ne posluje ne prestaje sama od sebe: dok god postoji, postoje i prijave, i rokovi, i odgovornost. Likvidacija je način da se zatvori kako treba, a ne da se ostavi.',
+        primaryCta: { label: 'Pošaljite upit za likvidaciju', href: '#upit' },
+        secondaryCta: { label: 'Kako teče postupak', href: '#postupak' },
+        reassurance: 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
+      }),
+      processLine({
+        eyebrow: 'Postupak',
+        heading: 'Od odluke do brisanja iz registra.',
+        anchor: 'postupak',
+        intro:
+          '[PLACEHOLDER] Veljko piše koliko koji korak traje i šta tačno ide u kom roku. Dok to ne stigne, ovde stoje samo nazivi koraka.',
+        steps: [
+          {
+            when: '[PLACEHOLDER] rok',
+            title: 'Odluka o pokretanju likvidacije',
+            weDo: '[PLACEHOLDER] Veljko piše šta se tačno donosi i ko potpisuje.',
+          },
+          {
+            when: '[PLACEHOLDER] rok',
+            title: 'Registracija i oglas poveriocima',
+            weDo: '[PLACEHOLDER] Veljko piše kako teče oglas i koliko traje.',
+          },
+          {
+            when: '[PLACEHOLDER] rok',
+            title: 'Popis, poreski bilans i prijave',
+            weDo: '[PLACEHOLDER] Veljko piše šta se podnosi i kojim redom.',
+          },
+          {
+            when: '[PLACEHOLDER] rok',
+            title: 'Izveštaj likvidacionog upravnika i deoba',
+            weDo: '[PLACEHOLDER] Veljko piše šta se radi sa imovinom koja preostane.',
+          },
+          {
+            when: '[PLACEHOLDER] rok',
+            title: 'Brisanje iz registra',
+            weDo: '[PLACEHOLDER] Veljko piše šta ostaje posle brisanja i koliko dugo se čuva dokumentacija.',
+          },
+        ],
+        cost: 'Na upit',
+        note: '[PLACEHOLDER] Veljko piše napomenu o troškovima postupka i naknadama APR-a.',
+      }),
+      valueCards({
+        eyebrow: 'Šta nam treba od Vas',
+        heading: 'Spisak papira i podataka.',
+        columns: '3',
+        items: [
+          {
+            title: 'Osnivačka dokumentacija',
+            text: '[PLACEHOLDER] Veljko piše šta tačno treba od osnivačkih akata.',
+          },
+          {
+            title: 'Knjige i izvodi',
+            text: '[PLACEHOLDER] Veljko piše koje godine i koje izvode treba pripremiti.',
+          },
+          {
+            title: 'Ugovori i obaveze',
+            text: '[PLACEHOLDER] Veljko piše koje ugovore i obaveze treba prijaviti.',
+          },
+        ],
+        note: '[PLACEHOLDER] Veljko piše šta ako nešto od ovoga nedostaje.',
+      }),
+      prose({
+        heading: 'Kada likvidacija nije pravi put',
+        paragraphs: [
+          '[PLACEHOLDER] Veljko piše kada firma ne može u likvidaciju, pre svega kada ne može da izmiri obaveze, i šta se tada radi umesto toga. Ovo je važno da stoji pre nego što iko bilo šta plati.',
+        ],
+        variant: 'callout',
+      }),
+      faq({
+        heading: 'Česta pitanja',
+        spacing: 'tight',
+        items: [
+          {
+            question: 'Koliko traje likvidacija?',
+            answer: '[PLACEHOLDER] Veljko piše koliko postupak realno traje.',
+          },
+          {
+            question: 'Mogu li da zatvorim firmu ako imam dugovanja?',
+            answer: '[PLACEHOLDER] Veljko piše odgovor i upućuje na pravi postupak.',
+          },
+          {
+            question: 'Šta biva sa zaposlenima?',
+            answer: '[PLACEHOLDER] Veljko piše šta se radi sa zaposlenima i u kom roku.',
+          },
+          {
+            question: 'Šta posle brisanja iz registra?',
+            answer: '[PLACEHOLDER] Veljko piše koliko se čuva dokumentacija i ko za šta odgovara.',
+          },
+        ],
+      }),
+      form({
+        heading: 'Pošaljite upit za likvidaciju',
+        intro:
+          'Četiri pitanja o firmi i, ako imate, poslednji bruto bilans. Na osnovu toga kažemo da li je likvidacija pravi put i šta sledi.',
+        formKind: 'likvidacija',
+        anchor: 'upit',
+        whatHappensNext:
+          'Čitamo šta ste poslali i odgovaramo pisano, radnim danom u roku od 24 sata. Ako likvidacija nije pravi put, to Vam kažemo pre svega ostalog.',
+      }),
+    ],
+  },
+
+  {
+    site: 'www',
     slug: 'za-preduzetnike',
     title: 'Za preduzetnike',
     seo: {

@@ -14,6 +14,8 @@ import { isSiteKey, siteConfig, type SiteKey } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { demoPageRedirects, enquiryPath } from '@/lib/liro';
 import { getTranslations } from 'next-intl/server';
+import { draftMode } from 'next/headers';
+import { publicRows } from '@/lib/blocks/placeholders';
 
 /**
  * A marketing page: find the `pages` document for this host and slug, render
@@ -60,10 +62,22 @@ export async function renderPage({
   const page = applyScript(document, locale, script) as Record<string, unknown>;
   const blocks = (page.blocks ?? []) as (Record<string, unknown> & { blockType: string })[];
 
-  const faqItems = blocks
-    .filter((block) => block.blockType === 'faq' && block.emitJsonLd !== false)
-    .flatMap((block) => (Array.isArray(block.items) ? block.items : []))
-    .map((item) => item as { question: string; answer: string });
+  /*
+   * The questions and answers a search engine is told about.
+   *
+   * A question whose answer is still a placeholder is left out, the same as
+   * it is left out of the page. It used to go in regardless, which meant
+   * "[PLACEHOLDER] Veljko piše..." was handed to Google as the answer to a
+   * real question, on a page where no visitor could read it.
+   */
+  const { isEnabled: preview } = await draftMode();
+  const faqItems = publicRows(
+    blocks
+      .filter((block) => block.blockType === 'faq' && block.emitJsonLd !== false)
+      .flatMap((block) => (Array.isArray(block.items) ? block.items : []))
+      .map((item) => item as { question: string; answer: string }),
+    preview,
+  );
 
   const settings = (await siteSettings(site, locale)) as {
     contact?: { email?: string } | null;
@@ -115,10 +129,17 @@ export async function generatePageMetadata({
   const document = await pageBySlug(site, path, locale);
   if (!document) return {};
 
+  const here = slug?.length ? `/${slug.join('/')}` : '/';
+  // The address this page has in each language. A translated page usually
+  // has a translated slug, and an hreflang built by putting `/en` in front
+  // of the Serbian one sends a search engine to a page that is not there.
+  const paths = await localePaths(site as SiteKey, locale as Locale, here);
+
   return pageMetadata({
     site: site as SiteKey,
     locale: locale as Locale,
-    path: slug?.length ? `/${slug.join('/')}` : '/',
+    path: here,
+    paths,
     title: String(document.title ?? ''),
     seo: document.seo as Record<string, unknown> | undefined,
   });

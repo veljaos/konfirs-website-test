@@ -75,7 +75,14 @@ export const SiteSettings: GlobalConfig = {
           maxRows: 4,
           fields: [
             { name: 'heading', type: 'text', localized: true, required: true },
-            { name: 'links', type: 'array', maxRows: 8, ...navItem },
+            {
+              name: 'links',
+              type: 'array',
+              // Nine, because the services column now holds nine services. Past
+              // about ten a footer column stops being a list and becomes a page.
+              maxRows: 9,
+              ...navItem,
+            },
           ],
         },
         {

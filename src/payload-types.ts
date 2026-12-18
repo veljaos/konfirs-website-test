@@ -975,6 +975,8 @@ export interface Page {
             formKind:
               | 'intake'
               | 'prelazak'
+              | 'likvidacija'
+              | 'licenca'
               | 'contact'
               | 'books-review'
               | 'one-question'
@@ -3173,6 +3175,8 @@ export interface Lead {
   kind:
     | 'intake'
     | 'prelazak'
+    | 'likvidacija'
+    | 'licenca'
     | 'contact'
     | 'books-review'
     | 'one-question'

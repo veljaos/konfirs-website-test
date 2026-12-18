@@ -15,6 +15,8 @@ import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
 import { today } from '@/lib/time/day';
+import { draftMode } from 'next/headers';
+import { publicText } from '@/lib/blocks/placeholders';
 
 /**
  * The middle rate, as a page and as three feeds.
@@ -43,6 +45,7 @@ export default async function MiddleRatePage({
   requireRoute(site, 'srednji-kurs');
 
   const query = await searchParams;
+  const { isEnabled: preview } = await draftMode();
   const t = await getTranslations('rates');
 
   const asked = first(query.datum);
@@ -151,7 +154,16 @@ export default async function MiddleRatePage({
 
       <Section>
         <FeedDocs origin={origin} />
-        <p className="text-small text-ink-muted measure mt-10">{t('legalNote')}</p>
+        {/*
+          A note to Veljko, not to a reader: the permission to republish the
+          National Bank's list is still being asked for. It carries the
+          placeholder mark, so it is read in the preview and nowhere else,
+          the same rule the pages follow. A test keeps any other sentence
+          with that mark out of the catalogue entirely.
+        */}
+        {publicText(t('legalNote'), preview) ? (
+          <p className="text-small text-ink-muted measure mt-10">{t('legalNote')}</p>
+        ) : null}
       </Section>
     </>
   );

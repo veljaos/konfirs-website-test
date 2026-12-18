@@ -20,6 +20,15 @@ export interface PageMetadataInput {
   type?: 'website' | 'article';
   publishedAt?: string | null;
   updatedAt?: string | null;
+  /**
+   * The address this page has in each language, where they differ.
+   *
+   * A page translated into English usually has an English slug too, and an
+   * hreflang built by sticking `/en` in front of the Serbian one then points
+   * a search engine at an address that does not exist. `localePaths` knows
+   * the real ones; a caller that has them passes them here.
+   */
+  paths?: Partial<Record<Locale, string>> | null;
 }
 
 export function pageMetadata(input: PageMetadataInput): Metadata {
@@ -33,16 +42,22 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   // Only the locales a reader is actually offered. An hreflang for a
   // language with no content points a search engine at a 404.
   const languages: Record<string, string> = {};
+  const pathIn = (locale: Locale): string | null => {
+    if (!input.paths) return input.path;
+    return input.paths[locale] ?? null;
+  };
   for (const locale of OFFERED_LOCALES) {
-    languages[LOCALE_META[locale].htmlLang] = absoluteUrl(input.path, input.site, locale);
+    const path = pathIn(locale);
+    if (path === null) continue;
+    languages[LOCALE_META[locale].htmlLang] = absoluteUrl(path, input.site, locale);
   }
   const cyrillic = LOCALE_META[input.locale].cyrillicHrefLang;
   if (cyrillic) {
-    const url = new URL(absoluteUrl(input.path, input.site, input.locale));
+    const url = new URL(absoluteUrl(pathIn(input.locale) ?? input.path, input.site, input.locale));
     url.searchParams.set('pismo', 'cir');
     languages[cyrillic] = url.toString();
   }
-  languages['x-default'] = absoluteUrl(input.path, input.site, 'sr');
+  languages['x-default'] = absoluteUrl(pathIn('sr') ?? input.path, input.site, 'sr');
 
   const ogImage =
     input.imageUrl ??

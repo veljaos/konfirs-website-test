@@ -53,6 +53,8 @@ export async function seedSettings(payload: Payload): Promise<void> {
                 { label: 'Za preduzetnike', href: '/za-preduzetnike' },
                 { label: 'Administracija', href: '/administracija' },
                 { label: 'Osnivanje firme', href: '/osnivanje-firme' },
+                { label: 'Likvidacija', href: '/likvidacija' },
+                { label: 'Za strance', href: '/poslovanje-u-srbiji-za-strance' },
                 { label: 'Konsalting', href: '/konsalting' },
                 { label: 'Prelazak kod nas', href: '/prelazak' },
                 { label: 'Predaja portfelja', href: '/predaja-portfelja' },

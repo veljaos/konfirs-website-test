@@ -33,6 +33,11 @@ export interface LeadFormProps {
    * without the balance sheet.
    */
   withFiles?: boolean;
+  /**
+   * Questions this form asks beyond the shared ones, each as a radio group.
+   * The answers travel with the enquiry and are read in the admin.
+   */
+  questions?: { name: string; label: string; options: { value: string; label: string }[] }[];
 }
 
 /**
@@ -54,6 +59,7 @@ export function LeadForm({
   sourceUrl,
   offerNewsletter = false,
   withFiles,
+  questions = [],
 }: LeadFormProps) {
   const t = useTranslations('forms');
   const asks = asksFor(kind);
@@ -131,6 +137,46 @@ export function LeadForm({
         >
           {(props) => <Textarea {...props} name="message" rows={5} />}
         </Field>
+      ) : null}
+
+      {/*
+       * The questions this one form asks and no other: four of them on the
+       * liquidation form, none anywhere else. They are radio groups rather
+       * than free text because the answers decide what happens next, and
+       * every one of them may be left at "nisam siguran", which is the
+       * honest answer for most people and better than a guess.
+       */}
+      {questions.length ? (
+        <fieldset className="border-border-control flex flex-col gap-5 rounded-[var(--radius-lg)] border p-5">
+          <legend className="text-small text-ink px-1 font-medium">{t('aboutTheFirm')}</legend>
+          {questions.map((question) => (
+            <div key={question.name}>
+              <p className="text-small text-ink font-medium" id={`${idPrefix}-${question.name}`}>
+                {question.label}
+              </p>
+              <div
+                role="radiogroup"
+                aria-labelledby={`${idPrefix}-${question.name}`}
+                className="mt-2 flex flex-wrap gap-2"
+              >
+                {question.options.map((option) => (
+                  <label
+                    key={option.value}
+                    className="border-border-control text-ink-body hover:border-accent has-checked:border-accent has-checked:bg-accent-soft has-checked:text-ink inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm"
+                  >
+                    <input
+                      type="radio"
+                      name={question.name}
+                      value={option.value}
+                      className="accent-accent"
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </fieldset>
       ) : null}
 
       {takesFiles ? <FileDrop asks={asks} /> : null}

@@ -114,6 +114,12 @@ export async function AuthPanel({ children }: { children: React.ReactNode }) {
 
 function LiroMark() {
   return (
+    /*
+     * An SVG from our own `public`, so there is nothing for next/image to
+     * optimise: it would rewrite a 2 kB vector into a raster of the same
+     * size. Everything else on the site goes through Asset or next/image,
+     * and a test keeps it that way: allow-bare-img.
+     */
     <img src="/brand/liro-icon.svg" alt="" width={32} height={32} className="size-8 shrink-0" />
   );
 }
