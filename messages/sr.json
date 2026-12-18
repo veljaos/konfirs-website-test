@@ -609,7 +609,10 @@
     "generateFailed": "Dokument nije mogao da se napravi. Pokušajte ponovo, a ako se ponovi, javite nam na office@konfirs.com.",
     "generateUnavailable": "Pravljenje dokumenata još nije uključeno na ovom sajtu. Javite nam na office@konfirs.com i poslaćemo Vam obrazac.",
     "generateMissing": "Proverite polja: nešto obavezno nije popunjeno ili nije u ispravnom obliku.",
-    "generateSubscribe": "Pretplatite se"
+    "generateSubscribe": "Pretplatite se",
+    "generateYourCompany": "Vaša firma",
+    "generateYourCompanyHint": "Ovo ide u zaglavlje dokumenta. Dokument je Vaš, pa nosi Vaše podatke, ne naše.",
+    "generateTheDocument": "Sam dokument"
   },
   "kb": {
     "title": "Baza znanja",

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { headerFrom, HEADER_FIELDS, HEADER_NAMES, type DocumentHeader } from './header';
 
 /**
  * Turning a `documents` row and what a visitor typed into an envelope the
@@ -47,7 +48,6 @@ export interface DocumentBlock {
 
 export interface EngineDocument {
   type: string;
-  number: string;
   fields: DocumentField[];
   body: DocumentBlock[];
   /**
@@ -59,11 +59,16 @@ export interface EngineDocument {
   letterhead: boolean;
 }
 
-export interface Issuer {
-  name: string;
-  lines: string[];
-  email: string;
-  footer: string;
+/**
+ * The one line at the foot of a generated document, if there is one.
+ *
+ * It is the tool's only mark on somebody else's paper, it is short, and it
+ * can be switched off in the admin. It never carries Konfirs's PIB, matični
+ * broj or address: those belong to the company whose document it is.
+ */
+export interface DocumentFooter {
+  show: boolean;
+  line: string;
 }
 
 /** Reads the admin's fields off a row, ignoring anything half-filled. */
@@ -75,6 +80,10 @@ export function readFields(value: unknown): DocumentField[] {
     const name = String(row.name ?? '').trim();
     const label = String(row.label ?? '').trim();
     if (!name || !label) continue;
+    // A template may not name a field the head already asks for: the head's
+    // answer would be overwritten by the template's, and the letterhead
+    // would then print whatever the template meant by that word.
+    if (HEADER_NAMES.includes(name)) continue;
     const kind = String(row.kind ?? 'text');
     out.push({
       name,
@@ -158,23 +167,39 @@ function engineDate(value: string): { format: 'date'; value: string; style: 'lon
   return { format: 'date', value, style: 'long' };
 }
 
+/**
+ * Every question the visitor answers: the head of the document first, then
+ * what the template itself asks. A template without a letterhead — a
+ * contract names its parties in its own blocks — asks only its own.
+ */
+export function questionsFor(document: {
+  fields: DocumentField[];
+  letterhead: boolean;
+}): DocumentField[] {
+  return document.letterhead ? [...HEADER_FIELDS, ...document.fields] : document.fields;
+}
+
 export function buildEnvelope(
   document: EngineDocument,
   values: Record<string, string>,
-  issuer: Issuer,
-  options: { number?: string; today?: string } = {},
+  footer: DocumentFooter,
+  options: { today?: string } = {},
 ): Record<string, unknown> {
   const today = options.today ?? new Date().toISOString().slice(0, 10);
+  const head: DocumentHeader = headerFrom(values, today);
 
   const blocks: Record<string, unknown>[] = document.letterhead
     ? [
-        { k: 'letterhead', gap: 0, name: issuer.name, lines: issuer.lines },
+        { k: 'letterhead', gap: 0, name: head.name, lines: head.lines },
         {
           k: 'meta',
           gap: 5,
           rows: [
-            { key: 'number', value: options.number ?? document.number },
-            { key: 'date', value: engineDate(today) },
+            // The number is the company's own, out of its own book, and most
+            // companies keep none: an empty row is left out rather than
+            // printed blank.
+            ...(head.number ? [{ key: 'number', value: head.number }] : []),
+            { key: 'date', value: engineDate(head.date) },
           ],
         },
       ]
@@ -211,42 +236,13 @@ export function buildEnvelope(
     type: document.type,
     schemaVersion: '1',
     locale: { lang: 'sr', script: 'Latn' },
-    issuer: { name: issuer.name, email: issuer.email },
+    // Whoever is making the document issues it. Konfirs is the tool.
+    issuer: { name: head.name },
     options: { pdfStandard: 'a-2b' },
     document: {
-      number: options.number ?? document.number,
-      footer: issuer.footer,
+      ...(head.number ? { number: head.number } : { number: '' }),
+      footer: footer.show ? footer.line : '',
       blocks,
     },
   };
-}
-
-/**
- * The issuer block, from the billing settings. A detail that has not been
- * filled in is left out rather than printed as an empty line: a letterhead
- * with a blank row under the name looks like a fault in the document.
- */
-export function issuerFrom(
-  billing: {
-    companyName?: string | null;
-    address?: string | null;
-    city?: string | null;
-    pib?: string | null;
-    mb?: string | null;
-  },
-  email: string,
-): Issuer {
-  const name = billing.companyName?.trim() ?? '';
-  const lines = [
-    billing.address?.trim(),
-    billing.city?.trim(),
-    billing.pib?.trim() ? `PIB: ${billing.pib.trim()}` : '',
-    billing.mb?.trim() ? `MB: ${billing.mb.trim()}` : '',
-  ].filter((line): line is string => Boolean(line));
-
-  const footer = [name, billing.mb?.trim() ? `MB: ${billing.mb.trim()}` : '', email]
-    .filter(Boolean)
-    .join(' · ');
-
-  return { name, lines, email, footer };
 }

@@ -4,7 +4,7 @@ import { currentViewer } from '@/lib/auth/viewer';
 import {
   buildEnvelope,
   formSchema,
-  issuerFrom,
+  questionsFor,
   readBody,
   readFields,
 } from '@/lib/documents/envelope';
@@ -13,6 +13,7 @@ import {
   DEVICE_COOKIE,
   addressOf,
   allowanceFor,
+  documentSettings,
   hashAddress,
   newDeviceKey,
   recordDocument,
@@ -66,7 +67,11 @@ export async function POST(
     return plain(503, 'engine-not-configured');
   }
 
-  const fields = readFields(row.engineFields);
+  const own = readFields(row.engineFields);
+  const letterhead = row.engineLetterhead !== false;
+  // The head of the document is asked for too, and it belongs to whoever is
+  // making it: the document is their company's, not ours.
+  const fields = questionsFor({ fields: own, letterhead });
   const form = await request.formData();
   const typed: Record<string, string> = {};
   for (const field of fields) {
@@ -86,23 +91,17 @@ export async function POST(
   const allowance = await allowanceFor(payload, { viewer, deviceKey, ipHash });
   if (!allowance.allowed) return plain(402, 'free-documents-spent');
 
-  const billing = await payload.findGlobal({ slug: 'billing', overrideAccess: true });
-  const issuer = issuerFrom(
-    billing,
-    process.env.EMAIL_FROM?.replace(/.*<|>.*/g, '') || 'office@konfirs.com',
-  );
-  if (!issuer.name) return plain(503, 'billing-not-filled-in');
+  const settings = await documentSettings(payload);
 
   const envelope = buildEnvelope(
     {
       type,
-      number: String(row.engineNumber ?? '').trim() || 'BEZ-BROJA',
-      fields,
+      fields: own,
       body: readBody(row.engineBody),
-      letterhead: row.engineLetterhead !== false,
+      letterhead,
     },
     parsed.data,
-    issuer,
+    settings.footer,
   );
 
   let pdf: Uint8Array;

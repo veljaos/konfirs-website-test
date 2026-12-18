@@ -48,6 +48,8 @@ export interface Settings {
   windowDays: number;
   unlockedBy: (string | number)[];
   lockedMessage: string;
+  /** The one line at the foot of a generated document, if there is one. */
+  footer: { show: boolean; line: string };
 }
 
 /** The settings, with the defaults where the global has not been written. */
@@ -72,6 +74,13 @@ export async function documentSettings(payload: Payload): Promise<Settings> {
       typeof row?.lockedMessage === 'string' && row.lockedMessage.trim()
         ? row.lockedMessage
         : 'Za sledeće dokumente potrebna je pretplata.',
+    footer: {
+      show: row?.footerShow !== false,
+      line:
+        typeof row?.footerLine === 'string' && row.footerLine.trim()
+          ? row.footerLine.trim()
+          : 'Napravljeno na konfirs.com',
+    },
   };
 }
 

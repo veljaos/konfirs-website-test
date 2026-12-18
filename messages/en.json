@@ -609,7 +609,10 @@
     "generateFailed": "The document could not be made. Try again, and if it happens twice write to office@konfirs.com.",
     "generateUnavailable": "Document generation is not switched on yet. Write to office@konfirs.com and we will send you the form.",
     "generateMissing": "Check the fields: something required is empty or not in the right form.",
-    "generateSubscribe": "Subscribe"
+    "generateSubscribe": "Subscribe",
+    "generateYourCompany": "Your company",
+    "generateYourCompanyHint": "This goes at the head of the document. The document is yours, so it carries your details, not ours.",
+    "generateTheDocument": "The document itself"
   },
   "kb": {
     "title": "Knowledge base",

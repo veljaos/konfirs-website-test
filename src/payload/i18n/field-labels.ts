@@ -295,7 +295,6 @@ export const FIELD_LABELS: Record<string, string> = {
   engineBody: 'Telo dokumenta',
   engineFields: 'Polja dokumenta',
   engineLetterhead: 'Memorandum',
-  engineNumber: 'Broj dokumenta',
   engineType: 'Vrsta dokumenta',
   enrolledAt: 'Prijavljen',
   eventTrackingConsent: 'Pristanak na praćenje',

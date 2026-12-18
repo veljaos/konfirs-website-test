@@ -10,7 +10,7 @@ import { Section, SectionHeading } from '@/components/sections/section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { accessVerdict } from '@/lib/access';
-import { readFields } from '@/lib/documents/envelope';
+import { questionsFor, readFields } from '@/lib/documents/envelope';
 import {
   DEVICE_COOKIE,
   addressOf,
@@ -68,7 +68,10 @@ export default async function DocumentPage({
   // A row either carries a file or is drawn by the engine when it is asked
   // for. The page is the same either way; only the button differs.
   const engineType = String(row.engineType ?? '').trim();
-  const engineFields = readFields(row.engineFields);
+  const engineFields = questionsFor({
+    fields: readFields(row.engineFields),
+    letterhead: row.engineLetterhead !== false,
+  });
   const generated = engineType !== '' && engineFields.length > 0;
 
   // How many free documents are left. Asked here as well as in the route, so
@@ -149,6 +152,9 @@ export default async function DocumentPage({
                     failed: t('generateFailed'),
                     unavailable: t('generateUnavailable'),
                     required: t('generateMissing'),
+                    yourCompany: t('generateYourCompany'),
+                    yourCompanyHint: t('generateYourCompanyHint'),
+                    theDocument: t('generateTheDocument'),
                   }}
                 />
               </>

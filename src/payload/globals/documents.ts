@@ -3,7 +3,8 @@ import { editorOrAdmin } from '../access';
 import { logGlobalChanges } from '../hooks/settings-log';
 
 /**
- * How many documents a visitor may make before they pay.
+ * How many documents a visitor may make before they pay, and the one line
+ * at the foot of what they make.
  *
  * Veljko's idea: the first one is free, and after it the form says that the
  * rest need a subscription. The numbers are here rather than in code so he
@@ -79,6 +80,27 @@ export const DocumentSettings: GlobalConfig = {
       required: true,
       defaultValue: 'Za sledeće dokumente potrebna je pretplata.',
       admin: { description: 'Rečenica koju posetilac vidi umesto forme.' },
+    },
+    {
+      name: 'footerShow',
+      label: 'Potpis Konfirsa u podnožju',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: {
+        description:
+          'Jedan mali red u dnu dokumenta. Dokument pripada firmi koja ga pravi, pa u njemu nema ni našeg PIB-a ni matičnog broja, samo ovaj red. Isključite ga ako ne želite ni njega.',
+      },
+    },
+    {
+      name: 'footerLine',
+      label: 'Tekst tog reda',
+      type: 'text',
+      required: true,
+      defaultValue: 'Napravljeno na konfirs.com',
+      admin: {
+        condition: (data: Record<string, unknown>) => data.footerShow !== false,
+        description: 'Kratko. Bez adresa, PIB-a i matičnog broja.',
+      },
     },
   ],
 };

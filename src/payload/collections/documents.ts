@@ -114,20 +114,13 @@ export const Documents: CollectionConfig = {
           },
         },
         {
-          name: 'engineNumber',
-          type: 'text',
-          admin: {
-            description: 'Broj koji se štampa u podnožju, na primer OD-2027-0001.',
-          },
-        },
-        {
           name: 'engineLetterhead',
           type: 'checkbox',
           defaultValue: true,
           label: 'Otvorite memorandumom i brojem',
           admin: {
             description:
-              'Akt, odluka i dopis nose i jedno i drugo. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.',
+              'Akt, odluka i dopis nose i jedno i drugo, i tada se posetiocu dodaju pitanja za zaglavlje: naziv njegove firme, sedište, matični broj, PIB, broj i datum. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.',
           },
         },
         {

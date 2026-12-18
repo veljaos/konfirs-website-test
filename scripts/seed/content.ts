@@ -327,7 +327,6 @@ interface SeedDocument {
    */
   engine?: {
     type: string;
-    number: string;
     letterhead: boolean;
     fields: {
       name: string;
@@ -358,16 +357,8 @@ const DOCUMENTS: SeedDocument[] = [
     ],
     engine: {
       type: 'act.decision',
-      number: 'OD-POPIS-0001',
       letterhead: true,
       fields: [
-        {
-          name: 'firma',
-          label: 'Naziv firme',
-          kind: 'text',
-          required: true,
-          hint: 'Onako kako stoji u APR-u.',
-        },
         { name: 'pocetak', label: 'Datum početka popisa', kind: 'date', required: true },
         { name: 'rok', label: 'Rok za izveštaj komisije', kind: 'date', required: true },
         {
@@ -380,11 +371,11 @@ const DOCUMENTS: SeedDocument[] = [
         { name: 'potpisnik', label: 'Ko potpisuje', kind: 'text', required: true },
       ],
       body: [
-        { kind: 'preamble', text: 'Zakonski zastupnik društva {{firma}} donosi' },
+        { kind: 'preamble', text: 'Zakonski zastupnik društva donosi' },
         { kind: 'title', text: 'O D L U K U\nO POPISU IMOVINE I OBAVEZA' },
         {
           kind: 'point',
-          text: 'Popis imovine i obaveza društva {{firma}} počinje {{pocetak}} godine.',
+          text: 'Popis imovine i obaveza počinje {{pocetak}} godine.',
         },
         { kind: 'point', text: 'Popis sprovodi komisija u sastavu:\n{{komisija}}' },
         {
@@ -454,7 +445,6 @@ async function seedDocuments(payload: Payload): Promise<void> {
         ...(entry.engine
           ? {
               engineType: entry.engine.type,
-              engineNumber: entry.engine.number,
               engineLetterhead: entry.engine.letterhead,
               engineFields: entry.engine.fields,
               engineBody: entry.engine.body,
