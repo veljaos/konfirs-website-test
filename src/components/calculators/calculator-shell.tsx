@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { currentYear } from '@/lib/calculators/parameters';
 import { cn } from '@/lib/cn';
+import { Figure } from './figure';
 import { SendResultForm } from './send-result-form';
 import type { SiteKey } from '@/lib/site';
 
@@ -14,6 +15,12 @@ import type { SiteKey } from '@/lib/site';
 export interface ResultRow {
   label: string;
   value: string;
+  /**
+   * The figure the text was written from. The headline counts up to it; the
+   * e-mail and the print still carry `value`, so the two can never say
+   * different things.
+   */
+  numeric?: number;
   note?: string;
   /** The figure the whole calculator exists to produce. */
   strong?: boolean;
@@ -199,6 +206,7 @@ export function CalculatorShell({
                   note={row.note}
                   strong={row.strong}
                   headline={headlines.has(position)}
+                  numeric={row.numeric}
                 />
               </React.Fragment>
             ))}
@@ -271,6 +279,7 @@ export function ResultLine({
   note,
   strong,
   headline,
+  numeric,
 }: {
   label: string;
   value: string;
@@ -278,6 +287,8 @@ export function ResultLine({
   strong?: boolean;
   /** The one figure of this result, or of this group of it. */
   headline?: boolean;
+  /** The figure behind the text, when there is one, so it can be counted. */
+  numeric?: number;
 }) {
   if (headline) {
     return (
@@ -290,7 +301,13 @@ export function ResultLine({
           className="font-heading text-ink tabular mt-1 block text-4xl leading-tight font-semibold md:text-5xl"
           data-numeric
         >
-          {value}
+          {/*
+           * The one figure the calculator exists to produce counts from the
+           * old value to the new one, which reads as an answer rather than
+           * as a glitch. Only a figure that is a number can be counted: a
+           * verdict ("Prolazite test") is text, and is printed as it is.
+           */}
+          {typeof numeric === 'number' ? <Figure value={numeric} format={() => value} /> : value}
         </span>
       </div>
     );

@@ -26,4 +26,6 @@ export interface CalculatorProps {
    * the number of them at which it fails.
    */
   settings?: { criteria: string[]; threshold: number };
+  /** Up to four amounts offered as buttons above the amount field. */
+  quickAmounts?: number[];
 }

@@ -95,3 +95,11 @@ export const PlanStateRow = make(['plan'], 'Paket', (row, text) => {
   const state = typeof row.state === 'string' ? states[row.state] : undefined;
   return state ? `${text}: ${state}` : text;
 });
+
+/** `120.000`: a quick amount a calculator offers as a button. */
+export const AmountRow = function AmountRow() {
+  const { data, rowNumber } = useRowLabel<Record<string, unknown>>();
+  const amount = Number(data?.amount);
+  if (!Number.isFinite(amount)) return <span>Iznos {String((rowNumber ?? 0) + 1)}</span>;
+  return <span>{amount.toLocaleString('sr-RS')}</span>;
+};

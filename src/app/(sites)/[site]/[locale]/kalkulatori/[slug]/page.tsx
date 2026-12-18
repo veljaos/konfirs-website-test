@@ -100,6 +100,18 @@ export default async function CalculatorPage({
               : [],
             threshold: typeof row.failThreshold === 'number' ? row.failThreshold : 5,
           }}
+          quickAmounts={
+            Array.isArray(row.quickAmounts)
+              ? row.quickAmounts
+                  .map((entry) =>
+                    entry && typeof entry === 'object' && 'amount' in entry
+                      ? Number((entry as { amount?: unknown }).amount)
+                      : Number.NaN,
+                  )
+                  .filter((amount) => Number.isFinite(amount) && amount > 0)
+                  .slice(0, 4)
+              : []
+          }
           asked={
             PARAMETERS_USED[kind].length > 0 && resolved.standingIn ? resolved.asked : undefined
           }

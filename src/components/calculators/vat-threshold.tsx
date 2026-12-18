@@ -5,17 +5,19 @@ import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { CalculatorShell } from './calculator-shell';
+import { QuickAmounts } from './quick-amounts';
 import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateVatThreshold } from '@/lib/calculators/pdv-prag';
 import type { CalculatorProps } from './types';
-import { formatMoneyWhole } from '@/lib/i18n/format';
+import { formatMoneyWhole, groupThousands } from '@/lib/i18n/format';
 
 export function VatThresholdCalculator({
   parameters,
   sendResult,
   questionnaireHref,
   asked,
+  quickAmounts = [],
 }: CalculatorProps) {
   const c = useTranslations('calc.vat');
   const optional = useTranslations('calc');
@@ -50,6 +52,15 @@ export function VatThresholdCalculator({
       assumptions={result.assumptions}
       inputs={
         <>
+          <QuickAmounts
+            amounts={quickAmounts}
+            current={values.revenue}
+            onPick={(amount) => {
+              update({ revenue: groupThousands(String(amount)) });
+            }}
+            label={shell('quickAmounts')}
+          />
+
           <MoneyInput
             id="vat-revenue"
             label={c('revenue')}

@@ -555,6 +555,8 @@ async function seedCalculators(payload: Payload): Promise<void> {
     inputs: string[];
     popular?: boolean;
     assumptions: string[];
+    /** Up to four amounts offered as buttons above the amount field. */
+    quickAmounts?: number[];
     /** Only the checklist calculator: the criteria a reader ticks. */
     criteria?: string[];
     /** Only the checklist calculator: from how many ticks it fails. */
@@ -565,6 +567,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
       answers: 'Koliko ostaje zaposlenom od bruto plate, i koliko ta plata košta poslodavca.',
       inputs: ['Neto ili bruto iznos'],
       popular: true,
+      quickAmounts: [80000, 120000, 200000],
       name: 'Neto u bruto, i obrnuto',
       kind: 'neto-bruto',
       description:
@@ -579,6 +582,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
       answers: 'Koliko paušalac plaća mesečno za svoju delatnost.',
       inputs: ['Šifra delatnosti', 'Opština'],
       popular: true,
+      quickAmounts: [1200000, 3000000, 6000000],
       name: 'Paušalni porez',
       kind: 'pausalni-porez',
       description:
@@ -603,6 +607,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
       slug: 'pdv-prag',
       answers: 'Kada ćete po sadašnjem tempu morati u sistem PDV-a.',
       inputs: ['Prihod do sada', 'Period na koji se odnosi'],
+      quickAmounts: [3000000, 5000000, 7000000],
       name: 'Kada ulazim u PDV',
       kind: 'pdv-prag',
       description:
@@ -616,6 +621,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
       slug: 'isplati-li-se',
       answers: 'Isplati li se otvoriti firmu za dopunski rad uz zaposlenje.',
       inputs: ['Očekivani godišnji prihod', 'Da li ste zaposleni'],
+      quickAmounts: [600000, 1200000, 2400000],
       name: 'Isplati li se dopunski rad',
       kind: 'isplati-li-se',
       description:
@@ -676,6 +682,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
         inputs: entry.inputs.map((text) => ({ text })),
         popular: entry.popular ?? false,
         assumptions: entry.assumptions.map((text) => ({ text })),
+        quickAmounts: entry.quickAmounts?.map((amount) => ({ amount })),
         criteria: entry.criteria?.map((text) => ({ text })),
         failThreshold: entry.failThreshold,
       },

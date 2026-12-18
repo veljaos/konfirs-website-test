@@ -30,6 +30,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
   --color-ink: var(--ink);
   --color-ink-body: var(--ink-body);
   --color-ink-muted: var(--ink-muted);
@@ -974,4 +975,30 @@
 .search-field::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/*
+ * Depth, in three states, as utilities.
+ *
+ * A card used to be a flat 1 px border, which is a line around some text
+ * rather than a thing on a surface, and on a dark host the line all but
+ * disappears. These give a card a hairline ring and a soft shadow instead,
+ * a visible change on hover when it is clickable, and more of both when it
+ * is the recommended or the active one.
+ *
+ * The values are in tokens.css, as variables on top of the Liro Design
+ * System's own. docs/DESIGN-SYSTEM-PROPOSALS.md has them written out, so
+ * they can move into the design system when Veljko decides.
+ */
+.depth-rest {
+  box-shadow: var(--ring-card), var(--shadow-rest);
+}
+
+.depth-hover:hover,
+.depth-hover:focus-within {
+  box-shadow: var(--ring-card), var(--shadow-hover);
+}
+
+.depth-raised {
+  box-shadow: var(--ring-raised), var(--shadow-raised);
 }

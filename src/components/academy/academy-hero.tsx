@@ -32,7 +32,7 @@ export function AcademyHero({
   return (
     <div className="academy-hero relative mx-auto mb-14 w-full max-w-[620px]" aria-hidden>
       {/* The lesson. */}
-      <div className="border-border bg-surface rounded-[var(--radius-lg)] border p-5 shadow-[0_24px_48px_rgb(20_20_19_/_0.08)]">
+      <div className="border-border bg-surface depth-rest rounded-[var(--radius-lg)] border p-5 shadow-[0_24px_48px_rgb(20_20_19_/_0.08)]">
         <p className="text-ink-muted flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
           <PlayCircle aria-hidden strokeWidth={1.5} className="size-4" />
           {labels.lesson}
@@ -71,7 +71,7 @@ export function AcademyHero({
       </div>
 
       {/* The Sertifikat, arriving. */}
-      <div className="academy-hero-certificate border-border bg-surface absolute -end-2 -bottom-14 w-[58%] rounded-[var(--radius-lg)] border p-4 shadow-[0_24px_48px_rgb(20_20_19_/_0.14)] sm:-end-6">
+      <div className="academy-hero-certificate border-border bg-surface absolute -end-2 -bottom-14 w-[58%] depth-rest rounded-[var(--radius-lg)] border p-4 shadow-[0_24px_48px_rgb(20_20_19_/_0.14)] sm:-end-6">
         <p className="text-accent-text flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
           <BadgeCheck aria-hidden strokeWidth={1.5} className="size-4" />
           {labels.certificate}

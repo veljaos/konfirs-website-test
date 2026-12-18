@@ -103,7 +103,7 @@ export function ProcessLine({
       </InView>
 
       {cost ? (
-        <p className="border-border bg-surface mt-10 rounded-[var(--radius-lg)] border p-5">
+        <p className="border-border bg-surface mt-10 depth-rest rounded-[var(--radius-lg)] border p-5">
           <span className="text-ink-muted block text-xs font-semibold tracking-wide uppercase">
             {costLabel}
           </span>

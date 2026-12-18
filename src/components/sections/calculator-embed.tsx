@@ -70,7 +70,7 @@ export function CalculatorEmbed({
           heading={heading ?? calculator.name}
           intro={intro ?? calculator.description}
         />
-        <div className="border-border bg-surface mt-8 rounded-[var(--radius-lg)] border p-5 shadow-[var(--shadow-card)] md:p-8">
+        <div className="border-border bg-surface mt-8 depth-rest rounded-[var(--radius-lg)] border p-5 md:p-8">
           <CalculatorRuntime
             kind={calculator.kind}
             parameters={parameters}

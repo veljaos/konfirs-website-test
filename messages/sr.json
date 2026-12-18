@@ -654,7 +654,11 @@
       "resultEmployerCost": "Ukupan trošak poslodavca",
       "resultNetShare": "Od toga stiže zaposlenom",
       "atFloor": "Doprinosi su obračunati na najnižu osnovicu od {amount}, jer je zarada niža od nje.",
-      "atCeiling": "Doprinosi su obračunati na najvišu osnovicu od {amount}."
+      "atCeiling": "Doprinosi su obračunati na najvišu osnovicu od {amount}.",
+      "shareLabel": "Na šta ide trošak poslodavca",
+      "shareNet": "Zaposlenom",
+      "shareTax": "Porez",
+      "shareContributions": "Doprinosi"
     },
     "flatTax": {
       "activity": "Delatnost",
@@ -782,7 +786,8 @@
     "shareLinkCopied": "Veza je kopirana",
     "clearAmount": "Obrišite iznos",
     "otherCalculators": "Ostali kalkulatori",
-    "sendConsent": "Prihvatam da moju e-adresu upotrebite samo da mi pošaljete ovaj izračun."
+    "sendConsent": "Prihvatam da moju e-adresu upotrebite samo da mi pošaljete ovaj izračun.",
+    "quickAmounts": "Brzi izbor iznosa"
   },
   "calculatorsPage": {
     "lead": "Kalkulatori rade na parametrima koji važe za izabranu godinu. Rezultat je informativan.",

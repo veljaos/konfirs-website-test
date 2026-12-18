@@ -5,17 +5,19 @@ import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { CalculatorShell } from './calculator-shell';
+import { QuickAmounts } from './quick-amounts';
 import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateFlatTax } from '@/lib/calculators/pausalni-porez';
 import type { CalculatorProps } from './types';
-import { formatMoneyWhole, formatNumber } from '@/lib/i18n/format';
+import { formatMoneyWhole, formatNumber, groupThousands } from '@/lib/i18n/format';
 
 export function FlatTaxCalculator({
   parameters,
   sendResult,
   questionnaireHref,
   asked,
+  quickAmounts = [],
 }: CalculatorProps) {
   const c = useTranslations('calc.flatTax');
   const optional = useTranslations('calc');
@@ -101,6 +103,15 @@ export function FlatTaxCalculator({
               ))}
             </fieldset>
           ) : null}
+
+          <QuickAmounts
+            amounts={quickAmounts}
+            current={values.revenue}
+            onPick={(amount) => {
+              update({ revenue: groupThousands(String(amount)) });
+            }}
+            label={shell('quickAmounts')}
+          />
 
           <MoneyInput
             id="flat-revenue"

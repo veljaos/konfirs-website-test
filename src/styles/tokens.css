@@ -117,6 +117,8 @@
   --bg: #f6f8fa;
   --surface: #ffffff;
   --surface-sunken: #f6f8fa;
+  /* The surface under the cursor, for a card that is a link. */
+  --surface-raised: #fbfcfd;
   --ink: #141413;
   --ink-body: #4a4a46;
   --ink-muted: #5c5c58;
@@ -137,6 +139,12 @@
   --danger-soft: #fbeceb;
   --shadow-card: 0 20px 50px rgb(20 20 19 / 0.06);
   --shadow-float: 0 20px 40px rgb(20 20 19 / 0.14);
+  /* Depth, proposed for the design system; see docs/DESIGN-SYSTEM-PROPOSALS.md. */
+  --ring-card: inset 0 0 0 1px rgb(20 20 19 / 0.08);
+  --shadow-rest: 0 1px 2px rgb(20 20 19 / 0.04), 0 8px 24px rgb(20 20 19 / 0.05);
+  --shadow-hover: 0 2px 4px rgb(20 20 19 / 0.06), 0 14px 32px rgb(20 20 19 / 0.09);
+  --ring-raised: inset 0 0 0 1px rgb(20 20 19 / 0.14);
+  --shadow-raised: 0 4px 10px rgb(20 20 19 / 0.08), 0 24px 56px rgb(20 20 19 / 0.12);
   color-scheme: light;
 }
 
@@ -146,6 +154,7 @@
   --bg: #141413;
   --surface: #1c1c1b;
   --surface-sunken: #252524;
+  --surface-raised: #232322;
   --ink: #ffffff;
   --ink-body: #c9c8c2;
   --ink-muted: #9c9b95;
@@ -166,6 +175,11 @@
   --danger-soft: #3a1e1c;
   --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
   --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  --ring-card: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.45);
+  --shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 16px 36px rgb(0 0 0 / 0.55);
+  --ring-raised: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --shadow-raised: 0 6px 14px rgb(0 0 0 / 0.5), 0 28px 64px rgb(0 0 0 / 0.6);
   --font-heading: var(--font-liro);
   /* The rhythm is the same on every host: see .section in globals.css. */
   color-scheme: dark;
@@ -177,6 +191,7 @@
   --bg: #141413;
   --surface: #1c1c1b;
   --surface-sunken: #252524;
+  --surface-raised: #232322;
   --ink: #ffffff;
   --ink-body: #c9c8c2;
   --ink-muted: #9c9b95;
@@ -197,6 +212,11 @@
   --danger-soft: #3a1e1c;
   --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
   --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  --ring-card: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.45);
+  --shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 16px 36px rgb(0 0 0 / 0.55);
+  --ring-raised: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --shadow-raised: 0 6px 14px rgb(0 0 0 / 0.5), 0 28px 64px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -206,6 +226,7 @@
   --bg: #141413;
   --surface: #1c1c1b;
   --surface-sunken: #252524;
+  --surface-raised: #232322;
   --ink: #ffffff;
   --ink-body: #c9c8c2;
   --ink-muted: #9c9b95;
@@ -226,6 +247,11 @@
   --danger-soft: #3a1e1c;
   --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
   --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  --ring-card: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.45);
+  --shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 16px 36px rgb(0 0 0 / 0.55);
+  --ring-raised: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --shadow-raised: 0 6px 14px rgb(0 0 0 / 0.5), 0 28px 64px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -238,6 +264,7 @@
   --bg: #141413;
   --surface: #1c1c1b;
   --surface-sunken: #252524;
+  --surface-raised: #232322;
   --ink: #ffffff;
   --ink-body: #c9c8c2;
   --ink-muted: #9c9b95;
@@ -258,6 +285,11 @@
   --danger-soft: #3a1e1c;
   --shadow-card: 0 30px 70px rgb(0 0 0 / 0.5);
   --shadow-float: 0 20px 40px rgb(0 0 0 / 0.45);
+  --ring-card: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.45);
+  --shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 16px 36px rgb(0 0 0 / 0.55);
+  --ring-raised: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --shadow-raised: 0 6px 14px rgb(0 0 0 / 0.5), 0 28px 64px rgb(0 0 0 / 0.6);
   /*
    * `background-color`, not the `background` shorthand. This file is outside
    * Tailwind's cascade layers, so an unlayered declaration here beats every

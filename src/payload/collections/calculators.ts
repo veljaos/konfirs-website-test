@@ -87,6 +87,19 @@ export const Calculators: CollectionConfig = {
       },
     },
     {
+      name: 'quickAmounts',
+      label: 'Brzi iznosi',
+      type: 'array',
+      labels: { singular: 'Iznos', plural: 'Iznosi' },
+      maxRows: 4,
+      fields: [{ name: 'amount', type: 'number', required: true, min: 0 }],
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#AmountRow' },
+        description:
+          'Do četiri iznosa koja se nude kao dugmad iznad polja, da posetilac ne kuca ništa. Prazno, dugmad nema.',
+      },
+    },
+    {
       name: 'criteria',
       label: 'Kriterijumi',
       type: 'array',

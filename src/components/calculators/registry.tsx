@@ -33,6 +33,7 @@ export function CalculatorRuntime({
   questionnaireHref,
   asked,
   settings,
+  quickAmounts,
 }: {
   kind: CalculatorKind;
   parameters: YearParameters;
@@ -41,6 +42,7 @@ export function CalculatorRuntime({
   questionnaireHref: string;
   asked?: number;
   settings?: { criteria: string[]; threshold: number };
+  quickAmounts?: number[];
 }) {
   const Component = COMPONENTS[kind];
   if (!Component) return null;
@@ -52,6 +54,7 @@ export function CalculatorRuntime({
       questionnaireHref={questionnaireHref}
       asked={asked}
       settings={settings}
+      quickAmounts={quickAmounts}
     />
   );
 }

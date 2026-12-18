@@ -55,7 +55,7 @@ export function TrainingCard({
   const day = training.startsOn ? calendarDay(training.startsOn) : null;
 
   return (
-    <li className="border-border bg-surface flex flex-col rounded-lg border p-6">
+    <li className="border-border bg-surface depth-rest depth-hover flex flex-col rounded-lg border p-6 transition-[box-shadow,background-color] hover:bg-surface-raised">
       <div className="flex flex-wrap items-center gap-2">
         <Badge>{labels.kind}</Badge>
         <Badge tone="neutral">{labels.audience}</Badge>

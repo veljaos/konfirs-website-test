@@ -59,7 +59,9 @@ export default async function CheckoutPage({
   });
 
   const summary = (
-    <div className="border-border bg-surface rounded-[var(--radius-lg)] border p-6">
+    // The one panel this screen is about, so it is the raised one: more
+    // ring and more shadow than the form beside it.
+    <div className="border-border bg-surface depth-raised rounded-[var(--radius-lg)] border p-6">
       <h2 className="font-heading text-lg">{t('orderSummary')}</h2>
       <p className="text-ink-body mt-1 text-sm">{String(course.title ?? '')}</p>
       <dl className="mt-5 flex flex-col gap-2">

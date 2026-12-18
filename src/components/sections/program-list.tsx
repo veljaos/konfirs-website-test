@@ -46,7 +46,7 @@ export async function ProgramList({
               <li key={slug}>
                 <Link
                   href={localePath(`/programi/${slug}`, locale)}
-                  className="group border-border bg-surface hover:border-accent flex h-full flex-col rounded-[var(--radius-lg)] border p-6 transition-colors"
+                  className="group border-border bg-surface hover:border-accent flex h-full flex-col depth-rest depth-hover rounded-[var(--radius-lg)] border p-6 transition-colors"
                 >
                   <p className="flex flex-wrap items-center gap-2">
                     <Badge>

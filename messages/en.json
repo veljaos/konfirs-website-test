@@ -654,7 +654,11 @@
       "resultEmployerCost": "Total cost to the employer",
       "resultNetShare": "Of which reaches the employee",
       "atFloor": "Contributions were computed on the lowest base of {amount}, because the salary is below it.",
-      "atCeiling": "Contributions were computed on the highest base of {amount}."
+      "atCeiling": "Contributions were computed on the highest base of {amount}.",
+      "shareLabel": "Where the employer cost goes",
+      "shareNet": "To the employee",
+      "shareTax": "Tax",
+      "shareContributions": "Contributions"
     },
     "flatTax": {
       "activity": "Activity",
@@ -782,7 +786,8 @@
     "shareLinkCopied": "Link copied",
     "clearAmount": "Clear the amount",
     "otherCalculators": "Other calculators",
-    "sendConsent": "I agree that my e-mail address is used only to send me this calculation."
+    "sendConsent": "I agree that my e-mail address is used only to send me this calculation.",
+    "quickAmounts": "Quick amounts"
   },
   "calculatorsPage": {
     "lead": "The calculators run on the parameters for the year you choose. The result is indicative.",

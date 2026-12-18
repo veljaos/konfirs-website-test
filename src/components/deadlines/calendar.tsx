@@ -172,7 +172,7 @@ export function DeadlineCalendar({
                 {soon.map((entry) => (
                   <li
                     key={`${entry.due}-${entry.title}`}
-                    className="border-border bg-surface flex flex-col rounded-[var(--radius-lg)] border p-5"
+                    className="border-border bg-surface flex flex-col depth-rest rounded-[var(--radius-lg)] border p-5"
                   >
                     <p className="flex items-baseline justify-between gap-3">
                       <span className="font-heading text-ink text-2xl font-semibold">
@@ -211,7 +211,7 @@ export function DeadlineCalendar({
             />
 
             {day ? (
-              <div className="border-border bg-surface mt-8 rounded-[var(--radius-lg)] border p-6">
+              <div className="border-border bg-surface mt-8 depth-rest rounded-[var(--radius-lg)] border p-6">
                 <h3 className="font-heading text-ink text-lg font-semibold">
                   {labels.chosenDay(dayAndMonth(day, labels.months))}
                 </h3>

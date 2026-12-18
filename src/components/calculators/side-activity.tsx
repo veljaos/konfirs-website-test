@@ -5,17 +5,19 @@ import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { CalculatorShell } from './calculator-shell';
+import { QuickAmounts } from './quick-amounts';
 import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateSideActivity } from '@/lib/calculators/isplati-li-se';
 import type { CalculatorProps } from './types';
-import { formatMoneyWhole, formatPercent } from '@/lib/i18n/format';
+import { formatMoneyWhole, formatPercent, groupThousands } from '@/lib/i18n/format';
 
 export function SideActivityCalculator({
   parameters,
   sendResult,
   questionnaireHref,
   asked,
+  quickAmounts = [],
 }: CalculatorProps) {
   const c = useTranslations('calc.side');
   const optional = useTranslations('calc');
@@ -60,6 +62,15 @@ export function SideActivityCalculator({
       assumptions={result.assumptions}
       inputs={
         <>
+          <QuickAmounts
+            amounts={quickAmounts}
+            current={values.revenue}
+            onPick={(amount) => {
+              update({ revenue: groupThousands(String(amount)) });
+            }}
+            label={shell('quickAmounts')}
+          />
+
           <MoneyInput
             id="side-revenue"
             label={c('revenue')}
