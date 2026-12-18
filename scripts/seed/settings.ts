@@ -37,7 +37,13 @@ export async function seedSettings(payload: Payload): Promise<void> {
             { label: 'Računovodstvo', href: '/racunovodstvo' },
             { label: 'Administracija', href: '/administracija' },
             { label: 'Konsalting', href: '/konsalting' },
-            { label: 'Znanje', href: '/znanje' },
+            {
+              label: 'Znanje',
+              href: '/znanje',
+              // The blog and everything Znanje gathers sit under it in the
+              // header, so a reader inside a text still sees where they are.
+              covers: '/blog,/baza-znanja,/recnik,/dokumenti,/kalkulatori',
+            },
           ],
           footerColumns: [
             {
@@ -213,17 +219,6 @@ export async function seedSettings(payload: Payload): Promise<void> {
                 { label: 'Javite mi kada bude novih obuka', href: '/#prijava' },
               ],
             },
-            {
-              // One column for the rest of Konfirs, not two that repeat
-              // each other.
-              heading: 'Konfirs grupa',
-              links: [
-                { label: 'Računovodstvo', href: 'https://konfirs.com' },
-                { label: 'Liro Business Apps', href: 'https://liro.konfirs.com' },
-                { label: 'Konfirs Insights', href: 'https://insights.konfirs.com' },
-                { label: 'Konfirs Intelligence', href: 'https://intelligence.konfirs.com' },
-              ],
-            },
           ],
           contact: {
             ...COMPANY,
@@ -232,7 +227,11 @@ export async function seedSettings(payload: Payload): Promise<void> {
           announcement: { enabled: false },
           // No filled button in the header. The page's own action is the
           // one that should be filled.
-          primaryCta: null,
+          // An empty group, not null: Payload walks into a group field
+          // before it validates, and a null there throws before anything is
+          // written. Empty means no label and no address, which every reader
+          // of this setting already treats as "no button".
+          primaryCta: {},
         },
       ],
     },

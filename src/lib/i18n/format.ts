@@ -45,12 +45,22 @@ export function formatNumber(
  * so that `formatMoney(total, locale)` cannot quietly pass a language where a
  * currency was meant and print `2.900 sr`.
  */
+/**
+ * An amount never breaks across two lines.
+ *
+ * The space between the figure and the currency is a non-breaking one, so
+ * "18.000 RSD" cannot end a line with "18.000" and begin the next with
+ * "RSD". It is written here rather than as a CSS rule at each of the thirty
+ * places an amount is printed.
+ */
+const NBSP = '\u00a0';
+
 export function formatMoney(
   value: number,
   locale: Locale = DEFAULT_LOCALE,
   currency = 'RSD',
 ): string {
-  return `${formatNumber(value, { decimals: 2 }, locale)} ${currency}`;
+  return `${formatNumber(value, { decimals: 2 }, locale)}${NBSP}${currency}`;
 }
 
 /** Whole dinars, the way a price is written on a page: `12.000 RSD`. */
@@ -59,7 +69,7 @@ export function formatMoneyWhole(
   locale: Locale = DEFAULT_LOCALE,
   currency = 'RSD',
 ): string {
-  return `${formatNumber(value, { decimals: 0 }, locale)} ${currency}`;
+  return `${formatNumber(value, { decimals: 0 }, locale)}${NBSP}${currency}`;
 }
 
 export function formatPercent(value: number, locale: Locale = DEFAULT_LOCALE): string {

@@ -23,12 +23,15 @@ export function StepLine({
   intro,
   items,
   anchor,
+  spacing,
 }: {
   eyebrow?: string | null;
   heading?: string | null;
   intro?: string | null;
   items: StepItem[];
   anchor?: string | null;
+  /** Vertical rhythm, from the admin: a short section takes less. */
+  spacing?: 'normal' | 'tight' | 'loose' | null;
 }) {
   if (!items.length) return null;
   const columns = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }[
@@ -36,7 +39,7 @@ export function StepLine({
   ];
 
   return (
-    <Section anchor={anchor}>
+    <Section anchor={anchor} spacing={spacing ?? 'normal'}>
       <SectionHeading
         eyebrow={eyebrow}
         heading={heading}

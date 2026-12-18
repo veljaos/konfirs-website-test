@@ -1,5 +1,5 @@
 import type { Block } from 'payload';
-import { anchorField, ctaField, headingFields, variantField } from './shared';
+import { anchorField, ctaField, headingFields, spacingField, variantField } from './shared';
 
 export const Faq: Block = {
   slug: 'faq',
@@ -37,5 +37,6 @@ export const Faq: Block = {
       admin: { position: 'sidebar' },
     },
     anchorField,
+    spacingField,
   ],
 };

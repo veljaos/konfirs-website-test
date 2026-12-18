@@ -20,6 +20,8 @@ export interface FormSectionProps {
   site: SiteKey;
   locale: Locale;
   anchor?: string | null;
+  /** Vertical rhythm, from the admin: a short section takes less. */
+  spacing?: 'normal' | 'tight' | 'loose' | null;
 }
 
 /**
@@ -40,6 +42,7 @@ export async function FormSection({
   site,
   locale,
   anchor,
+  spacing,
 }: FormSectionProps) {
   const meta = LEAD_KIND_META[formKind];
   const t = await getTranslations('postCta');
@@ -72,7 +75,7 @@ export async function FormSection({
     );
 
   return (
-    <Section anchor={anchor}>
+    <Section anchor={anchor} spacing={spacing ?? 'normal'}>
       <div className="grid gap-10 md:grid-cols-2 md:gap-16">
         <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} className="mb-0" />
         <div

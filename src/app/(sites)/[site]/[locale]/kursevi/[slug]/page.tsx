@@ -23,7 +23,7 @@ import {
 } from '@/lib/academy/data';
 import { coursePrice, orderable } from '@/lib/academy/pricing';
 import { isLocale } from '@/lib/i18n/locales';
-import { formatDate, formatMoney } from '@/lib/i18n/format';
+import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { requestContext } from '@/lib/request-context';
@@ -121,8 +121,8 @@ export default async function TrainingPage({
     <PriceBlock
       free={course.pricing === 'free'}
       onRequest={!canOrder && course.pricing !== 'free'}
-      net={formatMoney(price.net, locale)}
-      gross={price.vat ? formatMoney(price.total, locale) : null}
+      net={formatMoneyWhole(price.net, locale)}
+      gross={price.vat ? formatMoneyWhole(price.total, locale) : null}
       labels={{ free: t('priceFree'), onRequest: t('priceOpen'), withVat: t('priceWithVat') }}
     />
   );

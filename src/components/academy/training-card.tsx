@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { formatDate, formatMoney } from '@/lib/i18n/format';
+import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import { calendarDay, dayStart } from '@/lib/time/day';
@@ -95,7 +95,7 @@ export function TrainingCard({
         {training.pricing === 'free'
           ? labels.free
           : typeof training.priceNet === 'number' && training.priceNet > 0
-            ? labels.priceNet(formatMoney(training.priceNet, locale))
+            ? labels.priceNet(formatMoneyWhole(training.priceNet, locale))
             : labels.priceOpen}
       </p>
     </li>

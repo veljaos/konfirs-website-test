@@ -16,6 +16,8 @@ export interface FaqProps {
   intro?: string | null;
   items: { question: string; answer: string; link?: LinkLike | null }[];
   anchor?: string | null;
+  /** Vertical rhythm, from the admin: a short section takes less. */
+  spacing?: 'normal' | 'tight' | 'loose' | null;
 }
 
 /**
@@ -26,35 +28,54 @@ export interface FaqProps {
  * structured data by the page that holds this block; see lib/seo/json-ld.
  * The copy is the same either way.
  */
-export function Faq({ variant = 'accordion', eyebrow, heading, intro, items, anchor }: FaqProps) {
+export function Faq({
+  variant = 'accordion',
+  eyebrow,
+  heading,
+  intro,
+  items,
+  anchor,
+  spacing,
+}: FaqProps) {
   return (
-    <Section anchor={anchor}>
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
-      {variant === 'plain' ? (
-        <dl className="measure flex flex-col gap-8">
-          {items.map((item, index) => (
-            <div key={`${String(index)}-${item.question}`}>
-              <dt className="text-lg font-medium">{item.question}</dt>
-              <dd className="mt-2 text-ink-body">
-                {item.answer}
-                <AnswerLink link={item.link} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <Accordion type="single" collapsible className="measure border-border mt-8 border-t">
-          {items.map((item, index) => (
-            <AccordionItem key={`item-${String(index)}`} value={`item-${String(index)}`}>
-              <AccordionTrigger>{item.question}</AccordionTrigger>
-              <AccordionContent>
-                {item.answer}
-                <AnswerLink link={item.link} />
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      )}
+    <Section anchor={anchor} spacing={spacing ?? 'normal'}>
+      {/*
+       * Two columns from `lg`: the heading and the intro on the left, the
+       * questions on the right. It used to be one column of `measure` width
+       * under a heading, which on a desktop left the right half of the
+       * screen empty on www, the Akademija and Liro alike. Below `lg` it is
+       * one column, which is the same thing a phone always showed.
+       */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+        <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+        <div>
+          {variant === 'plain' ? (
+            <dl className="flex max-w-[48rem] flex-col gap-8">
+              {items.map((item, index) => (
+                <div key={`${String(index)}-${item.question}`}>
+                  <dt className="text-lg font-medium">{item.question}</dt>
+                  <dd className="mt-2 text-ink-body">
+                    {item.answer}
+                    <AnswerLink link={item.link} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <Accordion type="single" collapsible className="border-border max-w-[48rem] border-t">
+              {items.map((item, index) => (
+                <AccordionItem key={`item-${String(index)}`} value={`item-${String(index)}`}>
+                  <AccordionTrigger>{item.question}</AccordionTrigger>
+                  <AccordionContent>
+                    {item.answer}
+                    <AnswerLink link={item.link} />
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          )}
+        </div>
+      </div>
     </Section>
   );
 }

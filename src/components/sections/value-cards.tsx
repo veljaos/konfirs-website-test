@@ -32,6 +32,7 @@ export function ValueCards({
   note,
   cta,
   anchor,
+  spacing,
   headingLevel = 2,
 }: {
   eyebrow?: string | null;
@@ -43,6 +44,8 @@ export function ValueCards({
   /** A link beside the heading: the whole glossary, the whole list. */
   cta?: LinkLike | null;
   anchor?: string | null;
+  /** Vertical rhythm, from the admin: a short section takes less. */
+  spacing?: 'normal' | 'tight' | 'loose' | null;
   headingLevel?: 2 | 3;
 }) {
   if (!items.length) return null;
@@ -53,7 +56,7 @@ export function ValueCards({
   }[columns];
 
   return (
-    <Section anchor={anchor}>
+    <Section anchor={anchor} spacing={spacing ?? 'normal'}>
       <div
         className={cn(
           'flex flex-wrap items-end justify-between gap-x-10 gap-y-4',

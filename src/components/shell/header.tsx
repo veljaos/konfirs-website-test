@@ -1,4 +1,6 @@
 import { Button } from '@/components/ui/button';
+import { AccountButton } from './account-button';
+import { SiteSwitcher } from './site-switcher';
 import { LanguageMenu } from './language-menu';
 import { MobileNav, type NavLink } from './mobile-nav';
 import { Wordmark } from './wordmark';
@@ -24,6 +26,12 @@ export interface HeaderLabels {
   closeMenu: string;
   signIn: string;
   language: string;
+  /** "Konfirs grupa": the name of the control that moves between hosts. */
+  sites: string;
+  /** What the main host is called in a list of products. */
+  mainSiteName: string;
+  /** "Moj nalog", for the circle with the initials. */
+  account: string;
 }
 
 /**
@@ -45,16 +53,22 @@ export function Header({
   nav,
   primary,
   signIn,
+  account,
   languages,
   labels,
+  current,
 }: {
   site: SiteConfig;
   locale: Locale;
   nav: NavLink[];
   primary?: HeaderAction | null;
   signIn?: { label: string; href: string } | null;
+  /** Who is reading, when the host knows: the same circle on every host. */
+  account?: { name: string | null; email: string; href: string } | null;
   languages: LanguageOption[];
   labels: HeaderLabels;
+  /** The path being read, so the section it belongs to can be marked. */
+  current?: string;
 }) {
   return (
     <header className="no-print relative z-30">
@@ -83,23 +97,44 @@ export function Header({
 
         <nav className="hidden min-w-0 flex-1 lg:block" aria-label={site.name}>
           <ul className="m-0 flex list-none items-center gap-5 p-0 ps-2 xl:gap-7">
-            {nav.map((link) => (
-              <li key={`${link.href}-${link.label}`}>
-                <a
-                  href={link.href}
-                  className="text-ink hover:text-accent-text text-body whitespace-nowrap no-underline"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {nav.map((link) => {
+              const here =
+                inSection(current, link.href) ||
+                (link.covers ?? []).some((path) => inSection(current, path));
+              return (
+                <li key={`${link.href}-${link.label}`}>
+                  <a
+                    href={link.href}
+                    aria-current={here ? 'page' : undefined}
+                    className="text-ink hover:text-accent-text text-body decoration-accent whitespace-nowrap no-underline aria-[current]:font-medium aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
         <div className="ms-auto flex shrink-0 items-center gap-1 xl:gap-2">
+          {/* The five hosts, in the same place on all of them. */}
+          <SiteSwitcher
+            current={site.key}
+            label={labels.sites}
+            mainSiteName={labels.mainSiteName}
+          />
+
           <LanguageMenu options={languages} label={labels.language} />
 
-          {signIn ? (
+          {account ? (
+            <AccountButton
+              name={account.name}
+              email={account.email}
+              href={account.href}
+              locale={locale}
+              label={labels.account}
+            />
+          ) : signIn ? (
             <a
               href={signIn.href}
               className="text-ink hover:text-accent-text tap hidden items-center px-2 text-sm no-underline lg:inline-flex"
@@ -134,4 +169,25 @@ export function Header({
       </div>
     </header>
   );
+}
+
+/**
+ * Is this navigation link the section the reader is in?
+ *
+ * By prefix, so "Znanje" is marked on a blog post as well as on the blog
+ * itself, and the home link is marked only on the home page. The locale
+ * prefix is cut off both sides first, because a link written in the admin
+ * carries the reader's language and the path does not have to.
+ */
+export function inSection(path: string | undefined, href: string): boolean {
+  if (!path || !href.startsWith('/')) return false;
+  const strip = (value: string) => {
+    const without = value.replace(/^\/(en|sr-Cyrl|sr)(?=\/|$)/, '');
+    const trimmed = without.replace(/\/+$/, '');
+    return trimmed || '/';
+  };
+  const here = strip(path);
+  const there = strip(href.split('#')[0] ?? href);
+  if (there === '/') return here === '/';
+  return here === there || here.startsWith(`${there}/`);
 }

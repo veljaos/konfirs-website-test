@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 import { Action } from '@/components/sections/action';
-import { InView } from '@/components/motion/in-view';
 import { SectionLabel } from '@/components/brand/product-mark';
 
 export interface HeroAction {
@@ -59,14 +58,29 @@ export function HeroBand({
       <div className="gradient-band" aria-hidden />
       <div className="container-site relative pt-10 pb-14 md:pt-14 md:pb-24">
         <div className="flex flex-wrap items-center gap-12">
-          <InView className="motion-section flex min-w-0 flex-[1_1_520px] flex-col gap-6">
+          {/*
+           * No reveal animation here. Everything in the hero is above the
+           * fold on every screen, and a reveal above the fold means the
+           * first thing a reader sees is the page starting from nothing: the
+           * server sends the finished state, hydration adds `in-view`, and
+           * the animation then plays backwards from transparent. Below the
+           * fold a reveal is a reveal; here it is a flicker.
+           */}
+          <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-6">
             {label ? <SectionLabel label={label} /> : null}
             <h1 className="text-display text-ink font-semibold [letter-spacing:var(--tracking-display)] [line-height:var(--leading-display)]">
               {heading}
             </h1>
             {lead ? <p className="text-lead text-ink-body max-w-[34rem]">{lead}</p> : null}
             {primary || secondary ? (
-              <div className="flex flex-wrap gap-3">
+              /*
+               * On a phone the pair stacks, and a stacked pair is two full
+               * width buttons: a half width button under a full width one
+               * reads as a lesser thing, and the secondary action is not
+               * lesser, it is different. From `sm` they sit side by side at
+               * their own widths.
+               */
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:w-full sm:[&>*]:w-auto">
                 {/*
                  * Both actions go through `Action`, which is the one component
                  * that knows how a call to action is drawn. The hero used to
@@ -82,7 +96,7 @@ export function HeroBand({
             {reassurance ? (
               <p className="text-small text-ink-muted max-w-[34rem]">{reassurance}</p>
             ) : null}
-          </InView>
+          </div>
 
           {media ? (
             <div

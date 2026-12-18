@@ -1,6 +1,6 @@
 import type { Block } from 'payload';
 import { LEAD_KIND_META, LEAD_KINDS } from '@/lib/forms/kinds';
-import { anchorField, headingFields, variantField } from './shared';
+import { anchorField, headingFields, spacingField, variantField } from './shared';
 
 /**
  * A form section names a form kind; the component for that kind is in
@@ -29,5 +29,6 @@ export const FormBlock: Block = {
       admin: { description: 'Stoji iznad dugmeta: šta radimo i kada odgovaramo.' },
     },
     anchorField,
+    spacingField,
   ],
 };

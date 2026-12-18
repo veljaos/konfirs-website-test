@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
 import { PageHeading } from '@/components/content/page-heading';
@@ -9,6 +8,7 @@ import { listTrainings } from '@/lib/academy/data';
 import { TRAINING_KINDS } from '@/lib/academy/model';
 import type { SiteKey } from '@/lib/site';
 import { requestContext } from '@/lib/request-context';
+import { TabsNav } from '@/components/ui/tabs-nav';
 import { TrainingCard, type TrainingCardData } from './training-card';
 import { documentKindOf } from '@/lib/academy/model';
 
@@ -85,42 +85,50 @@ export async function Catalogue({
          * site. The other two are narrower questions and sit beside it as
          * plain links, rather than as three rows of chips of equal weight.
          */}
-        <nav className="mt-8 flex flex-col gap-4" aria-label={t('catalogue')}>
-          <Segmented
+        {/*
+         * One filter pattern, the same as the blog, the libraries and
+         * search: neutral pills, one marked. There used to be three on this
+         * screen, two of them inverted.
+         */}
+        <div className="mt-8 flex flex-col gap-3">
+          <TabsNav
+            className=""
             label={t('filterKind')}
             items={[
-              { key: 'all', label: t('filterAll'), href: link({ vrsta: null }), active: !kind },
+              { key: 'all', label: t('filterAll'), href: link({ vrsta: null }), current: !kind },
               ...TRAINING_KINDS.map((value) => ({
                 key: value,
                 label: kindLabel(value),
                 href: link({ vrsta: value }),
-                active: kind === value,
+                current: kind === value,
               })),
             ]}
           />
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <Narrow label={t('filterPrice')}>
-              <Toggle href={link({ cena: null })} active={!pricing}>
-                {t('filterAll')}
-              </Toggle>
-              <Toggle href={link({ cena: 'free' })} active={pricing === 'free'}>
-                {t('free')}
-              </Toggle>
-              <Toggle href={link({ cena: 'paid' })} active={pricing === 'paid'}>
-                {t('paid')}
-              </Toggle>
-            </Narrow>
-            <Narrow label={t('filterStart')}>
-              <Toggle href={link({ pocetak: null })} active={!startingSoon}>
-                {t('filterAll')}
-              </Toggle>
-              <Toggle href={link({ pocetak: 'soon' })} active={startingSoon}>
-                {t('startingSoon')}
-              </Toggle>
-            </Narrow>
-          </div>
-        </nav>
+          <TabsNav
+            label={t('filterPrice')}
+            items={[
+              { key: 'all', label: t('filterAll'), href: link({ cena: null }), current: !pricing },
+              {
+                key: 'free',
+                label: t('free'),
+                href: link({ cena: 'free' }),
+                current: pricing === 'free',
+              },
+              {
+                key: 'paid',
+                label: t('paid'),
+                href: link({ cena: 'paid' }),
+                current: pricing === 'paid',
+              },
+              {
+                key: 'soon',
+                label: t('startingSoon'),
+                href: link({ pocetak: startingSoon ? null : 'soon' }),
+                current: startingSoon,
+              },
+            ]}
+          />
+        </div>
 
         {/*
          * The cards carry their own titles, which are headings, so the list
@@ -187,66 +195,5 @@ function pick(value: string | string[] | undefined): string | null {
  * It is the filter that is actually used, so it is the one that looks like
  * a control rather than one row of chips among three.
  */
-function Segmented({
-  label,
-  items,
-}: {
-  label: string;
-  items: { key: string; label: string; href: string; active: boolean }[];
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="text-small text-ink-muted">{label}</span>
-      <div className="border-border bg-surface-sunken inline-flex rounded-full border p-1">
-        {items.map((item) => (
-          <Link
-            key={item.key}
-            href={item.href}
-            aria-current={item.active ? 'page' : undefined}
-            className={
-              item.active
-                ? 'bg-surface text-ink text-small inline-flex min-h-9 items-center rounded-full px-4 font-medium shadow-[var(--shadow-card)]'
-                : 'text-ink-body hover:text-ink text-small inline-flex min-h-9 items-center rounded-full px-4'
-            }
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /** A narrower question: a label and two or three plain links. */
-function Narrow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-ink-muted">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function Toggle({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? 'page' : undefined}
-      className={
-        active
-          ? 'text-ink font-medium underline underline-offset-4'
-          : 'text-accent-text hover:underline hover:underline-offset-4'
-      }
-    >
-      {children}
-    </Link>
-  );
-}

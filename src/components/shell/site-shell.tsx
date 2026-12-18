@@ -16,7 +16,7 @@ import { currentViewer } from '@/lib/auth/viewer';
 import { publishedTrainingCount } from '@/lib/academy/data';
 
 type SettingsRow = {
-  nav?: { label: string; href: string; description?: string }[] | null;
+  nav?: { label: string; href: string; description?: string; covers?: string | null }[] | null;
   footerColumns?: { heading: string; links?: { label: string; href: string }[] | null }[] | null;
   contact?: {
     email?: string;
@@ -68,6 +68,12 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     label: item.label,
     href: inThisLanguage(item.href),
     description: item.description ?? undefined,
+    // Which other paths belong to this item, so "Znanje" is marked on a
+    // blog post too. Written in the admin, comma separated.
+    covers: (item.covers ?? '')
+      .split(',')
+      .map((path) => path.trim())
+      .filter(Boolean),
   }));
 
   const columns: FooterColumn[] = (settings?.footerColumns ?? []).map((column) => ({
@@ -83,8 +89,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
    * action, so it goes through the one resolver too. Without this the Liro
    * header offered "Isprobajte demo" while there was no demo to open.
    */
-  // While the Akademija has nothing published its button is the waiting
-  // list; the moment there is a training, it is the catalogue.
+  // The Akademija's navigation already carries "Obuke". While nothing is
+  // published the header's button is the waiting list, which is the only
+  // thing to do on that site; the moment there is a training to open, the
+  // button goes away, because a filled green "Obuke" beside the "Obuke" in
+  // the navigation competed with each page's own primary action.
   const published = site === 'akademija' ? await publishedTrainingCount(site) : 0;
 
   const primary = resolveDemoCta(
@@ -140,18 +149,27 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         site={config}
         locale={locale}
         nav={nav}
-        primary={
-          site === 'akademija' && published > 0
-            ? { label: t('academy.coursesCta'), href: localePath('/kursevi', locale) }
-            : primary
-        }
+        primary={site === 'akademija' && published > 0 ? null : primary}
         signIn={signIn}
+        account={
+          viewer
+            ? {
+                name: viewer.name || null,
+                email: viewer.email,
+                href: site === 'akademija' ? '/nalog/obuke' : '/nalog',
+              }
+            : null
+        }
         languages={languages}
+        current={path}
         labels={{
           menu: t('common.menu'),
           closeMenu: t('common.closeMenu'),
           signIn: t('nav.signIn'),
           language: t('locale.label'),
+          sites: t('footer.sitesHeading'),
+          mainSiteName: t('footer.mainSiteName'),
+          account: t('nav.myAccount'),
         }}
       />
 

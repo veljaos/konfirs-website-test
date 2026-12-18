@@ -1,5 +1,5 @@
 import type { Block } from 'payload';
-import { anchorField, headingFields } from './shared';
+import { anchorField, headingFields, spacingField } from './shared';
 
 /** Three numbered steps on a line that draws itself. */
 export const StepLineBlock: Block = {
@@ -22,5 +22,6 @@ export const StepLineBlock: Block = {
       ],
     },
     anchorField,
+    spacingField,
   ],
 };

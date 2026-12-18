@@ -8,6 +8,8 @@ export interface NavLink {
   label: string;
   href: string;
   description?: string;
+  /** Other paths this item is the section of: see siteSettings. */
+  covers?: string[];
 }
 
 /**

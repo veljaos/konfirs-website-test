@@ -122,6 +122,7 @@ export const akademijaPages: PageBuilder = () => [
         eyebrow: 'Za firme',
         heading: 'Kada obuku plaća firma.',
         columns: '2',
+        spacing: 'tight',
         items: [
           {
             title: 'Mesta, ne nalozi',
@@ -135,6 +136,7 @@ export const akademijaPages: PageBuilder = () => [
       }),
       faq({
         heading: 'Česta pitanja',
+        spacing: 'tight',
         items: [
           {
             question: 'Kada počinju obuke?',

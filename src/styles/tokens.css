@@ -87,6 +87,9 @@
   /* --- Shape ------------------------------------------------------------- */
   --radius-sm: 8px;
   --radius-md: 12px;
+  /* The fade at the end of a row that scrolls sideways, so a row that
+     can be scrolled looks as if it can. Used by the filter pills. */
+  --fade-end: linear-gradient(to right, #000 0, #000 calc(100% - 2.5rem), transparent 100%);
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-2xl: 28px;

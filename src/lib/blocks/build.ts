@@ -44,6 +44,7 @@ export function valueCards(input: {
   note?: string;
   cta?: Link;
   anchor?: string;
+  spacing?: 'normal' | 'tight' | 'loose';
 }): Block {
   return { blockType: 'valueCards', ...input, columns: input.columns ?? '3' };
 }
@@ -144,6 +145,7 @@ export function stepLine(input: {
   intro?: string;
   items: { title: string; text?: string }[];
   anchor?: string;
+  spacing?: 'normal' | 'tight' | 'loose';
 }): Block {
   return { blockType: 'stepLine', ...input };
 }
@@ -312,6 +314,7 @@ export function faq(input: {
   variant?: 'accordion' | 'plain';
   items: { question: string; answer: string; link?: { label: string; href: string } }[];
   emitJsonLd?: boolean;
+  spacing?: 'normal' | 'tight' | 'loose';
 }): Block {
   return {
     blockType: 'faq',
@@ -386,6 +389,7 @@ export function form(input: {
   whatHappensNext: string;
   variant?: 'inline' | 'boxed';
   anchor?: string;
+  spacing?: 'normal' | 'tight' | 'loose';
 }): Block {
   return {
     blockType: 'form',

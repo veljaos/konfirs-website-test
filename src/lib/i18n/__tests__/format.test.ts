@@ -24,13 +24,21 @@ describe('formatNumber', () => {
 });
 
 describe('money', () => {
-  it('puts the currency after the amount', () => {
-    expect(formatMoney(1234.5)).toBe('1.234,50 RSD');
-    expect(formatMoneyWhole(12000)).toBe('12.000 RSD');
+  it('puts the currency after the amount, and never lets it wrap away', () => {
+    // A non-breaking space, so "18.000" cannot end one line and "RSD"
+    // begin the next.
+    expect(formatMoney(1234.5)).toBe('1.234,50\u00a0RSD');
+    expect(formatMoneyWhole(12000)).toBe('12.000\u00a0RSD');
     // The locale is the second argument, as it is everywhere else here.
-    expect(formatMoney(1234.5, 'en')).toBe('1,234.50 RSD');
-    expect(formatMoneyWhole(12000, 'en')).toBe('12,000 RSD');
-    expect(formatMoneyWhole(12000, 'sr', 'EUR')).toBe('12.000 EUR');
+    expect(formatMoney(1234.5, 'en')).toBe('1,234.50\u00a0RSD');
+    expect(formatMoneyWhole(12000, 'en')).toBe('12,000\u00a0RSD');
+    expect(formatMoneyWhole(12000, 'sr', 'EUR')).toBe('12.000\u00a0EUR');
+  });
+
+  it('breaks nowhere inside an amount', () => {
+    for (const money of [formatMoney(1234.5), formatMoneyWhole(12000)]) {
+      expect(money).not.toMatch(/ /);
+    }
   });
 });
 

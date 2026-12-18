@@ -13,6 +13,14 @@ const navItem = {
       localized: true,
       admin: { description: 'Prikazuje se ispod natpisa gde ima mesta.' },
     },
+    {
+      name: 'covers',
+      type: 'text' as const,
+      admin: {
+        description:
+          'Još adresa koje pripadaju ovoj stavci, odvojene zarezom. Stavka se označava kao tekuća i na njima. Na primer, „Znanje” pokriva /blog, pa je i tekst na blogu pod Znanjem.',
+      },
+    },
   ],
 };
 

@@ -33,11 +33,23 @@ export async function roundSevenChrome(payload: Payload): Promise<void> {
 
   let changed = 0;
   for (const site of sites) {
+    // "Znanje" is the section a blog post belongs to, so it is marked in the
+    // header while somebody is reading one. Which paths an item covers is
+    // written in the admin; this fills in the one the seed knows about.
+    const navItems = Array.isArray(site.nav) ? (site.nav as Record<string, unknown>[]) : [];
+    const znanje = navItems.find((link) => String(link.href ?? '') === '/znanje');
+    if (znanje && !znanje.covers) {
+      znanje.covers = '/blog,/baza-znanja,/recnik,/dokumenti,/kalkulatori';
+      changed += 1;
+      console.log('  www: „Znanje“ pokriva i blog');
+    }
+
     if (site.site !== 'akademija') continue;
 
     const cta = site.primaryCta as { label?: unknown } | null | undefined;
     if (cta && typeof cta.label === 'string') {
-      site.primaryCta = null;
+      // Empty rather than null: see the note in scripts/seed/settings.ts.
+      site.primaryCta = {};
       changed += 1;
       console.log('  Akademija: dugme iz zaglavlja je uklonjeno');
     }
@@ -69,20 +81,18 @@ export async function roundSevenChrome(payload: Payload): Promise<void> {
       console.log('  Akademija: kolona u podnožju je popunjena');
     }
 
-    const duplicate = columns.findIndex((column) => String(column.heading ?? '') === 'Konfirs');
+    // The footer draws one column of the five hosts itself, from
+    // lib/site.ts, under the heading "Konfirs grupa". A column an editor
+    // wrote with the same links made the footer say it twice, side by side.
+    const duplicate = columns.findIndex((column) => {
+      const heading = String(column.heading ?? '');
+      return heading === 'Konfirs' || heading === 'Konfirs grupa';
+    });
     if (duplicate >= 0) {
-      columns[duplicate] = {
-        heading: 'Konfirs grupa',
-        links: [
-          { label: 'Računovodstvo', href: 'https://konfirs.com' },
-          { label: 'Liro Business Apps', href: 'https://liro.konfirs.com' },
-          { label: 'Konfirs Insights', href: 'https://insights.konfirs.com' },
-          { label: 'Konfirs Intelligence', href: 'https://intelligence.konfirs.com' },
-        ],
-      };
+      columns.splice(duplicate, 1);
       site.footerColumns = columns;
       changed += 1;
-      console.log('  Akademija: dve kolone za isto su spojene u jednu');
+      console.log('  Akademija: kolona koja ponavlja spisak sajtova je uklonjena');
     }
   }
 

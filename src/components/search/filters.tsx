@@ -1,14 +1,12 @@
-import Link from 'next/link';
-import { cn } from '@/lib/cn';
+import { TabsNav } from '@/components/ui/tabs-nav';
 
 /**
  * The type filter, as counted pills.
  *
- * Same pattern as every other filter row on the site: plain links, the
- * current one marked, each carrying its count so that a reader can see
- * before clicking whether there is anything behind it. A kind with nothing
- * in it is not shown at all, which is better than a pill that leads to an
- * empty page.
+ * The same row as the blog, the catalogue and the libraries, because a
+ * reader should not have to learn a new filter on every page. Each pill
+ * carries its count, so it is clear before clicking whether there is
+ * anything behind it, and a kind with nothing in it is not shown at all.
  */
 export function SearchFilters({
   counts,
@@ -31,31 +29,20 @@ export function SearchFilters({
     .sort((one, two) => two[1] - one[1]);
   if (kinds.length < 2) return null;
 
-  const pill = (active: boolean) =>
-    cn(
-      'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors',
-      active
-        ? 'border-accent bg-accent text-accent-ink'
-        : 'border-border-control bg-surface text-ink-body hover:border-accent',
-    );
-
   return (
-    <nav aria-label={allLabel} className="mt-6 flex flex-wrap gap-2">
-      <Link href={href()} className={pill(!current)} aria-current={current ? undefined : 'page'}>
-        {allLabel}
-        <span className="tabular-nums opacity-70">{total}</span>
-      </Link>
-      {kinds.map(([kind, count]) => (
-        <Link
-          key={kind}
-          href={href(kind)}
-          className={pill(current === kind)}
-          aria-current={current === kind ? 'page' : undefined}
-        >
-          {labels(kind)}
-          <span className="tabular-nums opacity-70">{count}</span>
-        </Link>
-      ))}
-    </nav>
+    <TabsNav
+      className="mt-6"
+      label={allLabel}
+      items={[
+        { key: 'all', label: allLabel, href: href(), current: !current, count: total },
+        ...kinds.map(([kind, count]) => ({
+          key: kind,
+          label: labels(kind),
+          href: href(kind),
+          current: current === kind,
+          count,
+        })),
+      ]}
+    />
   );
 }

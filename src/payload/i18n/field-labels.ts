@@ -469,6 +469,7 @@ export const FIELD_LABELS: Record<string, string> = {
   compositionSheet: 'Tekst na listu kompozicije',
   content: 'Sadržaj',
   cost: 'Cena',
+  covers: 'Pokriva i adrese',
   count: 'Koliko ih se prikazuje',
   countsForCompletion: 'Računa se za završetak',
   ctaLabel: 'Tekst na dugmetu',

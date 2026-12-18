@@ -195,6 +195,7 @@ async function RenderBlock({
     case 'valueCards':
       return (
         <ValueCards
+          spacing={spacingOf(block)}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
@@ -267,6 +268,7 @@ async function RenderBlock({
     case 'stepLine':
       return (
         <StepLine
+          spacing={spacingOf(block)}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
@@ -457,6 +459,7 @@ async function RenderBlock({
     case 'faq':
       return (
         <Faq
+          spacing={spacingOf(block)}
           variant={variant}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
@@ -657,6 +660,7 @@ async function RenderBlock({
           locale={locale}
           site={site}
           anchor={anchor}
+          spacing={spacingOf(block)}
         />
       );
 
@@ -845,6 +849,12 @@ async function RenderBlock({
 }
 
 /* --- Reading the loose shapes Payload hands back ------------------------- */
+
+/** The vertical rhythm an editor chose in the sidebar, if any. */
+function spacingOf(block: Record<string, unknown>): 'normal' | 'tight' | 'loose' | null {
+  const value = block.spacing;
+  return value === 'tight' || value === 'loose' || value === 'normal' ? value : null;
+}
 
 function asText(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;

@@ -31,7 +31,14 @@ export function CtaPanel({
             </h2>
             {lead ? <p className="text-lead text-ink-body">{lead}</p> : null}
           </div>
-          <Action cta={cta} size="hero" className="bg-brand-crna hover:bg-brand-crna/90" />
+          {/*
+           * The primary action is the brand's own colour here as it is
+           * everywhere else. It used to be black, which made the one button
+           * at the end of every page the one button on the site that was not
+           * green: a reader learns a colour means "this is the thing to
+           * press", and three pages later it did not.
+           */}
+          <Action cta={cta} size="hero" />
         </InView>
       </div>
     </section>

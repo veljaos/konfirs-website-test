@@ -373,6 +373,7 @@ export interface Page {
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'valueCards';
@@ -489,6 +490,7 @@ export interface Page {
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'stepLine';
@@ -879,6 +881,7 @@ export interface Page {
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'faq';
@@ -992,6 +995,7 @@ export interface Page {
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
             anchor?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'form';
@@ -4466,6 +4470,7 @@ export interface PagesSelect<T extends boolean = true> {
                     href?: T;
                   };
               anchor?: T;
+              spacing?: T;
               id?: T;
               blockName?: T;
             };
@@ -4548,6 +4553,7 @@ export interface PagesSelect<T extends boolean = true> {
                     id?: T;
                   };
               anchor?: T;
+              spacing?: T;
               id?: T;
               blockName?: T;
             };
@@ -4804,6 +4810,7 @@ export interface PagesSelect<T extends boolean = true> {
                   };
               emitJsonLd?: T;
               anchor?: T;
+              spacing?: T;
               id?: T;
               blockName?: T;
             };
@@ -4867,6 +4874,7 @@ export interface PagesSelect<T extends boolean = true> {
               formKind?: T;
               whatHappensNext?: T;
               anchor?: T;
+              spacing?: T;
               id?: T;
               blockName?: T;
             };
@@ -6714,6 +6722,10 @@ export interface SiteSetting {
                * Prikazuje se ispod natpisa gde ima mesta.
                */
               description?: string | null;
+              /**
+               * Još adresa koje pripadaju ovoj stavci, odvojene zarezom. Stavka se označava kao tekuća i na njima. Na primer, „Znanje” pokriva /blog, pa je i tekst na blogu pod Znanjem.
+               */
+              covers?: string | null;
               id?: string | null;
             }[]
           | null;
@@ -6728,6 +6740,10 @@ export interface SiteSetting {
                      * Prikazuje se ispod natpisa gde ima mesta.
                      */
                     description?: string | null;
+                    /**
+                     * Još adresa koje pripadaju ovoj stavci, odvojene zarezom. Stavka se označava kao tekuća i na njima. Na primer, „Znanje” pokriva /blog, pa je i tekst na blogu pod Znanjem.
+                     */
+                    covers?: string | null;
                     id?: string | null;
                   }[]
                 | null;
@@ -7163,6 +7179,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               label?: T;
               href?: T;
               description?: T;
+              covers?: T;
               id?: T;
             };
         footerColumns?:
@@ -7175,6 +7192,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
                     label?: T;
                     href?: T;
                     description?: T;
+                    covers?: T;
                     id?: T;
                   };
               id?: T;
