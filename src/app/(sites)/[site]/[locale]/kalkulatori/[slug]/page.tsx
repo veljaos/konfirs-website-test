@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { CalculatorRuntime } from '@/components/calculators/registry';
 import { Section, SectionHeading } from '@/components/sections/section';
+import { publicText } from '@/lib/blocks/placeholders';
 import { isCalculatorKind } from '@/lib/calculators/kinds';
 import { currentYear, PARAMETERS_USED } from '@/lib/calculators/parameters';
 import { resolveDefaultParameters, resolveParameters } from '@/lib/calculators/resolve';
@@ -38,6 +40,7 @@ export default async function CalculatorPage({
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'kalkulatori');
   const { script } = await requestContext();
+  const { isEnabled: preview } = await draftMode();
 
   const found = await docBySlug('calculators', slug, locale, site);
   if (!found) notFound();
@@ -91,11 +94,16 @@ export default async function CalculatorPage({
           }}
           questionnaireHref={localePath('/upitnik', locale)}
           settings={{
+            // A criterion that is still a placeholder is not shown to a
+            // visitor, like every other placeholder on the site: the
+            // calculator then says the criteria are not in yet rather than
+            // listing nine notes to ourselves. The admin preview sees them.
             criteria: Array.isArray(row.criteria)
               ? row.criteria
                   .map((entry) =>
                     entry && typeof entry === 'object' && 'text' in entry
-                      ? String((entry as { text?: unknown }).text ?? '')
+                      ? (publicText(String((entry as { text?: unknown }).text ?? ''), preview) ??
+                        '')
                       : '',
                   )
                   .filter((text) => text !== '')
