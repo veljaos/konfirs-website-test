@@ -22,6 +22,11 @@ export interface FormSectionProps {
   anchor?: string | null;
   /** Vertical rhythm, from the admin: a short section takes less. */
   spacing?: 'normal' | 'tight' | 'loose' | null;
+  /**
+   * What the message box starts with, from the address. The configurator on
+   * the pricing page sends the assembled package this way.
+   */
+  defaultMessage?: string;
 }
 
 /**
@@ -43,6 +48,7 @@ export async function FormSection({
   locale,
   anchor,
   spacing,
+  defaultMessage,
 }: FormSectionProps) {
   const meta = LEAD_KIND_META[formKind];
   const t = await getTranslations('postCta');
@@ -67,6 +73,7 @@ export async function FormSection({
       </div>
     ) : (
       <LeadForm
+        defaultMessage={defaultMessage}
         kind={formKind}
         site={site}
         fields={FIELDS[formKind] ?? ['message']}

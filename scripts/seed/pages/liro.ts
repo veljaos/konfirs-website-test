@@ -143,6 +143,9 @@ const prices = () =>
       ],
       note: 'Dodatke uključujete i isključujete kad hoćete.',
     },
+    // The little tool under the table: pick a package, pick the modules,
+    // say how many people, send that as the enquiry.
+    configurator: true,
   });
 
 /** The same price list in English, for the pages marked for Veljko's review. */
@@ -242,8 +245,9 @@ const pricesEn = () =>
           ],
         },
       ],
-      note: 'You switch add-ons on and off whenever you like. Clients of Konfirs accounting get Liro Business Apps as part of the service.',
+      note: 'You switch add-ons on and off whenever you like.',
     },
+    configurator: true,
   });
 
 export const liroPages: PageBuilder = (refs) => [

@@ -20,6 +20,7 @@ import {
   proseWithHeadings,
   stepLine,
   timelineCards,
+  touchDemo,
   valueCards,
 } from '../blocks';
 import { siteOrigin } from '@/lib/site';
@@ -324,42 +325,15 @@ export const wwwPages: PageBuilder = (refs) => [
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         secondaryCta: { label: 'Kako izgleda jedan mesec', href: '#mesec' },
       }),
-      timelineCards({
+      // Four screenshots used to stand here, under a heading promising
+      // that a whole month is two taps. A picture of a button is not a
+      // button: the visitor presses them.
+      touchDemo({
         anchor: 'mesec',
         eyebrow: 'Jedan mesec sa Konfirsom',
         heading: 'Vi dodirnete dva puta. Sve ostalo je naše.',
-        items: [
-          {
-            asset: 'EKRAN-W03',
-            when: 'Svaki dan',
-            who: 'Vi',
-            tone: 'you',
-            title: 'Stigne faktura',
-            text: 'Vidite je na telefonu, u Liro Business Apps, i odobrite jednim dodirom. Platite iz aplikacije.',
-          },
-          {
-            asset: 'DOK-W01',
-            when: 'Tokom meseca',
-            who: 'Konfirs',
-            title: 'Knjižimo sve',
-            text: 'Fakture, izvode i blagajnu knjižimo bez Vašeg traženja i slanja.',
-          },
-          {
-            asset: 'EKRAN-W04',
-            when: 'Do 15.',
-            who: 'Konfirs',
-            title: 'PDV i prijave',
-            text: 'Prijave su spremne i predate pre roka. Status vidite u Liro Business Apps.',
-          },
-          {
-            asset: 'EKRAN-W05',
-            when: 'Pred isplatu',
-            who: 'Vi',
-            tone: 'you',
-            title: 'Potvrdite plate',
-            text: 'Obračun je gotov dva dana ranije. Vi ga samo potvrdite u Liro Business Apps.',
-          },
-        ],
+        intro:
+          'Odobrite fakturu i potvrdite plate, pa pogledajte šta se promenilo u bruto bilansu. Knjiženje je naš posao, Vi vidite rezultat.',
       }),
       factorList({
         eyebrow: 'Ponuda po meri',

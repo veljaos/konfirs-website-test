@@ -207,6 +207,8 @@ export function priceList(input: {
     note?: string;
   };
   note?: string;
+  /** Offer the little tool that assembles a package from the same data. */
+  configurator?: boolean;
   anchor?: string;
 }): Block {
   return {
@@ -221,6 +223,7 @@ export function priceList(input: {
     })),
     extras: input.extras,
     note: input.note,
+    configurator: input.configurator ?? false,
     anchor: input.anchor,
   };
 }
@@ -291,6 +294,16 @@ export function ctaPanel(input: {
   anchor?: string;
 }): Block {
   return { blockType: 'ctaPanel', ...input };
+}
+
+/** The two taps, as a thing a visitor can do rather than four screenshots. */
+export function touchDemo(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  anchor?: string;
+}): Block {
+  return { blockType: 'touchDemo', ...input };
 }
 
 /** One sentence and one link, in a tinted strip. Neither section nor footnote. */

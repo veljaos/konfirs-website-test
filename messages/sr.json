@@ -367,7 +367,10 @@
     "examPassedBody": "Osvojili ste {score} % i time ste ispunili uslov za sertifikat ove obuke.",
     "examSigningDefault": "Sertifikat potpisujemo kvalifikovanim elektronskim potpisom i šaljemo Vam ga e-poštom. Videćete ga i u Mojim dokumentima.",
     "examPreviewDocument": "Pogledajte sertifikat",
-    "examPreviewBadge": "Primer, čeka potpis"
+    "examPreviewBadge": "Primer, čeka potpis",
+    "loadingCatalogue": "Učitavamo obuke",
+    "loadingTrainings": "Učitavamo Vaše obuke",
+    "loadingSeats": "Učitavamo mesta"
   },
   "academyHero": {
     "lesson": "Lekcija 3 od 8",
@@ -425,7 +428,8 @@
     "trainingsShort": "Obuke",
     "twoFactor": "Dva faktora",
     "unpaidCount": "{count, plural, one {# predračun nije plaćen} few {# predračuna nisu plaćena} other {# predračuna nije plaćeno}}",
-    "yourAccount": "Vaš nalog"
+    "yourAccount": "Vaš nalog",
+    "loading": "Učitavamo Vaš nalog"
   },
   "auth": {
     "appOff": "Aplikacija za kodove nije podešena",
@@ -604,7 +608,8 @@
     "related": "Slično",
     "mentioned": "Spomenuto u tekstu",
     "backToBlog": "Sve teme",
-    "read": "Pročitajte"
+    "read": "Pročitajte",
+    "loading": "Učitavamo tekstove"
   },
   "calc": {
     "assumptions": {
@@ -787,7 +792,8 @@
     "clearAmount": "Obrišite iznos",
     "otherCalculators": "Ostali kalkulatori",
     "sendConsent": "Prihvatam da moju e-adresu upotrebite samo da mi pošaljete ovaj izračun.",
-    "quickAmounts": "Brzi izbor iznosa"
+    "quickAmounts": "Brzi izbor iznosa",
+    "loading": "Učitavamo kalkulator"
   },
   "calculatorsPage": {
     "lead": "Kalkulatori rade na parametrima koji važe za izabranu godinu. Rezultat je informativan.",
@@ -1390,7 +1396,17 @@
     "included": "uključeno",
     "no": "nije dostupno",
     "onRequest": "Na upit",
-    "price": "Cena"
+    "price": "Cena",
+    "configureHeading": "Sastavite svoj paket",
+    "configurePlan": "Paket",
+    "configureModules": "Moduli",
+    "configureUsers": "Broj korisnika",
+    "configureUsersHint": "Svaki paket uključuje dva korisnika. Knjigovođa pristupa bez naknade.",
+    "configureSummary": "Vaš izbor",
+    "configureAdded": "dodato",
+    "configureInWriting": "Cenu šaljemo pisano, pošto vidimo šta uključujete.",
+    "configureEnquire": "Pošaljite upit za ovaj paket",
+    "configureReset": "Počnite iz početka"
   },
   "process": {
     "cost": "Koliko košta",
@@ -1562,7 +1578,8 @@
     "didYouMean": "Da li ste mislili",
     "noResultsAsk": "Pitajte nas",
     "noResultsAskHint": "Napišite nam pitanje i odgovaramo pisano, radnim danom u roku od 24 sata.",
-    "nearest": "Ovo je najbliže što imamo"
+    "nearest": "Ovo je najbliže što imamo",
+    "loading": "Tražimo"
   },
   "siteBlurb": {
     "www": "Računovodstvo i administracija za male firme",
@@ -1812,5 +1829,28 @@
       "pibInvalid": "PIB ima devet cifara.",
       "mbInvalid": "Matični broj ima osam cifara."
     }
+  },
+  "touchDemo": {
+    "invoiceTitle": "Faktura 2027-0148",
+    "invoiceFrom": "Dobavljač: Dunavik Solutions d.o.o.",
+    "invoiceAmount": "72.000 RSD",
+    "invoiceWaiting": "Čeka Vas",
+    "invoicePosted": "Proknjiženo",
+    "approve": "Odobrite fakturu",
+    "payrollTitle": "Obračun zarada",
+    "payrollPeriod": "Za mart 2027, dva zaposlena",
+    "payrollWaiting": "Čeka Vas",
+    "payrollPosted": "Proknjiženo",
+    "confirm": "Potvrdite plate",
+    "ledger": "Bruto bilans",
+    "account": "Konto",
+    "debit": "Duguje",
+    "credit": "Potražuje",
+    "empty": "Još nema knjiženja. Odobrite fakturu pa pogledajte šta se promenilo.",
+    "again": "Ponovite",
+    "note": "Ovo je demonstracija: firma, iznosi i konta su izmišljeni, sve radi u Vašem pregledaču i ništa se nigde ne šalje ni ne čuva.",
+    "announceInvoice": "Faktura je proknjižena. Bruto bilans ima tri nova reda.",
+    "announcePayroll": "Zarade su proknjižene. Bruto bilans ima tri nova reda.",
+    "announceReset": "Bruto bilans je prazan."
   }
 }

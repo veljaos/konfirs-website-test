@@ -5,6 +5,7 @@ import { InView } from '@/components/motion/in-view';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Action } from './action';
+import { PlanConfigurator } from './plan-configurator';
 import { Section, SectionHeading, SectionNote } from './section';
 import type { LinkLike } from './types';
 
@@ -60,6 +61,7 @@ export function PriceList({
   note,
   anchor,
   labels,
+  configurator,
 }: {
   eyebrow?: string | null;
   heading?: string | null;
@@ -79,6 +81,15 @@ export function PriceList({
     /** Read in place of a column of "Na upit" repeated for every add-on. */
     addOnsOnRequest: string;
   };
+  /**
+   * The little tool under the table, where a visitor assembles their own
+   * package and sends it as an enquiry. Left out, the page is the table
+   * alone, which is what every host but Liro wants.
+   */
+  configurator?: {
+    enquiryHref: string;
+    labels: React.ComponentProps<typeof PlanConfigurator>['labels'];
+  } | null;
 }) {
   if (!plans.length) return null;
   const grid = plans.length >= 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2';
@@ -295,6 +306,14 @@ export function PriceList({
           </div>
           {extras.note ? <SectionNote>{extras.note}</SectionNote> : null}
         </div>
+      ) : null}
+      {configurator ? (
+        <PlanConfigurator
+          plans={plans}
+          extras={extras?.items ?? []}
+          labels={configurator.labels}
+          enquiryHref={configurator.enquiryHref}
+        />
       ) : null}
       {note ? <SectionNote>{note}</SectionNote> : null}
     </Section>

@@ -455,6 +455,18 @@ export interface Page {
             blockType: 'timelineCards';
           }
         | {
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'touchDemo';
+          }
+        | {
             /**
              * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
@@ -635,6 +647,10 @@ export interface Page {
               badge?: string | null;
               id?: string | null;
             }[];
+            /**
+             * Ispod paketa stoji mali alat u kome posetilac bira paket, dodatke i broj korisnika i dobija sažetak, pa upit sa tim izborom. Radi sa istim podacima kao tabela iznad.
+             */
+            configurator?: boolean | null;
             extras?: {
               heading?: string | null;
               items?:
@@ -1473,6 +1489,15 @@ export interface Calculator {
   assumptions?:
     | {
         text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Do četiri iznosa koja se nude kao dugmad iznad polja, da posetilac ne kuca ništa. Prazno, dugmad nema.
+   */
+  quickAmounts?:
+    | {
+        amount: number;
         id?: string | null;
       }[]
     | null;
@@ -4790,6 +4815,16 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        touchDemo?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
         factorList?:
           | T
           | {
@@ -4908,6 +4943,7 @@ export interface PagesSelect<T extends boolean = true> {
                     badge?: T;
                     id?: T;
                   };
+              configurator?: T;
               extras?:
                 | T
                 | {
@@ -5783,6 +5819,12 @@ export interface CalculatorsSelect<T extends boolean = true> {
     | T
     | {
         text?: T;
+        id?: T;
+      };
+  quickAmounts?:
+    | T
+    | {
+        amount?: T;
         id?: T;
       };
   criteria?:

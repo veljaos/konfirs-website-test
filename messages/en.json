@@ -367,7 +367,10 @@
     "examPassedBody": "You scored {score} %, which meets the condition for this training’s certificate.",
     "examSigningDefault": "We sign the certificate with a qualified electronic signature and send it to You by e-mail. You will also find it in My documents.",
     "examPreviewDocument": "See the certificate",
-    "examPreviewBadge": "A sample, waiting for the signature"
+    "examPreviewBadge": "A sample, waiting for the signature",
+    "loadingCatalogue": "Loading the trainings",
+    "loadingTrainings": "Loading Your trainings",
+    "loadingSeats": "Loading the seats"
   },
   "academyHero": {
     "lesson": "Lesson 3 of 8",
@@ -425,7 +428,8 @@
     "trainingsShort": "Trainings",
     "twoFactor": "Two-factor",
     "unpaidCount": "{count, plural, one {# pro forma is unpaid} other {# pro formas are unpaid}}",
-    "yourAccount": "Your account"
+    "yourAccount": "Your account",
+    "loading": "Loading Your account"
   },
   "auth": {
     "appOff": "Authenticator app not set up",
@@ -604,7 +608,8 @@
     "related": "Related",
     "mentioned": "Mentioned in this text",
     "backToBlog": "All topics",
-    "read": "Read it"
+    "read": "Read it",
+    "loading": "Loading the posts"
   },
   "calc": {
     "assumptions": {
@@ -787,7 +792,8 @@
     "clearAmount": "Clear the amount",
     "otherCalculators": "Other calculators",
     "sendConsent": "I agree that my e-mail address is used only to send me this calculation.",
-    "quickAmounts": "Quick amounts"
+    "quickAmounts": "Quick amounts",
+    "loading": "Loading the calculator"
   },
   "calculatorsPage": {
     "lead": "The calculators run on the parameters for the year you choose. The result is indicative.",
@@ -1390,7 +1396,17 @@
     "included": "included",
     "no": "not available",
     "onRequest": "On request",
-    "price": "Price"
+    "price": "Price",
+    "configureHeading": "Put together Your package",
+    "configurePlan": "Package",
+    "configureModules": "Modules",
+    "configureUsers": "Number of users",
+    "configureUsersHint": "Every package includes two users. The accountant has access at no charge.",
+    "configureSummary": "Your choice",
+    "configureAdded": "added",
+    "configureInWriting": "We send the price in writing, once we see what You are switching on.",
+    "configureEnquire": "Send an enquiry for this package",
+    "configureReset": "Start again"
   },
   "process": {
     "cost": "What it costs",
@@ -1562,7 +1578,8 @@
     "didYouMean": "Did you mean",
     "noResultsAsk": "Ask us",
     "noResultsAskHint": "Write your question to us and we answer in writing, on a working day, within 24 hours.",
-    "nearest": "This is the nearest we have"
+    "nearest": "This is the nearest we have",
+    "loading": "Searching"
   },
   "siteBlurb": {
     "www": "Accounting and administration for small companies",
@@ -1812,5 +1829,28 @@
       "pibInvalid": "A tax number has nine digits.",
       "mbInvalid": "A company number has eight digits."
     }
+  },
+  "touchDemo": {
+    "invoiceTitle": "Invoice 2027-0148",
+    "invoiceFrom": "Supplier: Dunavik Solutions d.o.o.",
+    "invoiceAmount": "72,000 RSD",
+    "invoiceWaiting": "Waiting for You",
+    "invoicePosted": "Posted",
+    "approve": "Approve the invoice",
+    "payrollTitle": "Payroll",
+    "payrollPeriod": "March 2027, two employees",
+    "payrollWaiting": "Waiting for You",
+    "payrollPosted": "Posted",
+    "confirm": "Confirm the payroll",
+    "ledger": "Trial balance",
+    "account": "Account",
+    "debit": "Debit",
+    "credit": "Credit",
+    "empty": "Nothing posted yet. Approve the invoice and see what changes.",
+    "again": "Again",
+    "note": "This is a demonstration: the company, the amounts and the accounts are invented, it all runs in Your browser, and nothing is sent or kept anywhere.",
+    "announceInvoice": "The invoice is posted. The trial balance has three new rows.",
+    "announcePayroll": "The payroll is posted. The trial balance has three new rows.",
+    "announceReset": "The trial balance is empty."
   }
 }

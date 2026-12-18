@@ -7,6 +7,7 @@ import { CompareTwoBlock } from './compare-two';
 import { ComparisonTable } from './comparison-table';
 import { CtaPanelBlock } from './cta-panel';
 import { QuietBannerBlock } from './quiet-banner';
+import { TouchDemoBlock } from './touch-demo';
 import { DocumentList } from './document-list';
 import { FactorListBlock } from './factor-list';
 import { Faq } from './faq';
@@ -48,6 +49,7 @@ export const pageBlocks: Block[] = [
   ValueCardsBlock,
   ProductBandBlock,
   TimelineCardsBlock,
+  TouchDemoBlock,
   FactorListBlock,
   StepLineBlock,
   ProcessLineBlock,
@@ -110,6 +112,7 @@ export {
   StatsRow,
   StepLineBlock,
   TimelineCardsBlock,
+  TouchDemoBlock,
   TrainingList,
   ValueCardsBlock,
 };

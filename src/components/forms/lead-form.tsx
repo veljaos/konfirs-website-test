@@ -22,6 +22,12 @@ export interface LeadFormProps {
   /** Which fields to show beyond name and e-mail. Three at most, by rule 6. */
   fields?: ('company' | 'pib' | 'message')[];
   messageLabel?: string;
+  /**
+   * What the message box starts with. The configurator on the pricing page
+   * sends the chosen package this way, so nobody retypes it. It is a
+   * default, not a lock: it can be edited or emptied like any other field.
+   */
+  defaultMessage?: string;
   whatHappensNext?: string | null;
   submitLabel?: string;
   privacyHref: string;
@@ -53,6 +59,7 @@ export function LeadForm({
   site,
   fields = ['message'],
   messageLabel,
+  defaultMessage,
   whatHappensNext,
   submitLabel,
   privacyHref,
@@ -135,7 +142,7 @@ export function LeadForm({
           required
           error={errorFor('message')}
         >
-          {(props) => <Textarea {...props} name="message" rows={5} />}
+          {(props) => <Textarea {...props} name="message" rows={5} defaultValue={defaultMessage} />}
         </Field>
       ) : null}
 

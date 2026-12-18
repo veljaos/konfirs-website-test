@@ -15,6 +15,7 @@ import { CompareTwo } from '@/components/sections/compare-two';
 import { ComparisonTable } from '@/components/sections/comparison-table';
 import { CtaPanel } from '@/components/sections/cta-panel';
 import { QuietBanner } from '@/components/sections/quiet-banner';
+import { TouchDemo } from '@/components/sections/touch-demo';
 import { DocumentList } from '@/components/sections/document-list';
 import { FactorList } from '@/components/sections/factor-list';
 import { Faq } from '@/components/sections/faq';
@@ -355,6 +356,27 @@ async function RenderBlock({
             no: t('prices.no'),
             addOnsOnRequest: t('prices.addOnsOnRequest'),
           }}
+          configurator={
+            block.configurator === true
+              ? {
+                  enquiryHref: enquiryPath(locale),
+                  labels: {
+                    heading: t('prices.configureHeading'),
+                    plan: t('prices.configurePlan'),
+                    modules: t('prices.configureModules'),
+                    users: t('prices.configureUsers'),
+                    usersHint: t('prices.configureUsersHint'),
+                    summary: t('prices.configureSummary'),
+                    included: t('prices.included'),
+                    added: t('prices.configureAdded'),
+                    unavailable: t('prices.no'),
+                    priceInWriting: t('prices.configureInWriting'),
+                    enquire: t('prices.configureEnquire'),
+                    reset: t('prices.configureReset'),
+                  },
+                }
+              : null
+          }
         />
       );
 
@@ -439,6 +461,39 @@ async function RenderBlock({
           bullets={asTexts(block.bullets)}
           side={block.side === 'left' ? 'left' : 'right'}
           anchor={anchor}
+        />
+      );
+
+    case 'touchDemo':
+      return (
+        <TouchDemo
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading) ?? ''}
+          intro={asText(block.intro)}
+          anchor={anchor}
+          labels={{
+            invoiceTitle: t('touchDemo.invoiceTitle'),
+            invoiceFrom: t('touchDemo.invoiceFrom'),
+            invoiceAmount: t('touchDemo.invoiceAmount'),
+            invoiceWaiting: t('touchDemo.invoiceWaiting'),
+            invoicePosted: t('touchDemo.invoicePosted'),
+            approve: t('touchDemo.approve'),
+            payrollTitle: t('touchDemo.payrollTitle'),
+            payrollPeriod: t('touchDemo.payrollPeriod'),
+            payrollWaiting: t('touchDemo.payrollWaiting'),
+            payrollPosted: t('touchDemo.payrollPosted'),
+            confirm: t('touchDemo.confirm'),
+            ledger: t('touchDemo.ledger'),
+            account: t('touchDemo.account'),
+            debit: t('touchDemo.debit'),
+            credit: t('touchDemo.credit'),
+            empty: t('touchDemo.empty'),
+            again: t('touchDemo.again'),
+            note: t('touchDemo.note'),
+            announceInvoice: t('touchDemo.announceInvoice'),
+            announcePayroll: t('touchDemo.announcePayroll'),
+            announceReset: t('touchDemo.announceReset'),
+          }}
         />
       );
 
@@ -682,6 +737,9 @@ async function RenderBlock({
           site={site}
           anchor={anchor}
           spacing={spacingOf(block)}
+          // The configurator on the pricing page writes the chosen package
+          // into the address; the form starts with it in the message box.
+          defaultMessage={query('poruka') ?? undefined}
         />
       );
 

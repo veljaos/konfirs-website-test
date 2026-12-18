@@ -1002,3 +1002,42 @@
 .depth-raised {
   box-shadow: var(--ring-raised), var(--shadow-raised);
 }
+
+/*
+ * Skeletons.
+ *
+ * The block itself is the sunken surface with a slow pulse, and the frame
+ * around it waits about 300 ms before it appears at all: a page that loads
+ * in eighty milliseconds should not flash a grey card on the way, which
+ * reads as a glitch rather than as loading.
+ *
+ * Both are animations, so the reduced-motion block above stops the pulse
+ * and lands the skeleton in place at once.
+ */
+.skeleton {
+  background: var(--surface-sunken);
+  animation: skeleton-pulse 1600ms var(--ease) infinite;
+}
+
+.skeleton-delay {
+  animation: skeleton-appear 150ms var(--ease) 300ms both;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes skeleton-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -81,6 +81,16 @@ export const PriceListBlock: Block = {
       ],
     },
     {
+      name: 'configurator',
+      label: 'Ponudi i podešavanje paketa',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Ispod paketa stoji mali alat u kome posetilac bira paket, dodatke i broj korisnika i dobija sažetak, pa upit sa tim izborom. Radi sa istim podacima kao tabela iznad.',
+      },
+    },
+    {
       name: 'extras',
       type: 'group',
       fields: [
