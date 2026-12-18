@@ -15,8 +15,6 @@ export interface AcademySettings {
   proctoringPrivacy: string | null;
   refundTerms: string | null;
   retentionDays: number | null;
-  signerSubject: string | null;
-  signerSerial: string | null;
   signatureName: string;
   signatureTitle: string;
   membershipNumber: string | null;
@@ -54,8 +52,6 @@ export const academySettings = cache(
         typeof global?.retentionDays === 'number' && global.retentionDays > 0
           ? global.retentionDays
           : null,
-      signerSubject: visible(global?.signerSubject),
-      signerSerial: visible(global?.signerSerial),
       signatureName: visible(global?.signatureName) ?? 'Veljko Stanojević',
       signatureTitle: visible(global?.signatureTitle) ?? 'ovlašćeni računovođa',
       membershipNumber: visible(global?.membershipNumber),

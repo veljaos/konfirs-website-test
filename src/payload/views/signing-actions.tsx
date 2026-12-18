@@ -107,6 +107,8 @@ function describe(result: { reason?: string; detail?: string }): string {
       return result.detail ?? 'Nema dokumenta sa tim brojem.';
     case 'already-signed':
       return 'Taj je već izdat.';
+    case 'no-allowed-signers':
+      return 'Nijedan sertifikat još nije dozvoljen. Otvorite „Dozvoljeni potpisnici” i dodajte svoj, otpremanjem bilo kog PDF-a koji ste njime potpisali.';
     case 'unreadable':
       return `Potpis nije mogao da se pročita${result.detail ? `: ${result.detail}` : ''}.`;
     default:

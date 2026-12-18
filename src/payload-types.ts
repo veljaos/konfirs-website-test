@@ -115,6 +115,7 @@ export interface Config {
     authAttempts: AuthAttempt;
     holidays: Holiday;
     redirects: Redirect;
+    allowedSigners: AllowedSigner;
     searchQuestions: SearchQuestion;
     searchSynonyms: SearchSynonym;
     searchQueries: SearchQuery;
@@ -176,6 +177,7 @@ export interface Config {
     authAttempts: AuthAttemptsSelect<false> | AuthAttemptsSelect<true>;
     holidays: HolidaysSelect<false> | HolidaysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    allowedSigners: AllowedSignersSelect<false> | AllowedSignersSelect<true>;
     searchQuestions: SearchQuestionsSelect<false> | SearchQuestionsSelect<true>;
     searchSynonyms: SearchSynonymsSelect<false> | SearchSynonymsSelect<true>;
     searchQueries: SearchQueriesSelect<false> | SearchQueriesSelect<true>;
@@ -3803,6 +3805,40 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Sertifikati kojima smemo da verujemo kad potpišu dokument. Dodaju se otpremanjem bilo kog PDF-a potpisanog tim sertifikatom, na strani „Dozvoljeni potpisnici”. Dok je lista prazna, nijedan potpisan dokument se ne prima.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "allowedSigners".
+ */
+export interface AllowedSigner {
+  id: number;
+  /**
+   * SHA-256 samog sertifikata. Po ovome se potpisnik prepoznaje.
+   */
+  sha256: string;
+  holder: string;
+  issuer?: string | null;
+  /**
+   * Lični broj je zamenjen oznakom pre nego što je upisan.
+   */
+  subject?: string | null;
+  notBefore?: string | null;
+  /**
+   * Trideset dana pre isteka, strana „Dozvoljeni potpisnici” to kaže.
+   */
+  notAfter?: string | null;
+  /**
+   * Isključeno znači da potpis tim sertifikatom više ne prolazi. Red se ne briše, da bi se znalo šta je nekad bilo dozvoljeno.
+   */
+  active?: boolean | null;
+  /**
+   * Na primer: „eUprava, oblak” ili „lična karta”.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Kako bi neko stvarno pitao, i koja strana na to odgovara. Služi za merenje pretrage, i ne prikazuje se nigde na sajtu.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4258,6 +4294,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'allowedSigners';
+        value: number | AllowedSigner;
       } | null)
     | ({
         relationTo: 'searchQuestions';
@@ -6449,6 +6489,22 @@ export interface RedirectsSelect<T extends boolean = true> {
   from?: T;
   to?: T;
   permanent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "allowedSigners_select".
+ */
+export interface AllowedSignersSelect<T extends boolean = true> {
+  sha256?: T;
+  holder?: T;
+  issuer?: T;
+  subject?: T;
+  notBefore?: T;
+  notAfter?: T;
+  active?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }

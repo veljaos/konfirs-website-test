@@ -52,6 +52,11 @@ export default buildConfig({
           path: '/sef',
           exact: true,
         },
+        signers: {
+          Component: '@/payload/views/signers#default',
+          path: '/potpisnici',
+          exact: true,
+        },
         signing: {
           Component: '@/payload/views/signing#default',
           path: '/za-potpis',
@@ -74,6 +79,7 @@ export default buildConfig({
         '@/payload/views/queries-link#QueriesLink',
         '@/payload/views/sef-link#SefLink',
         '@/payload/views/signing-link#SigningLink',
+        '@/payload/views/signers-link#SignersLink',
         '@/payload/views/statement-link#StatementLink',
         '@/payload/views/values-link#ValuesLink',
       ],

@@ -41,9 +41,38 @@ export interface SignatureVerdict {
   coversWholeDocument?: boolean;
   contentMatched?: boolean;
   timestamped?: boolean;
+  /** The time stamp on the signature itself. */
+  timestamp?: {
+    present: boolean;
+    intact: boolean;
+    trusted: boolean;
+    tsa?: string | null;
+    tsaIssuer?: string | null;
+    time?: string | null;
+  };
+  /** The document time stamp added afterwards, which makes it B-LTA. */
+  documentTimestamp?: {
+    present: boolean;
+    intact: boolean;
+    trusted: boolean;
+    coversWholeFile: boolean;
+    tsa?: string | null;
+    tsaIssuer?: string | null;
+    time?: string | null;
+  };
+  /** Things worth saying that are not reasons to refuse the document. */
+  warnings?: string[];
   summary?: string;
   signedAt?: string | null;
-  signer?: { subject?: string; serialNumber?: string | null; commonName?: string | null };
+  signer?: {
+    subject?: string;
+    serialNumber?: string | null;
+    commonName?: string | null;
+    issuer?: string | null;
+    sha256?: string | null;
+    notBefore?: string | null;
+    notAfter?: string | null;
+  };
 }
 
 export function documentsConfigured(): boolean {
@@ -94,12 +123,15 @@ export async function validateSignedPdf(options: {
   pdf: Buffer | Uint8Array;
   /** What we drew, so the worker can compare the text of the pages. */
   unsigned?: Buffer | Uint8Array | null;
+  /** The certificates the admin allows, by SHA-256. */
+  allowedFingerprints?: readonly string[];
   expectSerial?: string | null;
   expectCommonName?: string | null;
 }): Promise<SignatureVerdict> {
   const response = await call('/validate', {
     pdf: Buffer.from(options.pdf).toString('base64'),
     unsigned: options.unsigned ? Buffer.from(options.unsigned).toString('base64') : null,
+    allowedFingerprints: options.allowedFingerprints ?? null,
     expectSerial: options.expectSerial ?? null,
     expectCommonName: options.expectCommonName ?? null,
   });
@@ -115,4 +147,68 @@ export async function validateSignedPdf(options: {
     return { ok: false, reason: 'unreadable', detail: detail.slice(0, 2000) };
   }
   return (await response.json()) as SignatureVerdict;
+}
+
+/**
+ * The words on every page of a PDF.
+ *
+ * The signed file is matched to its document by the number printed on it,
+ * not by its name, because a file name is whatever the last tool to touch
+ * the file decided. Reading the text is the worker's job: it already has a
+ * PDF library and the application does not.
+ */
+export async function pdfPageText(pdf: Buffer | Uint8Array): Promise<string[] | null> {
+  const response = await call('/text', { pdf: Buffer.from(pdf).toString('base64') });
+  if ('error' in response || !response.ok) return null;
+  const answer = (await response.json().catch(() => null)) as { pages?: unknown } | null;
+  return Array.isArray(answer?.pages) ? (answer.pages as string[]) : null;
+}
+
+/**
+ * Who signed a PDF, for adding them to the allowed list.
+ *
+ * Nothing is judged here: the point is to learn the certificate's
+ * fingerprint from any file the person signed, so that it can be allowed
+ * without anybody typing a subject line that carries a personal number.
+ */
+export async function describeSigner(pdf: Buffer | Uint8Array): Promise<
+  | {
+      ok: true;
+      sha256: string;
+      holder: string;
+      issuer: string;
+      subject: string;
+      notBefore: string;
+      notAfter: string;
+    }
+  | { ok: false; reason: string; detail?: string }
+> {
+  const response = await call('/signer', { pdf: Buffer.from(pdf).toString('base64') });
+  if ('error' in response) return { ok: false, reason: response.error };
+  if (!response.ok) {
+    return { ok: false, reason: 'unreadable', detail: (await response.text()).slice(0, 2000) };
+  }
+  return (await response.json()) as never;
+}
+
+/**
+ * The certification authorities a signature is checked against.
+ *
+ * Shown in the admin so that the day a time stamping authority changes its
+ * chain, it is obvious what is missing rather than a mystery warning.
+ */
+export async function trustStore(): Promise<
+  {
+    kind: string;
+    subject: string;
+    issuer: string;
+    notBefore: string;
+    notAfter: string;
+    sha256: string;
+  }[]
+> {
+  const response = await call('/trust', {});
+  if ('error' in response || !response.ok) return [];
+  const answer = (await response.json().catch(() => null)) as { store?: unknown } | null;
+  return Array.isArray(answer?.store) ? (answer.store as never) : [];
 }

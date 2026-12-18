@@ -111,6 +111,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/validate":
             self._validate(request)
             return
+        if self.path == "/text":
+            self._text(request)
+            return
+        if self.path == "/signer":
+            self._signer(request)
+            return
+        if self.path == "/trust":
+            self._send(200, {"store": signing.trust_store()})
+            return
 
         kind = request.get("kind")
         lang = request.get("lang", "sr-Latn")
@@ -173,12 +182,45 @@ class Handler(BaseHTTPRequestHandler):
                 expect_serial=request.get("expectSerial") or None,
                 expect_common_name=request.get("expectCommonName") or None,
                 unsigned_bytes=unsigned_bytes,
+                allowed_fingerprints=request.get("allowedFingerprints"),
             )
         except Exception as error:  # noqa: BLE001
             self.log_message("validation failed: %s", error)
             self._send(500, {"error": f"the signature could not be judged: {error}"})
             return
         self._send(200, verdict)
+
+    def _text(self, request):
+        """The words on every page: `{pdf}` in, `{pages: [...]}` out.
+
+        The signed file is matched to its document by the number printed on
+        it rather than by its name, because a name is whatever the last tool
+        to touch the file decided. Reading the text is this worker's job: it
+        has a PDF library and the application does not.
+        """
+        try:
+            pdf = base64.b64decode(request.get("pdf") or "", validate=True)
+        except Exception:  # noqa: BLE001
+            self._send(400, {"error": "pdf must be base64"})
+            return
+        try:
+            self._send(200, {"pages": signing.page_text(pdf)})
+        except Exception as error:  # noqa: BLE001
+            self._send(200, {"pages": [], "error": str(error)})
+
+    def _signer(self, request):
+        """Who signed this file: `{pdf}` in, the certificate's details out.
+
+        For adding a signer to the allowed list. Nothing is judged; the
+        point is to learn the fingerprint without anybody typing a subject
+        line that carries a personal number.
+        """
+        try:
+            pdf = base64.b64decode(request.get("pdf") or "", validate=True)
+        except Exception:  # noqa: BLE001
+            self._send(400, {"error": "pdf must be base64"})
+            return
+        self._send(200, signing.describe_signer(pdf))
 
 
 def main():

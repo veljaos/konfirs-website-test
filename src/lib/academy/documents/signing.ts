@@ -5,9 +5,8 @@ import { unzipSync, zipSync } from 'fflate';
 import { payloadClient } from '@/lib/payload/client';
 import { CERTIFICATE_DIR } from '@/payload/upload-dirs';
 import { relationId } from '@/lib/payload/ids';
-import { academySettings } from '../settings';
-import { normaliseNumber } from './numbers';
-import { validateSignedPdf, type DocumentLanguage } from './worker';
+import { isWellFormed, normaliseNumber } from './numbers';
+import { pdfPageText, validateSignedPdf, type DocumentLanguage } from './worker';
 import { certificateEmail } from '@/lib/email/templates';
 import { deliver } from '@/lib/email/transport';
 import { siteOrigin } from '@/lib/site';
@@ -58,6 +57,7 @@ export type SigningFailure =
   | 'not-our-document'
   | 'unknown-number'
   | 'already-signed'
+  | 'no-allowed-signers'
   | 'unreadable'
   | 'not-configured'
   | 'unreachable';
@@ -101,17 +101,90 @@ export function jobFilename(kind: string, number: string, lang: string): string 
   return `${word} ${number} ${lang}.pdf`;
 }
 
-/** What the file name says: the number and the language. */
+/**
+ * What the file name says: the number and the language.
+ *
+ * A fallback, not the primary. A signing tool, a browser, a mail client or
+ * a person renames a file: spaces become underscores, a suffix is added,
+ * the language is dropped. So the separators are all treated alike and
+ * anything that is not a number or a language is simply ignored.
+ *
+ * `Potvrda_KA-HHWD-ZG0B-CCR6-EX96_sr-Latn_-_eUprava.pdf` is the real case
+ * that used to be refused as an unknown number.
+ */
 export function readFilename(name: string): { number: string; lang: string } | null {
   const base = path.basename(name).replace(/\.pdf$/i, '');
-  const cleaned = base.replace(/[-_\s](potpisano|signed)$/i, '');
-  const parts = cleaned.split(/\s+/);
-  // "Sertifikat KA-XXXX-XXXX-XXXX-XXXX sr-Latn", in any order that still has
-  // a number and a language in it.
-  const number = parts.find((part) => part.includes('-') && /^[A-Z]{2}-/i.test(part));
+  // Every separator a renaming tool uses, treated as one.
+  const parts = base.split(/[\s_]+/).filter(Boolean);
+  const number = parts.map((part) => normaliseNumber(part)).find((part) => isWellFormed(part));
   const lang = parts.find((part) => /^(sr-Latn|sr-Cyrl|en)$/i.test(part));
   if (!number) return null;
-  return { number: normaliseNumber(number), lang: lang ?? 'sr-Latn' };
+  return { number, lang: lang ? matchLanguage(lang) : 'sr-Latn' };
+}
+
+/** The language as it is spelled in the document, from any casing. */
+function matchLanguage(value: string): string {
+  const lower = value.toLowerCase();
+  if (lower === 'sr-cyrl') return 'sr-Cyrl';
+  if (lower === 'en') return 'en';
+  return 'sr-Latn';
+}
+
+/**
+ * The number printed on the document itself.
+ *
+ * This is the primary way a signed file is matched, because the file name
+ * is whatever the last tool to touch it decided. The number is on the page,
+ * it carries its own check character, and a wrong one fails that check
+ * rather than finding the wrong document.
+ */
+export function numberInText(pages: readonly string[]): string | null {
+  const text = pages.join(' ').toUpperCase();
+  for (const match of text.matchAll(/\b[A-Z]{2}(?:-[A-Z0-9]{4}){4}\b/g)) {
+    const candidate = normaliseNumber(match[0]);
+    if (isWellFormed(candidate)) return candidate;
+  }
+  return null;
+}
+
+/** The language the document is written in, read off the page. */
+export function languageInText(pages: readonly string[]): string | null {
+  const text = pages.join(' ');
+  // The Cyrillic version is the only one written in Cyrillic letters.
+  if (/[\u0400-\u04FF]/.test(text)) return 'sr-Cyrl';
+  // The English one says so in words no Serbian version carries.
+  if (/\b(Certificate|Confirmation|has successfully completed)\b/i.test(text)) return 'en';
+  return null;
+}
+
+/**
+ * The certificates the admin allows, by SHA-256.
+ *
+ * An empty list is not "anybody": it is "nobody yet", and a signed upload
+ * is refused with a reason that says how to add a signer. A list that
+ * silently accepted every trusted qualified signature would accept a
+ * document signed by somebody else entirely.
+ */
+export async function allowedFingerprints(
+  payload: Awaited<ReturnType<typeof payloadClient>>,
+): Promise<string[]> {
+  const found = await payload
+    .find({
+      collection: 'allowedSigners' as never,
+      where: { active: { not_equals: false } } as never,
+      limit: 100,
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+    })
+    .catch(() => null);
+  return ((found?.docs ?? []) as { sha256?: unknown }[])
+    .map((row) =>
+      String(row.sha256 ?? '')
+        .replace(/:/g, '')
+        .toUpperCase(),
+    )
+    .filter(Boolean);
 }
 
 /** Everything waiting for a signature, one job per language. */
@@ -182,9 +255,18 @@ export async function acceptSignedZip(zip: Buffer | Uint8Array): Promise<Signing
 /** One signed file: judged, and released if it passes. */
 export async function acceptSignedFile(name: string, pdf: Buffer): Promise<SigningResult> {
   const payload = await payloadClient();
-  const settings = await academySettings();
 
-  const named = readFilename(name);
+  // The number on the page first, the file name only as a fallback: the
+  // name is whatever the last tool to touch the file decided, and the
+  // number carries its own check character.
+  const pages = await pdfPageText(pdf);
+  const fromText = pages ? numberInText(pages) : null;
+  const named = fromText
+    ? {
+        number: fromText,
+        lang: (pages ? languageInText(pages) : null) ?? readFilename(name)?.lang ?? 'sr-Latn',
+      }
+    : readFilename(name);
   if (!named) return { number: name, ok: false, reason: 'unknown-number' };
 
   const found = await payload.find({
@@ -219,11 +301,23 @@ export async function acceptSignedFile(name: string, pdf: Buffer): Promise<Signi
   const unsignedId = relationId(versions[index]?.unsignedFile);
   const unsigned = unsignedId === null ? null : await bytesOf(Number(unsignedId));
 
+  // Who is allowed to sign, by certificate rather than by a typed subject.
+  // A Serbian qualified certificate's subject carries a personal number,
+  // and configuring a signer must not mean typing one in.
+  const allowed = await allowedFingerprints(payload);
+  if (allowed.length === 0) {
+    return {
+      number: named.number,
+      lang: named.lang as DocumentLanguage,
+      ok: false,
+      reason: 'no-allowed-signers',
+    };
+  }
+
   const verdict = await validateSignedPdf({
     pdf,
     unsigned,
-    expectSerial: settings.signerSerial,
-    expectCommonName: settings.signerSubject,
+    allowedFingerprints: allowed,
   });
 
   if (!verdict.ok) {

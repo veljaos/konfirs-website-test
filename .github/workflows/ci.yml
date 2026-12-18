@@ -195,9 +195,18 @@ jobs:
           # A virtual environment, because the runner's Python refuses to be
           # installed into directly.
           python3 -m venv /opt/documents-venv
-          /opt/documents-venv/bin/pip install --quiet -r documents/requirements.txt -r documents/requirements-signing.txt
+          /opt/documents-venv/bin/pip install --quiet -r documents/requirements.txt -r documents/requirements-signing.txt -r documents/requirements-test.txt
           echo "/opt/documents-venv/bin" >> "$GITHUB_PATH"
           (cd documents && npm ci --omit=dev)
+
+      # What the validator says about a signature, on certificates made for
+      # the test: a trusted signer under a time stamping authority nobody
+      # trusts, a signature with no time stamp at all, and an allowed list
+      # that is empty. The real signed files carry a personal number and are
+      # never here; the two tests that read them stand aside, saying so.
+      - name: The signature validator says the right thing
+        working-directory: documents
+        run: /opt/documents-venv/bin/python -m pytest tests -q
 
       # The approved samples, drawn again and compared pixel by pixel with
       # the goldens. The fake signature is the one in the repository: the

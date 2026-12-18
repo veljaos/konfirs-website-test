@@ -70,18 +70,10 @@ export const Academy: GlobalConfig = {
       label: 'Ko sme da potpiše potvrdu',
       fields: [
         {
-          name: 'signerSubject',
-          type: 'text',
+          name: 'signersNote',
+          type: 'ui',
           admin: {
-            description:
-              'Red „subject” Veljkovog kvalifikovanog sertifikata, onako kako ga ispisuje alat za potpisivanje. Otpremanje odbija PDF koji je potpisao bilo ko drugi.',
-          },
-        },
-        {
-          name: 'signerSerial',
-          type: 'text',
-          admin: {
-            description: 'Serijski broj sertifikata, ako ga imate. Proverava se kada je upisan.',
+            components: { Field: '@/payload/components/signers-note#SignersNote' },
           },
         },
         {

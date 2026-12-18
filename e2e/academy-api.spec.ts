@@ -75,6 +75,10 @@ test('every other Akademija collection answers a visitor with nothing', async ({
     ['settingsChanges', 'none'],
     ['passkeys', 'none'],
     ['webauthnChallenges', 'none'],
+    // Who is allowed to sign a document. The rows hold a certificate's
+    // fingerprint and the holder's name, which is nobody's business but
+    // the admin's.
+    ['allowedSigners', 'none'],
     ['courses', 'public'],
     ['courseModules', 'public'],
   ];

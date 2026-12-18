@@ -1,0 +1,5 @@
+# Testing the signature validator. Not installed on the server: the worker
+# does not need a test runner, and certificates that only exist to be wrong
+# have no business in production.
+pytest==9.0.2
+cryptography==47.0.3

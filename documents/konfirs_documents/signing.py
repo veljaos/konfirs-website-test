@@ -1,26 +1,58 @@
-"""Reading the signature eUprava puts on a document.
+"""Reading the signature that was put on a document.
 
-Veljko signs in the eUprava cloud, with his own qualified certificate. The
-server never signs anything and holds no key. What it does is judge what comes
-back, and it asks five questions:
+Veljko signs in the eUprava cloud or with his identity card. The server never
+signs anything and holds no key. What it does is judge what comes back, and it
+asks five questions:
 
   1. is there a signature, and does it cover the whole document;
   2. is it intact, byte for byte, over what it covers;
   3. does it chain to a Serbian qualified root we trust (trust/);
-  4. is the signer the certificate configured in the admin;
+  4. is the signer one of the certificates allowed in the admin;
   5. is the document under it the document we drew.
 
 The fifth question cannot be a byte comparison. eUprava rewrites the original
 revision as it signs, so the signed file is not the unsigned file with bytes
 appended. The text of the page is compared instead.
+
+Two things are reported rather than refused. A time stamp whose authority is
+not in the trust folder, and a signature with no time stamp at all: both are
+warnings on an otherwise good document. A qualified signature stands without
+a time stamp; what the time stamp adds is proof of when, and the right answer
+to a missing one is to say so, not to throw the document away. The warning
+names the authority and its issuer, so the next time that chain changes it is
+seen the day it happens rather than months later.
+
+Who the signer is is matched by the certificate's SHA-256, not by its subject
+line. A Serbian qualified certificate carries the holder's personal number in
+that line, and configuring a signer must not mean typing one in.
 """
 
+import hashlib
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TRUST = Path(os.environ.get("KONFIRS_TRUST_ROOTS", HERE.parent / "trust"))
+
+#: What a personal number looks like inside a certificate subject. A Serbian
+#: JMBG is thirteen digits, and a qualified certificate writes it either bare
+#: or behind `PNORS-`. It is masked everywhere it could be shown: the admin,
+#: the logs, the verification page, an error message.
+PERSONAL_NUMBER = re.compile(r"(?:PNO[A-Z]{2}-)?(?<!\d)\d{13}(?!\d)")
+
+
+def mask_personal(text):
+    """A string with any personal number in it replaced by its shape."""
+    if not text:
+        return text
+    return PERSONAL_NUMBER.sub("[LIČNI BROJ]", str(text))
+
+
+def fingerprint(certificate):
+    """The SHA-256 of a certificate, upper case, no separators."""
+    return hashlib.sha256(certificate.dump()).hexdigest().upper()
 
 
 def trust_roots(folder=None):
@@ -48,6 +80,27 @@ def trust_roots(folder=None):
     return roots, others
 
 
+def trust_store(folder=None):
+    """The trust folder as the admin shows it: who, until when, and which."""
+    roots, others = trust_roots(folder)
+    out = []
+    for certificate, kind in [(one, "root") for one in roots] + [
+        (one, "issuer") for one in others
+    ]:
+        validity = certificate["tbs_certificate"]["validity"]
+        out.append(
+            {
+                "kind": kind,
+                "subject": mask_personal(certificate.subject.human_friendly),
+                "issuer": mask_personal(certificate.issuer.human_friendly),
+                "notBefore": validity["not_before"].native.isoformat(),
+                "notAfter": validity["not_after"].native.isoformat(),
+                "sha256": fingerprint(certificate),
+            }
+        )
+    return out
+
+
 def page_text(pdf_bytes):
     """The words on every page, with the spacing thrown away.
 
@@ -62,8 +115,42 @@ def page_text(pdf_bytes):
     return ["".join((page.extract_text() or "").split()) for page in reader.pages]
 
 
-def validate(pdf_bytes, expect_serial=None, expect_common_name=None, unsigned_bytes=None):
-    """The verdict on one signed PDF."""
+def _timestamp_of(status, context):
+    """What the time stamp on a signature says, and whether it is trusted.
+
+    `present` is the only one of these that is certain without a chain: the
+    rest describe a chain that may not be in the trust folder, which is the
+    thing this is here to notice.
+    """
+    validity = getattr(status, "timestamp_validity", None)
+    if validity is None:
+        return {"present": False, "intact": False, "trusted": False, "tsa": None, "time": None}
+
+    certificate = getattr(validity, "signing_cert", None)
+    when = getattr(validity, "timestamp", None)
+    return {
+        "present": True,
+        "intact": bool(getattr(validity, "intact", False)),
+        "trusted": bool(getattr(validity, "trusted", False)),
+        "tsa": mask_personal(certificate.subject.human_friendly) if certificate else None,
+        "tsaIssuer": mask_personal(certificate.issuer.human_friendly) if certificate else None,
+        "time": when.isoformat() if when else None,
+    }
+
+
+def validate(
+    pdf_bytes,
+    expect_serial=None,
+    expect_common_name=None,
+    unsigned_bytes=None,
+    allowed_fingerprints=None,
+):
+    """The verdict on one signed PDF.
+
+    `allowed_fingerprints` is the list of certificates the admin allows, by
+    SHA-256. An empty list means nobody is allowed yet, which is refused with
+    a reason of its own rather than quietly letting any trusted signer in.
+    """
     import io
 
     from pyhanko.pdf_utils.reader import PdfFileReader
@@ -72,15 +159,27 @@ def validate(pdf_bytes, expect_serial=None, expect_common_name=None, unsigned_by
 
     roots, others = trust_roots()
     try:
-        reader = PdfFileReader(io.BytesIO(pdf_bytes))
+        # Not strict. A hybrid-reference PDF, which is what Word writes, is
+        # refused outright in strict mode with a message about settings; the
+        # reader deserves a real verdict on the signature instead.
+        reader = PdfFileReader(io.BytesIO(pdf_bytes), strict=False)
         signatures = list(reader.embedded_signatures)
     except Exception as error:  # noqa: BLE001 - the caller is told why
-        return {"ok": False, "reason": "unreadable", "detail": str(error)}
+        return {"ok": False, "reason": "unreadable", "detail": mask_personal(str(error))}
 
     if not signatures:
         return {"ok": False, "reason": "no-signature"}
 
+    # The first signature is the one that signs the document. A document time
+    # stamp added afterwards is another embedded signature, of type
+    # /ETSI.RFC3161, and is reported separately below.
     signature = signatures[0]
+    document_stamps = [
+        one
+        for one in signatures[1:]
+        if str(getattr(one, "sig_object", {}).get("/SubFilter", "")) == "/ETSI.RFC3161"
+    ]
+
     context = ValidationContext(
         trust_roots=roots,
         other_certs=others,
@@ -94,10 +193,10 @@ def validate(pdf_bytes, expect_serial=None, expect_common_name=None, unsigned_by
     try:
         status = validate_pdf_signature(signature, signer_validation_context=context)
     except Exception as error:  # noqa: BLE001
-        return {"ok": False, "reason": "unreadable", "detail": str(error)}
+        return {"ok": False, "reason": "unreadable", "detail": mask_personal(str(error))}
 
     certificate = signature.signer_cert
-    subject = certificate.subject.human_friendly
+    subject = mask_personal(certificate.subject.human_friendly)
     native = certificate.subject.native
     # A Serbian qualified certificate carries two serial numbers in the
     # subject: the CA's own and the one from the register. asn1crypto hands
@@ -108,6 +207,30 @@ def validate(pdf_bytes, expect_serial=None, expect_common_name=None, unsigned_by
         serials[0] if serials else None
     )
     common_name = native.get("common_name") or None
+    validity = certificate["tbs_certificate"]["validity"]
+
+    signature_stamp = _timestamp_of(status, context)
+    document_stamp = {"present": False, "intact": False, "trusted": False, "coversWholeFile": False}
+    for stamp in document_stamps:
+        try:
+            stamp_status = validate_pdf_signature(stamp, signer_validation_context=context)
+        except Exception:  # noqa: BLE001 - a bad document time stamp is a warning
+            continue
+        stamp_cert = stamp.signer_cert
+        document_stamp = {
+            "present": True,
+            "intact": bool(stamp_status.intact),
+            "trusted": bool(stamp_status.trusted),
+            "coversWholeFile": bool(stamp_status.coverage.name == "ENTIRE_FILE"),
+            "tsa": mask_personal(stamp_cert.subject.human_friendly) if stamp_cert else None,
+            "tsaIssuer": mask_personal(stamp_cert.issuer.human_friendly) if stamp_cert else None,
+            "time": (
+                stamp.self_reported_timestamp.isoformat()
+                if stamp.self_reported_timestamp
+                else None
+            ),
+        }
+        break
 
     verdict = {
         "ok": False,
@@ -120,16 +243,40 @@ def validate(pdf_bytes, expect_serial=None, expect_common_name=None, unsigned_by
             "subject": subject,
             "serialNumber": serial,
             "serialNumbers": serials,
-            "commonName": common_name,
+            "commonName": mask_personal(common_name),
+            "issuer": mask_personal(certificate.issuer.human_friendly),
+            "sha256": fingerprint(certificate),
+            "notBefore": validity["not_before"].native.isoformat(),
+            "notAfter": validity["not_after"].native.isoformat(),
         },
         "signedAt": (
             signature.self_reported_timestamp.isoformat()
             if signature.self_reported_timestamp
             else None
         ),
-        "timestamped": bool(getattr(status, "timestamp_validity", None)),
-        "summary": status.summary(),
+        "timestamped": signature_stamp["present"] or document_stamp["present"],
+        "timestamp": signature_stamp,
+        "documentTimestamp": document_stamp,
+        "warnings": [],
+        "summary": mask_personal(status.summary()),
     }
+
+    # A missing or untrusted time stamp is a warning, never a refusal. The
+    # authority is named, so the next chain change is noticed at once.
+    trusted_stamp = (signature_stamp["present"] and signature_stamp["trusted"]) or (
+        document_stamp["present"] and document_stamp["trusted"]
+    )
+    if not verdict["timestamped"]:
+        verdict["warnings"].append(
+            "Dokument nema vremenski žig. Potpis važi, ali vreme potpisivanja nije dokazano."
+        )
+    elif not trusted_stamp:
+        who = signature_stamp["tsa"] or document_stamp.get("tsa") or "nepoznat"
+        issuer = signature_stamp.get("tsaIssuer") or document_stamp.get("tsaIssuer") or "nepoznat"
+        verdict["warnings"].append(
+            "Vremenski žig nije proveren: lanac TSA nije u skladištu poverenja. "
+            f"Žig je izdao {who}, pod {issuer}."
+        )
 
     if not status.intact:
         verdict["reason"] = "bad-signature"
@@ -139,15 +286,27 @@ def validate(pdf_bytes, expect_serial=None, expect_common_name=None, unsigned_by
         return verdict
     if not status.trusted:
         verdict["reason"] = "not-trusted"
-        verdict["detail"] = status.summary()
+        verdict["detail"] = mask_personal(status.summary())
         return verdict
+
+    # Who is allowed to sign, by certificate rather than by a typed subject.
+    if allowed_fingerprints is not None:
+        allowed = {str(one).replace(":", "").upper() for one in allowed_fingerprints if one}
+        if not allowed:
+            verdict["reason"] = "no-allowed-signers"
+            return verdict
+        if verdict["signer"]["sha256"] not in allowed:
+            verdict["reason"] = "wrong-signer"
+            verdict["detail"] = verdict["signer"]["sha256"]
+            return verdict
+
     if expect_serial and expect_serial not in serials:
         verdict["reason"] = "wrong-signer"
-        verdict["detail"] = serial or subject
+        verdict["detail"] = mask_personal(serial or subject)
         return verdict
     if expect_common_name and expect_common_name.lower() not in (common_name or "").lower():
         verdict["reason"] = "wrong-signer"
-        verdict["detail"] = common_name or subject
+        verdict["detail"] = mask_personal(common_name or subject)
         return verdict
 
     if unsigned_bytes is not None:
@@ -157,9 +316,44 @@ def validate(pdf_bytes, expect_serial=None, expect_common_name=None, unsigned_by
                 return verdict
         except Exception as error:  # noqa: BLE001
             verdict["reason"] = "unreadable"
-            verdict["detail"] = str(error)
+            verdict["detail"] = mask_personal(str(error))
             return verdict
         verdict["contentMatched"] = True
 
     verdict["ok"] = True
     return verdict
+
+
+def describe_signer(pdf_bytes):
+    """Who signed this file, for adding them to the allowed list.
+
+    The admin takes any PDF somebody signed with the certificate they want
+    allowed, and this reads the certificate out of it. Nothing is validated
+    here beyond being able to read it: the point is to learn the fingerprint,
+    not to judge the document.
+    """
+    import io
+
+    from pyhanko.pdf_utils.reader import PdfFileReader
+
+    try:
+        reader = PdfFileReader(io.BytesIO(pdf_bytes), strict=False)
+        signatures = list(reader.embedded_signatures)
+    except Exception as error:  # noqa: BLE001
+        return {"ok": False, "reason": "unreadable", "detail": mask_personal(str(error))}
+
+    if not signatures:
+        return {"ok": False, "reason": "no-signature"}
+
+    certificate = signatures[0].signer_cert
+    native = certificate.subject.native
+    validity = certificate["tbs_certificate"]["validity"]
+    return {
+        "ok": True,
+        "sha256": fingerprint(certificate),
+        "holder": mask_personal(native.get("common_name") or certificate.subject.human_friendly),
+        "issuer": mask_personal(certificate.issuer.human_friendly),
+        "subject": mask_personal(certificate.subject.human_friendly),
+        "notBefore": validity["not_before"].native.isoformat(),
+        "notAfter": validity["not_after"].native.isoformat(),
+    }
