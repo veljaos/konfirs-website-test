@@ -133,3 +133,25 @@ export function formatDateTime(
 export function isoDate(value: Date | string | number): string {
   return asDate(value)?.toISOString() ?? '';
 }
+
+/**
+ * A typed amount, grouped as it is typed.
+ *
+ * Somebody entering 1250000 should see 1.250.000 before they have finished,
+ * because that is how the figure is read back to them everywhere else on the
+ * site. What is pasted in is accepted as it comes: dots, spaces,
+ * non-breaking spaces, a comma as the decimal.
+ *
+ * It never reorders or rounds: it groups the whole part and leaves the
+ * decimals the way they were typed, so a half-written "1.250," stays
+ * half-written rather than jumping to "1.250".
+ */
+export function groupThousands(input: string): string {
+  if (!input) return '';
+  const cleaned = input.replace(/[^\d,]/g, '');
+  const [whole = '', ...rest] = cleaned.split(',');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (rest.length === 0) return grouped;
+  // Only the first comma is a decimal mark; anything after it is a typo.
+  return `${grouped},${rest.join('').slice(0, 2)}`;
+}

@@ -1,0 +1,61 @@
+'use client';
+
+import * as React from 'react';
+import { cn } from '@/lib/cn';
+
+/**
+ * A choice between two or three things, on one row.
+ *
+ * It was a column of radio buttons, which is right for a list of options a
+ * reader has to read, and wrong for "bruto or neto": that is one question
+ * with two answers, and a reader decides it by looking, not by reading. It
+ * is still a radio group underneath, so the keyboard and a screen reader
+ * behave as they always did.
+ */
+export function Segmented<T extends string>({
+  name,
+  legend,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  name: string;
+  legend: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (next: T) => void;
+  className?: string;
+}) {
+  return (
+    <fieldset className={cn('flex flex-col gap-2', className)}>
+      <legend className="text-small text-ink mb-2 font-medium">{legend}</legend>
+      <div className="border-border-control bg-surface-sunken grid gap-1 rounded-[var(--radius)] border p-1 sm:grid-flow-col sm:auto-cols-fr">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={cn(
+              'flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] px-3 text-center text-sm font-medium transition-colors',
+              'focus-within:ring-accent/30 focus-within:ring-2',
+              value === option.value
+                ? 'bg-surface text-ink border-border-control border shadow-[var(--shadow-card)]'
+                : 'text-ink-body hover:text-ink',
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => {
+                onChange(option.value);
+              }}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

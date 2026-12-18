@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { CalculatorShell } from './calculator-shell';
+import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateFirstYear } from '@/lib/calculators/troskovi-prve-godine';
 import type { CalculatorProps } from './types';
@@ -18,10 +18,16 @@ const FORMS = [
   ['preduzetnik-knjige', 'formKnjige'],
 ] as const;
 
-export function FirstYearCalculator({ parameters, sendResult }: CalculatorProps) {
+export function FirstYearCalculator({
+  parameters,
+  sendResult,
+  questionnaireHref,
+  asked,
+}: CalculatorProps) {
   const c = useTranslations('calc.firstYear');
   const lines = useTranslations('calc.lines');
   const optional = useTranslations('calc');
+  const shell = useTranslations('calculators');
   const common = useTranslations('common');
   const months = monthNames(common('months'));
 
@@ -50,6 +56,8 @@ export function FirstYearCalculator({ parameters, sendResult }: CalculatorProps)
 
   return (
     <CalculatorShell
+      questionnaireHref={questionnaireHref}
+      asked={asked}
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
@@ -107,39 +115,25 @@ export function FirstYearCalculator({ parameters, sendResult }: CalculatorProps)
             </Field>
           ) : null}
 
-          <Field
+          <MoneyInput
             id="fy-fee"
             label={c('fee')}
             hint={c('feeHint')}
             optionalLabel={optional('optional')}
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={values.fee}
-                inputMode="numeric"
-                onChange={(event) => update({ fee: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+            value={values.fee}
+            onValueChange={(fee) => update({ fee })}
+            clearLabel={shell('clearAmount')}
+          />
 
-          <Field
+          <MoneyInput
             id="fy-salary"
             label={c('employeeNet')}
             hint={c('employeeNetHint')}
             optionalLabel={optional('optional')}
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={values.salary}
-                inputMode="numeric"
-                onChange={(event) => update({ salary: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+            value={values.salary}
+            onValueChange={(salary) => update({ salary })}
+            clearLabel={shell('clearAmount')}
+          />
         </>
       }
       rows={[

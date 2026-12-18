@@ -93,9 +93,11 @@ export const PROBLEMS = [
   'ne-znam-gde-mi-je-firma',
   'kazne-i-rokovi',
   'previse-papira',
-  // The two a preduzetnik lies awake over, and nobody else.
+  // The one a preduzetnik lies awake over, and nobody else. The
+  // independence test left this list with the texts about it: it is a
+  // checklist a reader works through on the calculator, not a worry to
+  // tick on the way in.
   'limit',
-  'test-samostalnosti',
   'nesto-drugo',
 ] as const;
 
@@ -108,13 +110,7 @@ export const PROBLEMS_BY_ENTITY: Record<EntityKind, readonly (typeof PROBLEMS)[n
     'previse-papira',
     'nesto-drugo',
   ],
-  preduzetnik: [
-    'ne-dobijam-odgovore',
-    'limit',
-    'test-samostalnosti',
-    'previse-papira',
-    'nesto-drugo',
-  ],
+  preduzetnik: ['ne-dobijam-odgovore', 'limit', 'previse-papira', 'nesto-drugo'],
   new: ['ne-znam-gde-mi-je-firma', 'kazne-i-rokovi', 'previse-papira', 'nesto-drugo'],
 };
 

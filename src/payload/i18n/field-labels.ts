@@ -212,6 +212,8 @@ export const FIELD_LABELS: Record<string, string> = {
   tldr: 'Ukratko',
   reviewer: 'Pregledao',
   validityNote: 'Napomena o važenju',
+  failThreshold: 'Od koliko ispunjenih test pada',
+  criteria: 'Kriterijumi',
   bio: 'Biografija',
   linkedin: 'LinkedIn',
   licenses: 'Licence',

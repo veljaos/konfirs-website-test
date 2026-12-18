@@ -68,6 +68,7 @@ export default async function BlogIndex({
           action={localePath('/pretraga', loc)}
           label={index('searchLabel')}
           placeholder={index('searchPlaceholder')}
+          shortPlaceholder={index('searchPlaceholderShort')}
           submit={index('searchLabel')}
           className="mt-6"
         />
@@ -97,6 +98,9 @@ export default async function BlogIndex({
           label={index('featured')}
           readLabel={index('read')}
           readingTime={labels.readingTime}
+          validFor={labels.validFor}
+          validPast={labels.validPast}
+          closeAbove
         />
       ) : null}
 

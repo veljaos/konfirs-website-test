@@ -4,7 +4,6 @@ import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { CalculatorRuntime } from '@/components/calculators/registry';
 import { Section, SectionHeading } from '@/components/sections/section';
-import { Alert } from '@/components/ui/alert';
 import { isCalculatorKind } from '@/lib/calculators/kinds';
 import { currentYear, PARAMETERS_USED } from '@/lib/calculators/parameters';
 import { resolveDefaultParameters, resolveParameters } from '@/lib/calculators/resolve';
@@ -61,7 +60,7 @@ export default async function CalculatorPage({
   // reads it from our own database: nothing here calls the National Bank.
   const rates = kind === 'kursna-lista' ? await latestList(await payloadClient()) : null;
 
-  const t = await getTranslations('calculatorsPage');
+  const calc = await getTranslations('calculators');
   const library = await getTranslations('library');
   const others = await listByCollection('calculators', { site, locale, limit: 12 });
   const name = String(row.name ?? '');
@@ -75,16 +74,6 @@ export default async function CalculatorPage({
           intro={typeof row.description === 'string' ? row.description : null}
           level={1}
         />
-        {PARAMETERS_USED[kind].length > 0 && resolved.standingIn ? (
-          <Alert tone="info" className="measure">
-            <p>{t('parametersStandingIn', { asked: resolved.asked, year: parameters.year })}</p>
-          </Alert>
-        ) : null}
-        {PARAMETERS_USED[kind].length > 0 && !parameters.confirmed ? (
-          <Alert tone="warning" className="measure">
-            <p>{t('parametersUnconfirmed', { year: parameters.year })}</p>
-          </Alert>
-        ) : null}
       </Section>
 
       <Section spacing="tight">
@@ -98,12 +87,31 @@ export default async function CalculatorPage({
             site,
             privacyHref,
           }}
+          questionnaireHref={localePath('/upitnik', locale)}
+          settings={{
+            criteria: Array.isArray(row.criteria)
+              ? row.criteria
+                  .map((entry) =>
+                    entry && typeof entry === 'object' && 'text' in entry
+                      ? String((entry as { text?: unknown }).text ?? '')
+                      : '',
+                  )
+                  .filter((text) => text !== '')
+              : [],
+            threshold: typeof row.failThreshold === 'number' ? row.failThreshold : 5,
+          }}
+          asked={
+            PARAMETERS_USED[kind].length > 0 && resolved.standingIn ? resolved.asked : undefined
+          }
         />
       </Section>
 
       {others.docs.length > 1 ? (
         <Section tone="sunken">
-          <h2 className="mb-6 text-xl">{t('lead')}</h2>
+          {/* "Ostali kalkulatori": the sentence that stood here was the
+              page's caveat for a second time, and the thing a reader is
+              looking at is a list of other calculators. */}
+          <h2 className="mb-6 text-xl">{calc('otherCalculators')}</h2>
           <ul className="grid gap-4 md:grid-cols-3">
             {(applyScript(others.docs, locale, script) as Record<string, unknown>[])
               .filter((other) => String(other.slug) !== slug)

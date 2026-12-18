@@ -947,3 +947,18 @@
     break-inside: avoid;
   }
 }
+
+/*
+ * The search field.
+ *
+ * Every engine draws its own clear button for `type="search"`, in its own
+ * colour and about 14 px across, which is a quarter of the target a thumb
+ * needs. It comes off, and `ClearField` draws one in the muted ink with a
+ * 44 px target instead. The placeholder is short on a phone, where a long
+ * one is cut mid-word, and the long one from `sm` up.
+ */
+.search-field::-webkit-search-cancel-button,
+.search-field::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}

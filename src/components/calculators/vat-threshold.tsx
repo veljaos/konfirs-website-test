@@ -5,14 +5,21 @@ import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { CalculatorShell } from './calculator-shell';
+import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateVatThreshold } from '@/lib/calculators/pdv-prag';
 import type { CalculatorProps } from './types';
 import { formatMoneyWhole } from '@/lib/i18n/format';
 
-export function VatThresholdCalculator({ parameters, sendResult }: CalculatorProps) {
+export function VatThresholdCalculator({
+  parameters,
+  sendResult,
+  questionnaireHref,
+  asked,
+}: CalculatorProps) {
   const c = useTranslations('calc.vat');
   const optional = useTranslations('calc');
+  const shell = useTranslations('calculators');
   const [values, update, shareHref] = useUrlState({
     revenue: '3000000',
     months: '5',
@@ -34,6 +41,8 @@ export function VatThresholdCalculator({ parameters, sendResult }: CalculatorPro
 
   return (
     <CalculatorShell
+      questionnaireHref={questionnaireHref}
+      asked={asked}
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
@@ -41,17 +50,15 @@ export function VatThresholdCalculator({ parameters, sendResult }: CalculatorPro
       assumptions={result.assumptions}
       inputs={
         <>
-          <Field id="vat-revenue" label={c('revenue')} hint={c('revenueHint')} required>
-            {(props) => (
-              <Input
-                {...props}
-                value={values.revenue}
-                inputMode="numeric"
-                onChange={(event) => update({ revenue: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+          <MoneyInput
+            id="vat-revenue"
+            label={c('revenue')}
+            hint={c('revenueHint')}
+            value={values.revenue}
+            onValueChange={(revenue) => update({ revenue })}
+            clearLabel={shell('clearAmount')}
+            required
+          />
 
           <Field id="vat-months" label={c('months')} required>
             {(props) => (
@@ -67,22 +74,15 @@ export function VatThresholdCalculator({ parameters, sendResult }: CalculatorPro
             )}
           </Field>
 
-          <Field
+          <MoneyInput
             id="vat-expected"
             label={c('expected')}
             hint={c('expectedHint')}
             optionalLabel={optional('optional')}
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={values.expected}
-                inputMode="numeric"
-                onChange={(event) => update({ expected: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+            value={values.expected}
+            onValueChange={(expected) => update({ expected })}
+            clearLabel={shell('clearAmount')}
+          />
         </>
       }
       rows={[

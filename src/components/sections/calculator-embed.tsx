@@ -71,7 +71,11 @@ export function CalculatorEmbed({
           intro={intro ?? calculator.description}
         />
         <div className="border-border bg-surface mt-8 rounded-[var(--radius-lg)] border p-5 shadow-[var(--shadow-card)] md:p-8">
-          <CalculatorRuntime kind={calculator.kind} parameters={parameters} />
+          <CalculatorRuntime
+            kind={calculator.kind}
+            parameters={parameters}
+            questionnaireHref={localePath('/upitnik', locale)}
+          />
         </div>
         {questions.length ? (
           <Accordion type="single" collapsible className="measure border-border mt-10 border-t">
@@ -93,7 +97,11 @@ export function CalculatorEmbed({
         heading={heading ?? calculator.name}
         intro={intro ?? calculator.description}
       />
-      <CalculatorRuntime kind={calculator.kind} parameters={parameters} />
+      <CalculatorRuntime
+        kind={calculator.kind}
+        parameters={parameters}
+        questionnaireHref={localePath('/upitnik', locale)}
+      />
     </Section>
   );
 }

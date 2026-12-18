@@ -93,9 +93,12 @@ export function SendResultForm({
         {(props) => <Input {...props} name="email" type="email" autoComplete="email" />}
       </Field>
 
+      {/* The questionnaire's consent was about attached documents, of
+          which there are none here: this form sends one calculation to one
+          address, and says that. */}
       <ConsentCheckbox
         id="calc-consent"
-        label={forms('consent')}
+        label={t('sendConsent')}
         privacyHref={privacyHref}
         privacyLabel={legal('privacy')}
         error={state.errors?.consent ? forms('consentRequired') : undefined}

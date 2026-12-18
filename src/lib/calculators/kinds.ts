@@ -11,6 +11,7 @@ export const CALCULATOR_KINDS = [
   'pdv-prag',
   'isplati-li-se',
   'kursna-lista',
+  'test-samostalnosti',
 ] as const;
 
 export type CalculatorKind = (typeof CALCULATOR_KINDS)[number];
@@ -23,6 +24,7 @@ export const CALCULATOR_KIND_LABELS: Record<CalculatorKind, string> = {
   'pdv-prag': 'Prag za PDV',
   'isplati-li-se': 'Isplati li se',
   'kursna-lista': 'Kursna lista',
+  'test-samostalnosti': 'Test samostalnosti',
 };
 
 export function isCalculatorKind(value: string | undefined | null): value is CalculatorKind {

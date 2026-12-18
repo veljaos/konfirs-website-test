@@ -40,6 +40,16 @@ export const Glossary: CollectionConfig = {
     },
     { name: 'body', type: 'richText', localized: true },
     { name: 'relatedTerms', type: 'relationship', relationTo: 'glossary', hasMany: true },
+    {
+      name: 'calculators',
+      label: 'Kalkulatori',
+      type: 'relationship',
+      relationTo: 'calculators',
+      hasMany: true,
+      admin: {
+        description: 'Kalkulator koji radi ono što pojam objašnjava. Stoji na dnu pojma, kao veza.',
+      },
+    },
     seoField(),
   ],
 };

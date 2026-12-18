@@ -568,6 +568,7 @@
     "publishedOn": "Published {date}",
     "updatedOn": "Updated {date}",
     "validFor": "Valid for {year}.",
+    "validPast": "Applied to {year}.",
     "validUntil": "Valid until {date}",
     "seriesPart": "Part {order} of the series {series}",
     "related": "Related",
@@ -590,6 +591,7 @@
     "rss": "RSS",
     "searchLabel": "Search the blog",
     "searchPlaceholder": "Ask it the way you would say it",
+    "searchPlaceholderShort": "Search the posts…",
     "featured": "Featured",
     "loadMore": "Load more",
     "contents": "Contents",
@@ -743,6 +745,19 @@
       "listOn": "National Bank of Serbia rate list of {date}",
       "noList": "No rate list yet. The fetch from the National Bank runs on a schedule, so a rate will appear here once the first list has been stored.",
       "currencyMissing": "{currency} is not on the last stored list."
+    },
+    "independence": {
+      "legend": "Tick everything that is true of Your arrangement",
+      "resultVerdict": "Outcome",
+      "passes": "You pass the test",
+      "fails": "You do not pass the test",
+      "resultMet": "Criteria met",
+      "metOf": "{met} of {total}",
+      "resultThreshold": "Fails from",
+      "passesNote": "On the criteria ticked, the income is not treated as salary. The outcome depends on the whole contract and on how the work really runs, not only on the ticked items.",
+      "failsNote": "On the criteria ticked, the income is treated as salary and the payer owes the difference. Check this with an accountant before signing.",
+      "metList": "The criteria met",
+      "noCriteria": "The criteria have not been entered yet, so the calculator computes nothing."
     }
   },
   "calculators": {
@@ -755,8 +770,13 @@
     "reset": "Clear the fields",
     "print": "Print",
     "assumptions": "Assumptions",
-    "disclaimer": "This is an estimate. For a binding answer, send the questionnaire.",
-    "notConfirmed": "These parameters are not confirmed yet"
+    "disclaimer": "This is an estimate, not advice. For an answer You can rely on, <upitnik>send the questionnaire</upitnik>.",
+    "notConfirmed": "These parameters are not confirmed yet",
+    "standingIn": "The figures for {asked} are not confirmed yet.",
+    "shareLinkCopied": "Link copied",
+    "clearAmount": "Clear the amount",
+    "otherCalculators": "Other calculators",
+    "sendConsent": "I agree that my e-mail address is used only to send me this calculation."
   },
   "calculatorsPage": {
     "lead": "The calculators run on the parameters for the year you choose. The result is indicative.",
@@ -1074,7 +1094,8 @@
     "letters": "Letter",
     "related": "Related terms",
     "backToIndex": "The whole glossary",
-    "empty": "No terms under this letter yet."
+    "empty": "No terms under this letter yet.",
+    "calculators": "Calculator"
   },
   "industries": {
     "title": "Bookkeeping by trade",
@@ -1197,8 +1218,7 @@
       "kazne-i-rokovi": "Penalties and missed deadlines",
       "previse-papira": "Too much paper and e-mail",
       "nesto-drugo": "Something else",
-      "limit": "I am afraid of crossing the limit",
-      "test-samostalnosti": "The independence test worries me"
+      "limit": "I am afraid of crossing the limit"
     },
     "asks": {
       "bruto-bilans": {

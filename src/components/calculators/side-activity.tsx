@@ -3,17 +3,23 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { CalculatorShell } from './calculator-shell';
+import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateSideActivity } from '@/lib/calculators/isplati-li-se';
 import type { CalculatorProps } from './types';
 import { formatMoneyWhole, formatPercent } from '@/lib/i18n/format';
 
-export function SideActivityCalculator({ parameters, sendResult }: CalculatorProps) {
+export function SideActivityCalculator({
+  parameters,
+  sendResult,
+  questionnaireHref,
+  asked,
+}: CalculatorProps) {
   const c = useTranslations('calc.side');
   const optional = useTranslations('calc');
+  const shell = useTranslations('calculators');
   const [values, update, shareHref] = useUrlState({
     revenue: '150000',
     costs: '',
@@ -45,6 +51,8 @@ export function SideActivityCalculator({ parameters, sendResult }: CalculatorPro
 
   return (
     <CalculatorShell
+      questionnaireHref={questionnaireHref}
+      asked={asked}
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
@@ -52,34 +60,25 @@ export function SideActivityCalculator({ parameters, sendResult }: CalculatorPro
       assumptions={result.assumptions}
       inputs={
         <>
-          <Field id="side-revenue" label={c('revenue')} hint={c('revenueHint')} required>
-            {(props) => (
-              <Input
-                {...props}
-                value={values.revenue}
-                inputMode="numeric"
-                onChange={(event) => update({ revenue: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+          <MoneyInput
+            id="side-revenue"
+            label={c('revenue')}
+            hint={c('revenueHint')}
+            value={values.revenue}
+            onValueChange={(revenue) => update({ revenue })}
+            clearLabel={shell('clearAmount')}
+            required
+          />
 
-          <Field
+          <MoneyInput
             id="side-costs"
             label={c('costs')}
             hint={c('costsHint')}
             optionalLabel={optional('optional')}
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={values.costs}
-                inputMode="numeric"
-                onChange={(event) => update({ costs: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+            value={values.costs}
+            onValueChange={(costs) => update({ costs })}
+            clearLabel={shell('clearAmount')}
+          />
 
           <Field id="side-activity" label={c('activity')} required>
             {(props) => (
@@ -97,17 +96,14 @@ export function SideActivityCalculator({ parameters, sendResult }: CalculatorPro
             )}
           </Field>
 
-          <Field id="side-fee" label={c('fee')} optionalLabel={optional('optional')}>
-            {(props) => (
-              <Input
-                {...props}
-                value={values.fee}
-                inputMode="numeric"
-                onChange={(event) => update({ fee: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+          <MoneyInput
+            id="side-fee"
+            label={c('fee')}
+            optionalLabel={optional('optional')}
+            value={values.fee}
+            onValueChange={(fee) => update({ fee })}
+            clearLabel={shell('clearAmount')}
+          />
 
           <label className="flex items-start gap-3 text-sm">
             <input

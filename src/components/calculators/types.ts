@@ -16,4 +16,14 @@ export interface CalculatorProps {
   parameters: YearParameters;
   rates?: StoredList | null;
   sendResult?: SendResultTarget;
+  /** Where "pošaljite upitnik" goes, in the reader's language. */
+  questionnaireHref: string;
+  /** The year in the address, when it is not the year being calculated with. */
+  asked?: number;
+  /**
+   * Fields of the calculator row itself, for a calculator whose content is
+   * a rule rather than a figure: the criteria of the independence test and
+   * the number of them at which it fails.
+   */
+  settings?: { criteria: string[]; threshold: number };
 }

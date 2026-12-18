@@ -86,7 +86,15 @@ export function SearchResults({
                   ) : null}
                   {hit.found === 'semantic' ? <Badge tone="accent">{labels.bySense}</Badge> : null}
                 </span>
-                <Passage text={withoutTitle(hit.passage ?? hit.excerpt, hit.title)} term={term} />
+                <Passage
+                  text={withoutTitle(hit.passage ?? hit.excerpt, hit.title)}
+                  term={term}
+                  // A Rečnik entry is its definition: the first two lines
+                  // of it answer the search outright, where a window
+                  // around the matched word starts mid-sentence and
+                  // answers nothing.
+                  fromStart={hit.kind === 'pojam'}
+                />
               </Link>
             </ClickedResult>
           </li>
@@ -122,11 +130,20 @@ function addressOf(hit: HybridHit, locale: Locale, here: SiteKey): string {
 }
 
 /** The matching part of a passage, with the words marked. */
-function Passage({ text, term }: { text: string; term: string }) {
+function Passage({
+  text,
+  term,
+  fromStart = false,
+}: {
+  text: string;
+  term: string;
+  /** Read from the beginning, for a definition, rather than at the match. */
+  fromStart?: boolean;
+}) {
   if (!text) return null;
-  const runs = mark(windowAround(text, term), term);
+  const runs = mark(fromStart ? text.slice(0, 260) : windowAround(text, term), term);
   return (
-    <span className="measure text-ink-body mt-1 block text-sm">
+    <span className={cn('measure text-ink-body mt-1 block text-sm', fromStart && 'line-clamp-2')}>
       {runs.map((run, index) => (
         <span
           key={`${String(index)}-${run.text.slice(0, 8)}`}

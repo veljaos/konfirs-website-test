@@ -45,6 +45,7 @@ import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { listByCollection, listPosts } from '@/lib/payload/queries';
 import { readingMinutes } from '@/lib/reading-time';
+import { validityOf } from '@/lib/blog/validity';
 import type { SiteKey } from '@/lib/site';
 
 /**
@@ -713,11 +714,14 @@ async function RenderBlock({
             categoryName: asText(asDoc(entry.category)?.name),
             authorName: asText(asDoc(entry.author)?.name),
             validityNote: asText(entry.validityNote),
+            validity: validityOf(asText(entry.validFrom), asText(entry.validUntil)),
           }))}
           locale={locale}
           labels={{
             readingTime: (minutes: number) => t('blog.readingTime', { minutes }),
             seeAll: t('common.seeAll'),
+            validFor: (year: number) => t('blog.validFor', { year }),
+            validPast: (year: number) => t('blog.validPast', { year }),
           }}
           seeAllHref={localePath('/blog', locale)}
           anchor={anchor}

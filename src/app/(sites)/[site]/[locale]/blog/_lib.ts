@@ -6,6 +6,7 @@ import type { PostCard } from '@/components/sections/post-list';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute } from '@/lib/routes';
 import { readingMinutes } from '@/lib/reading-time';
+import { validityOf } from '@/lib/blog/validity';
 import { isSiteKey, type SiteKey } from '@/lib/site';
 
 /**
@@ -35,6 +36,8 @@ export async function blogContext(site: string, locale: string) {
     labels: {
       readingTime: (minutes: number) => t('readingTime', { minutes }),
       seeAll: common('seeAll'),
+      validFor: (year: number) => t('validFor', { year }),
+      validPast: (year: number) => t('validPast', { year }),
     },
   };
 }
@@ -66,6 +69,10 @@ export function toCard(row: Row): PostCard {
     categoryName: category ? text(category.name) : null,
     authorName: author ? text(author.name) : null,
     validityNote: text(row.validityNote),
+    // The badge beside the category, not the sentence in the banner: the
+    // banner is the editor's wording, this is the year and whether it has
+    // run out, which is what a reader scanning a grid of cards needs.
+    validity: validityOf(text(row.validFrom), text(row.validUntil)),
   };
 }
 

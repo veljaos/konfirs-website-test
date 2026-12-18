@@ -661,11 +661,6 @@ export const wwwPages: PageBuilder = (refs) => [
               'Limit pratimo mi i javljamo pre nego što se pređe, a ne posle. U Liro Business Apps vidite koliko ste prihodovali i kojim tempom idete do kraja godine.',
           },
           {
-            question: 'Šta je test samostalnosti i da li me se tiče?',
-            answer:
-              'Tiče se Vas ako radite pretežno za jednog naručioca. Prolazimo kroz devet kriterijuma sa Vama i pišemo gde stojite, pre nego što to uradi Poreska uprava.',
-          },
-          {
             question: 'Kako izgleda prelazak sa sadašnjeg knjigovođe?',
             answer:
               'Tražimo od Vas jedno ovlašćenje, pa se mi javljamo prethodnom knjigovođi, preuzimamo knjige i prijave i proveravamo šta je predato. Ako nešto nedostaje, pišemo Vam šta smo našli.',

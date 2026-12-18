@@ -13,6 +13,7 @@ import {
   SITE_HEADER,
   normaliseScript,
 } from '@/lib/i18n/script';
+import { retiredTo } from '@/lib/retired-paths';
 import { REDIRECT_HOSTS, siteFromHost } from '@/lib/site';
 
 /**
@@ -82,6 +83,14 @@ export default function proxy(request: NextRequest): NextResponse {
   if (isLocale(first) && first === DEFAULT_LOCALE) {
     const clean = `/${segments.slice(1).join('/')}`;
     return NextResponse.redirect(new URL(`${clean}${nextUrl.search}`, nextUrl), 308);
+  }
+
+  // A deleted page answers with the thing that replaced it, in the reader's
+  // own language, rather than with a 404.
+  const retired = retiredTo(`/${rest.join('/')}`);
+  if (retired) {
+    const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`;
+    return NextResponse.redirect(new URL(`${prefix}${retired}${nextUrl.search}`, nextUrl), 301);
   }
 
   const asked = nextUrl.searchParams.get(SCRIPT_PARAM);

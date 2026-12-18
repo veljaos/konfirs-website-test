@@ -3,17 +3,23 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { CalculatorShell } from './calculator-shell';
+import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateFlatTax } from '@/lib/calculators/pausalni-porez';
 import type { CalculatorProps } from './types';
 import { formatMoneyWhole, formatNumber } from '@/lib/i18n/format';
 
-export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
+export function FlatTaxCalculator({
+  parameters,
+  sendResult,
+  questionnaireHref,
+  asked,
+}: CalculatorProps) {
   const c = useTranslations('calc.flatTax');
   const optional = useTranslations('calc');
+  const shell = useTranslations('calculators');
   const firstActivity = parameters.flatTax.activities[0]?.code ?? '';
   // The decree's coefficients are rows in the admin, so there may be none,
   // and the ones there are can apply together: a zone and a year in business
@@ -49,6 +55,8 @@ export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
 
   return (
     <CalculatorShell
+      questionnaireHref={questionnaireHref}
+      asked={asked}
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
@@ -94,22 +102,15 @@ export function FlatTaxCalculator({ parameters, sendResult }: CalculatorProps) {
             </fieldset>
           ) : null}
 
-          <Field
+          <MoneyInput
             id="flat-revenue"
             label={c('revenue')}
             hint={c('revenueHint')}
             optionalLabel={optional('optional')}
-          >
-            {(props) => (
-              <Input
-                {...props}
-                value={values.revenue}
-                inputMode="numeric"
-                onChange={(event) => update({ revenue: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+            value={values.revenue}
+            onValueChange={(revenue) => update({ revenue })}
+            clearLabel={shell('clearAmount')}
+          />
         </>
       }
       rows={[

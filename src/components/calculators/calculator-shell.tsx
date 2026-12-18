@@ -44,6 +44,7 @@ export interface SendResultTarget {
 export function CalculatorShell({
   year,
   confirmed,
+  asked,
   inputs,
   rows,
   resultExtra,
@@ -51,11 +52,19 @@ export function CalculatorShell({
   shareHref,
   onReset,
   sendResult,
+  questionnaireHref,
   children,
 }: {
   /** Left out by a calculator whose answer does not depend on the tax year. */
   year?: number;
   confirmed?: boolean;
+  /**
+   * The year that was asked for, when it is not the year being calculated
+   * with. The page used to say this in an alert of its own above the
+   * calculator, which meant two notices about one year, one of them the
+   * width of the page. It is one line here.
+   */
+  asked?: number;
   inputs: React.ReactNode;
   /**
    * The result as data rather than as markup, so that the figures on the
@@ -71,6 +80,8 @@ export function CalculatorShell({
   onReset?: () => void;
   /** Offer the result by e-mail. Left out, no form is shown. */
   sendResult?: SendResultTarget;
+  /** Where "pošaljite upitnik" in the caveat goes, in the reader's language. */
+  questionnaireHref: string;
   children?: React.ReactNode;
 }) {
   const t = useTranslations('calculators');
@@ -109,14 +120,21 @@ export function CalculatorShell({
 
   return (
     <div className="flex flex-col gap-6">
+      {/*
+       * One notice about the year, not two. It says which year the figures
+       * are the figures of, whether they are confirmed, and, when somebody
+       * asked for a year whose figures are not in yet, which year is being
+       * calculated with instead.
+       */}
       {year === undefined ? null : (
-        <p className="text-sm text-ink-body">
-          {t('parametersValidFor', { year })}
+        <p className="text-ink-body flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <span>{t('parametersValidFor', { year })}</span>
           {!confirmed ? (
-            <span className="ms-2 rounded-full border border-warning bg-warning-soft px-2 py-0.5 text-xs">
+            <span className="border-warning bg-warning-soft text-ink rounded-full border px-2 py-0.5 text-xs font-medium">
               {t('notConfirmed')}
             </span>
           ) : null}
+          {asked !== undefined && asked !== year ? <span>{t('standingIn', { asked })}</span> : null}
         </p>
       )}
 
@@ -127,23 +145,32 @@ export function CalculatorShell({
           noValidate
         >
           {inputs}
-          <div className="flex flex-wrap items-center gap-2 no-print">
-            {onReset ? (
+          {onReset ? (
+            <div className="no-print">
               <Button type="button" variant="ghost" size="sm" onClick={onReset}>
                 {t('reset')}
               </Button>
-            ) : null}
-            <Button type="button" variant="ghost" size="sm" onClick={() => window.print()}>
-              <Printer aria-hidden />
-              {t('print')}
-            </Button>
-            {shareHref ? (
-              <Button type="button" variant="ghost" size="sm" onClick={copy}>
-                {copied ? <Check aria-hidden /> : <Link2 aria-hidden />}
-                {t('shareLink')}
-              </Button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
+
+          {/*
+           * What the figures take for granted sits under the fields that
+           * produced them, in the same column, rather than across the page
+           * under both of them: it is about the input, and on a wide screen
+           * it was a long way from it.
+           */}
+          {assumptions?.length ? (
+            <section className="mt-2">
+              <h2 className="text-ink-body text-xs font-semibold tracking-wide uppercase">
+                {t('assumptions')}
+              </h2>
+              <ul className="text-ink-body mt-2 flex flex-col gap-1 text-sm">
+                {assumptions.map((key) => (
+                  <li key={key}>{assume(key)}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </form>
 
         <div className="flex flex-col gap-4">
@@ -176,6 +203,24 @@ export function CalculatorShell({
               </React.Fragment>
             ))}
             {resultExtra}
+
+            {/*
+             * Printing and copying belong to the result: before there is
+             * one there is nothing to print, and under the fields they sat
+             * where a reader is still typing.
+             */}
+            <div className="no-print border-border mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
+              <Button type="button" variant="ghost" size="sm" onClick={() => window.print()}>
+                <Printer aria-hidden />
+                {t('print')}
+              </Button>
+              {shareHref ? (
+                <Button type="button" variant="ghost" size="sm" onClick={copy}>
+                  {copied ? <Check aria-hidden /> : <Link2 aria-hidden />}
+                  {copied ? t('shareLinkCopied') : t('shareLink')}
+                </Button>
+              ) : null}
+            </div>
           </div>
           {sendResult ? (
             <SendResultForm
@@ -192,21 +237,21 @@ export function CalculatorShell({
         </div>
       </div>
 
-      {assumptions?.length ? (
-        <section className="measure">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-body">
-            {t('assumptions')}
-          </h2>
-          <ul className="mt-2 flex flex-col gap-1 text-sm text-ink-body">
-            {assumptions.map((key) => (
-              <li key={key}>{assume(key)}</li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
+      {/*
+       * The one place the caveat is written. It used to stand here and in
+       * the page's own alert above the calculator; and "pošaljite upitnik"
+       * is the thing to do about it, so it is a link.
+       */}
       <Alert tone="info" className="measure no-print">
-        <p>{t('disclaimer')}</p>
+        <p>
+          {t.rich('disclaimer', {
+            upitnik: (chunks) => (
+              <a href={questionnaireHref} className="text-accent-text underline underline-offset-4">
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
       </Alert>
     </div>
   );

@@ -23,6 +23,9 @@ export function FeaturedPost({
   label,
   readLabel,
   readingTime,
+  validFor,
+  validPast,
+  closeAbove = false,
 }: {
   post: PostCard;
   locale: Locale;
@@ -31,11 +34,21 @@ export function FeaturedPost({
   /** "Pročitajte", for the link under the lead. */
   readLabel: string;
   readingTime: (minutes: number) => string;
+  /** "Važi za 2027.", for a post that carries a period. */
+  validFor?: (year: number) => string;
+  /** "Važilo za 2026.", for one whose period has run out. */
+  validPast?: (year: number) => string;
+  /**
+   * True on the blog index, where the filters sit straight above: the card
+   * belongs to the row of filters it was narrowed by, so the space between
+   * them is the space inside a group, not between two bands.
+   */
+  closeAbove?: boolean;
 }) {
   const href = localePath(`/blog/${post.slug}`, locale);
 
   return (
-    <Section spacing="tight">
+    <Section spacing="tight" className={closeAbove ? 'pt-0' : undefined}>
       {/*
        * Two columns, always. It used to be one without a picture, because an
        * empty grey rectangle the height of a photograph is a missing
@@ -79,6 +92,11 @@ export function FeaturedPost({
           <p className="flex flex-wrap items-center gap-2">
             <Badge tone="accent">{label}</Badge>
             {post.categoryName ? <Badge>{post.categoryName}</Badge> : null}
+            {post.validity && validFor && validPast ? (
+              <Badge tone={post.validity.past ? 'warning' : 'neutral'}>
+                {post.validity.past ? validPast(post.validity.year) : validFor(post.validity.year)}
+              </Badge>
+            ) : null}
           </p>
           <h2 className="font-heading text-h3 text-ink font-semibold">
             <Link href={href} className="hover:text-accent-text">

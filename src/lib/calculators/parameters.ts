@@ -295,4 +295,6 @@ export const PARAMETERS_USED: Record<CalculatorKind, (keyof YearParameters)[]> =
   // The exchange rate is not a parameter of the tax year: it comes from the
   // National Bank's list, with the date that list applies to.
   'kursna-lista': [],
+  // A rule, not a figure: its text is on the calculator row itself.
+  'test-samostalnosti': [],
 };

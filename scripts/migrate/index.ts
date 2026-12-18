@@ -2,6 +2,7 @@ import type { Payload } from 'payload';
 import { noTalkAboutPhones } from './no-talk-about-phones';
 import { oneNumberPerProforma } from './one-number-per-proforma';
 import { roundSevenChrome } from './round-seven-chrome';
+import { independenceTest } from './independence-test';
 import { roundSevenCopy } from './round-seven-copy';
 import { roundSixCopy } from './round-six-copy';
 
@@ -47,5 +48,10 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'round-seven-copy',
     what: 'Akademija više ne nudi „potvrdu ili sertifikat”, a katalog stoji na početnoj.',
     run: roundSevenCopy,
+  },
+  {
+    name: 'independence-test',
+    what: 'Test samostalnosti prestaje da bude tekst i postaje kalkulator.',
+    run: independenceTest,
   },
 ];

@@ -1422,7 +1422,14 @@ export interface Calculator {
   /**
    * Bira deo koda koji ga računa. Nova vrsta je jedan fajl i jedan red ovde.
    */
-  kind: 'neto-bruto' | 'pausalni-porez' | 'troskovi-prve-godine' | 'pdv-prag' | 'isplati-li-se' | 'kursna-lista';
+  kind:
+    | 'neto-bruto'
+    | 'pausalni-porez'
+    | 'troskovi-prve-godine'
+    | 'pdv-prag'
+    | 'isplati-li-se'
+    | 'kursna-lista'
+    | 'test-samostalnosti';
   description: string;
   /**
    * Jedna rečenica, na spisku kalkulatora: pitanje na koje ovaj kalkulator odgovara.
@@ -1450,6 +1457,19 @@ export interface Calculator {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Spisak kriterijuma koje čitalac štiklira, redom iz propisa. Tekst je Vaš: menja se ovde, bez izmene koda.
+   */
+  criteria?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Koliko ispunjenih kriterijuma znači da test nije prošao. Po važećem zakonu pet od devet.
+   */
+  failThreshold?: number | null;
   /**
    * Vrednosti samo za ovaj kalkulator, po godinama. Prazno, uzimaju se zajedničke vrednosti.
    */
@@ -2155,6 +2175,10 @@ export interface Glossary {
     [k: string]: unknown;
   } | null;
   relatedTerms?: (number | Glossary)[] | null;
+  /**
+   * Kalkulator koji radi ono što pojam objašnjava. Stoji na dnu pojma, kao veza.
+   */
+  calculators?: (number | Calculator)[] | null;
   /**
    * Prazno, uzimaju se naslov i prvi pasus.
    */
@@ -5514,6 +5538,7 @@ export interface GlossarySelect<T extends boolean = true> {
   oneLiner?: T;
   body?: T;
   relatedTerms?: T;
+  calculators?: T;
   seo?:
     | T
     | {
@@ -5685,6 +5710,13 @@ export interface CalculatorsSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  criteria?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  failThreshold?: T;
   parametersByYear?: T;
   seo?:
     | T

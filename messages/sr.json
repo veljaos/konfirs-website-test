@@ -568,6 +568,7 @@
     "publishedOn": "Objavljeno {date}",
     "updatedOn": "Dopunjeno {date}",
     "validFor": "Važi za {year}.",
+    "validPast": "Važilo za {year}.",
     "validUntil": "Važi do {date}",
     "seriesPart": "{order}. deo serije {series}",
     "related": "Povezano",
@@ -590,6 +591,7 @@
     "rss": "RSS",
     "searchLabel": "Tražite po blogu",
     "searchPlaceholder": "Pitajte kao što biste rekli",
+    "searchPlaceholderShort": "Pretražite tekstove…",
     "featured": "Izdvojeno",
     "loadMore": "Učitajte još",
     "contents": "Sadržaj",
@@ -743,6 +745,19 @@
       "listOn": "Kursna lista Narodne banke Srbije na dan {date}",
       "noList": "Kursna lista još nije dostupna. Preuzimanje sa sajta Narodne banke Srbije radi na rasporedu, pa će se kurs pojaviti ovde kada prva lista bude preuzeta.",
       "currencyMissing": "Valute {currency} nema na poslednjoj preuzetoj listi."
+    },
+    "independence": {
+      "legend": "Štiklirajte sve što važi za Vaš aranžman",
+      "resultVerdict": "Ishod",
+      "passes": "Prolazite test",
+      "fails": "Ne prolazite test",
+      "resultMet": "Ispunjeno kriterijuma",
+      "metOf": "{met} od {total}",
+      "resultThreshold": "Test pada od",
+      "passesNote": "Po štikliranim kriterijumima, prihod se za sada ne tretira kao zarada. Ishod zavisi od celog ugovora i od toga kako posao zaista teče, ne samo od štikliranih stavki.",
+      "failsNote": "Po štikliranim kriterijumima, prihod se tretira kao zarada, a nalogodavac ima obavezu. Pre potpisa ovo treba proveriti sa računovođom.",
+      "metList": "Ispunjeni kriterijumi",
+      "noCriteria": "Kriterijumi još nisu uneti, pa kalkulator ne računa ništa."
     }
   },
   "calculators": {
@@ -755,8 +770,13 @@
     "reset": "Ispraznite polja",
     "print": "Odštampajte",
     "assumptions": "Pretpostavke",
-    "disclaimer": "Izračun je informativan. Za obavezujući odgovor pošaljite upitnik.",
-    "notConfirmed": "Parametri još nisu potvrđeni"
+    "disclaimer": "Izračun je informativan. Za obavezujući odgovor <upitnik>pošaljite upitnik</upitnik>.",
+    "notConfirmed": "Parametri još nisu potvrđeni",
+    "standingIn": "Za {asked} vrednosti još nisu potvrđene.",
+    "shareLinkCopied": "Veza je kopirana",
+    "clearAmount": "Obrišite iznos",
+    "otherCalculators": "Ostali kalkulatori",
+    "sendConsent": "Prihvatam da moju e-adresu upotrebite samo da mi pošaljete ovaj izračun."
   },
   "calculatorsPage": {
     "lead": "Kalkulatori rade na parametrima koji važe za izabranu godinu. Rezultat je informativan.",
@@ -1074,7 +1094,8 @@
     "letters": "Slovo",
     "related": "Povezani pojmovi",
     "backToIndex": "Ceo rečnik",
-    "empty": "Za ovo slovo još nema pojmova."
+    "empty": "Za ovo slovo još nema pojmova.",
+    "calculators": "Kalkulator"
   },
   "industries": {
     "title": "Knjigovodstvo po delatnostima",
@@ -1197,8 +1218,7 @@
       "kazne-i-rokovi": "Kazne i propušteni rokovi",
       "previse-papira": "Previše papira i mejlova",
       "nesto-drugo": "Nešto drugo",
-      "limit": "Bojim se da ću preći limit",
-      "test-samostalnosti": "Test samostalnosti me brine"
+      "limit": "Bojim se da ću preći limit"
     },
     "asks": {
       "bruto-bilans": {

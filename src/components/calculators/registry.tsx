@@ -4,6 +4,7 @@ import type { StoredList } from '@/lib/nbs/store';
 import type { SendResultTarget } from './calculator-shell';
 import type { CalculatorProps } from './types';
 import { CurrencyCalculator } from './currency';
+import { IndependenceCalculator } from './independence';
 import { FirstYearCalculator } from './first-year';
 import { FlatTaxCalculator } from './flat-tax';
 import { SalaryCalculator } from './salary';
@@ -21,6 +22,7 @@ const COMPONENTS: Record<CalculatorKind, React.ComponentType<CalculatorProps>> =
   'troskovi-prve-godine': FirstYearCalculator,
   'isplati-li-se': SideActivityCalculator,
   'kursna-lista': CurrencyCalculator,
+  'test-samostalnosti': IndependenceCalculator,
 };
 
 export function CalculatorRuntime({
@@ -28,13 +30,28 @@ export function CalculatorRuntime({
   parameters,
   rates,
   sendResult,
+  questionnaireHref,
+  asked,
+  settings,
 }: {
   kind: CalculatorKind;
   parameters: YearParameters;
   rates?: StoredList | null;
   sendResult?: SendResultTarget;
+  questionnaireHref: string;
+  asked?: number;
+  settings?: { criteria: string[]; threshold: number };
 }) {
   const Component = COMPONENTS[kind];
   if (!Component) return null;
-  return <Component parameters={parameters} rates={rates} sendResult={sendResult} />;
+  return (
+    <Component
+      parameters={parameters}
+      rates={rates}
+      sendResult={sendResult}
+      questionnaireHref={questionnaireHref}
+      asked={asked}
+      settings={settings}
+    />
+  );
 }

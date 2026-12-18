@@ -502,15 +502,6 @@ async function seedKnowledgeBase(payload: Payload): Promise<void> {
         'Kada se usluga pruža licu iz inostranstva, mesto prometa određuje da li se PDV obračunava u Srbiji. Mišljenje se tiče firmi koje rade za strane klijente i koje se približavaju pragu.',
       topics: ['PDV', 'mesto prometa', 'inostranstvo'],
     },
-    {
-      slug: 'test-samostalnosti-u-praksi',
-      title: 'Test samostalnosti, kako se primenjuje u praksi',
-      source: placeholder('tačan izvor: mišljenje ili rešenje, sa brojem'),
-      date: isoDay(2026, 6, 4),
-      summary:
-        'Pregled kriterijuma i onoga što se u kontrolama zaista gleda. Tiče se preduzetnika sa jednim nalogodavcem i firmi koje angažuju spoljne saradnike.',
-      topics: ['Test samostalnosti', 'preduzetnik', 'kontrola'],
-    },
   ];
 
   for (const entry of entries) {
@@ -564,6 +555,10 @@ async function seedCalculators(payload: Payload): Promise<void> {
     inputs: string[];
     popular?: boolean;
     assumptions: string[];
+    /** Only the checklist calculator: the criteria a reader ticks. */
+    criteria?: string[];
+    /** Only the checklist calculator: from how many ticks it fails. */
+    failThreshold?: number;
   }[] = [
     {
       slug: 'neto-bruto',
@@ -643,6 +638,25 @@ async function seedCalculators(payload: Payload): Promise<void> {
         'Za knjiženje važi kurs na dan nastanka poslovnog događaja.',
       ],
     },
+    {
+      slug: 'test-samostalnosti',
+      answers: 'Da li Vaš aranžman prolazi test samostalnosti, po devet kriterijuma.',
+      inputs: ['Ugovor koji potpisujete', 'Kako posao zaista teče'],
+      name: 'Test samostalnosti',
+      kind: 'test-samostalnosti',
+      description:
+        'Štiklirate kriterijume koji važe za Vaš aranžman i odmah vidite na kojoj ste strani granice. Zamenjuje tekst koji je iste kriterijume objašnjavao u prozi.',
+      assumptions: [
+        'Gleda se stvarni odnos, ne naziv ugovora.',
+        'Ishod zavisi od celog ugovora, pa je ovo provera pre razgovora sa računovođom.',
+      ],
+      // Nine criteria, as the law has them. The text is Veljko's: a
+      // criterion written approximately is a criterion answered wrongly.
+      criteria: Array.from({ length: 9 }, (_, index) =>
+        placeholder(`kriterijum ${String(index + 1)} iz zakona, doslovno`),
+      ),
+      failThreshold: 5,
+    },
   ];
 
   for (const entry of calculators) {
@@ -662,6 +676,8 @@ async function seedCalculators(payload: Payload): Promise<void> {
         inputs: entry.inputs.map((text) => ({ text })),
         popular: entry.popular ?? false,
         assumptions: entry.assumptions.map((text) => ({ text })),
+        criteria: entry.criteria?.map((text) => ({ text })),
+        failThreshold: entry.failThreshold,
       },
     );
   }
@@ -770,22 +786,6 @@ const POSTS: SeedPost[] = [
         heading: 'Obavezno, svakog meseca',
         paragraphs: [
           'Porez i doprinosi, knjigovodstvo, održavanje računa u banci i, ako postoji obaveza, fiskalna kasa.',
-        ],
-      },
-    ],
-  },
-  {
-    site: 'www',
-    slug: 'test-samostalnosti-sta-gledati-pre-potpisa',
-    title: 'Test samostalnosti: šta pogledati pre potpisa',
-    tldr: 'Kriterijuma je devet, a pet ispunjenih menja način oporezivanja. Ugovor se gleda pre potpisa, zato što se posle menja mnogo teže.',
-    excerpt: 'Devet kriterijuma, i koje odredbe u ugovoru ih najčešće aktiviraju.',
-    category: 'www/porezi',
-    cta: 'one-question',
-    body: [
-      {
-        paragraphs: [
-          'Test gleda stvarni odnos, ne naziv ugovora. Radno vreme, oprema, mesto rada i broj nalogodavaca su ono što se proverava.',
         ],
       },
     ],

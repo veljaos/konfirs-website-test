@@ -87,6 +87,32 @@ export const Calculators: CollectionConfig = {
       },
     },
     {
+      name: 'criteria',
+      label: 'Kriterijumi',
+      type: 'array',
+      localized: true,
+      labels: { singular: 'Kriterijum', plural: 'Kriterijumi' },
+      fields: [{ name: 'text', type: 'textarea', localized: true, required: true }],
+      admin: {
+        condition: (_data, siblingData) => siblingData?.kind === 'test-samostalnosti',
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+        description:
+          'Spisak kriterijuma koje čitalac štiklira, redom iz propisa. Tekst je Vaš: menja se ovde, bez izmene koda.',
+      },
+    },
+    {
+      name: 'failThreshold',
+      label: 'Od koliko ispunjenih test pada',
+      type: 'number',
+      min: 1,
+      defaultValue: 5,
+      admin: {
+        condition: (_data, siblingData) => siblingData?.kind === 'test-samostalnosti',
+        description:
+          'Koliko ispunjenih kriterijuma znači da test nije prošao. Po važećem zakonu pet od devet.',
+      },
+    },
+    {
       name: 'parametersByYear',
       type: 'json',
       admin: {

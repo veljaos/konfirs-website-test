@@ -41,6 +41,13 @@ export default async function GlossaryTerm({
     .map((entry) => entry as Record<string, unknown>)
     .filter((entry) => entry && typeof entry === 'object' && entry.term);
 
+  // A term that has a calculator says so. "Test samostalnosti" is the
+  // reason: the article that used to explain it is gone, and what a reader
+  // wants after the definition is to work out their own case.
+  const calculators = (Array.isArray(row.calculators) ? row.calculators : [])
+    .map((entry) => entry as Record<string, unknown>)
+    .filter((entry) => entry && typeof entry === 'object' && entry.name && entry.slug);
+
   return (
     <>
       <JsonLdScript
@@ -90,6 +97,27 @@ export default async function GlossaryTerm({
                       {String(entry.term)}
                     </a>
                     <span className="ms-2 text-ink-body">{String(entry.oneLiner ?? '')}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {calculators.length ? (
+            <section className="border-border mt-10 border-t pt-6">
+              <h2 className="text-lg">{t('calculators')}</h2>
+              <ul className="mt-3 flex flex-col gap-2 text-sm">
+                {calculators.map((entry) => (
+                  <li key={String(entry.id)}>
+                    <a
+                      href={localePath(`/kalkulatori/${String(entry.slug)}`, locale)}
+                      className="text-accent-text underline underline-offset-4"
+                    >
+                      {String(entry.name)}
+                    </a>
+                    {entry.answers ? (
+                      <span className="text-ink-body ms-2">{String(entry.answers)}</span>
+                    ) : null}
                   </li>
                 ))}
               </ul>

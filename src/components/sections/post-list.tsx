@@ -1,3 +1,5 @@
+import { ArrowRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { CardTitle } from './card-title';
 import { CategoryCover } from './category-cover';
 import Image from 'next/image';
@@ -18,6 +20,7 @@ export interface PostCard {
   categoryName?: string | null;
   authorName?: string | null;
   validityNote?: string | null;
+  validity?: { year: number; past: boolean } | null;
 }
 
 export interface PostListProps {
@@ -27,7 +30,12 @@ export interface PostListProps {
   intro?: string | null;
   posts: PostCard[];
   locale: Locale;
-  labels: { readingTime: (minutes: number) => string; seeAll: string };
+  labels: {
+    readingTime: (minutes: number) => string;
+    seeAll: string;
+    validFor: (year: number) => string;
+    validPast: (year: number) => string;
+  };
   seeAllHref?: string | null;
   anchor?: string | null;
 }
@@ -46,7 +54,18 @@ export function PostList({
 
   return (
     <Section anchor={anchor}>
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+        {seeAllHref && heading ? (
+          <a
+            href={seeAllHref}
+            className="text-accent-text hidden shrink-0 items-center gap-1 font-medium underline-offset-4 hover:underline md:inline-flex"
+          >
+            {labels.seeAll}
+            <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
+          </a>
+        ) : null}
+      </div>
       {/* The intro sat straight on top of the first card: a heading and the
           thing it introduces take a step of the spacing scale between them,
           like every other list on the site. */}
@@ -74,20 +93,21 @@ export function PostList({
                 // No picture: a drawing taken from the category, so a card
                 // without one is still a card rather than a flat colour
                 // block that reads as a missing image.
-                <span className="relative block h-full w-full">
-                  <CategoryCover category={post.categoryName} className="h-full w-full" />
-                  <span className="text-ink text-small absolute inset-x-0 bottom-0 p-4 font-medium">
-                    {post.categoryName ?? ''}
-                  </span>
-                </span>
+                <CategoryCover category={post.categoryName} className="h-full w-full" />
               )}
             </a>
 
             <div className="flex flex-1 flex-col p-5">
-              <p className="text-ink-body text-xs tracking-wide uppercase">
-                {[post.categoryName, post.publishedAt ? formatDate(post.publishedAt, locale) : null]
-                  .filter(Boolean)
-                  .join(' · ')}
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-ink-body text-xs tracking-wide uppercase">
+                  {[
+                    post.categoryName,
+                    post.publishedAt ? formatDate(post.publishedAt, locale) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                <ValidityBadge validity={post.validity} labels={labels} />
               </p>
               <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
                 <a
@@ -104,7 +124,6 @@ export function PostList({
                 {[
                   post.authorName,
                   post.readingMinutes ? labels.readingTime(post.readingMinutes) : null,
-                  post.validityNote,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -113,13 +132,38 @@ export function PostList({
           </li>
         ))}
       </ul>
+      {/* On a phone the heading row has no room for it, so it stays under
+          the cards, which is where a thumb ends up anyway. */}
       {seeAllHref ? (
-        <p className="mt-8">
+        <p className={heading ? 'mt-8 md:hidden' : 'mt-8'}>
           <a href={seeAllHref} className="text-accent-text underline underline-offset-4">
             {labels.seeAll}
           </a>
         </p>
       ) : null}
     </Section>
+  );
+}
+
+/**
+ * The year a post is written for.
+ *
+ * A post with no period carries no badge: a text about how a deadline is
+ * calculated does not go out of date, and a badge on every card is a badge
+ * nobody reads. One whose period has run out says "Važilo za", in the
+ * warning tint, because that is the one a reader has to notice.
+ */
+function ValidityBadge({
+  validity,
+  labels,
+}: {
+  validity?: { year: number; past: boolean } | null;
+  labels: { validFor: (year: number) => string; validPast: (year: number) => string };
+}) {
+  if (!validity) return null;
+  return (
+    <Badge tone={validity.past ? 'warning' : 'neutral'}>
+      {validity.past ? labels.validPast(validity.year) : labels.validFor(validity.year)}
+    </Badge>
   );
 }

@@ -3,12 +3,12 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { ChoiceChip, ChoiceGroup } from '@/components/ui/choice-chip';
-import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Alert } from '@/components/ui/alert';
 import { convertCurrency } from '@/lib/calculators/kursna-lista';
 import { formatDate, formatNumber } from '@/lib/i18n/format';
 import { CalculatorShell } from './calculator-shell';
+import { MoneyInput } from './money-input';
+import { Segmented } from './segmented';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import type { CalculatorProps } from './types';
 
@@ -23,8 +23,14 @@ const CURRENCIES = ['EUR', 'USD', 'CHF', 'GBP'] as const;
  * This component never calls the bank, and with no list stored it says so
  * rather than printing a figure it cannot stand behind.
  */
-export function CurrencyCalculator({ rates, sendResult }: CalculatorProps) {
+export function CurrencyCalculator({
+  rates,
+  sendResult,
+  questionnaireHref,
+  asked,
+}: CalculatorProps) {
   const c = useTranslations('calc.currency');
+  const frame = useTranslations('calculators');
   const [values, update, shareHref] = useUrlState({
     amount: '100',
     currency: 'EUR',
@@ -51,6 +57,8 @@ export function CurrencyCalculator({ rates, sendResult }: CalculatorProps) {
 
   const shell = (
     <CalculatorShell
+      questionnaireHref={questionnaireHref}
+      asked={asked}
       shareHref={shareHref}
       onReset={() => update({ amount: '', currency: 'EUR', direction: 'toRsd' })}
       assumptions={result.assumptions}
@@ -69,34 +77,26 @@ export function CurrencyCalculator({ rates, sendResult }: CalculatorProps) {
             ))}
           </ChoiceGroup>
 
-          <ChoiceGroup legend={c('direction')}>
-            <ChoiceChip
-              name="direction"
-              value="toRsd"
-              label={c('toRsd', { currency: values.currency })}
-              checked={toRsd}
-              onChange={() => update({ direction: 'toRsd' })}
-            />
-            <ChoiceChip
-              name="direction"
-              value="fromRsd"
-              label={c('fromRsd', { currency: values.currency })}
-              checked={!toRsd}
-              onChange={() => update({ direction: 'fromRsd' })}
-            />
-          </ChoiceGroup>
+          <Segmented
+            name="direction"
+            legend={c('direction')}
+            value={toRsd ? 'toRsd' : 'fromRsd'}
+            options={[
+              { value: 'toRsd', label: c('toRsd', { currency: values.currency }) },
+              { value: 'fromRsd', label: c('fromRsd', { currency: values.currency }) },
+            ]}
+            onChange={(direction) => update({ direction })}
+          />
 
-          <Field id="fx-amount" label={c('amount', { currency: from })} required>
-            {(props) => (
-              <Input
-                {...props}
-                value={values.amount}
-                inputMode="decimal"
-                onChange={(event) => update({ amount: event.target.value })}
-                className="tabular"
-              />
-            )}
-          </Field>
+          <MoneyInput
+            id="fx-amount"
+            label={c('amount', { currency: from })}
+            value={values.amount}
+            onValueChange={(amount) => update({ amount })}
+            currency={from}
+            clearLabel={frame('clearAmount')}
+            required
+          />
         </>
       }
       rows={
