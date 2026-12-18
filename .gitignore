@@ -33,3 +33,9 @@ playwright-report/
 # Python leaves these beside the source; they are a build artefact.
 __pycache__/
 *.pyc
+
+# Files a build verification writes beside a Dockerfile and then removes.
+# One of them was committed by an `add -A` that ran while a build was in
+# flight; this is so that cannot happen twice.
+Dockerfile.verify
+proxy-ca.crt

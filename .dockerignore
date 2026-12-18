@@ -1,0 +1,38 @@
+# What never belongs in the image.
+#
+# The Dockerfile installs dependencies in its own stage and then copies the
+# source over it. Without this file `COPY . .` drags the host's own
+# node_modules in on top of that, which fails outright when the two differ
+# and bloats the image when they do not. The same goes for a build that was
+# made on the host, for the uploads folder, and for the git history.
+#
+# A secret must never reach an image either: .env is read at run time from
+# the environment, never baked in.
+node_modules
+**/node_modules
+.next
+out
+build
+
+.git
+.gitignore
+
+.env
+.env.*
+!.env.example
+
+uploads
+private
+test-results
+playwright-report
+e2e/.auth
+coverage
+
+documents/venv
+documents/out
+documents/node_modules
+embeddings/.venv
+embeddings/models
+
+*.log
+.DS_Store

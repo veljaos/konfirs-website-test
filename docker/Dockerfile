@@ -12,7 +12,12 @@ RUN corepack enable
 
 FROM base AS deps
 WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
+# `.npmrc` comes with them, and it matters: it sets node-linker=hoisted,
+# and without it the image installs pnpm's default layout, where a package
+# that is only a transitive dependency is not reachable from our own source.
+# The build then fails on `@payloadcms/translations`, which the admin's
+# Serbian translation imports.
+COPY package.json pnpm-lock.yaml .npmrc ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM base AS builder
