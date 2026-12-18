@@ -143,6 +143,16 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          name: 'commandPalette',
+          label: 'Brza pretraga na Ctrl+K',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Dodaje lupu u zaglavlje i otvara polje preko strane na Ctrl+K. Podrazumevano je isključeno: pretraga u sedmoj rundi pogađa 64 % umesto ciljanih 90 %, a ovo obećava da kutijica zna ceo sajt. Uključite ga kada merenje pređe cilj.',
+          },
+        },
+        {
           name: 'primaryCta',
           type: 'group',
           label: 'Radnja zbog koje ovaj sajt postoji',

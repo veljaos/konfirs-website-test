@@ -370,7 +370,11 @@
     "examPreviewBadge": "A sample, waiting for the signature",
     "loadingCatalogue": "Loading the trainings",
     "loadingTrainings": "Loading Your trainings",
-    "loadingSeats": "Loading the seats"
+    "loadingSeats": "Loading the seats",
+    "markFailed": "We could not save that. Please try again.",
+    "seatRevoked": "The seat is free again.",
+    "seatRevokeFailed": "We could not free the seat. Please try again.",
+    "undo": "Undo"
   },
   "academyHero": {
     "lesson": "Lesson 3 of 8",
@@ -567,7 +571,8 @@
     "verifyEmailDone": "The address is confirmed. You can sign in.",
     "verifyEmailFailed": "That link has expired. Ask for a new one by signing in.",
     "verifyEmailTitle": "Confirm your e-mail address",
-    "whyTwoFactor": "The second step is compulsory on every account. A password alone opens nothing."
+    "whyTwoFactor": "The second step is compulsory on every account. A password alone opens nothing.",
+    "undo": "Undo"
   },
   "blog": {
     "readingTime": "{minutes} min read",
@@ -914,7 +919,9 @@
     "retry": "Try again",
     "homeLink": "Home",
     "months": "January,February,March,April,May,June,July,August,September,October,November,December",
-    "announcement": "Announcement"
+    "announcement": "Announcement",
+    "dismiss": "Dismiss",
+    "undo": "Undo"
   },
   "comparison": {
     "rowHeader": "Item",
@@ -1579,7 +1586,16 @@
     "noResultsAsk": "Ask us",
     "noResultsAskHint": "Write your question to us and we answer in writing, on a working day, within 24 hours.",
     "nearest": "This is the nearest we have",
-    "loading": "Searching"
+    "loading": "Searching",
+    "paletteOpen": "Search the whole site",
+    "paletteTitle": "Quick search",
+    "palettePlaceholder": "Ask, or type \"neto 150000\"",
+    "paletteHint": "Type two characters. \"neto 150000\", \"pdv prag\", \"sertifikat KA-...\", \"my trainings\" work too.",
+    "paletteEmpty": "Nothing found.",
+    "commandSalary": "Open the salary calculator",
+    "commandGlossary": "Open the VAT threshold term",
+    "commandCertificate": "Verify a document",
+    "commandTrainings": "Open My trainings"
   },
   "siteBlurb": {
     "www": "Accounting and administration for small companies",

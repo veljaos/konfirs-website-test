@@ -370,7 +370,11 @@
     "examPreviewBadge": "Primer, čeka potpis",
     "loadingCatalogue": "Učitavamo obuke",
     "loadingTrainings": "Učitavamo Vaše obuke",
-    "loadingSeats": "Učitavamo mesta"
+    "loadingSeats": "Učitavamo mesta",
+    "markFailed": "Nismo uspeli da sačuvamo. Pokušajte ponovo.",
+    "seatRevoked": "Mesto je oslobođeno.",
+    "seatRevokeFailed": "Nismo uspeli da oslobodimo mesto. Pokušajte ponovo.",
+    "undo": "Opozovite"
   },
   "academyHero": {
     "lesson": "Lekcija 3 od 8",
@@ -567,7 +571,8 @@
     "verifyEmailDone": "E-adresa je potvrđena. Možete da se prijavite.",
     "verifyEmailFailed": "Veza više ne važi. Zatražite novu prijavom na nalog.",
     "verifyEmailTitle": "Potvrdite e-adresu",
-    "whyTwoFactor": "Drugi korak je obavezan na svakom nalogu. Sama lozinka ne otvara ništa."
+    "whyTwoFactor": "Drugi korak je obavezan na svakom nalogu. Sama lozinka ne otvara ništa.",
+    "undo": "Opozovite"
   },
   "blog": {
     "readingTime": "{minutes} min čitanja",
@@ -914,7 +919,9 @@
     "retry": "Pokušajte ponovo",
     "homeLink": "Početna",
     "months": "januar,februar,mart,april,maj,jun,jul,avgust,septembar,oktobar,novembar,decembar",
-    "announcement": "Obaveštenje"
+    "announcement": "Obaveštenje",
+    "dismiss": "Zatvorite",
+    "undo": "Opozovite"
   },
   "comparison": {
     "rowHeader": "Stavka",
@@ -1579,7 +1586,16 @@
     "noResultsAsk": "Pitajte nas",
     "noResultsAskHint": "Napišite nam pitanje i odgovaramo pisano, radnim danom u roku od 24 sata.",
     "nearest": "Ovo je najbliže što imamo",
-    "loading": "Tražimo"
+    "loading": "Tražimo",
+    "paletteOpen": "Pretražite ceo sajt",
+    "paletteTitle": "Brza pretraga",
+    "palettePlaceholder": "Pitajte ili upišite „neto 150000”",
+    "paletteHint": "Upišite dva znaka. Radi i „neto 150000”, „pdv prag”, „sertifikat KA-...”, „moje obuke”.",
+    "paletteEmpty": "Ništa nije pronađeno.",
+    "commandSalary": "Otvorite kalkulator zarade",
+    "commandGlossary": "Otvorite pojam Prag za PDV",
+    "commandCertificate": "Proverite dokument",
+    "commandTrainings": "Otvorite Moje obuke"
   },
   "siteBlurb": {
     "www": "Računovodstvo i administracija za male firme",

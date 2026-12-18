@@ -1,9 +1,12 @@
 'use client';
 
+import * as React from 'react';
 import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
 import { Field } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/input';
 import { inviteToSeats, revokeSeat } from '@/lib/academy/actions';
@@ -78,22 +81,53 @@ function Left({ label, list }: { label: string; list?: string[] }) {
   );
 }
 
-/** Take back a seat that was offered and never taken up. */
+/**
+ * Take back a seat that was offered and never taken up.
+ *
+ * The row goes at once and the server is told ten seconds later, so a
+ * mis-click costs nothing: nobody has accepted the invitation, no money has
+ * moved, and the address can be invited again straight away. A seat that has
+ * been accepted is not offered this button at all.
+ */
 export function RevokeSeatForm({ seatId }: { seatId: number }) {
   const t = useTranslations('academy');
-  const [state, action, pending] = useActionState(revokeSeat, emptyAcademyState);
+  const router = useRouter();
+  const [gone, setGone] = React.useState(false);
+
+  if (gone) return null;
 
   return (
-    <form action={action}>
-      <input type="hidden" name="seat" value={seatId} />
-      <Button type="submit" variant="secondary" size="sm" disabled={pending}>
-        {t('revokeSeat')}
-      </Button>
-      {state.status === 'error' && state.message ? (
-        <p role="alert" className="text-small text-danger mt-1">
-          {t(state.message)}
-        </p>
-      ) : null}
-    </form>
+    <Button
+      type="button"
+      variant="secondary"
+      size="sm"
+      onClick={() => {
+        setGone(true);
+        toast({
+          message: t('seatRevoked'),
+          undo: {
+            label: t('undo'),
+            run: () => {
+              setGone(false);
+            },
+          },
+          commit: () => {
+            const body = new FormData();
+            body.set('seat', String(seatId));
+            void revokeSeat(emptyAcademyState, body)
+              .then((answer) => {
+                if (answer.status === 'error') throw new Error(answer.message ?? 'not revoked');
+                router.refresh();
+              })
+              .catch(() => {
+                setGone(false);
+                toast({ message: t('seatRevokeFailed'), tone: 'danger' });
+              });
+          },
+        });
+      }}
+    >
+      {t('revokeSeat')}
+    </Button>
   );
 }

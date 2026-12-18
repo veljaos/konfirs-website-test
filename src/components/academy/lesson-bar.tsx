@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from '@/components/ui/toast';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -46,6 +47,8 @@ export function LessonBar({
     of: string;
     markDone: string;
     marked: string;
+    /** When the server did not take it: the tick goes back. */
+    markFailed: string;
     shortcuts: string;
   };
 }) {
@@ -53,22 +56,33 @@ export function LessonBar({
   const [marked, setMarked] = React.useState(done);
   const [saving, setSaving] = React.useState(false);
 
+  /*
+   * Marked at once, saved after. Reading a lesson is as safe as an action
+   * gets: the worst a wrong answer from the server can do is put the tick
+   * back, which is what happens, with a line saying so. A spinner on a tick
+   * would be a spinner on the cheapest thing in the application.
+   */
   const mark = React.useCallback(() => {
     if (marked || saving || !canMark) return;
+    setMarked(true);
     setSaving(true);
     void fetch('/api/akademija/napredak', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ lesson: lessonId, done: true }),
     })
-      .then(() => {
-        setMarked(true);
+      .then((answer) => {
+        if (!answer.ok) throw new Error('not saved');
         router.refresh();
+      })
+      .catch(() => {
+        setMarked(false);
+        toast({ message: labels.markFailed, tone: 'danger' });
       })
       .finally(() => {
         setSaving(false);
       });
-  }, [canMark, lessonId, marked, router, saving]);
+  }, [canMark, labels.markFailed, lessonId, marked, router, saving]);
 
   React.useEffect(() => {
     function onKey(event: KeyboardEvent) {

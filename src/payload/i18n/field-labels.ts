@@ -214,6 +214,7 @@ export const FIELD_LABELS: Record<string, string> = {
   instructor: 'Predavač',
   showDeadlines: 'Prikaži sledeći rok na Pregledu',
   deadlineProfile: 'Profil za rokove',
+  commandPalette: 'Brza pretraga na Ctrl+K',
   validityNote: 'Napomena o važenju',
   failThreshold: 'Od koliko ispunjenih test pada',
   criteria: 'Kriterijumi',

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { startRegistration } from '@simplewebauthn/browser';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/field';
 import { KeyRound } from 'lucide-react';
@@ -35,6 +36,9 @@ export function PasskeyList({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [name, setName] = useState('');
+  // Keys the reader has removed but the server has not been told about yet:
+  // gone from the list, still there until the ten seconds pass.
+  const [pending, setPending] = useState<number[]>([]);
   // Whether this browser knows about passkeys at all. It is read after the
   // first paint, because the server has no way of knowing it and a guess
   // would hide the button from somebody who can use it.
@@ -90,27 +94,53 @@ export function PasskeyList({
     }
   };
 
-  const remove = async (id: number) => {
-    setBusy(true);
+  /*
+   * Removing a key disappears from the list at once and is sent to the
+   * server ten seconds later, so it can be taken back without anything
+   * having happened. It is the one deletion on the site that works this
+   * way, and it earns it: a key removed by mistake cannot be put back,
+   * because the browser will not hand out the same credential twice.
+   *
+   * The rule the buttons already enforced still holds: the last way into
+   * an account cannot be removed at all, whatever the timing.
+   */
+  const remove = (id: number) => {
     setMessage(null);
-    try {
-      const done = await fetch('/api/auth/passkey', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ step: 'remove', passkey: id }),
-      });
-      setMessage(done.ok ? t('passkeyRemoved') : t('passkeyFailed'));
-      router.refresh();
-    } finally {
-      setBusy(false);
-    }
+    setPending((before) => [...before, id]);
+
+    toast({
+      message: t('passkeyRemoved'),
+      undo: {
+        label: t('undo'),
+        run: () => {
+          setPending((before) => before.filter((each) => each !== id));
+        },
+      },
+      commit: () => {
+        void fetch('/api/auth/passkey', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ step: 'remove', passkey: id }),
+        })
+          .then((answer) => {
+            if (!answer.ok) throw new Error('not removed');
+            router.refresh();
+          })
+          .catch(() => {
+            setPending((before) => before.filter((each) => each !== id));
+            toast({ message: t('passkeyFailed'), tone: 'danger' });
+          });
+      },
+    });
   };
+
+  const shown = passkeys.filter((row) => !pending.includes(row.id));
 
   return (
     <div className="flex flex-col gap-6">
-      {passkeys.length ? (
+      {shown.length ? (
         <ul className="flex flex-col gap-3">
-          {passkeys.map((row) => (
+          {shown.map((row) => (
             <li
               key={row.id}
               className="border-border flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
@@ -126,8 +156,10 @@ export function PasskeyList({
                 type="button"
                 variant="secondary"
                 size="sm"
-                disabled={busy || (!canRemoveAll && passkeys.length === 1)}
-                onClick={() => void remove(row.id)}
+                disabled={busy || (!canRemoveAll && shown.length === 1)}
+                onClick={() => {
+                  remove(row.id);
+                }}
               >
                 {t('passkeyRemove')}
               </Button>

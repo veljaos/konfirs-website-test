@@ -227,6 +227,7 @@ export default async function LessonPage({
             next: t('nextLesson'),
             of: t('lessonOfShort'),
             markDone: t('markDone'),
+            markFailed: t('markFailed'),
             marked: t('markedDone'),
             shortcuts: t('shortcuts'),
           }}

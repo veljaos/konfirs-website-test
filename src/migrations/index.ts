@@ -16,6 +16,7 @@ import * as migration_20261218_192834_ux_round_seven from './20261218_192834_ux_
 import * as migration_20261218_195136_independence_test from './20261218_195136_independence_test';
 import * as migration_20261218_201544_instructors_and_overview from './20261218_201544_instructors_and_overview';
 import * as migration_20261218_203923_configurator_and_demo from './20261218_203923_configurator_and_demo';
+import * as migration_20261218_204707_command_palette from './20261218_204707_command_palette';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261218_203923_configurator_and_demo.up,
     down: migration_20261218_203923_configurator_and_demo.down,
-    name: '20261218_203923_configurator_and_demo'
+    name: '20261218_203923_configurator_and_demo',
+  },
+  {
+    up: migration_20261218_204707_command_palette.up,
+    down: migration_20261218_204707_command_palette.down,
+    name: '20261218_204707_command_palette'
   },
 ];

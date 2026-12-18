@@ -55,6 +55,7 @@ export function Header({
   signIn,
   account,
   languages,
+  palette,
   labels,
   current,
 }: {
@@ -66,6 +67,8 @@ export function Header({
   /** Who is reading, when the host knows: the same circle on every host. */
   account?: { name: string | null; email: string; href: string } | null;
   languages: LanguageOption[];
+  /** The command palette, rendered by the shell when it is switched on. */
+  palette?: React.ReactNode;
   labels: HeaderLabels;
   /** The path being read, so the section it belongs to can be marked. */
   current?: string;
@@ -123,6 +126,11 @@ export function Header({
             label={labels.sites}
             mainSiteName={labels.mainSiteName}
           />
+
+          {/* The palette, when Veljko has switched it on. The magnifier is
+              its only trace: off, the header does not pretend the box is
+              there. */}
+          {palette}
 
           <LanguageMenu options={languages} label={labels.language} />
 

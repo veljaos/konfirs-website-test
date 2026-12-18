@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import { CommandPalette } from '@/components/search/command-palette';
+import { ToastHost } from '@/components/ui/toast';
 import { Analytics } from './analytics';
 import { AnnouncementBar } from './announcement-bar';
 import { Footer, type FooterColumn } from './footer';
@@ -8,7 +10,7 @@ import { applyScript } from '@/lib/i18n/script';
 import { languageOptions } from '@/lib/i18n/available';
 import { siteSettings } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
-import { siteConfig } from '@/lib/site';
+import { siteConfig, siteOrigin, SITE_KEYS } from '@/lib/site';
 import { liroAppUrl } from '@/lib/liro-app';
 import { enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { localePath } from '@/lib/i18n/paths';
@@ -16,6 +18,8 @@ import { currentViewer } from '@/lib/auth/viewer';
 import { publishedTrainingCount } from '@/lib/academy/data';
 
 type SettingsRow = {
+  /** Whether the Ctrl+K palette is switched on for this host. */
+  commandPalette?: boolean | null;
   nav?: { label: string; href: string; description?: string; covers?: string | null }[] | null;
   footerColumns?: { heading: string; links?: { label: string; href: string }[] | null }[] | null;
   contact?: {
@@ -161,6 +165,29 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
             : null
         }
         languages={languages}
+        palette={
+          settings?.commandPalette === true ? (
+            <CommandPalette
+              locale={locale}
+              kindLabels={Object.fromEntries(
+                SEARCH_KINDS.map((kind) => [kind, t(`search.kinds.${kind}`)]),
+              )}
+              originOf={Object.fromEntries(SITE_KEYS.map((key) => [key, siteOrigin(key)]))}
+              labels={{
+                open: t('search.paletteOpen'),
+                title: t('search.paletteTitle'),
+                placeholder: t('search.palettePlaceholder'),
+                hint: t('search.paletteHint'),
+                empty: t('search.paletteEmpty'),
+                commandSalary: t('search.commandSalary'),
+                commandGlossary: t('search.commandGlossary'),
+                commandCertificate: t('search.commandCertificate'),
+                commandTrainings: t('search.commandTrainings'),
+                close: t('common.close'),
+              }}
+            />
+          ) : null
+        }
         current={path}
         labels={{
           menu: t('common.menu'),
@@ -198,7 +225,25 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         }}
       />
 
+      <ToastHost dismissLabel={t('common.dismiss')} />
+
       <Analytics path={path} />
     </>
   );
 }
+
+/**
+ * The kinds the palette has a word for. The search's own list is longer;
+ * these are the ones a reader actually sees in a suggestion.
+ */
+const SEARCH_KINDS = [
+  'tekst',
+  'pojam',
+  'kalkulator',
+  'dokument',
+  'sifarnik',
+  'obuka',
+  'delatnost',
+  'strana',
+  'odgovor',
+] as const;
