@@ -193,19 +193,35 @@ export async function seedSettings(payload: Payload): Promise<void> {
         {
           site: 'akademija',
           tagline: 'Kursevi za vlasnike i za knjigovođe',
-          // The academy is one page until the first course exists, so the
-          // nav holds nothing that is not written yet.
-          nav: [{ label: 'Blog', href: '/blog' }],
+          // "Obuke" is a link and not the header's filled button. A filled
+          // button in the header competes with the page's own primary
+          // action on every single page, and the catalogue is navigation,
+          // not a call to action.
+          nav: [
+            { label: 'Obuke', href: '/kursevi' },
+            { label: 'Provera dokumenta', href: '/provera' },
+            { label: 'Blog', href: '/blog' },
+          ],
           footerColumns: [
             {
               heading: 'Akademija',
-              links: [{ label: 'Javite mi kada počne', href: '/#prijava' }],
+              links: [
+                { label: 'Obuke', href: '/kursevi' },
+                { label: 'Provera dokumenta', href: '/provera' },
+                { label: 'Česta pitanja', href: '/#pitanja' },
+                { label: 'Moje obuke', href: '/nalog/obuke' },
+                { label: 'Javite mi kada bude novih obuka', href: '/#prijava' },
+              ],
             },
             {
-              heading: 'Konfirs',
+              // One column for the rest of Konfirs, not two that repeat
+              // each other.
+              heading: 'Konfirs grupa',
               links: [
                 { label: 'Računovodstvo', href: 'https://konfirs.com' },
                 { label: 'Liro Business Apps', href: 'https://liro.konfirs.com' },
+                { label: 'Konfirs Insights', href: 'https://insights.konfirs.com' },
+                { label: 'Konfirs Intelligence', href: 'https://intelligence.konfirs.com' },
               ],
             },
           ],
@@ -214,7 +230,9 @@ export async function seedSettings(payload: Payload): Promise<void> {
             note: 'Prijavu i odgovore šaljemo na Vašu e-adresu, radnim danom u roku od 24 sata.',
           },
           announcement: { enabled: false },
-          primaryCta: { label: 'Javite mi kada počne', href: '/#prijava' },
+          // No filled button in the header. The page's own action is the
+          // one that should be filled.
+          primaryCta: null,
         },
       ],
     },

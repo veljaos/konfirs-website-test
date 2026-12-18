@@ -1,19 +1,28 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { permanentRedirect } from 'next/navigation';
 import { AuthPanel, AuthTitle } from '@/components/auth/auth-panel';
 import { getTranslations } from 'next-intl/server';
 import { ForgotForm } from '@/components/auth/forgot-form';
 import { ResetForm } from '@/components/auth/reset-form';
+import { currentViewer } from '@/lib/auth/viewer';
 import { localePath } from '@/lib/i18n/paths';
 import { accountContext } from '../_lib';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * One address for both halves of a password reset: without a token it asks
- * for the address, with one it sets the password. Payload's mail carries the
- * token as `?token=`, and a reader who follows that link should not have to
- * understand that there were two pages.
+ * A password reset, which is not the same thing as changing a password.
+ *
+ * With a token in the address this is the link out of a reset mail: the
+ * form that sets a new password. Without one it asks for an address, which
+ * is what somebody who cannot sign in needs.
+ *
+ * A person who is already signed in and lands here wanted to change their
+ * password, not reset it, so they are sent to Bezbednost where that card
+ * is. They are not sent there with a token in hand: that link belongs to
+ * somebody who cannot sign in at all, and it has to work whoever follows
+ * it.
  */
 export default async function PasswordPage({
   params,
@@ -25,6 +34,11 @@ export default async function PasswordPage({
   const { locale } = await accountContext(params);
   const query = await searchParams;
   const token = typeof query.token === 'string' ? query.token : null;
+
+  if (!token && (await currentViewer())) {
+    permanentRedirect(localePath('/nalog/bezbednost', locale));
+  }
+
   const t = await getTranslations('auth');
 
   return (

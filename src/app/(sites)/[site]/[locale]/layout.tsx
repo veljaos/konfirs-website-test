@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { AppShell, accountItems, currentItem } from '@/components/shell/app-shell';
+import { AppShell, accountItems, currentItem, currentPage } from '@/components/shell/app-shell';
 import { SiteShell } from '@/components/shell/site-shell';
 import { currentViewer } from '@/lib/auth/viewer';
 import { isLocale } from '@/lib/i18n/locales';
@@ -60,28 +60,39 @@ export default async function SiteLayout({
 
   if (APP.some((pattern) => pattern.test(bare))) {
     const t = await getTranslations('account');
+    const auth = await getTranslations('auth');
     const viewer = await currentViewer();
     const items = accountItems({
       overview: t('overview'),
-      trainings: t('trainings'),
-      downloads: t('downloads'),
-      subscription: t('subscription'),
+      trainings: t('trainingsGroup'),
+      trainingsShort: t('trainingsShort'),
+      payments: t('payments'),
+      paymentsShort: t('paymentsShort'),
+      documents: t('documentsGroup'),
+      documentsShort: t('documentsShort'),
+      account: t('accountGroup'),
+      accountShort: t('accountShort'),
       inquiries: t('inquiries'),
       security: t('security'),
       data: t('data'),
+      subscription: t('subscription'),
     });
 
     return (
       <AppShell
         items={items}
         current={currentItem(items, bare)}
+        page={currentPage(items, bare)}
         locale={locale}
-        site={site}
         email={viewer?.email ?? null}
+        name={viewer?.name ?? null}
         labels={{
           menu: t('appMenu'),
           signedInAs: t('signedInAs'),
           backToSite: t('backToSite'),
+          account: t('accountSheet'),
+          signOut: auth('signOut'),
+          close: t('close'),
         }}
       >
         {children}

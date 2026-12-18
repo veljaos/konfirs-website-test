@@ -43,7 +43,7 @@ export async function setConsents(_prev: AccountState, formData: FormData): Prom
   }
 
   revalidatePath('/nalog/podaci');
-  revalidatePath('/nalog/preuzimanja');
+  revalidatePath('/nalog/dokumenti');
   return { status: 'success', message: tracking ? 'consentsSaved' : 'consentsSavedAndCleared' };
 }
 

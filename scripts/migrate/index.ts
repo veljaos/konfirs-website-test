@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 import { noTalkAboutPhones } from './no-talk-about-phones';
 import { oneNumberPerProforma } from './one-number-per-proforma';
+import { roundSevenChrome } from './round-seven-chrome';
 import { roundSixCopy } from './round-six-copy';
 
 /**
@@ -35,5 +36,10 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'round-six-copy',
     what: 'Veljkove rečenice iz šeste runde, naslov Predaje portfelja, i [CENA] izlazi iz cenovnika.',
     run: roundSixCopy,
+  },
+  {
+    name: 'round-seven-chrome',
+    what: 'Akademijino zaglavlje i podnožje po odlukama sedme runde.',
+    run: roundSevenChrome,
   },
 ];

@@ -314,7 +314,17 @@
     "signedInAs": "Signed in as",
     "backToSite": "Back to the site",
     "trainingsCount": "{count, plural, one {# training} few {# trainings} other {# trainings}}",
-    "noTrainingsShort": "None yet"
+    "noTrainingsShort": "None yet",
+    "payments": "Payments and invoices",
+    "paymentsShort": "Payments",
+    "documentsGroup": "Documents and enquiries",
+    "documentsShort": "Documents",
+    "accountGroup": "Profile and security",
+    "accountShort": "Account",
+    "trainingsGroup": "Trainings and exams",
+    "trainingsShort": "Trainings",
+    "accountSheet": "My account",
+    "close": "Close"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -436,7 +446,18 @@
     "passkeyFailed": "That sign-in did not work. Try again, or use your password and code.",
     "passkeySignInAgain": "Sign in again first: adding a passkey needs a sign-in from the last five minutes.",
     "passkeyUnsupported": "This browser does not know about passkeys.",
-    "passkeyOffer": "Next time, sign in with your fingerprint or face."
+    "passkeyOffer": "Next time, sign in with your fingerprint or face.",
+    "confirmPassword": "Repeat the new password",
+    "passwordChanged": "The password has been changed.",
+    "securityPasswordLead": "The current password is asked for too: an open session is not proof that the person at the keyboard owns the account.",
+    "securityTotpLead": "A six-digit code from an app, on top of the password. Every Konfirs account has one.",
+    "securityPasskeysLead": "The fingerprint, face or screen lock of a device you already carry. The device checks you and signs; the site never sees any of it.",
+    "securityCodesLead": "For the day the app is gone. Each code works once.",
+    "securitySessionsLead": "Devices where you said not to ask for a code for thirty days.",
+    "statusOn": "On",
+    "statusOff": "Not set up",
+    "statusCount": "{count, plural, one {# code} other {# codes}}",
+    "passkeysTitle": "Passkeys"
   },
   "subscription": {
     "choosePlan": "Choose a plan",
@@ -1591,5 +1612,18 @@
     "holder": "Jovana Marković",
     "course": "Reading the accounts, for owners",
     "certificateAlt": "A Konfirs Akademija certificate, with the holder, the training, its number and a QR code for checking it"
+  },
+  "payments": {
+    "lead": "Every pro forma, invoice and payment, for trainings and for the subscription, in one place.",
+    "waiting": "Awaiting payment",
+    "history": "Earlier",
+    "empty": "No orders yet.",
+    "otherPurchase": "Purchase",
+    "statuses": {
+      "issued": "Awaiting payment",
+      "paid": "Paid",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    }
   }
 }

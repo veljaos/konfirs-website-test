@@ -45,7 +45,7 @@ export default async function ProformaPage({
   const viewer = await currentViewer();
   if (!viewer) {
     redirect(
-      `${localePath('/nalog/prijava', locale)}?dalje=${encodeURIComponent(`/nalog/pretplata/predracun/${number}`)}`,
+      `${localePath('/nalog/prijava', locale)}?dalje=${encodeURIComponent(`/nalog/predracun/${number}`)}`,
     );
   }
 

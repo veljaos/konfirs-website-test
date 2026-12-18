@@ -314,7 +314,17 @@
     "signedInAs": "Prijavljeni ste kao",
     "backToSite": "Nazad na sajt",
     "trainingsCount": "{count, plural, one {# obuka} few {# obuke} other {# obuka}}",
-    "noTrainingsShort": "Još nijedna"
+    "noTrainingsShort": "Još nijedna",
+    "payments": "Plaćanja i računi",
+    "paymentsShort": "Plaćanja",
+    "documentsGroup": "Dokumenti i upiti",
+    "documentsShort": "Dokumenti",
+    "accountGroup": "Profil i bezbednost",
+    "accountShort": "Nalog",
+    "trainingsGroup": "Obuke i ispiti",
+    "trainingsShort": "Obuke",
+    "accountSheet": "Moj nalog",
+    "close": "Zatvorite"
   },
   "auth": {
     "loginTitle": "Prijava",
@@ -436,7 +446,18 @@
     "passkeyFailed": "Prijava pristupnim ključem nije uspela. Probajte ponovo ili uđite lozinkom i kodom.",
     "passkeySignInAgain": "Prijavite se ponovo pa dodajte ključ: dodavanje traži prijavu u poslednjih pet minuta.",
     "passkeyUnsupported": "Ovaj pregledač ne zna za pristupne ključeve.",
-    "passkeyOffer": "Sledeći put se prijavite otiskom prsta ili licem."
+    "passkeyOffer": "Sledeći put se prijavite otiskom prsta ili licem.",
+    "confirmPassword": "Ponovite novu lozinku",
+    "passwordChanged": "Lozinka je promenjena.",
+    "securityPasswordLead": "Tražimo i sadašnju lozinku: otvorena sesija nije dokaz da je za tastaturom onaj čiji je nalog.",
+    "securityTotpLead": "Šestocifreni kod iz aplikacije, uz lozinku. Obavezan je za svaki Konfirs nalog.",
+    "securityPasskeysLead": "Otisak prsta, lice ili zaključan ekran uređaja koji već nosite. Uređaj Vas proverava i potpisuje; sajt ne vidi ništa od toga.",
+    "securityCodesLead": "Za slučaj da ostanete bez aplikacije. Svaki kod se koristi jednom.",
+    "securitySessionsLead": "Uređaji na kojima ste rekli da Vas ne pitamo kod trideset dana.",
+    "statusOn": "Uključeno",
+    "statusOff": "Nije podešeno",
+    "statusCount": "{count, plural, one {# kod} few {# koda} other {# kodova}}",
+    "passkeysTitle": "Pristupni ključevi"
   },
   "subscription": {
     "choosePlan": "Izaberite paket",
@@ -1591,5 +1612,18 @@
     "holder": "Jovana Marković",
     "course": "Čitanje bilansa za vlasnike",
     "certificateAlt": "Sertifikat Konfirs Akademije, sa imenom polaznika, nazivom obuke, brojem i QR kodom za proveru"
+  },
+  "payments": {
+    "lead": "Svaki predračun, račun i uplata, za obuke i za pretplatu, na jednom mestu.",
+    "waiting": "Čeka uplatu",
+    "history": "Ranije",
+    "empty": "Još nema nijedne porudžbine.",
+    "otherPurchase": "Kupovina",
+    "statuses": {
+      "issued": "Čeka uplatu",
+      "paid": "Plaćeno",
+      "cancelled": "Otkazano",
+      "refunded": "Vraćeno"
+    }
   }
 }

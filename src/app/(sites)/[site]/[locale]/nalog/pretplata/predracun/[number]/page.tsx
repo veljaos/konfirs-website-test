@@ -1,22 +1,18 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import { localePath } from '@/lib/i18n/paths';
 import { accountContext } from '../../../_lib';
 
-export const dynamic = 'force-dynamic';
-
 /**
- * Where a pro forma used to live.
- *
- * It moved to `/nalog/predracun/<number>` when trainings started being paid
- * for the same way, and this redirect stays because the old address is in
- * every pro forma e-mail that has already gone out.
+ * A pro forma had two addresses: this one for a subscription and
+ * `/nalog/predracun` for a training. Somebody who bought both had their
+ * invoices in two places. There is one now.
  */
-export default async function OldProformaPage({
+export default async function SubscriptionProformaRedirect({
   params,
 }: {
   params: Promise<{ site: string; locale: string; number: string }>;
 }) {
-  const { locale } = await accountContext(params as Promise<{ site: string; locale: string }>);
+  const { locale } = await accountContext(params);
   const { number } = await params;
-  redirect(localePath(`/nalog/predracun/${number}`, locale));
+  permanentRedirect(`${localePath('/nalog/predracun', locale)}/${encodeURIComponent(number)}`);
 }

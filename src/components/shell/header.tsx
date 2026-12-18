@@ -59,17 +59,23 @@ export function Header({
   return (
     <header className="no-print relative z-30">
       {/*
-       * One row from 1280 px up, on every host. The Intelligence header has
+       * One row, on every host, at every width. The Intelligence header has
        * five links, a language control, a sign-in and a pill, and with the
        * language spelled out it ran onto a second line at 1440. So the
-       * spacing is tighter from `lg` up, the language shows its code there,
-       * and the row is not allowed to wrap: below `lg` the links are in the
-       * menu instead and there is nothing left to wrap.
+       * spacing is tighter from `lg` up and the language shows its code
+       * there.
+       *
+       * It used to be allowed to wrap below `lg`, where only the mark, the
+       * language and the menu button are left; on the Akademija at 390 px
+       * even those three wrapped, because the mark carries "| Akademija"
+       * beside it. Nothing wraps now: the mark shrinks instead, which is
+       * the one of the three that can lose a few pixels without losing
+       * anything.
        */}
-      <div className="container-site flex min-h-[var(--header-height)] flex-wrap items-center gap-x-4 gap-y-3 py-5 lg:flex-nowrap xl:gap-x-6">
+      <div className="container-site flex min-h-14 flex-nowrap items-center gap-x-3 py-3 sm:gap-x-4 md:min-h-[var(--header-height)] md:py-5 xl:gap-x-6">
         <a
           href={localePath('/', locale)}
-          className="flex shrink-0 items-center"
+          className="flex min-w-0 shrink items-center overflow-hidden"
           aria-label={site.name}
         >
           <Wordmark site={site.key} height={site.key === 'www' ? 24 : 22} />

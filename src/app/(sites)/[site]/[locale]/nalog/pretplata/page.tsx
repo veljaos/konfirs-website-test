@@ -126,7 +126,7 @@ export default async function SubscriptionPage({
               <OrderForm
                 plans={choices}
                 defaults={{ name: viewer.name, pib: '' }}
-                proformaHref={`${localePath('/nalog/pretplata/predracun', locale)}/{number}`}
+                proformaHref={`${localePath('/nalog/predracun', locale)}/{number}`}
               />
             </div>
           )}
@@ -139,7 +139,7 @@ export default async function SubscriptionPage({
               {(orders.docs as unknown as RawOrder[]).map((order) => (
                 <li key={String(order.id)}>
                   <Link
-                    href={`${localePath('/nalog/pretplata/predracun', locale)}/${String(order.proformaNumber ?? '')}`}
+                    href={`${localePath('/nalog/predracun', locale)}/${String(order.proformaNumber ?? '')}`}
                     className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-[var(--radius-sm)] border border-border p-4 hover:border-accent hover:bg-surface-sunken"
                   >
                     <span className="font-medium">{String(order.proformaNumber ?? '')}</span>

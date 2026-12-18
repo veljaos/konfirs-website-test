@@ -100,7 +100,7 @@ export function trustExpiry(from = Date.now(), days = TRUST_DAYS): number {
 }
 
 /**
- * A label for the list of trusted devices on /nalog/2fa, so a reader can
+ * A label for the list of trusted devices on /nalog/bezbednost, so a reader can
  * tell which one to revoke. It is a guess from the user agent and it says so
  * in the interface; nothing depends on it being right. It answers null when
  * it cannot tell, and the page writes "unknown device" in the reader's own

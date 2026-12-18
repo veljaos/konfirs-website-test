@@ -392,7 +392,7 @@ export async function useRecoveryCode(_prev: AuthState, formData: FormData): Pro
   // A reader who came in this way has one fewer code and probably a new
   // phone: the account page is where they set the authenticator up again.
   const { locale } = await requestContext();
-  redirect(`${localePath('/nalog/2fa', locale)}?oporavak=1`);
+  redirect(`${localePath('/nalog/bezbednost', locale)}?oporavak=1`);
 }
 
 async function rememberDevice(userId: string, user: Record<string, unknown>): Promise<void> {
@@ -855,5 +855,5 @@ export async function revokeDevice(formData: FormData): Promise<void> {
   const { hash: thisDevice } = await device();
   if (!hash || hash === thisDevice) (await cookies()).delete(TRUST_COOKIE);
 
-  revalidatePath('/nalog/2fa');
+  revalidatePath('/nalog/bezbednost');
 }
