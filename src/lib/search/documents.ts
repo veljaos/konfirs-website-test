@@ -124,6 +124,16 @@ export const SOURCES: Source[] = [
     drafts: true,
   },
   {
+    collection: 'programs',
+    site: 'www',
+    prefix: '/programi',
+    route: 'programi',
+    titleField: 'name',
+    excerptFields: ['summary'],
+    bodyFields: ['description'],
+    drafts: true,
+  },
+  {
     collection: 'industries',
     site: 'www',
     prefix: '/knjigovodstvo-za',
@@ -244,6 +254,7 @@ export const KINDS: Record<string, string> = {
   'code-lists': 'sifarnik',
   courses: 'obuka',
   industries: 'delatnost',
+  programs: 'program',
   pages: 'strana',
 };
 

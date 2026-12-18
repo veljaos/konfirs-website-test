@@ -32,6 +32,7 @@ import { AllowedSigners } from './academy/signers';
 import { SearchQuestions } from './search-questions';
 import { SearchPins, SearchQueries, SearchSynonyms } from './search-synonyms';
 import { DocumentUses } from './document-uses';
+import { ProgramFiles, Programs, Releases } from './programs';
 import { Series } from './series';
 import { Services } from './services';
 import { Subscriptions } from './subscriptions';
@@ -46,6 +47,9 @@ export const collections: CollectionConfig[] = [
   Posts,
   Categories,
   Series,
+  Programs,
+  Releases,
+  ProgramFiles,
   Services,
   Industries,
   Glossary,

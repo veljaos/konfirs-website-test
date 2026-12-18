@@ -12,6 +12,7 @@ import { seedEnglishChrome } from './chrome-en';
 import { seedSettings } from './settings';
 import { seedTaxonomy } from './taxonomy';
 import { seedUsers } from './users';
+import { seedPrograms } from './programs';
 
 /**
  * `pnpm seed` fills an empty database with everything a reviewer needs in
@@ -107,6 +108,9 @@ async function main(): Promise<void> {
 
   await seedCodeLists(payload);
   console.log('  code lists');
+
+  await seedPrograms(payload);
+  console.log('  programs');
 
   await seedSearch(payload);
   console.log('  search synonyms');

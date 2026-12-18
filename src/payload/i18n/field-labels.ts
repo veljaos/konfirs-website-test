@@ -510,12 +510,29 @@ export const FIELD_LABELS: Record<string, string> = {
   tone: 'Ton',
   transcript: 'Transkript',
   variant: 'Oblik',
+  version: 'Verzija',
   videoId: 'Oznaka snimka',
   weDo: 'Mi radimo',
   whatHappensNext: 'Šta se dešava posle slanja',
   when: 'Kada',
   who: 'Ko',
   youGive: 'Vi dajete',
+
+  // The programs of /programi and their builds.
+  architecture: 'Arhitektura',
+  brand: 'Marka',
+  bytes: 'Veličina u bajtovima',
+  changelogUrl: 'Adresa spiska izmena',
+  channel: 'Kanal',
+  codeSigned: 'Potpisan sertifikatom za programe',
+  docsUrl: 'Adresa uputstva',
+  downloads: 'Preuzimanja',
+  licenceKind: 'Vrsta licence',
+  program: 'Program',
+  releasedOn: 'Datum izdanja',
+  requirements: 'Šta je potrebno',
+  screenshots: 'Slike ekrana',
+  spdx: 'Oznaka licence (SPDX)',
 };
 
 /**

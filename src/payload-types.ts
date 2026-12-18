@@ -71,6 +71,9 @@ export interface Config {
     posts: Post;
     categories: Category;
     series: Series;
+    programs: Program;
+    releases: Release;
+    programFiles: ProgramFile;
     services: Service;
     industries: Industry;
     glossary: Glossary;
@@ -133,6 +136,9 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     series: SeriesSelect<false> | SeriesSelect<true>;
+    programs: ProgramsSelect<false> | ProgramsSelect<true>;
+    releases: ReleasesSelect<false> | ReleasesSelect<true>;
+    programFiles: ProgramFilesSelect<false> | ProgramFilesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     industries: IndustriesSelect<false> | IndustriesSelect<true>;
     glossary: GlossarySelect<false> | GlossarySelect<true>;
@@ -1250,6 +1256,22 @@ export interface Page {
             blockName?: string | null;
             blockType: 'trainingList';
           }
+        | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'programList';
+          }
       )[]
     | null;
   /**
@@ -1777,6 +1799,147 @@ export interface CaseStudy {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Programi koje objavljujemo: Liro Bridge, Liro Folio i ono što dođe posle njih. Strana /programi se pravi od ovoga.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programs".
+ */
+export interface Program {
+  id: number;
+  name: string;
+  slug: string;
+  brand: 'konfirs' | 'liro';
+  /**
+   * Neobavezno. Liro Folio nema znak i piše se kao tekst, i to je u redu: izmišljen znak je gori od nikakvog.
+   */
+  logo?: (number | null) | Media;
+  summary: string;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  screenshots?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  licenceKind: 'open-source' | 'free' | 'commercial';
+  /**
+   * Oznaka licence po SPDX-u, onako kako je zapisana u samom projektu.
+   */
+  spdx?: string | null;
+  sourceUrl?: string | null;
+  requirements?: string | null;
+  docsUrl?: string | null;
+  changelogUrl?: string | null;
+  /**
+   * Manji broj ide napred.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Jedna verzija jednog programa, sa fajlovima po platformi.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "releases".
+ */
+export interface Release {
+  id: number;
+  program: number | Program;
+  /**
+   * Po semveru: 1.4.0, 2.0.0-beta.1.
+   */
+  version: string;
+  releasedOn: string;
+  channel: 'stable' | 'beta';
+  notes?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  files?:
+    | {
+        platform: 'windows' | 'macos' | 'linux';
+        architecture: 'x64' | 'arm64' | 'universal';
+        format: 'exe' | 'msi' | 'dmg' | 'appimage' | 'deb' | 'rpm' | 'zip';
+        /**
+         * Otpremljen fajl. Ostavite prazno ako stoji na drugoj adresi.
+         */
+        file?: (number | null) | ProgramFile;
+        /**
+         * Adresa izdanja na GitHubu, kada fajl ne otpremamo kod sebe. Tada otisak upišite ručno, onakav kakav GitHub prikazuje.
+         */
+        url?: string | null;
+        /**
+         * Za otpremljen fajl ga računa server. Za adresu ga prepišite iz izdanja, da bi posetilac imao šta da uporedi.
+         */
+        sha256?: string | null;
+        /**
+         * Za otpremljen fajl ga upisuje server.
+         */
+        bytes?: number | null;
+        /**
+         * Isključeno, na strani piše da će Windows ili macOS upozoriti i kako se proverava otisak. To je istina koju je bolje reći unapred.
+         */
+        codeSigned?: boolean | null;
+        /**
+         * Broj preuzimanja. Ne čuvamo ni adresu ni nalog.
+         */
+        downloads?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Instalacije. Služe se preko /api/programi, sa podrškom za nastavak preuzimanja.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programFiles".
+ */
+export interface ProgramFile {
+  id: number;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4161,6 +4324,18 @@ export interface PayloadLockedDocument {
         value: number | Series;
       } | null)
     | ({
+        relationTo: 'programs';
+        value: number | Program;
+      } | null)
+    | ({
+        relationTo: 'releases';
+        value: number | Release;
+      } | null)
+    | ({
+        relationTo: 'programFiles';
+        value: number | ProgramFile;
+      } | null)
+    | ({
         relationTo: 'services';
         value: number | Service;
       } | null)
@@ -5048,6 +5223,17 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        programList?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              anchor?: T;
+              spacing?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   seo?:
     | T
@@ -5142,6 +5328,80 @@ export interface SeriesSelect<T extends boolean = true> {
   description?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programs_select".
+ */
+export interface ProgramsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  brand?: T;
+  logo?: T;
+  summary?: T;
+  description?: T;
+  screenshots?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  licenceKind?: T;
+  spdx?: T;
+  sourceUrl?: T;
+  requirements?: T;
+  docsUrl?: T;
+  changelogUrl?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "releases_select".
+ */
+export interface ReleasesSelect<T extends boolean = true> {
+  program?: T;
+  version?: T;
+  releasedOn?: T;
+  channel?: T;
+  notes?: T;
+  files?:
+    | T
+    | {
+        platform?: T;
+        architecture?: T;
+        format?: T;
+        file?: T;
+        url?: T;
+        sha256?: T;
+        bytes?: T;
+        codeSigned?: T;
+        downloads?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programFiles_select".
+ */
+export interface ProgramFilesSelect<T extends boolean = true> {
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -13,6 +13,7 @@ import {
   library,
   postList,
   processLine,
+  programList,
   productBand,
   proof,
   prose,
@@ -439,6 +440,42 @@ export const wwwPages: PageBuilder = (refs) => [
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
+  },
+
+  {
+    site: 'www',
+    slug: 'programi',
+    title: 'Programi',
+    seo: {
+      title: 'Programi koje objavljuje Konfirs',
+      description:
+        'Liro Bridge, Liro Folio i ono što dođe posle njih. Uz svaki fajl stoji njegov SHA-256 otisak, pa možete proveriti da ste preuzeli baš naš.',
+    },
+    blocks: [
+      heroBand({
+        label: 'Programi',
+        heading: 'Programi koje objavljujemo.',
+        lead: 'Uz svaki fajl stoji njegov SHA-256 otisak, pa možete da proverite da ste preuzeli baš onaj koji smo objavili. Starije verzije ostaju dostupne.',
+      }),
+      programList({ heading: 'Svi programi', anchor: 'spisak' }),
+    ],
+    en: {
+      slug: 'software',
+      title: 'Software',
+      seo: {
+        title: 'Software published by Konfirs',
+        description:
+          'Liro Bridge, Liro Folio and whatever comes after them. Every file carries its SHA-256, so you can check you downloaded ours.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Software',
+          heading: 'The programs we publish.',
+          lead: 'Every file carries its SHA-256 checksum, so you can check that you downloaded the one we published. Older versions stay available.',
+        }),
+        programList({ heading: 'All programs', anchor: 'spisak' }),
+      ],
+    },
   },
 
   {

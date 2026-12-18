@@ -49,8 +49,18 @@ export default function proxy(request: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  // Anything with a file extension is a static asset, not a page.
-  if (/\.[a-z0-9]+$/i.test(pathname)) return NextResponse.next();
+  /*
+   * Anything with a file extension is a static asset, not a page, and goes
+   * straight through without being rewritten onto a host and a language.
+   *
+   * With one exception: `/programi/<program>/latest.json`, which is a route
+   * of ours that happens to end in a file name, because the program reading
+   * it expects a file name. Without this it never reached the route and a
+   * program checking for its own update got a 404.
+   */
+  if (/\.[a-z0-9]+$/i.test(pathname) && !pathname.endsWith('/latest.json')) {
+    return NextResponse.next();
+  }
 
   const hostHeader = request.headers.get('host');
   const bareHost = (hostHeader ?? '').toLowerCase().split(':')[0] ?? '';

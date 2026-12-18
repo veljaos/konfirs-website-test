@@ -28,6 +28,8 @@ export const CODE_ROUTES = [
   'upitnik',
   'pausal-ili-doo',
   'kako-citati-bilans',
+  // The programs Konfirs and Liro publish, and the builds of each.
+  'programi',
   'pretraga',
   'kursevi',
   // Konfirs Akademija. Buying a training, taking a seat somebody bought,
@@ -57,6 +59,7 @@ const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
     'sifarnici',
     'upitnik',
     'pausal-ili-doo',
+    'programi',
     'pretraga',
     'nalog',
     'bilten',
@@ -120,6 +123,9 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   upitnik: { index: true, children: false },
   'pausal-ili-doo': { index: true, children: false },
   'kako-citati-bilans': { index: true, children: false },
+  // The list of programs is an editor's page; a program's own page and its
+  // latest.json are rendered here.
+  programi: { index: false, children: true },
   pretraga: { index: true, children: false },
   kursevi: { index: true, children: true },
   kupovina: { index: false, children: true },

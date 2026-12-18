@@ -22,6 +22,7 @@ import { GlossaryList } from '@/components/sections/glossary-list';
 import { HeroBand } from '@/components/sections/hero-band';
 import { KbList } from '@/components/sections/kb-list';
 import { Library } from '@/components/sections/library';
+import { ProgramList } from '@/components/sections/program-list';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { MoreTrainings, TrainingGrid } from '@/components/academy/training-grid';
 import { LogoStrip } from '@/components/sections/logo-strip';
@@ -557,6 +558,18 @@ async function RenderBlock({
         </Section>
       );
     }
+
+    case 'programList':
+      return (
+        <ProgramList
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          anchor={anchor}
+          spacing={spacingOf(block)}
+          locale={locale}
+        />
+      );
 
     case 'library': {
       const of = block.of === 'documents' ? 'documents' : 'calculators';

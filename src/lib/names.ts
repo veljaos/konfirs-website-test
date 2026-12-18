@@ -66,6 +66,10 @@ export const WRONG_SHAPES: {
     // lower-case name reached a page the first time.
     pattern: /\bliro-(?:folio|bridge|foli|bridg)[a-zšđčćž]*/,
     why: 'a visitor reads "Liro Folio" and "Liro Bridge"; the lower-case name is the repository, not the product',
+    // An address is technical, like a repository or a package: a visitor
+    // reads "Liro Bridge" on the page it leads to, and `/programi/liro-bridge`
+    // in the address bar, which is where lower case with a hyphen belongs.
+    allow: ['liro-bridge', 'liro-folio'],
   },
   {
     pattern: /\b(?:Liru|Lirom|Lira|Lirov[a-zšđčćž]*)\b/,

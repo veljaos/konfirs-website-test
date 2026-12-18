@@ -85,6 +85,16 @@ export const NEVER_CONVERTED_KEYS = new Set([
   // by code; so is the payment method on an order.
   'format',
   'pricing',
+  // The programs of /programi: the brand, the licence, the release channel,
+  // the platform and the architecture are all read back by code, and the
+  // checksum is a checksum.
+  'brand',
+  'licenceKind',
+  'channel',
+  'platform',
+  'architecture',
+  'sha256',
+  'spdx',
   'lessonOrder',
   'rule',
   'documentKind',

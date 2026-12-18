@@ -86,6 +86,16 @@ export function trainingList(input: {
   return { blockType: 'trainingList', ...input };
 }
 
+export function programList(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  anchor?: string;
+  spacing?: 'normal' | 'tight' | 'loose';
+}): Block {
+  return { blockType: 'programList', ...input };
+}
+
 export function processLine(input: {
   eyebrow?: string;
   heading: string;

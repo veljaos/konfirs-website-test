@@ -25,3 +25,10 @@ export const GENERATED_DIR = path.join(root, 'generated');
 export const ACADEMY_DIR = path.join(root, 'academy');
 export const CERTIFICATE_DIR = path.join(root, 'certificates');
 export const PROCTOR_DIR = path.join(root, 'proctoring');
+
+/**
+ * The program builds of /programi. They are public, but they are served
+ * through a route rather than straight off the volume, so a download can be
+ * counted and resumed.
+ */
+export const PROGRAM_DIR = path.join(root, 'programs');

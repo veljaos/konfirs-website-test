@@ -140,5 +140,20 @@ export default buildConfig({
   },
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
-  upload: { limits: { fileSize: 25 * 1024 * 1024 } },
+  /*
+   * How large a file the admin accepts. Twenty-five megabytes is right for
+   * a picture or a PDF, and far too small for an installer: a Windows build
+   * of a desktop program is routinely two hundred. The limit is read from
+   * the environment so a server that serves /programi can raise it without
+   * a deployment, and it defaults to 512 MB, which is what round seven
+   * asked for.
+   */
+  upload: { limits: { fileSize: uploadLimitBytes() } },
 });
+
+/** The upload limit in bytes, from UPLOAD_LIMIT_MB, default 512. */
+function uploadLimitBytes(): number {
+  const asked = Number(process.env.UPLOAD_LIMIT_MB);
+  const megabytes = Number.isFinite(asked) && asked > 0 ? asked : 512;
+  return Math.round(megabytes) * 1024 * 1024;
+}
