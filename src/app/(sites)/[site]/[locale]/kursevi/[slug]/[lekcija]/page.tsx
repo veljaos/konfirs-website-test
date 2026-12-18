@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
 import { LessonBody } from '@/components/academy/lesson-body';
 import { LessonBar } from '@/components/academy/lesson-bar';
+import { LessonShell } from '@/components/academy/lesson-shell';
+import { OutlineSheet } from '@/components/academy/outline-sheet';
 import { PlayerSidebar } from '@/components/academy/player-sidebar';
 import { AskForm } from '@/components/academy/ask-form';
 import { currentViewer } from '@/lib/auth/viewer';
@@ -57,6 +59,7 @@ export default async function LessonPage({
   const { script } = await requestContext();
   const lesson = applyScript(found, locale, script) as Record<string, unknown>;
   const t = await getTranslations('academy');
+  const common = await getTranslations('common');
   const viewer = await currentViewer();
   const staff = viewer?.roles.some((role) => role === 'admin' || role === 'editor') ?? false;
 
@@ -93,108 +96,119 @@ export default async function LessonPage({
 
   const answers = await publishedAnswers(found.id);
 
+  const outline = (
+    <PlayerSidebar
+      programme={plan}
+      courseSlug={slug}
+      currentLessonId={String(found.id)}
+      locale={locale}
+      sequential={sequential}
+      doneIds={doneIds}
+      percent={percent}
+      labels={{
+        progress: t('progress'),
+        done: t('markedDone'),
+        locked: t('lockedLesson'),
+        programme: t('programme'),
+      }}
+    />
+  );
+
   return (
-    // Room at the foot for the bar, which is fixed: without it the last
-    // paragraph of every lesson sits under the buttons.
-    <div className="section pb-28">
-      <div className="container-site">
-        <div className="grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
-          <aside className="lg:sticky lg:top-28 lg:self-start">
-            <p className="text-small text-ink-muted">
-              <Link
-                href={localePath(`/kursevi/${slug}`, locale)}
-                className="underline-offset-4 hover:underline"
-              >
-                {String(course.title ?? '')}
-              </Link>
-            </p>
-            <div className="mt-4">
-              <PlayerSidebar
-                programme={plan}
-                courseSlug={slug}
-                currentLessonId={String(found.id)}
-                locale={locale}
-                sequential={sequential}
-                doneIds={doneIds}
-                percent={percent}
-                labels={{
-                  progress: t('progress'),
-                  done: t('markedDone'),
-                  locked: t('lockedLesson'),
-                  programme: t('programme'),
-                }}
-              />
-            </div>
-          </aside>
+    <LessonShell
+      backHref={localePath(`/kursevi/${slug}`, locale)}
+      backLabel={String(course.title ?? '')}
+    >
+      {/* Room at the foot for the bar, which is fixed: without it the last
+          paragraph of every lesson sits under the buttons. */}
+      <div className="section pb-28">
+        <div className="container-site">
+          {/* On a phone the outline is one line that opens a sheet. It used
+              to take about 55 % of the first screen, above the title of the
+              lesson somebody had just tapped. */}
+          <OutlineSheet
+            label={t('outlineSummary', {
+              current: index + 1,
+              total: plan.lessons.length,
+              percent,
+            })}
+            closeLabel={common('close')}
+          >
+            {outline}
+          </OutlineSheet>
 
-          <article className="min-w-0 lg:max-w-[46rem]">
-            <p className="text-small text-ink-muted">
-              {t('lessonOf', { current: index + 1, total: plan.lessons.length })}
-            </p>
-            <PageHeading className="mt-2">{String(lesson.title ?? '')}</PageHeading>
-            {lesson.summary ? (
-              <p className="text-ink-body mt-3 text-lg">{String(lesson.summary)}</p>
-            ) : null}
+          <div className="mt-6 grid gap-10 lg:mt-0 lg:grid-cols-[18rem_minmax(0,1fr)]">
+            <aside className="hidden lg:sticky lg:top-20 lg:block lg:self-start">{outline}</aside>
 
-            <div className="mt-8">
-              <LessonBody
-                blocks={blocks}
-                lessonId={String(found.id)}
-                locale={locale}
-                enrolled={enrolled || staff}
-                videoStartAt={Number(mine?.videoSeconds ?? 0)}
-                now={currentInstant()}
-              />
-            </div>
+            <article className="min-w-0 lg:max-w-[46rem]">
+              <p className="text-small text-ink-muted">
+                {t('lessonOf', { current: index + 1, total: plan.lessons.length })}
+              </p>
+              <PageHeading className="mt-2">{String(lesson.title ?? '')}</PageHeading>
+              {lesson.summary ? (
+                <p className="text-ink-body mt-3 text-lg">{String(lesson.summary)}</p>
+              ) : null}
 
-            {enrolled ? (
-              hasCountingVideo && !done ? (
-                <p className="text-small text-ink-body border-border mt-10 border-t pt-6">
-                  {t('videoRule')}
-                </p>
-              ) : null
-            ) : (
-              <div className="mt-10">
-                <Button asChild size="hero">
-                  <Link href={localePath(`/kursevi/${slug}`, locale)}>{t('enrol')}</Link>
-                </Button>
+              <div className="mt-8">
+                <LessonBody
+                  blocks={blocks}
+                  lessonId={String(found.id)}
+                  locale={locale}
+                  enrolled={enrolled || staff}
+                  videoStartAt={Number(mine?.videoSeconds ?? 0)}
+                  now={currentInstant()}
+                />
               </div>
-            )}
 
-            {/*
-             * The questions are not part of the lesson, so they are not part
-             * of the column it is read in: they sit in panels that open, out
-             * of the way of somebody who is reading.
-             */}
-            {answers.length ? (
-              <details className="border-border bg-surface-sunken mt-12 rounded-[var(--radius-lg)] border">
-                <summary className="font-heading text-ink min-h-12 cursor-pointer px-5 py-3 font-medium">
-                  {t('answersPanel')} ({answers.length})
-                </summary>
-                <dl className="flex flex-col gap-6 px-5 pt-2 pb-5">
-                  {answers.map((row) => (
-                    <div key={String(row.id)}>
-                      <dt className="font-medium">{String(row.question ?? '')}</dt>
-                      <dd className="text-ink-body mt-1 whitespace-pre-line">
-                        {String(row.answer ?? '')}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            ) : null}
-
-            {enrolled ? (
-              <details className="border-border bg-surface-sunken mt-4 rounded-[var(--radius-lg)] border">
-                <summary className="font-heading text-ink min-h-12 cursor-pointer px-5 py-3 font-medium">
-                  {t('askPanel')}
-                </summary>
-                <div className="px-5 pt-2 pb-5">
-                  <AskForm lessonId={String(found.id)} />
+              {enrolled ? (
+                hasCountingVideo && !done ? (
+                  <p className="text-small text-ink-body border-border mt-10 border-t pt-6">
+                    {t('videoRule')}
+                  </p>
+                ) : null
+              ) : (
+                <div className="mt-10">
+                  <Button asChild size="hero">
+                    <Link href={localePath(`/kursevi/${slug}`, locale)}>{t('enrol')}</Link>
+                  </Button>
                 </div>
-              </details>
-            ) : null}
-          </article>
+              )}
+
+              {/*
+               * The questions are not part of the lesson, so they are not part
+               * of the column it is read in: they sit in panels that open, out
+               * of the way of somebody who is reading.
+               */}
+              {answers.length ? (
+                <details className="border-border bg-surface-sunken mt-12 rounded-[var(--radius-lg)] border">
+                  <summary className="font-heading text-ink min-h-12 cursor-pointer px-5 py-3 font-medium">
+                    {t('answersPanel')} ({answers.length})
+                  </summary>
+                  <dl className="flex flex-col gap-6 px-5 pt-2 pb-5">
+                    {answers.map((row) => (
+                      <div key={String(row.id)}>
+                        <dt className="font-medium">{String(row.question ?? '')}</dt>
+                        <dd className="text-ink-body mt-1 whitespace-pre-line">
+                          {String(row.answer ?? '')}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+              ) : null}
+
+              {enrolled ? (
+                <details className="border-border bg-surface-sunken mt-4 rounded-[var(--radius-lg)] border">
+                  <summary className="font-heading text-ink min-h-12 cursor-pointer px-5 py-3 font-medium">
+                    {t('askPanel')}
+                  </summary>
+                  <div className="px-5 pt-2 pb-5">
+                    <AskForm lessonId={String(found.id)} />
+                  </div>
+                </details>
+              ) : null}
+            </article>
+          </div>
         </div>
       </div>
 
@@ -218,7 +232,7 @@ export default async function LessonPage({
           }}
         />
       ) : null}
-    </div>
+    </LessonShell>
   );
 }
 

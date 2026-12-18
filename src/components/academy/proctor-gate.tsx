@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
+import { Check } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ExamRunner, type RunnerQuestion } from '@/components/academy/exam-runner';
@@ -17,12 +18,31 @@ import { oneScreen, supportedBrowser, wholeScreen } from '@/lib/academy/proctor/
  * both worse to use and worse at its job. So the gate starts the attempt over
  * the network, keeps the streams, and renders the runner underneath itself.
  *
+ * It is a checklist with one step per screen, because the old single screen
+ * asked for a camera, a photograph and a whole screen at once and then said
+ * "Sve je spremno" at the bottom. Somebody about to sit an exam reads one
+ * instruction at a time, and every check that fails has to say what to do
+ * about it, not only that it failed.
+ *
  * The checks are run here for the learner's sake, so they are told what is
  * wrong while they can still fix it. They are run again on the server, which
- * is where they count.
+ * is where they count. Nothing starts the clock before the last step.
  */
 
-type Step = 'checking' | 'refused' | 'seb' | 'consent' | 'checks' | 'running';
+type Step =
+  | 'checking'
+  | 'refused'
+  | 'seb'
+  | 'browser'
+  | 'camera'
+  | 'identity'
+  | 'rules'
+  | 'start'
+  | 'running';
+
+/** The five screens of the checklist, in order, for the progress indicator. */
+const WALK = ['browser', 'camera', 'identity', 'rules', 'start'] as const;
+type Walk = (typeof WALK)[number];
 
 /** Nothing to subscribe to: the user agent does not change under us. */
 const noSubscribe = () => () => undefined;
@@ -65,7 +85,7 @@ function openingStep(options: {
     return { step: 'refused', refusal: 'proctorConsentMissing' };
   }
 
-  return { step: 'consent', refusal: null };
+  return { step: 'browser', refusal: null };
 }
 
 interface Started {
@@ -104,6 +124,7 @@ export function ProctorGate({
   const step = advanced ?? opening.step;
   const [refusal, setRefusal] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
+  const [rulesAgreed, setRulesAgreed] = useState(false);
   const [camera, setCamera] = useState<MediaStream | null>(null);
   const [screen, setScreen] = useState<MediaStream | null>(null);
   const [micOk, setMicOk] = useState(false);
@@ -272,8 +293,8 @@ export function ProctorGate({
   if (step === 'seb') {
     const linux = /linux/i.test(agent) && !/android/i.test(agent);
     return (
-      <section className="measure">
-        <h3 className="text-xl">{t('sebTitle')}</h3>
+      <section>
+        <h3 className="font-heading text-xl">{t('sebTitle')}</h3>
         <p className="text-ink-body mt-2">{t('sebLead')}</p>
         {linux ? (
           <Alert tone="info" className="mt-4">
@@ -296,60 +317,102 @@ export function ProctorGate({
     );
   }
 
-  if (step === 'consent') {
+  if (step === 'running' || started) {
+    if (!started) return null;
     return (
-      <section className="measure">
-        <h3 className="text-xl">{t('proctorConsentTitle')}</h3>
-        {resuming ? (
-          <Alert tone="info" className="mt-3" role="status">
-            <p>{t('proctorResuming')}</p>
-          </Alert>
-        ) : null}
-        <p className="text-ink-body mt-3 whitespace-pre-line">{consent}</p>
-        <ul className="text-small text-ink-body mt-4 flex flex-col gap-1">
-          <li>{t('proctorRecording')}</li>
-          <li>{t('proctorNoBiometrics')}</li>
-          {retentionDays ? <li>{t('proctorRetention', { days: retentionDays })}</li> : null}
-          <li>{t('proctorFullscreen')}</li>
-        </ul>
-        <label className="mt-6 flex items-start gap-3">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(event) => setAgreed(event.currentTarget.checked)}
-            className="accent-accent mt-1 size-4"
-          />
-          <span className="text-small">{t('proctorAgree')}</span>
-        </label>
-        <Button
-          className="mt-6"
-          size="hero"
-          disabled={!agreed}
-          onClick={() => {
-            setAdvanced('checks');
-            void askCamera();
-          }}
-        >
-          {t('proctorCheckTitle')}
-        </Button>
-      </section>
+      <>
+        <ProctorWatch
+          attemptId={started.attempt}
+          startedAt={started.startedAt}
+          camera={camera}
+          screen={screen}
+          level={level}
+        />
+        <ExamRunner
+          attemptId={started.attempt}
+          testId={testId}
+          questions={started.questions}
+          oneAtATime={started.oneAtATime}
+          secondsLeft={started.secondsLeft}
+          saved={started.saved}
+          resultHref={typeof window === 'undefined' ? '/' : window.location.pathname}
+        />
+      </>
     );
   }
 
-  if (step === 'checks') {
-    const ready = Boolean(camera && screen && photo);
-    return (
-      <section className="measure">
-        <h3 className="text-xl">{t('proctorCheckTitle')}</h3>
+  const current = step as Walk;
+  const index = WALK.indexOf(current);
+  const titles: Record<Walk, string> = {
+    browser: t('proctorStepBrowser'),
+    camera: t('proctorStepCamera'),
+    identity: t('proctorStepIdentity'),
+    rules: t('proctorStepRules'),
+    start: t('proctorStepStart'),
+  };
 
-        {refusal ? (
-          <Alert tone="warning" className="mt-4" role="alert">
-            <p>{t(refusal)}</p>
-          </Alert>
-        ) : null}
+  // Every check that can fail here says what to do about it. The second
+  // line is looked up, not built from the first key, so a refusal without
+  // advice shows the refusal alone instead of a missing-message error.
+  const advice: Record<string, string> = {
+    proctorCameraMissing: t('proctorCameraMissingHow'),
+    proctorShareWrong: t('proctorShareWrongHow'),
+    proctorSecondScreen: t('proctorSecondScreenHow'),
+  };
+  const problem = refusal ? (
+    <Alert tone="warning" className="mt-4" role="alert">
+      <p>{t(refusal)}</p>
+      {advice[refusal] ? <p className="mt-1">{advice[refusal]}</p> : null}
+    </Alert>
+  ) : null;
 
-        <div className="mt-6 grid gap-6 sm:grid-cols-[14rem_minmax(0,1fr)]">
-          <div className="border-border bg-surface-sunken overflow-hidden rounded-[var(--radius-sm)] border p-1">
+  return (
+    <section aria-labelledby="proctor-step">
+      <Progress
+        index={index}
+        total={WALK.length}
+        label={t('proctorStepCount', { current: index + 1, total: WALK.length })}
+      />
+
+      <h3 id="proctor-step" className="font-heading mt-4 text-xl">
+        {titles[current]}
+      </h3>
+
+      {resuming && index === 0 ? (
+        <Alert tone="info" className="mt-3" role="status">
+          <p>{t('proctorResuming')}</p>
+        </Alert>
+      ) : null}
+
+      {current === 'browser' ? (
+        <>
+          <p className="text-ink-body mt-3 flex items-start gap-2 text-sm">
+            <Check aria-hidden strokeWidth={1.5} className="text-success mt-0.5 size-4 shrink-0" />
+            <span>{t('proctorBrowserOk')}</span>
+          </p>
+          <p className="text-ink-body mt-6 text-sm whitespace-pre-line">{consent}</p>
+          <ul className="text-small text-ink-body mt-4 flex flex-col gap-1">
+            <li>{t('proctorRecording')}</li>
+            <li>{t('proctorNoBiometrics')}</li>
+            {retentionDays ? <li>{t('proctorRetention', { days: retentionDays })}</li> : null}
+          </ul>
+          <Tick checked={agreed} onChange={setAgreed} label={t('proctorAgree')} />
+          <Next
+            disabled={!agreed}
+            label={t('proctorNext')}
+            onClick={() => {
+              setAdvanced('camera');
+              void askCamera();
+            }}
+          />
+        </>
+      ) : null}
+
+      {current === 'camera' ? (
+        <>
+          <p className="text-ink-body mt-3 text-sm">{t('proctorCameraLead')}</p>
+          {problem}
+          <div className="border-border bg-surface-sunken mt-6 max-w-[22rem] overflow-hidden rounded-[var(--radius-sm)] border p-1">
             <video
               ref={previewRef}
               muted
@@ -358,85 +421,170 @@ export function ProctorGate({
               className="h-auto w-full rounded-[var(--radius-sm)]"
             />
           </div>
-
-          <ol className="flex flex-col gap-4">
-            <li>
-              <p className="text-small">
-                {camera ? t('proctorCameraOk') : t('proctorCameraMissing')}
-              </p>
-              {!camera ? (
-                <Button
-                  className="mt-2"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void askCamera()}
-                >
-                  {t('proctorCheckTitle')}
-                </Button>
-              ) : null}
-            </li>
-            {camera ? (
-              <li className="text-small">
-                {micOk ? t('proctorMicOk') : t('proctorCameraMissing')}
-              </li>
+          <ul className="text-small text-ink-body mt-4 flex flex-col gap-1">
+            <li>{camera ? t('proctorCameraOk') : t('proctorCameraMissing')}</li>
+            <li>{micOk ? t('proctorMicOk') : t('proctorMicMissing')}</li>
+          </ul>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {!camera || !micOk ? (
+              <Button variant="secondary" onClick={() => void askCamera()}>
+                {t('proctorRetry')}
+              </Button>
             ) : null}
-            <li>
-              <p className="text-small">{photo ? t('proctorPhotoDone') : t('proctorPhoto')}</p>
-              {camera ? (
-                <Button className="mt-2" variant="secondary" size="sm" onClick={takePhoto}>
-                  {photo ? t('proctorPhotoAgain') : t('proctorPhoto')}
-                </Button>
-              ) : null}
-            </li>
-            <li>
-              <p className="text-small">{screen ? t('proctorShareOk') : t('proctorShare')}</p>
-              {!screen ? (
-                <Button
-                  className="mt-2"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void askScreen()}
-                >
-                  {t('proctorShare')}
-                </Button>
-              ) : null}
-            </li>
-          </ol>
-        </div>
+            <Button disabled={!camera || !micOk} onClick={() => setAdvanced('identity')}>
+              {t('proctorNext')}
+            </Button>
+          </div>
+          <Back onClick={() => setAdvanced('browser')} label={t('proctorBack')} />
+        </>
+      ) : null}
 
-        {ready ? (
-          <Alert tone="success" className="mt-6" role="status">
-            <p>{t('proctorReady')}</p>
-          </Alert>
-        ) : null}
+      {current === 'identity' ? (
+        <>
+          <p className="text-ink-body mt-3 text-sm">{t('proctorPhotoLead')}</p>
+          <div className="border-border bg-surface-sunken mt-6 max-w-[22rem] overflow-hidden rounded-[var(--radius-sm)] border p-1">
+            <video
+              ref={previewRef}
+              muted
+              playsInline
+              autoPlay
+              className="h-auto w-full rounded-[var(--radius-sm)]"
+            />
+          </div>
+          {photo ? (
+            <p className="text-small text-ink-body mt-3 flex items-start gap-2">
+              <Check
+                aria-hidden
+                strokeWidth={1.5}
+                className="text-success mt-0.5 size-4 shrink-0"
+              />
+              <span>{t('proctorPhotoDone')}</span>
+            </p>
+          ) : null}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button variant="secondary" onClick={takePhoto}>
+              {photo ? t('proctorPhotoAgain') : t('proctorPhoto')}
+            </Button>
+            <Button disabled={!photo} onClick={() => setAdvanced('rules')}>
+              {t('proctorNext')}
+            </Button>
+          </div>
+          <Back onClick={() => setAdvanced('camera')} label={t('proctorBack')} />
+        </>
+      ) : null}
 
-        <Button className="mt-6" size="hero" disabled={!ready || busy} onClick={() => void begin()}>
-          {t('testStart')}
-        </Button>
-      </section>
-    );
-  }
+      {current === 'rules' ? (
+        <>
+          <ul className="text-small text-ink-body mt-4 flex flex-col gap-2">
+            <li>{t('proctorRuleFullscreen')}</li>
+            <li>{t('proctorRuleSwitch')}</li>
+            <li>{t('proctorRuleCopy')}</li>
+            <li>{t('proctorRuleAlone')}</li>
+            <li>{t('proctorRuleOneScreen')}</li>
+          </ul>
+          <Tick checked={rulesAgreed} onChange={setRulesAgreed} label={t('proctorRulesAgree')} />
+          <Next
+            disabled={!rulesAgreed}
+            label={t('proctorNext')}
+            onClick={() => setAdvanced('start')}
+          />
+          <Back onClick={() => setAdvanced('identity')} label={t('proctorBack')} />
+        </>
+      ) : null}
 
-  if (!started) return null;
+      {current === 'start' ? (
+        <>
+          <p className="text-ink-body mt-3 text-sm">{t('proctorShareLead')}</p>
+          {problem}
+          <ul className="text-small text-ink-body mt-4 flex flex-col gap-1">
+            <li>{screen ? t('proctorShareOk') : t('proctorShare')}</li>
+          </ul>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {!screen ? (
+              <Button variant="secondary" onClick={() => void askScreen()}>
+                {refusal ? t('proctorRetry') : t('proctorShare')}
+              </Button>
+            ) : null}
+            <Button size="hero" disabled={!screen || busy} onClick={() => void begin()}>
+              {t('testStart')}
+            </Button>
+          </div>
+          <p className="text-ink-muted mt-3 text-xs">{t('proctorStartNote')}</p>
+          <Back onClick={() => setAdvanced('rules')} label={t('proctorBack')} />
+        </>
+      ) : null}
+    </section>
+  );
+}
 
+/** "Korak 2 od 5", with a bar, so the end is in sight from the first screen. */
+function Progress({ index, total, label }: { index: number; total: number; label: string }) {
   return (
-    <>
-      <ProctorWatch
-        attemptId={started.attempt}
-        startedAt={started.startedAt}
-        camera={camera}
-        screen={screen}
-        level={level}
+    <div>
+      <p className="text-ink-muted text-xs">{label}</p>
+      <div
+        className="bg-surface-sunken mt-2 flex h-1 gap-1 overflow-hidden rounded-full"
+        role="presentation"
+      >
+        {Array.from({ length: total }, (_, position) => (
+          <span
+            key={position}
+            className={`h-full flex-1 rounded-full ${position <= index ? 'bg-accent' : 'bg-border'}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Tick({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="mt-6 flex items-start gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+        className="accent-accent mt-1 size-4"
       />
-      <ExamRunner
-        attemptId={started.attempt}
-        testId={testId}
-        questions={started.questions}
-        oneAtATime={started.oneAtATime}
-        secondsLeft={started.secondsLeft}
-        saved={started.saved}
-        resultHref={typeof window === 'undefined' ? '/' : window.location.pathname}
-      />
-    </>
+      <span className="text-small">{label}</span>
+    </label>
+  );
+}
+
+function Next({
+  disabled,
+  label,
+  onClick,
+}: {
+  disabled: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button className="mt-6" disabled={disabled} onClick={onClick}>
+      {label}
+    </Button>
+  );
+}
+
+function Back({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <p className="mt-4">
+      <button
+        type="button"
+        onClick={onClick}
+        className="text-ink-muted hover:text-accent-text text-xs underline-offset-4 hover:underline"
+      >
+        {label}
+      </button>
+    </p>
   );
 }

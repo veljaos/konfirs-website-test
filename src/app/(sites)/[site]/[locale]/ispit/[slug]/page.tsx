@@ -4,9 +4,9 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { PageHeading } from '@/components/content/page-heading';
 import { ExamRunner } from '@/components/academy/exam-runner';
 import { ExamStart } from '@/components/academy/exam-start';
+import { LessonShell } from '@/components/academy/lesson-shell';
 import { ProctorGate } from '@/components/academy/proctor-gate';
 import { currentViewer } from '@/lib/auth/viewer';
 import { enrolmentFor, trainingBySlug } from '@/lib/academy/data';
@@ -20,6 +20,7 @@ import {
   shownQuestions,
   testOf,
 } from '@/lib/academy/exam/attempt';
+import { formatDateLong } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { relationId } from '@/lib/payload/ids';
@@ -43,6 +44,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * graded attempt is waiting to be read, or a new attempt may be started. A
  * watched test has a fifth state before all of them, the consent and the
  * checks, which is its own component.
+ *
+ * It is read in the same focused shell as a lesson, in a single column of
+ * about 720 px: somebody about to sit an exam is not browsing, and the
+ * marketing header offered them the catalogue and the blog on the way in.
  */
 export default async function ExamPage({
   params,
@@ -64,12 +69,15 @@ export default async function ExamPage({
   if (!test || (test as { _status?: string })._status === 'draft') notFound();
 
   const trainingHref = localePath(`/kursevi/${slug}`, locale);
+  const trainingTitle = String(course.title ?? t('backToTraining'));
   const viewer = await currentViewer();
   const title = String(test.title ?? t('testTitle'));
 
+  const shell = { backHref: trainingHref, backLabel: trainingTitle, title };
+
   if (!viewer) {
     return (
-      <Shell title={title} trainingHref={trainingHref} back={t('backToTraining')}>
+      <Shell {...shell}>
         <Button asChild size="hero">
           <Link href={localePath(`/prijava?next=/ispit/${slug}`, locale)}>{t('signInFirst')}</Link>
         </Button>
@@ -80,7 +88,7 @@ export default async function ExamPage({
   const enrolment = await enrolmentFor(viewer.id, course.id);
   if (!enrolment) {
     return (
-      <Shell title={title} trainingHref={trainingHref} back={t('backToTraining')}>
+      <Shell {...shell}>
         <Alert tone="info">
           <p>{t('enrolledOnly')}</p>
         </Alert>
@@ -97,6 +105,8 @@ export default async function ExamPage({
   const level = Number(test.proctoring ?? 0);
   const allowed = Math.max(1, Number(test.attemptsAllowed ?? 1));
   const spent = attempts.filter((row) => row.status !== 'started').length;
+  const passMark = Number(test.passMark ?? 70);
+  const left = Math.max(0, allowed - spent);
 
   const settings = await academySettings(locale);
 
@@ -107,25 +117,23 @@ export default async function ExamPage({
   // recorded as something a person reads afterwards.
   if (running && level > 0) {
     return (
-      <Shell title={title} trainingHref={trainingHref} back={t('backToTraining')}>
-        <section className="measure-wide">
-          <ProctorGate
-            testId={testId}
-            courseId={Number(course.id)}
-            level={level === 2 ? 2 : 1}
-            consent={settings?.proctoringConsent ?? null}
-            retentionDays={settings?.retentionDays ?? null}
-            sebHref={level === 2 ? `/api/akademija/ispit/${testId}/seb` : null}
-            resuming
-          />
-        </section>
+      <Shell {...shell}>
+        <ProctorGate
+          testId={testId}
+          courseId={Number(course.id)}
+          level={level === 2 ? 2 : 1}
+          consent={settings?.proctoringConsent ?? null}
+          retentionDays={settings?.retentionDays ?? null}
+          sebHref={level === 2 ? `/api/akademija/ispit/${testId}/seb` : null}
+          resuming
+        />
       </Shell>
     );
   }
 
   if (running) {
     return (
-      <Shell title={title} trainingHref={trainingHref} back={t('backToTraining')}>
+      <Shell {...shell}>
         <ExamRunner
           attemptId={Number(running.id)}
           testId={testId}
@@ -142,69 +150,102 @@ export default async function ExamPage({
   const graded = attempts.find((row) => row.status !== 'started');
 
   return (
-    <Shell title={title} trainingHref={trainingHref} back={t('backToTraining')}>
+    <Shell {...shell}>
       {graded ? (
-        <section className="measure-wide mb-10">
-          <h2 className="text-2xl">{t('testResult')}</h2>
-          <p className="text-ink mt-2 text-4xl tabular-nums">
-            {t('testScore', { percent: Number(graded.score ?? 0) })}
-          </p>
-          <Alert tone={graded.passed ? 'success' : 'info'} className="mt-4" role="status">
-            <p>
-              {graded.status === 'review'
-                ? t('testUnderReview')
-                : graded.status === 'annulled'
-                  ? t('testAnnulled')
-                  : graded.passed
-                    ? t('testPassed')
-                    : t('testFailed')}
-            </p>
-          </Alert>
+        <ResultCard
+          date={
+            graded.submittedAt || graded.startedAt
+              ? formatDateLong(String(graded.submittedAt ?? graded.startedAt), locale)
+              : null
+          }
+          score={Number(graded.score ?? 0)}
+          status={
+            graded.status === 'review'
+              ? 'review'
+              : graded.status === 'annulled'
+                ? 'annulled'
+                : graded.passed
+                  ? 'passed'
+                  : 'failed'
+          }
+          badge={t(
+            graded.status === 'review'
+              ? 'testBadgeReview'
+              : graded.status === 'annulled'
+                ? 'testBadgeAnnulled'
+                : graded.passed
+                  ? 'testBadgePassed'
+                  : 'testBadgeFailed',
+          )}
+          sentence={
+            graded.status === 'review'
+              ? t('testUnderReview')
+              : graded.status === 'annulled'
+                ? t('testAnnulled')
+                : graded.passed
+                  ? t('testPassedWith', { percent: passMark })
+                  : left > 0
+                    ? `${t('testFailedWith', { percent: passMark })} ${t('testAttemptsLeft', { count: left })}.`
+                    : `${t('testFailedWith', { percent: passMark })} ${t('testNoAttemptsLeft')}`
+          }
+          attemptLabel={t('testAttemptOn')}
+          scoreLabel={t('testResult')}
+        />
+      ) : null}
 
-          {test.showAnswers && graded.status !== 'review' ? (
-            <div className="mt-8">
-              <h3 className="text-xl">{t('testShowAnswers')}</h3>
-              <ol className="mt-4 flex flex-col gap-6">
-                {reviewAttempt({ test, attempt: graded, showAnswers: true }).map((row) => (
-                  <li key={row.position}>
-                    <p className="font-medium">{row.prompt}</p>
-                    <p className="text-small text-ink-body mt-1">
-                      {t('testYourAnswer')}: {row.given || '-'}
-                    </p>
-                    {!row.correct ? (
-                      <p className="text-small text-ink-body mt-1">
-                        {t('testCorrectAnswer')}: {row.right || '-'}
-                      </p>
-                    ) : null}
-                    {row.explanation ? (
-                      <p className="text-small text-ink-muted mt-1">{row.explanation}</p>
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : null}
+      {graded && test.showAnswers && graded.status !== 'review' ? (
+        <section className="mt-10">
+          <h2 className="font-heading text-xl">{t('testShowAnswers')}</h2>
+          <ol className="mt-4 flex flex-col gap-6">
+            {reviewAttempt({ test, attempt: graded, showAnswers: true }).map((row) => (
+              <li key={row.position}>
+                <p className="font-medium">{row.prompt}</p>
+                <p className="text-small text-ink-body mt-1">
+                  {t('testYourAnswer')}: {row.given || '-'}
+                </p>
+                {!row.correct ? (
+                  <p className="text-small text-ink-body mt-1">
+                    {t('testCorrectAnswer')}: {row.right || '-'}
+                  </p>
+                ) : null}
+                {row.explanation ? (
+                  <p className="text-small text-ink-muted mt-1">{row.explanation}</p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
         </section>
       ) : null}
 
-      {spent >= allowed ? (
-        <Alert tone="info">
-          <p>{t('testNoAttemptsLeft')}</p>
-        </Alert>
+      {left === 0 ? (
+        graded ? null : (
+          <Alert tone="info">
+            <p>{t('testNoAttemptsLeft')}</p>
+          </Alert>
+        )
       ) : (
-        <section className="measure-wide">
-          <h2 className="text-2xl">{t('testIntro')}</h2>
+        <section className={graded ? 'mt-10' : undefined}>
+          <h2 className="font-heading text-xl">{t('testIntro')}</h2>
           {test.intro ? <p className="text-ink-body mt-3">{String(test.intro)}</p> : null}
-          <ul className="text-small text-ink-body mt-4 flex flex-col gap-1">
-            <li>{t('testPassMark', { percent: Number(test.passMark ?? 70) })}</li>
-            <li>
-              {test.timeLimitMinutes
-                ? t('testTimeLimit', { minutes: Number(test.timeLimitMinutes) })
-                : t('testNoTimeLimit')}
-            </li>
-            <li>{t('testAttemptsLeft', { count: allowed - spent })}</li>
-            {test.oneAtATime ? <li>{t('testNoBack')}</li> : null}
-          </ul>
+
+          <dl className="mt-6 grid grid-cols-3 gap-3">
+            <Stat label={t('testStatPassMark')} value={`${passMark}%`} />
+            <Stat
+              label={t('testStatTime')}
+              value={
+                test.timeLimitMinutes
+                  ? t('testStatMinutes', { minutes: Number(test.timeLimitMinutes) })
+                  : t('testStatNoLimit')
+              }
+            />
+            <Stat label={t('testStatAttemptsLeft')} value={String(left)} />
+          </dl>
+
+          {test.oneAtATime ? (
+            <Alert tone="info" className="mt-4">
+              <p>{t('testNoBackNotice')}</p>
+            </Alert>
+          ) : null}
 
           <div className="mt-8">
             {level > 0 ? (
@@ -226,28 +267,88 @@ export default async function ExamPage({
   );
 }
 
-function Shell({
+/** One of the three facts above the start button: a big value, a small label. */
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border-border bg-surface-sunken rounded-[var(--radius-sm)] border px-4 py-3">
+      <dt className="text-ink-muted text-xs">{label}</dt>
+      <dd className="font-heading mt-1 text-lg tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+/**
+ * The attempt that has been graded, as one card.
+ *
+ * The score, the date and the state used to be a heading, a very large
+ * number and an alert spread down the page, which read as three unrelated
+ * things. One card says all of it at a glance.
+ */
+function ResultCard({
+  date,
+  score,
+  status,
+  badge,
+  sentence,
+  attemptLabel,
+  scoreLabel,
+}: {
+  date: string | null;
+  score: number;
+  status: 'passed' | 'failed' | 'review' | 'annulled';
+  badge: string;
+  sentence: string;
+  attemptLabel: string;
+  scoreLabel: string;
+}) {
+  const tones = {
+    passed: 'border-success bg-success-soft text-ink',
+    failed: 'border-warning bg-warning-soft text-ink',
+    review: 'border-border-control bg-surface-sunken text-ink-body',
+    annulled: 'border-border-control bg-surface-sunken text-ink-body',
+  } as const;
+
+  return (
+    <section
+      className="border-border bg-surface rounded-[var(--radius-lg)] border p-6"
+      role="status"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl">{scoreLabel}</h2>
+          {date ? <p className="text-ink-muted mt-1 text-xs">{`${attemptLabel} ${date}`}</p> : null}
+        </div>
+        <span
+          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${tones[status]}`}
+        >
+          {badge}
+        </span>
+      </div>
+      <p className="text-ink mt-4 text-3xl tabular-nums">{score}%</p>
+      <p className="text-ink-body mt-2 text-sm">{sentence}</p>
+    </section>
+  );
+}
+
+async function Shell({
   title,
-  trainingHref,
-  back,
+  backHref,
+  backLabel,
   children,
 }: {
   title: string;
-  trainingHref: string;
-  back: string;
+  backHref: string;
+  backLabel: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="section">
-      <div className="container-site">
-        <p className="text-small text-ink-muted">
-          <Link href={trainingHref} className="underline-offset-4 hover:underline">
-            {back}
-          </Link>
-        </p>
-        <PageHeading className="mt-2">{title}</PageHeading>
-        <div className="mt-8">{children}</div>
+    <LessonShell backHref={backHref} backLabel={backLabel}>
+      <div className="container-site py-10">
+        <div className="mx-auto max-w-[45rem]">
+          <h1 className="font-heading text-3xl">{title}</h1>
+          <div className="mt-8">{children}</div>
+        </div>
       </div>
-    </div>
+    </LessonShell>
   );
 }

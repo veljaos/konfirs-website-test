@@ -8,17 +8,23 @@ import { requestContext } from '@/lib/request-context';
 import { isSiteKey } from '@/lib/site';
 
 /**
- * Two routes carry their own chrome: the questionnaire and everything under
- * the sign-in. Both are pages with one job, both show the wordmark and no
- * navigation, and both lay out their own column, so the shell with its
- * header, announcement and footer would be in the way rather than around
- * them. They render `FocusShell` themselves.
+ * Routes that carry their own chrome: the questionnaire, everything under
+ * the sign-in, and a lesson or an exam. Each is a page with one job, each
+ * lays out its own column, and the shell with its header, announcement and
+ * footer would be in the way rather than around them. They render
+ * `FocusShell` or `LessonShell` themselves.
+ *
+ * A lesson is in the list for a reason of its own: somebody working
+ * through one is not browsing, and the marketing header was offering them
+ * the blog and a filled green button for the catalogue while they read.
  */
 const FOCUSED = [
   /^\/upitnik(?:\/|$)/,
   /^\/nalog\/prijava(?:\/|$)/,
   /^\/nalog\/registracija$/,
   /^\/nalog\/lozinka$/,
+  /^\/kursevi\/[^/]+\/[^/]+$/,
+  /^\/ispit\/[^/]+$/,
 ];
 
 /**

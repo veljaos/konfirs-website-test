@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
@@ -93,13 +93,21 @@ export function LessonBar({
   }, [mark, nextHref, previousHref, router]);
 
   return (
-    <div className="border-border bg-surface/95 fixed inset-x-0 bottom-0 z-50 border-t backdrop-blur-sm">
+    // The bar spans the lesson's own column on a desktop rather than the
+    // whole window, because that is where the lesson is; a full-width bar
+    // under a centred column reads as part of the page furniture rather
+    // than part of what is being read. The line above it is the ordinary
+    // divider: it used to be a dark green rule across the window.
+    <div
+      className="border-border bg-surface/95 fixed inset-x-0 bottom-0 z-50 border-t backdrop-blur-sm"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
       <div
         className="bg-accent h-0.5 transition-[width] duration-[var(--duration-touch)]"
         style={{ width: `${String(Math.max(0, Math.min(100, percent)))}%` }}
         aria-hidden
       />
-      <div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
+      <div className="container-site flex min-h-16 flex-nowrap items-center justify-between gap-3 py-2 lg:mx-auto lg:max-w-[46rem]">
         <div className="flex items-center gap-2">
           {previousHref ? (
             <Button asChild variant="secondary" size="sm">
@@ -119,20 +127,36 @@ export function LessonBar({
           <span className="tabular" data-numeric>
             {total}
           </span>
-          <span className="text-ink-muted ms-3 hidden lg:inline">{labels.shortcuts}</span>
+          {/* The keys, as keys: a reader scanning the bar sees three
+              things to press, not a sentence to read. */}
+          <span className="text-ink-muted ms-3 hidden items-center gap-1 lg:inline-flex">
+            <Key>←</Key>
+            <Key>→</Key>
+            <Key>M</Key>
+          </span>
         </p>
 
         <div className="flex items-center gap-2">
+          {/* Two states that look like two states: a light green pill with
+              a tick when it is done, an outline button when it is not. It
+              used to be the same grey button either way, so the only thing
+              that said whether a lesson was finished was the word on it. */}
           {canMark ? (
-            <Button
+            <button
               type="button"
-              variant={marked ? 'ghost' : 'secondary'}
-              size="sm"
               disabled={marked || saving}
               onClick={mark}
+              aria-pressed={marked}
+              className={cn(
+                'inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-sm font-medium transition-colors',
+                marked
+                  ? 'border-success bg-success-soft text-ink'
+                  : 'border-border-control text-ink-body hover:border-accent',
+              )}
             >
-              {marked ? labels.marked : labels.markDone}
-            </Button>
+              {marked ? <Check aria-hidden strokeWidth={2} className="size-4" /> : null}
+              <span>{marked ? labels.marked : labels.markDone}</span>
+            </button>
           ) : null}
           {nextHref ? (
             <Button asChild size="sm" className={cn(marked && 'animate-none')}>
@@ -145,5 +169,14 @@ export function LessonBar({
         </div>
       </div>
     </div>
+  );
+}
+
+/** One key of the keyboard, drawn as one. */
+function Key({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="border-border-control bg-surface-sunken text-ink-muted inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border px-1 font-sans text-[11px]">
+      {children}
+    </kbd>
   );
 }
