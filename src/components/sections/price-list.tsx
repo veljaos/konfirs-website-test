@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { InView } from '@/components/motion/in-view';
+import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Action } from './action';
 import { Section, SectionHeading, SectionNote } from './section';
@@ -10,12 +11,17 @@ import type { LinkLike } from './types';
 export interface PricePlan {
   key: string;
   name: string;
+  /** One line under the name: who the package is for. */
+  description?: string | null;
   price?: string | null;
   per?: string | null;
   note?: string | null;
   features?: string[];
   cta?: LinkLike | null;
+  /** The recommended package: a filled button and a badge. One at most. */
   highlight?: boolean | null;
+  /** What the badge says. Written in the admin, not here. */
+  badge?: string | null;
 }
 
 export type PlanState = 'included' | 'available' | 'no';
@@ -70,6 +76,8 @@ export function PriceList({
     included: string;
     available: string;
     no: string;
+    /** Read in place of a column of "Na upit" repeated for every add-on. */
+    addOnsOnRequest: string;
   };
 }) {
   if (!plans.length) return null;
@@ -77,6 +85,9 @@ export function PriceList({
   const priceOf = (value?: string | null) =>
     !value || isPlaceholder(value) ? labels.onRequest : value;
   const open = (value?: string | null) => !value || isPlaceholder(value);
+  // Whether a single add-on has a price yet. While none has, the column is
+  // not drawn at all.
+  const anyExtraPriced = (extras?.items ?? []).some((item) => !open(item.price));
 
   return (
     <Section anchor={anchor}>
@@ -96,7 +107,20 @@ export function PriceList({
             raised={Boolean(plan.highlight)}
             className={cn('flex flex-col gap-4', plan.highlight && 'border-accent border-2')}
           >
+            {/*
+             * One recommended package, marked once: a badge, and the only
+             * filled button in the row. Three filled buttons side by side
+             * ask somebody to choose between three identical things.
+             */}
+            {plan.highlight && plan.badge ? (
+              <p>
+                <Badge tone="accent">{plan.badge}</Badge>
+              </p>
+            ) : null}
             <h3 className="text-h3 font-heading text-ink font-semibold">{plan.name}</h3>
+            {plan.description ? (
+              <p className="text-small text-ink-body -mt-2">{plan.description}</p>
+            ) : null}
             <p className="flex flex-wrap items-baseline gap-2">
               <span
                 className={cn(
@@ -114,14 +138,28 @@ export function PriceList({
             {plan.features?.length ? (
               <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                 {plan.features.map((text, index) => (
-                  <li key={`${plan.key}-${String(index)}`} className="text-small text-ink-body">
+                  <li
+                    key={`${plan.key}-${String(index)}`}
+                    className="text-small text-ink-body flex items-start gap-2"
+                  >
+                    <Check
+                      aria-hidden
+                      strokeWidth={2}
+                      className="text-accent-text mt-0.5 size-4 shrink-0"
+                    />
                     {text}
                   </li>
                 ))}
               </ul>
             ) : null}
             {plan.note ? <p className="text-caption text-ink-muted">{plan.note}</p> : null}
-            <Action cta={plan.cta} className="mt-auto" block arrow={false} />
+            <Action
+              cta={plan.cta}
+              variant={plan.highlight ? 'primary' : 'secondary'}
+              className="mt-auto"
+              block
+              arrow={false}
+            />
           </Card>
         ))}
       </InView>
@@ -131,7 +169,58 @@ export function PriceList({
           {extras.heading ? (
             <h3 className="text-h3 font-heading text-ink mb-5 font-semibold">{extras.heading}</h3>
           ) : null}
-          <div className="border-border overflow-x-auto rounded-[var(--radius-lg)] border">
+
+          {/*
+           * A column of "Na upit" repeated eight times says nothing. While
+           * no add-on has a price, the column goes away and one sentence
+           * above the table says what everybody would otherwise read eight
+           * times over.
+           */}
+          {!anyExtraPriced ? (
+            <p className="text-ink-body measure mb-5">{labels.addOnsOnRequest}</p>
+          ) : null}
+
+          {/*
+           * On a phone a five-column table is a table nobody can read, so
+           * each add-on becomes its own small card with one line per
+           * package. From `md` it is the table it always was.
+           */}
+          <ul className="flex flex-col gap-3 md:hidden">
+            {extras.items.map((item) => (
+              <li
+                key={`card-${item.key}`}
+                className="border-border rounded-[var(--radius-lg)] border p-4"
+              >
+                <p className="font-medium">{item.label}</p>
+                {anyExtraPriced ? (
+                  <p className="text-small text-ink-body mt-1">{priceOf(item.price)}</p>
+                ) : null}
+                <dl className="mt-3 flex flex-col gap-1">
+                  {plans.map((plan) => {
+                    const state =
+                      item.availability?.find((entry) => entry.plan === plan.key)?.state ?? 'no';
+                    return (
+                      <div
+                        key={`card-${item.key}-${plan.key}`}
+                        className="flex justify-between gap-3"
+                      >
+                        <dt className="text-small text-ink-muted">{plan.name}</dt>
+                        <dd className="text-small">
+                          {state === 'included'
+                            ? labels.included
+                            : state === 'available'
+                              ? labels.available
+                              : labels.no}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          <div className="border-border hidden overflow-x-auto rounded-[var(--radius-lg)] border md:block">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{extras.heading ?? labels.addOn}</caption>
               <thead>
@@ -148,9 +237,14 @@ export function PriceList({
                       {plan.name}
                     </th>
                   ))}
-                  <th scope="col" className="text-small text-ink px-4 py-3 text-end font-semibold">
-                    {labels.price}
-                  </th>
+                  {anyExtraPriced ? (
+                    <th
+                      scope="col"
+                      className="text-small text-ink px-4 py-3 text-end font-semibold"
+                    >
+                      {labels.price}
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody>
@@ -186,12 +280,14 @@ export function PriceList({
                         </td>
                       );
                     })}
-                    <td
-                      className="text-small text-ink px-4 py-3 text-end font-medium"
-                      data-placeholder={open(item.price) ? 'price' : undefined}
-                    >
-                      {priceOf(item.price)}
-                    </td>
+                    {anyExtraPriced ? (
+                      <td
+                        className="text-small text-ink px-4 py-3 text-end font-medium"
+                        data-placeholder={open(item.price) ? 'price' : undefined}
+                      >
+                        {priceOf(item.price)}
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>

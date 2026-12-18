@@ -619,7 +619,18 @@ export interface Page {
                  */
                 href?: string | null;
               };
+              /**
+               * Jedna rečenica ispod naziva: za koga je paket.
+               */
+              description?: string | null;
+              /**
+               * Preporučeni paket. Samo on ima puno dugme i oznaku; tri puna dugmeta jedno pored drugog ne govore ništa.
+               */
               highlight?: boolean | null;
+              /**
+               * Šta piše na oznaci, na primer „Najčešći izbor”.
+               */
+              badge?: string | null;
               id?: string | null;
             }[];
             extras?: {
@@ -4807,7 +4818,9 @@ export interface PagesSelect<T extends boolean = true> {
                           label?: T;
                           href?: T;
                         };
+                    description?: T;
                     highlight?: T;
+                    badge?: T;
                     id?: T;
                   };
               extras?:

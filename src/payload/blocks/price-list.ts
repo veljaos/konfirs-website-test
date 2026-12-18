@@ -54,7 +54,30 @@ export const PriceListBlock: Block = {
           fields: [{ name: 'text', type: 'text', localized: true, required: true }],
         },
         ctaField('cta', 'Dugme'),
-        { name: 'highlight', type: 'checkbox', defaultValue: false },
+        {
+          name: 'description',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Jedna rečenica ispod naziva: za koga je paket.' },
+        },
+        {
+          name: 'highlight',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Preporučeni paket. Samo on ima puno dugme i oznaku; tri puna dugmeta jedno pored drugog ne govore ništa.',
+          },
+        },
+        {
+          name: 'badge',
+          type: 'text',
+          localized: true,
+          admin: {
+            condition: (_d, siblings) => siblings?.highlight === true,
+            description: 'Šta piše na oznaci, na primer „Najčešći izbor”.',
+          },
+        },
       ],
     },
     {

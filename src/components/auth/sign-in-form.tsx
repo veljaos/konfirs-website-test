@@ -6,13 +6,14 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { signIn } from '@/lib/auth/actions';
 import { AuthForm } from './auth-form';
+import { PasswordField } from './password-field';
 
 /** Email and password. Nothing is signed in until the code after it. */
 export function SignInForm({ next, forgotHref }: { next?: string; forgotHref?: string }) {
   const t = useTranslations('auth');
 
   return (
-    <AuthForm action={signIn} submitLabel={t('continue')} block>
+    <AuthForm action={signIn} submitLabel={t('signIn')} block>
       {({ error }) => (
         <>
           {next ? <input type="hidden" name="next" value={next} /> : null}
@@ -42,7 +43,12 @@ export function SignInForm({ next, forgotHref }: { next?: string; forgotHref?: s
             }
           >
             {(props) => (
-              <Input {...props} name="password" type="password" autoComplete="current-password" />
+              <PasswordField
+                {...props}
+                name="password"
+                show={t('showPassword')}
+                hide={t('hidePassword')}
+              />
             )}
           </Field>
         </>

@@ -47,3 +47,67 @@ export function cohortHasRoom(limit: number | null | undefined, enrolled: number
   if (!Number.isFinite(limit) || limit <= 0) return true;
   return enrolled < limit;
 }
+
+/**
+ * A pasted list of addresses, turned into the invitations that can be sent.
+ *
+ * Somebody with eight people to invite has their addresses in a column in a
+ * spreadsheet or in a line in an e-mail, separated by commas, spaces or new
+ * lines. Typing them one at a time into one field is the part of this job
+ * that makes people put it off, so the field takes the lot.
+ *
+ * What comes back says exactly what will happen: which addresses will be
+ * invited, which were written twice, which are not addresses at all, and
+ * which are past the number of seats that were bought. Nothing is silently
+ * dropped, because an invitation that never went is worse than an error.
+ */
+export interface SeatInvitations {
+  /** In the order they were written, de-duplicated, within the free seats. */
+  invite: string[];
+  /** Written more than once, or already holding a seat on this order. */
+  duplicates: string[];
+  /** Not an e-mail address. */
+  invalid: string[];
+  /** Real and new, but there are no seats left for them. */
+  overflow: string[];
+}
+
+/** Good enough to be worth sending to: a name, an at, a dotted domain. */
+function looksLikeAnAddress(value: string): boolean {
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value);
+}
+
+export function parseInvitations(
+  pasted: string,
+  options: { freeSeats: number; taken?: readonly string[] },
+): SeatInvitations {
+  const taken = new Set((options.taken ?? []).map((address) => address.trim().toLowerCase()));
+  const seen = new Set<string>();
+
+  const invite: string[] = [];
+  const duplicates: string[] = [];
+  const invalid: string[] = [];
+  const overflow: string[] = [];
+
+  for (const raw of pasted.split(/[\s,;]+/)) {
+    const address = raw.trim().replace(/^[<"']+|[>"',.]+$/g, '');
+    if (!address) continue;
+
+    if (!looksLikeAnAddress(address)) {
+      invalid.push(address);
+      continue;
+    }
+
+    const key = address.toLowerCase();
+    if (seen.has(key) || taken.has(key)) {
+      duplicates.push(address);
+      continue;
+    }
+    seen.add(key);
+
+    if (invite.length < Math.max(0, options.freeSeats)) invite.push(address);
+    else overflow.push(address);
+  }
+
+  return { invite, duplicates, invalid, overflow };
+}

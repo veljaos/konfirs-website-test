@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { startAuthentication } from '@simplewebauthn/browser';
+import { KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 /**
@@ -83,8 +84,25 @@ export function PasskeySignIn({ next }: { next?: string }) {
   if (!supported) return null;
 
   return (
-    <div className="mt-4 flex flex-col gap-2">
-      <Button type="button" variant="secondary" disabled={busy} onClick={() => void signIn(false)}>
+    <div className="mt-6 flex flex-col gap-3">
+      {/*
+       * A divider with a word in it, because two buttons one above the
+       * other read as a first choice and a second, and these are two ways
+       * of doing the same thing.
+       */}
+      <p className="text-ink-muted flex items-center gap-3 text-xs">
+        <span aria-hidden className="bg-border h-px flex-1" />
+        {t('orPasskey')}
+        <span aria-hidden className="bg-border h-px flex-1" />
+      </p>
+      <Button
+        type="button"
+        variant="secondary"
+        block
+        disabled={busy}
+        onClick={() => void signIn(false)}
+      >
+        <KeyRound aria-hidden strokeWidth={1.5} className="size-4" />
         {t('passkeySignIn')}
       </Button>
       {error ? <p className="text-small text-danger-text">{error}</p> : null}

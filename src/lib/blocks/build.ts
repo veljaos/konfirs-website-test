@@ -190,9 +190,11 @@ export function priceList(input: {
     price?: string;
     per?: string;
     note?: string;
+    description?: string;
     features?: string[];
     cta?: Link;
     highlight?: boolean;
+    badge?: string;
   }[];
   extras?: {
     heading?: string;

@@ -133,8 +133,27 @@
     text-underline-offset: 0.2em;
   }
 
-  /* Numbers line up in every table, calculator and statistic. */
+  /*
+   * Numbers that are compared, aligned or updated line up.
+   *
+   * Proportional digits are right in a sentence and wrong everywhere a
+   * number is read against another one: a column of amounts, a result that
+   * changes as somebody types, a PIB beside a matični broj, a percentage
+   * ticking up. The rule is here, once, rather than a class remembered on
+   * each of forty components.
+   *
+   * `dl` covers the key-and-value lists the invoices, the pro forma, the
+   * verification page and the account screens are built from; the numeric
+   * inputs cover a calculator's own field, where the figure being typed is
+   * compared with the one printed beside it.
+   */
   table,
+  dl,
+  output,
+  time,
+  input[type='number'],
+  input[inputmode='numeric'],
+  input[inputmode='decimal'],
   [data-numeric],
   .tabular {
     font-variant-numeric: tabular-nums;

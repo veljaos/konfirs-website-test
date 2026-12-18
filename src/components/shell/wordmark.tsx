@@ -105,15 +105,31 @@ export function LiroLockup({
    * what the application itself carries. It is not how the name is written
    * in a sentence or in a header, which is what this is.
    */
+  /*
+   * The mark is in front of the words now. Round seven's review asked for
+   * the drawn mark in the header and the footer, where there was only type;
+   * setting "Liro" from the drawn wordmark and "Business Apps" in type
+   * beside it is the two-faces problem above, so the icon stands in front
+   * of all three words instead. The icon is the mark, the words are the
+   * name, and neither is pretending to be the other.
+   */
   return (
     <span
       className={cn(
-        'font-liro inline-flex items-baseline leading-none font-medium whitespace-nowrap',
+        'font-liro inline-flex items-center gap-2 leading-none font-medium whitespace-nowrap',
         white ? 'text-white' : 'text-[#0078D4]',
         className,
       )}
       style={{ fontSize: Math.round(height * 0.82) }}
     >
+      <img
+        src="/brand/liro-icon.svg"
+        alt=""
+        width={height}
+        height={height}
+        style={{ height, width: height }}
+        className="shrink-0"
+      />
       Liro Business Apps
     </span>
   );

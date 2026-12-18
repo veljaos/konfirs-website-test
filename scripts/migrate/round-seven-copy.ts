@@ -57,6 +57,56 @@ const CATALOGUE = {
   anchor: 'obuke',
 };
 
+/**
+ * The Liro price cards, as round seven's review asked for them.
+ *
+ * The sentence that said who a package is for sat under the features as a
+ * note, where it read as a footnote. It belongs under the name, which is
+ * where somebody looks when they are deciding. And the recommended package
+ * says so on a badge, rather than being the only one with a filled button
+ * and no explanation of why.
+ */
+async function liroPlans(payload: Payload): Promise<void> {
+  const pages = await payload.find({
+    collection: 'pages',
+    where: { site: { equals: 'liro' } },
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  });
+
+  for (const page of pages.docs as unknown as Record<string, unknown>[]) {
+    const blocks = Array.isArray(page.blocks) ? (page.blocks as Record<string, unknown>[]) : [];
+    let changed = false;
+
+    for (const block of blocks) {
+      if (block.blockType !== 'priceList') continue;
+      const plans = Array.isArray(block.plans) ? (block.plans as Record<string, unknown>[]) : [];
+      for (const plan of plans) {
+        if (typeof plan.note === 'string' && plan.note && !plan.description) {
+          plan.description = plan.note;
+          plan.note = null;
+          changed = true;
+        }
+        if (plan.highlight === true && !plan.badge) {
+          plan.badge = 'Najčešći izbor';
+          changed = true;
+        }
+      }
+    }
+
+    if (!changed) continue;
+    await payload.update({
+      collection: 'pages',
+      id: page.id as string | number,
+      data: { blocks } as never,
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+    console.log(`  ${String(page.slug)}: opis paketa je ispod naziva, preporuka nosi oznaku`);
+  }
+}
+
 export async function roundSevenCopy(payload: Payload): Promise<void> {
   const pages = await payload.find({
     collection: 'pages',
@@ -100,4 +150,46 @@ export async function roundSevenCopy(payload: Payload): Promise<void> {
       }${home && !hasCatalogue ? 'katalog je dodat ispod heroja' : ''}`,
     );
   }
+
+  await liroPlans(payload);
+  await liroPricingHero(payload);
+}
+
+/**
+ * The pricing page's hero, shortened so the cards are on the first screen.
+ *
+ * "Cenovnik" was the page's title, the hero's eyebrow and the section's
+ * eyebrow, one under the other, and the hero's own button offered the same
+ * thing each card offers. Both go, and the lead takes the one sentence the
+ * reassurance line was carrying.
+ */
+async function liroPricingHero(payload: Payload): Promise<void> {
+  const pages = await payload.find({
+    collection: 'pages',
+    where: { and: [{ site: { equals: 'liro' } }, { slug: { equals: 'cenovnik' } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const page = pages.docs[0] as unknown as Record<string, unknown> | undefined;
+  if (!page) return;
+
+  const blocks = Array.isArray(page.blocks) ? (page.blocks as Record<string, unknown>[]) : [];
+  const hero = blocks.find((block) => block.blockType === 'heroBand');
+  if (!hero || (!hero.label && !hero.primaryCta)) return;
+
+  hero.label = null;
+  hero.primaryCta = {};
+  hero.lead =
+    'Jedna cena po firmi, sa dva korisnika. Knjigovođa pristupa bez naknade, u svakom planu.';
+  hero.reassurance = null;
+
+  await payload.update({
+    collection: 'pages',
+    id: page.id as string | number,
+    data: { blocks } as never,
+    overrideAccess: true,
+    context: { skipRevalidate: true },
+  });
+  console.log('  cenovnik: heroj je kraći, bez ponovljenog naslova i bez dugmeta');
 }

@@ -4,9 +4,11 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { ArrowRight, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
 import { currentViewer } from '@/lib/auth/viewer';
+import { countSeats } from '@/lib/academy/seats';
 import {
   certificatesOf,
   courseOrdersOf,
@@ -14,6 +16,7 @@ import {
   enrolmentsOf,
   liveSessionsOf,
   resumeLesson,
+  seatsOfOrder,
 } from '@/lib/academy/data';
 import { academySettings } from '@/lib/academy/settings';
 import { linkedInAddUrl } from '@/lib/academy/linkedin';
@@ -68,6 +71,16 @@ export default async function MyTrainingsPage({
   const isFinished = (row: { id?: unknown; status?: unknown }) =>
     row.status === 'completed' || withDocument.has(String(row.id));
 
+  // How many seats each order has handed out, so a row can say it rather
+  // than making somebody open the seat page to find out.
+  const seatsByOrder = new Map<string, { bought: number; free: number }>();
+  for (const order of orders) {
+    if (order.status !== 'paid') continue;
+    const rows = await seatsOfOrder(order.id as string | number);
+    const counted = countSeats(rows.map((row) => ({ status: row.status as never })));
+    seatsByOrder.set(String(order.id), { bought: counted.bought, free: counted.free });
+  }
+
   // Which finished trainings already have a Potvrda asked for, so the button
   // is replaced by what is happening rather than offered a second time.
   const askedFor = new Set(
@@ -121,7 +134,18 @@ export default async function MyTrainingsPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading size="app">{t('myTrainings')}</PageHeading>
+        {/* The way back to the catalogue, beside the heading: the page a
+            learner wants after this one is usually the next training. */}
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <PageHeading size="app">{t('myTrainings')}</PageHeading>
+          <Link
+            href={localePath('/kursevi', locale)}
+            className="text-accent-text inline-flex items-center gap-1 text-sm font-medium hover:underline"
+          >
+            {t('seeAllTrainings')}
+            <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
+          </Link>
+        </div>
 
         {resume && resumeCourse ? (
           <section className="border-accent bg-accent-soft mt-8 rounded-[var(--radius-lg)] border p-6">
@@ -168,6 +192,7 @@ export default async function MyTrainingsPage({
                     progress: t('progress'),
                     done: t('finishedOn'),
                     open: t('open'),
+                    carryOn: t('resumeAction'),
                     upcoming: t('upcomingSessions'),
                   }}
                   sessions={sessionsByCourse.get(String(refId(row.course))) ?? []}
@@ -192,6 +217,7 @@ export default async function MyTrainingsPage({
                     progress: t('progress'),
                     done: t('finishedOn'),
                     open: t('open'),
+                    carryOn: t('resumeAction'),
                     upcoming: t('upcomingSessions'),
                   }}
                   sessions={[]}
@@ -226,24 +252,44 @@ export default async function MyTrainingsPage({
                   unknown
                 > | null;
                 const paid = order.status === 'paid';
+                const seats = seatsByOrder.get(String(order.id));
+                const free = seats?.free ?? 0;
                 return (
                   <li
                     key={String(order.id)}
-                    className="border-border flex flex-wrap items-center justify-between gap-3 rounded-sm border p-4"
+                    className="border-border flex flex-col gap-3 rounded-[var(--radius-lg)] border p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium">{String(course?.title ?? '')}</p>
                       <p className="text-small text-ink-body mt-1">
                         {String(order.proformaNumber ?? '')} ·{' '}
                         {t('seatsBought', { count: Number(order.seats ?? 1) })} ·{' '}
                         {paid ? t('orderPaid') : t('orderWaiting')}
                       </p>
+                      {/*
+                       * How many seats are still nobody's, as a badge: a
+                       * warning tint while somebody has to act, green when
+                       * every seat is somebody's.
+                       */}
+                      {seats ? (
+                        <p className="mt-2">
+                          {free > 0 ? (
+                            <Badge tone="warning">
+                              {t('seatsAssigned', { taken: seats.bought - free, of: seats.bought })}
+                            </Badge>
+                          ) : (
+                            <Badge tone="success">{t('seatsAllAssigned')}</Badge>
+                          )}
+                        </p>
+                      ) : null}
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                      {/* Handing seats out is the thing to do here; the pro
+                          forma is the thing to look at. */}
                       {paid ? (
-                        <Button asChild variant="secondary" size="sm">
+                        <Button asChild size="sm">
                           <Link href={localePath(`/nalog/obuke/mesta/${String(order.id)}`, locale)}>
-                            {t('seatManager')}
+                            {t('assignSeats')}
                           </Link>
                         </Button>
                       ) : null}
@@ -268,58 +314,82 @@ export default async function MyTrainingsPage({
         ) : null}
 
         <section className="mt-10">
-          <h2 className="text-2xl">{t('myDocuments')}</h2>
+          <h2 className="font-heading text-xl">{t('myDocuments')}</h2>
           {documents.length ? (
             <ul className="mt-4 flex flex-col gap-3">
               {documents.map((document) => {
                 const number = String(document.number ?? '');
                 const verifyUrl = `${siteOrigin('akademija')}/provera/${number}`;
                 const revoked = document.status === 'revoked';
+                // Only a Sertifikat carries an Open Badge, so only a
+                // Sertifikat can be added to a LinkedIn profile. A Potvrda
+                // is a letter about a fact; LinkedIn has nowhere to put it.
+                const sertifikat = document.kind === 'sertifikat';
                 return (
                   <li
                     key={number}
-                    className="border-border flex flex-wrap items-center justify-between gap-3 rounded-sm border p-4"
+                    className="border-border flex flex-col gap-3 rounded-[var(--radius-lg)] border p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div>
-                      <p className="font-medium">
-                        {String(document.courseTitle ?? '')}{' '}
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-2">
+                        <Badge>{sertifikat ? t('docKindSertifikat') : t('docKindPotvrda')}</Badge>
                         {revoked ? <Badge tone="danger">{t('revoked')}</Badge> : null}
                       </p>
+                      <p className="mt-2 font-medium">{String(document.courseTitle ?? '')}</p>
                       <p className="text-small text-ink-body mt-1">
-                        {number} ·{' '}
+                        {number}
                         {document.issuedAt
-                          ? t('issuedOn', {
-                              date: formatDate(String(document.issuedAt), locale),
-                            })
+                          ? ` · ${t('issuedOn', { date: formatDate(String(document.issuedAt), locale) })}`
                           : ''}
                       </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+
+                    {/*
+                     * One main action, the PDF, and the rest beside it. On a
+                     * phone the PDF is full width and the two quieter ones
+                     * share the row under it.
+                     */}
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                       {!revoked ? (
-                        <Button asChild variant="secondary" size="sm">
-                          <a href={`/api/akademija/dokument/${number}`}>{t('download')}</a>
-                        </Button>
-                      ) : null}
-                      <Button asChild variant="secondary" size="sm">
-                        <a href={verifyUrl}>{t('verify')}</a>
-                      </Button>
-                      {!revoked ? (
-                        <Button asChild variant="secondary" size="sm">
-                          <a
-                            href={linkedInAddUrl({
-                              name: String(document.courseTitle ?? ''),
-                              number,
-                              issuedAt: String(document.issuedAt ?? ''),
-                              verifyUrl,
-                              organisationId: settings.linkedinOrganisationId,
-                            })}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                          >
-                            {t('addToLinkedIn')}
+                        <Button asChild size="sm" className="w-full sm:w-auto">
+                          <a href={`/api/akademija/dokument/${number}`}>
+                            <Download aria-hidden strokeWidth={1.5} className="size-4" />
+                            {t('downloadPdf')}
                           </a>
                         </Button>
                       ) : null}
+                      <div className="flex gap-2">
+                        <Button
+                          asChild
+                          variant="secondary"
+                          size="sm"
+                          className="flex-1 sm:flex-none"
+                        >
+                          <a href={verifyUrl}>{t('verifyLink')}</a>
+                        </Button>
+                        {!revoked && sertifikat ? (
+                          <Button
+                            asChild
+                            variant="secondary"
+                            size="sm"
+                            className="flex-1 sm:flex-none"
+                          >
+                            <a
+                              href={linkedInAddUrl({
+                                name: String(document.courseTitle ?? ''),
+                                number,
+                                issuedAt: String(document.issuedAt ?? ''),
+                                verifyUrl,
+                                organisationId: settings.linkedinOrganisationId,
+                              })}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                            >
+                              {t('addToLinkedIn')}
+                            </a>
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                   </li>
                 );
@@ -410,7 +480,7 @@ function EnrolmentRow({
 }: {
   row: Record<string, unknown> & { id: string | number };
   locale: string;
-  labels: { progress: string; open: string; upcoming: string; done: string };
+  labels: { progress: string; open: string; carryOn: string; upcoming: string; done: string };
   sessions: Record<string, unknown>[];
   now: number;
   /** The caller may know it is finished even when the row does not say so. */
@@ -435,14 +505,23 @@ function EnrolmentRow({
   });
 
   return (
-    <li className="border-border rounded-lg border p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    /*
+     * On a phone everything about the training is read first and every
+     * button sits in one row under it; from `sm` the buttons move to the
+     * right of the text, as they were.
+     */
+    <li className="border-border rounded-[var(--radius-lg)] border p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="font-medium">{String(course?.title ?? '')}</p>
           {done ? (
-            <p className="text-small text-ink-body mt-3">
-              {labels.done}
-              {doneOn ? ` · ${formatDate(doneOn, locale as never)}` : ''}
+            <p className="mt-3 flex flex-wrap items-center gap-2">
+              <Badge tone="success">{labels.done}</Badge>
+              {doneOn ? (
+                <span className="text-small text-ink-body">
+                  {formatDate(doneOn, locale as never)}
+                </span>
+              ) : null}
             </p>
           ) : (
             <div className="mt-3 flex items-center gap-3">
@@ -460,8 +539,15 @@ function EnrolmentRow({
             </div>
           )}
         </div>
-        <Button asChild size="sm">
-          <Link href={localePath(`/kursevi/${slug}`, locale as never)}>{labels.open}</Link>
+        {/*
+         * Filled green is for the one thing to do next, which is carrying
+         * on with a training that is not finished. A finished one is opened
+         * to look at, so its button is an outline.
+         */}
+        <Button asChild size="sm" variant={done ? 'secondary' : 'primary'}>
+          <Link href={localePath(`/kursevi/${slug}`, locale as never)}>
+            {done ? labels.open : labels.carryOn}
+          </Link>
         </Button>
       </div>
 

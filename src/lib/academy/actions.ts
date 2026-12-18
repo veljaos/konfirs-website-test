@@ -14,6 +14,7 @@ import { requestContext } from '@/lib/request-context';
 import { siteOrigin } from '@/lib/site';
 import { calendarDay } from '@/lib/time/day';
 import { enrol, seatToken } from './enrol';
+import { parseInvitations } from './seats';
 import { enrolmentFor } from './data';
 import { coursePrice, orderable } from './pricing';
 import { countSeats } from './seats';
@@ -315,6 +316,100 @@ export async function inviteToSeat(_prev: AcademyState, formData: FormData): Pro
 
   revalidatePath(`/nalog/obuke/mesta/${String(parsed.data.order)}`);
   return { status: 'success', message: 'seatInvited' };
+}
+
+/**
+ * Offer every free seat at once, from a pasted list of addresses.
+ *
+ * One click for eight people, because the one-at-a-time form is the part of
+ * handing out seats that makes somebody put it off until next week. What
+ * comes back names every address that was invited, every one written twice,
+ * every one that is not an address and every one past the last free seat:
+ * nothing goes missing quietly.
+ */
+export async function inviteToSeats(
+  _prev: AcademyState,
+  formData: FormData,
+): Promise<AcademyState> {
+  const viewer = await currentViewer();
+  if (!viewer) return { status: 'error', message: 'signInFirst' };
+
+  const parsed = z
+    .object({ order: z.coerce.number().int().positive(), emails: z.string().min(1).max(10_000) })
+    .safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { status: 'error', errors: fieldErrors(parsed.error), message: 'checkTheForm' };
+  }
+
+  const payload = await payloadClient();
+  const order = (await payload
+    .findByID({ collection: 'orders', id: parsed.data.order, depth: 1, overrideAccess: true })
+    .catch(() => null)) as Record<string, unknown> | null;
+
+  if (!order || refId(order.user) !== viewer.id)
+    return { status: 'error', message: 'notYourOrder' };
+  if (order.status !== 'paid') return { status: 'error', message: 'orderNotPaid' };
+
+  const seats = await payload.find({
+    collection: 'courseSeats',
+    where: { order: { equals: parsed.data.order } },
+    limit: 500,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const rows = seats.docs as unknown as Record<string, unknown>[];
+  const free = rows.filter((row) => row.status === 'free');
+  const taken = rows
+    .filter((row) => row.status !== 'revoked' && typeof row.email === 'string')
+    .map((row) => String(row.email));
+
+  const plan = parseInvitations(parsed.data.emails, { freeSeats: free.length, taken });
+  if (!plan.invite.length) {
+    return {
+      status: 'error',
+      message: free.length ? 'noAddressesToInvite' : 'noFreeSeat',
+    };
+  }
+
+  const course = (typeof order.course === 'object' ? order.course : null) as Record<
+    string,
+    unknown
+  > | null;
+  const buyer = String(
+    (order.buyer as { name?: string } | null)?.name ?? viewer.name ?? 'Vaša firma',
+  );
+
+  for (const [index, email] of plan.invite.entries()) {
+    const seat = free[index];
+    if (!seat) break;
+    const token = seatToken();
+    await payload.update({
+      collection: 'courseSeats',
+      id: seat.id as number,
+      data: { email, status: 'invited', token, invitedAt: new Date().toISOString() } as never,
+      overrideAccess: true,
+    });
+
+    const message = seatInviteEmail({
+      title: String(course?.title ?? ''),
+      buyer,
+      url: `${siteOrigin('akademija')}/mesto/${token}`,
+    });
+    await deliver({ to: email, subject: message.subject, html: message.html, text: message.text });
+  }
+
+  revalidatePath(`/nalog/obuke/mesta/${String(parsed.data.order)}`);
+  return {
+    status: 'success',
+    message: 'seatsInvited',
+    // What happened to every address, so the page can say it in full.
+    data: {
+      invited: plan.invite,
+      duplicates: plan.duplicates,
+      invalid: plan.invalid,
+      overflow: plan.overflow,
+    },
+  };
 }
 
 /** Take a seat back, so it can be offered to somebody else. */

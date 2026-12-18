@@ -12,6 +12,7 @@ import * as migration_20261217_151358_round_six_academy from './20261217_151358_
 import * as migration_20261218_183246_round_seven from './20261218_183246_round_seven';
 import * as migration_20261218_184218_nav_covers from './20261218_184218_nav_covers';
 import * as migration_20261218_191242_programs from './20261218_191242_programs';
+import * as migration_20261218_192834_ux_round_seven from './20261218_192834_ux_round_seven';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261218_191242_programs.up,
     down: migration_20261218_191242_programs.down,
-    name: '20261218_191242_programs'
+    name: '20261218_191242_programs',
+  },
+  {
+    up: migration_20261218_192834_ux_round_seven.up,
+    down: migration_20261218_192834_ux_round_seven.down,
+    name: '20261218_192834_ux_round_seven'
   },
 ];

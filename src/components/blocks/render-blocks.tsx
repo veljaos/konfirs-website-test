@@ -338,6 +338,8 @@ async function RenderBlock({
             features: asTexts(entry.features),
             cta: link(entry.cta),
             highlight: entry.highlight === true,
+            description: asText(entry.description),
+            badge: asText(entry.badge),
           }))}
           extras={asExtras(block.extras)}
           note={asText(block.note)}
@@ -349,6 +351,7 @@ async function RenderBlock({
             included: t('prices.included'),
             available: t('prices.available'),
             no: t('prices.no'),
+            addOnsOnRequest: t('prices.addOnsOnRequest'),
           }}
         />
       );

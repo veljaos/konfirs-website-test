@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
 import { InviteSeatForm, RevokeSeatForm } from '@/components/academy/seat-forms';
 import { currentViewer } from '@/lib/auth/viewer';
@@ -70,35 +72,63 @@ export default async function SeatManagerPage({
     progressByUser.set(String(refId(row.user)), Number(row.progress ?? 0));
   }
 
-  const statusLabel = (status: string) =>
-    status === 'free'
-      ? t('seatStatusFree')
-      : status === 'invited'
-        ? t('seatStatusInvited')
-        : status === 'accepted'
-          ? t('seatStatusAccepted')
-          : t('seatStatusRevoked');
-
   return (
     <div className="section">
       <div className="container-site">
-        <div className="measure">
-          <PageHeading size="app">{t('seatManager')}</PageHeading>
-          <p className="mt-3 text-lg font-medium">{String(course?.title ?? '')}</p>
-          <p className="text-ink-body mt-3">{t('seatManagerLead')}</p>
-
-          <p className="text-small text-ink-body mt-6">
-            {t('seatsBought', { count: count.bought })} · {t('seatsFree', { count: count.free })} ·{' '}
-            {t('seatsInvited', { count: count.invited })} ·{' '}
-            {t('seatsTaken', { count: count.taken })}
+        <div className="max-w-[45rem]">
+          <p className="text-small">
+            <Link
+              href={localePath('/nalog/obuke', locale)}
+              className="text-ink-muted hover:text-accent-text underline-offset-4 hover:underline"
+            >
+              {t('backToMyTrainings')}
+            </Link>
           </p>
+          <PageHeading size="app" className="mt-2">
+            {t('seatManager')}
+          </PageHeading>
+          <p className="mt-2 text-lg font-medium">{String(course?.title ?? '')}</p>
+          {order.proformaNumber ? (
+            <p className="text-small text-ink-body mt-1">
+              {t('proformaNumber', { number: String(order.proformaNumber) })}
+            </p>
+          ) : null}
+          <p className="text-ink-body mt-4">{t('seatManagerLead')}</p>
 
-          {order.status === 'paid' ? (
+          {/* Four numbers, read at a glance, instead of one line of four
+              counts separated by dots. */}
+          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat label={t('seatsBoughtLabel')} value={count.bought} />
+            <Stat label={t('seatsFreeLabel')} value={count.free} />
+            <Stat label={t('seatsInvitedLabel')} value={count.invited} />
+            <Stat label={t('seatsTakenLabel')} value={count.taken} />
+          </dl>
+
+          {order.status !== 'paid' ? (
+            <p className="text-ink-body mt-8">{t('orderNotPaid')}</p>
+          ) : free ? (
             <div className="mt-8">
-              <InviteSeatForm orderId={orderId} disabled={!free} />
+              <InviteSeatForm orderId={orderId} disabled={false} freeSeats={count.free} />
             </div>
           ) : (
-            <p className="text-ink-body mt-8">{t('orderNotPaid')}</p>
+            /*
+             * Every seat is somebody's. A half-disabled form here reads as
+             * something broken; a sentence saying what is true, and the two
+             * ways forward, reads as an answer.
+             */
+            <div className="border-border bg-surface-sunken mt-8 rounded-[var(--radius-lg)] border p-5">
+              <p className="text-ink-body">{t('everySeatAssigned', { bought: count.bought })}</p>
+              <Button asChild variant="secondary" size="sm" className="mt-4">
+                <Link
+                  href={localePath(
+                    `/kupovina/${String((course as { slug?: string } | null)?.slug ?? '')}`,
+                    locale,
+                  )}
+                >
+                  {t('buyMoreSeats')}
+                </Link>
+              </Button>
+            </div>
           )}
 
           <ul className="mt-8 flex flex-col gap-3">
@@ -108,32 +138,42 @@ export default async function SeatManagerPage({
                 unknown
               > | null;
               const percent = learner ? (progressByUser.get(String(learner.id)) ?? 0) : null;
+              const status = String(seat.status ?? 'free');
+              const when = seat.acceptedAt ?? seat.invitedAt;
               return (
                 <li
                   key={String(seat.id)}
-                  className="border-border flex flex-wrap items-center justify-between gap-3 rounded-sm border p-4"
+                  className="border-border flex flex-col gap-3 rounded-[var(--radius-lg)] border p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium">
-                      {typeof seat.email === 'string' && seat.email
-                        ? seat.email
-                        : t('seatStatusFree')}
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">
+                        {typeof seat.email === 'string' && seat.email
+                          ? seat.email
+                          : t('seatStatusFree')}
+                      </span>
+                      {/* The state is the badge, and nowhere else: it used to
+                          be repeated in the line under it as well. */}
+                      {status === 'invited' ? (
+                        <Badge tone="warning">{t('seatStatusInvited')}</Badge>
+                      ) : null}
+                      {status === 'accepted' ? (
+                        <Badge tone="success">{t('seatStatusAccepted')}</Badge>
+                      ) : null}
                     </p>
-                    <p className="text-small text-ink-body mt-1">
-                      {statusLabel(String(seat.status ?? 'free'))}
-                      {seat.acceptedAt
-                        ? ` · ${formatDate(String(seat.acceptedAt), locale)}`
-                        : seat.invitedAt
-                          ? ` · ${formatDate(String(seat.invitedAt), locale)}`
-                          : ''}
-                      {percent !== null ? ` · ${t('progress')} ${String(percent)}%` : ''}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {seat.status === 'accepted' ? (
-                      <Badge tone="success">{t('seatStatusAccepted')}</Badge>
+                    {when ? (
+                      <p className="text-small text-ink-body mt-1">
+                        {formatDate(String(when), locale)}
+                      </p>
                     ) : null}
-                    {seat.status === 'invited' ? <RevokeSeatForm seatId={Number(seat.id)} /> : null}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {percent !== null ? (
+                      <span className="text-small text-ink-body tabular-nums">
+                        {t('progress')} {percent}%
+                      </span>
+                    ) : null}
+                    {status === 'invited' ? <RevokeSeatForm seatId={Number(seat.id)} /> : null}
                   </div>
                 </li>
               );
@@ -147,4 +187,14 @@ export default async function SeatManagerPage({
 
 export async function generateMetadata(): Promise<Metadata> {
   return { robots: { index: false, follow: false } };
+}
+
+/** One of the four counts at the top: a number, and what it counts. */
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="border-border bg-surface-sunken rounded-[var(--radius-sm)] border px-4 py-3">
+      <dt className="text-ink-muted text-xs">{label}</dt>
+      <dd className="font-heading mt-1 text-lg tabular-nums">{value}</dd>
+    </div>
+  );
 }

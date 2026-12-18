@@ -68,7 +68,7 @@ const prices = () =>
         key: 'regular',
         name: 'Regular',
         per: 'RSD mesečno',
-        note: 'Za firmu koja hoće fakture, plaćanja i dokumente na jednom mestu.',
+        description: 'Za firmu koja hoće fakture, plaćanja i dokumente na jednom mestu.',
         features: ['Fakture i plaćanja', 'Dokumenti i e-potpis', 'Knjigovođa besplatno'],
         cta: { label: 'Isprobajte demo', href: DEMO },
       },
@@ -76,16 +76,17 @@ const prices = () =>
         key: 'pro',
         name: 'Pro',
         per: 'RSD mesečno',
-        note: 'Kad se zapošljava, prodaje na kasi i prati mesec po brojevima.',
+        description: 'Kad se zapošljava, prodaje na kasi i prati mesec po brojevima.',
         features: ['Sve iz paketa Regular', 'Zarade i kasa', 'Izveštaji iz Konfirs Insights'],
         cta: { label: 'Isprobajte demo', href: DEMO },
         highlight: true,
+        badge: 'Najčešći izbor',
       },
       {
         key: 'enterprise',
         name: 'Enterprise',
         per: 'po dogovoru',
-        note: 'Više firmi, više lokacija, i veze sa programima koje već koristite.',
+        description: 'Više firmi, više lokacija, i veze sa programima koje već koristite.',
         features: ['Sve iz paketa Pro', 'Više firmi u jednom nalogu', 'Integracije i podrška'],
         cta: { label: 'Pošaljite upit', href: DEMO },
       },
@@ -155,7 +156,7 @@ const pricesEn = () =>
         key: 'regular',
         name: 'Regular',
         per: 'RSD per month',
-        note: 'For a company that wants invoices, payments and documents in one place.',
+        description: 'For a company that wants invoices, payments and documents in one place.',
         features: [
           'Invoices and payments',
           'Documents and the e-signature',
@@ -167,7 +168,7 @@ const pricesEn = () =>
         key: 'pro',
         name: 'Pro',
         per: 'RSD per month',
-        note: 'Once you hire staff, sell at a till and follow the month by its numbers.',
+        description: 'Once you hire staff, sell at a till and follow the month by its numbers.',
         features: [
           'Everything in Regular',
           'Payroll and the till',
@@ -175,12 +176,14 @@ const pricesEn = () =>
         ],
         cta: { label: 'Try the demo', href: DEMO },
         highlight: true,
+        badge: 'Most popular',
       },
       {
         key: 'enterprise',
         name: 'Enterprise',
         per: 'by agreement',
-        note: 'Several companies, several locations, and links to the programs you already run.',
+        description:
+          'Several companies, several locations, and links to the programs you already run.',
         features: [
           'Everything in Pro',
           'Several companies in one account',
@@ -584,11 +587,8 @@ export const liroPages: PageBuilder = (refs) => [
       },
       blocks: [
         heroBand({
-          label: 'Pricing',
           heading: 'Your accountant does not pay for access.',
-          lead: 'One price per company, with two users. You switch add-ons on when you need them and off when you stop, in the same month.',
-          primaryCta: { label: 'Try the demo', href: DEMO },
-          reassurance: 'Your accountant has access at no charge, on every plan.',
+          lead: 'One price per company, with two users. Your accountant has access at no charge, on every plan.',
         }),
         pricesEn(),
         faq({
@@ -614,12 +614,13 @@ export const liroPages: PageBuilder = (refs) => [
       ],
     },
     blocks: [
+      // No eyebrow: the page is called Cenovnik and the section under it is
+      // called Cenovnik, so the word stood on the screen three times. No
+      // button either: the cards each carry one, and they are what somebody
+      // came here to read.
       heroBand({
-        label: 'Cenovnik',
         heading: 'Knjigovođa ne plaća pristup.',
-        lead: 'Jedna cena po firmi, sa dva korisnika. Dodatke uključujete kad Vam zatrebaju i isključujete kad prestanu, istog meseca.',
-        primaryCta: { label: 'Isprobajte demo', href: DEMO },
-        reassurance: 'Knjigovođa pristupa bez naknade, u svakom planu.',
+        lead: 'Jedna cena po firmi, sa dva korisnika. Knjigovođa pristupa bez naknade, u svakom planu.',
       }),
       prices(),
       faq({
