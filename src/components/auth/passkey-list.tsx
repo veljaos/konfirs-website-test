@@ -7,6 +7,7 @@ import { startRegistration } from '@simplewebauthn/browser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/field';
+import { KeyRound } from 'lucide-react';
 
 export interface PasskeyRow {
   id: number;
@@ -42,6 +43,10 @@ export function PasskeyList({
   useEffect(() => {
     const timer = setTimeout(() => {
       setSupported(typeof window !== 'undefined' && Boolean(window.PublicKeyCredential));
+      // The field is filled in with the device this is, because nobody wants
+      // to name a key and almost everybody would recognise "Windows, Chrome"
+      // in the list later. It stays editable: a prefilled name is a guess.
+      setName((current) => current || describeDevice(navigator.userAgent));
     }, 0);
     return () => clearTimeout(timer);
   }, []);
@@ -130,12 +135,19 @@ export function PasskeyList({
           ))}
         </ul>
       ) : (
-        <p className="text-ink-body">{t('passkeyNone')}</p>
+        /*
+         * Not a paragraph: an empty list has to look like an empty list, not
+         * like a second sentence of the card's introduction.
+         */
+        <p className="border-border-control text-ink-muted flex items-center gap-3 rounded-[var(--radius-lg)] border border-dashed p-5 text-sm">
+          <KeyRound aria-hidden strokeWidth={1.5} className="size-5 shrink-0" />
+          {t('passkeyNone')}
+        </p>
       )}
 
       {supported ? (
         <div className="flex flex-col gap-3">
-          <Field id="passkey-name" label={t('passkeyName')}>
+          <Field id="passkey-name" label={t('passkeyName')} className="max-w-[25rem]">
             {(props) => (
               <Input
                 {...props}
@@ -146,7 +158,12 @@ export function PasskeyList({
             )}
           </Field>
           <div>
-            <Button type="button" disabled={busy} onClick={() => void add()}>
+            <Button
+              type="button"
+              disabled={busy}
+              onClick={() => void add()}
+              className="w-full sm:w-auto"
+            >
               {t('passkeyAdd')}
             </Button>
           </div>
@@ -158,4 +175,37 @@ export function PasskeyList({
       {message ? <p className="text-small">{message}</p> : null}
     </div>
   );
+}
+
+/**
+ * "Windows, Chrome": the device this is, as a first name for a passkey.
+ *
+ * Read off the user agent, which is a guess and is meant to be: it saves
+ * somebody naming a key they only ever see in one list, and anybody with two
+ * Windows laptops renames it.
+ */
+function describeDevice(agent: string): string {
+  const system = /windows/i.test(agent)
+    ? 'Windows'
+    : /mac os x|macintosh/i.test(agent)
+      ? 'Mac'
+      : /android/i.test(agent)
+        ? 'Android'
+        : /iphone|ipad|ipod/i.test(agent)
+          ? 'iOS'
+          : /linux/i.test(agent)
+            ? 'Linux'
+            : '';
+  const browser = /\bedg\//i.test(agent)
+    ? 'Edge'
+    : /\bopr\//i.test(agent)
+      ? 'Opera'
+      : /firefox\//i.test(agent)
+        ? 'Firefox'
+        : /chrome\/|chromium\//i.test(agent)
+          ? 'Chrome'
+          : /safari\//i.test(agent)
+            ? 'Safari'
+            : '';
+  return [system, browser].filter(Boolean).join(', ');
 }

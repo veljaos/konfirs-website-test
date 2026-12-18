@@ -50,7 +50,7 @@ export default async function InquiriesPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{account('inquiries')}</PageHeading>
+        <PageHeading size="app">{account('inquiries')}</PageHeading>
         <p className="mt-4 measure text-ink-body">{t('intro')}</p>
 
         {leads.length === 0 ? (

@@ -43,7 +43,7 @@ export default async function VerifyPage({
     <div className="section">
       <div className="container-site">
         <div className="mx-auto max-w-md">
-          <PageHeading>{t('verifyEmailTitle')}</PageHeading>
+          <PageHeading size="app">{t('verifyEmailTitle')}</PageHeading>
 
           <div className="mt-8">
             {done ? (

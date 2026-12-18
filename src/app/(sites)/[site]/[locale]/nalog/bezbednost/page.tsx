@@ -94,7 +94,7 @@ export default async function SecurityPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{t('securityTitle')}</PageHeading>
+        <PageHeading size="app">{t('securityTitle')}</PageHeading>
 
         {query.oporavak === '1' ? (
           <p

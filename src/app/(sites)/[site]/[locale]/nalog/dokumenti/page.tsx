@@ -64,7 +64,7 @@ export default async function DownloadsPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{account('downloads')}</PageHeading>
+        <PageHeading size="app">{account('downloads')}</PageHeading>
         <p className="mt-4 measure text-ink-body">{t('intro')}</p>
 
         <section className="mt-10">

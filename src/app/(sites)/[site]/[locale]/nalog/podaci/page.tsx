@@ -45,7 +45,7 @@ export default async function DataPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{account('data')}</PageHeading>
+        <PageHeading size="app">{account('data')}</PageHeading>
         <p className="mt-4 measure text-ink-body">{t('intro')}</p>
 
         <section className="mt-10">

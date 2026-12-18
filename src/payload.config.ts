@@ -31,44 +31,56 @@ export default buildConfig({
     // host is blocked.
     avatar: 'default',
     components: {
+      // Each view names itself in the browser tab. Without this the tab
+      // read "Payload · Konfirs" on every one of them, and a person with
+      // three of them open could not tell which was which. The suffix is
+      // added by Payload from admin.meta.titleSuffix.
       views: {
         reports: {
           Component: '@/payload/views/reports#default',
+          meta: { title: 'Izveštaji' },
           path: '/izvestaji',
           exact: true,
         },
         review: {
           Component: '@/payload/views/review#default',
+          meta: { title: 'Pregled pokušaja' },
           path: '/pregled',
           exact: true,
         },
         queries: {
           Component: '@/payload/views/queries#default',
+          meta: { title: 'Šta ljudi traže' },
           path: '/sta-ljudi-traze',
           exact: true,
         },
         sef: {
           Component: '@/payload/views/sef#default',
+          meta: { title: 'Čeka slanje na SEF' },
           path: '/sef',
           exact: true,
         },
         signers: {
           Component: '@/payload/views/signers#default',
+          meta: { title: 'Dozvoljeni potpisnici' },
           path: '/potpisnici',
           exact: true,
         },
         signing: {
           Component: '@/payload/views/signing#default',
+          meta: { title: 'Za potpis' },
           path: '/za-potpis',
           exact: true,
         },
         statement: {
           Component: '@/payload/views/statement#default',
+          meta: { title: 'Izvod' },
           path: '/izvod',
           exact: true,
         },
         values: {
           Component: '@/payload/views/values#default',
+          meta: { title: 'Vrednosti po godinama' },
           path: '/vrednosti',
           exact: true,
         },

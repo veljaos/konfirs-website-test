@@ -121,7 +121,7 @@ export default async function MyTrainingsPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{t('myTrainings')}</PageHeading>
+        <PageHeading size="app">{t('myTrainings')}</PageHeading>
 
         {resume && resumeCourse ? (
           <section className="border-accent bg-accent-soft mt-8 rounded-[var(--radius-lg)] border p-6">

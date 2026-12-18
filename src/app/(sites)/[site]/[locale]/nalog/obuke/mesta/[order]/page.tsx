@@ -83,7 +83,7 @@ export default async function SeatManagerPage({
     <div className="section">
       <div className="container-site">
         <div className="measure">
-          <PageHeading>{t('seatManager')}</PageHeading>
+          <PageHeading size="app">{t('seatManager')}</PageHeading>
           <p className="mt-3 text-lg font-medium">{String(course?.title ?? '')}</p>
           <p className="text-ink-body mt-3">{t('seatManagerLead')}</p>
 

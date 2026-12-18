@@ -10,13 +10,22 @@ import { cn } from '@/lib/cn';
  * of headings but leaves their size to the page. Six pages were shipped that
  * way before this existed. The size lives here now, once, and a test refuses
  * an `h1` that does not go through it.
+ *
+ * Two sizes. `page` is for a page somebody arrives at from outside, where the
+ * heading is the first thing on the screen and carries the weight of the
+ * page. `app` is for a screen inside the account, which somebody comes back
+ * to with a job in mind: a hero-sized title there pushes the thing they came
+ * for below the fold and reads as shouting.
  */
 export function PageHeading({
   children,
   className,
+  size = 'page',
 }: {
   children: React.ReactNode;
   className?: string;
+  size?: 'page' | 'app';
 }) {
-  return <h1 className={cn('text-4xl md:text-5xl', className)}>{children}</h1>;
+  const sizes = { page: 'text-4xl md:text-5xl', app: 'font-heading text-2xl' } as const;
+  return <h1 className={cn(sizes[size], className)}>{children}</h1>;
 }

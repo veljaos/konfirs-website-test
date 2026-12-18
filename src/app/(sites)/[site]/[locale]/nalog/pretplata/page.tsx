@@ -85,7 +85,7 @@ export default async function SubscriptionPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{account('subscription')}</PageHeading>
+        <PageHeading size="app">{account('subscription')}</PageHeading>
 
         <section className="mt-10">
           <h2 className="text-xl">{t('now')}</h2>

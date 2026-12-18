@@ -1,4 +1,5 @@
 import { CardTitle } from './card-title';
+import { CategoryCover } from './category-cover';
 import Image from 'next/image';
 import { Section, SectionHeading } from './section';
 import { formatDate } from '@/lib/i18n/format';
@@ -31,23 +32,6 @@ export interface PostListProps {
   anchor?: string | null;
 }
 
-/**
- * A field of colour for a card with no picture.
- *
- * Taken from the category's own name, so the same category is the same
- * colour on every page and two cards beside each other are never the same
- * unless they belong together. The hue is all that varies: the lightness and
- * the saturation are fixed, so every tint sits behind the ink at the same
- * contrast.
- */
-function categoryTint(name?: string | null): string {
-  const text = (name ?? '').trim();
-  if (!text) return 'var(--color-surface-sunken)';
-  let hash = 0;
-  for (const character of text) hash = (hash * 31 + character.codePointAt(0)!) % 360;
-  return `hsl(${String(hash)} 38% 92%)`;
-}
-
 export function PostList({
   eyebrow,
   heading,
@@ -63,7 +47,10 @@ export function PostList({
   return (
     <Section anchor={anchor}>
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
-      <ul className="grid gap-8 md:grid-cols-3">
+      {/* The intro sat straight on top of the first card: a heading and the
+          thing it introduces take a step of the spacing scale between them,
+          like every other list on the site. */}
+      <ul className="mt-10 grid gap-8 md:grid-cols-3">
         {posts.map((post) => (
           <li
             key={post.id}
@@ -84,13 +71,12 @@ export function PostList({
                   className="object-cover"
                 />
               ) : (
-                // No picture: a field of colour taken from the category, so
-                // a card without one is still a card rather than a paragraph.
-                <span
-                  className="flex h-full w-full items-end p-4"
-                  style={{ background: categoryTint(post.categoryName) }}
-                >
-                  <span className="text-ink text-small font-medium opacity-70">
+                // No picture: a drawing taken from the category, so a card
+                // without one is still a card rather than a flat colour
+                // block that reads as a missing image.
+                <span className="relative block h-full w-full">
+                  <CategoryCover category={post.categoryName} className="h-full w-full" />
+                  <span className="text-ink text-small absolute inset-x-0 bottom-0 p-4 font-medium">
                     {post.categoryName ?? ''}
                   </span>
                 </span>

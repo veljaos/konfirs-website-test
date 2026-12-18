@@ -115,7 +115,7 @@ export default async function PaymentsPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{account('payments')}</PageHeading>
+        <PageHeading size="app">{account('payments')}</PageHeading>
         <p className="measure text-ink-body mt-3">{t('lead')}</p>
 
         {rows.length === 0 ? (

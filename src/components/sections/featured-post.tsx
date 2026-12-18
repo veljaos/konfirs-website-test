@@ -7,6 +7,7 @@ import { Section } from './section';
 import { formatDate } from '@/lib/i18n/format';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
+import { CategoryCover } from './category-cover';
 import type { PostCard } from './post-list';
 
 /**
@@ -36,13 +37,15 @@ export function FeaturedPost({
   return (
     <Section spacing="tight">
       {/*
-       * Two columns with a picture, one without: an empty grey rectangle the
-       * height of a photograph is not a design, it is a missing photograph.
+       * Two columns, always. It used to be one without a picture, because an
+       * empty grey rectangle the height of a photograph is a missing
+       * photograph rather than a design. A post with no cover now carries a
+       * drawing taken from its category, so there is something to put there.
        */}
       <article
         className={cn(
           'border-border bg-surface grid overflow-hidden rounded-[var(--radius-lg)] border',
-          post.cover?.url && 'md:grid-cols-2',
+          'md:grid-cols-2',
         )}
       >
         {/*
@@ -63,7 +66,14 @@ export function FeaturedPost({
               priority
             />
           </Link>
-        ) : null}
+        ) : (
+          <div className="relative aspect-[16/10] md:aspect-auto">
+            <CategoryCover
+              category={post.categoryName}
+              className="absolute inset-0 h-full w-full"
+            />
+          </div>
+        )}
 
         <div className="flex flex-col gap-3 p-6 md:p-10">
           <p className="flex flex-wrap items-center gap-2">

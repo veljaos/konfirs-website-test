@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@payloadcms/ui';
 
 /**
  * Download the ZIP, sign it on your own computer, upload it back.
@@ -47,19 +48,23 @@ export function SigningActions({ count }: { count: number }) {
     <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
         {/* A download of a ZIP from an API route, not a page: a client-side
-            navigation would have nothing to render. */}
-        <a
-          className="btn btn--style-primary"
-          href="/api/akademija/potpis"
-          download
-          aria-disabled={count === 0}
-          style={count === 0 ? { pointerEvents: 'none', opacity: 0.5 } : undefined}
+            navigation would have nothing to render. The admin's own button
+            component draws it, so it is the same button as everywhere else
+            in the admin rather than two class names copied by hand. */}
+        <Button
+          el="anchor"
+          buttonStyle="primary"
+          url="/api/akademija/potpis"
+          disabled={count === 0}
+          newTab={false}
         >
           Preuzmite za potpis ({count})
-        </a>
+        </Button>
 
-        <label className="btn btn--style-secondary" style={{ cursor: 'pointer', margin: 0 }}>
-          Otpremite potpisane
+        <label style={{ display: 'inline-block', margin: 0, cursor: 'pointer' }}>
+          <Button buttonStyle="secondary" disabled={busy} el="span">
+            Otpremite potpisane
+          </Button>
           <input
             type="file"
             accept=".zip,application/zip"
