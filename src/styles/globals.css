@@ -14,6 +14,19 @@
 @custom-variant dark (&:where([data-theme='liro'] *, [data-theme='insights'] *, [data-theme='intelligence'] *, .band-dark *));
 
 @theme inline {
+  /*
+   * Motion, once, for every `transition-*` utility on the site.
+   *
+   * The rule in docs/UX-RULES.md is 150 to 200 ms with ease-out for a
+   * micro-interaction: an accordion, the active filter, a check mark, a
+   * card's hover. Tailwind's own default is 150 ms with its own curve, and
+   * every component that wanted ours had to say so. These two lines mean
+   * none of them has to, and a component that genuinely wants longer still
+   * says so with a `duration-*` of its own, which wins on specificity.
+   */
+  --default-transition-duration: var(--duration-touch);
+  --default-transition-timing-function: var(--ease);
+
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-sunken: var(--surface-sunken);

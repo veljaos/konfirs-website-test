@@ -170,6 +170,16 @@ export const Academy: GlobalConfig = {
           },
         },
         {
+          name: 'signingNote',
+          label: 'Kada potpisujemo sertifikat',
+          type: 'textarea',
+          localized: true,
+          admin: {
+            description:
+              'Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete e-poštom.',
+          },
+        },
+        {
           name: 'linkedinOrganisationId',
           type: 'text',
           admin: {

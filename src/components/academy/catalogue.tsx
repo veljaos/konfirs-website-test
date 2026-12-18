@@ -5,7 +5,7 @@ import { applyScript } from '@/lib/i18n/script';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import { listTrainings } from '@/lib/academy/data';
-import { TRAINING_KINDS } from '@/lib/academy/model';
+import { TRAINING_KINDS, instructorName } from '@/lib/academy/model';
 import type { SiteKey } from '@/lib/site';
 import { requestContext } from '@/lib/request-context';
 import { TabsNav } from '@/components/ui/tabs-nav';
@@ -154,6 +154,7 @@ export async function Catalogue({
                 hours: typeof row.hours === 'number' ? row.hours : null,
                 documentKind: String(row.documentKind ?? 'none'),
                 sample: row.sample === true,
+                instructor: instructorName(row.instructor),
               };
               return (
                 <TrainingCard
@@ -171,6 +172,7 @@ export async function Catalogue({
                     sample: t('sample'),
                     priceNet: (amount) => t('priceNet', { amount }),
                     priceOpen: t('priceOpen'),
+                    instructor: t('instructor'),
                   }}
                 />
               );

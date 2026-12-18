@@ -10,6 +10,7 @@ import {
   postList,
   priceList,
   prose,
+  quietBanner,
   stepLine,
   valueCards,
 } from '../blocks';
@@ -140,7 +141,7 @@ const prices = () =>
           ],
         },
       ],
-      note: 'Dodatke uključujete i isključujete kad hoćete. Klijenti Konfirsovog računovodstva Liro Business Apps dobijaju kao deo usluge.',
+      note: 'Dodatke uključujete i isključujete kad hoćete.',
     },
   });
 
@@ -483,6 +484,14 @@ export const liroPages: PageBuilder = (refs) => [
 
       prices(),
 
+      // The clause that used to sit at the end of the add-ons note, where
+      // it read as small print about another product. It is one of the
+      // better reasons to read this page.
+      quietBanner({
+        text: 'Klijenti Konfirsovog računovodstva dobijaju Liro Business Apps kao deo usluge.',
+        cta: { label: 'Konfirs Računovodstvo', href: 'https://konfirs.com/racunovodstvo' },
+      }),
+
       ctaPanel({
         heading: 'Napišite nam čime se firma bavi.',
         lead: 'Odgovaramo pisano, sa predlogom šta biste uključili i koliko to košta.',
@@ -623,6 +632,13 @@ export const liroPages: PageBuilder = (refs) => [
         lead: 'Jedna cena po firmi, sa dva korisnika. Knjigovođa pristupa bez naknade, u svakom planu.',
       }),
       prices(),
+      // The clause that used to sit at the end of the add-ons note, where
+      // it read as small print about another product. It is one of the
+      // better reasons to read this page.
+      quietBanner({
+        text: 'Klijenti Konfirsovog računovodstva dobijaju Liro Business Apps kao deo usluge.',
+        cta: { label: 'Konfirs Računovodstvo', href: 'https://konfirs.com/racunovodstvo' },
+      }),
       faq({
         heading: 'Česta pitanja o ceni',
         items: [

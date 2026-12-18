@@ -28,6 +28,7 @@ import { Plans } from './plans';
 import { Posts } from './posts';
 import { PrivateUploads } from './private-uploads';
 import { Redirects } from './redirects';
+import { Instructors } from './academy/instructors';
 import { AllowedSigners } from './academy/signers';
 import { SearchQuestions } from './search-questions';
 import { SearchPins, SearchQueries, SearchSynonyms } from './search-synonyms';
@@ -98,6 +99,7 @@ export const collections: CollectionConfig[] = [
   Holidays,
   Redirects,
   AllowedSigners,
+  Instructors,
   SearchQuestions,
   SearchSynonyms,
   SearchQueries,

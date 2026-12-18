@@ -10,6 +10,8 @@ import { LessonShell } from '@/components/academy/lesson-shell';
 import { ProctorGate } from '@/components/academy/proctor-gate';
 import { currentViewer } from '@/lib/auth/viewer';
 import { enrolmentFor, trainingBySlug } from '@/lib/academy/data';
+import { certificateFor } from '@/lib/academy/data';
+import { linkedInAddUrl } from '@/lib/academy/linkedin';
 import { academySettings } from '@/lib/academy/settings';
 import {
   answersOf,
@@ -25,7 +27,7 @@ import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { relationId } from '@/lib/payload/ids';
 import { requireRoute } from '@/lib/routes';
-import { isSiteKey } from '@/lib/site';
+import { isSiteKey, siteOrigin } from '@/lib/site';
 import { currentInstant } from '@/lib/time/day';
 
 export const dynamic = 'force-dynamic';
@@ -149,6 +151,21 @@ export default async function ExamPage({
 
   const graded = attempts.find((row) => row.status !== 'started');
 
+  // Passing the final exam of a training that issues a Sertifikat is the
+  // end of the training, so it gets its own panel rather than a line in the
+  // result card: what was scored, what the document is, and what happens to
+  // it next. The certificate is not valid until Veljko signs it, so the
+  // panel says so, and the download and the LinkedIn button appear only
+  // once it is issued.
+  const passedForDocument =
+    graded?.passed === true &&
+    graded.status !== 'review' &&
+    graded.status !== 'annulled' &&
+    String(course.documentKind ?? 'none') === 'sertifikat';
+  const document = passedForDocument
+    ? await certificateFor({ userId: viewer.id, courseId: course.id })
+    : null;
+
   return (
     <Shell {...shell}>
       {graded ? (
@@ -191,6 +208,54 @@ export default async function ExamPage({
           attemptLabel={t('testAttemptOn')}
           scoreLabel={t('testResult')}
         />
+      ) : null}
+
+      {passedForDocument ? (
+        <section className="border-success bg-success-soft mt-6 rounded-[var(--radius-lg)] border p-5">
+          <h2 className="font-heading text-xl">{t('examPassedTitle')}</h2>
+          <p className="text-ink-body mt-2">
+            {t('examPassedBody', { score: Number(graded?.score ?? 0) })}
+          </p>
+          <p className="text-ink-body mt-2">{settings?.signingNote ?? t('examSigningDefault')}</p>
+
+          {document?.status === 'issued' && document.number ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button asChild size="sm">
+                <a href={`/api/akademija/dokument/${document.number}`}>{t('downloadPdf')}</a>
+              </Button>
+              <Button asChild variant="secondary" size="sm">
+                <a
+                  href={linkedInAddUrl({
+                    name: String(course.title ?? ''),
+                    number: document.number,
+                    issuedAt: document.issuedOn ?? '',
+                    verifyUrl: `${siteOrigin(site)}${localePath(`/provera/${document.number}`, locale)}`,
+                    organisationId: settings?.linkedinOrganisationId ?? null,
+                  })}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {t('addToLinkedIn')}
+                </a>
+              </Button>
+            </div>
+          ) : document?.number ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Button asChild variant="secondary" size="sm">
+                <a
+                  href={`/api/akademija/dokument/${document.number}/pregled`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {t('examPreviewDocument')}
+                </a>
+              </Button>
+              <span className="border-warning bg-warning-soft text-ink rounded-full border px-2 py-0.5 text-xs font-medium">
+                {t('examPreviewBadge')}
+              </span>
+            </div>
+          ) : null}
+        </section>
       ) : null}
 
       {graded && test.showAnswers && graded.status !== 'review' ? (

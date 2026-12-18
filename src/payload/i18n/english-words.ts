@@ -211,6 +211,7 @@ const ENGLISH = new Set([
   'holiday',
   'holidays',
   'redirect',
+  'instructors',
   'redirects',
   'author',
   'authors',

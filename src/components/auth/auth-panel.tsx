@@ -60,7 +60,7 @@ export async function AuthPanel({ children }: { children: React.ReactNode }) {
           <footer>
             <a
               href={liro}
-              className="border-border bg-surface hover:border-outline-hover inline-flex max-w-[26rem] items-center gap-3 rounded-lg border p-3 no-underline"
+              className="border-border bg-surface hover:border-outline-hover flex w-full max-w-[26rem] items-center gap-3 rounded-lg border p-3 no-underline"
             >
               <LiroMark />
               <span>
@@ -77,8 +77,14 @@ export async function AuthPanel({ children }: { children: React.ReactNode }) {
 
         {/*
           Decoration, and invented decoration at that: the rows are a picture
-          of an office, not a reader's own work. It is kept out of the
+          of an account, not a reader's own work. It is kept out of the
           accessibility tree rather than read out as if it meant something.
+
+          What it draws matters all the same. It used to show PDV and plate,
+          which is Liro Business Apps, on the page that says Liro Business
+          Apps signs in somewhere else. These three are what a Konfirs
+          account really holds: a training in progress, a certificate, and
+          an enquiry being answered.
         */}
         <div
           className="gradient-mesh relative hidden items-center justify-center p-10 lg:flex"
@@ -90,17 +96,18 @@ export async function AuthPanel({ children }: { children: React.ReactNode }) {
               {
                 label: t('auth.illustrationRow1'),
                 status: t('auth.illustrationState1'),
-                tone: 'done',
+                tone: 'waiting',
+                progress: 65,
               },
               {
                 label: t('auth.illustrationRow2'),
                 status: t('auth.illustrationState2'),
-                tone: 'waiting',
+                tone: 'done',
               },
               {
                 label: t('auth.illustrationRow3'),
                 status: t('auth.illustrationState3'),
-                tone: 'done',
+                tone: 'waiting',
               },
             ]}
           />

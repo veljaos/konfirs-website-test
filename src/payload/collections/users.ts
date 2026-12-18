@@ -167,6 +167,38 @@ export const Users: CollectionConfig = {
     },
     {
       type: 'collapsible',
+      label: 'Pregled naloga',
+      fields: [
+        {
+          name: 'showDeadlines',
+          label: 'Prikaži sledeći rok na Pregledu',
+          type: 'checkbox',
+          defaultValue: true,
+          admin: {
+            description:
+              'Sledeća dva poreska roka iz Kalendara rokova stoje na Pregledu. Isključuje se iz „Moji podaci”.',
+          },
+        },
+        {
+          name: 'deadlineProfile',
+          label: 'Profil za rokove',
+          type: 'select',
+          options: [
+            { label: 'Paušalac', value: 'pausalac' },
+            { label: 'Preduzetnik sa knjigama', value: 'preduzetnik-knjige' },
+            { label: 'Društvo s ograničenom odgovornošću', value: 'doo' },
+            { label: 'Poslodavac', value: 'employer' },
+            { label: 'U sistemu PDV-a', value: 'vat' },
+          ],
+          admin: {
+            description:
+              'Koji rokovi stoje na Pregledu. Prazno, prikazuju se rokovi koji važe za sve.',
+          },
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
       label: 'Pristanak na praćenje',
       fields: [
         {

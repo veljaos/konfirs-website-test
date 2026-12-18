@@ -119,6 +119,7 @@ export interface Config {
     holidays: Holiday;
     redirects: Redirect;
     allowedSigners: AllowedSigner;
+    instructors: Instructor;
     searchQuestions: SearchQuestion;
     searchSynonyms: SearchSynonym;
     searchQueries: SearchQuery;
@@ -184,6 +185,7 @@ export interface Config {
     holidays: HolidaysSelect<false> | HolidaysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     allowedSigners: AllowedSignersSelect<false> | AllowedSignersSelect<true>;
+    instructors: InstructorsSelect<false> | InstructorsSelect<true>;
     searchQuestions: SearchQuestionsSelect<false> | SearchQuestionsSelect<true>;
     searchSynonyms: SearchSynonymsSelect<false> | SearchSynonymsSelect<true>;
     searchQueries: SearchQueriesSelect<false> | SearchQueriesSelect<true>;
@@ -840,6 +842,23 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'ctaPanel';
+          }
+        | {
+            text: string;
+            cta?: {
+              label?: string | null;
+              /**
+               * Putanja kao /upitnik, ili cela adresa za drugi sajt.
+               */
+              href?: string | null;
+            };
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'quietBanner';
           }
         | {
             /**
@@ -2440,6 +2459,10 @@ export interface Course {
    */
   author?: (number | null) | Author;
   /**
+   * Ko drži obuku. Stoji ispod naslova na strani obuke i na kartici u katalogu.
+   */
+  instructor?: (number | null) | Instructor;
+  /**
    * Štampa se na sertifikatu kao ono što je obuka obuhvatila.
    */
   topics?:
@@ -2506,6 +2529,32 @@ export interface Course {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "instructors".
+ */
+export interface Instructor {
+  id: number;
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Čime se bavi. „Ovlašćeni računovođa”.
+   */
+  title?: string | null;
+  /**
+   * Dve rečenice, ne više: stoji ispod naslova obuke. Dok je u njoj [PLACEHOLDER], posetilac je ne vidi.
+   */
+  bio?: string | null;
+  /**
+   * Nije obavezno i podrazumevano je prazno. Fotografija ide na sajt samo ako je Vi postavite.
+   */
+  photo?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.
@@ -3026,6 +3075,14 @@ export interface User {
    * Potvrđuje prijavu i potpisuje link za odjavu jednim klikom.
    */
   newsletterToken?: string | null;
+  /**
+   * Sledeća dva poreska roka iz Kalendara rokova stoje na Pregledu. Isključuje se iz „Moji podaci”.
+   */
+  showDeadlines?: boolean | null;
+  /**
+   * Koji rokovi stoje na Pregledu. Prazno, prikazuju se rokovi koji važe za sve.
+   */
+  deadlineProfile?: ('pausalac' | 'preduzetnik-knjige' | 'doo' | 'employer' | 'vat') | null;
   /**
    * Podrazumevano nije štiklirano. Samo dok je uključeno čuvamo istoriju po osobi, a povlačenje pristanka tu istoriju briše.
    */
@@ -4551,6 +4608,10 @@ export interface PayloadLockedDocument {
         value: number | AllowedSigner;
       } | null)
     | ({
+        relationTo: 'instructors';
+        value: number | Instructor;
+      } | null)
+    | ({
         relationTo: 'searchQuestions';
         value: number | SearchQuestion;
       } | null)
@@ -4984,6 +5045,20 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               heading?: T;
               lead?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        quietBanner?:
+          | T
+          | {
+              text?: T;
               cta?:
                 | T
                 | {
@@ -5889,6 +5964,7 @@ export interface CoursesSelect<T extends boolean = true> {
   cover?: T;
   trailerVideoId?: T;
   author?: T;
+  instructor?: T;
   topics?:
     | T
     | {
@@ -6600,6 +6676,8 @@ export interface UsersSelect<T extends boolean = true> {
   newsletter?: T;
   newsletterConsentAt?: T;
   newsletterToken?: T;
+  showDeadlines?: T;
+  deadlineProfile?: T;
   eventTrackingConsent?: T;
   eventTrackingConsentAt?: T;
   totpSecret?: T;
@@ -6874,6 +6952,19 @@ export interface AllowedSignersSelect<T extends boolean = true> {
   notAfter?: T;
   active?: T;
   note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "instructors_select".
+ */
+export interface InstructorsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  title?: T;
+  bio?: T;
+  photo?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7409,6 +7500,10 @@ export interface Academy {
    */
   signatureBox?: boolean | null;
   /**
+   * Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete e-poštom.
+   */
+  signingNote?: string | null;
+  /**
    * Konfirsov LinkedIn id firme, da bi „Dodajte na LinkedIn” vezao sertifikat za pravu firmu. Prazno, link i dalje radi.
    */
   linkedinOrganisationId?: string | null;
@@ -7685,6 +7780,7 @@ export interface AcademySelect<T extends boolean = true> {
   numberPrefix?: T;
   potvrdaNumbered?: T;
   signatureBox?: T;
+  signingNote?: T;
   linkedinOrganisationId?: T;
   updatedAt?: T;
   createdAt?: T;

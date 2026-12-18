@@ -103,7 +103,7 @@ export function LessonBar({
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div
-        className="bg-accent h-0.5 transition-[width] duration-[var(--duration-touch)]"
+        className="bg-accent h-0.5 transition-[width]"
         style={{ width: `${String(Math.max(0, Math.min(100, percent)))}%` }}
         aria-hidden
       />

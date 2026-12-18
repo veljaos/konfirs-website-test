@@ -361,7 +361,13 @@
     "waitlistSubmit": "Tell me when it starts",
     "waitlistTitle": "Tell me when it starts",
     "whatYouGet": "What you get",
-    "whoIsBuying": "Who is buying"
+    "whoIsBuying": "Who is buying",
+    "instructor": "Instructor",
+    "examPassedTitle": "Congratulations, You passed.",
+    "examPassedBody": "You scored {score} %, which meets the condition for this training’s certificate.",
+    "examSigningDefault": "We sign the certificate with a qualified electronic signature and send it to You by e-mail. You will also find it in My documents.",
+    "examPreviewDocument": "See the certificate",
+    "examPreviewBadge": "A sample, waiting for the signature"
   },
   "academyHero": {
     "lesson": "Lesson 3 of 8",
@@ -467,17 +473,17 @@
     "forgotTitle": "A new password",
     "haveAccount": "Already have an account?",
     "hidePassword": "Hide the password",
-    "illustrationRow1": "December VAT",
-    "illustrationRow2": "December payroll",
-    "illustrationRow3": "Enquiry in progress",
-    "illustrationState1": "ready",
-    "illustrationState2": "waiting for you",
+    "illustrationRow1": "Training: Paušal from scratch",
+    "illustrationRow2": "Certificate of completion",
+    "illustrationRow3": "Enquiry being answered",
+    "illustrationState1": "65 %",
+    "illustrationState2": "ready",
     "illustrationState3": "in progress",
-    "illustrationTitle": "Your office, open 24/7",
+    "illustrationTitle": "Your account, open 24/7",
     "liroCardBody": "Liro Business Apps has its own sign-in",
     "liroCardTitle": "Looking for Liro Business Apps?",
     "lockedOut": "Too many attempts. The account is locked for fifteen minutes and a notice went to your e-mail address.",
-    "loginLead": "For Znanje, downloads, the knowledge base and your own enquiries.",
+    "loginLead": "For trainings, Znanje, downloads, the knowledge base and your own enquiries.",
     "loginTitle": "Log in",
     "name": "Name",
     "newPassword": "New password",
@@ -952,7 +958,11 @@
     "errors": {
       "signInFirst": "Sign in and try again.",
       "confirmFirst": "Tick the box to send the request."
-    }
+    },
+    "deadlines": "The next deadline on the overview",
+    "deadlinesNote": "The two nearest filing deadlines from the calendar stand on the overview.",
+    "deadlineProfile": "Whose deadlines",
+    "deadlineProfileAny": "The deadlines that apply to everybody"
   },
   "deadlines": {
     "allDays": "Back to the whole month",
@@ -990,7 +1000,10 @@
     "viewCalendar": "Calendar",
     "viewList": "List, for printing",
     "weekdaysShort": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
-    "yearLabel": "Year"
+    "yearLabel": "Year",
+    "nextTitle": "The next deadline",
+    "openCalendar": "The whole filing calendar",
+    "moved": "moved to the next working day"
   },
   "documents": {
     "title": "Documents",

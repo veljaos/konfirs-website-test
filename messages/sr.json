@@ -361,7 +361,13 @@
     "waitlistSubmit": "Javite mi kada počne",
     "waitlistTitle": "Javite mi kada počne",
     "whatYouGet": "Šta dobijate",
-    "whoIsBuying": "Ko kupuje"
+    "whoIsBuying": "Ko kupuje",
+    "instructor": "Predavač",
+    "examPassedTitle": "Čestitamo, položili ste.",
+    "examPassedBody": "Osvojili ste {score} % i time ste ispunili uslov za sertifikat ove obuke.",
+    "examSigningDefault": "Sertifikat potpisujemo kvalifikovanim elektronskim potpisom i šaljemo Vam ga e-poštom. Videćete ga i u Mojim dokumentima.",
+    "examPreviewDocument": "Pogledajte sertifikat",
+    "examPreviewBadge": "Primer, čeka potpis"
   },
   "academyHero": {
     "lesson": "Lekcija 3 od 8",
@@ -467,17 +473,17 @@
     "forgotTitle": "Nova lozinka",
     "haveAccount": "Već imate nalog?",
     "hidePassword": "Sakrijte lozinku",
-    "illustrationRow1": "PDV za decembar",
-    "illustrationRow2": "Plate za decembar",
+    "illustrationRow1": "Obuka: Paušal od nule",
+    "illustrationRow2": "Sertifikat o završenoj obuci",
     "illustrationRow3": "Upit u obradi",
-    "illustrationState1": "spremno",
-    "illustrationState2": "čeka Vas",
+    "illustrationState1": "65 %",
+    "illustrationState2": "spreman",
     "illustrationState3": "u obradi",
-    "illustrationTitle": "Vaša kancelarija, otvorena 24/7",
+    "illustrationTitle": "Vaš nalog, otvoren 24/7",
     "liroCardBody": "Liro Business Apps ima svoju prijavu",
     "liroCardTitle": "Tražite Liro Business Apps?",
     "lockedOut": "Previše pokušaja. Nalog je zaključan na petnaest minuta, a obaveštenje je poslato na Vašu e-adresu.",
-    "loginLead": "Za Znanje, dokumente za preuzimanje, bazu znanja i Vaše upite.",
+    "loginLead": "Za obuke, Znanje, dokumente za preuzimanje, bazu znanja i Vaše upite.",
     "loginTitle": "Prijava",
     "name": "Ime i prezime",
     "newPassword": "Nova lozinka",
@@ -952,7 +958,11 @@
     "errors": {
       "signInFirst": "Prijavite se pa probajte ponovo.",
       "confirmFirst": "Potvrdite kvadratić da biste poslali zahtev."
-    }
+    },
+    "deadlines": "Sledeći rok na Pregledu",
+    "deadlinesNote": "Dva najbliža poreska roka iz Kalendara rokova stoje na Pregledu naloga.",
+    "deadlineProfile": "Za koga se računaju rokovi",
+    "deadlineProfileAny": "Rokovi koji važe za sve"
   },
   "deadlines": {
     "allDays": "Nazad na ceo mesec",
@@ -990,7 +1000,10 @@
     "viewCalendar": "Kalendar",
     "viewList": "Spisak za štampu",
     "weekdaysShort": "pon,uto,sre,čet,pet,sub,ned",
-    "yearLabel": "Godina"
+    "yearLabel": "Godina",
+    "nextTitle": "Sledeći rok",
+    "openCalendar": "Ceo kalendar rokova",
+    "moved": "pomereno na prvi radni dan"
   },
   "documents": {
     "title": "Dokumenti",

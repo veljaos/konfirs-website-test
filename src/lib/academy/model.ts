@@ -174,3 +174,16 @@ export const PROCTOR_LABELS: Record<ProctorFlag, string> = {
   'analysis-unavailable': 'Analiza slike nije mogla da radi na ovom računaru',
   reloaded: 'Strana je ponovo učitana dok je ispit trajao',
 };
+
+/**
+ * The predavač's name off a course row, however deep Payload returned it.
+ *
+ * A relationship comes back as an id when the query asked for depth 0 and as
+ * the document when it asked for more. Only a name is of any use on a card,
+ * so an id reads as nobody.
+ */
+export function instructorName(value: unknown): string | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const name = (value as { name?: unknown }).name;
+  return typeof name === 'string' && name.trim() !== '' ? name : null;
+}

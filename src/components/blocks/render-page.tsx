@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { PageTitle } from '@/components/sections/page-title';
 import { RenderBlocks } from './render-blocks';
+import { redirectFor } from '@/lib/redirects';
 import { applyScript } from '@/lib/i18n/script';
 import { localePaths } from '@/lib/i18n/available';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/locales';
@@ -44,7 +45,17 @@ export async function renderPage({
   if (demoPageRedirects(site, slug)) redirect(enquiryPath(locale));
 
   const document = await pageBySlug(site, slug || 'pocetna', locale);
-  if (!document) notFound();
+  if (!document) {
+    // Before the 404: an address an editor has retired in Admin →
+    // Preusmerenja. The collection existed and nothing read it, so a row
+    // typed there did nothing at all. A permanent redirect (308, the
+    // method-preserving twin of 301) is what Next issues, and for a page
+    // somebody opens it is read the same way by a browser and by a search
+    // engine.
+    const moved = await redirectFor(site, `/${slug}`);
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
 
   // A page nobody has translated still answers in the other language,
   // because Payload falls back field by field. What the reader then gets is

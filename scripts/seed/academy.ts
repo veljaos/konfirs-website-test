@@ -1,3 +1,4 @@
+import { VELJKO } from '@/lib/people';
 import path from 'node:path';
 import type { Payload } from 'payload';
 import { richText, richTextWithHeadings } from '../../src/lib/payload/rich-text';
@@ -95,8 +96,9 @@ interface Uploads {
 
 export async function seedAcademy(payload: Payload): Promise<void> {
   const uploads = await seedUploads(payload);
-  await seedFreeCourse(payload, uploads);
-  await seedPaidCourse(payload, uploads);
+  const instructor = await instructorId(payload);
+  await seedFreeCourse(payload, uploads, instructor);
+  await seedPaidCourse(payload, uploads, instructor);
 }
 
 /* ------------------------------------------------------------------- uploads */
@@ -174,7 +176,11 @@ async function existingUpload(
 
 /* ---------------------------------------------------------------- free course */
 
-async function seedFreeCourse(payload: Payload, uploads: Uploads): Promise<void> {
+async function seedFreeCourse(
+  payload: Payload,
+  uploads: Uploads,
+  instructor: string | number | null,
+): Promise<void> {
   const slug = 'citanje-bilansa-za-vlasnike';
 
   const test = await upsert(
@@ -242,6 +248,7 @@ async function seedFreeCourse(payload: Payload, uploads: Uploads): Promise<void>
     {
       site: SITE,
       sample: true,
+      instructor,
       title: 'Čitanje bilansa za vlasnike',
       slug,
       kind: 'kurs',
@@ -532,7 +539,11 @@ async function seedFreeCourse(payload: Payload, uploads: Uploads): Promise<void>
 
 /* ---------------------------------------------------------------- paid course */
 
-async function seedPaidCourse(payload: Payload, uploads: Uploads): Promise<void> {
+async function seedPaidCourse(
+  payload: Payload,
+  uploads: Uploads,
+  instructor: string | number | null,
+): Promise<void> {
   const slug = 'poreski-postupak-u-praksi';
 
   const test = await upsert(
@@ -592,6 +603,7 @@ async function seedPaidCourse(payload: Payload, uploads: Uploads): Promise<void>
     {
       site: SITE,
       sample: true,
+      instructor,
       title: 'Poreski postupak u praksi',
       slug,
       kind: 'seminar',
@@ -723,4 +735,22 @@ async function seedPaidCourse(payload: Payload, uploads: Uploads): Promise<void>
       joinLink: '',
     },
   );
+}
+
+/**
+ * The predavač the sample trainings point at.
+ *
+ * Looked up by name rather than handed down from the taxonomy seed, so the
+ * Akademija's own seed does not depend on the order of the two, and so a
+ * database where the row is missing gets trainings without a predavač rather
+ * than no trainings at all.
+ */
+async function instructorId(payload: Payload): Promise<string | number | null> {
+  const found = await payload.find({
+    collection: 'instructors',
+    where: { name: { equals: VELJKO.name } },
+    limit: 1,
+    overrideAccess: true,
+  });
+  return found.docs[0]?.id ?? null;
 }

@@ -136,7 +136,7 @@ export function Library({
           {shown.map((item) => (
             <li
               key={item.id}
-              className="border-border bg-surface flex flex-col rounded-[var(--radius-lg)] border p-5 transition-shadow duration-[var(--duration-touch)] hover:shadow-[var(--shadow-card)]"
+              className="border-border bg-surface flex flex-col rounded-[var(--radius-lg)] border p-5 transition-shadow hover:shadow-[var(--shadow-card)]"
             >
               <p className="flex flex-wrap items-center gap-2">
                 <Icon className="text-accent-text size-5" aria-hidden strokeWidth={1.5} />

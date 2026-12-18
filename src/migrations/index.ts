@@ -14,6 +14,7 @@ import * as migration_20261218_184218_nav_covers from './20261218_184218_nav_cov
 import * as migration_20261218_191242_programs from './20261218_191242_programs';
 import * as migration_20261218_192834_ux_round_seven from './20261218_192834_ux_round_seven';
 import * as migration_20261218_195136_independence_test from './20261218_195136_independence_test';
+import * as migration_20261218_201544_instructors_and_overview from './20261218_201544_instructors_and_overview';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261218_195136_independence_test.up,
     down: migration_20261218_195136_independence_test.down,
-    name: '20261218_195136_independence_test'
+    name: '20261218_195136_independence_test',
+  },
+  {
+    up: migration_20261218_201544_instructors_and_overview.up,
+    down: migration_20261218_201544_instructors_and_overview.down,
+    name: '20261218_201544_instructors_and_overview'
   },
 ];

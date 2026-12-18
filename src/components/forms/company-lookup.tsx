@@ -132,6 +132,13 @@ export function CompanyLookupField({
                 {found.name}
               </strong>
               <span className="text-small text-ink-body block leading-snug">{found.summary}</span>
+              {/* The numbers, so a reader confirms the company by the thing
+                  they typed rather than by the name alone. */}
+              <span className="text-small text-ink-body tabular block leading-snug" data-numeric>
+                {[`MB ${found.mb}`, digits.length === 9 ? `PIB ${digits}` : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
               {!found.active ? (
                 <span className="text-small text-ink block pt-1 leading-snug font-medium">
                   {messages.notActive}

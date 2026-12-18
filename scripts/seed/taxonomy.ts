@@ -6,6 +6,8 @@ export interface TaxonomyIds {
   categories: Record<string, string | number>;
   series: Record<string, string | number>;
   authors: Record<string, string | number>;
+  /** The people who teach a training; today only Veljko. */
+  instructors: Record<string, string | number>;
   industries: Record<string, string | number>;
   glossary: Record<string, string | number>;
 }
@@ -302,6 +304,7 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
     categories: {},
     series: {},
     authors: {},
+    instructors: {},
     industries: {},
     glossary: {},
   };
@@ -364,6 +367,24 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
     },
   );
   ids.authors['veljko'] = veljko.id;
+
+  // The same person, as the one who stands in front of a training. A
+  // predavač is not an author: an author signs a text and carries a licence
+  // number, a predavač is who a learner will be listening to. No photograph:
+  // one goes on the site only if Veljko puts it there himself.
+  const teacher = await upsert(
+    payload,
+    'instructors',
+    { name: { equals: VELJKO.name } },
+    {
+      name: VELJKO.name,
+      title: VELJKO.accountant,
+      bio: placeholder(
+        'Dve rečenice o predavaču, za stranu obuke: šta radi i zašto baš on drži ovu obuku.',
+      ),
+    },
+  );
+  ids.instructors = { veljko: teacher.id };
 
   for (const entry of INDUSTRIES) {
     const { id } = await upsert(

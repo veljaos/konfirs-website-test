@@ -293,6 +293,11 @@ export function ctaPanel(input: {
   return { blockType: 'ctaPanel', ...input };
 }
 
+/** One sentence and one link, in a tinted strip. Neither section nor footnote. */
+export function quietBanner(input: { text: string; cta?: Link; anchor?: string }): Block {
+  return { blockType: 'quietBanner', ...input };
+}
+
 export function prose(input: {
   heading?: string;
   paragraphs: string[];

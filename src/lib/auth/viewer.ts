@@ -28,6 +28,10 @@ export interface Viewer {
   roles: Role[];
   sites: string[];
   eventTrackingConsent: boolean;
+  /** Whether "Sledeći rok" stands on the account overview. Default: it does. */
+  showDeadlines: boolean;
+  /** Which filing profile those deadlines are read for, when one is chosen. */
+  deadlineProfile: string | null;
   /** Empty until enrolment is finished; a half-enrolled account is not a viewer. */
   totpEnrolledAt: string | null;
   subscriptions: {
@@ -66,6 +70,13 @@ export const currentViewer = cache(async (): Promise<Viewer | null> => {
     roles: (Array.isArray(user.roles) ? user.roles : ['member']) as Role[],
     sites: Array.isArray(user.sites) ? (user.sites as string[]) : [],
     eventTrackingConsent: Boolean(user.eventTrackingConsent),
+    // Absent on an account made before the field existed, and the field is
+    // on by default, so absent means on.
+    showDeadlines: user.showDeadlines !== false,
+    deadlineProfile:
+      typeof user.deadlineProfile === 'string' && user.deadlineProfile
+        ? user.deadlineProfile
+        : null,
     totpEnrolledAt: typeof user.totpEnrolledAt === 'string' ? user.totpEnrolledAt : null,
     subscriptions: subscriptions as Viewer['subscriptions'],
   };

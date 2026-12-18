@@ -3,6 +3,7 @@ import { noTalkAboutPhones } from './no-talk-about-phones';
 import { oneNumberPerProforma } from './one-number-per-proforma';
 import { roundSevenChrome } from './round-seven-chrome';
 import { independenceTest } from './independence-test';
+import { instructorOnTrainings } from './instructor-on-trainings';
 import { roundSevenCopy } from './round-seven-copy';
 import { roundSixCopy } from './round-six-copy';
 
@@ -53,5 +54,10 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'independence-test',
     what: 'Test samostalnosti prestaje da bude tekst i postaje kalkulator.',
     run: independenceTest,
+  },
+  {
+    name: 'instructor-on-trainings',
+    what: 'Obuke koje već postoje dobijaju predavača.',
+    run: instructorOnTrainings,
   },
 ];

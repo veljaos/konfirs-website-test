@@ -18,6 +18,8 @@ export interface TrainingCardData {
   hours: number | null;
   documentKind: string;
   sample: boolean;
+  /** Who teaches it, when a predavač is set. */
+  instructor?: string | null;
 }
 
 /**
@@ -46,6 +48,8 @@ export function TrainingCard({
     sample: string;
     priceNet: (amount: string) => string;
     priceOpen: string;
+    /** "Predavač", read out before the name for a screen reader. */
+    instructor?: string;
   };
 }) {
   const day = training.startsOn ? calendarDay(training.startsOn) : null;
@@ -77,6 +81,12 @@ export function TrainingCard({
               : labels.selfPaced}
           </dd>
         </div>
+        {training.instructor ? (
+          <div className="flex gap-2">
+            <dt className="sr-only">{labels.instructor ?? ''}</dt>
+            <dd>{training.instructor}</dd>
+          </div>
+        ) : null}
         {training.hours ? (
           <div className="flex gap-2">
             <dt className="sr-only">h</dt>

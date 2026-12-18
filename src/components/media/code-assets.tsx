@@ -96,22 +96,38 @@ export function OfficeCard({
   rows,
 }: {
   title: string;
-  rows: { label: string; status: string; tone: 'done' | 'waiting' }[];
+  rows: {
+    label: string;
+    status: string;
+    tone: 'done' | 'waiting';
+    /** 0 to 100, for the one row that is a thing in progress. */
+    progress?: number;
+  }[];
 }) {
   return (
     <div aria-hidden className="shadow-float bg-surface w-full max-w-[26rem] rounded-xl p-6">
       <p className="text-h3 text-ink m-0 font-semibold [line-height:var(--leading-h3)]">{title}</p>
       <ul className="mt-5 flex list-none flex-col gap-3 p-0">
         {rows.map((row) => (
-          <li key={row.label} className="text-small flex items-center gap-3">
-            <span
-              className={cn(
-                'inline-block size-2 shrink-0 rounded-full',
-                row.tone === 'done' ? 'bg-success' : 'bg-warning',
-              )}
-            />
-            <span className="text-ink flex-1">{row.label}</span>
-            <span className="text-ink-muted">{row.status}</span>
+          <li key={row.label} className="text-small flex flex-col gap-1.5">
+            <span className="flex items-center gap-3">
+              <span
+                className={cn(
+                  'inline-block size-2 shrink-0 rounded-full',
+                  row.tone === 'done' ? 'bg-success' : 'bg-warning',
+                )}
+              />
+              <span className="text-ink flex-1">{row.label}</span>
+              <span className="text-ink-muted tabular">{row.status}</span>
+            </span>
+            {typeof row.progress === 'number' ? (
+              <span className="bg-surface-sunken ms-5 block h-1.5 overflow-hidden rounded-full">
+                <span
+                  className="bg-accent block h-full rounded-full"
+                  style={{ width: `${String(Math.max(0, Math.min(100, row.progress)))}%` }}
+                />
+              </span>
+            ) : null}
           </li>
         ))}
       </ul>

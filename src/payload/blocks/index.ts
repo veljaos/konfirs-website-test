@@ -6,6 +6,7 @@ import { CaseStudyList } from './case-study-list';
 import { CompareTwoBlock } from './compare-two';
 import { ComparisonTable } from './comparison-table';
 import { CtaPanelBlock } from './cta-panel';
+import { QuietBannerBlock } from './quiet-banner';
 import { DocumentList } from './document-list';
 import { FactorListBlock } from './factor-list';
 import { Faq } from './faq';
@@ -57,6 +58,7 @@ export const pageBlocks: Block[] = [
   PeopleSectionBlock,
   AssetSectionBlock,
   CtaPanelBlock,
+  QuietBannerBlock,
   RichTextBlock,
   Faq,
   Proof,

@@ -147,6 +147,16 @@ export const Courses: CollectionConfig = {
               admin: { description: 'Ko potpisuje. Danas Veljko na svakoj obuci.' },
             },
             {
+              name: 'instructor',
+              label: 'Predavač',
+              type: 'relationship',
+              relationTo: 'instructors',
+              admin: {
+                description:
+                  'Ko drži obuku. Stoji ispod naslova na strani obuke i na kartici u katalogu.',
+              },
+            },
+            {
               name: 'topics',
               type: 'array',
               labels: { singular: 'Tema', plural: 'Teme' },

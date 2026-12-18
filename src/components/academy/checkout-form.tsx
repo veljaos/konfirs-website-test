@@ -204,6 +204,18 @@ export function CheckoutForm({
                   <span>{company.name}</span>
                 </p>
                 <p className="text-ink-body mt-1 text-sm">{company.summary}</p>
+                {/* The two numbers the pro forma will carry, so a buyer
+                    checks them here rather than on the document. */}
+                <p className="text-ink-body tabular mt-1 text-sm" data-numeric>
+                  {[
+                    `${t('buyerMb')} ${company.mb}`,
+                    pib.replace(/\D+/g, '').length === 9
+                      ? `${t('buyerPib')} ${pib.replace(/\D+/g, '')}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
                 <p className="text-ink-muted mt-1 text-sm">{t('fromRegister')}</p>
                 <input type="hidden" name="buyerName" value={company.name} />
                 <input type="hidden" name="buyerMb" value={company.mb} />

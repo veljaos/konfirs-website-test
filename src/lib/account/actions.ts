@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { currentViewer } from '@/lib/auth/viewer';
+import { isDeadlineProfile } from '@/lib/deadlines';
 import { deliver, officeAddress } from '@/lib/email/transport';
 import { payloadClient } from '@/lib/payload/client';
 import type { AccountState } from './state';
@@ -19,6 +20,11 @@ export async function setConsents(_prev: AccountState, formData: FormData): Prom
 
   const newsletter = formData.get('newsletter') === 'on';
   const tracking = formData.get('eventTrackingConsent') === 'on';
+  // Not a consent, but the same form: what the account overview shows is a
+  // preference, and a second form with one checkbox and its own button is a
+  // second thing to find.
+  const deadlines = formData.get('showDeadlines') === 'on';
+  const profile = String(formData.get('deadlineProfile') ?? '');
   const payload = await payloadClient();
   const now = new Date().toISOString();
 
@@ -27,6 +33,8 @@ export async function setConsents(_prev: AccountState, formData: FormData): Prom
     id: String(viewer.id),
     data: {
       newsletter,
+      showDeadlines: deadlines,
+      deadlineProfile: isDeadlineProfile(profile) ? profile : null,
       eventTrackingConsent: tracking,
       eventTrackingConsentAt: tracking ? now : null,
       ...(newsletter ? { newsletterConsentAt: now } : {}),
@@ -44,6 +52,7 @@ export async function setConsents(_prev: AccountState, formData: FormData): Prom
 
   revalidatePath('/nalog/podaci');
   revalidatePath('/nalog/dokumenti');
+  revalidatePath('/nalog');
   return { status: 'success', message: tracking ? 'consentsSaved' : 'consentsSavedAndCleared' };
 }
 

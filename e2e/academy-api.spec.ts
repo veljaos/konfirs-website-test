@@ -81,6 +81,9 @@ test('every other Akademija collection answers a visitor with nothing', async ({
     ['allowedSigners', 'none'],
     ['courses', 'public'],
     ['courseModules', 'public'],
+    // Who teaches a training: a name and a title that are printed on the
+    // course page anyway, so reading them is reading the page.
+    ['instructors', 'public'],
   ];
 
   for (const [collection, verdict] of expected) {

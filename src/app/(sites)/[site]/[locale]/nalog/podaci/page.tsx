@@ -9,6 +9,7 @@ import { PageHeading } from '@/components/content/page-heading';
 import { currentViewer } from '@/lib/auth/viewer';
 import { formatDate } from '@/lib/i18n/format';
 import { localePath } from '@/lib/i18n/paths';
+import { DEADLINE_PROFILES, type DeadlineProfile } from '@/lib/deadlines';
 import { payloadClient } from '@/lib/payload/client';
 import { accountContext } from '../_lib';
 
@@ -31,6 +32,7 @@ export default async function DataPage({
 
   const t = await getTranslations('data');
   const account = await getTranslations('account');
+  const deadlines = await getTranslations('deadlines');
   const payload = await payloadClient();
 
   const row = (await payload.findByID({
@@ -69,6 +71,12 @@ export default async function DataPage({
             <ConsentsForm
               newsletter={Boolean(row.newsletter)}
               tracking={viewer.eventTrackingConsent}
+              showDeadlines={viewer.showDeadlines}
+              deadlineProfile={viewer.deadlineProfile}
+              profiles={DEADLINE_PROFILES.map((value) => ({
+                value,
+                label: deadlines(PROFILE_KEYS[value]),
+              }))}
             />
           </div>
         </section>
@@ -93,3 +101,12 @@ export default async function DataPage({
 }
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+/** The calendar's profiles, as the calendar already names them. */
+const PROFILE_KEYS: Record<DeadlineProfile, string> = {
+  pausalac: 'profilePausalac',
+  'preduzetnik-knjige': 'profilePreduzetnikKnjige',
+  doo: 'profileDoo',
+  employer: 'profileEmployer',
+  vat: 'profileVat',
+};

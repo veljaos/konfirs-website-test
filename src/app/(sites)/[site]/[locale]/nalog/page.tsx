@@ -20,6 +20,17 @@ import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { payloadClient } from '@/lib/payload/client';
 import { refId } from '@/lib/payload/ids';
+import {
+  DEADLINE_PROFILES,
+  forProfile,
+  isDeadlineProfile,
+  occurrencesForYear,
+  parseRules,
+  upcoming,
+  type DeadlineProfile,
+} from '@/lib/deadlines';
+import { deadlines as deadlinesGlobal, holidayList } from '@/lib/payload/queries';
+import { today } from '@/lib/time/day';
 import { accountContext } from './_lib';
 
 export const dynamic = 'force-dynamic';
@@ -50,6 +61,7 @@ export default async function AccountPage({
   const auth = await getTranslations('auth');
   const academy = await getTranslations('academy');
   const payments = await getTranslations('payments');
+  const deadlines = await getTranslations('deadlines');
 
   const payload = await payloadClient();
   const [enrolments, documents, orders, passkeys, waitingOrders] = await Promise.all([
@@ -79,6 +91,12 @@ export default async function AccountPage({
   }
 
   const ready = documents.filter((row) => row.status === 'issued').length;
+
+  // The next two filing deadlines, from the same rules the public calendar
+  // reads. It is off for anybody who switched it off in "Moji podaci", and
+  // it sits under the cards that need doing, never above them: a deadline
+  // is information, and an unpaid pro forma is a task.
+  const soon = viewer.showDeadlines ? await nextDeadlines(locale, viewer.deadlineProfile) : [];
 
   const active = enrolments.filter((row) => row.status !== 'completed');
   const finished = enrolments.filter((row) => row.status === 'completed');
@@ -211,6 +229,36 @@ export default async function AccountPage({
           </section>
         ) : null}
 
+        {soon.length ? (
+          <section className="mt-8">
+            <h2 className="text-ink-muted text-xs font-semibold tracking-wide uppercase">
+              {deadlines('nextTitle')}
+            </h2>
+            <ul className="border-border mt-3 flex flex-col divide-y rounded-[var(--radius-lg)] border">
+              {soon.map((entry) => (
+                <li
+                  key={`${entry.due}-${entry.title}`}
+                  className="border-border flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3 not-last:border-b"
+                >
+                  <span className="text-ink font-medium">{entry.title}</span>
+                  <span className="text-ink-body tabular text-sm" data-numeric>
+                    {formatDate(entry.due, locale)}
+                    {entry.moved ? ` · ${deadlines('moved')}` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm">
+              <Link
+                href={localePath('/kalendar-rokova', locale)}
+                className="text-accent-text underline underline-offset-4"
+              >
+                {deadlines('openCalendar')}
+              </Link>
+            </p>
+          </section>
+        ) : null}
+
         <section className="mt-8">
           <h2 className="text-ink-muted text-xs font-semibold tracking-wide uppercase">
             {t('yourAccount')}
@@ -265,3 +313,31 @@ function OverviewCard({
 }
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+/**
+ * The next one or two filing deadlines, read exactly as the public calendar
+ * reads them: the rules from the admin, the non-working days from the admin,
+ * and today as a calendar day in Belgrade.
+ *
+ * It returns nothing rather than guessing when the rules are not typed in
+ * yet, which is the state the seed leaves them in.
+ */
+async function nextDeadlines(locale: Locale, chosen: string | null) {
+  const profile: DeadlineProfile | null = isDeadlineProfile(chosen) ? chosen : null;
+  const [global, holidays] = await Promise.all([deadlinesGlobal(locale), holidayList(locale)]);
+  const rules = parseRules(global.items);
+  if (!rules.length) return [];
+
+  const now = today();
+  const year = Number(now.slice(0, 4));
+  // A deadline in the first days of January is the next one all through
+  // December, so the year after is read as well.
+  const all = [
+    ...occurrencesForYear(rules, year, holidays),
+    ...occurrencesForYear(rules, year + 1, holidays),
+  ];
+  return upcoming(forProfile(all, profile), now, 2);
+}
+
+/** Every profile the calendar knows, so the preference and this agree. */
+export const PROFILES: readonly DeadlineProfile[] = DEADLINE_PROFILES;

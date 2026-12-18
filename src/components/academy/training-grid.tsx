@@ -6,7 +6,7 @@ import { applyScript } from '@/lib/i18n/script';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import { listTrainings } from '@/lib/academy/data';
-import { documentKindOf } from '@/lib/academy/model';
+import { documentKindOf, instructorName } from '@/lib/academy/model';
 import type { SiteKey } from '@/lib/site';
 import { requestContext } from '@/lib/request-context';
 import { TrainingCard, type TrainingCardData } from './training-card';
@@ -69,6 +69,7 @@ export async function TrainingGrid({
           hours: typeof row.hours === 'number' ? row.hours : null,
           documentKind: String(row.documentKind ?? 'none'),
           sample: row.sample === true,
+          instructor: instructorName(row.instructor),
         };
         return (
           <TrainingCard
@@ -89,6 +90,7 @@ export async function TrainingGrid({
               sample: t('sample'),
               priceNet: (amount) => t('priceNet', { amount }),
               priceOpen: t('priceOpen'),
+              instructor: t('instructor'),
             }}
           />
         );

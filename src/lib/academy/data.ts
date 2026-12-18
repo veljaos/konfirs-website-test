@@ -551,3 +551,40 @@ export const liveSessionsOf = cache(async (courseId: string | number): Promise<R
   });
   return found.docs as unknown as Row[];
 });
+
+/**
+ * The Sertifikat of one training, for the person who earned it.
+ *
+ * Used by the screen somebody lands on the moment they pass the final exam:
+ * whether the document exists yet, and whether it has been signed and
+ * released. A row with no number is a row the renderer has not reached, and
+ * reads here as nothing at all.
+ */
+export async function certificateFor(options: {
+  userId: string | number;
+  courseId: string | number;
+}): Promise<{ number: string; status: string; issuedOn: string | null } | null> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'certificates',
+    where: {
+      and: [
+        { user: { equals: options.userId } },
+        { course: { equals: options.courseId } },
+        { kind: { equals: 'sertifikat' } },
+      ],
+    },
+    sort: '-createdAt',
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const row = found.docs[0] as unknown as Record<string, unknown> | undefined;
+  const number = typeof row?.number === 'string' ? row.number : '';
+  if (!number) return null;
+  return {
+    number,
+    status: String(row?.status ?? ''),
+    issuedOn: typeof row?.issuedOn === 'string' ? row.issuedOn : null,
+  };
+}

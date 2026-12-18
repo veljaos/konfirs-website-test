@@ -21,6 +21,8 @@ export interface AcademySettings {
   numberPrefix: string;
   potvrdaNumbered: boolean;
   signatureBox: boolean;
+  /** How long signing a certificate takes, when Veljko has written it down. */
+  signingNote: string | null;
   linkedinOrganisationId: string | null;
   /** Where the Akademija's e-mail comes from. */
   senderEmail: string;
@@ -59,6 +61,7 @@ export const academySettings = cache(
       numberPrefix: visible(global?.numberPrefix) ?? 'KA',
       potvrdaNumbered: global?.potvrdaNumbered !== false,
       signatureBox: global?.signatureBox === true,
+      signingNote: visible(global?.signingNote),
       linkedinOrganisationId: visible(global?.linkedinOrganisationId),
       senderEmail: visible(global?.senderEmail) ?? 'office@konfirs.com',
       place: visible(global?.place) ?? 'Beograd',

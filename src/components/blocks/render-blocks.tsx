@@ -14,6 +14,7 @@ import { CaseStudyList } from '@/components/sections/case-study-list';
 import { CompareTwo } from '@/components/sections/compare-two';
 import { ComparisonTable } from '@/components/sections/comparison-table';
 import { CtaPanel } from '@/components/sections/cta-panel';
+import { QuietBanner } from '@/components/sections/quiet-banner';
 import { DocumentList } from '@/components/sections/document-list';
 import { FactorList } from '@/components/sections/factor-list';
 import { Faq } from '@/components/sections/faq';
@@ -440,6 +441,9 @@ async function RenderBlock({
           anchor={anchor}
         />
       );
+
+    case 'quietBanner':
+      return <QuietBanner text={asText(block.text) ?? ''} cta={link(block.cta)} anchor={anchor} />;
 
     case 'ctaPanel':
       return (

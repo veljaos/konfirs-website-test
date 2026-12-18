@@ -73,7 +73,7 @@ export function PostList({
         {posts.map((post) => (
           <li
             key={post.id}
-            className="border-border bg-surface flex flex-col overflow-hidden rounded-[var(--radius)] border transition-shadow duration-[var(--duration-touch)] hover:shadow-[var(--shadow-card)]"
+            className="border-border bg-surface flex flex-col overflow-hidden rounded-[var(--radius)] border transition-shadow hover:shadow-[var(--shadow-card)]"
           >
             <a
               href={localePath(`/blog/${post.slug}`, locale)}

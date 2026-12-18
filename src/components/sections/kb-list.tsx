@@ -41,7 +41,7 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
         {entries.map((entry) => (
           <li
             key={entry.id}
-            className="border-border bg-surface flex flex-col rounded-[var(--radius)] border p-5 transition-shadow duration-[var(--duration-touch)] hover:shadow-[var(--shadow-card)]"
+            className="border-border bg-surface flex flex-col rounded-[var(--radius)] border p-5 transition-shadow hover:shadow-[var(--shadow-card)]"
           >
             <p className="text-ink-body flex flex-wrap items-center gap-2 text-xs">
               <span>{formatDate(entry.date, locale)}</span>

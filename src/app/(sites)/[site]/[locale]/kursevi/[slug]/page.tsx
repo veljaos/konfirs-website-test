@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { draftMode } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -22,6 +23,7 @@ import {
   trainingBySlug,
 } from '@/lib/academy/data';
 import { coursePrice, orderable } from '@/lib/academy/pricing';
+import { publicText } from '@/lib/blocks/placeholders';
 import { isLocale } from '@/lib/i18n/locales';
 import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
@@ -68,6 +70,21 @@ export default async function TrainingPage({
   const doneIds = enrolment ? await doneLessonIds(enrolment.id) : new Set<string>();
 
   const title = String(course.title ?? '');
+  const { isEnabled: preview } = await draftMode();
+
+  // The predavač, with the biography held back while it is a placeholder:
+  // a visitor never reads a placeholder, the admin preview does.
+  const instructorRow =
+    course.instructor && typeof course.instructor === 'object' && !Array.isArray(course.instructor)
+      ? (course.instructor as Record<string, unknown>)
+      : null;
+  const instructor = instructorRow
+    ? {
+        name: String(instructorRow.name ?? ''),
+        title: typeof instructorRow.title === 'string' ? instructorRow.title : '',
+        bio: publicText(typeof instructorRow.bio === 'string' ? instructorRow.bio : null, preview),
+      }
+    : null;
   const kindLabel =
     course.kind === 'obuka'
       ? t('kindObuka')
@@ -193,6 +210,21 @@ export default async function TrainingPage({
                 {course.sample === true ? <Badge tone="warning">{t('sample')}</Badge> : null}
               </div>
               <PageHeading className="mt-4">{title}</PageHeading>
+              {/* Who is teaching it, right under the title: a learner
+                  decides on the person as much as on the syllabus. The
+                  biography is shown only once it is written; while it is a
+                  placeholder, the name and the title stand alone. */}
+              {instructor ? (
+                <div className="mt-3">
+                  <p className="text-ink font-medium">
+                    {t('instructor')}: {instructor.name}
+                    {instructor.title ? `, ${instructor.title}` : ''}
+                  </p>
+                  {instructor.bio ? (
+                    <p className="text-ink-body mt-1 text-sm">{instructor.bio}</p>
+                  ) : null}
+                </div>
+              ) : null}
               <p className="text-ink-body mt-4 text-lg">{String(course.summary ?? '')}</p>
             </div>
 

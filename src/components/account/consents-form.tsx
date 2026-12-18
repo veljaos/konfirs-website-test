@@ -7,8 +7,22 @@ import { Button } from '@/components/ui/button';
 import { setConsents } from '@/lib/account/actions';
 import { emptyAccountState, type AccountState } from '@/lib/account/state';
 
-/** The two switches, and one button that saves both. */
-export function ConsentsForm({ newsletter, tracking }: { newsletter: boolean; tracking: boolean }) {
+/** The switches a reader owns, and one button that saves them all. */
+export function ConsentsForm({
+  newsletter,
+  tracking,
+  showDeadlines,
+  deadlineProfile,
+  profiles,
+}: {
+  newsletter: boolean;
+  tracking: boolean;
+  /** Whether "Sledeći rok" stands on the account overview. */
+  showDeadlines: boolean;
+  deadlineProfile: string | null;
+  /** The filing profiles, as the calendar names them. */
+  profiles: { value: string; label: string }[];
+}) {
   const t = useTranslations('data');
   const [state, submit, pending] = useActionState<AccountState, FormData>(
     setConsents,
@@ -50,6 +64,40 @@ export function ConsentsForm({ newsletter, tracking }: { newsletter: boolean; tr
           <span className="font-medium">{t('tracking')}</span>
           <span className="block text-sm text-ink-body">{t('trackingNote')}</span>
         </span>
+      </label>
+
+      {/*
+       * Not a consent: a preference about this reader's own overview. It is
+       * in this form because a second form with one checkbox is a second
+       * save button to find.
+       */}
+      <label className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          name="showDeadlines"
+          defaultChecked={showDeadlines}
+          className="mt-1 size-4 accent-[var(--color-accent)]"
+        />
+        <span>
+          <span className="font-medium">{t('deadlines')}</span>
+          <span className="text-ink-body block text-sm">{t('deadlinesNote')}</span>
+        </span>
+      </label>
+
+      <label className="flex max-w-sm flex-col gap-2">
+        <span className="font-medium">{t('deadlineProfile')}</span>
+        <select
+          name="deadlineProfile"
+          defaultValue={deadlineProfile ?? ''}
+          className="border-border-control bg-surface min-h-12 rounded-[var(--radius)] border px-3"
+        >
+          <option value="">{t('deadlineProfileAny')}</option>
+          {profiles.map((profile) => (
+            <option key={profile.value} value={profile.value}>
+              {profile.label}
+            </option>
+          ))}
+        </select>
       </label>
 
       <div>
