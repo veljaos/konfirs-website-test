@@ -89,13 +89,27 @@ export async function deliver(email: OutgoingEmail): Promise<DeliveryResult> {
 
   if (!key) {
     const files = email.attachments?.map((file) => file.filename).join(', ');
+    // With a log file configured, the log IS the transport: this is a
+    // development machine, and writing the message where the end-to-end
+    // suite can read it is as far as a message can travel here. Without one
+    // nothing was delivered and the caller is told so, which is what keeps
+    // an invoice in the queue until it really goes out.
+    //
+    // EMAIL_LOG_FILE is never set in production: the comment on writeToLog
+    // says why, and a server that sets it has a file full of addresses
+    // nobody asked for.
+    const logged = Boolean(process.env.EMAIL_LOG_FILE);
     console.info(
-      `[email] no RESEND_API_KEY, not sent: "${email.subject}" to ${
-        Array.isArray(email.to) ? email.to.join(', ') : email.to
-      }${files ? ` (prilog: ${files})` : ''}`,
+      `[email] no RESEND_API_KEY, ${logged ? 'written to the log' : 'not sent'}: "${
+        email.subject
+      }" to ${Array.isArray(email.to) ? email.to.join(', ') : email.to}${
+        files ? ` (prilog: ${files})` : ''
+      }`,
     );
-    await writeToLog(email, false);
-    return { delivered: false, error: 'no-api-key' };
+    await writeToLog(email, logged);
+    return logged
+      ? { delivered: true, id: 'email-log' }
+      : { delivered: false, error: 'no-api-key' };
   }
 
   try {

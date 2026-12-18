@@ -157,6 +157,17 @@ describe('coursePrice', () => {
     expect(coursePrice({ priceNet: 10_000, seats: 1, vatRegistered: false }).total).toBe(10_000);
   });
 
+  it('gives the rate as a fraction, which the screen turns into per cent', () => {
+    // For one round the summary printed the fraction straight into
+    // "PDV {rate} %", so a buyer read "PDV 0.2 %", and the checkout form
+    // divided by a hundred on top of it, so the figure on the button was a
+    // hundredth of the real VAT.
+    const price = coursePrice({ priceNet: 18_000, seats: 1, vatRegistered: true });
+    expect(price.vat).toEqual({ rate: 0.2, amount: 3600 });
+    expect(Math.round((price.vat?.rate ?? 0) * 100)).toBe(20);
+    expect(price.total).toBe(21_600);
+  });
+
   it('never takes fewer than one seat, nor a negative price', () => {
     expect(coursePrice({ priceNet: -5, seats: 0, vatRegistered: false })).toMatchObject({
       seats: 1,

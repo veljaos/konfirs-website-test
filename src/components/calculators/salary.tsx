@@ -21,7 +21,10 @@ export function SalaryCalculator({
 }: CalculatorProps) {
   const c = useTranslations('calc.salary');
   const shell = useTranslations('calculators');
-  const [values, update, shareHref] = useUrlState({ amount: '100000', direction: 'gross-to-net' });
+  const [values, update, shareHref] = useUrlState({
+    amount: groupThousands('100000'),
+    direction: 'gross-to-net',
+  });
 
   const amount = parseSerbianNumber(values.amount);
   const direction = values.direction === 'net-to-gross' ? 'net-to-gross' : 'gross-to-net';

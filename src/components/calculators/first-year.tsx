@@ -9,7 +9,7 @@ import { MoneyInput } from './money-input';
 import { parseSerbianNumber, useUrlState } from './use-url-state';
 import { calculateFirstYear } from '@/lib/calculators/troskovi-prve-godine';
 import type { CalculatorProps } from './types';
-import { formatMoneyWhole } from '@/lib/i18n/format';
+import { formatMoneyWhole, groupThousands } from '@/lib/i18n/format';
 import { monthNames } from '@/lib/i18n/months';
 
 const FORMS = [
@@ -34,7 +34,7 @@ export function FirstYearCalculator({
   const [values, update, shareHref] = useUrlState({
     form: 'doo',
     month: '1',
-    fee: '12000',
+    fee: groupThousands('12000'),
     activity: parameters.flatTax.activities[0]?.code ?? '',
     salary: '',
   });

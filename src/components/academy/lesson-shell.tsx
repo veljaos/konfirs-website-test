@@ -1,3 +1,4 @@
+import { ToastHost } from '@/components/ui/toast';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
@@ -66,6 +67,10 @@ export async function LessonShell({
           {children}
         </main>
       </div>
+
+      {/* The lesson marks itself read here, so the line that says it did
+          not save has to have somewhere to appear. */}
+      <ToastHost dismissLabel={t('dismiss')} />
     </>
   );
 }

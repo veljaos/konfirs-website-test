@@ -71,7 +71,9 @@ export default async function CheckoutPage({
         </div>
         {price.vat ? (
           <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-ink-body">{t('vatLine', { rate: price.vat.rate })}</dt>
+            <dt className="text-ink-body">
+              {t('vatLine', { rate: Math.round(price.vat.rate * 100) })}
+            </dt>
             <dd className="tabular-nums whitespace-nowrap">
               {formatMoney(price.vat.amount, locale)}
             </dd>

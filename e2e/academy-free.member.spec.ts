@@ -173,11 +173,12 @@ test('a free training: from the catalogue to a document in the signing queue', a
   if (await ask.count()) {
     await ask.getByRole('button', { name: 'Zatražite potvrdu' }).click();
   }
+  // Each document has a line of its own now: its kind, then its state, so
+  // a training with a Sertifikat and a Potvrda says both.
   await expect(
     page
       .locator('li')
-      .filter({ hasText: title })
-      .filter({ hasText: 'Potvrda čeka potpis' })
+      .filter({ hasText: /Potvrda o pohađanju:\s*čeka potpis/ })
       .first(),
   ).toBeVisible({ timeout: 30_000 });
 

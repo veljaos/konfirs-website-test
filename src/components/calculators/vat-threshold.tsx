@@ -23,7 +23,7 @@ export function VatThresholdCalculator({
   const optional = useTranslations('calc');
   const shell = useTranslations('calculators');
   const [values, update, shareHref] = useUrlState({
-    revenue: '3000000',
+    revenue: groupThousands('3000000'),
     months: '5',
     expected: '',
   });

@@ -32,8 +32,11 @@ test('the phone shell has a top bar, five readable tabs, and covers nothing', as
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole('button', { name: /Odjavite se/i })).toBeVisible();
-  await page.keyboard.press('Escape').catch(() => undefined);
-  await sheet.getByRole('button').last().click();
+  // Close it by the × and not by "the last button": the last button in
+  // this sheet is "Odjavite se", so the test used to sign itself out and
+  // then wait for tabs that a signed-out page does not have.
+  await sheet.getByRole('button', { name: /Zatvori/i }).click();
+  await expect(sheet).toBeHidden();
 
   // Five tabs, each one word, none of them cut off.
   const tabs = page.locator('nav[aria-label] >> xpath=//ul/li/a').filter({ hasText: /\S/ });
@@ -60,7 +63,8 @@ test('nothing interactive hides under the bottom bar', async ({ page }) => {
   await page.evaluate(() => {
     window.scrollTo(0, document.body.scrollHeight);
   });
-  await page.waitForTimeout(300);
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(600);
 
   const bar = page.locator('nav').last();
   const barBox = await bar.boundingBox();

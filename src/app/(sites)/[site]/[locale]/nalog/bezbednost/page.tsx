@@ -135,7 +135,11 @@ export default async function SecurityPage({
             tone={passkeys.length ? 'on' : 'off'}
           >
             <PasskeyList passkeys={passkeys} canRemoveAll />
-            <p className="text-ink-muted mt-4 text-sm">{t('passkeyFallback')}</p>
+            {/* The one sentence somebody wants before they put their face
+                or their fingerprint anywhere near a website. It was written
+                for this card, and a rewrite of the card dropped it. */}
+            <p className="text-ink-muted mt-4 text-sm">{t('passkeyPrivacy')}</p>
+            <p className="text-ink-muted mt-2 text-sm">{t('passkeyFallback')}</p>
           </AccountCard>
 
           <AccountCard

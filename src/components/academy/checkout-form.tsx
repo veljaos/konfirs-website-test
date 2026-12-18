@@ -55,6 +55,7 @@ export function CheckoutForm({
   /** The net price of one seat, in dinars, so the total can be shown live. */
   unitNet: number;
   /** 20, or 0 where Konfirs is not in the VAT system. */
+  /** The VAT rate as a fraction: 0.2, not 20. */
   vatRate: number;
   /** How the amounts are written, made on the server and passed in. */
   format: { money: string };
@@ -76,7 +77,10 @@ export function CheckoutForm({
     [format.money],
   );
   const net = unitNet * seats;
-  const vat = Math.round((net * vatRate) / 100);
+  // `vatRate` is a fraction (0.2), as it is everywhere else in the code, so
+  // it multiplies. It used to be divided by a hundred as well, which made
+  // the amount on the button a hundredth of the real VAT.
+  const vat = Math.round(net * vatRate);
   const total = net + vat;
   const write = (amount: number) => `${money.format(amount)} RSD`;
 

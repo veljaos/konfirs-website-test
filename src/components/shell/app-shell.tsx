@@ -7,6 +7,7 @@ import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { type AppShellItem } from '@/lib/account/nav';
 import { signOut } from '@/lib/auth/actions';
+import { ToastHost } from '@/components/ui/toast';
 import { AccountSheet } from './account-sheet';
 
 export {
@@ -183,6 +184,12 @@ export function AppShell({
           ))}
         </ul>
       </nav>
+
+      {/* The signed-in area has its own shell, so it needs its own toast
+          host: removing a passkey happens here, and the line that says it
+          happened, with the ten seconds to take it back, had nowhere to
+          appear. */}
+      <ToastHost dismissLabel={labels.close} />
     </div>
   );
 }

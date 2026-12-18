@@ -17,7 +17,7 @@
     },
     {
       "ask": "Radim samo za jednog klijenta iz inostranstva, da li je to problem?",
-      "expect": "/blog/test-samostalnosti-sta-gledati-pre-potpisa"
+      "expect": "/kalkulatori/test-samostalnosti"
     },
     {
       "ask": "Ako imam aplikaciju za fakture, treba li mi uopšte knjigovođa?",
@@ -45,7 +45,7 @@
     },
     {
       "ask": "Kako poreska gleda da li sam samostalan ili zapravo zaposlen?",
-      "expect": "/baza-znanja/test-samostalnosti-u-praksi"
+      "expect": "/kalkulatori/test-samostalnosti"
     },
     {
       "ask": "Koliko mi ostane na ruke od bruto plate?",
@@ -285,7 +285,7 @@
     },
     {
       "ask": "Kako poreska primenjuje test samostalnosti u praksi?",
-      "expect": "/baza-znanja/test-samostalnosti-u-praksi"
+      "expect": "/kalkulatori/test-samostalnosti"
     },
     {
       "ask": "Da li da otvorim drugi lokal?",
@@ -533,7 +533,7 @@
     },
     {
       "ask": "Radim preko ugovora za jednu firmu iz inostranstva",
-      "expect": "/blog/test-samostalnosti-sta-gledati-pre-potpisa"
+      "expect": "/kalkulatori/test-samostalnosti"
     },
     {
       "ask": "Imam softver za fakture, zašto mi treba knjigovođa?",

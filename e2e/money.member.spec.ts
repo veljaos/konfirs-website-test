@@ -124,7 +124,9 @@ async function buy(page: Page, buyer: { pib: string; name: string } | null): Pro
   }
 
   await page.goto(academy(`/kupovina/${PAID_SLUG}`));
-  await page.fill('#checkout-seats', '1');
+  // One seat is where the stepper starts, so there is nothing to press;
+  // waiting for it is how the test knows the form is on the screen.
+  await page.getByRole('button', { name: 'Jedno mesto više' }).waitFor();
   if (buyer) {
     await page.fill('#checkout-pib', buyer.pib);
     const name = page.locator('#checkout-name');
@@ -134,7 +136,10 @@ async function buy(page: Page, buyer: { pib: string; name: string } | null): Pro
     // whether anybody gets an invoice at all.
     await page.fill('#checkout-name', 'Jelena Marković');
   }
-  await page.getByRole('button', { name: 'Kupite' }).first().click();
+  await page
+    .getByRole('button', { name: /Napravite predračun/ })
+    .first()
+    .click();
   await expect(page.getByText('Čekamo uplatu')).toBeVisible({ timeout: 30_000 });
 
   const order = await findOne<Order>(page, 'orders', 'where[kind][equals]=course&sort=-createdAt');
@@ -245,7 +250,14 @@ test('B2B, not in SEF: predračun, payment, avansna faktura, konačna faktura', 
 
   // And it was sent. Before this round the KA-F was drawn and then sat in the
   // database with nobody told about it.
-  const finalMail = since(afterPaid).filter((one) => one.tag === 'faktura-f');
+  // This order's own final invoice: the day's job issues one for every
+  // order due that day, and on a database that has been used before, that
+  // is several. A mail about another order says nothing about this one.
+  const finalMail = since(afterPaid).filter(
+    (one) =>
+      one.tag === 'faktura-f' &&
+      (one.attachments ?? []).some((file) => file.includes(String(final?.number))),
+  );
   expect(finalMail).toHaveLength(1);
   expect(finalMail[0]?.subject).toBe(`Konačna faktura ${String(final?.number)}`);
   expect(finalMail[0]?.attachments).toEqual([`${String(final?.number)}.pdf`]);
@@ -322,8 +334,17 @@ test('B2B, in SEF: no PDF by mail, and both invoices reach SEF once', async ({ p
     expect(row.sef?.sefId).toBeTruthy();
   }
 
-  // No e-mail carried either of them: a buyer in SEF must not be sent a PDF.
-  expect(since(mark).filter((one) => one.tag?.startsWith('faktura-'))).toHaveLength(0);
+  // No e-mail carried either of them: a buyer in SEF must not be sent a
+  // PDF. The filter is this order's own documents: the day's job issues the
+  // final invoice for every order due that day, and a mail about somebody
+  // else's order says nothing about this one.
+  const ours = [String(advance?.number), String(final?.number)];
+  const carried = since(mark).filter(
+    (one) =>
+      one.tag?.startsWith('faktura-') &&
+      (one.attachments ?? []).some((file) => ours.some((number) => file.includes(number))),
+  );
+  expect(carried).toHaveLength(0);
 
   // Sent again: the same document comes back, and nothing is filed twice.
   await api(page, '/akademija/fakture/posalji', {

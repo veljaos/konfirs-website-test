@@ -19,6 +19,43 @@ import { LOCALES } from '@/lib/i18n/locales';
 export async function touchDemo(payload: Payload): Promise<void> {
   await twoTaps(payload);
   await configurator(payload);
+  await quickAmounts(payload);
+}
+
+/**
+ * The amounts a calculator offers as buttons, for the rows the seed created
+ * before the field existed. They are a starting point: an editor changes
+ * them in the admin, and a calculator that already has some is left alone.
+ */
+const AMOUNTS: Record<string, number[]> = {
+  'neto-bruto': [80000, 120000, 200000],
+  'pausalni-porez': [1200000, 3000000, 6000000],
+  'pdv-prag': [3000000, 5000000, 7000000],
+  'isplati-li-se': [600000, 1200000, 2400000],
+};
+
+async function quickAmounts(payload: Payload): Promise<void> {
+  for (const [slug, amounts] of Object.entries(AMOUNTS)) {
+    const found = await payload.find({
+      collection: 'calculators',
+      where: { slug: { equals: slug } },
+      limit: 5,
+      depth: 0,
+      overrideAccess: true,
+    });
+    for (const row of found.docs as unknown as Record<string, unknown>[]) {
+      const already = Array.isArray(row.quickAmounts) ? row.quickAmounts : [];
+      if (already.length) continue;
+      await payload.update({
+        collection: 'calculators',
+        id: row.id as string | number,
+        data: { quickAmounts: amounts.map((amount) => ({ amount })) } as never,
+        overrideAccess: true,
+        context: { skipRevalidate: true },
+      });
+      console.log(`  brzi iznosi su upisani u kalkulator „${String(row.name)}”`);
+    }
+  }
 }
 
 async function twoTaps(payload: Payload): Promise<void> {

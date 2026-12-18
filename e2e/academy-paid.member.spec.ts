@@ -96,7 +96,7 @@ async function submit(page: Page, testId: number, how: 'right' | 'wrong'): Promi
     // result appears. Every click is given a deadline of its own, because a
     // button that is busy sending would otherwise be waited on until the
     // whole test times out.
-    const result = page.getByText(/Prošli ste|Nije prošlo/).first();
+    const result = page.getByText(/Položeno|Nije položeno|Na pregledu/).first();
     for (let screen = 0; screen < 12; screen += 1) {
       if (await result.isVisible().catch(() => false)) break;
       if (!(await question.isVisible().catch(() => false))) break;
@@ -172,11 +172,15 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
   else await page.goto(academy(`/kupovina/${PAID_SLUG}`));
 
   // Two seats, paid by transfer. The company fills itself in from its PIB.
-  await page.fill('#checkout-seats', '2');
+  // The seat count is a stepper, not a field: two seats is one press.
+  await page.getByRole('button', { name: 'Jedno mesto više' }).click();
   await page.fill('#checkout-pib', '114457216');
   const name = page.locator('#checkout-name');
   if (!(await name.inputValue())) await name.fill('Konfirs d.o.o. Beograd');
-  await page.getByRole('button', { name: 'Kupite' }).first().click();
+  await page
+    .getByRole('button', { name: /Napravite predračun/ })
+    .first()
+    .click();
 
   // The order waits for the payment, and says so without promising more. A
   // second run of the suite finds the pro forma from the first, which the
@@ -207,11 +211,15 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
   // Paying makes the seats: two bought, the buyer's own taken at once,
   // because somebody who paid should not have to invite themselves.
   await page.goto(academy(`/nalog/obuke/mesta/${String(order?.id)}`));
-  await expect(page.getByText(/Kupljeno: 2/)).toBeVisible();
-  await expect(page.getByText(/Zauzeto: 1/)).toBeVisible();
+  // The counts are four stats now, each a label above its figure, rather
+  // than one sentence: "Kupljeno" and "Zauzeto" with their numbers.
+  const stat = (label: string) =>
+    page.locator('dl > div').filter({ has: page.getByText(label, { exact: true }) });
+  await expect(stat('Kupljeno')).toContainText('2');
+  await expect(stat('Zauzeto')).toContainText('1');
 
   // The other seat is given away, and waits for whoever opens the link.
-  await page.fill('#seat-email', 'urednik@konfirs.com');
+  await page.fill('#seat-emails', 'urednik@konfirs.com');
   await page.getByRole('button', { name: 'Pozovite' }).first().click();
   await expect(page.getByText('urednik@konfirs.com')).toBeVisible();
 

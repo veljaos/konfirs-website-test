@@ -23,9 +23,9 @@ export function SideActivityCalculator({
   const optional = useTranslations('calc');
   const shell = useTranslations('calculators');
   const [values, update, shareHref] = useUrlState({
-    revenue: '150000',
+    revenue: groupThousands('150000'),
     costs: '',
-    fee: '4000',
+    fee: groupThousands('4000'),
     activity: parameters.flatTax.activities[0]?.code ?? '',
     employed: 'yes',
   });

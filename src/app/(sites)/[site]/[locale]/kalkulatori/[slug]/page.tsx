@@ -76,7 +76,9 @@ export default async function CalculatorPage({
         />
       </Section>
 
-      <Section spacing="tight">
+      {/* The calculator belongs to the heading above it, so it does not
+          start a band of its own. */}
+      <Section spacing="tight" className="pt-0">
         <CalculatorRuntime
           kind={kind}
           parameters={parameters}
