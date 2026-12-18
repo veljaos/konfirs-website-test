@@ -202,7 +202,11 @@ def validate(
     # subject: the CA's own and the one from the register. asn1crypto hands
     # back a list when there is more than one.
     raw_serial = native.get("serial_number")
-    serials = [raw_serial] if isinstance(raw_serial, str) else list(raw_serial or [])
+    raw_serials = [raw_serial] if isinstance(raw_serial, str) else list(raw_serial or [])
+    # One of these is usually the personal number, behind `PNORS-` or bare, so
+    # each is masked before it goes anywhere. The CA's own serial, which is
+    # what identifies the certificate, is not a personal number and survives.
+    serials = [mask_personal(value) for value in raw_serials]
     serial = next((value for value in serials if value.startswith("CA:")), None) or (
         serials[0] if serials else None
     )

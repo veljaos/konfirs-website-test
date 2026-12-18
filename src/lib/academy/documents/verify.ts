@@ -5,6 +5,7 @@ import { linkedInAddUrl } from '../linkedin';
 import { academySettings } from '../settings';
 import { siteOrigin } from '@/lib/site';
 import { isWellFormed, normaliseNumber } from './numbers';
+import { maskPersonal } from './personal';
 import type { DocumentLanguage } from './worker';
 
 function fileHash(bytes: Buffer | Uint8Array): string {
@@ -48,6 +49,22 @@ export interface Verification {
   /** Set only when a file was uploaded with the check. */
   fileMatches?: boolean;
   matchedLang?: DocumentLanguage;
+  /**
+   * Who signed it, by name, and what the signature is worth.
+   *
+   * An employer checking a document has a right to know who stood behind it
+   * and whether a time authority witnessed when. They have no right to the
+   * signer's personal number, which a Serbian qualified certificate carries,
+   * so nothing here is taken from the certificate without being masked
+   * first: once by the signing worker, once again on this side.
+   */
+  signature: {
+    signerName: string | null;
+    issuer: string | null;
+    signedAt: string | null;
+    timestamped: boolean;
+    timestampTrusted: boolean;
+  } | null;
 }
 
 export async function verifyNumber(number: string): Promise<Verification | null> {
@@ -101,6 +118,7 @@ export async function verifyNumber(number: string): Promise<Verification | null>
           organisationId: settings.linkedinOrganisationId,
         })
       : null,
+    signature: signatureOf(versions),
     files: versions.map((version) => ({
       lang: String(version.lang ?? 'sr-Latn') as DocumentLanguage,
       fingerprint: String(version.fingerprint ?? ''),
@@ -110,6 +128,28 @@ export async function verifyNumber(number: string): Promise<Verification | null>
           : Number((version.file as { id?: number }).id ?? version.file),
       signed: version.signed === true,
     })),
+  };
+}
+
+/**
+ * The signature, read off the first version that carries one.
+ *
+ * Every version of one document is signed by the same person in the same
+ * sitting, so the first signed one answers for all of them.
+ */
+function signatureOf(versions: Record<string, unknown>[]): Verification['signature'] {
+  const signed = versions.find((version) => version.signed === true);
+  if (!signed) return null;
+  return {
+    signerName: maskPersonal(
+      typeof signed.signerName === 'string' && signed.signerName ? signed.signerName : null,
+    ),
+    issuer: maskPersonal(
+      typeof signed.signerIssuer === 'string' && signed.signerIssuer ? signed.signerIssuer : null,
+    ),
+    signedAt: typeof signed.signedAt === 'string' ? signed.signedAt : null,
+    timestamped: signed.timestamped === true,
+    timestampTrusted: signed.timestampTrusted === true,
   };
 }
 

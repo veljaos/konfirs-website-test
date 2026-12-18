@@ -36,7 +36,12 @@
         "k": "letterhead",
         "gap": 0,
         "name": "Konfirs d.o.o. Beograd",
-        "lines": ["Timočka 22", "11118 Beograd-Vračar", "PIB: 114457216", "MB: 22026429"],
+        "lines": [
+          "Timočka 22",
+          "11118 Beograd-Vračar",
+          "PIB: 114457216",
+          "MB: 22026429"
+        ],
         "logo": true,
         "qr": true
       },
@@ -62,7 +67,10 @@
       {
         "k": "title",
         "gap": 5.04,
-        "lines": ["P O T V R D U", "O ZAVRŠENOJ OBUCI"]
+        "lines": [
+          "P O T V R D U",
+          "O ZAVRŠENOJ OBUCI"
+        ]
       },
       {
         "k": "point",
@@ -102,14 +110,21 @@
       {
         "k": "plain",
         "gap": 4.8,
+        "text": "Dokument je potpisan kvalifikovanim elektronskim potpisom. Verodostojnost proverite na akademija.konfirs.com/provera."
+      },
+      {
+        "k": "plain",
+        "gap": 4.8,
         "text": "u Beogradu,\n17. decembra 2026. godine"
       },
       {
         "k": "signature",
         "gap": 0,
         "role": "DIREKTOR",
-        "lines": ["Veljko Stanojević"],
-        "area": true
+        "lines": [
+          "Veljko Stanojević"
+        ],
+        "area": false
       }
     ]
   }

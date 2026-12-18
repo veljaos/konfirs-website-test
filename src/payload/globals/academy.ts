@@ -161,6 +161,15 @@ export const Academy: GlobalConfig = {
           },
         },
         {
+          name: 'signatureBox',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Isključeno, potvrda nema prazan okvir za potpis nego jednu rečenicu da je dokument potpisan elektronski i gde se proverava. Uključite ga samo ako potpisujete alatom koji u taj okvir crta potpis, kao Liro Bridge. eUprava u vidljivi okvir štampa ime iz sertifikata, u kome stoji Vaš JMBG, pa Vi potpisujete bez vidljivog potpisa.',
+          },
+        },
+        {
           name: 'linkedinOrganisationId',
           type: 'text',
           admin: {

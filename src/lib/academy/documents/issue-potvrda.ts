@@ -182,6 +182,7 @@ export async function issuePotvrda(options: {
     signatoryRole: 'direktor',
     verifyUrl: verifyUrl.replace(/^https?:\/\//, '').replace(`/${number}`, ''),
     withNumber: settings.potvrdaNumbered,
+    signatureBox: settings.signatureBox,
     logo: assets.logo,
     qr: assets.qr,
   });

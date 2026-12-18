@@ -36,6 +36,7 @@ const INPUT = {
   signatoryRole: 'direktor',
   verifyUrl: 'akademija.konfirs.com/provera',
   withNumber: true,
+  signatureBox: false,
   logo: { mime: 'image/svg+xml', data: 'LOGO' },
   qr: { mime: 'image/png', data: 'QR' },
 };

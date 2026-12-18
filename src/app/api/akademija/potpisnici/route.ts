@@ -1,6 +1,7 @@
 import { currentViewer } from '@/lib/auth/viewer';
 import { payloadClient } from '@/lib/payload/client';
 import { describeSigner } from '@/lib/academy/documents/worker';
+import { maskPersonal } from '@/lib/academy/documents/personal';
 
 /**
  * Add a signer by uploading something they signed.
@@ -47,7 +48,7 @@ export async function POST(request: Request): Promise<Response> {
   if (already.docs[0]) {
     return Response.json({
       ok: true,
-      message: `Taj sertifikat je već na listi: ${found.holder}.`,
+      message: `Taj sertifikat je već na listi: ${maskPersonal(found.holder)}.`,
     });
   }
 
@@ -55,9 +56,12 @@ export async function POST(request: Request): Promise<Response> {
     collection: 'allowedSigners',
     data: {
       sha256: found.sha256,
-      holder: found.holder,
-      issuer: found.issuer,
-      subject: found.subject,
+      // Masked again here, even though the worker already did it: a personal
+      // number written into the database once cannot be taken back, and the
+      // cost of the second pass is nothing.
+      holder: maskPersonal(found.holder),
+      issuer: maskPersonal(found.issuer),
+      subject: maskPersonal(found.subject),
       notBefore: found.notBefore,
       notAfter: found.notAfter,
       active: true,
@@ -68,7 +72,7 @@ export async function POST(request: Request): Promise<Response> {
 
   return Response.json({
     ok: true,
-    message: `Dodato: ${found.holder}, izdao ${found.issuer}, važi do ${found.notAfter.slice(0, 10)}.`,
+    message: `Dodato: ${maskPersonal(found.holder)}, izdao ${maskPersonal(found.issuer)}, važi do ${found.notAfter.slice(0, 10)}.`,
   });
 }
 

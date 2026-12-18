@@ -24,14 +24,22 @@ FROM = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
 UNTIL = datetime.datetime(2032, 1, 1, tzinfo=datetime.timezone.utc)
 
 
-def _name(common_name):
-    return x509.Name(
-        [
-            x509.NameAttribute(NameOID.COUNTRY_NAME, "RS"),
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Proba"),
-            x509.NameAttribute(NameOID.COMMON_NAME, common_name),
-        ]
-    )
+def _name(common_name, personal_number=None):
+    """A subject, optionally carrying a personal number the way a real one does.
+
+    A Serbian qualified certificate writes the holder's JMBG into the
+    subject's serial number, behind `PNORS-`, and often into the common name
+    as well. A fixture that carries a fake one is how the masking is proved:
+    the number goes in, and nothing that comes out may hold it.
+    """
+    parts = [
+        x509.NameAttribute(NameOID.COUNTRY_NAME, "RS"),
+        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Proba"),
+        x509.NameAttribute(NameOID.COMMON_NAME, common_name),
+    ]
+    if personal_number:
+        parts.append(x509.NameAttribute(NameOID.SERIAL_NUMBER, f"PNORS-{personal_number}"))
+    return x509.Name(parts)
 
 
 def _key():
@@ -70,12 +78,12 @@ def root(common_name):
     return key, certificate
 
 
-def leaf(common_name, issuer_key, issuer_cert, time_stamping=False):
+def leaf(common_name, issuer_key, issuer_cert, time_stamping=False, personal_number=None):
     """An end certificate under a root: a signer, or a time stamping one."""
     key = _key()
     builder = (
         x509.CertificateBuilder()
-        .subject_name(_name(common_name))
+        .subject_name(_name(common_name, personal_number))
         .issuer_name(issuer_cert.subject)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())

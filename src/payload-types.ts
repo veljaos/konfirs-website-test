@@ -3347,6 +3347,10 @@ export interface Certificate {
         signed?: boolean | null;
         signedAt?: string | null;
         signerSerial?: string | null;
+        signerName?: string | null;
+        signerIssuer?: string | null;
+        timestamped?: boolean | null;
+        timestampTrusted?: boolean | null;
         signatureSummary?: string | null;
         id?: string | null;
       }[]
@@ -6002,6 +6006,10 @@ export interface CertificatesSelect<T extends boolean = true> {
         signed?: T;
         signedAt?: T;
         signerSerial?: T;
+        signerName?: T;
+        signerIssuer?: T;
+        timestamped?: T;
+        timestampTrusted?: T;
         signatureSummary?: T;
         id?: T;
       };
@@ -7072,6 +7080,10 @@ export interface Academy {
    */
   potvrdaNumbered?: boolean | null;
   /**
+   * Isključeno, potvrda nema prazan okvir za potpis nego jednu rečenicu da je dokument potpisan elektronski i gde se proverava. Uključite ga samo ako potpisujete alatom koji u taj okvir crta potpis, kao Liro Bridge. eUprava u vidljivi okvir štampa ime iz sertifikata, u kome stoji Vaš JMBG, pa Vi potpisujete bez vidljivog potpisa.
+   */
+  signatureBox?: boolean | null;
+  /**
    * Konfirsov LinkedIn id firme, da bi „Dodajte na LinkedIn” vezao sertifikat za pravu firmu. Prazno, link i dalje radi.
    */
   linkedinOrganisationId?: string | null;
@@ -7345,6 +7357,7 @@ export interface AcademySelect<T extends boolean = true> {
   lecturer?: T;
   numberPrefix?: T;
   potvrdaNumbered?: T;
+  signatureBox?: T;
   linkedinOrganisationId?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -320,3 +320,71 @@ class TestThePrivateSamples:
         # The reason the 2026 Pošta chain was added in this round.
         stamp = verdict["documentTimestamp"]["present"] and verdict["documentTimestamp"]
         assert (stamp or verdict["timestamp"])["trusted"] is True
+
+class TestNothingLeaksAPersonalNumber:
+    """A real signature, a fake JMBG, and nothing that comes out holds it.
+
+    The masking functions are tested above on their own. This signs a
+    document with a certificate whose subject carries a personal number, the
+    way a Serbian qualified certificate does, and reads the whole verdict:
+    every string in it, nested as deep as it goes. The number the signer was
+    given must appear nowhere, because from here it travels into the
+    database, into the admin and onto the verification page.
+    """
+
+    FAKE = "0101990710123"
+
+    @pytest.fixture(scope="class")
+    def signed(self, tmp_path_factory):
+        from tests.fixtures import blank_pdf, leaf, root, write_pem
+
+        signer_root_key, signer_root = root("Proba Root")
+        signer_key, signer_cert = leaf(
+            f"Petar Petrovic PNORS-{self.FAKE}",
+            signer_root_key,
+            signer_root,
+            personal_number=self.FAKE,
+        )
+        pdf = _sign(blank_pdf(), signer_key, signer_cert, [signer_root])
+        folder = tmp_path_factory.mktemp("trust")
+        write_pem(folder / "proba-root.crt", signer_root)
+        return pdf, folder
+
+    @staticmethod
+    def _strings(value):
+        """Every string in the verdict, however deeply it sits."""
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, dict):
+            for key, inner in value.items():
+                yield str(key)
+                yield from TestNothingLeaksAPersonalNumber._strings(inner)
+        elif isinstance(value, (list, tuple)):
+            for inner in value:
+                yield from TestNothingLeaksAPersonalNumber._strings(inner)
+
+    def test_the_signature_is_read_at_all(self, signed, monkeypatch):
+        pdf, folder = signed
+        monkeypatch.setattr(signing, "TRUST", folder)
+        verdict = signing.validate(pdf)
+        assert verdict["intact"] is True
+        assert verdict["signer"]["commonName"]
+
+    def test_the_number_is_nowhere_in_the_verdict(self, signed, monkeypatch):
+        pdf, folder = signed
+        monkeypatch.setattr(signing, "TRUST", folder)
+        verdict = signing.validate(pdf)
+        leaked = [text for text in self._strings(verdict) if self.FAKE in text]
+        assert leaked == []
+
+    def test_the_masked_shape_is_there_instead(self, signed, monkeypatch):
+        pdf, folder = signed
+        monkeypatch.setattr(signing, "TRUST", folder)
+        verdict = signing.validate(pdf)
+        assert any("[LIČNI BROJ]" in text for text in self._strings(verdict))
+
+    def test_the_signer_description_holds_none_of_it(self, signed, monkeypatch):
+        pdf, folder = signed
+        monkeypatch.setattr(signing, "TRUST", folder)
+        described = signing.describe_signer(pdf)
+        assert self.FAKE not in str(described)

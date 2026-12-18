@@ -41,6 +41,16 @@ export interface PotvrdaInput {
   verifyUrl: string;
   /** Whether the number and the QR are printed at all. */
   withNumber: boolean;
+  /**
+   * Whether an empty box is left for a signature to be drawn into.
+   *
+   * eUprava prints the certificate's common name inside its visible
+   * signature box, and that name contains Veljko's personal number. So he
+   * signs without a visible signature, and the box would then be an empty
+   * dashed rectangle on every document. Off by default; on for a signing
+   * tool that does draw into it, such as Liro Bridge.
+   */
+  signatureBox: boolean;
   logo: { mime: string; data: string };
   qr?: { mime: string; data: string };
 }
@@ -152,13 +162,28 @@ export function potvrdaDocument(input: PotvrdaInput): Record<string, unknown> {
     });
   }
 
+  // Without a box there is nothing on the page to say the document is signed
+  // at all, so one line says it. Where to check is only added when there is
+  // a number to check by: without one the verification page has nothing to
+  // look up, and a line about it would send somebody nowhere.
+  if (!input.signatureBox) {
+    blocks.push({
+      k: 'plain',
+      gap: 4.8,
+      text: input.withNumber
+        ? 'Dokument je potpisan kvalifikovanim elektronskim potpisom. ' +
+          `Verodostojnost proverite na ${input.verifyUrl}.`
+        : 'Dokument je potpisan kvalifikovanim elektronskim potpisom.',
+    });
+  }
+
   blocks.push({ k: 'plain', gap: 4.8, text: `u ${input.place}u,\n${input.issuedOnWords}` });
   blocks.push({
     k: 'signature',
     gap: 0,
     role: input.signatoryRole.toUpperCase(),
     lines: [input.signatory],
-    area: true,
+    area: input.signatureBox,
   });
 
   return {

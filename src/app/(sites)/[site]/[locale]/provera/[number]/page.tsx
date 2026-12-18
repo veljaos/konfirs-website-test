@@ -5,7 +5,7 @@ import { Alert } from '@/components/ui/alert';
 import { PageHeading } from '@/components/content/page-heading';
 import { VerifyUpload } from '@/components/academy/verify-upload';
 import { verifyNumber } from '@/lib/academy/documents/verify';
-import { formatDate } from '@/lib/i18n/format';
+import { formatDate, formatDateTime } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { requireRoute } from '@/lib/routes';
 import { isSiteKey } from '@/lib/site';
@@ -89,6 +89,41 @@ export default async function VerifyPage({
               />
               <Pair label={t('verifyFingerprint')} value={found.files[0]?.fingerprint ?? ''} />
             </dl>
+
+            {/*
+              Who stood behind it. By name, never by personal number: a
+              Serbian qualified certificate carries the signer's JMBG, and it
+              is masked twice before it could reach this page.
+            */}
+            {found.signature ? (
+              <section className="mt-10">
+                <h2 className="text-xl">{t('verifySignature')}</h2>
+                <dl className="mt-3 flex flex-col gap-4">
+                  {found.signature.signerName ? (
+                    <Pair label={t('verifySigner')} value={found.signature.signerName} />
+                  ) : null}
+                  {found.signature.signedAt ? (
+                    <Pair
+                      label={t('verifySignedAt')}
+                      value={formatDateTime(found.signature.signedAt, locale)}
+                    />
+                  ) : null}
+                  {found.signature.issuer ? (
+                    <Pair label={t('verifyIssuer')} value={found.signature.issuer} />
+                  ) : null}
+                  <Pair
+                    label={t('verifyTimestamp')}
+                    value={
+                      found.signature.timestampTrusted
+                        ? t('verifyTimestampTrusted')
+                        : found.signature.timestamped
+                          ? t('verifyTimestampUntrusted')
+                          : t('verifyTimestampNone')
+                    }
+                  />
+                </dl>
+              </section>
+            ) : null}
 
             {/*
               One document, one number, a file per language. Which language a
