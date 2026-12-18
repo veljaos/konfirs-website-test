@@ -9,7 +9,9 @@ import { Prose } from '@/components/content/prose';
 import { PageHeading } from '@/components/content/page-heading';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { EnrolForm } from '@/components/academy/enrol-form';
+import { PriceBlock } from '@/components/academy/price-block';
 import { ProgrammeList } from '@/components/academy/programme-list';
+import { StickyBuy } from '@/components/academy/sticky-buy';
 import { currentViewer } from '@/lib/auth/viewer';
 import { billingDetails } from '@/lib/commerce/billing';
 import {
@@ -104,7 +106,66 @@ export default async function TrainingPage({
   const openHref = firstLesson
     ? localePath(`/kursevi/${slug}/${firstLesson.slug}`, locale)
     : localePath(`/kursevi/${slug}`, locale);
-  const signInHref = `${localePath('/nalog/prijava', locale)}?dalje=${encodeURIComponent(`/kursevi/${slug}`)}`;
+  // The visitor goes to checkout either way; it is the checkout that asks
+  // them to sign in, keeps what they typed and brings them back. Sending
+  // them to a sign-in page first loses the training they were looking at.
+  const buyHref = localePath(`/kupovina/${slug}`, locale);
+  const signInHref = `${localePath('/nalog/prijava', locale)}?dalje=${encodeURIComponent(`/kupovina/${slug}`)}`;
+
+  const startLabel =
+    course.format === 'cohort' && startsOn
+      ? formatDate(dayStart(startsOn).toISOString(), locale)
+      : t('selfPaced');
+
+  const priceBlock = (
+    <PriceBlock
+      free={course.pricing === 'free'}
+      onRequest={!canOrder && course.pricing !== 'free'}
+      net={formatMoney(price.net, locale)}
+      gross={price.vat ? formatMoney(price.total, locale) : null}
+      labels={{ free: t('priceFree'), onRequest: t('priceOpen'), withVat: t('priceWithVat') }}
+    />
+  );
+
+  const action =
+    course.comingSoon === true ? (
+      // Published and not started: the page says so and takes an address,
+      // rather than offering a button that opens nothing.
+      <div className="flex flex-col gap-3">
+        <Alert tone="info">
+          <p>{t('comingSoon')}</p>
+        </Alert>
+        <LeadForm
+          kind="academy-interest"
+          site="akademija"
+          fields={['message']}
+          messageLabel={t('waitlistMessage')}
+          submitLabel={t('waitlistSubmit')}
+          whatHappensNext={t('waitlistNext')}
+          sourceUrl={`/kursevi/${slug}`}
+          privacyHref={privacyUrl('akademija', locale)}
+        />
+      </div>
+    ) : enrolment ? (
+      <Button asChild size="hero" block>
+        <Link href={openHref}>{t('enrolAgain')}</Link>
+      </Button>
+    ) : course.pricing === 'free' ? (
+      <EnrolForm
+        slug={slug}
+        signedIn={Boolean(viewer)}
+        signInHref={signInHref}
+        openHref={openHref}
+      />
+    ) : canOrder ? (
+      <Button asChild size="hero" block>
+        <Link href={buyHref}>{t('buy')}</Link>
+      </Button>
+    ) : (
+      <Alert tone="info">
+        <p>{t('notOrderable')}</p>
+      </Alert>
+    );
 
   return (
     <div className="section">
@@ -120,20 +181,43 @@ export default async function TrainingPage({
           )}
         />
 
-        <div className="measure">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge>{kindLabel}</Badge>
-            <Badge tone="neutral">{audienceLabel}</Badge>
-            {course.sample === true ? <Badge tone="warning">{t('sample')}</Badge> : null}
-          </div>
-          <PageHeading className="mt-4">{title}</PageHeading>
-          <p className="text-ink-body mt-4 text-lg">{String(course.summary ?? '')}</p>
-        </div>
-
-        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {/* The head is inside the grid, so the column on the right starts
+            level with the badges and the title and its button is above the
+            fold at 1440 by 900. It used to start below the summary. */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0">
+            <div className="measure">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge>{kindLabel}</Badge>
+                <Badge tone="neutral">{audienceLabel}</Badge>
+                {course.sample === true ? <Badge tone="warning">{t('sample')}</Badge> : null}
+              </div>
+              <PageHeading className="mt-4">{title}</PageHeading>
+              <p className="text-ink-body mt-4 text-lg">{String(course.summary ?? '')}</p>
+            </div>
+
+            {/* On a phone the column on the right is at the bottom of a long
+                page, so the few facts somebody decides on come here, right
+                under the intro, with the action beside them. */}
+            <div
+              id="kljucno"
+              className="border-border bg-surface mt-8 rounded-[var(--radius-lg)] border p-5 lg:hidden"
+            >
+              <dl className="flex flex-col gap-2 text-base">
+                <Pair label={t('filterStart')}>{startLabel}</Pair>
+                {typeof course.hours === 'number' && course.hours > 0 ? (
+                  <Pair label={t('labelHours')}>{t('hours', { count: course.hours })}</Pair>
+                ) : null}
+                <Pair label={t('document')}>{documentLabel}</Pair>
+              </dl>
+              <div className="border-border mt-4 border-t pt-4">
+                {priceBlock}
+                <div className="mt-4">{action}</div>
+              </div>
+            </div>
+
             {course.forWhom ? (
-              <section className="measure">
+              <section className="measure mt-10">
                 <h2 className="text-2xl">{t('forWhom')}</h2>
                 <p className="text-ink-body mt-3">{String(course.forWhom)}</p>
               </section>
@@ -192,7 +276,18 @@ export default async function TrainingPage({
             {topics.length ? (
               <section className="measure mt-10">
                 <h2 className="text-2xl">{t('topics')}</h2>
-                <p className="text-ink-body mt-3">{topics.join(', ')}</p>
+                {/* Neutral pills, not a run-on sentence of commas: they are
+                    a list of things, and a list reads as a list. */}
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {topics.map((text) => (
+                    <li
+                      key={text}
+                      className="border-border-control bg-surface-sunken text-ink-body rounded-full border px-3 py-1 text-sm"
+                    >
+                      {text}
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
           </div>
@@ -216,61 +311,11 @@ export default async function TrainingPage({
                 ) : null}
                 <Pair label={t('labelLessons')}>{plan.lessons.length}</Pair>
                 <Pair label={t('document')}>{documentLabel}</Pair>
-                <Pair label={t('price')}>
-                  {course.pricing === 'free'
-                    ? t('priceFree')
-                    : canOrder
-                      ? `${t('priceNet', { amount: formatMoney(price.net, locale) })}${
-                          price.vat
-                            ? ` · ${t('priceTotal', { amount: formatMoney(price.total, locale) })}`
-                            : ''
-                        }`
-                      : t('priceOpen')}
-                </Pair>
               </dl>
 
-              <div className="mt-6">
-                {course.comingSoon === true ? (
-                  // Published and not started: the page says so and takes an
-                  // address, rather than offering a button that opens nothing.
-                  <div className="flex flex-col gap-3">
-                    <Alert tone="info">
-                      <p>{t('comingSoon')}</p>
-                    </Alert>
-                    <LeadForm
-                      kind="academy-interest"
-                      site="akademija"
-                      fields={['message']}
-                      messageLabel={t('waitlistMessage')}
-                      submitLabel={t('waitlistSubmit')}
-                      whatHappensNext={t('waitlistNext')}
-                      sourceUrl={`/kursevi/${slug}`}
-                      privacyHref={privacyUrl('akademija', locale)}
-                    />
-                  </div>
-                ) : enrolment ? (
-                  <Button asChild size="hero" block>
-                    <Link href={openHref}>{t('enrolAgain')}</Link>
-                  </Button>
-                ) : course.pricing === 'free' ? (
-                  <EnrolForm
-                    slug={slug}
-                    signedIn={Boolean(viewer)}
-                    signInHref={signInHref}
-                    openHref={openHref}
-                  />
-                ) : canOrder ? (
-                  <Button asChild size="hero" block>
-                    <Link href={viewer ? localePath(`/kupovina/${slug}`, locale) : signInHref}>
-                      {viewer ? t('buy') : t('signInToBuy')}
-                    </Link>
-                  </Button>
-                ) : (
-                  <Alert tone="info">
-                    <p>{t('notOrderable')}</p>
-                  </Alert>
-                )}
-              </div>
+              <div className="border-border mt-5 border-t pt-5">{priceBlock}</div>
+
+              <div className="mt-6">{action}</div>
 
               {course.documentKind !== 'none' ? (
                 <p className="text-small text-ink-body mt-4">{t('documentNote')}</p>
@@ -279,6 +324,15 @@ export default async function TrainingPage({
           </aside>
         </div>
       </div>
+
+      {/* Once the block under the intro has scrolled away, the price and
+          the button follow the reader down. Phone only: on a desktop the
+          column on the right never leaves. */}
+      {course.comingSoon === true ? null : (
+        <StickyBuy watch="kljucno" price={priceBlock}>
+          {action}
+        </StickyBuy>
+      )}
     </div>
   );
 }

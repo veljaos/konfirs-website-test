@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Play } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
@@ -67,8 +68,16 @@ export function ProgrammeList({
                       </span>
                     ) : null}
                     {done ? <Badge tone="success">{labels.done}</Badge> : null}
+                    {/* A badge said "Otvorena lekcija" and did nothing. It
+                        is a link now, which is what it was describing. */}
                     {!enrolled && lesson.preview ? (
-                      <Badge tone="accent">{labels.preview}</Badge>
+                      <Link
+                        href={localePath(`/kursevi/${courseSlug}/${lesson.slug}`, locale)}
+                        className="text-accent-text inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+                      >
+                        <Play aria-hidden strokeWidth={2} className="size-3.5" />
+                        {labels.preview}
+                      </Link>
                     ) : null}
                     {!enrolled && !lesson.preview ? (
                       <span className="text-small text-ink-muted">{labels.enrolledOnly}</span>
