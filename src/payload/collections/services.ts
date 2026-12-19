@@ -4,6 +4,7 @@ import { placeholderField, seoField, siteField, slugField } from '../fields/comm
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
+import { searchFields } from '../fields/search';
 
 export const Services: CollectionConfig = {
   slug: 'services',
@@ -94,5 +95,6 @@ export const Services: CollectionConfig = {
     },
     { name: 'proof', type: 'relationship', relationTo: 'testimonials', hasMany: true },
     seoField(),
+    searchFields(),
   ],
 };

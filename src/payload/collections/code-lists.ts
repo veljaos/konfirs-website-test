@@ -5,6 +5,7 @@ import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { dayOnlyField } from '../fields/day';
 import { logRowChanges } from '../hooks/settings-log';
+import { searchFields } from '../fields/search';
 
 /**
  * A code list: payment codes, municipality codes, the activity
@@ -87,5 +88,6 @@ export const CodeLists: CollectionConfig = {
       admin: { description: 'Sve što čitalac mora da zna pre nego što ga upotrebi.' },
     },
     seoField(),
+    searchFields(),
   ],
 };

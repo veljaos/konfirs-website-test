@@ -4,6 +4,7 @@ import { anyone, editorForTheirSites } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { searchFields } from '../fields/search';
 
 /**
  * A calculator row is the page around a calculator: its name, what it is for,
@@ -144,5 +145,6 @@ export const Calculators: CollectionConfig = {
       },
     },
     seoField(),
+    searchFields(),
   ],
 };

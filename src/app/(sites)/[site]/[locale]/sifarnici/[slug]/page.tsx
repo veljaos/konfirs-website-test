@@ -16,6 +16,7 @@ import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
+import { Related } from '@/components/content/related-pages';
 
 /**
  * One code list: what it is, where it came from, every row, and the three
@@ -179,6 +180,13 @@ export default async function CodeListPage({
           <code className="font-mono">{`${origin}/sifarnici.json`}</code>
         </p>
       </Section>
+      <Related
+        row={row}
+        site={site}
+        locale={locale}
+        path={`/sifarnici/${slug}`}
+        text={[String(row.name ?? ''), String(row.summary ?? '')].filter(Boolean).join(' ')}
+      />
     </>
   );
 }

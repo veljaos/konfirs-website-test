@@ -7,6 +7,7 @@ import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
 import { noPlaceholderWhenPublished } from '../hooks/publish-guards';
+import { searchFields } from '../fields/search';
 
 /**
  * Every marketing page is one of these: a site, a slug and a list of
@@ -100,6 +101,7 @@ export const Pages: CollectionConfig = {
       admin: { initCollapsed: false },
     },
     seoField(),
+    searchFields(),
   ],
 };
 

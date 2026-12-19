@@ -15,6 +15,8 @@ import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
+import { RelatedPages } from '@/components/content/related-pages';
+import { chosenRelated } from '@/lib/search/related';
 
 export const revalidate = 3600;
 
@@ -66,6 +68,7 @@ export default async function GlossaryTerm({
 
   const definition = String(row.definition ?? '').trim();
   const legalBasis = String(row.legalBasis ?? '').trim();
+  const picked = chosenRelated(row, site);
   const validFrom = typeof row.validFrom === 'string' ? row.validFrom : null;
 
   return (
@@ -227,6 +230,8 @@ export default async function GlossaryTerm({
               {legalBasis ? <p className="measure mt-1">{legalBasis}</p> : null}
             </section>
           ) : null}
+
+          {picked.length ? <RelatedPages items={picked} site={site} locale={locale} /> : null}
 
           <p className="mt-10">
             <a

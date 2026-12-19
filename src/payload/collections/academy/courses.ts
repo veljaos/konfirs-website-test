@@ -21,6 +21,7 @@ import { uniqueSlugPerSiteAndLocale } from '../../hooks/unique-slug';
 import { notifyWaitlist } from '../../hooks/academy-waitlist';
 import { lessonPublishGuard } from '../../hooks/lesson-publish-guard';
 import { noPlaceholderWhenPublished, trainingNeedsALesson } from '../../hooks/publish-guards';
+import { searchFields } from '../../fields/search';
 
 /** The one place a training's lessons are gated, so the rule reads once. */
 const sampleField: Field = {
@@ -338,6 +339,7 @@ export const Courses: CollectionConfig = {
           ],
         },
         { label: 'Pretraživači', fields: [seoField()] },
+        { label: 'Pretraga i veze', fields: [searchFields()] },
       ],
     },
   ],
@@ -474,5 +476,6 @@ export const Lessons: CollectionConfig = {
       access: { read: staffFieldOnly },
       admin: { description: 'Polaznik ovo ne vidi. Vaše beleške o ovoj lekciji.' },
     },
+    searchFields(),
   ],
 };

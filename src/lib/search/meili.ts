@@ -256,7 +256,20 @@ export const SETTINGS = {
   // it in the body. The stem field is last of the text fields, so an exact
   // word always beats the same word reached through a case ending. Codes are
   // their own field because typo tolerance is turned off for them.
-  searchableAttributes: ['title', 'heading', 'excerpt', 'body', 'stem', 'codes'],
+  // The order is the weight: `attribute` ranking reads it. A question an
+  // editor wrote is the strongest match there is, because it is the whole
+  // of what a reader typed; the keywords sit just under the title, which is
+  // what round 7c asked for; the body is last, as it always was.
+  searchableAttributes: [
+    'questions',
+    'title',
+    'keywords',
+    'heading',
+    'excerpt',
+    'body',
+    'stem',
+    'codes',
+  ],
   filterableAttributes: ['site', 'locale', 'collection', 'kind', 'access', 'year', 'page'],
   sortableAttributes: ['updatedAt'],
   stopWords: [...STOP_WORDS],

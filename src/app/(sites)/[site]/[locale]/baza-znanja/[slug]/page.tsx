@@ -22,6 +22,7 @@ import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
+import { Related } from '@/components/content/related-pages';
 
 /**
  * One entry in the paid archive: an opinion, a ruling, and what it changes in
@@ -190,6 +191,13 @@ export default async function KnowledgeBaseEntry({
           </ul>
         </Section>
       ) : null}
+      <Related
+        row={row}
+        site={site}
+        locale={locale}
+        path={`/baza-znanja/${slug}`}
+        text={[String(row.title ?? ''), String(row.excerpt ?? '')].filter(Boolean).join(' ')}
+      />
     </>
   );
 }

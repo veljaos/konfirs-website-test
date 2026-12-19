@@ -6,6 +6,7 @@ import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
 import { noPlaceholderWhenPublished } from '../hooks/publish-guards';
+import { searchFields } from '../fields/search';
 
 /**
  * An article. Rule 5 of the acceptance list applies here above all: author,
@@ -179,5 +180,6 @@ export const Posts: CollectionConfig = {
       },
     },
     seoField(),
+    searchFields(),
   ],
 };

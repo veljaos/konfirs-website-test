@@ -3,6 +3,7 @@ import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { searchFields } from '../fields/search';
 
 /**
  * A new term starts as a draft, whoever makes it.
@@ -143,6 +144,7 @@ export const Glossary: CollectionConfig = {
       admin: { description: 'Sve preko definicije: primeri, izuzeci, duže objašnjenje.' },
     },
     seoField(),
+    searchFields(),
   ],
 };
 

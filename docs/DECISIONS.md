@@ -1967,3 +1967,33 @@ is written down instead: the code, every way people type it, and the page
 that answers it. Matching ignores upper case, spaces and hyphens, so PPPD,
 PP-PD and "ppp pd" are one thing. A code with no page yet carries no
 address, and the search falls back to the words.
+
+**"Pretraga i veze" is a panel on every content type, and it suggests
+rather than fills.** Ključne reči are the other names for what a text is
+about, indexed just under the title. Pitanja na koja odgovara are the
+questions it answers, indexed above everything, because a question is the
+whole of what a reader typed. Povezano is where an editor says which pages
+belong together; what is chosen wins outright, and where nothing is chosen
+the page offers the three nearest by meaning, its own host first. The panel
+offers words and neighbours on request; nothing is written by saving. A
+field that fills itself is a field nobody reads.
+
+**The eval does not index its own questions.** Round 7c asked for the two
+fields to be seeded from the question set. The keywords are, from the
+synonym list. The questions are not, and deliberately: copying
+`fixtures/search-eval.json` into the pages it expects would make every
+question findable because the page would literally contain it, and the
+number would stop measuring anything. What an editor writes in that field
+does become an eval question, reported as its own group, "iz sadržaja", so
+it can never be read as part of the fixture's score.
+
+**The pages that are code are in the index too.** The deadline calendar,
+the middle rate, the questionnaire, the paušal chooser, the balance-sheet
+reader, the verification page, the catalogue, the newsletter, the šifarnici
+and the Rečnik index were all missing: `buildDocuments` reads collections,
+and these are routes with their words in the message catalogues. They are
+built from those same catalogues, so a title changed there changes here.
+Each deadline is its own row as well, because "kada se predaje PPP-PD" is a
+question about one deadline and not about the calendar. A test now fails
+the build if a route is neither indexed nor named in a list of what is left
+out, with the reason.

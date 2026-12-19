@@ -1610,7 +1610,8 @@
     "commandSalary": "Otvorite kalkulator zarade",
     "commandGlossary": "Otvorite pojam Prag za PDV",
     "commandCertificate": "Proverite dokument",
-    "commandTrainings": "Otvorite Moje obuke"
+    "commandTrainings": "Otvorite Moje obuke",
+    "related": "Povezano"
   },
   "siteBlurb": {
     "www": "Računovodstvo i administracija za male firme",

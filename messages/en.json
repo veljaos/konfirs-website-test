@@ -1610,7 +1610,8 @@
     "commandSalary": "Open the salary calculator",
     "commandGlossary": "Open the VAT threshold term",
     "commandCertificate": "Verify a document",
-    "commandTrainings": "Open My trainings"
+    "commandTrainings": "Open My trainings",
+    "related": "Related"
   },
   "siteBlurb": {
     "www": "Accounting and administration for small companies",

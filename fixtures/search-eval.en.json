@@ -1,0 +1,69 @@
+{
+  "note": "The English set. A visitor who reads English asks in English, and the answer has to be an English page: the search is run with locale en, so only the English version of each document is in scope. Answers are written site:path, best first, and the path is the English slug without the /en prefix, which is how the index holds it.",
+  "site": "www",
+  "locale": "en",
+  "questions": [
+    {
+      "ask": "I am a foreigner and I want to open a company in Serbia",
+      "expect": ["www:/setting-up-a-company-as-a-foreign-founder", "www:/doing-business-in-serbia"]
+    },
+    {
+      "ask": "Foreign owned company in Serbia",
+      "expect": [
+        "www:/doing-business-in-serbia",
+        "www:/accounting-and-payroll-for-foreign-owned-companies"
+      ]
+    },
+    { "ask": "Do I need a tax representative?", "expect": ["www:/tax-representative"] },
+    {
+      "ask": "How are dividends taxed when the owner lives abroad?",
+      "expect": ["www:/dividends-and-withholding-tax"]
+    },
+    { "ask": "transfer pricing report Serbia", "expect": ["www:/transfer-pricing"] },
+    {
+      "ask": "Who does the payroll for my Serbian company?",
+      "expect": ["www:/accounting-and-payroll-for-foreign-owned-companies", "www:/accounting"]
+    },
+    { "ask": "bookkeeping services", "expect": ["www:/accounting"] },
+    { "ask": "What does your accounting service include?", "expect": ["www:/accounting"] },
+    { "ask": "Who are you?", "expect": ["www:/about"] },
+    { "ask": "company address and bank account", "expect": ["www:/about"] },
+    { "ask": "Where can I see your prices?", "expect": ["www:/price-list", "www:/accounting"] },
+    { "ask": "price list for additional services", "expect": ["www:/price-list"] },
+    { "ask": "What software do you make?", "expect": ["www:/software", "liro:/"] },
+    { "ask": "invoicing app for accountants", "expect": ["liro:/", "www:/software"] },
+    { "ask": "How much does Liro cost?", "expect": ["liro:/pricing"] },
+    { "ask": "Can I try Liro before I buy it?", "expect": ["liro:/enquiry", "liro:/pricing"] },
+    { "ask": "Does Liro work with my own accountant?", "expect": ["liro:/"] },
+    {
+      "ask": "registering a company and paperwork with the authorities",
+      "expect": ["www:/administration", "www:/setting-up-a-company-as-a-foreign-founder"]
+    },
+    {
+      "ask": "I need help deciding whether to invest",
+      "expect": ["intelligence:/", "intelligence:/one-question"]
+    },
+    { "ask": "part time finance director", "expect": ["intelligence:/finance-director"] },
+    { "ask": "How do you reach your conclusions?", "expect": ["intelligence:/methods"] },
+    {
+      "ask": "I have one question and I need an answer in writing",
+      "expect": ["intelligence:/one-question"]
+    },
+    { "ask": "research and analysis about Serbian business", "expect": ["insights:/"] },
+    {
+      "ask": "What are your terms of business?",
+      "expect": ["www:/legal/general-terms-of-business"]
+    },
+    { "ask": "residence permit and registering my stay", "expect": ["www:/guide-for-foreigners"] },
+    {
+      "ask": "What do I have to do first after I move to Serbia?",
+      "expect": ["www:/guide-for-foreigners", "www:/doing-business-in-serbia"]
+    }
+  ],
+  "gaps": [
+    {
+      "ask": "VAT registration threshold in English",
+      "missing": "The knowledge base and the calculators are Serbian only. An English page on the VAT threshold is not written yet."
+    }
+  ]
+}

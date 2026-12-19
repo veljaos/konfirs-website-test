@@ -12,6 +12,7 @@ import {
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { GENERATED_DIR } from '../upload-dirs';
+import { searchFields } from '../fields/search';
 
 /**
  * Forms and templates a visitor downloads.
@@ -201,5 +202,6 @@ export const Documents: CollectionConfig = {
         description: 'Broji se iz preuzimanja, ne upisuje se rukom.',
       },
     },
+    searchFields(),
   ],
 };

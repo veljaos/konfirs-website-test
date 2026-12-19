@@ -41,7 +41,7 @@ export interface SitemapEntry {
 }
 
 /** The code routes whose own address is a page worth indexing. */
-const INDEXABLE_ROUTES: CodeRoute[] = [
+export const INDEXABLE_ROUTES: CodeRoute[] = [
   'blog',
   'recnik',
   'knjigovodstvo-za',

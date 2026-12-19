@@ -37,6 +37,14 @@ export interface SearchDocument {
   heading: string;
   excerpt: string;
   body: string;
+  /**
+   * The questions this text says it answers, and the other words for what it
+   * is about. Both are written by hand in "Pretraga i veze", and both are
+   * searched ahead of the body: a question is the whole of what a reader
+   * typed, and a keyword is the name the text does not use for itself.
+   */
+  questions: string;
+  keywords: string;
   /** Everything above, stemmed, so a case ending does not hide a word. */
   stem: string;
   /** Form codes, PIB-shaped numbers and years, matched letter for letter. */
@@ -216,6 +224,14 @@ export async function buildDocuments(
     }
   }
 
+  // The pages that are code and not content: the calendar, the middle rate,
+  // the questionnaire, the chooser, the verification page and the rest. They
+  // live in `./routes`, which imports this file, so they are added here
+  // rather than listed in SOURCES.
+  const { routeDocuments, deadlineDocuments } = await import('./routes');
+  out.push(...routeDocuments({ sites, locales }));
+  out.push(...(await deadlineDocuments(payload, { sites, locales })));
+
   return out;
 }
 
@@ -310,6 +326,15 @@ export function toDocuments(
   // drops them, so the index and the page hold the same words.
   if (title.includes(PLACEHOLDER_MARK)) return [];
 
+  // "Pretraga i veze": written by a person, so they carry real weight.
+  const rows = (name: string): string =>
+    (Array.isArray(row[name]) ? (row[name] as Record<string, unknown>[]) : [])
+      .map((one) => String(one.text ?? '').trim())
+      .filter(Boolean)
+      .join(' \u00b7 ');
+  const questions = rows('questions');
+  const keywords = rows('keywords');
+
   const rawExcerpt =
     source.excerptFields.map((field) => text(fieldOf(row, field))).find(Boolean) ?? '';
   const excerpt = rawExcerpt.includes(PLACEHOLDER_MARK) ? '' : rawExcerpt;
@@ -357,12 +382,18 @@ export function toDocuments(
   if (pieces.length === 0) pieces.push({ heading: '', anchor: '', body: '' });
 
   return pieces.map((piece, index) => {
-    const all = [title, piece.heading, excerpt, piece.body].filter(Boolean).join('\n');
+    const all = [title, questions, keywords, piece.heading, excerpt, piece.body]
+      .filter(Boolean)
+      .join('\n');
     return {
       ...common,
       id: sectionId(page, index),
       heading: piece.heading,
       body: piece.body,
+      // Only on the opening section: repeating them on every section of a
+      // long article would make one article answer a question five times.
+      questions: index === 0 ? questions : '',
+      keywords: index === 0 ? keywords : '',
       stem: stemField(all),
       codes: codesIn(all),
       year: yearOf(`${title} ${piece.heading} ${excerpt}`),

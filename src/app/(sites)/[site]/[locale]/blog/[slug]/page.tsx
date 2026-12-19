@@ -31,6 +31,8 @@ import { pageMetadata } from '@/lib/seo/metadata';
 import { absoluteUrl } from '@/lib/i18n/paths';
 import { isSiteKey, type SiteKey } from '@/lib/site';
 import { blogContext, toCards } from '../_lib';
+import { RelatedPages } from '@/components/content/related-pages';
+import { chosenRelated } from '@/lib/search/related';
 
 export const revalidate = 300;
 
@@ -99,6 +101,7 @@ export default async function PostOrCategory({
   if (!found) notFound();
 
   const post = applyScript(found, loc, script) as Row;
+  const picked = chosenRelated(post as unknown as Record<string, unknown>, key);
   const t = await getTranslations('blog');
   const cta = await getTranslations('postCta');
   const common = await getTranslations('common');
@@ -334,7 +337,18 @@ export default async function PostOrCategory({
         </Section>
       ) : null}
 
-      {related.length ? (
+      {/*
+       * What goes under a post.
+       *
+       * Round 7c gave every content type a Povezano field, and what an
+       * editor chose wins outright: it replaces the automatic list rather
+       * than standing beside it, because two lists of related reading under
+       * one post is one list too many. With nothing chosen, the automatic
+       * one stays, which is the series and the category.
+       */}
+      {picked.length ? (
+        <RelatedPages items={picked} site={key} locale={loc} />
+      ) : related.length ? (
         <PostList heading={t('related')} posts={related} locale={loc} labels={labels} />
       ) : null}
 

@@ -3,6 +3,7 @@ import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { searchFields } from '../fields/search';
 
 export const CaseStudies: CollectionConfig = {
   slug: 'caseStudies',
@@ -54,5 +55,6 @@ export const CaseStudies: CollectionConfig = {
     },
     { name: 'body', type: 'richText', localized: true },
     seoField(),
+    searchFields(),
   ],
 };

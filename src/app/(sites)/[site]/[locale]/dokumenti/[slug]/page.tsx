@@ -28,6 +28,7 @@ import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
+import { Related } from '@/components/content/related-pages';
 
 /**
  * One document: what it is, who it is for, when it applies, and a button.
@@ -230,6 +231,13 @@ export default async function DocumentPage({
           </ul>
         </Section>
       ) : null}
+      <Related
+        row={row}
+        site={site}
+        locale={locale}
+        path={`/dokumenti/${slug}`}
+        text={[String(row.name ?? ''), String(row.whatItIs ?? '')].filter(Boolean).join(' ')}
+      />
     </>
   );
 }

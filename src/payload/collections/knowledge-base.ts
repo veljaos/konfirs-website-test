@@ -9,6 +9,7 @@ import {
 } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { searchFields } from '../fields/search';
 
 /**
  * The paid archive: ministry opinions, rulings, the practice behind them.
@@ -84,5 +85,6 @@ export const KnowledgeBase: CollectionConfig = {
       fields: [{ name: 'topic', type: 'text', localized: true, required: true }],
     },
     { name: 'file', type: 'upload', relationTo: 'documents' },
+    searchFields(),
   ],
 };

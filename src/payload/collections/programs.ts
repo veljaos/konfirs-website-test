@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import { createHash } from 'node:crypto';
 import { adminOnly, anyone, editorOrAdmin } from '../access';
 import { PROGRAM_DIR } from '../upload-dirs';
+import { searchFields } from '../fields/search';
 
 /**
  * The programs Konfirs and Liro publish, and the builds of each one.
@@ -116,6 +117,7 @@ export const Programs: CollectionConfig = {
       defaultValue: 0,
       admin: { position: 'sidebar', description: 'Manji broj ide napred.' },
     },
+    searchFields(),
   ],
 };
 

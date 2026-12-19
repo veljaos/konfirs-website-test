@@ -3,6 +3,7 @@ import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, slugField } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
+import { searchFields } from '../fields/search';
 
 /**
  * One page per trade, at /knjigovodstvo-za/[slug] on the main host: what is
@@ -47,5 +48,6 @@ export const Industries: CollectionConfig = {
     },
     { name: 'body', type: 'richText', localized: true },
     seoField(),
+    searchFields(),
   ],
 };

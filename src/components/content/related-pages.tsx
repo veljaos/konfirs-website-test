@@ -1,0 +1,77 @@
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { payloadClient } from '@/lib/payload/client';
+import { relatedFor } from '@/lib/search/related';
+import { localePath, absoluteUrl } from '@/lib/i18n/paths';
+import type { Locale } from '@/lib/i18n/locales';
+import type { RelatedPage } from '@/lib/search/related';
+import type { SiteKey } from '@/lib/site';
+
+/**
+ * "Povezano", under a text.
+ *
+ * It does not say whether the pages were chosen by an editor or found by
+ * meaning, because a reader cannot use that and it would read as an excuse.
+ * A page on another host is a full address, so the link lands where it is
+ * meant to rather than on a 404 under the wrong name.
+ */
+export async function RelatedPages({
+  items,
+  site,
+  locale,
+}: {
+  items: RelatedPage[];
+  site: SiteKey;
+  locale: Locale;
+}) {
+  if (!items.length) return null;
+  const t = await getTranslations('search');
+
+  return (
+    <section className="mt-12 border-t border-border pt-6">
+      <h2 className="text-lg">{t('related')}</h2>
+      <ul className="mt-3 flex flex-col gap-2 text-sm">
+        {items.map((one) => (
+          <li key={`${one.site}${one.path}`}>
+            <Link
+              href={
+                one.site === site
+                  ? localePath(one.path, locale)
+                  : absoluteUrl(one.path, one.site, locale)
+              }
+              className="text-accent-text underline underline-offset-4"
+            >
+              {one.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * "Povezano" for one document, worked out and drawn.
+ *
+ * One line at the bottom of a detail page. It reads the pages the editor
+ * chose and, where there are none, the three nearest by meaning, so every
+ * text has somewhere to go next without anybody having to maintain a list.
+ */
+export async function Related({
+  row,
+  site,
+  locale,
+  path,
+  text,
+}: {
+  row: Record<string, unknown>;
+  site: SiteKey;
+  locale: Locale;
+  path: string;
+  /** What the nearest pages are measured against: the title and the summary. */
+  text: string;
+}) {
+  const payload = await payloadClient();
+  const items = await relatedFor(payload, row, { site, locale, path, text });
+  return <RelatedPages items={items} site={site} locale={locale} />;
+}

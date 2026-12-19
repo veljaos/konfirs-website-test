@@ -4,6 +4,7 @@ import { counts, setSeedMode } from './helpers';
 import { seedAcademy } from './academy';
 import { seedCodeLists } from './code-lists';
 import { seedSearch } from './search';
+import { seedSearchFields } from './search-fields';
 import { seedCommerce } from './commerce';
 import { seedContent } from './content';
 import { collectRefs } from './refs';
@@ -121,6 +122,9 @@ async function main(): Promise<void> {
   const refs = await collectRefs(payload, taxonomy);
   await seedPages(payload, refs);
   console.log('  pages, for all five hosts');
+
+  // Last, because it reads every document that the run has just written.
+  await seedSearchFields(payload);
 
   console.log('\nWhat this run did:');
   const names = Object.keys(counts).sort();

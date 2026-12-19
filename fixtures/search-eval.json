@@ -1,747 +1,1302 @@
 {
-  "note": "Pitanja onako kako ih ljudi postavljaju, i strana koja na njih odgovara. Veljko dodaje svoja u adminu, u zbirci „Pitanja za pretragu”; skript čita i jedno i drugo.",
+  "note": "Pitanja onako kako ih ljudi postavljaju. Svako pitanje ima jedan ili više prihvatljivih odgovora, u obliku \"sajt:putanja\"; prvi je najbolji. Pitanja bez odgovora na sajtu su u \"gaps\" i ne ulaze u ocenu, nego su spisak tema koje treba napisati.",
   "site": "www",
   "locale": "sr",
   "questions": [
     {
-      "ask": "Kada mi stiže obaveza za PDV ako fakturišem u decembru, a plate mi u januaru?",
-      "expect": "/blog/kada-ulazim-u-pdv"
-    },
-    {
       "ask": "Da li da ostanem paušalac ili da pređem na knjige?",
-      "expect": "/blog/pausal-ili-knjige-sta-se-isplati"
+      "expect": [
+        "www:/blog/pausal-ili-knjige-sta-se-isplati",
+        "www:/pausal-ili-doo",
+        "insights:/recnik/pausalno-oporezivanje"
+      ]
     },
     {
       "ask": "Koliko para mi treba za prvu godinu firme?",
-      "expect": "/blog/prva-godina-firme-sta-stvarno-kosta"
+      "expect": ["www:/blog/prva-godina-firme-sta-stvarno-kosta"]
     },
     {
       "ask": "Radim samo za jednog klijenta iz inostranstva, da li je to problem?",
-      "expect": "/kalkulatori/test-samostalnosti"
+      "expect": [
+        "www:/racunovodstvo-za-it",
+        "www:/kalkulatori/test-samostalnosti",
+        "insights:/recnik/test-samostalnosti",
+        "www:/knjigovodstvo-za/it-i-programiranje"
+      ]
     },
     {
       "ask": "Ako imam aplikaciju za fakture, treba li mi uopšte knjigovođa?",
-      "expect": "/blog/zasto-liro-ne-zamenjuje-knjigovodju"
+      "expect": [
+        "liro:/blog/zasto-liro-ne-zamenjuje-knjigovodju",
+        "liro:/radi-sa-vasim-knjigovodjom"
+      ]
     },
     {
       "ask": "Kako da prebacim podatke iz Excel tabele a da se ništa ne izgubi?",
-      "expect": "/blog/uvoz-iz-excela-bez-gubljenja-podataka"
+      "expect": ["liro:/blog/uvoz-iz-excela-bez-gubljenja-podataka", "liro:/uvoz-iz-excela"]
     },
     {
       "ask": "Zašto mogu da postavim samo jedno pitanje?",
-      "expect": "/blog/jedno-pitanje-i-zasto-samo-jedno"
+      "expect": [
+        "intelligence:/blog/jedno-pitanje-i-zasto-samo-jedno",
+        "www:/konsalting/jedno-pitanje",
+        "intelligence:/jedno-pitanje"
+      ]
     },
     {
       "ask": "Firma je u plusu a na računu nema para, kako to?",
-      "expect": "/blog/profit-nije-novac-na-racunu"
+      "expect": ["insights:/blog/profit-nije-novac-na-racunu", "insights:/recnik/likvidnost"]
     },
     {
       "ask": "Šta vlasnik treba da zna o svojim knjigama?",
-      "expect": "/blog/sta-vlasnik-treba-da-zna-o-svojim-knjigama"
+      "expect": ["akademija:/blog/sta-vlasnik-treba-da-zna-o-svojim-knjigama"]
     },
     {
       "ask": "Fakturišem firmi iz Nemačke, da li se obračunava PDV?",
-      "expect": "/baza-znanja/pdv-na-usluge-stranom-licu"
+      "expect": ["www:/baza-znanja/pdv-na-usluge-stranom-licu"]
     },
     {
       "ask": "Kako poreska gleda da li sam samostalan ili zapravo zaposlen?",
-      "expect": "/kalkulatori/test-samostalnosti"
+      "expect": ["www:/kalkulatori/test-samostalnosti"]
     },
     {
       "ask": "Koliko mi ostane na ruke od bruto plate?",
-      "expect": "/kalkulatori/neto-bruto"
+      "expect": ["www:/kalkulatori/neto-bruto"]
     },
     {
       "ask": "Hoću da izračunam koliko zaposleni košta firmu",
-      "expect": "/kalkulatori/neto-bruto"
+      "expect": ["www:/kalkulatori/neto-bruto"]
     },
     {
       "ask": "Koliko plaćam mesečno kao paušalac za programiranje?",
-      "expect": "/kalkulatori/pausalni-porez"
+      "expect": ["www:/kalkulatori/pausalni-porez", "www:/racunovodstvo-za-it"]
     },
     {
       "ask": "Koliko košta osnivanje d.o.o. i šta ide svakog meseca?",
-      "expect": "/kalkulatori/troskovi-prve-godine"
+      "expect": [
+        "www:/kalkulatori/troskovi-prve-godine",
+        "www:/blog/prva-godina-firme-sta-stvarno-kosta",
+        "www:/osnivanje-firme"
+      ]
     },
     {
       "ask": "Na kom prometu moram u PDV?",
-      "expect": "/kalkulatori/pdv-prag"
+      "expect": [
+        "www:/kalkulatori/pdv-prag",
+        "insights:/recnik/pdv-prag",
+        "www:/blog/kada-ulazim-u-pdv"
+      ]
     },
     {
       "ask": "Isplati li mi se honorarni posao pored stalnog?",
-      "expect": "/kalkulatori/isplati-li-se"
+      "expect": ["www:/kalkulatori/isplati-li-se"]
     },
     {
       "ask": "Po kom kursu da preračunam evre u dinare?",
-      "expect": "/kalkulatori/kursna-lista"
+      "expect": ["www:/kalkulatori/kursna-lista", "www:/srednji-kurs"]
     },
     {
       "ask": "Treba mi odluka za godišnji popis",
-      "expect": "/dokumenti/odluka-o-popisu"
+      "expect": ["www:/dokumenti/odluka-o-popisu"]
     },
     {
       "ask": "Angažovao bih nekoga na kratko, koji ugovor da potpišem?",
-      "expect": "/dokumenti/ugovor-o-delu"
+      "expect": ["www:/dokumenti/ugovor-o-delu"]
     },
     {
       "ask": "Najavili su mi poresku kontrolu, šta da pripremim?",
-      "expect": "/dokumenti/kontrolna-lista-za-poresku-kontrolu"
+      "expect": ["www:/dokumenti/kontrolna-lista-za-poresku-kontrolu"]
     },
     {
       "ask": "Šta znači amortizacija?",
-      "expect": "/recnik/amortizacija"
+      "expect": ["insights:/recnik/amortizacija"]
     },
     {
       "ask": "Šta je porez po odbitku?",
-      "expect": "/recnik/porez-po-odbitku"
+      "expect": ["insights:/recnik/porez-po-odbitku"]
     },
     {
       "ask": "Šta je fiskalizacija?",
-      "expect": "/recnik/fiskalizacija"
+      "expect": ["insights:/recnik/fiskalizacija"]
     },
     {
       "ask": "Šta znači bruto bilans?",
-      "expect": "/recnik/bruto-bilans"
+      "expect": ["insights:/recnik/bruto-bilans"]
     },
     {
       "ask": "Razlika između bilansa uspeha i stanja",
-      "expect": "/recnik/bilans-uspeha"
+      "expect": [
+        "insights:/recnik/bilans-uspeha",
+        "insights:/blog/profit-nije-novac-na-racunu",
+        "www:/kako-citati-bilans"
+      ]
     },
     {
       "ask": "Šta je likvidnost firme?",
-      "expect": "/recnik/likvidnost"
+      "expect": ["insights:/recnik/likvidnost"]
     },
     {
       "ask": "Kupci mi ne plaćaju na vreme, kako se to zove u knjigama?",
-      "expect": "/recnik/potrazivanja"
+      "expect": ["insights:/recnik/potrazivanja"]
     },
     {
       "ask": "Šta je paušalno oporezivanje?",
-      "expect": "/recnik/pausalno-oporezivanje"
+      "expect": ["insights:/recnik/pausalno-oporezivanje"]
     },
     {
       "ask": "Koliko je prag za ulazak u PDV?",
-      "expect": "/recnik/pdv-prag"
+      "expect": [
+        "insights:/recnik/pdv-prag",
+        "www:/kalkulatori/pdv-prag",
+        "www:/blog/kada-ulazim-u-pdv"
+      ]
     },
     {
       "ask": "Hoću da naučim da čitam bilans svoje firme",
-      "expect": "/kursevi/citanje-bilansa-za-vlasnike"
+      "expect": ["akademija:/kursevi/citanje-bilansa-za-vlasnike"]
     },
     {
       "ask": "Obuka o poreskom postupku i kontroli",
-      "expect": "/kursevi/poreski-postupak-u-praksi"
+      "expect": ["akademija:/kursevi/poreski-postupak-u-praksi"]
     },
     {
       "ask": "Knjigovodstvo za programere i IT firme",
-      "expect": "/knjigovodstvo-za/it-i-programiranje"
+      "expect": ["www:/knjigovodstvo-za/it-i-programiranje", "www:/racunovodstvo-za-it"]
     },
     {
       "ask": "Vodim kafić, treba mi knjigovođa",
-      "expect": "/knjigovodstvo-za/ugostiteljstvo"
+      "expect": ["www:/knjigovodstvo-za/ugostiteljstvo"]
     },
     {
       "ask": "Prodajem preko interneta, kako se to knjiži?",
-      "expect": "/knjigovodstvo-za/trgovina-na-internetu"
+      "expect": ["www:/knjigovodstvo-za/trgovina-na-internetu"]
     },
     {
       "ask": "Imam građevinsku firmu i podizvođače",
-      "expect": "/knjigovodstvo-za/gradjevinarstvo"
+      "expect": ["www:/knjigovodstvo-za/gradjevinarstvo"]
     },
     {
       "ask": "Frizerski salon, paušal i fiskalna kasa",
-      "expect": "/knjigovodstvo-za/frizerske-i-kozmeticke-usluge"
+      "expect": ["www:/knjigovodstvo-za/frizerske-i-kozmeticke-usluge"]
     },
     {
       "ask": "Konsultantske usluge i fakturisanje u inostranstvo",
-      "expect": "/knjigovodstvo-za/konsalting-i-usluge"
+      "expect": [
+        "www:/knjigovodstvo-za/konsalting-i-usluge",
+        "www:/baza-znanja/pdv-na-usluge-stranom-licu"
+      ]
     },
     {
       "ask": "Koja je šifra za evro?",
-      "expect": "/sifarnici/sifre-valuta"
+      "expect": ["www:/sifarnici/sifre-valuta"]
     },
     {
       "ask": "Spisak šifara valuta po standardu",
-      "expect": "/sifarnici/sifre-valuta"
+      "expect": ["www:/sifarnici/sifre-valuta"]
     },
     {
       "ask": "Kako se obračunava otpis osnovnog sredstva?",
-      "expect": "/recnik/amortizacija"
+      "expect": ["insights:/recnik/amortizacija"]
     },
     {
       "ask": "Ko plaća porez kad angažujem nekog po ugovoru o delu?",
-      "expect": "/recnik/porez-po-odbitku"
+      "expect": ["insights:/recnik/porez-po-odbitku", "www:/dokumenti/ugovor-o-delu"]
     },
     {
       "ask": "Šta je test samostalnosti?",
-      "expect": "/recnik/test-samostalnosti"
+      "expect": ["insights:/recnik/test-samostalnosti"]
     },
     {
       "ask": "Šta znači fiskalizacija?",
-      "expect": "/recnik/fiskalizacija"
+      "expect": ["insights:/recnik/fiskalizacija"]
     },
     {
       "ask": "Da li moram da izdajem fiskalni račun?",
-      "expect": "/recnik/fiskalizacija"
+      "expect": ["insights:/recnik/fiskalizacija"]
     },
     {
       "ask": "Koliki je prag za ulazak u PDV?",
-      "expect": "/recnik/pdv-prag"
+      "expect": [
+        "insights:/recnik/pdv-prag",
+        "www:/kalkulatori/pdv-prag",
+        "www:/blog/kada-ulazim-u-pdv"
+      ]
     },
     {
       "ask": "Šta je bruto bilans?",
-      "expect": "/recnik/bruto-bilans"
+      "expect": ["insights:/recnik/bruto-bilans"]
     },
     {
       "ask": "Koja je razlika između bilansa stanja i bilansa uspeha?",
-      "expect": "/recnik/bilans-uspeha"
+      "expect": [
+        "insights:/recnik/bilans-uspeha",
+        "www:/kako-citati-bilans",
+        "insights:/blog/profit-nije-novac-na-racunu"
+      ]
     },
     {
       "ask": "Šta pokazuje bilans uspeha?",
-      "expect": "/recnik/bilans-uspeha"
+      "expect": ["insights:/recnik/bilans-uspeha"]
     },
     {
       "ask": "Šta znači likvidnost firme?",
-      "expect": "/recnik/likvidnost"
+      "expect": ["insights:/recnik/likvidnost"]
     },
     {
       "ask": "Kupci mi ne plaćaju, kako se to zove u knjigovodstvu?",
-      "expect": "/recnik/potrazivanja"
+      "expect": ["insights:/recnik/potrazivanja"]
     },
     {
       "ask": "Šta su potraživanja?",
-      "expect": "/recnik/potrazivanja"
+      "expect": ["insights:/recnik/potrazivanja"]
     },
     {
       "ask": "Koliko mi je bruto ako hoću 100.000 neto?",
-      "expect": "/kalkulatori/neto-bruto"
+      "expect": ["www:/kalkulatori/neto-bruto"]
     },
     {
       "ask": "Kalkulator plate",
-      "expect": "/kalkulatori/neto-bruto"
+      "expect": ["www:/kalkulatori/neto-bruto", "www:/kalkulatori"]
     },
     {
       "ask": "Koliko poslodavca košta zaposleni?",
-      "expect": "/kalkulatori/neto-bruto"
+      "expect": ["www:/kalkulatori/neto-bruto"]
     },
     {
       "ask": "Koliko plaćam paušalno mesečno?",
-      "expect": "/kalkulatori/pausalni-porez"
+      "expect": ["www:/kalkulatori/pausalni-porez", "insights:/recnik/pausalno-oporezivanje"]
     },
     {
       "ask": "Kalkulator paušalnog poreza",
-      "expect": "/kalkulatori/pausalni-porez"
+      "expect": ["www:/kalkulatori/pausalni-porez", "www:/kalkulatori"]
     },
     {
       "ask": "Koliko košta otvaranje firme prve godine?",
-      "expect": "/kalkulatori/troskovi-prve-godine"
+      "expect": [
+        "www:/kalkulatori/troskovi-prve-godine",
+        "www:/blog/prva-godina-firme-sta-stvarno-kosta",
+        "www:/osnivanje-firme"
+      ]
     },
     {
       "ask": "Kada ulazim u sistem PDV-a?",
-      "expect": "/kalkulatori/pdv-prag"
+      "expect": [
+        "www:/kalkulatori/pdv-prag",
+        "www:/blog/kada-ulazim-u-pdv",
+        "insights:/recnik/pdv-prag"
+      ]
     },
     {
       "ask": "Da li mi se isplati dopunski rad?",
-      "expect": "/kalkulatori/isplati-li-se"
+      "expect": ["www:/kalkulatori/isplati-li-se"]
     },
     {
       "ask": "Srednji kurs evra",
-      "expect": "/kalkulatori/kursna-lista"
+      "expect": ["www:/kalkulatori/kursna-lista"]
     },
     {
       "ask": "Kako da preračunam iznos iz evra u dinare?",
-      "expect": "/kalkulatori/kursna-lista"
+      "expect": ["www:/kalkulatori/kursna-lista", "www:/srednji-kurs"]
     },
     {
       "ask": "Treba mi odluka o popisu",
-      "expect": "/dokumenti/odluka-o-popisu"
+      "expect": ["www:/dokumenti/odluka-o-popisu"]
     },
     {
       "ask": "Obrazac za godišnji popis imovine",
-      "expect": "/dokumenti/odluka-o-popisu"
+      "expect": ["www:/dokumenti/odluka-o-popisu"]
     },
     {
       "ask": "Šablon ugovora o delu",
-      "expect": "/dokumenti/ugovor-o-delu"
+      "expect": ["www:/dokumenti/ugovor-o-delu"]
     },
     {
       "ask": "Najavljena mi je poreska kontrola, šta da pripremim?",
-      "expect": "/dokumenti/kontrolna-lista-za-poresku-kontrolu"
+      "expect": ["www:/dokumenti/kontrolna-lista-za-poresku-kontrolu"]
     },
     {
       "ask": "Šifra valute za evro",
-      "expect": "/sifarnici/sifre-valuta"
+      "expect": ["www:/sifarnici/sifre-valuta"]
     },
     {
       "ask": "Spisak šifara valuta",
-      "expect": "/sifarnici/sifre-valuta"
+      "expect": ["www:/sifarnici/sifre-valuta"]
     },
     {
       "ask": "Fakturišem uslugu firmi iz Nemačke, da li obračunavam PDV?",
-      "expect": "/baza-znanja/pdv-na-usluge-stranom-licu"
+      "expect": ["www:/baza-znanja/pdv-na-usluge-stranom-licu"]
     },
     {
       "ask": "Mesto prometa usluge stranom licu",
-      "expect": "/baza-znanja/pdv-na-usluge-stranom-licu"
+      "expect": ["www:/baza-znanja/pdv-na-usluge-stranom-licu"]
     },
     {
       "ask": "Kako poreska primenjuje test samostalnosti u praksi?",
-      "expect": "/kalkulatori/test-samostalnosti"
+      "expect": ["insights:/recnik/test-samostalnosti", "www:/kalkulatori/test-samostalnosti"]
     },
     {
       "ask": "Da li da otvorim drugi lokal?",
-      "expect": "/studije/da-li-se-isplati-drugi-lokal"
+      "expect": ["intelligence:/studije/da-li-se-isplati-drugi-lokal"]
     },
     {
       "ask": "Imam dobit u bilansu a nemam para, kako?",
-      "expect": "/studije/profit-na-papiru-bez-novca-na-racunu"
+      "expect": ["insights:/blog/profit-nije-novac-na-racunu", "insights:/recnik/likvidnost"]
     },
     {
       "ask": "Knjigovodstvo za programere",
-      "expect": "/knjigovodstvo-za/it-i-programiranje"
+      "expect": ["www:/knjigovodstvo-za/it-i-programiranje", "www:/racunovodstvo-za-it"]
     },
     {
       "ask": "Radim kao frilenser u IT-u, šta mi treba?",
-      "expect": "/knjigovodstvo-za/it-i-programiranje"
+      "expect": [
+        "www:/racunovodstvo-za-it",
+        "www:/knjigovodstvo-za/it-i-programiranje",
+        "www:/blog/pausal-ili-knjige-sta-se-isplati",
+        "www:/kalkulatori/pausalni-porez"
+      ]
     },
     {
       "ask": "Knjigovodstvo za kafić",
-      "expect": "/knjigovodstvo-za/ugostiteljstvo"
+      "expect": ["www:/knjigovodstvo-za/ugostiteljstvo"]
     },
     {
       "ask": "Imam restoran, kako se vode knjige?",
-      "expect": "/knjigovodstvo-za/ugostiteljstvo"
+      "expect": ["www:/knjigovodstvo-za/ugostiteljstvo"]
     },
     {
       "ask": "Prodajem preko interneta, šta mi treba od papira?",
-      "expect": "/knjigovodstvo-za/trgovina-na-internetu"
+      "expect": ["www:/knjigovodstvo-za/trgovina-na-internetu"]
     },
     {
       "ask": "Knjigovodstvo za web shop",
-      "expect": "/knjigovodstvo-za/trgovina-na-internetu"
+      "expect": ["www:/knjigovodstvo-za/trgovina-na-internetu"]
     },
     {
       "ask": "Knjigovodstvo za građevinsku firmu",
-      "expect": "/knjigovodstvo-za/gradjevinarstvo"
+      "expect": ["www:/knjigovodstvo-za/gradjevinarstvo"]
     },
     {
       "ask": "Imam frizerski salon, kako se oporezujem?",
-      "expect": "/knjigovodstvo-za/frizerske-i-kozmeticke-usluge"
+      "expect": ["www:/knjigovodstvo-za/frizerske-i-kozmeticke-usluge"]
     },
     {
       "ask": "Knjigovodstvo za konsultantske usluge",
-      "expect": "/knjigovodstvo-za/konsalting-i-usluge"
+      "expect": ["www:/knjigovodstvo-za/konsalting-i-usluge"]
     },
     {
       "ask": "Obuka za čitanje bilansa",
-      "expect": "/kursevi/citanje-bilansa-za-vlasnike"
+      "expect": ["akademija:/kursevi/citanje-bilansa-za-vlasnike"]
     },
     {
       "ask": "Hoću da naučim da čitam svoje finansijske izveštaje",
-      "expect": "/kursevi/citanje-bilansa-za-vlasnike"
+      "expect": ["akademija:/kursevi/citanje-bilansa-za-vlasnike", "www:/kako-citati-bilans"]
     },
     {
       "ask": "Seminar o poreskom postupku",
-      "expect": "/kursevi/poreski-postupak-u-praksi"
+      "expect": ["akademija:/kursevi/poreski-postupak-u-praksi"]
     },
     {
       "ask": "Koliko košta vaše knjigovodstvo?",
-      "expect": "/racunovodstvo"
+      "expect": ["www:/racunovodstvo", "www:/upitnik"]
     },
     {
       "ask": "Šta sve radite od računovodstva?",
-      "expect": "/racunovodstvo"
+      "expect": ["www:/racunovodstvo"]
     },
     {
       "ask": "Hoću da otvorim firmu, pomozite",
-      "expect": "/osnivanje-firme"
+      "expect": ["www:/osnivanje-firme"]
     },
     {
       "ask": "Kako se registruje d.o.o.?",
-      "expect": "/osnivanje-firme"
+      "expect": ["www:/osnivanje-firme"]
     },
     {
       "ask": "Menjam knjigovođu, kako ide prelazak?",
-      "expect": "/prelazak"
+      "expect": ["www:/prelazak"]
     },
     {
       "ask": "Nezadovoljan sam sadašnjim knjigovođom",
-      "expect": "/prelazak"
+      "expect": ["www:/prelazak"]
     },
     {
       "ask": "Ja sam preduzetnik, imate li nešto za mene?",
-      "expect": "/za-preduzetnike"
+      "expect": ["www:/za-preduzetnike"]
     },
     {
       "ask": "Paušalac sam i ne želim da mislim o knjigovodstvu",
-      "expect": "/za-preduzetnike"
+      "expect": ["www:/za-preduzetnike"]
     },
     {
       "ask": "Stranac sam i osnivam firmu u Srbiji",
-      "expect": "/za-strance"
+      "expect": [
+        "www:/poslovanje-u-srbiji-za-strance",
+        "www:/osnivanje-doo-za-strane-osnivace",
+        "www:/za-strance"
+      ]
     },
     {
       "ask": "Treba mi poreski punomoćnik",
-      "expect": "/za-strance"
+      "expect": ["www:/poreski-punomocnik", "www:/poslovanje-u-srbiji-za-strance"]
     },
     {
       "ask": "Ko vam vodi administraciju?",
-      "expect": "/administracija"
+      "expect": ["www:/administracija"]
     },
     {
       "ask": "Kako da vas kontaktiram?",
-      "expect": "/kontakt"
+      "expect": ["www:/kontakt", "www:/upitnik"]
     },
     {
       "ask": "Gde vam je kancelarija?",
-      "expect": "/kontakt"
+      "expect": ["www:/kontakt"]
     },
     {
       "ask": "Imam jedno pitanje za konsultanta",
-      "expect": "/konsalting/jedno-pitanje"
+      "expect": ["www:/konsalting/jedno-pitanje"]
     },
     {
       "ask": "Treba mi pisano mišljenje",
-      "expect": "/konsalting/misljenja"
+      "expect": ["www:/konsalting/misljenja", "www:/konsalting"]
     },
     {
       "ask": "Šta je dijagnostika poslovanja?",
-      "expect": "/konsalting/dijagnostika"
+      "expect": ["www:/konsalting/dijagnostika"]
     },
     {
-      "ask": "Predajem svoju knjigovodstvenu kancelariju, kako to radite?",
-      "expect": "/predaja-kancelarije"
+      "ask": "Predajem portfelj klijenata, kako to radite?",
+      "expect": ["www:/predaja-portfelja", "www:/predaja-kancelarije"]
     },
     {
       "ask": "Petak pitanja",
-      "expect": "/petak-pitanja"
+      "expect": ["www:/petak-pitanja"]
     },
     {
       "ask": "Koristite li otvoren kod?",
-      "expect": "/open-source"
+      "expect": ["www:/open-source"]
     },
     {
       "ask": "Politika privatnosti",
-      "expect": "/pravno/privatnost"
+      "expect": ["www:/pravno/privatnost"]
     },
     {
       "ask": "Uslovi korišćenja sajta",
-      "expect": "/pravno/uslovi"
+      "expect": ["www:/pravno/uslovi"]
     },
     {
       "ask": "Koje kolačiće koristite?",
-      "expect": "/pravno/kolacici"
+      "expect": ["www:/pravno/kolacici"]
     },
     {
       "ask": "Koliko košta Liro?",
-      "expect": "/cenovnik"
+      "expect": ["liro:/cenovnik"]
     },
     {
       "ask": "Cene Liro paketa",
-      "expect": "/cenovnik"
+      "expect": ["liro:/cenovnik"]
     },
     {
       "ask": "Koji moduli postoje u Liru?",
-      "expect": "/moduli"
+      "expect": ["liro:/moduli"]
     },
     {
       "ask": "Mogu li da probam Liro?",
-      "expect": "/demo"
+      "expect": ["liro:/demo"]
     },
     {
       "ask": "Kako da prebacim podatke iz Excela u Liro?",
-      "expect": "/uvoz-iz-excela"
+      "expect": ["liro:/uvoz-iz-excela", "liro:/blog/uvoz-iz-excela-bez-gubljenja-podataka"]
     },
     {
       "ask": "Liro i Excel, koja je razlika?",
-      "expect": "/poredjenje/excel"
+      "expect": ["liro:/poredjenje/excel"]
     },
     {
       "ask": "Da li Liro radi sa mojim knjigovođom?",
-      "expect": "/radi-sa-vasim-knjigovodjom"
+      "expect": ["liro:/radi-sa-vasim-knjigovodjom"]
     },
     {
       "ask": "Knjigovođa sam, šta Liro nudi meni?",
-      "expect": "/za-knjigovodje"
+      "expect": ["liro:/za-knjigovodje", "liro:/za-knjigovodje/vas-klijent-je-vas", "liro:/partner"]
     },
     {
       "ask": "Da li ćete mi preuzeti klijente ako uvedem Liro?",
-      "expect": "/za-knjigovodje/vas-klijent-je-vas"
+      "expect": ["liro:/za-knjigovodje/vas-klijent-je-vas", "liro:/za-knjigovodje"]
     },
     {
       "ask": "Tražim knjigovođu koji radi u Liru",
-      "expect": "/nadji-knjigovodju"
+      "expect": ["liro:/nadji-knjigovodju"]
     },
     {
       "ask": "Hoću da budem Liro partner",
-      "expect": "/partner"
+      "expect": ["liro:/partner"]
     },
     {
       "ask": "Šta je novo u Liru?",
-      "expect": "/changelog"
+      "expect": ["liro:/changelog"]
     },
     {
       "ask": "Gde je Liro dokumentacija?",
-      "expect": "/dokumentacija"
+      "expect": ["liro:/dokumentacija"]
     },
     {
       "ask": "Treba mi finansijski direktor na pola radnog vremena",
-      "expect": "/finansijski-direktor"
+      "expect": ["intelligence:/finansijski-direktor"]
     },
     {
       "ask": "Nemam CFO-a, a treba mi neko za planiranje",
-      "expect": "/finansijski-direktor"
+      "expect": ["intelligence:/finansijski-direktor"]
     },
     {
       "ask": "Kako donosite odluke, po kojoj metodi?",
-      "expect": "/metode"
+      "expect": ["intelligence:/metode"]
     },
     {
       "ask": "Koliko košta jedno pitanje?",
-      "expect": "/cena"
+      "expect": ["intelligence:/cena"]
     },
     {
       "ask": "Primeri pitanja na koja ste odgovarali",
-      "expect": "/arhiva-pitanja"
+      "expect": ["intelligence:/arhiva-pitanja"]
     },
     {
       "ask": "Kako teče rad sa vama na odluci?",
-      "expect": "/kako-radimo"
+      "expect": ["intelligence:/kako-radimo"]
     },
     {
       "ask": "Kakav izveštaj dobijam mesečno?",
-      "expect": "/primeri-izvestaja"
+      "expect": ["insights:/primeri-izvestaja", "insights:/pocetna"]
     },
     {
       "ask": "Mogu li da vidim probni izveštaj?",
-      "expect": "/probni-izvestaj"
+      "expect": ["insights:/probni-izvestaj", "insights:/primeri-izvestaja"]
     },
     {
       "ask": "Imate li obuke i seminare?",
-      "expect": "/kursevi/citanje-bilansa-za-vlasnike"
+      "expect": [
+        "akademija:/pocetna",
+        "akademija:/kursevi",
+        "akademija:/kursevi/citanje-bilansa-za-vlasnike",
+        "akademija:/kursevi/poreski-postupak-u-praksi"
+      ]
     },
     {
       "ask": "Kada je bolje preći sa paušala na knjige?",
-      "expect": "/blog/pausal-ili-knjige-sta-se-isplati"
+      "expect": ["www:/blog/pausal-ili-knjige-sta-se-isplati", "www:/pausal-ili-doo"]
     },
     {
       "ask": "Prešao sam promet od šest miliona, šta sad?",
-      "expect": "/blog/kada-ulazim-u-pdv"
+      "expect": [
+        "www:/blog/kada-ulazim-u-pdv",
+        "www:/kalkulatori/pdv-prag",
+        "insights:/recnik/pdv-prag"
+      ]
     },
     {
       "ask": "Šta sve plaćam u prvoj godini poslovanja?",
-      "expect": "/blog/prva-godina-firme-sta-stvarno-kosta"
+      "expect": [
+        "www:/blog/prva-godina-firme-sta-stvarno-kosta",
+        "www:/kalkulatori/troskovi-prve-godine"
+      ]
     },
     {
       "ask": "Radim preko ugovora za jednu firmu iz inostranstva",
-      "expect": "/kalkulatori/test-samostalnosti"
+      "expect": [
+        "www:/racunovodstvo-za-it",
+        "www:/kalkulatori/test-samostalnosti",
+        "insights:/recnik/test-samostalnosti",
+        "www:/knjigovodstvo-za/it-i-programiranje"
+      ]
     },
     {
       "ask": "Imam softver za fakture, zašto mi treba knjigovođa?",
-      "expect": "/blog/zasto-liro-ne-zamenjuje-knjigovodju"
+      "expect": ["liro:/blog/zasto-liro-ne-zamenjuje-knjigovodju"]
     },
     {
       "ask": "Prebacivanje podataka iz Excela",
-      "expect": "/blog/uvoz-iz-excela-bez-gubljenja-podataka"
+      "expect": ["liro:/blog/uvoz-iz-excela-bez-gubljenja-podataka"]
     },
     {
       "ask": "Zašto samo jedno pitanje?",
-      "expect": "/blog/jedno-pitanje-i-zasto-samo-jedno"
+      "expect": ["intelligence:/blog/jedno-pitanje-i-zasto-samo-jedno"]
     },
     {
       "ask": "Zašto nemam novca iako firma ima dobit?",
-      "expect": "/blog/profit-nije-novac-na-racunu"
+      "expect": ["insights:/blog/profit-nije-novac-na-racunu", "insights:/recnik/likvidnost"]
     },
     {
       "ask": "Šta vlasnik treba da zna o knjigama?",
-      "expect": "/blog/sta-vlasnik-treba-da-zna-o-svojim-knjigama"
-    },
-    {
-      "ask": "POPDV",
-      "expect": "/sifarnici/sifre-valuta"
+      "expect": ["akademija:/blog/sta-vlasnik-treba-da-zna-o-svojim-knjigama"]
     },
     {
       "ask": "PPP-PD",
-      "expect": "/recnik/porez-po-odbitku"
+      "expect": ["insights:/recnik/porez-po-odbitku", "www:/kalkulatori/neto-bruto"]
     },
     {
       "ask": "Da li mi treba fiskalna kasa?",
-      "expect": "/recnik/fiskalizacija"
+      "expect": ["insights:/recnik/fiskalizacija"]
     },
     {
       "ask": "Kako da znam da li sam likvidan?",
-      "expect": "/recnik/likvidnost"
+      "expect": ["insights:/recnik/likvidnost"]
     },
     {
       "ask": "Koliko se amortizuje računar?",
-      "expect": "/recnik/amortizacija"
+      "expect": ["insights:/recnik/amortizacija"]
     },
     {
       "ask": "Šta je promet za PDV prag?",
-      "expect": "/recnik/pdv-prag"
+      "expect": ["insights:/recnik/pdv-prag"]
     },
     {
       "ask": "Kako se vodi evidencija potraživanja?",
-      "expect": "/recnik/potrazivanja"
+      "expect": ["insights:/recnik/potrazivanja"]
     },
     {
       "ask": "Treba mi obračun zarade",
-      "expect": "/kalkulatori/neto-bruto"
+      "expect": ["www:/kalkulatori/neto-bruto"]
     },
     {
       "ask": "Kolika je minimalna osnovica doprinosa?",
-      "expect": "/kalkulatori/neto-bruto"
+      "expect": ["www:/kalkulatori/neto-bruto"]
     },
     {
       "ask": "Koliko plaćam doprinose kao paušalac?",
-      "expect": "/kalkulatori/pausalni-porez"
+      "expect": ["www:/kalkulatori/pausalni-porez", "insights:/recnik/pausalno-oporezivanje"]
     },
     {
       "ask": "Šta su troškovi registracije firme?",
-      "expect": "/kalkulatori/troskovi-prve-godine"
+      "expect": [
+        "www:/kalkulatori/troskovi-prve-godine",
+        "www:/osnivanje-firme",
+        "www:/blog/prva-godina-firme-sta-stvarno-kosta"
+      ]
     },
     {
       "ask": "Pratim promet za PDV, gde da računam?",
-      "expect": "/kalkulatori/pdv-prag"
+      "expect": ["www:/kalkulatori/pdv-prag"]
     },
     {
       "ask": "Kurs na dan fakture",
-      "expect": "/kalkulatori/kursna-lista"
+      "expect": ["www:/kalkulatori/kursna-lista", "www:/srednji-kurs"]
     },
     {
       "ask": "Popis na kraju godine, koja odluka?",
-      "expect": "/dokumenti/odluka-o-popisu"
+      "expect": ["www:/dokumenti/odluka-o-popisu"]
     },
     {
       "ask": "Angažujem nekog na kratko, koji ugovor?",
-      "expect": "/dokumenti/ugovor-o-delu"
+      "expect": ["www:/dokumenti/ugovor-o-delu"]
     },
     {
       "ask": "Šta traže u poreskoj kontroli?",
-      "expect": "/dokumenti/kontrolna-lista-za-poresku-kontrolu"
+      "expect": ["www:/dokumenti/kontrolna-lista-za-poresku-kontrolu"]
     },
     {
       "ask": "Oznaka valute USD",
-      "expect": "/sifarnici/sifre-valuta"
+      "expect": ["www:/sifarnici/sifre-valuta"]
     },
     {
       "ask": "Izvoz usluga i PDV",
-      "expect": "/baza-znanja/pdv-na-usluge-stranom-licu"
+      "expect": ["www:/baza-znanja/pdv-na-usluge-stranom-licu"]
     },
     {
       "ask": "Knjigovodstvo za online prodavnicu",
-      "expect": "/knjigovodstvo-za/trgovina-na-internetu"
+      "expect": ["www:/knjigovodstvo-za/trgovina-na-internetu"]
     },
     {
       "ask": "Kako se vode knjige u ugostiteljstvu?",
-      "expect": "/knjigovodstvo-za/ugostiteljstvo"
+      "expect": ["www:/knjigovodstvo-za/ugostiteljstvo"]
     },
     {
       "ask": "Hoću da razumem svoj bilans",
-      "expect": "/kursevi/citanje-bilansa-za-vlasnike"
+      "expect": ["akademija:/kursevi/citanje-bilansa-za-vlasnike", "www:/kako-citati-bilans"]
     },
     {
       "ask": "Poreski postupak, obuka uživo",
-      "expect": "/kursevi/poreski-postupak-u-praksi"
+      "expect": ["akademija:/kursevi/poreski-postupak-u-praksi"]
     },
     {
       "ask": "Koje usluge pružate?",
-      "expect": "/racunovodstvo"
+      "expect": ["www:/pocetna", "www:/racunovodstvo", "www:/administracija", "www:/konsalting"]
     },
     {
       "ask": "Osnivanje d.o.o. u Beogradu",
-      "expect": "/osnivanje-firme"
+      "expect": ["www:/osnivanje-firme"]
     },
     {
       "ask": "Hoću da pređem kod vas",
-      "expect": "/prelazak"
+      "expect": ["www:/prelazak"]
     },
     {
       "ask": "Paušalac bez knjigovodstvene brige",
-      "expect": "/za-preduzetnike"
-    },
-    {
-      "ask": "Foreign owned company in Serbia",
-      "expect": "/za-strance"
+      "expect": ["www:/za-preduzetnike", "www:/pausal-ili-doo"]
     },
     {
       "ask": "Pošaljite mi ponudu",
-      "expect": "/kontakt"
+      "expect": ["www:/upitnik", "www:/kontakt"]
     },
     {
       "ask": "Jedno pitanje, koliko se čeka odgovor?",
-      "expect": "/konsalting/jedno-pitanje"
+      "expect": [
+        "www:/konsalting/jedno-pitanje",
+        "intelligence:/jedno-pitanje",
+        "intelligence:/cena"
+      ]
     },
     {
       "ask": "Pisano mišljenje o poreskom tretmanu",
-      "expect": "/konsalting/misljenja"
+      "expect": ["www:/konsalting/misljenja", "www:/konsalting"]
     },
     {
       "ask": "Cene Liro modula i dodataka",
-      "expect": "/cenovnik"
+      "expect": ["liro:/cenovnik"]
     },
     {
       "ask": "Liro demo firma",
-      "expect": "/demo"
+      "expect": ["liro:/demo"]
     },
     {
       "ask": "Uvoz šifarnika u Liro",
-      "expect": "/uvoz-iz-excela"
+      "expect": ["liro:/uvoz-iz-excela"]
     },
     {
       "ask": "Zašto ne Excel nego Liro?",
-      "expect": "/poredjenje/excel"
+      "expect": ["liro:/poredjenje/excel"]
     },
     {
       "ask": "Moj knjigovođa i Liro",
-      "expect": "/radi-sa-vasim-knjigovodjom"
+      "expect": ["liro:/radi-sa-vasim-knjigovodjom"]
     },
     {
       "ask": "Agencija sam, da li mogu da koristim Liro za klijente?",
-      "expect": "/za-knjigovodje"
+      "expect": ["liro:/za-knjigovodje", "liro:/za-knjigovodje/vas-klijent-je-vas"]
     },
     {
       "ask": "Ko ostaje vlasnik klijenta u Liru?",
-      "expect": "/za-knjigovodje/vas-klijent-je-vas"
+      "expect": ["liro:/za-knjigovodje/vas-klijent-je-vas"]
     },
     {
       "ask": "Treba mi knjigovođa u mom gradu",
-      "expect": "/nadji-knjigovodju"
+      "expect": ["liro:/nadji-knjigovodju"]
     },
     {
       "ask": "Partnerski uslovi",
-      "expect": "/partner"
+      "expect": ["liro:/partner"]
     },
     {
       "ask": "Nove verzije Lira",
-      "expect": "/changelog"
+      "expect": ["liro:/changelog"]
     },
     {
       "ask": "CFO usluga",
-      "expect": "/finansijski-direktor"
+      "expect": ["intelligence:/finansijski-direktor"]
     },
     {
       "ask": "Ko stoji iza vaših metoda?",
-      "expect": "/metode"
+      "expect": ["www:/o-nama", "intelligence:/metode"]
     },
     {
       "ask": "Koliko košta odgovor na pitanje?",
-      "expect": "/cena"
+      "expect": ["intelligence:/cena"]
     },
     {
       "ask": "Arhiva odgovorenih pitanja",
-      "expect": "/arhiva-pitanja"
+      "expect": ["intelligence:/arhiva-pitanja"]
     },
     {
       "ask": "Mesečni izveštaj za vlasnika",
-      "expect": "/primeri-izvestaja"
+      "expect": ["insights:/primeri-izvestaja", "insights:/pocetna"]
     },
     {
       "ask": "Besplatan probni izveštaj",
-      "expect": "/probni-izvestaj"
+      "expect": ["insights:/probni-izvestaj"]
     },
     {
       "ask": "Kada počinju obuke?",
-      "expect": "/kursevi/poreski-postupak-u-praksi"
+      "expect": [
+        "akademija:/pocetna",
+        "akademija:/kursevi",
+        "akademija:/kursevi/poreski-postupak-u-praksi",
+        "akademija:/kursevi/citanje-bilansa-za-vlasnike"
+      ]
+    },
+    {
+      "ask": "dal moram u pdv ako sam presao 8 miliona",
+      "expect": [
+        "www:/kalkulatori/pdv-prag",
+        "insights:/recnik/pdv-prag",
+        "www:/blog/kada-ulazim-u-pdv"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "presao sam 8 mil prometa sta sad",
+      "expect": [
+        "www:/blog/kada-ulazim-u-pdv",
+        "www:/kalkulatori/pdv-prag",
+        "insights:/recnik/pdv-prag"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "koliko kosta knjigovodja mesecno za doo",
+      "expect": ["www:/racunovodstvo", "www:/upitnik"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "cena knjigovodstvenih usluga",
+      "expect": ["www:/racunovodstvo", "www:/upitnik"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "e kako da zatvorim firmu",
+      "expect": ["www:/likvidacija"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "gasenje doo koliko traje",
+      "expect": ["www:/likvidacija"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "brisanje firme iz apr",
+      "expect": ["www:/likvidacija"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "likvidacija preduzeca cena",
+      "expect": ["www:/likvidacija"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "neto plata 80000 koliko je bruto",
+      "expect": ["www:/kalkulatori/neto-bruto"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "plata 100k na ruke kolko kosta gazdu",
+      "expect": ["www:/kalkulatori/neto-bruto"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "porez na platu",
+      "expect": ["www:/kalkulatori/neto-bruto"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "doprinosi na zaradu procenat",
+      "expect": ["www:/kalkulatori/neto-bruto"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "pausal it koliko se placa",
+      "expect": [
+        "www:/kalkulatori/pausalni-porez",
+        "www:/knjigovodstvo-za/it-i-programiranje",
+        "www:/racunovodstvo-za-it"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "pausalac programer porez 2027",
+      "expect": [
+        "www:/kalkulatori/pausalni-porez",
+        "www:/knjigovodstvo-za/it-i-programiranje",
+        "www:/racunovodstvo-za-it"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "dal mi treba kasa za online prodaju",
+      "expect": ["insights:/recnik/fiskalizacija", "www:/knjigovodstvo-za/trgovina-na-internetu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "fiskalni racun web shop",
+      "expect": ["insights:/recnik/fiskalizacija", "www:/knjigovodstvo-za/trgovina-na-internetu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "knjigovodja za kafic cena",
+      "expect": ["www:/knjigovodstvo-za/ugostiteljstvo", "www:/racunovodstvo"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "frizerka pausal porez",
+      "expect": [
+        "www:/knjigovodstvo-za/frizerske-i-kozmeticke-usluge",
+        "www:/kalkulatori/pausalni-porez"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "radim preko upworka za strance",
+      "expect": [
+        "www:/racunovodstvo-za-it",
+        "www:/knjigovodstvo-za/it-i-programiranje",
+        "www:/kalkulatori/test-samostalnosti"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "faktura za inostranstvo dal ide pdv",
+      "expect": ["www:/baza-znanja/pdv-na-usluge-stranom-licu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "usluga firmi iz amerike pdv",
+      "expect": ["www:/baza-znanja/pdv-na-usluge-stranom-licu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "kurs nbs danas",
+      "expect": ["www:/kalkulatori/kursna-lista", "www:/srednji-kurs"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "eur u rsd",
+      "expect": ["www:/kalkulatori/kursna-lista", "www:/srednji-kurs"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "sifra valute franak",
+      "expect": ["www:/sifarnici/sifre-valuta"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "ugovor o delu koliki je porez",
+      "expect": ["insights:/recnik/porez-po-odbitku", "www:/dokumenti/ugovor-o-delu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "ugovor o delu obrazac word",
+      "expect": ["www:/dokumenti/ugovor-o-delu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "ugovr o delu",
+      "expect": ["www:/dokumenti/ugovor-o-delu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "odluka o popisu primer",
+      "expect": ["www:/dokumenti/odluka-o-popisu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "dolazi mi poreska sta da spremim",
+      "expect": ["www:/dokumenti/kontrolna-lista-za-poresku-kontrolu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "poreska inspekcija koji papiri trebaju",
+      "expect": ["www:/dokumenti/kontrolna-lista-za-poresku-kontrolu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "menjam knjigovodju usred godine",
+      "expect": ["www:/prelazak"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "knjigovodja mi kasni sa prijavama",
+      "expect": ["www:/prelazak"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "stranac otvara doo u srbiji",
+      "expect": [
+        "www:/osnivanje-doo-za-strane-osnivace",
+        "www:/poslovanje-u-srbiji-za-strance",
+        "www:/za-strance"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "porezni punomocnik za stranu firmu",
+      "expect": ["www:/poreski-punomocnik"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "povezana lica u inostranstvu elaborat",
+      "expect": ["www:/transferne-cene"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "isplata dividende vlasniku iz nemacke",
+      "expect": ["www:/dividende-i-porez-po-odbitku"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "kako procitati bilans",
+      "expect": ["www:/kako-citati-bilans", "akademija:/kursevi/citanje-bilansa-za-vlasnike"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "obuka za knjigovodje",
+      "expect": [
+        "akademija:/kursevi/poreski-postupak-u-praksi",
+        "akademija:/pocetna",
+        "akademija:/kursevi"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "provera sertifikata",
+      "expect": ["akademija:/provera"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "liro cena",
+      "expect": ["liro:/cenovnik"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "liro probati besplatno",
+      "expect": ["liro:/demo"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "aplikacija za fakture i placanja",
+      "expect": ["liro:/pocetna", "liro:/moduli"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "potpisivanje licnom kartom",
+      "expect": ["www:/programi/liro-bridge"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "citac licne karte program",
+      "expect": ["www:/programi/liro-bridge"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "skini liro bridge",
+      "expect": ["www:/programi/liro-bridge", "www:/programi"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "amortizacija laptopa",
+      "expect": ["insights:/recnik/amortizacija"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "kupci kasne sa placanjem",
+      "expect": ["insights:/recnik/potrazivanja"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "imam profit a nemam para na racunu",
+      "expect": ["insights:/blog/profit-nije-novac-na-racunu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "da li da otvorim jos jedan lokal",
+      "expect": ["intelligence:/studije/da-li-se-isplati-drugi-lokal"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "finansijski savetnik za firmu",
+      "expect": ["intelligence:/finansijski-direktor"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "izvestaj za vlasnika svaki mesec",
+      "expect": ["insights:/pocetna", "insights:/primeri-izvestaja"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "registracija doo koliko kosta apr",
+      "expect": ["www:/kalkulatori/troskovi-prve-godine", "www:/osnivanje-firme"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "preduzetnik ili doo sta je bolje",
+      "expect": [
+        "www:/pausal-ili-doo",
+        "www:/osnivanje-firme",
+        "www:/blog/pausal-ili-knjige-sta-se-isplati"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "rok za pdv prijavu",
+      "expect": ["www:/kalendar-rokova"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "do kad se predaje ppp pd",
+      "expect": ["www:/kalendar-rokova"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "poreski rokovi ovaj mesec",
+      "expect": ["www:/kalendar-rokova"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "колико кошта књиговођа",
+      "expect": ["www:/racunovodstvo", "www:/upitnik"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "порез по одбитку",
+      "expect": ["insights:/recnik/porez-po-odbitku"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "паушално опорезивање",
+      "expect": ["insights:/recnik/pausalno-oporezivanje", "www:/kalkulatori/pausalni-porez"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "kalkultor neto bruto",
+      "expect": ["www:/kalkulatori/neto-bruto"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "pausalno oporezivnje",
+      "expect": ["insights:/recnik/pausalno-oporezivanje"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "knigovodstvo za kafic",
+      "expect": ["www:/knjigovodstvo-za/ugostiteljstvo"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "pozdrav imam pitanje otvorio sam firmu pre mesec dana i ne znam sta treba da placam svaki mesec hvala",
+      "expect": [
+        "www:/kalkulatori/troskovi-prve-godine",
+        "www:/blog/prva-godina-firme-sta-stvarno-kosta"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "postovani molim vas hitno mi treba ugovor za radnika na kratko par dana posla",
+      "expect": ["www:/dokumenti/ugovor-o-delu"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "jel moze neko da mi objasni sta je bruto bilans i zasto mi ga trazite",
+      "expect": ["insights:/recnik/bruto-bilans", "www:/racunovodstvo"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "PDV",
+      "expect": [
+        "insights:/recnik/pdv-prag",
+        "www:/blog/kada-ulazim-u-pdv",
+        "www:/kalkulatori/pdv-prag"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "APR",
+      "expect": ["www:/osnivanje-firme", "www:/kalkulatori/troskovi-prve-godine"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "kasa",
+      "expect": ["insights:/recnik/fiskalizacija"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "plata",
+      "expect": ["www:/kalkulatori/neto-bruto"],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "bilans",
+      "expect": [
+        "www:/kako-citati-bilans",
+        "insights:/recnik/bilans-uspeha",
+        "insights:/recnik/bruto-bilans",
+        "akademija:/kursevi/citanje-bilansa-za-vlasnike"
+      ],
+      "from": "reviewer-2026-12-19"
+    },
+    {
+      "ask": "PPPD",
+      "expect": ["insights:/recnik/ppp-pd", "insights:/recnik/porez-po-odbitku"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "PPD obrazac",
+      "expect": ["insights:/recnik/ppp-pd", "insights:/recnik/porez-po-odbitku"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "PP PD",
+      "expect": ["insights:/recnik/ppp-pd"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "finansiski izvestaj",
+      "expect": ["insights:/recnik/zavrsni-racun"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "zavrsni racun rok",
+      "expect": ["insights:/recnik/zavrsni-racun", "www:/kalendar-rokova"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "sta je bilans stanja",
+      "expect": ["insights:/recnik/bilans-stanja"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "godisnji finansijski izvestaj apr",
+      "expect": ["insights:/recnik/zavrsni-racun"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "cenovnik dodatnih usluga",
+      "expect": ["www:/cenovnik"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "koliko kosta hitno izdavanje fakture",
+      "expect": ["www:/cenovnik"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "ko radi u konfirsu",
+      "expect": ["www:/o-nama"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "ziro racun konfirs",
+      "expect": ["www:/o-nama"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "prijava boravka stranca",
+      "expect": ["www:/za-strance"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "racunovodstvo za it firme",
+      "expect": ["www:/racunovodstvo-za-it", "www:/knjigovodstvo-za/it-i-programiranje"],
+      "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "opsta pravila poslovanja",
+      "expect": ["www:/pravno/opsta-pravila-poslovanja"],
+      "from": "veljko-2026-12-19"
+    }
+  ],
+  "gaps": [
+    {
+      "ask": "Kada mi stiže obaveza za PDV ako fakturišem u decembru, a plate mi u januaru?",
+      "missing": "Kada nastaje poreska obaveza za PDV. Odgovor će dati program kPDV (preuzimanje na /programi) i, ako bude, tekst na blogu."
+    },
+    {
+      "ask": "Foreign owned company in Serbia",
+      "missing": "Upit na engleskom: treba ga tražiti u engleskom sadržaju (/en/...), ne u srpskom. Pitanje ide u engleski skup."
     }
   ]
 }

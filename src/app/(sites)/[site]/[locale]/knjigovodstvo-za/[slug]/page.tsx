@@ -15,6 +15,7 @@ import { breadcrumbJsonLd, serviceJsonLd } from '@/lib/seo/json-ld';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
+import { Related } from '@/components/content/related-pages';
 
 export const revalidate = 3600;
 
@@ -136,6 +137,13 @@ export default async function IndustryPage({
           </ul>
         </Section>
       ) : null}
+      <Related
+        row={row}
+        site={site}
+        locale={locale}
+        path={`/knjigovodstvo-za/${slug}`}
+        text={[String(row.name ?? ''), String(row.summary ?? '')].filter(Boolean).join(' ')}
+      />
     </>
   );
 }

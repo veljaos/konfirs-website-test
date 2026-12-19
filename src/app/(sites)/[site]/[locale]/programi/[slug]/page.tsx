@@ -18,6 +18,7 @@ import { localePath } from '@/lib/i18n/paths';
 import { requireRoute } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, type SiteKey } from '@/lib/site';
+import { Related } from '@/components/content/related-pages';
 
 export const dynamic = 'force-dynamic';
 
@@ -206,6 +207,13 @@ export default async function ProgramPage({
           </ul>
         </Section>
       ) : null}
+      <Related
+        row={program as unknown as Record<string, unknown>}
+        site={site}
+        locale={locale}
+        path={`/programi/${slug}`}
+        text={[String(program.name ?? ''), String(program.summary ?? '')].filter(Boolean).join(' ')}
+      />
     </>
   );
 }
