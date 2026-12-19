@@ -7,8 +7,11 @@
  * which capacity the sentence was written, and the membership number is the
  * part a reader can check.
  *
- * No other member of staff is named anywhere on the site. That is a
- * decision, not a gap, and it is why there is no team page.
+ * Until round 7c no other member of staff was named anywhere, and no
+ * photograph of one appeared. Veljko lifted both rules: the team is on
+ * "O nama", with the faces of the people who upload one. Veljko is still
+ * the only signatory, which is what this module is about: who signs a text
+ * and under which title.
  */
 export const VELJKO = {
   name: 'Veljko Stanojević',
@@ -24,6 +27,9 @@ export const VELJKO = {
 
 /** "Veljko Stanojević, ovlašćeni računovođa". */
 export const signedByAccountant = `${VELJKO.name}, ${VELJKO.accountant}`;
+
+/** Where a reader writes to. One address, named in one place. */
+export const CONTACT_EMAIL = VELJKO.email;
 
 /** "Veljko Stanojević, poslovni konsultant". */
 export const signedByConsultant = `${VELJKO.name}, ${VELJKO.consultant}`;

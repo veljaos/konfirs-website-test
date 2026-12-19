@@ -1076,7 +1076,8 @@
     "newsletterHeading": "Bilten",
     "newsletterNote": "Jedna poruka mesečno, bez obaveze. Odjava je jedan klik.",
     "rights": "Sva prava zadržana.",
-    "mainSiteName": "Računovodstvo"
+    "mainSiteName": "Računovodstvo",
+    "about": "O nama"
   },
   "forms": {
     "aboutTheFirm": "O firmi",
@@ -1306,8 +1307,8 @@
     "related": "Povezani unosi"
   },
   "legal": {
-    "privacy": "Privatnost",
-    "terms": "Uslovi",
+    "privacy": "Obrada podataka o ličnosti",
+    "terms": "Opšta pravila poslovanja",
     "cookies": "Kolačići"
   },
   "library": {
@@ -1876,5 +1877,17 @@
     "announceInvoice": "Faktura je proknjižena. Bruto bilans ima tri nova reda.",
     "announcePayroll": "Zarade su proknjižene. Bruto bilans ima tri nova reda.",
     "announceReset": "Bruto bilans je prazan."
+  },
+  "about": {
+    "titleMeans": "Šta znači ovo zvanje?",
+    "licence": "Članski broj",
+    "copyValue": "Kopirajte {what}",
+    "copied": "Kopirano",
+    "legalName": "Pun naziv",
+    "address": "Adresa",
+    "activityCode": "Šifra delatnosti",
+    "bankAccountLabel": "Račun kod {bank}",
+    "bankAccountPlain": "Bankovni račun",
+    "email": "E-adresa"
   }
 }

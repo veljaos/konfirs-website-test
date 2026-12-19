@@ -9,6 +9,9 @@ import {
   faq,
   form,
   heroBand,
+  historyLine,
+  companyFacts,
+  teamSection,
   kbList,
   library,
   postList,
@@ -1730,6 +1733,166 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
+    slug: 'o-nama',
+    title: 'O nama',
+    seo: {
+      description:
+        'Ko vodi Konfirs, od kada, i po čemu. Imena, zvanja, podaci o firmi i način na koji radimo.',
+    },
+    en: {
+      slug: 'about',
+      title: 'About us',
+      seo: {
+        description:
+          'Who runs Konfirs, since when, and on what. Names, titles, company data and how we work.',
+      },
+      blocks: [
+        heroBand({
+          label: 'About us',
+          heading: 'A small practice that answers in writing.',
+          lead: 'Konfirs keeps the books of companies and entrepreneurs in Serbia, and builds the applications its own clients use. Everything we say is written down, so it can be kept, forwarded and read again.',
+          primaryCta: { label: 'Send an enquiry', href: '/en/kontakt' },
+        }),
+        teamSection({
+          eyebrow: 'The people',
+          heading: 'Who does the work.',
+          people: [
+            {
+              name: 'Veljko Stanojević',
+              role: 'business consultant, licensed accountant',
+              licence: '008461',
+              bio: placeholder('Veljko writes his own two to four sentences.'),
+              titleMeans: placeholder('What a licensed accountant is, in plain words.'),
+            },
+            {
+              name: 'Ljiljana Odžić',
+              role: 'head accountant, licensed accountant',
+              bio: placeholder('Two to four sentences, written by Veljko.'),
+              titleMeans: placeholder('What a head accountant does, in plain words.'),
+            },
+            {
+              name: 'Smilja Orlović',
+              role: 'bookkeeper',
+              bio: placeholder('Two to four sentences, written by Veljko.'),
+              titleMeans: placeholder('What a bookkeeper does, in plain words.'),
+            },
+          ],
+        }),
+        companyFacts({
+          eyebrow: 'For the record',
+          heading: 'The company, in public.',
+          intro:
+            'The same numbers the pro forma carries, read from the same place. Copy any of them with one tap.',
+        }),
+      ],
+    },
+    blocks: [
+      heroBand({
+        label: 'O nama',
+        heading: 'Mala kancelarija koja odgovara pisano.',
+        lead: 'Konfirs vodi knjige firmama i preduzetnicima u Srbiji, i pravi aplikacije koje ti isti klijenti koriste. Sve što kažemo stoji napisano, da može da se sačuva, prosledi i pročita ponovo.',
+        primaryCta: { label: 'Pošaljite upit', href: '/kontakt' },
+        secondaryCta: { label: 'Kako radimo', href: '/kako-radimo' },
+        reassurance: ANSWER_PROMISE,
+      }),
+      historyLine({
+        eyebrow: 'Otkad',
+        heading: 'Kako smo stigli dovde.',
+        intro:
+          'Godine i ono što se u njima desilo. Veljko ih upisuje u adminu, pa ovde stoji ono što je tačno.',
+        entries: [
+          {
+            when: placeholder('godina'),
+            title: placeholder('šta se te godine desilo'),
+            text: placeholder('dve rečenice o tome'),
+          },
+          {
+            when: placeholder('godina'),
+            title: placeholder('šta se te godine desilo'),
+            text: placeholder('dve rečenice o tome'),
+          },
+        ],
+      }),
+      teamSection({
+        eyebrow: 'Ljudi',
+        heading: 'Ko radi posao.',
+        intro:
+          'Tri osobe, sa imenom i zvanjem. Uz svako zvanje stoji i šta ono znači, jer se iz naziva ne vidi.',
+        people: [
+          {
+            name: 'Veljko Stanojević',
+            role: 'poslovni konsultant, ovlašćeni računovođa',
+            licence: '008461',
+            bio: placeholder('Veljkove dve do četiri rečenice o sebi.'),
+            titleMeans: placeholder(
+              'šta je ovlašćeni računovođa, običnim rečima, i šta taj broj znači',
+            ),
+          },
+          {
+            name: 'Ljiljana Odžić',
+            role: 'glavni računovođa, ovlašćeni računovođa',
+            bio: placeholder('dve do četiri rečenice, koje piše Veljko'),
+            titleMeans: placeholder('šta radi glavni računovođa, običnim rečima'),
+          },
+          {
+            name: 'Smilja Orlović',
+            role: 'knjigovođa',
+            bio: placeholder('dve do četiri rečenice, koje piše Veljko'),
+            titleMeans: placeholder('šta radi knjigovođa, običnim rečima'),
+          },
+        ],
+      }),
+      prose({
+        heading: 'Knjigovođa, računovođa, ovlašćeni računovođa',
+        paragraphs: [
+          placeholder(
+            'objašnjenje razlike između knjigovođe, računovođe i ovlašćenog računovođe, običnim rečima, koje piše Veljko',
+          ),
+        ],
+        variant: 'callout',
+      }),
+      companyFacts({
+        eyebrow: 'Radi provere',
+        heading: 'Podaci o firmi, javno.',
+        intro:
+          'Isti podaci koje nosi i predračun, pročitani sa istog mesta. Svaki broj kopirate jednim dodirom.',
+        note: 'Telefon ne objavljujemo. Pišite nam i odgovor stiže pisano, radnim danom u roku od 24 sata.',
+      }),
+      valueCards({
+        eyebrow: 'Kako radimo',
+        heading: 'Četiri pravila koja važe za svakog klijenta.',
+        columns: '2',
+        spacing: 'tight',
+        items: [
+          {
+            title: 'Odgovor pisano, u roku od 24 sata',
+            text: 'Radnim danom, na Vašu e-adresu. Odgovor može da se sačuva, prosledi i pročita ponovo kroz godinu.',
+          },
+          {
+            title: 'Ponuda pre posla',
+            text: 'Sve izvan redovnog knjigovodstva dobija pisanu ponudu pre nego što se počne. Bez iznenađenja na kraju meseca.',
+          },
+          {
+            title: 'Jedan računovođa za Vašu firmu',
+            text: 'Ne pišete u zajedničko sanduče i ne objašnjavate svaki put ispočetka.',
+          },
+          {
+            title: 'Vaši podaci su Vaši',
+            text: 'Izvozite ih kad hoćete, i kada prestanete da budete klijent. Izvoz se ne naplaćuje.',
+          },
+        ],
+      }),
+      ctaPanel({
+        heading: 'Pitanje počinje pisano',
+        lead: 'Popunite upitnik ili nam pišite. Odgovor dobijate radnim danom u roku od 24 sata.',
+        cta: { label: 'Popunite upitnik', href: '/upitnik' },
+      }),
+    ],
+    reviewNote: REVIEW_PROCESS,
+  },
+
+  {
+    site: 'www',
     slug: 'kontakt',
     title: 'Kontakt',
     seo: {
@@ -1753,8 +1916,11 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
-    slug: 'pravno/privatnost',
-    title: 'Politika privatnosti',
+    // Round 7c: the name a reader of the law would look for, at the
+    // address that matches it. The old address answers with a permanent
+    // redirect, which lives in RETIRED_PATHS.
+    slug: 'pravno/obrada-podataka-o-licnosti',
+    title: 'Obrada podataka o ličnosti',
     seo: { description: 'Koje podatke prikupljamo, zašto, koliko ih čuvamo i koja su Vaša prava.' },
     blocks: [
       proseWithHeadings({
@@ -1808,7 +1974,7 @@ export const wwwPages: PageBuilder = (refs) => [
   {
     site: 'www',
     slug: 'pravno/uslovi',
-    title: 'Uslovi korišćenja',
+    title: 'Uslovi korišćenja usluga',
     blocks: [
       proseWithHeadings({
         sections: [
@@ -1841,6 +2007,76 @@ export const wwwPages: PageBuilder = (refs) => [
         ],
       }),
     ],
+  },
+
+  {
+    site: 'www',
+    // The one legal page a reader is pointed at before anything else: what
+    // the company undertakes, what it does not, and under which terms. It
+    // is empty on purpose and cannot be published until Veljko has written
+    // it, because a page of general terms somebody else drafted is worse
+    // than no page at all.
+    slug: 'pravno/opsta-pravila-poslovanja',
+    title: 'Opšta pravila poslovanja',
+    seo: {
+      description:
+        'Pod kojim uslovima radimo: šta preuzimamo, šta ne, kako se ugovara, naplaćuje i prekida.',
+    },
+    en: {
+      slug: 'legal/general-terms-of-business',
+      title: 'General terms of business',
+      blocks: [
+        proseWithHeadings({
+          sections: [
+            {
+              paragraphs: [
+                placeholder(
+                  'The whole text is written and confirmed by Veljko before it is published.',
+                ),
+              ],
+            },
+          ],
+        }),
+      ],
+    },
+    blocks: [
+      proseWithHeadings({
+        sections: [
+          {
+            paragraphs: [
+              placeholder(
+                'Ceo tekst opštih pravila poslovanja piše i potvrđuje Veljko pre objave. Dok nije napisan, strana ne sme da se objavi.',
+              ),
+            ],
+          },
+          {
+            heading: 'Na šta se pravila odnose',
+            paragraphs: [placeholder('na koje usluge se pravila odnose i od kog dana važe')],
+          },
+          {
+            heading: 'Kako se ugovara',
+            paragraphs: [placeholder('kako nastaje ugovor i šta se smatra prihvatanjem ponude')],
+          },
+          {
+            heading: 'Naplata',
+            paragraphs: [
+              placeholder('kada se izdaje račun, u kom roku se plaća i šta sledi ako se ne plati'),
+            ],
+          },
+          {
+            heading: 'Prekid',
+            paragraphs: [
+              'Pretplate prestaju sa krajem plaćenog perioda, bez otkaznog roka. Za knjigovodstvo važi otkazni rok od 30 dana.',
+            ],
+          },
+          {
+            heading: 'Odgovornost',
+            paragraphs: [placeholder('granice odgovornosti, onako kako ih Veljko postavlja')],
+          },
+        ],
+      }),
+    ],
+    reviewNote: 'Pravna strana: ne objavljuje se dok Veljko ne napiše i ne potvrdi ceo tekst.',
   },
 
   {

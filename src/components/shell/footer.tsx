@@ -12,6 +12,8 @@ export interface FooterColumn {
 export interface FooterLabels {
   sitesHeading: string;
   mainSiteName: string;
+  /** "O nama", on konfirs.com, linked from every host. */
+  about: string;
   legalHeading: string;
   privacy: string;
   terms: string;
@@ -109,6 +111,17 @@ export function Footer({
                 </a>
               </li>
             ))}
+            {/* Who the group is, under the list of what it runs. It lives
+                on konfirs.com and is linked from every host, because the
+                people behind the five sites are the same three people. */}
+            <li>
+              <a
+                href={legalUrl('/o-nama', site.key, locale)}
+                className="text-small text-ink-body hover:text-accent-text no-underline"
+              >
+                {labels.about}
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
@@ -122,9 +135,9 @@ export function Footer({
             <nav aria-label={labels.legalHeading}>
               <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
                 {[
-                  { href: '/pravno/privatnost', label: labels.privacy },
-                  { href: '/pravno/uslovi', label: labels.terms },
+                  { href: '/pravno/opsta-pravila-poslovanja', label: labels.terms },
                   { href: '/pravno/kolacici', label: labels.cookies },
+                  { href: '/pravno/obrada-podataka-o-licnosti', label: labels.privacy },
                 ].map((entry) => (
                   <li key={entry.href}>
                     <a

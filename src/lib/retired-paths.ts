@@ -21,6 +21,10 @@ export const RETIRED_PATHS: Record<string, string> = {
   // Round 7b: accountants do not call their clients a portfolio. The page
   // is the same page, under the name the trade uses.
   '/predaja-portfelja': '/predaja-kancelarije',
+  // Round 7c: the page is named after what the law calls it.
+  '/pravno/privatnost': '/pravno/obrada-podataka-o-licnosti',
+  // Round 7c: the IT page becomes a service page of its own.
+  '/knjigovodstvo-za/it-i-programiranje': '/racunovodstvo-za-it',
 };
 
 /** Where a retired address goes, or null when the address is not retired. */

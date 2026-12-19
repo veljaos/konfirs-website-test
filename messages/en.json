@@ -1076,7 +1076,8 @@
     "newsletterHeading": "Newsletter",
     "newsletterNote": "One message a month, no commitment. Unsubscribing is one click.",
     "rights": "All rights reserved.",
-    "mainSiteName": "Accounting"
+    "mainSiteName": "Accounting",
+    "about": "About us"
   },
   "forms": {
     "aboutTheFirm": "About the company",
@@ -1306,8 +1307,8 @@
     "related": "Related entries"
   },
   "legal": {
-    "privacy": "Privacy",
-    "terms": "Terms",
+    "privacy": "Personal data",
+    "terms": "General terms of business",
     "cookies": "Cookies"
   },
   "library": {
@@ -1876,5 +1877,17 @@
     "announceInvoice": "The invoice is posted. The trial balance has three new rows.",
     "announcePayroll": "The payroll is posted. The trial balance has three new rows.",
     "announceReset": "The trial balance is empty."
+  },
+  "about": {
+    "titleMeans": "What does this title mean?",
+    "licence": "Membership number",
+    "copyValue": "Copy {what}",
+    "copied": "Copied",
+    "legalName": "Full legal name",
+    "address": "Address",
+    "activityCode": "Activity code",
+    "bankAccountLabel": "Account at {bank}",
+    "bankAccountPlain": "Bank account",
+    "email": "E-mail address"
   }
 }

@@ -7,7 +7,7 @@ import { BalanceHero } from '@/components/media/balance-hero';
 import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
-import { publicBlock } from '@/lib/blocks/placeholders';
+import { publicBlock, publicText } from '@/lib/blocks/placeholders';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
 import { CaseStudyList } from '@/components/sections/case-study-list';
@@ -30,6 +30,11 @@ import { MoreTrainings, TrainingGrid } from '@/components/academy/training-grid'
 import { LogoStrip } from '@/components/sections/logo-strip';
 import { ModuleSection } from '@/components/sections/module-section';
 import { PeopleSection } from '@/components/sections/people-section';
+import { TeamSection } from '@/components/sections/team-section';
+import { HistoryLine } from '@/components/sections/history-line';
+import { CompanyFacts } from '@/components/sections/company-facts';
+import { billingDetails } from '@/lib/commerce/billing';
+import { CONTACT_EMAIL } from '@/lib/people';
 import { PostList } from '@/components/sections/post-list';
 import { PriceList, type PlanState, type PriceExtra } from '@/components/sections/price-list';
 import { ProcessLine } from '@/components/sections/process-line';
@@ -449,6 +454,105 @@ async function RenderBlock({
           anchor={anchor}
         />
       );
+
+    case 'teamSection':
+      return (
+        <TeamSection
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          people={asArray(block.people).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            name: text(entry.name),
+            role: asText(entry.role),
+            licence: asText(entry.licence),
+            bio: asText(entry.bio),
+            titleMeans: asText(entry.titleMeans),
+            photo: asMedia(entry.photo),
+          }))}
+          labels={{ titleMeans: t('about.titleMeans'), licence: t('about.licence') }}
+          anchor={anchor}
+          spacing={spacingOf(block)}
+        />
+      );
+
+    case 'historyLine':
+      return (
+        <HistoryLine
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          entries={asArray(block.entries).map((entry, position) => ({
+            id: idOf(entry.id, position),
+            when: text(entry.when),
+            title: text(entry.title),
+            text: asText(entry.text),
+            picture: asMedia(entry.picture),
+          }))}
+          anchor={anchor}
+          spacing={spacingOf(block)}
+        />
+      );
+
+    case 'companyFacts': {
+      // Straight from Naplata i predračun, which is where the pro forma
+      // reads them: the page and the document cannot say different things.
+      const billing = await billingDetails(locale);
+      const accounts = (billing.accounts ?? []).filter((one) => (one.number ?? '').trim() !== '');
+      const facts = [
+        { key: 'name', label: t('about.legalName'), value: billing.companyName ?? '' },
+        {
+          key: 'address',
+          label: t('about.address'),
+          value: [billing.address, billing.city].filter(Boolean).join(', '),
+        },
+        { key: 'mb', label: 'Matični broj', value: billing.mb ?? '', copyable: true },
+        { key: 'pib', label: 'PIB', value: billing.pib ?? '', copyable: true },
+        {
+          key: 'activity',
+          label: t('about.activityCode'),
+          value: publicText(billing.activityCode ?? '', preview) ?? '',
+        },
+        ...(accounts.length
+          ? accounts.map((one, position) => ({
+              key: `account-${String(position)}`,
+              label: one.bank
+                ? t('about.bankAccountLabel', { bank: one.bank })
+                : t('about.bankAccountPlain'),
+              value: String(one.number ?? ''),
+              copyable: true,
+            }))
+          : billing.bankAccount
+            ? [
+                {
+                  key: 'account',
+                  label: billing.bankName
+                    ? t('about.bankAccountLabel', { bank: billing.bankName })
+                    : t('about.bankAccountPlain'),
+                  value: billing.bankAccount,
+                  copyable: true,
+                },
+              ]
+            : []),
+        { key: 'email', label: t('about.email'), value: CONTACT_EMAIL },
+      ].filter((fact) => fact.value.trim() !== '');
+
+      return (
+        <CompanyFacts
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          note={asText(block.note)}
+          facts={facts}
+          labels={{
+            copy: (what: string) => t('about.copyValue', { what }),
+            copied: t('about.copied'),
+          }}
+          anchor={anchor}
+          spacing={spacingOf(block)}
+        />
+      );
+    }
 
     case 'assetSection':
       return (

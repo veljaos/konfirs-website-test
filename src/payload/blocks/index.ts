@@ -19,6 +19,9 @@ import { LibraryBlock } from './library';
 import { LogoStrip } from './logo-strip';
 import { ModuleSectionBlock } from './module-section';
 import { PeopleSectionBlock } from './people-section';
+import { TeamSectionBlock } from './team-section';
+import { HistoryLineBlock } from './history-line';
+import { CompanyFactsBlock } from './company-facts';
 import { PostList } from './post-list';
 import { ProgramList } from './program-list';
 import { TrainingList } from './training-list';
@@ -58,6 +61,9 @@ export const pageBlocks: Block[] = [
   ReportExampleBlock,
   CompareTwoBlock,
   PeopleSectionBlock,
+  TeamSectionBlock,
+  HistoryLineBlock,
+  CompanyFactsBlock,
   AssetSectionBlock,
   CtaPanelBlock,
   QuietBannerBlock,
@@ -101,6 +107,9 @@ export {
   LogoStrip,
   ModuleSectionBlock,
   PeopleSectionBlock,
+  TeamSectionBlock,
+  HistoryLineBlock,
+  CompanyFactsBlock,
   PostList,
   PriceListBlock,
   ProcessLineBlock,

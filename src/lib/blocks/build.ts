@@ -543,3 +543,42 @@ export function kbList(input: {
     limit: input.limit ?? 6,
   };
 }
+
+export function teamSection(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  people: {
+    name: string;
+    role?: string;
+    licence?: string;
+    bio?: string;
+    titleMeans?: string;
+  }[];
+  spacing?: 'normal' | 'tight' | 'loose';
+  anchor?: string;
+}): Block {
+  return { blockType: 'teamSection', ...input };
+}
+
+export function historyLine(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  entries: { when: string; title: string; text?: string }[];
+  spacing?: 'normal' | 'tight' | 'loose';
+  anchor?: string;
+}): Block {
+  return { blockType: 'historyLine', ...input };
+}
+
+export function companyFacts(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  note?: string;
+  spacing?: 'normal' | 'tight' | 'loose';
+  anchor?: string;
+}): Block {
+  return { blockType: 'companyFacts', ...input };
+}

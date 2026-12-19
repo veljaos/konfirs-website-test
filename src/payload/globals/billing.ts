@@ -37,6 +37,14 @@ export const Billing: GlobalConfig = {
           ],
         },
         {
+          name: 'activityCode',
+          label: 'Šifra delatnosti',
+          type: 'text',
+          admin: {
+            description: 'Onako kako stoji u APR-u, na primer 6920. Stoji na strani O nama.',
+          },
+        },
+        {
           name: 'vatRegistered',
           type: 'checkbox',
           defaultValue: false,
@@ -58,10 +66,47 @@ export const Billing: GlobalConfig = {
           admin: { description: 'Banka, onako kako je čitalac prepoznaje.' },
         },
         {
+          name: 'accounts',
+          label: 'Bankovni računi',
+          type: 'array',
+          admin: {
+            description:
+              'Svi računi firme. Prvi je onaj koji ide na predračun i u IPS QR kod. Na strani O nama stoje svi.',
+            components: { RowLabel: '@/payload/components/row-label#CardRow' },
+          },
+          fields: [
+            {
+              name: 'bank',
+              label: 'Banka',
+              type: 'text',
+              admin: { description: 'Onako kako je čitalac prepoznaje.' },
+            },
+            {
+              name: 'number',
+              label: 'Broj računa',
+              type: 'text',
+              required: true,
+              admin: {
+                description:
+                  'Ili 840-955845-10 ili osamnaest cifara. IPS QR kodu trebaju osamnaest.',
+              },
+              validate: (value: unknown) => {
+                if (typeof value !== 'string' || value.trim() === '') return true;
+                return ipsAccount(value)
+                  ? true
+                  : 'That is not an account number. Write it as 840-955845-10 or as eighteen digits.';
+              },
+            },
+          ],
+        },
+        {
           name: 'bankAccount',
           type: 'text',
           admin: {
-            description: 'Ili 840-955845-10 ili osamnaest cifara. IPS QR kodu trebaju osamnaest.',
+            description:
+              'Stari zapis jednog računa. Popunjen spisak iznad je ono što važi; ovo ostaje dok se baze ne presele.',
+            condition: (_d, siblings) =>
+              !Array.isArray(siblings?.accounts) || siblings.accounts.length === 0,
           },
           validate: (value: unknown) => {
             if (typeof value !== 'string' || value.trim() === '') return true;
@@ -134,7 +179,11 @@ export interface BillingDetails {
   mb?: string | null;
   vatRegistered?: boolean | null;
   bankName?: string | null;
+  /** Every account the company holds. The first one is the one that prints. */
+  accounts?: { bank?: string | null; number?: string | null }[] | null;
   bankAccount?: string | null;
+  /** The activity code from the register, for the transparency section. */
+  activityCode?: string | null;
   paymentCode?: string | null;
   validDays?: number | null;
   purpose?: string | null;
@@ -178,4 +227,16 @@ export function billingProblems(billing: BillingDetails): string[] {
   }
 
   return problems;
+}
+
+/**
+ * The account the pro forma prints and the QR code carries.
+ *
+ * The list is what Veljko edits now; the single field is what a database
+ * written before this round holds. One of the two is the answer, and the
+ * list wins when it has anything in it.
+ */
+export function payingAccount(billing: BillingDetails): string {
+  const first = billing.accounts?.find((one) => (one.number ?? '').trim() !== '');
+  return (first?.number ?? billing.bankAccount ?? '').trim();
 }
