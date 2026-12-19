@@ -15,6 +15,13 @@ export interface PageSeed {
    */
   reviewNote?: string;
   /**
+   * A page that must not go live half written: a page of business rules, or
+   * a guide whose sections Veljko writes himself. The seed leaves it a
+   * draft and ticks the box that refuses to publish it while a marker is
+   * still in the sections.
+   */
+  hold?: boolean;
+  /**
    * The English version of the same document, where there is one. It is a
    * translation nobody has read yet, which `reviewNote` says in the admin.
    */

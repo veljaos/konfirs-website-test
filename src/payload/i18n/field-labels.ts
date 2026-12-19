@@ -394,6 +394,7 @@ export const FIELD_LABELS: Record<string, string> = {
   requiresFiscalReceipt: 'Treba fiskalni račun',
   retentionDays: 'Rok čuvanja u danima',
   revenueLimit: 'Limit prometa',
+  holdUntilWritten: 'Ne objavljuj dok nije napisana',
   reviewNote: 'Napomena za pregled',
   salary: 'Zarade',
   scanStatus: 'Provera fajla',

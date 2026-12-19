@@ -74,6 +74,61 @@ describe('a page whose own name is still a note to ourselves', () => {
   });
 });
 
+describe('a page that must not go live half written', () => {
+  it('is refused while a marker is still in its sections', async () => {
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: {
+          _status: 'published',
+          title: 'Opšta pravila poslovanja',
+          holdUntilWritten: true,
+          blocks: [{ sections: [{ paragraphs: ['[PLACEHOLDER] ceo tekst piše Veljko'] }] }],
+        },
+      }),
+    ).rejects.toThrow(/PLACEHOLDER/);
+  });
+
+  it('goes live once the last marker is gone', async () => {
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: {
+          _status: 'published',
+          title: 'Opšta pravila poslovanja',
+          holdUntilWritten: true,
+          blocks: [{ sections: [{ paragraphs: ['Pod ovim uslovima radimo.'] }] }],
+        },
+      }),
+    ).resolves.toBeTruthy();
+  });
+
+  it('reads the box from the saved document, not only from what is being sent', async () => {
+    // The admin sends the fields that changed. Publishing changes `_status`
+    // alone, so the box has to be read from the document on disk.
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: { _status: 'published' },
+        originalDoc: {
+          title: 'Vodič za strance',
+          holdUntilWritten: true,
+          blocks: [{ items: [{ answer: '[PLACEHOLDER] ko prijavljuje boravak' }] }],
+        },
+      }),
+    ).rejects.toThrow(/PLACEHOLDER/);
+  });
+
+  it('leaves every other page alone', async () => {
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: {
+          _status: 'published',
+          title: 'Predaja kancelarije',
+          blocks: [{ items: [{ text: '[PLACEHOLDER] uslovi i naknada' }] }],
+        },
+      }),
+    ).resolves.toBeTruthy();
+  });
+});
+
 describe('a training with nothing behind the button', () => {
   const req = (published: number) =>
     ({

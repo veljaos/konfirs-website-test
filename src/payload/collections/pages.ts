@@ -65,6 +65,28 @@ export const Pages: CollectionConfig = {
       },
     },
     {
+      /*
+       * Some pages must not go live half written.
+       *
+       * The rule on this site is that an unwritten line stays in the
+       * document and is dropped before a visitor sees it, which is right
+       * for a service page: the sections that are written carry it. Two
+       * kinds of page cannot work that way. A page of business rules with
+       * no rules in it misleads whoever opens it, and a guide whose
+       * sections are all empty is a promise with nothing behind it. For
+       * those, the seed ticks this box and leaves the page a draft, and
+       * publishing is refused until the last marker is gone.
+       */
+      name: 'holdUntilWritten',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Dok je štiklirano, strana ne može da se objavi sve dok u sekcijama ima [PLACEHOLDER]. Za strane na kojima prazan tekst obmanjuje posetioca: pravna pravila i vodiči.',
+      },
+    },
+    {
       // Localized, because a translation is not the same sections with other
       // words in them: an English page may carry fewer, and it has to be able
       // to. Without this, writing the English version overwrote the Serbian

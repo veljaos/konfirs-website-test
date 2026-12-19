@@ -347,6 +347,7 @@ export function faq(input: {
   items: { question: string; answer: string; link?: { label: string; href: string } }[];
   emitJsonLd?: boolean;
   spacing?: 'normal' | 'tight' | 'loose';
+  anchor?: string;
 }): Block {
   return {
     blockType: 'faq',
@@ -356,6 +357,8 @@ export function faq(input: {
     intro: input.intro,
     items: input.items,
     emitJsonLd: input.emitJsonLd ?? true,
+    spacing: input.spacing,
+    anchor: input.anchor,
   };
 }
 

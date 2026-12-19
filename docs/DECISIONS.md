@@ -1924,3 +1924,23 @@ terms on a marketing page, does.
 **No "Ispraznite polja" on a calculator.** Every field carries its own ×,
 which is where somebody changing one number looks. A button that empties
 all of them answers a case that does not happen.
+
+**A page of rules and a guide do not go live half written.** The site's rule
+is that an unwritten line stays in the document and is dropped before a
+visitor sees it, which is right for a service page: the written sections
+carry it. Two kinds of page cannot work that way. A page headed Opšta
+pravila poslovanja with no rules in it misleads whoever opens it, and a
+guide whose sections are all empty is a promise with nothing behind it. So
+`pages` gained one checkbox, "Ne objavljuj dok nije napisana": the seed
+ticks it on `/pravno/opsta-pravila-poslovanja` and `/za-strance`, leaves
+both as drafts, and the admin refuses to publish either while a
+`[PLACEHOLDER]` is still in the sections. Every other page keeps the old
+behaviour, because the box is opt-in.
+
+**Vodič za strance is a page, not a redirect.** The services for foreign
+owners stay on `/poslovanje-u-srbiji-za-strance`; `/za-strance` is the
+guide. The guide links to the hub. The hub will link back once the guide is
+written: while the guide is a draft that link would be a 404, and the rule
+is that nothing on the site links to one. The institutions and their
+official addresses are real content and are written now; the eight sections
+are Veljko's and are marked.

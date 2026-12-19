@@ -88,7 +88,8 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
         seo: page.seo,
         reviewNote: page.reviewNote,
         placeholderNote: `${PLACEHOLDER} seed strana, pročitati i potvrditi tekst pre objave`,
-        _status: 'published',
+        holdUntilWritten: page.hold === true,
+        _status: page.hold === true ? 'draft' : 'published',
       },
     );
 
@@ -134,7 +135,7 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
           // Veljko reads the English before it counts as finished. The note
           // is localized, so it marks the translation and not the page.
           reviewNote: 'Draft, for Veljko\u2019s review.',
-          _status: 'published',
+          _status: page.hold === true ? 'draft' : 'published',
         },
         overrideAccess: true,
         context: { skipRevalidate: true },

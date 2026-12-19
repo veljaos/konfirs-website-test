@@ -2017,6 +2017,163 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
+    // The IT page is a service page of its own now, not one of the twenty
+    // industry pages: most of the questions that reach us are from people
+    // working in IT, and they are not the same questions a bakery asks.
+    // The old address answers with a permanent redirect.
+    slug: 'racunovodstvo-za-it',
+    title: 'Računovodstvo za IT',
+    seo: {
+      description:
+        'Za IT firme i frilensere koji rade za strane klijente: paušal ili knjige, test samostalnosti, PDV na usluge strancu, kurs na dan naplate.',
+    },
+    blocks: [
+      heroBand({
+        label: 'Za IT',
+        heading: 'Računovodstvo za IT firme i frilensere.',
+        lead: 'Prihod iz inostranstva, test samostalnosti, paušal ili knjige, i PDV koji se ne plaća ali ulazi u prag. Ovo su pitanja koja nam IT ljudi postavljaju najčešće, sa odgovorima na jednom mestu.',
+        primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
+        secondaryCta: { label: 'Paušal ili knjige', href: '/pausal-ili-doo' },
+        reassurance: ANSWER_PROMISE,
+      }),
+      valueCards({
+        eyebrow: 'Za koga je',
+        heading: 'Dve vrste klijenata, ista pitanja.',
+        columns: '2',
+        spacing: 'tight',
+        items: [
+          {
+            title: 'IT firme (d.o.o.)',
+            text: 'Sa zaposlenima ili sa saradnicima, sa prihodom iz inostranstva i često bez PDV-a u Srbiji.',
+          },
+          {
+            title: 'Frilenseri i preduzetnici',
+            text: 'Paušalci i preduzetnici sa knjigama koji rade za jednog ili više naručilaca iz inostranstva.',
+          },
+        ],
+      }),
+      factorList({
+        eyebrow: 'Paušal ili knjige',
+        heading: 'Granica nije u delatnosti nego u brojevima.',
+        intro:
+          'Paušal je jeftiniji dok su troškovi mali i dok je prihod ispod limita. Čim bilo šta od toga prestane da važi, knjige su jeftinije.',
+        listHeading: 'Šta se gleda',
+        items: [
+          {
+            title: 'Prihod u poslednjih dvanaest meseci',
+            text: 'I tempo kojim ide do kraja godine.',
+          },
+          { title: 'Troškovi koji se priznaju', text: 'Oprema, licence, putovanja, saradnici.' },
+          {
+            title: 'Da li imate zaposlene',
+            text: 'Paušalac sa zaposlenima retko ostaje jeftiniji.',
+          },
+        ],
+        cta: { label: 'Otvorite poređenje', href: '/pausal-ili-doo' },
+      }),
+      factorList({
+        eyebrow: 'Test samostalnosti',
+        heading: 'Jedan naručilac iz inostranstva nije sam po sebi problem.',
+        intro:
+          'Test gleda stvarni odnos, ne naziv ugovora: radno vreme, opremu, mesto rada i broj nalogodavaca. Štiklirajte kriterijume i vidite gde stojite pre nego što potpišete.',
+        listHeading: 'Pre potpisa',
+        items: [
+          {
+            title: 'Pročitajte ugovor sa ovim na umu',
+            text: 'Posle se menja mnogo teže nego pre.',
+          },
+          {
+            title: 'Pitajte nas pisano',
+            text: 'Ako Vam nešto nije jasno, pišemo odgovor koji možete da sačuvate.',
+          },
+        ],
+        cta: { label: 'Otvorite kalkulator', href: '/kalkulatori/test-samostalnosti' },
+      }),
+      factorList({
+        eyebrow: 'Strani klijenti i PDV',
+        heading: 'Usluga strancu najčešće nije predmet PDV-a u Srbiji.',
+        intro:
+          'Mesto prometa za usluge pravnom licu iz inostranstva je po pravilu tamo gde je primalac. PDV se onda ne obračunava, ali promet ulazi u prag za ulazak u sistem.',
+        listHeading: 'Dva pravila koja se mešaju',
+        items: [
+          {
+            title: 'PDV se ne obračunava',
+            text: 'Za usluge pravnom licu izvan Srbije, po pravilu o mestu prometa.',
+          },
+          {
+            title: 'Prag se ipak puni',
+            text: 'Ceo promet ulazi u prag za PDV, uključujući i onaj na koji se PDV ne plaća.',
+          },
+        ],
+        cta: { label: 'Kada ulazim u PDV', href: '/kalkulatori/pdv-prag' },
+      }),
+      factorList({
+        eyebrow: 'Platforme i strana valuta',
+        heading: 'Kurs je onaj sa dana kada je novac stigao.',
+        intro:
+          'Prihod se priznaje po srednjem kursu na dan naplate, a ne na dan fakture. Za uplate preko platformi gleda se dan kada novac legne na Vaš račun.',
+        listHeading: 'Šta nam treba',
+        items: [
+          {
+            title: 'Izvod sa deviznog računa',
+            text: 'Ili izveštaj platforme, sa datumima uplata.',
+          },
+          { title: 'Faktura ili ugovor', text: 'Ono na osnovu čega je plaćeno.' },
+        ],
+        cta: { label: 'Kursna lista', href: '/srednji-kurs' },
+      }),
+      stepLine({
+        eyebrow: 'Dokumentacija',
+        heading: 'Šta nam šaljete, i koliko često.',
+        spacing: 'tight',
+        items: [
+          { title: 'Izlazne fakture', text: 'Kako ih izdate, tako ih i vidimo u aplikaciji.' },
+          { title: 'Izvodi', text: 'Dinarski i devizni, mesečno.' },
+          { title: 'Ulazni računi', text: 'Licence, oprema, usluge saradnika.' },
+          { title: 'Ugovori', text: 'Sa naručiocima i sa saradnicima, kada se potpišu.' },
+        ],
+      }),
+      faq({
+        eyebrow: 'Česta pitanja',
+        heading: 'Ono što IT ljudi pitaju.',
+        spacing: 'tight',
+        items: [
+          {
+            question: 'Radim za jednu firmu iz inostranstva, da li je to problem?',
+            answer:
+              'Nije samo po sebi. Gleda se stvarni odnos po devet kriterijuma, a ne broj naručilaca. Štiklirajte ih u kalkulatoru i videćete gde stojite.',
+            link: { label: 'Test samostalnosti', href: '/kalkulatori/test-samostalnosti' },
+          },
+          {
+            question: 'Plaća li se PDV na uslugu stranoj firmi?',
+            answer:
+              'Po pravilu ne, jer je mesto prometa tamo gde je primalac. Ali taj promet ulazi u prag od osam miliona, pa se u sistem ulazi i bez ijednog dinara obračunatog PDV-a.',
+          },
+          {
+            question: 'Po kom kursu se knjiži uplata sa platforme?',
+            answer:
+              'Po srednjem kursu Narodne banke Srbije na dan kada je novac legao na Vaš račun. Ne na dan fakture i ne na dan kada je platforma obračunala isplatu.',
+            link: { label: 'Kursna lista', href: '/srednji-kurs' },
+          },
+          {
+            question: 'Koliko košta knjigovodstvo za frilensera?',
+            answer:
+              'Cenu pišemo u ponudi, pošto vidimo obim: broj faktura mesečno, da li ima zaposlenih i da li ste u sistemu PDV-a. Poslovi pored redovnog knjigovodstva imaju napisanu cenu u cenovniku.',
+            link: { label: 'Popunite upitnik', href: '/upitnik' },
+          },
+        ],
+      }),
+      ctaPanel({
+        heading: 'Pošaljite nam brojeve, dobijate ponudu za 24 sata.',
+        lead: 'Prihod, broj faktura i da li imate zaposlene. To je dovoljno za ponudu.',
+        cta: { label: 'Popunite upitnik', href: '/upitnik' },
+      }),
+    ],
+    reviewNote: REVIEW_PROCESS,
+  },
+
+  {
+    site: 'www',
     slug: 'cenovnik',
     title: 'Cenovnik dodatnih usluga',
     seo: {
@@ -2136,6 +2293,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
     ],
     reviewNote: 'Pravna strana: ne objavljuje se dok Veljko ne napiše i ne potvrdi ceo tekst.',
+    hold: true,
   },
 
   {
@@ -2169,74 +2327,171 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
+    // A guide, not a service page. The services for foreign owners live on
+    // /poslovanje-u-srbiji-za-strance; this is where somebody who has just
+    // arrived finds out what the state expects of them, with every link
+    // going to the institution's own page and nothing said beyond what the
+    // source says.
     slug: 'za-strance',
-    title: 'Za strance',
+    title: 'Vodič za strance',
+    seo: {
+      description:
+        'Boravak, dozvole, poreska rezidentnost, brojevi i dokumenta, račun u banci i osnivanje firme. Svaka veza vodi na zvanični izvor.',
+    },
     en: {
-      slug: 'for-foreigners',
-      title: 'For foreigners',
+      slug: 'guide-for-foreigners',
+      title: 'Guide for foreigners',
+      seo: {
+        description:
+          'Residence, permits, tax residence, registration numbers, a bank account and founding a company. Every link goes to an official source.',
+      },
       blocks: [
         heroBand({
-          label: 'For foreign owners',
-          heading: 'Accounting in Serbia, in writing, in English.',
-          lead: 'Company formation, bookkeeping and tax filings for foreign owners. Everything is written, so you always have the answer on record.',
-          primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
-          secondaryCta: { label: 'Write to us', href: 'mailto:office@konfirs.com' },
+          label: 'Guide',
+          heading: 'What Serbia expects of you, with the source beside it.',
+          lead: 'Residence and permits, tax residence, the numbers and documents you will be asked for, a bank account and founding a company. Every link goes to the institution itself.',
+          primaryCta: {
+            label: 'Our services for foreign owners',
+            href: '/en/poslovanje-u-srbiji-za-strance',
+          },
         }),
-        valueCards({
-          heading: 'What we do for foreign owners',
-          columns: '3',
+        faq({
+          heading: 'The guide',
           items: [
             {
-              title: 'Company formation',
-              text: 'Entity choice, registration, tax status and the first invoice.',
-            },
-            {
-              title: 'Bookkeeping and filings',
-              text: 'Monthly filings on time, with one price agreed in advance.',
-            },
-            {
-              title: 'Written answers',
-              text: 'We answer in writing, on working days, within 24 hours.',
+              question: 'Residence, permits, tax residence and the rest',
+              answer: placeholder(
+                'each section is written by Veljko, from the official sources only',
+              ),
             },
           ],
-        }),
-        stepLine({
-          heading: 'How we start',
-          items: [
-            {
-              title: 'Questionnaire',
-              text: 'Three minutes. Attach a trial balance if you have one.',
-            },
-            {
-              title: 'Review',
-              text: 'We tell you what is there and what is missing, before we quote.',
-            },
-            { title: 'Offer', text: 'One price, with what is included and what is not.' },
-          ],
-        }),
-        prose({
-          heading: 'Why there is no telephone number',
-          paragraphs: [
-            'A tax answer deserves to be on record. A phone call leaves nothing behind. Everything goes in writing: your question and our answer.',
-          ],
-          variant: 'callout',
         }),
       ],
     },
     blocks: [
       heroBand({
-        label: 'Za strane vlasnike',
-        heading: 'Računovodstvo za strane vlasnike.',
-        lead: 'Osnivanje, knjige i prijave za firme sa stranim vlasnikom. Komunikacija ide na engleskom, pisano.',
-        primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
-        secondaryCta: { label: 'English version', href: '/en/for-foreigners' },
+        label: 'Vodič',
+        heading: 'Šta država traži od Vas, sa izvorom pored svake rečenice.',
+        lead: 'Boravak i dozvole, poreska rezidentnost, brojevi i dokumenta, račun u banci i osnivanje firme. Svaka veza vodi na stranicu same institucije, a ništa ovde ne tvrdi više od onoga što izvor kaže.',
+        primaryCta: { label: 'Naše usluge za strance', href: '/poslovanje-u-srbiji-za-strance' },
+        secondaryCta: { label: 'English', href: '/en/guide-for-foreigners' },
+        reassurance: ANSWER_PROMISE,
       }),
-      prose({
-        paragraphs: [
-          'Strani vlasnik najčešće ima tri pitanja: koji oblik firme, kako se izvlači profit i šta se plaća mesečno. Na sva tri odgovaramo pisano, sa brojevima.',
+      faq({
+        heading: 'Vodič',
+        intro:
+          'Svaka tema se otvara na klik. Tekst piše Veljko, isključivo po zvaničnim izvorima, a veza ispod vodi na sam izvor.',
+        anchor: 'vodic',
+        items: [
+          {
+            question: 'Prijava i odjava boravka stranca',
+            answer: placeholder(
+              'ko prijavljuje, u kom roku, gde i šta treba poneti, napisano Veljkovim rečima i samo po zvaničnom izvoru',
+            ),
+            link: { label: 'Zvanični izvor', href: 'https://www.mup.gov.rs/' },
+          },
+          {
+            question: 'Boravišna i radna dozvola',
+            answer: placeholder(
+              'vrste dozvola, uslovi i redosled koraka, napisano Veljkovim rečima i samo po zvaničnom izvoru',
+            ),
+            link: { label: 'Zvanični izvor', href: 'https://www.mup.gov.rs/' },
+          },
+          {
+            question: 'Poreska rezidentnost i osnovna poreska pravila',
+            answer: placeholder(
+              'kada je stranac poreski rezident Srbije i šta to menja, napisano Veljkovim rečima i samo po zvaničnom izvoru',
+            ),
+            link: { label: 'Zvanični izvor', href: 'https://www.purs.gov.rs/' },
+          },
+          {
+            question: 'Evidencioni brojevi i dokumenta koja strancu trebaju',
+            answer: placeholder(
+              'koji brojevi postoje, ko ih dodeljuje i čemu služe, napisano Veljkovim rečima i samo po zvaničnom izvoru',
+            ),
+            link: { label: 'Zvanični izvor', href: 'https://www.purs.gov.rs/' },
+          },
+          {
+            question: 'Otvaranje bankovnog računa',
+            answer: placeholder(
+              'šta banke traže od stranca i od firme sa stranim vlasnikom, napisano Veljkovim rečima i samo po zvaničnom izvoru',
+            ),
+            link: { label: 'Zvanični izvor', href: 'https://nbs.rs/' },
+          },
+          {
+            question: 'Osnivanje firme',
+            answer: placeholder(
+              'koraci, rokovi i naknade pri osnivanju, napisano Veljkovim rečima i samo po zvaničnom izvoru',
+            ),
+            link: { label: 'Zvanični izvor', href: 'https://www.apr.gov.rs/' },
+          },
+          {
+            question: 'Koji propisi se primenjuju',
+            answer: placeholder(
+              'nazivi zakona i veze ka zvaničnim tekstovima, napisano Veljkovim rečima i samo po zvaničnom izvoru',
+            ),
+            link: { label: 'Zvanični izvor', href: 'https://www.pravno-informacioni-sistem.rs/' },
+          },
         ],
       }),
+      valueCards({
+        eyebrow: 'Gde se šta prijavljuje',
+        heading: 'Institucije i njihove zvanične stranice.',
+        intro:
+          'Svaka veza vodi na stranicu same institucije. Kada se stranica promeni, menja se ovde, a ne prepričava.',
+        columns: '2',
+        spacing: 'tight',
+        anchor: 'institucije',
+        items: [
+          {
+            title: 'Ministarstvo unutrašnjih poslova',
+            text: 'Prijava boravka, boravišna i radna dozvola.',
+            link: { label: 'mup.gov.rs', href: 'https://www.mup.gov.rs/' },
+          },
+          {
+            title: 'Poreska uprava',
+            text: 'Poreska rezidentnost, evidencioni brojevi, prijave.',
+            link: { label: 'purs.gov.rs', href: 'https://www.purs.gov.rs/' },
+          },
+          {
+            title: 'Agencija za privredne registre',
+            text: 'Osnivanje firme i registar privrednih subjekata.',
+            link: { label: 'apr.gov.rs', href: 'https://www.apr.gov.rs/' },
+          },
+          {
+            title: 'Narodna banka Srbije',
+            text: 'Devizno poslovanje, kursna lista i računi u banci.',
+            link: { label: 'nbs.rs', href: 'https://nbs.rs/' },
+          },
+          {
+            title: 'Pravno-informacioni sistem',
+            text: 'Zvanični tekstovi zakona i podzakonskih akata.',
+            link: {
+              label: 'pravno-informacioni-sistem.rs',
+              href: 'https://www.pravno-informacioni-sistem.rs/',
+            },
+          },
+          {
+            title: 'Portal eUprava',
+            text: 'Elektronske usluge države i spisak nadležnosti.',
+            link: { label: 'euprava.gov.rs', href: 'https://euprava.gov.rs/' },
+          },
+        ],
+      }),
+      postList({
+        heading: 'Istraživanja i analize',
+        intro: 'Tekstovi označeni temom „za strance”.',
+        count: 3,
+      }),
+      ctaPanel({
+        heading: 'Treba Vam neko da to odradi umesto Vas?',
+        lead: 'Osnivanje, knjige i prijave za firme sa stranim vlasnikom. Sve ide pisano, na engleskom.',
+        cta: { label: 'Naše usluge za strance', href: '/poslovanje-u-srbiji-za-strance' },
+      }),
     ],
+    reviewNote:
+      'Vodič: ne objavljuje se dok Veljko ne napiše svaki odeljak, i ništa u njemu ne sme da tvrdi više od zvaničnog izvora.',
+    hold: true,
   },
 
   {

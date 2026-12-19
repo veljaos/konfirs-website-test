@@ -60,6 +60,18 @@ export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = ({ data,
     );
   }
 
+  if (whole.holdUntilWritten === true) {
+    const inside = strings(whole.blocks).filter((text) => text.includes(PLACEHOLDER));
+    if (inside.length) {
+      throw new Error(
+        'Ova strana je označena kao „ne objavljuj dok nije napisana”, a u sekcijama ' +
+          `još stoji ${PLACEHOLDER}: „${inside[0]?.slice(0, 120) ?? ''}”. ` +
+          'Napišite sve odeljke, pa objavite. Ako strana sme da ide napolje i ovakva, ' +
+          'skinite štiklu sa te oznake u desnoj koloni.',
+      );
+    }
+  }
+
   return data;
 };
 

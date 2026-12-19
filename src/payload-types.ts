@@ -286,6 +286,10 @@ export interface Page {
    * Šta je još otvoreno na ovom jeziku. Prevod koji niko nije pročitao to ovde i kaže.
    */
   reviewNote?: string | null;
+  /**
+   * Dok je štiklirano, strana ne može da se objavi sve dok u sekcijama ima [PLACEHOLDER]. Za strane na kojima prazan tekst obmanjuje posetioca: pravna pravila i vodiči.
+   */
+  holdUntilWritten?: boolean | null;
   blocks?:
     | (
         | {
@@ -4926,6 +4930,7 @@ export interface PagesSelect<T extends boolean = true> {
   slug?: T;
   placeholderNote?: T;
   reviewNote?: T;
+  holdUntilWritten?: T;
   blocks?:
     | T
     | {

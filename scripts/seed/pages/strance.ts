@@ -247,6 +247,8 @@ export function strancePages(): PageSeed[] {
         }),
       ],
     },
+    reviewNote:
+      'Kada vodič na /za-strance bude napisan i objavljen, ovde ide i veza ka njemu. Dok je vodič nacrt, veza bi vodila u prazno, pa je nema.',
   };
 
   const topics: PageSeed[] = TOPICS.map((topic) => ({
