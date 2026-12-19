@@ -12,10 +12,14 @@ import { searchFields } from '../fields/search';
  * when somebody saves it. Editing a published term is untouched, so this
  * refuses nothing a second time.
  */
-export const newTermIsADraft: CollectionBeforeValidateHook = ({ data, operation }) => {
+export const newTermIsADraft: CollectionBeforeValidateHook = ({ data, operation, req }) => {
   if (operation !== 'create') return data;
   const row = data as Record<string, unknown> | undefined;
   if (!row) return data;
+  // The seed is not somebody making a term in the admin: it writes the ones
+  // Veljko has already read as published and the ones he has not as drafts,
+  // and it says which is which.
+  if ((req.context as { seed?: unknown } | undefined)?.seed === true) return data;
   return { ...row, _status: 'draft' };
 };
 

@@ -78,9 +78,10 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'links',
               type: 'array',
-              // Nine, because the services column now holds nine services. Past
-              // about ten a footer column stops being a list and becomes a page.
-              maxRows: 9,
+              // Ten, because round 7c put the price list of additional
+              // services in that column and it already held nine. Past about
+              // ten a footer column stops being a list and becomes a page.
+              maxRows: 10,
               ...navItem,
             },
           ],

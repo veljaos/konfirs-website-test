@@ -21,8 +21,32 @@ import { MIGRATIONS } from '../../scripts/migrate';
  * for the same reason: Payload records which migrations have run, and this
  * one has.
  */
+/**
+ * The ones this migration was written for, by name.
+ *
+ * It used to run the whole of `MIGRATIONS`, which meant that a migration
+ * added in a later round ran twice on a fresh database: once here, because
+ * the list is read at run time, and once in its own file. Naming them keeps
+ * this migration what it says it is.
+ */
+const UP_TO_ROUND_SEVEN_B = [
+  'office-not-portfolio',
+  'remask-signer-names',
+  'one-number-per-proforma',
+  'no-talk-about-phones',
+  'round-six-copy',
+  'round-seven-chrome',
+  'round-seven-copy',
+  'independence-test',
+  'instructor-on-trainings',
+  'touch-demo',
+  'round-seven-b-copy',
+];
+
 export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  for (const one of MIGRATIONS) {
+  for (const name of UP_TO_ROUND_SEVEN_B) {
+    const one = MIGRATIONS.find((two) => two.name === name);
+    if (!one) continue;
     payload.logger.info(`Tekst: ${one.name} — ${one.what}`);
     await one.run(payload);
   }

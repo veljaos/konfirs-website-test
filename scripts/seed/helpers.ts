@@ -72,7 +72,7 @@ export async function upsert<T extends Record<string, unknown>>(
         id: found.id,
         data: data as never,
         overrideAccess: true,
-        context: { skipRevalidate: true },
+        context: { skipRevalidate: true, seed: true },
       });
       record(collection, 'refreshed');
       return { id: (refreshed as { id: string | number }).id, created: false };
@@ -86,7 +86,7 @@ export async function upsert<T extends Record<string, unknown>>(
       collection: collection as never,
       data: data as never,
       overrideAccess: true,
-      context: { skipRevalidate: true },
+      context: { skipRevalidate: true, seed: true },
     })
     .catch((error: unknown) => {
       // Payload's message says only that a field is invalid. Which field, and
