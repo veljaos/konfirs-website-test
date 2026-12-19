@@ -9,6 +9,8 @@ import { type AppShellItem } from '@/lib/account/nav';
 import { signOut } from '@/lib/auth/actions';
 import { ToastHost } from '@/components/ui/toast';
 import { AccountSheet } from './account-sheet';
+import { SiteSwitcher } from './site-switcher';
+import type { SiteKey } from '@/lib/site';
 
 export {
   accountItems,
@@ -55,6 +57,7 @@ export function AppShell({
   current,
   page,
   locale,
+  site,
   email,
   name,
   labels,
@@ -66,6 +69,8 @@ export function AppShell({
   /** Which exact page, for the sidebar. */
   page?: string | null;
   locale: Locale;
+  /** The host serving this page, for the switcher. */
+  site: SiteKey;
   email: string | null;
   name?: string | null;
   labels: {
@@ -75,6 +80,8 @@ export function AppShell({
     account: string;
     signOut: string;
     close: string;
+    sites: string;
+    mainSiteName: string;
   };
 }) {
   return (
@@ -83,12 +90,16 @@ export function AppShell({
         className="border-border bg-surface hidden w-60 shrink-0 flex-col border-e md:sticky md:top-0 md:flex md:h-dvh"
         aria-label={labels.menu}
       >
-        <div className="border-border border-b px-5 py-5">
+        <div className="border-border flex items-center justify-between gap-2 border-b px-5 py-5">
           <Link href={localePath('/', locale)} className="inline-block">
             {/* Always Konfirs: one account, whichever host is serving. */}
             <Wordmark site="www" className="h-6 w-auto" />
             <span className="sr-only">{labels.backToSite}</span>
           </Link>
+          {/* The five hosts, here as well as in the marketing header: the
+              account is one account across all of them, and somebody
+              working in it must not have to leave it to cross over. */}
+          <SiteSwitcher current={site} label={labels.sites} mainSiteName={labels.mainSiteName} />
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3">
@@ -145,18 +156,21 @@ export function AppShell({
             <Wordmark site="www" className="h-5 w-auto" />
             <span className="sr-only">{labels.backToSite}</span>
           </Link>
-          <AccountSheet
-            email={email}
-            name={name ?? null}
-            accountHref={localePath('/nalog/podaci', locale)}
-            signOut={signOut}
-            labels={{
-              account: labels.account,
-              signedInAs: labels.signedInAs,
-              signOut: labels.signOut,
-              close: labels.close,
-            }}
-          />
+          <div className="flex items-center gap-1">
+            <SiteSwitcher current={site} label={labels.sites} mainSiteName={labels.mainSiteName} />
+            <AccountSheet
+              email={email}
+              name={name ?? null}
+              accountHref={localePath('/nalog/podaci', locale)}
+              signOut={signOut}
+              labels={{
+                account: labels.account,
+                signedInAs: labels.signedInAs,
+                signOut: labels.signOut,
+                close: labels.close,
+              }}
+            />
+          </div>
         </header>
 
         <main

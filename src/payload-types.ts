@@ -658,6 +658,10 @@ export interface Page {
                     key: string;
                     label: string;
                     /**
+                     * Jedna rečenica: šta ovaj dodatak radi.
+                     */
+                    description?: string | null;
+                    /**
                      * Ostavite prazno dok cena nije određena: tabela tada piše „Na upit”.
                      */
                     price?: string | null;
@@ -680,6 +684,7 @@ export interface Page {
               note?: string | null;
             };
             note?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
             /**
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
@@ -1059,6 +1064,10 @@ export interface Page {
              * Oblik ovog odeljka. Tekst je u svakom isti.
              */
             variant: 'latest' | 'featured' | 'series';
+            /**
+             * Kartice su za spiskove, na primer na blogu. Raspored različitih veličina je za prodajne strane, gde tri iste kartice čitalac preskoči.
+             */
+            layout?: ('cards' | 'bento') | null;
             /**
              * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
@@ -1467,6 +1476,10 @@ export interface Calculator {
     | 'test-samostalnosti';
   description: string;
   /**
+   * Dve do tri reči koje stoje krupno na kartici: „Bruto → neto”, „PDV prag”. Prazno, stoji naziv.
+   */
+  sample?: string | null;
+  /**
    * Jedna rečenica, na spisku kalkulatora: pitanje na koje ovaj kalkulator odgovara.
    */
   answers?: string | null;
@@ -1558,6 +1571,10 @@ export interface Document {
    */
   placeholderNote?: string | null;
   description: string;
+  /**
+   * Dve do tri reči koje stoje krupno na kartici. Prazno, stoji naziv dokumenta.
+   */
+  sample?: string | null;
   /**
    * Jedna rečenica, na spisku dokumenata: kada se ovaj dokument koristi.
    */
@@ -4953,6 +4970,7 @@ export interface PagesSelect<T extends boolean = true> {
                       | {
                           key?: T;
                           label?: T;
+                          description?: T;
                           price?: T;
                           availability?:
                             | T
@@ -4966,6 +4984,7 @@ export interface PagesSelect<T extends boolean = true> {
                     note?: T;
                   };
               note?: T;
+              spacing?: T;
               anchor?: T;
               id?: T;
               blockName?: T;
@@ -5209,6 +5228,7 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               variant?: T;
+              layout?: T;
               eyebrow?: T;
               heading?: T;
               intro?: T;
@@ -5724,6 +5744,7 @@ export interface DocumentsSelect<T extends boolean = true> {
   slug?: T;
   placeholderNote?: T;
   description?: T;
+  sample?: T;
   answers?: T;
   popular?: T;
   category?: T;
@@ -5807,6 +5828,7 @@ export interface CalculatorsSelect<T extends boolean = true> {
   placeholderNote?: T;
   kind?: T;
   description?: T;
+  sample?: T;
   answers?: T;
   inputs?:
     | T

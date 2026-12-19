@@ -30,6 +30,8 @@ export type PlanState = 'included' | 'available' | 'no';
 export interface PriceExtra {
   key: string;
   label: string;
+  /** One sentence: what this add-on does. */
+  description?: string | null;
   price?: string | null;
   /** What this add-on is in each package, by the package's key. */
   availability?: { plan: string; state: PlanState }[];
@@ -199,32 +201,31 @@ export function PriceList({
            * each add-on becomes its own small card with one line per
            * package. From `md` it is the table it always was.
            */}
-          <ul className="flex flex-col gap-3 md:hidden">
+          <ul className="flex list-none flex-col gap-4 p-0 md:hidden">
             {extras.items.map((item) => (
               <li
                 key={`card-${item.key}`}
-                className="border-border rounded-[var(--radius-lg)] border p-4"
+                className="border-border bg-surface depth-rest rounded-xl border p-5"
               >
-                <p className="font-medium">{item.label}</p>
-                {anyExtraPriced ? (
-                  <p className="text-small text-ink-body mt-1">{priceOf(item.price)}</p>
+                <p className="font-heading text-ink text-lg font-semibold">{item.label}</p>
+                {item.description ? (
+                  <p className="text-ink-body mt-1 text-sm">{item.description}</p>
                 ) : null}
-                <dl className="mt-3 flex flex-col gap-1">
+                {anyExtraPriced ? (
+                  <p className="text-ink mt-2 text-sm font-medium">{priceOf(item.price)}</p>
+                ) : null}
+                <dl className="border-border mt-4 flex flex-col gap-2 border-t pt-4">
                   {plans.map((plan) => {
                     const state =
                       item.availability?.find((entry) => entry.plan === plan.key)?.state ?? 'no';
                     return (
                       <div
                         key={`card-${item.key}-${plan.key}`}
-                        className="flex justify-between gap-3"
+                        className="flex items-center justify-between gap-3"
                       >
                         <dt className="text-small text-ink-muted">{plan.name}</dt>
                         <dd className="text-small">
-                          {state === 'included'
-                            ? labels.included
-                            : state === 'available'
-                              ? labels.available
-                              : labels.no}
+                          <StateMark state={state} labels={labels} />
                         </dd>
                       </div>
                     );
@@ -234,19 +235,19 @@ export function PriceList({
             ))}
           </ul>
 
-          <div className="border-border hidden overflow-x-auto rounded-[var(--radius-lg)] border md:block">
+          <div className="border-border bg-surface depth-rest hidden overflow-x-auto rounded-xl border md:block">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{extras.heading ?? labels.addOn}</caption>
               <thead>
                 <tr className="bg-surface-sunken border-border border-b">
-                  <th scope="col" className="text-small text-ink px-4 py-3 font-semibold">
+                  <th scope="col" className="text-small text-ink px-5 py-4 font-semibold">
                     {labels.addOn}
                   </th>
                   {plans.map((plan) => (
                     <th
                       key={plan.key}
                       scope="col"
-                      className="text-small text-ink px-4 py-3 text-center font-semibold"
+                      className="text-small text-ink px-5 py-4 text-center font-semibold"
                     >
                       {plan.name}
                     </th>
@@ -264,11 +265,13 @@ export function PriceList({
               <tbody>
                 {extras.items.map((item) => (
                   <tr key={item.key} className="border-border border-b last:border-0">
-                    <th
-                      scope="row"
-                      className="text-small text-ink-body px-4 py-3 text-start font-normal"
-                    >
-                      {item.label}
+                    <th scope="row" className="px-5 py-4 text-start font-normal align-top">
+                      <span className="text-ink block font-medium">{item.label}</span>
+                      {item.description ? (
+                        <span className="text-ink-body mt-0.5 block text-sm">
+                          {item.description}
+                        </span>
+                      ) : null}
                     </th>
                     {plans.map((plan) => {
                       const state =
@@ -276,21 +279,9 @@ export function PriceList({
                       return (
                         <td
                           key={`${item.key}-${plan.key}`}
-                          className="text-small px-4 py-3 text-center"
+                          className="text-small px-5 py-4 text-center align-top"
                         >
-                          {state === 'included' ? (
-                            <span className="text-accent-text inline-flex items-center gap-1.5">
-                              <Check className="size-4" aria-hidden strokeWidth={2} />
-                              {labels.included}
-                            </span>
-                          ) : state === 'available' ? (
-                            <span className="text-ink-body">{labels.available}</span>
-                          ) : (
-                            <span className="text-ink-muted">
-                              <span aria-hidden>&minus;</span>
-                              <span className="sr-only">{labels.no}</span>
-                            </span>
-                          )}
+                          <StateMark state={state} labels={labels} />
                         </td>
                       );
                     })}
@@ -320,5 +311,42 @@ export function PriceList({
       ) : null}
       {note ? <SectionNote>{note}</SectionNote> : null}
     </Section>
+  );
+}
+
+/**
+ * What an add-on is in one package: included, available, or not there.
+ *
+ * One mark, used by the table and by the cards, so the two cannot drift
+ * apart. Included is the only one that gets the accent: the point of the
+ * row is which packages already carry it.
+ */
+function StateMark({
+  state,
+  labels,
+}: {
+  state: PlanState;
+  labels: { included: string; available: string; no: string };
+}) {
+  if (state === 'included') {
+    return (
+      <span className="text-accent-text inline-flex items-center gap-1.5 font-medium">
+        <Check className="size-4 shrink-0" aria-hidden strokeWidth={2} />
+        {labels.included}
+      </span>
+    );
+  }
+  if (state === 'available') {
+    return (
+      <span className="border-border-control text-ink-body inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs">
+        {labels.available}
+      </span>
+    );
+  }
+  return (
+    <span className="text-ink-muted">
+      <span aria-hidden>&minus;</span>
+      <span className="sr-only">{labels.no}</span>
+    </span>
   );
 }

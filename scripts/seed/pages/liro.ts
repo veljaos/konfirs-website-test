@@ -103,6 +103,7 @@ const prices = (onPricePage = false) =>
         {
           key: 'korisnik',
           label: 'Dodatni korisnik',
+          description: 'Još jedan nalog u firmi, sa svojim pravima i svojim tragom u evidenciji.',
           availability: [
             { plan: 'regular', state: 'available' },
             { plan: 'pro', state: 'available' },
@@ -112,6 +113,7 @@ const prices = (onPricePage = false) =>
         {
           key: 'zarade',
           label: 'Zarade',
+          description: 'Obračun zarada, poreske prijave i uplatnice, sa odobrenjem u aplikaciji.',
           availability: [
             { plan: 'regular', state: 'available' },
             { plan: 'pro', state: 'included' },
@@ -121,6 +123,7 @@ const prices = (onPricePage = false) =>
         {
           key: 'kasa',
           label: 'Prodaja i kasa',
+          description: 'Izdavanje računa na mestu prodaje i dnevni promet, povezani sa knjigama.',
           availability: [
             { plan: 'regular', state: 'available' },
             { plan: 'pro', state: 'included' },
@@ -130,6 +133,7 @@ const prices = (onPricePage = false) =>
         {
           key: 'izvestaji',
           label: 'Izveštaji iz Konfirs Insights',
+          description: 'Mesečni izveštaj o poslovanju, sa objašnjenjem šta se promenilo i zašto.',
           availability: [
             { plan: 'regular', state: 'no' },
             { plan: 'pro', state: 'included' },
@@ -139,6 +143,8 @@ const prices = (onPricePage = false) =>
         {
           key: 'integracije',
           label: 'Integracije sa programima koje već koristite',
+          description:
+            'Veza sa Vašim programom za magacin, prodaju ili proizvodnju, bez prepisivanja.',
           availability: [
             { plan: 'regular', state: 'no' },
             { plan: 'pro', state: 'no' },
@@ -207,6 +213,7 @@ const pricesEn = () =>
         {
           key: 'korisnik',
           label: 'An extra user',
+          description: 'One more account in the company, with its own rights and its own trail.',
           availability: [
             { plan: 'regular', state: 'available' },
             { plan: 'pro', state: 'available' },
@@ -216,6 +223,7 @@ const pricesEn = () =>
         {
           key: 'zarade',
           label: 'Payroll',
+          description: 'Payroll, tax filings and payment slips, approved in the application.',
           availability: [
             { plan: 'regular', state: 'available' },
             { plan: 'pro', state: 'included' },
@@ -225,6 +233,8 @@ const pricesEn = () =>
         {
           key: 'kasa',
           label: 'Sales and the till',
+          description:
+            'Issuing receipts at the point of sale and the daily take, tied to the books.',
           availability: [
             { plan: 'regular', state: 'available' },
             { plan: 'pro', state: 'included' },
@@ -234,6 +244,7 @@ const pricesEn = () =>
         {
           key: 'izvestaji',
           label: 'Reports from Konfirs Insights',
+          description: 'A monthly report on the business, saying what changed and why.',
           availability: [
             { plan: 'regular', state: 'no' },
             { plan: 'pro', state: 'included' },
@@ -243,6 +254,7 @@ const pricesEn = () =>
         {
           key: 'integracije',
           label: 'Links to the programs you already use',
+          description: 'A link to your warehouse, sales or production system, with no retyping.',
           availability: [
             { plan: 'regular', state: 'no' },
             { plan: 'pro', state: 'no' },

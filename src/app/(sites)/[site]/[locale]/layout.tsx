@@ -67,6 +67,7 @@ export default async function SiteLayout({
   if (APP.some((pattern) => pattern.test(bare))) {
     const t = await getTranslations('account');
     const auth = await getTranslations('auth');
+    const footer = await getTranslations('footer');
     const viewer = await currentViewer();
     const items = accountItems({
       overview: t('overview'),
@@ -90,6 +91,7 @@ export default async function SiteLayout({
         current={currentItem(items, bare)}
         page={currentPage(items, bare)}
         locale={locale}
+        site={site}
         email={viewer?.email ?? null}
         name={viewer?.name ?? null}
         labels={{
@@ -99,6 +101,8 @@ export default async function SiteLayout({
           account: t('accountSheet'),
           signOut: auth('signOut'),
           close: t('close'),
+          sites: footer('sitesHeading'),
+          mainSiteName: footer('mainSiteName'),
         }}
       >
         {children}

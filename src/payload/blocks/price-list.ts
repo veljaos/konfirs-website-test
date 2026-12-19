@@ -105,6 +105,12 @@ export const PriceListBlock: Block = {
             { name: 'key', type: 'text', required: true },
             { name: 'label', type: 'text', localized: true, required: true },
             {
+              name: 'description',
+              type: 'text',
+              localized: true,
+              admin: { description: 'Jedna rečenica: šta ovaj dodatak radi.' },
+            },
+            {
               name: 'price',
               type: 'text',
               localized: true,

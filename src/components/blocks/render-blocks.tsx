@@ -1048,6 +1048,7 @@ function asExtras(value: unknown): {
   const items = asArray(group.items).map((entry, position) => ({
     key: text(entry.key) || String(idOf(entry.id, position)),
     label: text(entry.label),
+    description: asText(entry.description),
     price: asText(entry.price),
     availability: asArray(entry.availability).map((row) => ({
       plan: text(row.plan),

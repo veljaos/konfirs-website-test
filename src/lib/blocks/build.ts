@@ -202,6 +202,7 @@ export function priceList(input: {
     items: {
       key: string;
       label: string;
+      description?: string;
       price?: string;
       availability?: { plan: string; state: 'included' | 'available' | 'no' }[];
     }[];

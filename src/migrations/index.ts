@@ -17,7 +17,8 @@ import * as migration_20261218_195136_independence_test from './20261218_195136_
 import * as migration_20261218_201544_instructors_and_overview from './20261218_201544_instructors_and_overview';
 import * as migration_20261218_203923_configurator_and_demo from './20261218_203923_configurator_and_demo';
 import * as migration_20261218_204707_command_palette from './20261218_204707_command_palette';
-import * as migration_20261219_120000_copy_rounds_five_to_seven from './20261219_120000_copy_rounds_five_to_seven';
+import * as migration_20261219_130200_copy_rounds_five_to_seven from './20261219_130200_copy_rounds_five_to_seven';
+import * as migration_20261219_130142_round_seven_b from './20261219_130142_round_seven_b';
 
 export const migrations = [
   {
@@ -113,12 +114,16 @@ export const migrations = [
   {
     up: migration_20261218_204707_command_palette.up,
     down: migration_20261218_204707_command_palette.down,
-    name: '20261218_204707_command_palette'
+    name: '20261218_204707_command_palette',
   },
   {
-    up: migration_20261219_120000_copy_rounds_five_to_seven.up,
-    down: migration_20261219_120000_copy_rounds_five_to_seven.down,
-    name: '20261219_120000_copy_rounds_five_to_seven'
+    up: migration_20261219_130142_round_seven_b.up,
+    down: migration_20261219_130142_round_seven_b.down,
+    name: '20261219_130142_round_seven_b'
   },
-
+  {
+    up: migration_20261219_130200_copy_rounds_five_to_seven.up,
+    down: migration_20261219_130200_copy_rounds_five_to_seven.down,
+    name: '20261219_130200_copy_rounds_five_to_seven',
+  },
 ];
