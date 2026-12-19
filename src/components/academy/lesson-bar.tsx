@@ -146,6 +146,11 @@ export function LessonBar({
     // than part of what is being read. The line above it is the ordinary
     // divider: it used to be a dark green rule across the window.
     <div
+      // The suite waits for this before it looks for the button. The lesson
+      // page streams, and the bar is the last thing in it: a test that
+      // counted buttons as soon as the document had parsed found none, and
+      // walked through three lessons marking one.
+      data-lesson-bar
       className="border-border bg-surface/95 fixed inset-x-0 bottom-0 z-50 border-t backdrop-blur-sm"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >

@@ -9,6 +9,8 @@ import { cn } from '@/lib/cn';
 import type { DeadlineOccurrence, DeadlineProfile } from '@/lib/deadlines';
 import { byMonth, DEADLINE_PROFILES, daysBetween, daysWithDeadlines } from '@/lib/deadlines';
 import { monthName } from '@/lib/i18n/months';
+import { formatDate } from '@/lib/i18n/format';
+import type { Locale } from '@/lib/i18n/locales';
 import { MonthGrid } from './month-grid';
 import { RememberProfile } from './remember-profile';
 
@@ -58,6 +60,7 @@ export function DeadlineCalendar({
   occurrences,
   soon,
   profile,
+  locale,
   year,
   years,
   day,
@@ -70,6 +73,7 @@ export function DeadlineCalendar({
   /** Everything due in the next fourteen days, with how far off each is. */
   soon: (DeadlineOccurrence & { daysLeft: number })[];
   profile: DeadlineProfile | null;
+  locale: Locale;
   year: number;
   years: number[];
   /** The day chosen in the address, if any. */
@@ -176,7 +180,7 @@ export function DeadlineCalendar({
                   >
                     <p className="flex items-baseline justify-between gap-3">
                       <span className="font-heading text-ink text-2xl font-semibold">
-                        {dayAndMonth(entry.due, labels.months)}
+                        {dayAndMonth(entry.due, locale)}
                       </span>
                       <Badge tone="accent">{labels.daysLeft(entry.daysLeft)}</Badge>
                     </p>
@@ -189,7 +193,7 @@ export function DeadlineCalendar({
                         {entry.profiles.map((one) => labels.profileName(one)).join(', ')}
                       </p>
                     ) : null}
-                    <Moved entry={entry} labels={labels} className="mt-2" />
+                    <Moved entry={entry} labels={labels} locale={locale} className="mt-2" />
                   </li>
                 ))}
               </ul>
@@ -213,13 +217,13 @@ export function DeadlineCalendar({
             {day ? (
               <div className="border-border bg-surface mt-8 depth-rest rounded-[var(--radius-lg)] border p-6">
                 <h3 className="font-heading text-ink text-lg font-semibold">
-                  {labels.chosenDay(dayAndMonth(day, labels.months))}
+                  {labels.chosenDay(dayAndMonth(day, locale))}
                 </h3>
                 {chosen.length ? (
                   <ul className="divide-border mt-4 flex flex-col divide-y">
                     {chosen.map((entry) => (
                       <li key={`${entry.due}-${entry.title}`} className="py-3 first:pt-0">
-                        <Entry entry={entry} labels={labels} />
+                        <Entry entry={entry} labels={labels} locale={locale} />
                       </li>
                     ))}
                   </ul>
@@ -253,7 +257,7 @@ export function DeadlineCalendar({
                   <ul className="divide-border border-border mt-3 flex flex-col divide-y border-t">
                     {entries.map((entry) => (
                       <li key={`${entry.due}-${entry.title}`} className="py-3">
-                        <Entry entry={entry} labels={labels} withDay />
+                        <Entry entry={entry} labels={labels} locale={locale} withDay />
                       </li>
                     ))}
                   </ul>
@@ -277,10 +281,12 @@ export function DeadlineCalendar({
 function Entry({
   entry,
   labels,
+  locale,
   withDay = false,
 }: {
   entry: DeadlineOccurrence;
   labels: CalendarLabels;
+  locale: Locale;
   withDay?: boolean;
 }) {
   return (
@@ -314,7 +320,7 @@ function Entry({
           </a>
         ) : null}
       </p>
-      <Moved entry={entry} labels={labels} className="mt-1" />
+      <Moved entry={entry} labels={labels} locale={locale} className="mt-1" />
       {entry.description ? <p className="text-ink-body mt-1 text-sm">{entry.description}</p> : null}
     </>
   );
@@ -330,10 +336,12 @@ function Entry({
 function Moved({
   entry,
   labels,
+  locale,
   className,
 }: {
   entry: DeadlineOccurrence;
   labels: CalendarLabels;
+  locale: Locale;
   className?: string;
 }) {
   if (!entry.moved) return null;
@@ -342,15 +350,22 @@ function Moved({
       <CalendarDays aria-hidden strokeWidth={1.5} className="size-3.5" />
       <span>{labels.movedFrom}</span>
       <s className="tabular" data-numeric>
-        {dayAndMonth(entry.nominal, labels.months)}
+        {dayAndMonth(entry.nominal, locale)}
       </s>
     </p>
   );
 }
 
-function dayAndMonth(iso: string, months: string): string {
-  const month = Number(iso.slice(5, 7));
-  return `${String(Number(iso.slice(8, 10)))}. ${monthName(months, month)}`;
+/**
+ * A deadline's day, in the one date form.
+ *
+ * It used to be "31. decembar", which is the month written out, and round
+ * 7b put an end to those: one shape for every date the site writes. The
+ * month names are still read, by the grid's own column headings, where
+ * they are a heading and not a date.
+ */
+function dayAndMonth(iso: string, locale: Locale): string {
+  return formatDate(`${iso}T00:00:00`, locale);
 }
 
 /** Exported for the page: how many days away a deadline is. */

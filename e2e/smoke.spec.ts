@@ -109,7 +109,8 @@ test('the Akademija home is the written page, and the catalogue is at its own ad
   await expect(page.locator('body')).not.toContainText(/uskoro/i);
 
   await page.goto(url({ site: 'akademija', path: '/kursevi' }));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Konfirs Akademija/i);
+  // The catalogue's own heading, not the site's name: round 7b.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Obuke, seminari i kursevi/i);
 });
 
 /**
@@ -189,6 +190,11 @@ test('no header text is clipped at 360 or at 390', async ({ page }) => {
         for (const node of header.querySelectorAll<HTMLElement>('*')) {
           const text = node.textContent?.trim() ?? '';
           if (!text || node.children.length > 0) continue;
+          // What is there only for a screen reader is a one-pixel box on
+          // purpose, so its content is always wider than it is. It is not
+          // clipped: it is not drawn.
+          const style = getComputedStyle(node);
+          if (style.position === 'absolute' && node.clientWidth <= 1) continue;
           if (node.scrollWidth > node.clientWidth + 1) found.push(text.slice(0, 40));
         }
         return found;

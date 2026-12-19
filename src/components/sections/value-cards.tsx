@@ -90,7 +90,13 @@ export function ValueCards({
               <div
                 className={cn(
                   'bg-surface-sunken border-border mb-6 flex h-[150px] items-center justify-center overflow-hidden border-b',
-                  columns === '4' ? '-m-6 p-6' : '-m-8 p-8',
+                  // Three sides, not the shorthand: `-m-8 mb-6` is a
+                  // shorthand and a longhand for the same property, and
+                  // which one wins depends on the order Tailwind emits
+                  // them in, not on the order they are written. It lost,
+                  // the bottom margin went negative, and the title sat on
+                  // the picture.
+                  columns === '4' ? '-mx-6 -mt-6 p-6' : '-mx-8 -mt-8 p-8',
                 )}
               >
                 <Asset code={item.asset ?? ''} media={item.picture} alt="" />

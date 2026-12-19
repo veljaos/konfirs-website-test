@@ -111,6 +111,7 @@ export default async function DeadlineCalendarPage({
       occurrences={forThisProfile}
       soon={soon}
       profile={profile}
+      locale={locale}
       year={year}
       years={years}
       day={day}

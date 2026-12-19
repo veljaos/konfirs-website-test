@@ -68,7 +68,10 @@ export function PostBento({
           {topics.slice(0, 7).map((topic) => (
             <span
               key={topic.href}
-              className="rounded-full bg-white/15 px-3 py-1.5 text-sm whitespace-nowrap"
+              // White on the accent, not a translucent white: at fifteen
+              // per cent the chip is still green behind white letters and
+              // the contrast is 3.4 to 1, which axe is right to refuse.
+              className="text-ink rounded-full bg-white px-3 py-1.5 text-sm whitespace-nowrap"
             >
               {topic.name}
             </span>

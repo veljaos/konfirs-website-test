@@ -90,6 +90,10 @@ export async function finishEveryLesson(page: Page, slug: string): Promise<void>
 
   for (const path of links) {
     await page.goto(academy(path));
+    // The bar first. The lesson page streams and the bar is the last thing
+    // in it, so counting buttons the moment the document has parsed finds
+    // none: the run walked through three lessons and marked one.
+    await page.locator('[data-lesson-bar]').first().waitFor({ state: 'attached' });
     const mark = page.getByRole('button', { name: 'Označite kao završeno' });
     if (await mark.count()) {
       // Wait for the server's answer, not for the word on the button.
