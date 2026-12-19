@@ -21,6 +21,13 @@ const SENTENCES: [string, string][] = [
     'Bruto bilans za tekuću godinu, poslednje prijave (PPP-PD, POPDV ili PP PDV) i poslednji završni račun.',
     'Bruto bilans za tekuću godinu, poslednje prijave (PPP-PD i PP PDV) i poslednji završni račun.',
   ],
+  // Written into O nama earlier in this same round, and out again: round
+  // six took every sentence about telephones off the site, and this was
+  // one more wording of the same thing.
+  [
+    'Telefon ne objavljujemo. Pišite nam i odgovor stiže pisano, radnim danom u roku od 24 sata.',
+    'Isti podaci stoje na svakom predračunu i računu koji dobijete.',
+  ],
 ];
 
 function rewrite(value: unknown, depth = 0): { value: unknown; changed: boolean } {
