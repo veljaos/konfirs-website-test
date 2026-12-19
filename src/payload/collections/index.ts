@@ -31,6 +31,7 @@ import { Redirects } from './redirects';
 import { Instructors } from './academy/instructors';
 import { AllowedSigners } from './academy/signers';
 import { SearchQuestions } from './search-questions';
+import { FormAliases } from './form-aliases';
 import { SearchPins, SearchQueries, SearchSynonyms } from './search-synonyms';
 import { DocumentUses } from './document-uses';
 import { ProgramFiles, Programs, Releases } from './programs';
@@ -105,6 +106,7 @@ export const collections: CollectionConfig[] = [
   Instructors,
   SearchQuestions,
   SearchSynonyms,
+  FormAliases,
   SearchQueries,
   SearchPins,
   DocumentUses,

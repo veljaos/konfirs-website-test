@@ -62,7 +62,7 @@ export function tokens(input: string): string[] {
 /**
  * A code is matched letter for letter.
  *
- * PPP-PD, POPDV, PIB, a year, an article number: one wrong character in any
+ * PPP-PD, PP ODO, PIB, a year, an article number: one wrong character in any
  * of these is a different thing, not a typo, and a search that corrects it
  * finds the wrong answer confidently. Anything that is all digits, or holds
  * a digit, or is a short all-capitals word, is treated as a code.

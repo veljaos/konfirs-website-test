@@ -47,6 +47,11 @@ export const RETIRED: Retired[] = [
   { phrase: 'liro-folio', why: 'R3: a visitor reads Liro Folio.', except: ['*.slug', '*.href'] },
   { phrase: 'liro-bridge', why: 'R3: a visitor reads Liro Bridge.', except: ['*.slug', '*.href'] },
   { phrase: 'uskoro', why: 'R2: nothing on Liro is announced as coming.' },
+  {
+    phrase: 'POPDV',
+    why: 'R7c-H1: the form is abolished from 01.01.2027, so nothing asks for it.',
+    except: ['search_queries.query', 'search_queries.normalized'],
+  },
 ];
 
 interface Hit {

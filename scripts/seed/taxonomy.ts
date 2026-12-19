@@ -202,7 +202,26 @@ const INDUSTRIES: {
   },
 ];
 
-const GLOSSARY: { term: string; slug: string; oneLiner: string; body: string[] }[] = [
+/**
+ * The Rečnik, in the shape round 7c settled on.
+ *
+ * `body` is the definition: two to four plain sentences, which the term page
+ * prints straight under the heading. `alsoCalled` is every other name the
+ * term is looked for under, misspellings and form codes included, and it
+ * feeds the search keywords. `draft` marks a term Veljko has not read yet:
+ * the seed writes it unpublished and leaves it for him.
+ */
+const GLOSSARY: {
+  term: string;
+  slug: string;
+  oneLiner: string;
+  body: string[];
+  alsoCalled?: string[];
+  appearsIn?: { what: string; href?: string }[];
+  hasDeadline?: boolean;
+  legalBasis?: string;
+  draft?: boolean;
+}[] = [
   {
     term: 'Bruto bilans',
     slug: 'bruto-bilans',
@@ -296,6 +315,58 @@ const GLOSSARY: { term: string; slug: string; oneLiner: string; body: string[] }
       'Obaveza se vezuje za delatnost i za kupca, ne za pravnu formu. Paušalac koji prodaje fizičkim licima je najčešće u obavezi.',
       'Dnevni i periodični izveštaji iz kase su deo knjigovodstvene dokumentacije.',
     ],
+  },
+  {
+    term: 'Bilans stanja',
+    slug: 'bilans-stanja',
+    oneLiner: 'Slika jednog dana: šta firma ima i odakle joj to.',
+    body: [
+      'Bilans stanja pokazuje šta firma ima i odakle joj to, na jedan dan, najčešće 31.12. Na jednoj strani je imovina: oprema, zalihe, potraživanja od kupaca i novac.',
+      'Na drugoj su izvori te imovine: kapital vlasnika i obaveze prema dobavljačima, bankama i državi. Obe strane uvek imaju isti zbir.',
+      'Bilans uspeha pokazuje prihode i rashode za celu godinu, a bilans stanja je slika jednog dana.',
+    ],
+    alsoCalled: ['aktiva i pasiva', 'imovina i obaveze', 'stanje firme'],
+    appearsIn: [
+      { what: 'Godišnji finansijski izveštaji koji se predaju APR-u' },
+      { what: 'Kako se čita bilans', href: 'https://konfirs.com/kako-citati-bilans' },
+    ],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje računovodstvo.',
+    draft: true,
+  },
+  {
+    term: 'Završni račun',
+    slug: 'zavrsni-racun',
+    oneLiner: 'Naziv iz prakse za godišnje finansijske izveštaje koji se predaju APR-u.',
+    body: [
+      'Završni račun je naziv koji se u praksi koristi za godišnje finansijske izveštaje: bilans stanja, bilans uspeha i ostale izveštaje koje firma posle kraja godine predaje Agenciji za privredne registre.',
+      'Šta se predaje i do kog roka zavisi od veličine firme, u skladu sa zakonom kojim se uređuje računovodstvo. Rokove za tekuću godinu vidite u Kalendaru rokova.',
+    ],
+    alsoCalled: [
+      'finansijski izveštaj',
+      'finansiski izveštaj',
+      'godišnji finansijski izveštaj',
+      'GFI',
+      'izveštaj za APR',
+    ],
+    appearsIn: [{ what: 'Predaja Agenciji za privredne registre' }],
+    hasDeadline: true,
+    legalBasis: 'U skladu sa zakonom kojim se uređuje računovodstvo.',
+    draft: true,
+  },
+  {
+    term: 'PPP-PD',
+    slug: 'ppp-pd',
+    oneLiner:
+      'Prijava poreza i doprinosa po odbitku, koju isplatilac podnosi najkasnije na dan isplate.',
+    body: [
+      'PPP-PD je pojedinačna poreska prijava o obračunatom porezu i doprinosima po odbitku. Podnosi je onaj ko isplaćuje, najčešće poslodavac, za svaku isplatu na koju se plaćaju porez i doprinosi po odbitku: zaradu, naknadu po ugovoru o delu, autorski honorar i slično.',
+      'Podnosi se elektronski, Poreskoj upravi, najkasnije na dan isplate.',
+    ],
+    alsoCalled: ['PPPD', 'PPD', 'PP PD', 'PPP PD', 'pojedinačna poreska prijava'],
+    appearsIn: [{ what: 'Obrazac PPP-PD, Poreska uprava' }, { what: 'Svaka isplata zarade' }],
+    hasDeadline: true,
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dohodak građana.',
+    draft: true,
   },
 ];
 
@@ -434,8 +505,15 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
         term: entry.term,
         slug: entry.slug,
         oneLiner: entry.oneLiner,
-        body: richText(entry.body),
-        _status: 'published',
+        // The paragraphs are the definition, which the term page prints
+        // under the heading. `body` stays for whatever a term needs beyond
+        // it: examples, exceptions, the long version.
+        definition: entry.body.join('\n\n'),
+        alsoCalled: (entry.alsoCalled ?? []).map((text) => ({ text })),
+        appearsIn: entry.appearsIn ?? [],
+        hasDeadline: entry.hasDeadline === true,
+        legalBasis: entry.legalBasis,
+        _status: entry.draft === true ? 'draft' : 'published',
       },
     );
     ids.glossary[entry.slug] = id;
@@ -448,7 +526,10 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
     'pausalno-oporezivanje': ['pdv-prag', 'test-samostalnosti'],
     'pdv-prag': ['pausalno-oporezivanje', 'fiskalizacija'],
     'bruto-bilans': ['bilans-uspeha', 'potrazivanja'],
-    'bilans-uspeha': ['bruto-bilans', 'amortizacija'],
+    'bilans-uspeha': ['bruto-bilans', 'amortizacija', 'bilans-stanja'],
+    'bilans-stanja': ['bilans-uspeha', 'zavrsni-racun'],
+    'zavrsni-racun': ['bilans-stanja', 'bilans-uspeha'],
+    'ppp-pd': ['porez-po-odbitku'],
     likvidnost: ['potrazivanja', 'bilans-uspeha'],
     potrazivanja: ['likvidnost', 'bruto-bilans'],
   };

@@ -2,7 +2,7 @@ import type { Payload } from 'payload';
 import { upsert } from './helpers';
 
 /**
- * The two programs that exist today, as placeholders with no files.
+ * The programs that exist today, as placeholders with no files.
  *
  * Liro Bridge is the signing helper that runs on a desktop; Liro Folio is
  * the engine that draws the documents. Neither has a published build here
@@ -43,6 +43,28 @@ export async function seedPrograms(payload: Payload): Promise<void> {
       requirements: '[PLACEHOLDER] Veljko upisuje šta je potrebno za pokretanje.',
       _status: 'published',
       order: 2,
+    },
+  );
+
+  /*
+   * kPDV is a program Veljko has decided on and not yet described. It is
+   * written down so it is not forgotten, and it stays unpublished: the
+   * summary is a note to himself, and a visitor would have nothing to
+   * download. The name is spelled kPDV, as he writes it.
+   */
+  await upsert(
+    payload,
+    'programs',
+    { slug: { equals: 'kpdv' } },
+    {
+      name: 'kPDV',
+      slug: 'kpdv',
+      brand: 'konfirs',
+      summary: '[PLACEHOLDER] Veljko piše šta kPDV radi, u dve rečenice.',
+      licenceKind: 'free',
+      requirements: '[PLACEHOLDER] Veljko upisuje šta je potrebno za pokretanje.',
+      _status: 'draft',
+      order: 3,
     },
   );
 }

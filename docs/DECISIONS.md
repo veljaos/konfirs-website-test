@@ -1944,3 +1944,26 @@ written: while the guide is a draft that link would be a 404, and the rule
 is that nothing on the site links to one. The institutions and their
 official addresses are real content and are written now; the eight sections
 are Veljko's and are marked.
+
+**Every Rečnik term has the same six parts.** Definicija, two to four plain
+sentences in a field of its own; Kako se još kaže, which feeds the search
+keywords and holds misspellings and form codes; Gde se pojavljuje, with a
+link to the Kalendar rokova when a deadline goes with it; Povezano, as
+terms, calculators and posts; Važi od, as a day; and the legal basis, named
+generally where no article is given. The sentence count is checked on save,
+ignoring a full stop that follows a digit, so a date written 31.12. in the
+middle of a sentence does not read as the end of one. A new term is created
+as a draft, whoever creates it.
+
+**POPDV is gone.** The form is abolished from 01.01.2027, so there is no
+term for it, it is out of the synonym seed and out of the one sentence of
+site content that asked for it, a migration takes it out of databases that
+have it, and `pnpm check:phrases` fails the build if it comes back.
+
+**Form codes get an admin list, not typo tolerance.** `lib/search/serbian.ts`
+still refuses to correct a code, because one wrong character in a code is a
+different form and not a near miss. Obrasci i nazivi is where the tolerance
+is written down instead: the code, every way people type it, and the page
+that answers it. Matching ignores upper case, spaces and hyphens, so PPPD,
+PP-PD and "ppp pd" are one thing. A code with no page yet carries no
+address, and the search falls back to the words.

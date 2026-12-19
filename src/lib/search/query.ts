@@ -89,7 +89,8 @@ export async function search(
 
   // A page Veljko has named as the answer goes first, whatever the ranking
   // said. It is removed from the rest of the list, so it is not there twice.
-  const pinned = await pinnedFor(payload, query, options);
+  const pinned =
+    (await pinnedFor(payload, query, options)) ?? (await formFor(payload, query, options));
   if (pinned) {
     answer.hits = [pinned, ...answer.hits.filter((hit) => hit.path !== pinned.path)];
   }
@@ -129,6 +130,69 @@ async function pinnedFor(
       title: String(row.title ?? ''),
       excerpt: String(row.excerpt ?? ''),
       path: String(row.path ?? ''),
+      access: 'public',
+      pinned: true,
+    };
+  }
+  return null;
+}
+
+/** A code with every space and hyphen taken out, for comparing one to another. */
+function bareCode(value: string): string {
+  return fold(value).replace(/[\s\-_.]/g, '');
+}
+
+/**
+ * The page that answers a form code.
+ *
+ * Only an explicit alias counts. A code is never corrected towards a
+ * neighbour, because one wrong character in a code is a different form and
+ * not a typo, so the list in the admin is the whole of the tolerance.
+ */
+async function formFor(
+  payload: Payload,
+  query: string,
+  options: SearchOptions,
+): Promise<SearchHit | null> {
+  const needle = bareCode(query);
+  if (needle.length < 2) return null;
+
+  const found = await payload
+    .find({
+      collection: 'formAliases' as never,
+      limit: 200,
+      depth: 0,
+      overrideAccess: true,
+      pagination: false,
+    })
+    .catch(() => null);
+  if (!found) return null;
+
+  const sites = sitesOf(options);
+  for (const raw of found.docs) {
+    const row = raw as Record<string, unknown>;
+    const path = String(row.path ?? '').trim();
+    if (!path) continue;
+
+    const code = String(row.code ?? '');
+    const names = [
+      code,
+      ...String(row.aliases ?? '')
+        .split(/[\n,]/)
+        .map((one) => one.trim()),
+    ].filter(Boolean);
+    if (!names.some((one) => bareCode(one) === needle)) continue;
+
+    const site = String(row.site ?? 'insights') as SiteKey;
+    if (!sites.includes(site)) continue;
+    return {
+      id: `form_${String(row.id)}`,
+      collection: 'pins',
+      kind: 'odgovor',
+      site,
+      title: String(row.title ?? '') || code,
+      excerpt: '',
+      path,
       access: 'public',
       pinned: true,
     };

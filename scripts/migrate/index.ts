@@ -10,6 +10,7 @@ import { roundSixCopy } from './round-six-copy';
 import { remaskSignerNames } from './remask-signer-names';
 import { officeNotPortfolio } from './office-not-portfolio';
 import { roundSevenBCopy } from './round-seven-b-copy';
+import { roundSevenCCopy } from './round-seven-c-copy';
 
 /**
  * One-time data migrations.
@@ -86,5 +87,10 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'round-seven-b-copy',
     what: 'Rečenice koje je sedma runda, drugi deo, zamenila.',
     run: roundSevenBCopy,
+  },
+  {
+    name: 'round-seven-c-copy',
+    what: 'POPDV izlazi iz teksta i sinonima, definicije pojmova dobijaju svoje polje, dve strane se drže kao nacrt.',
+    run: roundSevenCCopy,
   },
 ];

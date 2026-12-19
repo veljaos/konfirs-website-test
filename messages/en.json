@@ -1134,7 +1134,13 @@
     "related": "Related terms",
     "backToIndex": "The whole glossary",
     "empty": "No terms under this letter yet.",
-    "calculators": "Calculator"
+    "calculators": "Calculator",
+    "alsoCalled": "Also called",
+    "appearsIn": "Where it appears",
+    "deadlineLink": "This year’s deadlines are in the deadline calendar",
+    "posts": "Articles",
+    "validFrom": "In force from",
+    "legalBasis": "Legal basis"
   },
   "industries": {
     "title": "Bookkeeping by trade",

@@ -48,7 +48,7 @@ describe('folding', () => {
 
 describe('codes', () => {
   it('knows a form code and a number from an ordinary word', () => {
-    expect(looksLikeACode('POPDV')).toBe(true);
+    expect(looksLikeACode('PPPD')).toBe(true);
     expect(looksLikeACode('PIB')).toBe(true);
     expect(looksLikeACode('2027')).toBe(true);
     expect(looksLikeACode('114457216')).toBe(true);
@@ -57,7 +57,7 @@ describe('codes', () => {
   });
 
   it('leaves a code exactly as it is, rather than stemming it', () => {
-    expect(stemWord('popdv')).toBe('popdv');
+    expect(stemWord('pppd')).toBe('pppd');
     expect(stemWord('2027')).toBe('2027');
   });
 });
@@ -102,7 +102,7 @@ describe('a question as a query', () => {
   it('drops the scaffolding and keeps the subject', () => {
     expect(lexicalQuery('Šta znači amortizacija?')).toBe('amortizacija');
     expect(lexicalQuery('Koliko je prag za PDV u 2027?')).toBe('prag pdv 2027');
-    expect(lexicalQuery('Da li moram da predam POPDV')).toBe('predam popdv');
+    expect(lexicalQuery('Da li moram da predam PPP-PD')).toBe('predam ppp pd');
   });
 
   it('hands the query on whole when nothing would be left', () => {

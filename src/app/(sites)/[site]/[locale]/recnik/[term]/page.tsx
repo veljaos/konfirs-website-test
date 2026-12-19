@@ -4,6 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import { Prose } from '@/components/content/prose';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { JsonLdScript } from '@/components/seo/json-ld';
+import { formatDate } from '@/lib/i18n/format';
+import { calendarDay } from '@/lib/time/day';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
@@ -48,6 +50,24 @@ export default async function GlossaryTerm({
     .map((entry) => entry as Record<string, unknown>)
     .filter((entry) => entry && typeof entry === 'object' && entry.name && entry.slug);
 
+  const posts = (Array.isArray(row.posts) ? row.posts : [])
+    .map((entry) => entry as Record<string, unknown>)
+    .filter((entry) => entry && typeof entry === 'object' && entry.title && entry.slug);
+
+  // The structure every term has carried since round 7c. Each part is
+  // optional on a term that does not need it, and nothing empty is drawn.
+  const alsoCalled = (Array.isArray(row.alsoCalled) ? row.alsoCalled : [])
+    .map((entry) => String((entry as Record<string, unknown>).text ?? '').trim())
+    .filter(Boolean);
+
+  const appearsIn = (Array.isArray(row.appearsIn) ? row.appearsIn : [])
+    .map((entry) => entry as Record<string, unknown>)
+    .filter((entry) => String(entry.what ?? '').trim() !== '');
+
+  const definition = String(row.definition ?? '').trim();
+  const legalBasis = String(row.legalBasis ?? '').trim();
+  const validFrom = typeof row.validFrom === 'string' ? row.validFrom : null;
+
   return (
     <>
       <JsonLdScript
@@ -78,10 +98,65 @@ export default async function GlossaryTerm({
           <SectionHeading heading={name} level={1} />
           <p className="measure text-lg">{String(row.oneLiner ?? '')}</p>
 
+          {definition ? (
+            <div className="measure mt-6 flex flex-col gap-4 text-ink-body">
+              {definition
+                .split(/\n{2,}/)
+                .map((part) => part.trim())
+                .filter(Boolean)
+                .map((part) => (
+                  <p key={part.slice(0, 32)}>{part}</p>
+                ))}
+            </div>
+          ) : null}
+
           {row.body ? (
             <div className="mt-8">
               <Prose content={row.body as never} />
             </div>
+          ) : null}
+
+          {alsoCalled.length ? (
+            <section className="mt-10 border-t border-border pt-6">
+              <h2 className="text-lg">{t('alsoCalled')}</h2>
+              <p className="measure mt-3 text-sm text-ink-body">{alsoCalled.join(', ')}</p>
+            </section>
+          ) : null}
+
+          {appearsIn.length || row.hasDeadline === true ? (
+            <section className="mt-10 border-t border-border pt-6">
+              <h2 className="text-lg">{t('appearsIn')}</h2>
+              <ul className="mt-3 flex flex-col gap-2 text-sm">
+                {appearsIn.map((entry) => {
+                  const what = String(entry.what ?? '');
+                  const href = String(entry.href ?? '').trim();
+                  return (
+                    <li key={what}>
+                      {href ? (
+                        <a
+                          href={href.startsWith('/') ? localePath(href, locale) : href}
+                          className="text-accent-text underline underline-offset-4"
+                        >
+                          {what}
+                        </a>
+                      ) : (
+                        what
+                      )}
+                    </li>
+                  );
+                })}
+                {row.hasDeadline === true ? (
+                  <li>
+                    <a
+                      href={localePath('/kalendar-rokova', locale)}
+                      className="text-accent-text underline underline-offset-4"
+                    >
+                      {t('deadlineLink')}
+                    </a>
+                  </li>
+                ) : null}
+              </ul>
+            </section>
           ) : null}
 
           {related.length ? (
@@ -121,6 +196,35 @@ export default async function GlossaryTerm({
                   </li>
                 ))}
               </ul>
+            </section>
+          ) : null}
+
+          {posts.length ? (
+            <section className="border-border mt-10 border-t pt-6">
+              <h2 className="text-lg">{t('posts')}</h2>
+              <ul className="mt-3 flex flex-col gap-2 text-sm">
+                {posts.map((entry) => (
+                  <li key={String(entry.id)}>
+                    <a
+                      href={localePath(`/blog/${String(entry.slug)}`, locale)}
+                      className="text-accent-text underline underline-offset-4"
+                    >
+                      {String(entry.title)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {validFrom || legalBasis ? (
+            <section className="border-border mt-10 border-t pt-6 text-sm text-ink-muted">
+              {validFrom ? (
+                <p>
+                  {t('validFrom')}: {formatDate(calendarDay(validFrom), locale)}
+                </p>
+              ) : null}
+              {legalBasis ? <p className="measure mt-1">{legalBasis}</p> : null}
             </section>
           ) : null}
 

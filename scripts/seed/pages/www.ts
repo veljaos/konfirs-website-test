@@ -1348,7 +1348,7 @@ export const wwwPages: PageBuilder = (refs) => [
             when: 'Nedelja 1',
             title: 'Pregled knjiga',
             youGive:
-              'Bruto bilans za tekuću godinu, poslednje prijave (PPP-PD, POPDV ili PP PDV) i poslednji završni račun.',
+              'Bruto bilans za tekuću godinu, poslednje prijave (PPP-PD i PP PDV) i poslednji završni račun.',
             weDo: 'Čitamo dokumentaciju i pišemo nalaz: da li su knjige ažurne, da li se stanja poklapaju sa prijavama i šta bi na kontroli bilo problem. Pregled je besplatan.',
           },
           {

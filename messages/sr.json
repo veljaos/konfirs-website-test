@@ -1134,7 +1134,13 @@
     "related": "Povezani pojmovi",
     "backToIndex": "Ceo rečnik",
     "empty": "Za ovo slovo još nema pojmova.",
-    "calculators": "Kalkulator"
+    "calculators": "Kalkulator",
+    "alsoCalled": "Kako se još kaže",
+    "appearsIn": "Gde se pojavljuje",
+    "deadlineLink": "Rokovi za ovu godinu su u Kalendaru rokova",
+    "posts": "Tekstovi",
+    "validFrom": "Važi od",
+    "legalBasis": "Na osnovu propisa"
   },
   "industries": {
     "title": "Knjigovodstvo po delatnostima",
