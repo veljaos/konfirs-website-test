@@ -1,4 +1,6 @@
 import { CalendarClock } from 'lucide-react';
+import { formatDate } from '@/lib/i18n/format';
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 
 /**
  * When a text applies. Rule 5 of the acceptance list: anything that quotes a
@@ -10,13 +12,15 @@ export function ValidityBanner({
   validFrom,
   validUntil,
   labels,
+  locale = DEFAULT_LOCALE,
 }: {
   note?: string | null;
   validFrom?: string | null;
   validUntil?: string | null;
   labels: { validFor: (year: string) => string; validUntil: (date: string) => string };
+  locale?: Locale;
 }) {
-  const text = note?.trim() || derive(validFrom, validUntil, labels);
+  const text = note?.trim() || derive(validFrom, validUntil, labels, locale);
   if (!text) return null;
 
   return (
@@ -31,13 +35,14 @@ function derive(
   validFrom: string | null | undefined,
   validUntil: string | null | undefined,
   labels: { validFor: (year: string) => string; validUntil: (date: string) => string },
+  locale: Locale,
 ): string | null {
   if (validUntil) {
     const until = new Date(validUntil);
     if (!Number.isNaN(until.getTime())) {
-      return labels.validUntil(
-        `${until.getDate()}. ${until.getMonth() + 1}. ${until.getFullYear()}.`,
-      );
+      // The one formatter, not a date written out again here: this is how
+      // the spaced form kept turning up on a page nobody had looked at.
+      return labels.validUntil(formatDate(until, locale));
     }
   }
   if (validFrom) {

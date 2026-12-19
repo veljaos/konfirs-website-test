@@ -132,6 +132,7 @@ export default async function DocumentPage({
                 validFor: (year) => blog('validFor', { year }),
                 validUntil: (date) => blog('validUntil', { date }),
               }}
+              locale={locale}
             />
           </div>
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDate,
-  formatDateLong,
   formatDateTime,
   formatMoney,
   formatMoneyWhole,
@@ -52,14 +51,26 @@ describe('formatPercent', () => {
 describe('dates', () => {
   const day = new Date(2026, 11, 7, 14, 30);
 
-  it('writes a Serbian date with spaces and a trailing full stop', () => {
-    expect(formatDate(day)).toBe('7. 12. 2026.');
-    expect(formatDateLong(day)).toBe('7. decembar 2026.');
-    expect(formatDateTime(day)).toBe('7. 12. 2026. u 14.30');
+  it('writes two digits, two digits, four digits, and a full stop', () => {
+    // Veljko, round 7b: one date form on every site, in every e-mail and in
+    // every document the site formats. It used to be `7. 12. 2026.`, with
+    // spaces and no leading zeros, and a long form beside it.
+    expect(formatDate(day)).toBe('07.12.2026.');
+    expect(formatDate(new Date(2026, 11, 19))).toBe('19.12.2026.');
+    expect(formatDate(new Date(2027, 0, 5))).toBe('05.01.2027.');
+    expect(formatDateTime(day)).toBe('07.12.2026. u 14.30');
   });
 
-  it('writes an English date in the long British form', () => {
-    expect(formatDate(day, 'en')).toBe('7 December 2026');
+  it('writes the same date in English, without the final full stop', () => {
+    expect(formatDate(day, 'en')).toBe('07.12.2026');
+    expect(formatDateTime(day, 'en')).toBe('07.12.2026, 14:30');
+  });
+
+  it('never writes the spaced form', () => {
+    for (const value of [day, new Date(2027, 4, 1), new Date(2027, 10, 11)]) {
+      expect(formatDate(value)).not.toMatch(/\s/);
+      expect(formatDate(value, 'en')).not.toMatch(/\s/);
+    }
   });
 
   it('returns an empty string for an unusable value', () => {

@@ -12,7 +12,7 @@ import { JsonLdScript } from '@/components/seo/json-ld';
 import { accessVerdict } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
 import { track } from '@/lib/events/track';
-import { formatDateLong, isoDate } from '@/lib/i18n/format';
+import { formatDate, isoDate } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
@@ -104,7 +104,7 @@ export default async function KnowledgeBaseEntry({
             </span>
             {row.date ? (
               <time dateTime={isoDate(String(row.date))}>
-                {formatDateLong(String(row.date), locale)}
+                {formatDate(String(row.date), locale)}
               </time>
             ) : null}
           </p>
@@ -118,6 +118,7 @@ export default async function KnowledgeBaseEntry({
                 validFor: (year) => blog('validFor', { year }),
                 validUntil: (date) => blog('validUntil', { date }),
               }}
+              locale={locale}
             />
           </div>
 

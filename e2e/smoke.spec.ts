@@ -138,3 +138,31 @@ test('no public page prints a message key', async ({ page }) => {
   }
   expect(bad).toEqual([]);
 });
+
+/**
+ * Every date a visitor reads is `DD.MM.YYYY.`
+ *
+ * Veljko's decision in round 7b: one shape, on every site, in every e-mail
+ * and in every document the site formats. There used to be three shapes in
+ * the code and the spaced one, `19. 12. 2026.`, kept turning up on pages
+ * nobody had looked at. One formatter writes them all now, and this reads
+ * the rendered pages to prove nothing writes its own.
+ */
+test('no public page prints a date the old way', async ({ page }) => {
+  // A day and a month, each with its own full stop and a space between
+  // them: `7. 12. 2026.` and `07. 12. 2026.`, which is what we retired.
+  const spaced = /\b\d{1,2}\.\s+\d{1,2}\.\s+\d{4}\b/g;
+  // A month written out in Serbian, with the day before it.
+  const words =
+    /\b\d{1,2}\.\s+(januar|februar|mart|april|maj|jun|jul|avgust|septembar|oktobar|novembar|decembar)/gi;
+
+  const bad: string[] = [];
+  for (const address of PUBLIC_PAGES) {
+    if ((address.status ?? 200) !== 200) continue;
+    await page.goto(url(address), { waitUntil: 'domcontentloaded' });
+    const text = await page.locator('body').innerText();
+    const found = [...(text.match(spaced) ?? []), ...(text.match(words) ?? [])];
+    if (found.length) bad.push(`${address.site}${address.path}: ${[...new Set(found)].join(', ')}`);
+  }
+  expect(bad).toEqual([]);
+});

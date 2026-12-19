@@ -6,6 +6,7 @@ import { refId } from '@/lib/payload/ids';
 import { siteOrigin } from '@/lib/site';
 import { track } from '@/lib/events/track';
 import { calendarDay, today } from '@/lib/time/day';
+import { formatDate } from '@/lib/i18n/format';
 import { academySettings } from '../settings';
 import { canonicalJson, fingerprint } from './canonical';
 import { documentNumber } from './numbers';
@@ -14,31 +15,26 @@ import type { IssueOutcome } from './issue';
 
 type Row = Record<string, unknown> & { id: number | string };
 
-const MONTHS = [
-  'januara',
-  'februara',
-  'marta',
-  'aprila',
-  'maja',
-  'juna',
-  'jula',
-  'avgusta',
-  'septembra',
-  'oktobra',
-  'novembra',
-  'decembra',
-];
-
-/** `01.12.2026.`, the way a document prints a day. */
+/**
+ * `01.12.2026.`, the way everything the site writes prints a day.
+ *
+ * Liro Folio keeps its own formats for the documents it composes itself.
+ * This one it draws from what we send, and what we send is already written
+ * out, so it is written out the way the rest of the platform writes a date.
+ */
 export function printDay(day: string): string {
-  const [year, month, date] = calendarDay(day).split('-');
-  return `${String(Number(date)).padStart(2, '0')}.${String(Number(month)).padStart(2, '0')}.${year}.`;
+  return formatDate(`${calendarDay(day)}T00:00:00`, 'sr');
 }
 
-/** `17. decembra 2026. godine`, for a sentence rather than a field. */
+/**
+ * `19.12.2026. godine`, for a sentence rather than a field.
+ *
+ * It used to be `17. decembra 2026. godine`, with the month written out in
+ * the genitive. Veljko's decision in round 7b is one date form everywhere,
+ * and a Serbian document writes `dana 19.12.2026. godine` without blinking.
+ */
 export function dayInWords(day: string): string {
-  const [year, month, date] = calendarDay(day).split('-');
-  return `${String(Number(date))}. ${MONTHS[Number(month) - 1] ?? ''} ${year}. godine`;
+  return `${printDay(day)} godine`;
 }
 
 /**

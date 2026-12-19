@@ -18,7 +18,7 @@ import { JsonLdScript } from '@/components/seo/json-ld';
 import { Badge } from '@/components/ui/badge';
 import { mentionedIn } from '@/lib/blog/mentions';
 import { tableOfContents } from '@/lib/blog/toc';
-import { formatDateLong, isoDate } from '@/lib/i18n/format';
+import { formatDate, isoDate } from '@/lib/i18n/format';
 import { isLocale, type Locale, type Script } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
@@ -194,7 +194,7 @@ export default async function PostOrCategory({
               ) : null}
               {post.publishedAt ? (
                 <time dateTime={isoDate(String(post.publishedAt))}>
-                  {t('publishedOn', { date: formatDateLong(String(post.publishedAt), loc) })}
+                  {t('publishedOn', { date: formatDate(String(post.publishedAt), loc) })}
                 </time>
               ) : null}
               {minutes ? <span>{t('readingTime', { minutes })}</span> : null}
@@ -219,6 +219,7 @@ export default async function PostOrCategory({
                   validFor: (year) => t('validFor', { year }),
                   validUntil: (date) => t('validUntil', { date }),
                 }}
+                locale={loc}
               />
             </div>
           </header>

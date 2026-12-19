@@ -16,7 +16,7 @@ const SAMPLE = path.join(process.cwd(), 'documents', 'samples', 'documents', 'po
 const INPUT = {
   number: 'KA-C86A-K842-06FX-4VTR',
   issuedOn: '17.12.2026.',
-  issuedOnWords: '17. decembra 2026. godine',
+  issuedOnWords: '17.12.2026. godine',
   holderName: 'Jelena Marković',
   gender: 'f' as const,
   courseTitle: 'Čitanje bilansa za vlasnike',

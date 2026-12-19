@@ -81,43 +81,33 @@ function asDate(value: Date | string | number): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** `7. 12. 2026.` in Serbian, `7 December 2026` in English. */
+/**
+ * `19.12.2026.` in Serbian, `19.12.2026` in English. The only date form.
+ *
+ * Veljko's decision in round 7b. It used to be `7. 12. 2026.`, with spaces
+ * and without the leading zeros, and there was a second, long form beside it
+ * (`7. decembar 2026.`) that some pages used and others did not. Two forms
+ * is how a third one appears: a page that formats a date by hand looks right
+ * next to one of them and wrong next to the other.
+ *
+ * So there is one function and one shape: two digits, a dot, two digits, a
+ * dot, four digits, and in Serbian a dot after the year, because in Serbian
+ * the year is an ordinal and the dot is part of the word. English drops that
+ * last dot and nothing else.
+ *
+ * The day is read in `Europe/Belgrade` by whoever passes the value; this
+ * prints what it is given.
+ */
 export function formatDate(value: Date | string | number, locale: Locale = DEFAULT_LOCALE): string {
   const date = asDate(value);
   if (!date) return '';
-  if (locale === 'en') {
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-  return `${date.getDate()}. ${date.getMonth() + 1}. ${date.getFullYear()}.`;
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = String(date.getFullYear());
+  return locale === 'en' ? `${day}.${month}.${year}` : `${day}.${month}.${year}.`;
 }
 
-const SR_MONTHS = [
-  'januar',
-  'februar',
-  'mart',
-  'april',
-  'maj',
-  'jun',
-  'jul',
-  'avgust',
-  'septembar',
-  'oktobar',
-  'novembar',
-  'decembar',
-];
-
-/** `7. decembar 2026.` for a reading date, where the long form reads better. */
-export function formatDateLong(
-  value: Date | string | number,
-  locale: Locale = DEFAULT_LOCALE,
-): string {
-  const date = asDate(value);
-  if (!date) return '';
-  if (locale === 'en') return formatDate(date, locale);
-  return `${date.getDate()}. ${SR_MONTHS[date.getMonth()]} ${date.getFullYear()}.`;
-}
-
-/** `7. 12. 2026. u 14.30` */
+/** `19.12.2026. u 14.30` */
 export function formatDateTime(
   value: Date | string | number,
   locale: Locale = DEFAULT_LOCALE,

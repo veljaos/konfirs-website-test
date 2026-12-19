@@ -7,19 +7,6 @@ interpolating a date into a string, so it is done here, once, and the
 templates in texts.py only ask for the pieces.
 """
 
-MONTHS_NOMINATIVE = [
-    "januar", "februar", "mart", "april", "maj", "jun",
-    "jul", "avgust", "septembar", "oktobar", "novembar", "decembar",
-]
-MONTHS_GENITIVE = [
-    "januara", "februara", "marta", "aprila", "maja", "juna",
-    "jula", "avgusta", "septembra", "oktobra", "novembra", "decembra",
-]
-MONTHS_ENGLISH = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-]
-
 # Latin to Serbian Cyrillic. The digraphs go first, longest first, because
 # "nj" is one letter and "n" + "j" is two.
 DIGRAPHS = [("Lj", "Љ"), ("LJ", "Љ"), ("lj", "љ"), ("Nj", "Њ"), ("NJ", "Њ"), ("nj", "њ"),
@@ -62,30 +49,27 @@ def parse_day(value):
     return int(year), int(month), int(day)
 
 
-def date_sentence(lang, value):
-    """The form a sentence uses: `10. decembra 2026.`, followed by `godine`."""
+def date(lang, value):
+    """The one date form: `10.12.2026.`, and `10.12.2026` in English.
+
+    Veljko's decision in round 7b: one shape for every date the site writes,
+    on a page, in an e-mail and in a document we draw ourselves. There used
+    to be three functions here, one with the month in the genitive, one in
+    the nominative and one numeric, and the first two drifted from what the
+    pages printed. A document reads `dana 10.12.2026. godine`, which is how
+    a Serbian document writes a date anyway.
+    """
     y, m, d = parse_day(value)
     if lang == "en":
-        return f"{d} {MONTHS_ENGLISH[m - 1]} {y}"
-    text = f"{d}. {MONTHS_GENITIVE[m - 1]} {y}."
-    return to_cyrillic(text) if lang == "sr-Cyrl" else text
+        return f"{d:02d}.{m:02d}.{y}"
+    return f"{d:02d}.{m:02d}.{y}."
 
 
-def date_issued(lang, value):
-    """The form the issued line uses: `10. decembar 2026.`, nominative."""
-    y, m, d = parse_day(value)
-    if lang == "en":
-        return f"{d} {MONTHS_ENGLISH[m - 1]} {y}"
-    text = f"{d}. {MONTHS_NOMINATIVE[m - 1]} {y}."
-    return to_cyrillic(text) if lang == "sr-Cyrl" else text
-
-
-def date_table(lang, value):
-    """The form a table cell uses: `10.12.2026.`"""
-    y, m, d = parse_day(value)
-    if lang == "en":
-        return f"{d} {MONTHS_ENGLISH[m - 1]} {y}"
-    return f"{d}.{m:02d}.{y}."
+# The three names the templates used, kept so a caller does not have to know
+# which sentence it is writing. They are the same date now.
+date_sentence = date
+date_issued = date
+date_table = date
 
 
 def hours(lang, count):

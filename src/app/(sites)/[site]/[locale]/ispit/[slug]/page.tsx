@@ -22,7 +22,7 @@ import {
   shownQuestions,
   testOf,
 } from '@/lib/academy/exam/attempt';
-import { formatDateLong } from '@/lib/i18n/format';
+import { formatDate } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { relationId } from '@/lib/payload/ids';
@@ -172,7 +172,7 @@ export default async function ExamPage({
         <ResultCard
           date={
             graded.submittedAt || graded.startedAt
-              ? formatDateLong(String(graded.submittedAt ?? graded.startedAt), locale)
+              ? formatDate(String(graded.submittedAt ?? graded.startedAt), locale)
               : null
           }
           score={Number(graded.score ?? 0)}
