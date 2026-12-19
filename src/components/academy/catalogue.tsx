@@ -74,7 +74,10 @@ export async function Catalogue({
       <div className="container-site">
         {heading ? (
           <div className="measure">
-            <PageHeading>{t('title')}</PageHeading>
+            {/* The catalogue's own heading, not the site's name. A page
+                whose H1 is "Konfirs Akademija" tells a reader where they
+                are, which the header already does, and not what is on it. */}
+            <PageHeading>{t('catalogueTitle')}</PageHeading>
             <p className="text-ink-body mt-4 text-lg">{t('lead')}</p>
           </div>
         ) : null}
@@ -163,6 +166,7 @@ export async function Catalogue({
                   locale={locale}
                   labels={{
                     kind: kindLabel(training.kind),
+                    more: t('moreAbout'),
                     audience: audienceLabel(training.audience),
                     free: t('priceFree'),
                     startsOn: (date) => t('startsOn', { date }),

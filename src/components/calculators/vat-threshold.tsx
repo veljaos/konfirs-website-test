@@ -48,7 +48,6 @@ export function VatThresholdCalculator({
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
-      onReset={() => update({ revenue: '', months: '1', expected: '' })}
       assumptions={result.assumptions}
       inputs={
         <>

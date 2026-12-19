@@ -166,3 +166,35 @@ test('no public page prints a date the old way', async ({ page }) => {
   }
   expect(bad).toEqual([]);
 });
+
+/**
+ * Nothing in the header is cut off on a phone.
+ *
+ * At 390 px the Akademija's lockup ended as "KONFIRS Ak…" and Liro's as
+ * "Liro Business Ap…", because the language control spelled the language
+ * out beside them. A name that is cut in half is worse than a name that is
+ * not there. This measures what is drawn rather than trusting the CSS: an
+ * element whose content is wider than the box it is in is clipped.
+ */
+test('no header text is clipped at 360 or at 390', async ({ page }) => {
+  const bad: string[] = [];
+  for (const site of ['www', 'liro', 'insights', 'intelligence', 'akademija']) {
+    for (const width of [360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(url({ site, path: '/' }), { waitUntil: 'domcontentloaded' });
+      const clipped = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        if (!header) return ['no header'];
+        const found: string[] = [];
+        for (const node of header.querySelectorAll<HTMLElement>('*')) {
+          const text = node.textContent?.trim() ?? '';
+          if (!text || node.children.length > 0) continue;
+          if (node.scrollWidth > node.clientWidth + 1) found.push(text.slice(0, 40));
+        }
+        return found;
+      });
+      if (clipped.length) bad.push(`${site} at ${String(width)}: ${clipped.join(' | ')}`);
+    }
+  }
+  expect(bad).toEqual([]);
+});

@@ -53,9 +53,6 @@ export function IndependenceCalculator({
     <CalculatorShell
       questionnaireHref={questionnaireHref}
       shareHref={shareHref}
-      onReset={() => {
-        update({ met: '' });
-      }}
       inputs={
         <fieldset className="flex flex-col gap-3">
           <legend className="text-small text-ink mb-2 font-medium">{c('legend')}</legend>

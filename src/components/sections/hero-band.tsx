@@ -56,7 +56,15 @@ export function HeroBand({
       style={{ '--band-height': `${bandHeight}px` } as React.CSSProperties}
     >
       <div className="gradient-band" aria-hidden />
-      <div className="container-site relative pt-10 pb-14 md:pt-14 md:pb-24">
+      {/* A hero with nothing beside the text is shorter underneath it: the
+          picture is what made the band tall, and without one the band was
+          pushing the first section of the page off a 900 px screen. */}
+      <div
+        className={cn(
+          'container-site relative pt-10 pb-14 md:pt-14',
+          media ? 'md:pb-24' : 'md:pb-16',
+        )}
+      >
         <div className="flex flex-wrap items-center gap-12">
           {/*
            * No reveal animation here. Everything in the hero is above the

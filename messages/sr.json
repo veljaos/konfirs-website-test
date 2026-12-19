@@ -309,6 +309,8 @@
     "testUnderReview": "Pokušaj je na pregledu. Javljamo Vam rezultat pisano.",
     "testYourAnswer": "Vaš odgovor",
     "title": "Konfirs Akademija",
+    "catalogueTitle": "Obuke, seminari i kursevi",
+    "moreAbout": "Detaljnije",
     "topics": "Teme",
     "totalForOneSeat": "Iznos se menja sa brojem mesta.",
     "totalToPay": "Ukupno za uplatu",
@@ -788,7 +790,6 @@
     "sendToEmail": "Pošaljite rezultat na e-adresu",
     "sendToEmailNote": "Šaljemo samo ovaj izračun. Bilten ne ide uz njega.",
     "shareLink": "Veza sa unetim vrednostima",
-    "reset": "Ispraznite polja",
     "print": "Odštampajte",
     "assumptions": "Pretpostavke",
     "disclaimer": "Izračun je informativan. Za obavezujući odgovor <upitnik>pošaljite upitnik</upitnik>.",
@@ -1044,7 +1045,9 @@
     "generateSubscribe": "Pretplatite se",
     "generateYourCompany": "Vaša firma",
     "generateYourCompanyHint": "Ovo ide u zaglavlje dokumenta. Dokument je Vaš, pa nosi Vaše podatke, ne naše.",
-    "generateTheDocument": "Sam dokument"
+    "generateTheDocument": "Sam dokument",
+    "generatePibInvalid": "PIB ima devet cifara i kontrolni broj koji se ne poklapa. Proverite ga u APR-u.",
+    "generateMbInvalid": "Matični broj ima osam cifara."
   },
   "downloads": {
     "intro": "Ovde su dokumenti koje Vaš nalog može da otvori i spisak onoga što ste već preuzeli.",

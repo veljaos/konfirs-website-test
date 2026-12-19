@@ -347,6 +347,7 @@ async function RenderBlock({
           extras={asExtras(block.extras)}
           note={asText(block.note)}
           anchor={anchor}
+          spacing={spacingOf(block)}
           labels={{
             onRequest: t('prices.onRequest'),
             addOn: t('prices.addOn'),

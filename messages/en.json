@@ -309,6 +309,8 @@
     "testUnderReview": "The attempt is being looked at. We write to you with the result.",
     "testYourAnswer": "Your answer",
     "title": "Konfirs Akademija",
+    "catalogueTitle": "Trainings, seminars and courses",
+    "moreAbout": "More",
     "topics": "Topics",
     "totalForOneSeat": "The amount changes with the number of seats.",
     "totalToPay": "Total to pay",
@@ -788,7 +790,6 @@
     "sendToEmail": "Send the result to an e-mail address",
     "sendToEmailNote": "We send this calculation only. The newsletter does not come with it.",
     "shareLink": "Link with these values",
-    "reset": "Clear the fields",
     "print": "Print",
     "assumptions": "Assumptions",
     "disclaimer": "This is an estimate, not advice. For an answer You can rely on, <upitnik>send the questionnaire</upitnik>.",
@@ -1044,7 +1045,9 @@
     "generateSubscribe": "Subscribe",
     "generateYourCompany": "Your company",
     "generateYourCompanyHint": "This goes at the head of the document. The document is yours, so it carries your details, not ours.",
-    "generateTheDocument": "The document itself"
+    "generateTheDocument": "The document itself",
+    "generatePibInvalid": "A PIB has nine digits and a check digit that does not match. Check it in the APR register.",
+    "generateMbInvalid": "A matični broj has eight digits."
   },
   "downloads": {
     "intro": "The documents your account can open, and what you have already taken.",

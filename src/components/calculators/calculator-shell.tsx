@@ -57,7 +57,6 @@ export function CalculatorShell({
   resultExtra,
   assumptions,
   shareHref,
-  onReset,
   sendResult,
   questionnaireHref,
   children,
@@ -84,7 +83,6 @@ export function CalculatorShell({
   assumptions?: string[];
   /** Reads the current address when the copy button is pressed. */
   shareHref?: () => string;
-  onReset?: () => void;
   /** Offer the result by e-mail. Left out, no form is shown. */
   sendResult?: SendResultTarget;
   /** Where "pošaljite upitnik" in the caveat goes, in the reader's language. */
@@ -151,14 +149,15 @@ export function CalculatorShell({
           onSubmit={(event) => event.preventDefault()}
           noValidate
         >
+          {/*
+           * No "Ispraznite polja" button.
+           *
+           * Every field carries its own × and that is where somebody who
+           * wants to change one number looks. A button that empties all of
+           * them is a button for a case that does not happen: a reader who
+           * is done with the calculator leaves the page.
+           */}
           {inputs}
-          {onReset ? (
-            <div className="no-print">
-              <Button type="button" variant="ghost" size="sm" onClick={onReset}>
-                {t('reset')}
-              </Button>
-            </div>
-          ) : null}
 
           {/*
            * What the figures take for granted sits under the fields that

@@ -55,6 +55,31 @@ a `down` and it is run by hand:
 dc run --rm --no-deps web pnpm payload migrate:down
 ```
 
+### The Liro Folio image builds from a fresh clone
+
+`docker compose build documents` builds the invoice engine from whatever
+checkout `LIRO_FOLIO_PATH` points at. Point it at a clone that has never
+been built in.
+
+A working copy that has been built carries `packages/*/tsconfig.tsbuildinfo`,
+and liro-folio's `.dockerignore` excludes `**/dist` but not those files. The
+build inside the image then believes `packages/pack` is already built, skips
+it, and fails in `packages/assets` with:
+
+```
+error TS2307: Cannot find module '@liro-folio/pack'
+```
+
+So on the server:
+
+```bash
+git clone <liro-folio> /srv/liro-folio
+LIRO_FOLIO_PATH=/srv/liro-folio docker compose build documents
+```
+
+Nothing in this repository can fix it: the one line belongs in liro-folio's
+own `.dockerignore`, and that is Veljko's call.
+
 ## Backups
 
 A cron entry, at three in the morning, out of the way of everything:

@@ -78,6 +78,7 @@ export async function TrainingGrid({
             locale={locale}
             labels={{
               kind: kindLabel(training.kind),
+              more: t('moreAbout'),
               audience: audienceLabel(training.audience),
               free: t('priceFree'),
               startsOn: (date) => t('startsOn', { date }),

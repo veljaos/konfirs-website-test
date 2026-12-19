@@ -62,7 +62,6 @@ export function FlatTaxCalculator({
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
-      onReset={() => update({ activity: firstActivity, koef: '', revenue: '' })}
       assumptions={result.assumptions}
       inputs={
         <>

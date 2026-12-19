@@ -1,4 +1,6 @@
+import * as React from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
 import { localePath } from '@/lib/i18n/paths';
@@ -39,6 +41,8 @@ export function TrainingCard({
   locale: Locale;
   labels: {
     kind: string;
+    /** "Detaljnije", beside the price. */
+    more: string;
     audience: string;
     free: string;
     startsOn: (date: string) => string;
@@ -72,42 +76,85 @@ export function TrainingCard({
       </h3>
       <p className="text-ink-body mt-2 flex-1">{training.summary}</p>
 
-      <dl className="text-small text-ink-body mt-4 flex flex-col gap-1">
-        <div className="flex gap-2">
-          <dt className="sr-only">{labels.selfPaced}</dt>
-          <dd>
-            {training.format === 'cohort' && day
-              ? labels.startsOn(formatDate(dayStart(day).toISOString(), locale))
-              : labels.selfPaced}
-          </dd>
-        </div>
+      {/*
+       * The four facts on one line, separated the way a caption is, not as
+       * four rows of a list. A card that stacks "Svojim tempom", the
+       * lecturer, the hours and the document under each other is four lines
+       * tall before it has said anything, and the eye reads it as content
+       * rather than as the label it is.
+       */}
+      <dl className="text-small text-ink-muted mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Meta label={labels.selfPaced}>
+          {training.format === 'cohort' && day
+            ? labels.startsOn(formatDate(dayStart(day).toISOString(), locale))
+            : labels.selfPaced}
+        </Meta>
         {training.instructor ? (
-          <div className="flex gap-2">
-            <dt className="sr-only">{labels.instructor ?? ''}</dt>
-            <dd>{training.instructor}</dd>
-          </div>
+          <Meta label={labels.instructor ?? ''} divider>
+            {training.instructor}
+          </Meta>
         ) : null}
         {training.hours ? (
-          <div className="flex gap-2">
-            <dt className="sr-only">h</dt>
-            <dd>{labels.hours(training.hours)}</dd>
-          </div>
+          <Meta label="h" divider>
+            {labels.hours(training.hours)}
+          </Meta>
         ) : null}
         {labels.document ? (
-          <div className="flex gap-2">
-            <dt className="sr-only">{labels.document}</dt>
-            <dd>{labels.document}</dd>
-          </div>
+          <Meta label={labels.document} divider>
+            {labels.document}
+          </Meta>
         ) : null}
       </dl>
 
-      <p className="mt-4 font-medium">
-        {training.pricing === 'free'
-          ? labels.free
-          : typeof training.priceNet === 'number' && training.priceNet > 0
-            ? labels.priceNet(formatMoneyWhole(training.priceNet, locale))
-            : labels.priceOpen}
-      </p>
+      {/* A rule, then the price and the way in: the two things a reader
+          came to the card for, at the bottom where they expect them. */}
+      <div className="border-border mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4">
+        <p className="font-medium">
+          {training.pricing === 'free'
+            ? labels.free
+            : typeof training.priceNet === 'number' && training.priceNet > 0
+              ? labels.priceNet(formatMoneyWhole(training.priceNet, locale))
+              : labels.priceOpen}
+        </p>
+        <Link
+          href={localePath(`/kursevi/${training.slug}`, locale)}
+          className="text-accent inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+          tabIndex={-1}
+          aria-hidden
+        >
+          {labels.more}
+          <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
+        </Link>
+      </div>
     </li>
+  );
+}
+
+/**
+ * One fact in the card's caption line.
+ *
+ * The label is for a screen reader only: a sighted reader knows that
+ * "2 časa" is hours without being told, and a reader who cannot see the
+ * card needs to be.
+ */
+function Meta({
+  label,
+  divider,
+  children,
+}: {
+  label: string;
+  divider?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      {divider ? (
+        <span aria-hidden className="text-ink-muted/50">
+          ·
+        </span>
+      ) : null}
+      <dt className="sr-only">{label}</dt>
+      <dd>{children}</dd>
+    </>
   );
 }

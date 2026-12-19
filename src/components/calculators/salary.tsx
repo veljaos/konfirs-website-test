@@ -40,7 +40,6 @@ export function SalaryCalculator({
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
-      onReset={() => update({ amount: '', direction: 'gross-to-net' })}
       assumptions={[
         'salaryRegularEmployment',
         'salaryBaseBetweenLimits',

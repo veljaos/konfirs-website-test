@@ -1,5 +1,5 @@
 import type { Block } from 'payload';
-import { anchorField, ctaField, headingFields } from './shared';
+import { anchorField, ctaField, headingFields, spacingField } from './shared';
 
 /**
  * The only public price list on the platform: Liro Business Apps. Konfirs
@@ -150,6 +150,7 @@ export const PriceListBlock: Block = {
       ],
     },
     { name: 'note', type: 'textarea', localized: true },
+    spacingField,
     anchorField,
   ],
 };

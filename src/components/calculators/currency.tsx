@@ -60,7 +60,6 @@ export function CurrencyCalculator({
       questionnaireHref={questionnaireHref}
       asked={asked}
       shareHref={shareHref}
-      onReset={() => update({ amount: '', currency: 'EUR', direction: 'toRsd' })}
       assumptions={result.assumptions}
       inputs={
         <>

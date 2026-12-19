@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { haveAccount } from './sign-in';
+import { url } from './pages';
 
 /**
  * The signed-in shell on a phone.
@@ -16,7 +17,10 @@ test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const ACCOUNT = 'http://www.konfirs.localhost:3200/nalog';
+// Through the helper, not written out: the port is 3000 in CI and 3200 on
+// a development machine, and a spec that spells one of them out passes in
+// one place and fails in the other.
+const ACCOUNT = url({ site: 'www', path: '/nalog' });
 
 test('the phone shell has a top bar, five readable tabs, and covers nothing', async ({ page }) => {
   await page.goto(ACCOUNT);

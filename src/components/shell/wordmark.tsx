@@ -62,16 +62,28 @@ export function Wordmark({
   }
 
   // Insights, Intelligence, Akademija: wordmark, divider, product name.
+  //
+  // Under 400 px the wordmark becomes the symbol. The full lockup is about
+  // 210 px wide, and beside the host switcher, the language and the menu
+  // button at 390 px there is not that much: the product name was cut off
+  // mid-word, which is the one part of the lockup that cannot be. The
+  // symbol says Konfirs in a quarter of the width.
   const product = config.name.replace(/^Konfirs\s+/, '');
   return (
-    <span className={cn('inline-flex items-center gap-3', className)}>
-      {konfirs}
+    <span className={cn('inline-flex items-center gap-2 sm:gap-3', className)}>
+      <span className="hidden min-[400px]:inline-flex">{konfirs}</span>
+      <span className="inline-flex min-[400px]:hidden">
+        <KonfirsSymbol size={height} dark={dark} />
+      </span>
       <span
         aria-hidden
         className="bg-border-control inline-block w-px self-stretch"
         style={{ height }}
       />
-      <span className="leading-none font-medium" style={{ fontSize: Math.round(height * 0.82) }}>
+      <span
+        className="leading-none font-medium whitespace-nowrap"
+        style={{ fontSize: Math.round(height * 0.82) }}
+      >
         {product}
       </span>
     </span>
@@ -113,22 +125,32 @@ export function LiroLockup({
    * of all three words instead. The icon is the mark, the words are the
    * name, and neither is pretending to be the other.
    */
+  /*
+   * Under 400 px the same three words are set smaller rather than cut.
+   *
+   * "Liro Business Apps" was running out of the header at 390 px and ending
+   * as "Liro Business Ap…". The name is the name: it does not get shortened
+   * to fit a phone. It gets set at thirteen pixels instead of fifteen,
+   * which fits, and the icon shrinks with it.
+   */
+  const size = Math.round(height * 0.82);
   return (
     <span
       className={cn(
-        'font-liro inline-flex items-center gap-2 leading-none font-medium whitespace-nowrap',
+        'font-liro inline-flex items-center gap-1.5 leading-none font-medium whitespace-nowrap sm:gap-2',
+        'text-[13px] min-[400px]:text-[length:var(--lockup-size)]',
         white ? 'text-white' : 'text-[#0078D4]',
         className,
       )}
-      style={{ fontSize: Math.round(height * 0.82) }}
+      style={{ ['--lockup-size' as string]: `${String(size)}px` }}
     >
       <img
         src="/brand/liro-icon.svg"
         alt=""
         width={height}
         height={height}
-        style={{ height, width: height }}
-        className="shrink-0"
+        className="h-[16px] w-[16px] shrink-0 min-[400px]:h-[var(--lockup-icon)] min-[400px]:w-[var(--lockup-icon)]"
+        style={{ ['--lockup-icon' as string]: `${String(height)}px` }}
       />
       Liro Business Apps
     </span>

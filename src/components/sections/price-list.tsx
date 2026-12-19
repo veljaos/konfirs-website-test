@@ -60,6 +60,7 @@ export function PriceList({
   extras,
   note,
   anchor,
+  spacing,
   labels,
   configurator,
 }: {
@@ -70,6 +71,8 @@ export function PriceList({
   extras?: { heading?: string | null; items: PriceExtra[]; note?: string | null } | null;
   note?: string | null;
   anchor?: string | null;
+  /** Vertical rhythm, from the admin: on /cenovnik the plans come first. */
+  spacing?: 'normal' | 'tight' | 'loose' | null;
   /** The words of the table, in the reader's language. */
   labels: {
     onRequest: string;
@@ -101,7 +104,7 @@ export function PriceList({
   const anyExtraPriced = (extras?.items ?? []).some((item) => !open(item.price));
 
   return (
-    <Section anchor={anchor}>
+    <Section anchor={anchor} spacing={spacing ?? 'normal'}>
       <SectionHeading
         eyebrow={eyebrow}
         heading={heading}

@@ -194,6 +194,21 @@ services:
   # this repository, because the image is not published; set LIRO_FOLIO_PATH
   # if it is somewhere else. It renders only under its licence.
   documents:
+    # Build this one from a FRESH CLONE of liro-folio, not from a checkout
+    # somebody has built in.
+    #
+    # Its .dockerignore excludes `**/dist` but not `packages/*/
+    # tsconfig.tsbuildinfo`, so a working copy that has been built locally
+    # carries those files into the image. TypeScript then believes
+    # `packages/pack` is already built, skips it, and the build fails in
+    # `packages/assets` with `TS2307: Cannot find module '@liro-folio/pack'`.
+    # A clone that has never been built has no such file and builds.
+    #
+    #   git clone <liro-folio> /srv/liro-folio
+    #   LIRO_FOLIO_PATH=/srv/liro-folio docker compose build documents
+    #
+    # The one-line fix belongs in liro-folio's own .dockerignore and is
+    # Veljko's to make; nothing in this repository changes that one.
     build:
       context: ${LIRO_FOLIO_PATH:-../../liro-folio}
       dockerfile: Dockerfile

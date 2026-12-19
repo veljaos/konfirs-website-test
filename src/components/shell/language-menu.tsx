@@ -45,17 +45,23 @@ export function LanguageMenu({
           <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" />
         </svg>
         {/*
-         * The name in full where there is room for it, the code where there
-         * is not. The accessible name is built from these words rather than
-         * from an `aria-label`, which is the only way it cannot drift from
-         * them: a label saying "Jezik: Srpski" beside a button reading "SR"
-         * is a name nobody can speak to, and axe is right to refuse it. So
-         * the word "Jezik" is here, unseen, and beside the short code the
+         * The globe and the code, at every width.
+         *
+         * It used to spell the language out below `lg`, which is where
+         * there is least room: at 390 px "Srpski" beside the mark and the
+         * menu button pushed the Akademija's lockup until it was cut off.
+         * The globe says what the control is and the code says which
+         * language; the name itself is in the menu.
+         *
+         * The accessible name is built from these words rather than from an
+         * `aria-label`, which is the only way it cannot drift from them: a
+         * label saying "Jezik: Srpski" beside a button reading "SR" is a
+         * name nobody can speak to, and axe is right to refuse it. So the
+         * word "Jezik" is here, unseen, and beside the short code the
          * language's own name is too.
          */}
         <span className="sr-only">{label}: </span>
-        <span className="lg:hidden">{current.short}</span>
-        <span className="hidden lg:inline">
+        <span>
           {current.code}
           <span className="sr-only"> {current.short}</span>
         </span>

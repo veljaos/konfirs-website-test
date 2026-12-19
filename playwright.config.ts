@@ -1,5 +1,25 @@
 import { defineConfig, devices } from '@playwright/test';
+import fs from 'node:fs';
 import path from 'node:path';
+
+/*
+ * The development machine's own `.env`, where the application reads it.
+ *
+ * Next loads it; Playwright does not, so a suite started with `pnpm e2e`
+ * saw none of it and the SEF journey stood aside because `SEF_API_URL` was
+ * "not set" while sitting in the file two directories up. Anything already
+ * in the environment wins, which is what CI relies on.
+ */
+const ENV_FILE = path.join(process.cwd(), '.env');
+if (fs.existsSync(ENV_FILE)) {
+  const before = new Set(Object.keys(process.env));
+  process.loadEnvFile(ENV_FILE);
+  // loadEnvFile overwrites; put back anything the caller had set.
+  for (const key of before) {
+    const given = process.env[key];
+    if (given !== undefined) process.env[key] = given;
+  }
+}
 
 /**
  * The end-to-end suite.

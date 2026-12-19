@@ -184,6 +184,7 @@ export function priceList(input: {
   eyebrow?: string;
   heading: string;
   intro?: string;
+  spacing?: 'normal' | 'tight' | 'loose';
   plans: {
     key: string;
     name: string;

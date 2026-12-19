@@ -58,9 +58,14 @@ const ENQUIRY_EN = '/en/enquiry';
  * so the two pages cannot drift apart. No price is written here: an empty
  * price field reads "Na upit" until Veljko types the real one in the admin.
  */
-const prices = () =>
+const prices = (onPricePage = false) =>
   priceList({
-    eyebrow: 'Cenovnik',
+    // On the home page the eyebrow says which section this is. On
+    // /cenovnik the page is called Cenovnik, the menu item is marked
+    // Cenovnik, and a third "Cenovnik" above the plans is the word three
+    // times on one screen. The plans also come first there, so the section
+    // sits closer to the hero and clears a 900 px screen.
+    ...(onPricePage ? { spacing: 'tight' as const } : { eyebrow: 'Cenovnik' }),
     heading: 'Tri paketa. Modul koji ne koristite ne plaćate.',
     intro:
       'Sve cene su mesečne, bez PDV-a. Cena zavisi od modula koje uključite, pa dok nije potvrđena stoji „Na upit” i dobijate je pisano.',
@@ -635,7 +640,7 @@ export const liroPages: PageBuilder = (refs) => [
         heading: 'Knjigovođa ne plaća pristup.',
         lead: 'Jedna cena po firmi, sa dva korisnika. Knjigovođa pristupa bez naknade, u svakom planu.',
       }),
-      prices(),
+      prices(true),
       // The clause that used to sit at the end of the add-ons note, where
       // it read as small print about another product. It is one of the
       // better reasons to read this page.

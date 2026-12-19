@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import type { DocumentField } from '@/lib/documents/envelope';
-import { HEADER_NAMES } from '@/lib/documents/header';
+import { HEADER, HEADER_NAMES } from '@/lib/documents/header';
+import { checkPib } from '@/lib/forms/pib';
 
 /**
  * The form in front of a generated document.
@@ -40,10 +41,41 @@ export function GenerateDocumentForm({
     yourCompany: string;
     yourCompanyHint: string;
     theDocument: string;
+    pibInvalid: string;
+    mbInvalid: string;
   };
 }) {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  /*
+   * The two numbers that can be wrong in a way the form can see.
+   *
+   * A PIB is nine digits with a check digit, so a typo in one of them is
+   * caught here rather than on a printed document somebody has already
+   * signed. A matični broj is eight digits and nothing else. Both are
+   * checked when the field is left, not as the reader types: an error that
+   * appears on the third digit of nine is an error about nothing.
+   */
+  const [invalid, setInvalid] = React.useState<Record<string, string>>({});
+
+  const checkNumber = (name: string, value: string) => {
+    const clean = value.trim();
+    let message: string | null = null;
+    if (clean) {
+      if (name === HEADER.pib) {
+        const verdict = checkPib(clean);
+        if (!verdict.wellFormed || !verdict.checksumOk) message = labels.pibInvalid;
+      } else if (name === HEADER.mb && !/^\d{8}$/.test(clean)) {
+        message = labels.mbInvalid;
+      }
+    }
+    setInvalid((was) => {
+      const next = { ...was };
+      if (message) next[name] = message;
+      else delete next[name];
+      return next;
+    });
+  };
   // The date field opens on today, because that is the answer nearly every
   // time. It is a plain default, so it can be typed over.
   const today = React.useMemo(
@@ -54,6 +86,21 @@ export function GenerateDocumentForm({
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
+
+    // The two numbers again, in case the reader never left the field.
+    const data = new FormData(form);
+    for (const name of [HEADER.pib, HEADER.mb]) {
+      checkNumber(name, String(data.get(name) ?? ''));
+    }
+    const pib = String(data.get(HEADER.pib) ?? '').trim();
+    const mb = String(data.get(HEADER.mb) ?? '').trim();
+    const pibBad = pib ? !checkPib(pib).checksumOk : false;
+    const mbBad = mb ? !/^\d{8}$/.test(mb) : false;
+    if (pibBad || mbBad) {
+      setError(pibBad ? labels.pibInvalid : labels.mbInvalid);
+      return;
+    }
+
     setBusy(true);
     setError(null);
 
@@ -90,29 +137,40 @@ export function GenerateDocumentForm({
     }
   };
 
-  const one = (field: DocumentField) => (
-    <Field
-      key={field.name}
-      id={`doc-${field.name}`}
-      label={field.label}
-      hint={field.hint}
-      required={field.required}
-    >
-      {(props) =>
-        field.kind === 'textarea' ? (
-          <Textarea {...props} name={field.name} rows={4} />
-        ) : (
-          <Input
-            {...props}
-            name={field.name}
-            type={field.kind === 'date' ? 'date' : 'text'}
-            inputMode={field.kind === 'number' ? 'decimal' : undefined}
-            defaultValue={field.name === 'dokument_datum' ? today : undefined}
-          />
-        )
-      }
-    </Field>
-  );
+  const one = (field: DocumentField) => {
+    const checked = field.name === HEADER.pib || field.name === HEADER.mb;
+    return (
+      <Field
+        key={field.name}
+        id={`doc-${field.name}`}
+        label={field.label}
+        hint={field.hint}
+        error={invalid[field.name]}
+        required={field.required}
+      >
+        {(props) =>
+          field.kind === 'textarea' ? (
+            <Textarea {...props} name={field.name} rows={4} />
+          ) : (
+            <Input
+              {...props}
+              name={field.name}
+              type={field.kind === 'date' ? 'date' : 'text'}
+              inputMode={field.kind === 'number' || checked ? 'decimal' : undefined}
+              defaultValue={field.name === 'dokument_datum' ? today : undefined}
+              onBlur={
+                checked
+                  ? (event) => {
+                      checkNumber(field.name, event.currentTarget.value);
+                    }
+                  : undefined
+              }
+            />
+          )
+        }
+      </Field>
+    );
+  };
 
   // The head of the document and the document itself are two different
   // things to answer, so they are asked as two groups rather than as one

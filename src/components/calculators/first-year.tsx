@@ -61,7 +61,6 @@ export function FirstYearCalculator({
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
-      onReset={() => update({ form: 'doo', month: '1', fee: '', salary: '' })}
       assumptions={result.assumptions}
       inputs={
         <>

@@ -58,7 +58,6 @@ export function SideActivityCalculator({
       year={parameters.year}
       confirmed={parameters.confirmed}
       shareHref={shareHref}
-      onReset={() => update({ revenue: '', costs: '', fee: '', employed: 'yes' })}
       assumptions={result.assumptions}
       inputs={
         <>

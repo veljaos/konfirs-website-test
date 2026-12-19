@@ -30,12 +30,16 @@ export function Segmented<T extends string>({
   return (
     <fieldset className={cn('flex flex-col gap-2', className)}>
       <legend className="text-small text-ink mb-2 font-medium">{legend}</legend>
-      <div className="border-border-control bg-surface-sunken grid gap-1 rounded-[var(--radius)] border p-1 sm:grid-flow-col sm:auto-cols-fr">
+      {/* One row at every width, phones included: it was a column below
+          `sm`, and a two-answer question stacked into two full-width bars
+          reads as two separate controls rather than as one choice. Two or
+          three short labels fit across 390 px with room to spare. */}
+      <div className="border-border-control bg-surface-sunken grid auto-cols-fr grid-flow-col gap-1 rounded-[var(--radius)] border p-1">
         {options.map((option) => (
           <label
             key={option.value}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] px-3 text-center text-sm font-medium transition-colors',
+              'flex min-h-12 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] px-2 text-center text-sm font-medium transition-colors sm:px-3',
               'focus-within:ring-accent/30 focus-within:ring-2',
               value === option.value
                 ? 'bg-surface text-ink border-border-control border shadow-[var(--shadow-card)]'

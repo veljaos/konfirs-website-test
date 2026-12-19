@@ -168,6 +168,8 @@ export default async function DocumentPage({
                     yourCompany: t('generateYourCompany'),
                     yourCompanyHint: t('generateYourCompanyHint'),
                     theDocument: t('generateTheDocument'),
+                    pibInvalid: t('generatePibInvalid'),
+                    mbInvalid: t('generateMbInvalid'),
                   }}
                 />
               </>
