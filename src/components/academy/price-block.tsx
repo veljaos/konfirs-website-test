@@ -17,10 +17,19 @@ export function PriceBlock({
   className,
 }: {
   net?: string;
+  /**
+   * The gross line, already written out: "12.000 RSD sa PDV-om".
+   *
+   * It used to be the amount alone, with the component putting it into the
+   * sentence itself by replacing `{amount}`. The sentence came from
+   * `t('priceWithVat')` called with no values, and next-intl answers such a
+   * call with the key, so the page printed `academy.priceWithVat`. A
+   * translation with a value in it belongs where the value is.
+   */
   gross?: string | null;
   free?: boolean;
   onRequest?: boolean;
-  labels: { free: string; onRequest: string; withVat: string };
+  labels: { free: string; onRequest: string };
   className?: string;
 }) {
   if (free) {
@@ -34,9 +43,7 @@ export function PriceBlock({
     <div className={className}>
       <p className="font-heading text-2xl font-semibold tabular-nums whitespace-nowrap">{net}</p>
       {gross ? (
-        <p className="text-ink-muted mt-0.5 text-sm tabular-nums whitespace-nowrap">
-          {labels.withVat.replace('{amount}', gross)}
-        </p>
+        <p className="text-ink-muted mt-0.5 text-sm tabular-nums whitespace-nowrap">{gross}</p>
       ) : null}
     </div>
   );

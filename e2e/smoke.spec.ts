@@ -111,3 +111,30 @@ test('the Akademija home is the written page, and the catalogue is at its own ad
   await page.goto(url({ site: 'akademija', path: '/kursevi' }));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Konfirs Akademija/i);
 });
+
+/**
+ * No page shows the name of a translation instead of the translation.
+ *
+ * next-intl answers a call for a message that needs values, made without
+ * them, with the key itself. The course page did exactly that and printed
+ * `academy.priceWithVat` where the price with VAT belongs. Nothing in the
+ * type system catches it, and nothing in the rendering fails, so this does:
+ * every public page is read as a visitor reads it, and any word shaped like
+ * one of our own message keys is a failure.
+ */
+test('no public page prints a message key', async ({ page }) => {
+  const namespaces = Object.keys(
+    (await import('../messages/sr.json', { with: { type: 'json' } })).default,
+  );
+  const shaped = new RegExp(`\\b(?:${namespaces.join('|')})(?:\\.[A-Za-z][A-Za-z0-9]*)+\\b`, 'g');
+
+  const bad: string[] = [];
+  for (const address of PUBLIC_PAGES) {
+    if ((address.status ?? 200) !== 200) continue;
+    await page.goto(url(address), { waitUntil: 'domcontentloaded' });
+    const text = await page.locator('body').innerText();
+    const found = text.match(shaped);
+    if (found) bad.push(`${address.site}${address.path}: ${[...new Set(found)].join(', ')}`);
+  }
+  expect(bad).toEqual([]);
+});

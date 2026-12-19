@@ -225,6 +225,7 @@ export default async function LessonPage({
           labels={{
             previous: t('previousLesson'),
             next: t('nextLesson'),
+            nextShort: t('nextLessonShort'),
             of: t('lessonOfShort'),
             markDone: t('markDone'),
             markFailed: t('markFailed'),

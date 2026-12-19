@@ -92,9 +92,20 @@ export async function finishEveryLesson(page: Page, slug: string): Promise<void>
     await page.goto(academy(path));
     const mark = page.getByRole('button', { name: 'Označite kao završeno' });
     if (await mark.count()) {
+      // Wait for the server's answer, not for the word on the button.
+      //
+      // The tick is optimistic: it appears before the save has left. Waiting
+      // for "Završeno" therefore waited for nothing, and the next `goto`
+      // could tear the page down with the request still in the air, which is
+      // exactly how a run finished every lesson with progress at zero.
+      const saved = page.waitForResponse(
+        (response) =>
+          response.url().includes('/api/akademija/napredak') &&
+          response.request().method() === 'POST',
+      );
       await mark.first().click();
-      // The button becomes the word, in place, once the server has it.
-      await page.getByText('Završeno', { exact: true }).first().waitFor();
+      const answer = await saved;
+      if (!answer.ok()) throw new Error(`Marking ${path} answered ${String(answer.status())}.`);
     }
   }
 }

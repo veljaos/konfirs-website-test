@@ -139,8 +139,10 @@ export default async function TrainingPage({
       free={course.pricing === 'free'}
       onRequest={!canOrder && course.pricing !== 'free'}
       net={formatMoneyWhole(price.net, locale)}
-      gross={price.vat ? formatMoneyWhole(price.total, locale) : null}
-      labels={{ free: t('priceFree'), onRequest: t('priceOpen'), withVat: t('priceWithVat') }}
+      gross={
+        price.vat ? t('priceWithVat', { amount: formatMoneyWhole(price.total, locale) }) : null
+      }
+      labels={{ free: t('priceFree'), onRequest: t('priceOpen') }}
     />
   );
 
