@@ -38,9 +38,13 @@ TRUST = Path(os.environ.get("KONFIRS_TRUST_ROOTS", HERE.parent / "trust"))
 
 #: What a personal number looks like inside a certificate subject. A Serbian
 #: JMBG is thirteen digits, and a qualified certificate writes it either bare
-#: or behind `PNORS-`. It is masked everywhere it could be shown: the admin,
-#: the logs, the verification page, an error message.
-PERSONAL_NUMBER = re.compile(r"(?:PNO[A-Z]{2}-)?(?<!\d)\d{13}(?!\d)")
+#: or behind `PNORS-`. eUprava's own certificates write sixteen: the personal
+#: number with three more digits after it, in the common name and again behind
+#: `CA:RS-` in the serial. A pattern that insisted on exactly thirteen matched
+#: neither, and let the number through whole. So any run of thirteen digits or
+#: more is masked, all of it: a longer run that is not a personal number loses
+#: nothing by being masked, and a longer run that is one must not survive.
+PERSONAL_NUMBER = re.compile(r"(?:(?:PNO[A-Z]{2}|CA:[A-Z]{2})-)?(?<!\d)\d{13,}(?!\d)")
 
 
 def mask_personal(text):
@@ -48,6 +52,32 @@ def mask_personal(text):
     if not text:
         return text
     return PERSONAL_NUMBER.sub("[LIČNI BROJ]", str(text))
+
+
+def person_name(native):
+    """The holder's name, from the certificate's own name attributes.
+
+    The common name of a Serbian qualified certificate is not a name: it is
+    the name with the holder's personal number appended. Printing it on a
+    public page publishes that number, and masking it leaves a page that says
+    "PETAR PETROVIĆ [LIČNI BROJ]", which tells a reader something about the
+    holder that is none of their business. The certificate carries the given
+    name and the surname as their own attributes, so those are what we read,
+    and the common name is only a last resort with its digits stripped.
+    """
+    given = (native.get("given_name") or "").strip()
+    surname = (native.get("surname") or "").strip()
+    if given or surname:
+        return " ".join(part for part in (given, surname) if part)
+    common = (native.get("common_name") or "").strip()
+    if not common:
+        return None
+    # No given name and no surname: keep the words of the common name and
+    # drop every run of digits, masked or not.
+    cleaned = re.sub(r"\s*\[LIČNI BROJ\]\s*", " ", mask_personal(common))
+    cleaned = re.sub(r"(?<!\S)\d+(?!\S)", " ", cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip(" ,;")
+    return cleaned or None
 
 
 def fingerprint(certificate):
@@ -154,7 +184,7 @@ def validate(
     import io
 
     from pyhanko.pdf_utils.reader import PdfFileReader
-    from pyhanko.sign.validation import validate_pdf_signature
+    from pyhanko.sign.validation import validate_pdf_signature, validate_pdf_timestamp
     from pyhanko_certvalidator import ValidationContext
 
     roots, others = trust_roots()
@@ -216,16 +246,14 @@ def validate(
     signature_stamp = _timestamp_of(status, context)
     document_stamp = {"present": False, "intact": False, "trusted": False, "coversWholeFile": False}
     for stamp in document_stamps:
-        try:
-            stamp_status = validate_pdf_signature(stamp, signer_validation_context=context)
-        except Exception:  # noqa: BLE001 - a bad document time stamp is a warning
-            continue
+        # A document time stamp is not a signature, and pyHanko refuses to
+        # read it as one: it carries no signer, only a time authority. Sent
+        # to validate_pdf_signature it raised, the except swallowed it, and
+        # every eUprava B-LTA file came back saying it had no time stamp at
+        # all. validate_pdf_timestamp is the one that reads it.
         stamp_cert = stamp.signer_cert
-        document_stamp = {
+        present = {
             "present": True,
-            "intact": bool(stamp_status.intact),
-            "trusted": bool(stamp_status.trusted),
-            "coversWholeFile": bool(stamp_status.coverage.name == "ENTIRE_FILE"),
             "tsa": mask_personal(stamp_cert.subject.human_friendly) if stamp_cert else None,
             "tsaIssuer": mask_personal(stamp_cert.issuer.human_friendly) if stamp_cert else None,
             "time": (
@@ -233,6 +261,25 @@ def validate(
                 if stamp.self_reported_timestamp
                 else None
             ),
+        }
+        try:
+            stamp_status = validate_pdf_timestamp(stamp, validation_context=context)
+        except Exception as error:  # noqa: BLE001
+            # The stamp is there and we could not judge it. That is a warning
+            # on an otherwise good document, not a document without a stamp.
+            document_stamp = {
+                **present,
+                "intact": False,
+                "trusted": False,
+                "coversWholeFile": False,
+                "unreadable": mask_personal(str(error)),
+            }
+            break
+        document_stamp = {
+            **present,
+            "intact": bool(stamp_status.intact),
+            "trusted": bool(stamp_status.trusted),
+            "coversWholeFile": bool(stamp_status.coverage.name == "ENTIRE_FILE"),
         }
         break
 
@@ -247,6 +294,11 @@ def validate(
             "subject": subject,
             "serialNumber": serial,
             "serialNumbers": serials,
+            # The name as the certificate itself gives it, given name and
+            # surname. This is what a reader of the verification page sees.
+            "name": person_name(native),
+            "givenName": (native.get("given_name") or None),
+            "surname": (native.get("surname") or None),
             "commonName": mask_personal(common_name),
             "issuer": mask_personal(certificate.issuer.human_friendly),
             "sha256": fingerprint(certificate),
@@ -273,6 +325,11 @@ def validate(
     if not verdict["timestamped"]:
         verdict["warnings"].append(
             "Dokument nema vremenski žig. Potpis važi, ali vreme potpisivanja nije dokazano."
+        )
+    elif document_stamp.get("unreadable"):
+        who = document_stamp.get("tsa") or "nepoznat"
+        verdict["warnings"].append(
+            f"Vremenski žig nije mogao da se pročita. Žig je izdao {who}."
         )
     elif not trusted_stamp:
         who = signature_stamp["tsa"] or document_stamp.get("tsa") or "nepoznat"
@@ -355,7 +412,7 @@ def describe_signer(pdf_bytes):
     return {
         "ok": True,
         "sha256": fingerprint(certificate),
-        "holder": mask_personal(native.get("common_name") or certificate.subject.human_friendly),
+        "holder": person_name(native) or mask_personal(certificate.subject.human_friendly),
         "issuer": mask_personal(certificate.issuer.human_friendly),
         "subject": mask_personal(certificate.subject.human_friendly),
         "notBefore": validity["not_before"].native.isoformat(),

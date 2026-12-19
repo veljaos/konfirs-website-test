@@ -7,6 +7,7 @@ import { instructorOnTrainings } from './instructor-on-trainings';
 import { touchDemo } from './touch-demo';
 import { roundSevenCopy } from './round-seven-copy';
 import { roundSixCopy } from './round-six-copy';
+import { remaskSignerNames } from './remask-signer-names';
 
 /**
  * One-time data migrations.
@@ -26,6 +27,11 @@ export interface DataMigration {
 }
 
 export const MIGRATIONS: DataMigration[] = [
+  {
+    name: 'remask-signer-names',
+    what: 'Brojevi sa sertifikata za potpis se maskiraju ponovo, širom maskom.',
+    run: remaskSignerNames,
+  },
   {
     name: 'one-number-per-proforma',
     what: 'Porudžbine sa starim PF brojem dobijaju broj svog predračuna.',

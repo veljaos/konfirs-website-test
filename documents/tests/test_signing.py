@@ -41,10 +41,48 @@ class TestMasking:
         assert signing.mask_personal("PIB 114457216") == "PIB 114457216"
         assert signing.mask_personal("KA-A-2026-000001") == "KA-A-2026-000001"
 
-    def test_does_not_eat_a_longer_run_of_digits(self):
-        # Fourteen digits is not a personal number, and half of it is not
-        # one either: the whole run is left alone.
-        assert signing.mask_personal("12345678901234") == "12345678901234"
+    def test_masks_a_longer_run_whole(self):
+        # This used to say the opposite: exactly thirteen digits were masked
+        # and anything longer was left alone. eUprava writes sixteen, the
+        # personal number with three more digits after it, so the rule that
+        # looked careful was the one that published the number.
+        assert signing.mask_personal("12345678901234") == "[LIČNI BROJ]"
+        assert signing.mask_personal("ПЕТАР ПЕТРОВИЋ 0101990710123001") == (
+            "ПЕТАР ПЕТРОВИЋ [LIČNI BROJ]"
+        )
+        assert signing.mask_personal("CA:RS-0101990710123001") == "[LIČNI BROJ]"
+
+    def test_never_leaves_the_personal_number_inside_a_longer_run(self):
+        import re
+
+        for subject in (
+            "ПЕТАР ПЕТРОВИЋ 0101990710123001",
+            "CA:RS-0101990710123001",
+            "CN=PETAR PETROVIĆ 0101990710123001,SERIALNUMBER=CA:RS-0101990710123001",
+        ):
+            masked = signing.mask_personal(subject)
+            assert not re.search(r"\d{13,}", masked)
+            assert "0101990710123" not in masked
+
+
+class TestPersonName:
+    """The holder as a name, with nothing else in it."""
+
+    def test_prefers_the_name_attributes(self):
+        native = {
+            "given_name": "ПЕТАР",
+            "surname": "ПЕТРОВИЋ",
+            "common_name": "ПЕТАР ПЕТРОВИЋ 0101990710123001",
+        }
+        assert signing.person_name(native) == "ПЕТАР ПЕТРОВИЋ"
+
+    def test_falls_back_to_the_common_name_without_its_digits(self):
+        native = {"common_name": "ПЕТАР ПЕТРОВИЋ 0101990710123001"}
+        assert signing.person_name(native) == "ПЕТАР ПЕТРОВИЋ"
+
+    def test_survives_nothing(self):
+        assert signing.person_name({}) is None
+        assert signing.person_name({"common_name": "0101990710123001"}) is None
 
     def test_survives_nothing(self):
         assert signing.mask_personal(None) is None
@@ -388,3 +426,83 @@ class TestNothingLeaksAPersonalNumber:
         monkeypatch.setattr(signing, "TRUST", folder)
         described = signing.describe_signer(pdf)
         assert self.FAKE not in str(described)
+
+
+class TestADocumentTimeStamp:
+    """A document time stamp is read, not thrown away.
+
+    eUprava signs at B-LTA: the signature, and then a second, separate
+    `/DocTimeStamp` over the whole file. That second one carries no signer,
+    only a time authority, and pyHanko refuses to read it as a signature. It
+    used to be passed to `validate_pdf_signature` all the same, the raise
+    was swallowed, and every one of those documents came back saying it had
+    no time stamp at all. `validate_pdf_timestamp` is the one that reads it.
+    """
+
+    @pytest.fixture(scope="class")
+    def stamped(self, tmp_path_factory):
+        import io
+
+        from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+        from pyhanko.sign import timestamps
+        from pyhanko.sign.signers.pdf_signer import PdfTimeStamper
+
+        from tests.fixtures import as_asn1, as_asn1_key, blank_pdf, leaf, root, write_pem
+
+        signer_root_key, signer_root = root("Proba Root")
+        signer_key, signer_cert = leaf(
+            "ПЕТАР ПЕТРОВИЋ 0101990710123001", signer_root_key, signer_root
+        )
+
+        tsa_root_key, tsa_root = root("Proba TSA Root")
+        tsa_key, tsa_cert = leaf("Proba TSA", tsa_root_key, tsa_root, time_stamping=True)
+        timestamper = timestamps.DummyTimeStamper(
+            tsa_cert=as_asn1(tsa_cert),
+            tsa_key=as_asn1_key(tsa_key),
+            certs_to_embed=[as_asn1(tsa_root)],
+        )
+
+        # Signed with no time stamp inside the signature, then stamped over
+        # the whole file: exactly the shape eUprava produces.
+        signed = _sign(blank_pdf(), signer_key, signer_cert, [signer_root])
+        writer = IncrementalPdfFileWriter(io.BytesIO(signed))
+        out = PdfTimeStamper(timestamper).timestamp_pdf(
+            writer, "sha256", timestamper=timestamper
+        )
+        pdf = out.getvalue()
+
+        folder = tmp_path_factory.mktemp("trust")
+        write_pem(folder / "proba-root.crt", signer_root)
+        write_pem(folder / "proba-tsa-root.crt", tsa_root)
+        return pdf, folder
+
+    def test_the_stamp_is_found(self, stamped, monkeypatch):
+        pdf, folder = stamped
+        monkeypatch.setattr(signing, "TRUST", folder)
+        verdict = signing.validate(pdf)
+        assert verdict["documentTimestamp"]["present"] is True
+        assert verdict["timestamped"] is True
+
+    def test_it_says_whether_it_covers_the_whole_file(self, stamped, monkeypatch):
+        pdf, folder = stamped
+        monkeypatch.setattr(signing, "TRUST", folder)
+        stamp = signing.validate(pdf)["documentTimestamp"]
+        assert stamp["coversWholeFile"] is True
+        assert stamp["intact"] is True
+
+    def test_a_trusted_stamp_raises_no_warning(self, stamped, monkeypatch):
+        pdf, folder = stamped
+        monkeypatch.setattr(signing, "TRUST", folder)
+        verdict = signing.validate(pdf)
+        assert verdict["documentTimestamp"]["trusted"] is True
+        assert not any("vremenski žig" in one.lower() for one in verdict["warnings"])
+
+    def test_the_personal_number_does_not_come_out_with_it(self, stamped, monkeypatch):
+        import json
+        import re
+
+        pdf, folder = stamped
+        monkeypatch.setattr(signing, "TRUST", folder)
+        verdict = signing.validate(pdf)
+        assert not re.search(r"\d{13,}", json.dumps(verdict, ensure_ascii=False))
+        assert verdict["signer"]["name"] == "ПЕТАР ПЕТРОВИЋ"

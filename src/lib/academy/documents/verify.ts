@@ -5,7 +5,7 @@ import { linkedInAddUrl } from '../linkedin';
 import { academySettings } from '../settings';
 import { siteOrigin } from '@/lib/site';
 import { isWellFormed, normaliseNumber } from './numbers';
-import { maskPersonal } from './personal';
+import { maskPersonal, personName } from './personal';
 import type { DocumentLanguage } from './worker';
 
 function fileHash(bytes: Buffer | Uint8Array): string {
@@ -141,7 +141,10 @@ function signatureOf(versions: Record<string, unknown>[]): Verification['signatu
   const signed = versions.find((version) => version.signed === true);
   if (!signed) return null;
   return {
-    signerName: maskPersonal(
+    // Masked and then stripped of digits: a document signed before the
+    // round that widened the mask may still hold a common name in this
+    // column, and that column is printed on a public page.
+    signerName: personName(
       typeof signed.signerName === 'string' && signed.signerName ? signed.signerName : null,
     ),
     issuer: maskPersonal(

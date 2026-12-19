@@ -6,7 +6,7 @@ import { payloadClient } from '@/lib/payload/client';
 import { CERTIFICATE_DIR } from '@/payload/upload-dirs';
 import { relationId } from '@/lib/payload/ids';
 import { isWellFormed, normaliseNumber } from './numbers';
-import { maskPersonal } from './personal';
+import { maskPersonal, personName } from './personal';
 import { pdfPageText, validateSignedPdf, type DocumentLanguage } from './worker';
 import { certificateEmail } from '@/lib/email/templates';
 import { deliver } from '@/lib/email/transport';
@@ -352,7 +352,14 @@ export async function acceptSignedFile(name: string, pdf: Buffer): Promise<Signi
     // Everything read off the certificate is masked again on this side: a
     // personal number written into the database once is out of our hands.
     signerSerial: maskPersonal(verdict.signer?.serialNumber ?? null),
-    signerName: maskPersonal(verdict.signer?.commonName ?? null),
+    // The name the certificate gives as given name and surname, never the
+    // common name: that one is the name with the personal number appended,
+    // and this value is printed on a public page.
+    signerName: personName(
+      (verdict.signer as { name?: string | null } | undefined)?.name ??
+        verdict.signer?.commonName ??
+        null,
+    ),
     signerIssuer: maskPersonal(verdict.signer?.issuer ?? null),
     timestamped: Boolean(verdict.timestamp?.present ?? verdict.documentTimestamp?.present),
     timestampTrusted: Boolean(

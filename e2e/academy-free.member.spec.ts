@@ -199,4 +199,33 @@ test('a free training: from the catalogue to a document in the signing queue', a
     `/certificates?where[kind][equals]=potvrda&where[course][equals]=${String(course?.id)}&limit=50&depth=0`,
   );
   expect(again.docs).toHaveLength(1);
+
+  // And the public verification page never publishes a personal number.
+  //
+  // eUprava's certificate writes the holder's name followed by sixteen
+  // digits, the first thirteen of which are their JMBG, in the common name,
+  // and the same sixteen behind `CA:RS-` in the serial. Both used to be
+  // stored whole and the common name was printed here. The signer's values
+  // are written the way the worker would write them after a real signing,
+  // and the page is read for any run of thirteen digits or more.
+  const signedVersions = (certificate?.versions ?? []).map((version) => ({
+    ...version,
+    signed: true,
+    signedAt: new Date().toISOString(),
+    signerName: 'ПЕТАР ПЕТРОВИЋ 0101990710123001',
+    signerSerial: 'CA:RS-0101990710123001',
+    signerIssuer: 'EID RS Sign CA',
+  }));
+  await api(page, `/certificates/${String(certificate?.id)}`, {
+    method: 'PATCH',
+    data: { versions: signedVersions, status: 'issued', issuedAt: new Date().toISOString() },
+  });
+
+  await page.goto(academy(`/provera/${String(certificate?.number)}`));
+  await expect(page.getByText('Potpisao')).toBeVisible();
+  const html = await page.content();
+  expect(html).not.toMatch(/\d{13,}/);
+  expect(html).not.toContain('0101990710123');
+  // The name is still there: an employer has a right to know who signed.
+  await expect(page.getByText('ПЕТАР ПЕТРОВИЋ', { exact: false }).first()).toBeVisible();
 });
