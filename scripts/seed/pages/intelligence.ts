@@ -13,6 +13,7 @@ import {
   peopleSection,
   postList,
   prose,
+  quietBanner,
   stats,
   stepLine,
   timelineCards,
@@ -1195,6 +1196,10 @@ export const intelligencePages: PageBuilder = (refs) => [
         lead: 'Cenu pišemo pošto vidimo pitanje i podatke, pre nego što posao počne. Ako podaci ne mogu da nose odgovor, to kažemo i ne naplaćujemo ništa.',
         primaryCta: { label: 'Postavite jedno pitanje', href: '/jedno-pitanje' },
         secondaryCta: { label: 'Finansijski direktor', href: '/finansijski-direktor' },
+      }),
+      quietBanner({
+        text: 'Poslovi koji se ponavljaju imaju napisanu cenu, u cenovniku dodatnih usluga.',
+        cta: { label: 'Dodatne usluge i cene', href: 'https://konfirs.com/cenovnik' },
       }),
       valueCards({
         eyebrow: 'Dve usluge',

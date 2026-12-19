@@ -58,6 +58,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
                 { label: 'Konsalting', href: '/konsalting' },
                 { label: 'Prelazak kod nas', href: '/prelazak' },
                 { label: 'Predaja kancelarije', href: '/predaja-kancelarije' },
+                { label: 'Cenovnik dodatnih usluga', href: '/cenovnik' },
               ],
             },
             {

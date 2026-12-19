@@ -21,6 +21,8 @@ import {
   proof,
   prose,
   proseWithHeadings,
+  quietBanner,
+  servicePricesBlock,
   stepLine,
   timelineCards,
   touchDemo,
@@ -409,6 +411,10 @@ export const wwwPages: PageBuilder = (refs) => [
               'Otkazni rok je 30 dana, sa obe strane. U tom roku predajemo svu dokumentaciju i podatke, u obliku koji novi knjigovođa čita, i za predaju ne naplaćujemo ništa.',
           },
         ],
+      }),
+      quietBanner({
+        text: 'Poslovi pored redovnog knjigovodstva imaju svoju cenu, i ona je napisana.',
+        cta: { label: 'Dodatne usluge i cene', href: '/cenovnik' },
       }),
       proof({
         heading: 'Šta kažu klijenti',
@@ -2007,6 +2013,59 @@ export const wwwPages: PageBuilder = (refs) => [
         ],
       }),
     ],
+  },
+
+  {
+    site: 'www',
+    slug: 'cenovnik',
+    title: 'Cenovnik dodatnih usluga',
+    seo: {
+      description:
+        'Cene dodatnih usluga: registracije, prijave, uverenja i poslovi izvan redovnog knjigovodstva. Mesečno knjigovodstvo se nudi posle upitnika.',
+    },
+    en: {
+      slug: 'price-list',
+      title: 'Additional services and prices',
+      seo: {
+        description:
+          'Prices for the work beside monthly bookkeeping: registrations, filings, certificates. Monthly bookkeeping is quoted after the questionnaire.',
+      },
+      blocks: [
+        heroBand({
+          label: 'Prices',
+          heading: 'What the work beside the books costs.',
+          lead: 'Monthly bookkeeping is quoted per company, after the questionnaire. Everything else has a price, and it is here.',
+          primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
+        }),
+        servicePricesBlock({
+          heading: 'Additional services',
+          notes: [placeholder('the notes above the table, written by Veljko')],
+        }),
+      ],
+    },
+    blocks: [
+      heroBand({
+        label: 'Cene',
+        heading: 'Šta košta posao pored knjiga.',
+        lead: 'Mesečno knjigovodstvo se nudi po firmi, posle upitnika: zavisi od broja dokumenata i od toga ima li zaposlenih. Sve ostalo ima cenu i ona je ovde.',
+        primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
+        secondaryCta: { label: 'Računovodstvo', href: '/racunovodstvo' },
+        reassurance: ANSWER_PROMISE,
+      }),
+      servicePricesBlock({
+        heading: 'Dodatne usluge',
+        notes: [
+          placeholder('napomena 1 iznad tabele, koju piše Veljko'),
+          placeholder('napomena 2 iznad tabele, koju piše Veljko'),
+        ],
+      }),
+      ctaPanel({
+        heading: 'Za mesečno knjigovodstvo nam javite obim',
+        lead: 'Popunite upitnik i dobijate pisanu ponudu, radnim danom u roku od 24 sata.',
+        cta: { label: 'Popunite upitnik', href: '/upitnik' },
+      }),
+    ],
+    reviewNote: REVIEW_PROCESS,
   },
 
   {

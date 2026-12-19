@@ -1889,5 +1889,20 @@
     "bankAccountLabel": "Account at {bank}",
     "bankAccountPlain": "Bank account",
     "email": "E-mail address"
+  },
+  "servicePrices": {
+    "service": "Service",
+    "clientPrice": "Client price, RSD",
+    "regularPrice": "Regular price, RSD",
+    "unit": "Unit / note",
+    "online": "Online",
+    "onRequest": "On request",
+    "notOffered": "not available",
+    "more": "More about this",
+    "explanations": "More about some of these",
+    "search": "Search the price list",
+    "searchPlaceholder": "For example: registering an employee",
+    "all": "All groups",
+    "empty": "No service matches that. Try fewer words."
   }
 }

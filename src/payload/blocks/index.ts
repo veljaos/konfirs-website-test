@@ -26,6 +26,7 @@ import { PostList } from './post-list';
 import { ProgramList } from './program-list';
 import { TrainingList } from './training-list';
 import { PriceListBlock } from './price-list';
+import { ServicePricesBlock } from './service-prices';
 import { ProcessLineBlock } from './process-line';
 import { ProductBandBlock } from './product-band';
 import { Proof } from './proof';
@@ -58,6 +59,7 @@ export const pageBlocks: Block[] = [
   ProcessLineBlock,
   ModuleSectionBlock,
   PriceListBlock,
+  ServicePricesBlock,
   ReportExampleBlock,
   CompareTwoBlock,
   PeopleSectionBlock,
@@ -112,6 +114,7 @@ export {
   CompanyFactsBlock,
   PostList,
   PriceListBlock,
+  ServicePricesBlock,
   ProcessLineBlock,
   ProgramList,
   ProductBandBlock,

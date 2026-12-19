@@ -1889,5 +1889,20 @@
     "bankAccountLabel": "Račun kod {bank}",
     "bankAccountPlain": "Bankovni račun",
     "email": "E-adresa"
+  },
+  "servicePrices": {
+    "service": "Naziv usluge",
+    "clientPrice": "Cena za klijente, RSD",
+    "regularPrice": "Redovna cena, RSD",
+    "unit": "Jedinica mere / napomena",
+    "online": "Onlajn",
+    "onRequest": "Na upit",
+    "notOffered": "nije dostupno",
+    "more": "Više o ovome",
+    "explanations": "Više o pojedinim uslugama",
+    "search": "Pretraga cenovnika",
+    "searchPlaceholder": "Na primer: registracija radnika",
+    "all": "Sve grupe",
+    "empty": "Nijedna usluga ne odgovara pretrazi. Probajte sa manje reči."
   }
 }

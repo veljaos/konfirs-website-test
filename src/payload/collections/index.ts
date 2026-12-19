@@ -34,6 +34,7 @@ import { SearchQuestions } from './search-questions';
 import { SearchPins, SearchQueries, SearchSynonyms } from './search-synonyms';
 import { DocumentUses } from './document-uses';
 import { ProgramFiles, Programs, Releases } from './programs';
+import { ServicePriceGroups, ServicePrices } from './service-prices';
 import { Series } from './series';
 import { Services } from './services';
 import { Subscriptions } from './subscriptions';
@@ -49,6 +50,8 @@ export const collections: CollectionConfig[] = [
   Categories,
   Series,
   Programs,
+  ServicePriceGroups,
+  ServicePrices,
   Releases,
   ProgramFiles,
   Services,

@@ -72,6 +72,8 @@ export interface Config {
     categories: Category;
     series: Series;
     programs: Program;
+    servicePriceGroups: ServicePriceGroup;
+    servicePrices: ServicePrice;
     releases: Release;
     programFiles: ProgramFile;
     services: Service;
@@ -138,6 +140,8 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     series: SeriesSelect<false> | SeriesSelect<true>;
     programs: ProgramsSelect<false> | ProgramsSelect<true>;
+    servicePriceGroups: ServicePriceGroupsSelect<false> | ServicePriceGroupsSelect<true>;
+    servicePrices: ServicePricesSelect<false> | ServicePricesSelect<true>;
     releases: ReleasesSelect<false> | ReleasesSelect<true>;
     programFiles: ProgramFilesSelect<false> | ProgramFilesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -701,6 +705,35 @@ export interface Page {
             heading: string;
             intro?: string | null;
             /**
+             * Jedna po redu. Na primer: sve cene su u dinarima; cene su minimalne i predmet su ugovora.
+             */
+            notes?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Uključeno: tabela prikazuje samo usluge označene za sajt na kom strana stoji.
+             */
+            onlyThisSite?: boolean | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'servicePrices';
+          }
+        | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
              * Izaberite sliku iz biblioteke ili otpremite novu. Opis slike za čitače ekrana se upisuje uz samu sliku, u biblioteci.
              */
             assetMedia?: (number | null) | Media;
@@ -808,6 +841,105 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'peopleSection';
+          }
+        | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Jedna kartica po osobi. Redosled ovde je redosled na strani.
+             */
+            people?:
+              | {
+                  name: string;
+                  /**
+                   * Na primer: ovlašćeni računovođa, poslovni konsultant.
+                   */
+                  role?: string | null;
+                  /**
+                   * Prazno: kartica crta inicijale. Nikada fotografija sa interneta i nikada lice koje je napravio program.
+                   */
+                  photo?: (number | null) | Media;
+                  /**
+                   * Dve do četiri rečenice. Školovanje i ono što radi kod nas.
+                   */
+                  bio?: string | null;
+                  /**
+                   * Objašnjenje zvanja običnim rečima. Stoji sklopljeno, otvara se na klik.
+                   */
+                  titleMeans?: string | null;
+                  /**
+                   * Ako zvanje ima članski broj. Stoji ispod zvanja.
+                   */
+                  licence?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'teamSection';
+          }
+        | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Od najstarije do najnovije. Redosled ovde je redosled na strani.
+             */
+            entries?:
+              | {
+                  /**
+                   * Na primer 2019, ili „2019. do 2021.”
+                   */
+                  when: string;
+                  title: string;
+                  text?: string | null;
+                  /**
+                   * Nije obavezna.
+                   */
+                  picture?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'historyLine';
+          }
+        | {
+            /**
+             * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
+             */
+            eyebrow?: string | null;
+            heading: string;
+            intro?: string | null;
+            /**
+             * Na primer zašto ovi podaci stoje javno. Nije obavezna.
+             */
+            note?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'companyFacts';
           }
         | {
             /**
@@ -1946,6 +2078,67 @@ export interface Program {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Naslovi redova u cenovniku, na primer „Redovne računovodstvene usluge”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "servicePriceGroups".
+ */
+export interface ServicePriceGroup {
+  id: number;
+  title: string;
+  /**
+   * Manji broj ide gore.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Dodatne usluge i njihove cene. Mesečno knjigovodstvo nije ovde: ono se nudi posle upitnika.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "servicePrices".
+ */
+export interface ServicePrice {
+  id: number;
+  name: string;
+  /**
+   * Red sa naslovom iznad ove usluge u tabeli.
+   */
+  group: number | ServicePriceGroup;
+  /**
+   * Manji broj ide gore, unutar svoje grupe.
+   */
+  order?: number | null;
+  /**
+   * Samo cifre, na primer 6000. Prazno znači „Na upit”, a „/” da ne postoji.
+   */
+  clientPrice?: string | null;
+  /**
+   * Isto pravilo kao iznad.
+   */
+  regularPrice?: string | null;
+  /**
+   * Na primer: mesečno, po fakturi, po uređaju, po prodajnom mestu.
+   */
+  unit?: string | null;
+  /**
+   * Štiklirano, red nosi oznaku „Onlajn”: ne traži dolazak ni potpis uživo.
+   */
+  online?: boolean | null;
+  /**
+   * Stoji ispod tabele, a red vodi do njega. Ostavite prazno ako naziv kaže sve.
+   */
+  explanation?: string | null;
+  site: 'www' | 'intelligence' | 'insights';
+  /**
+   * Isključeno: red se ne prikazuje, a ostaje zapisan.
+   */
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Jedna verzija jednog programa, sa fajlovima po platformi.
@@ -4462,6 +4655,14 @@ export interface PayloadLockedDocument {
         value: number | Program;
       } | null)
     | ({
+        relationTo: 'servicePriceGroups';
+        value: number | ServicePriceGroup;
+      } | null)
+    | ({
+        relationTo: 'servicePrices';
+        value: number | ServicePrice;
+      } | null)
+    | ({
         relationTo: 'releases';
         value: number | Release;
       } | null)
@@ -4989,6 +5190,24 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        servicePrices?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              notes?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              onlyThisSite?: T;
+              spacing?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
         reportExample?:
           | T
           | {
@@ -5066,6 +5285,60 @@ export interface PagesSelect<T extends boolean = true> {
                     note?: T;
                     id?: T;
                   };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        teamSection?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              people?:
+                | T
+                | {
+                    name?: T;
+                    role?: T;
+                    photo?: T;
+                    bio?: T;
+                    titleMeans?: T;
+                    licence?: T;
+                    id?: T;
+                  };
+              spacing?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        historyLine?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              entries?:
+                | T
+                | {
+                    when?: T;
+                    title?: T;
+                    text?: T;
+                    picture?: T;
+                    id?: T;
+                  };
+              spacing?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        companyFacts?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              intro?: T;
+              note?: T;
+              spacing?: T;
               anchor?: T;
               id?: T;
               blockName?: T;
@@ -5525,6 +5798,34 @@ export interface ProgramsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "servicePriceGroups_select".
+ */
+export interface ServicePriceGroupsSelect<T extends boolean = true> {
+  title?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "servicePrices_select".
+ */
+export interface ServicePricesSelect<T extends boolean = true> {
+  name?: T;
+  group?: T;
+  order?: T;
+  clientPrice?: T;
+  regularPrice?: T;
+  unit?: T;
+  online?: T;
+  explanation?: T;
+  site?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7471,6 +7772,10 @@ export interface Billing {
   pib?: string | null;
   mb?: string | null;
   /**
+   * Onako kako stoji u APR-u, na primer 6920. Stoji na strani O nama.
+   */
+  activityCode?: string | null;
+  /**
    * Nije štiklirano, predračun kaže da je iznos bez PDV-a i zašto. Štiklirano, dodaje red sa PDV-om.
    */
   vatRegistered?: boolean | null;
@@ -7479,7 +7784,23 @@ export interface Billing {
    */
   bankName?: string | null;
   /**
-   * Ili 840-955845-10 ili osamnaest cifara. IPS QR kodu trebaju osamnaest.
+   * Svi računi firme. Prvi je onaj koji ide na predračun i u IPS QR kod. Na strani O nama stoje svi.
+   */
+  accounts?:
+    | {
+        /**
+         * Onako kako je čitalac prepoznaje.
+         */
+        bank?: string | null;
+        /**
+         * Ili 840-955845-10 ili osamnaest cifara. IPS QR kodu trebaju osamnaest.
+         */
+        number: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Stari zapis jednog računa. Popunjen spisak iznad je ono što važi; ovo ostaje dok se baze ne presele.
    */
   bankAccount?: string | null;
   /**
@@ -7818,8 +8139,16 @@ export interface BillingSelect<T extends boolean = true> {
   city?: T;
   pib?: T;
   mb?: T;
+  activityCode?: T;
   vatRegistered?: T;
   bankName?: T;
+  accounts?:
+    | T
+    | {
+        bank?: T;
+        number?: T;
+        id?: T;
+      };
   bankAccount?: T;
   paymentCode?: T;
   validDays?: T;

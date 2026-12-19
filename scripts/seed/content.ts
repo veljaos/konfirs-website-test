@@ -31,6 +31,94 @@ export async function seedContent(payload: Payload, ids: TaxonomyIds): Promise<v
   await seedCalculators(payload);
   await seedPosts(payload, ids);
   await seedEvents(payload);
+  await seedServicePrices(payload);
+}
+
+/* ------------------------------------------------------------- price list */
+
+/**
+ * Two groups with two rows each, none of them published.
+ *
+ * Every row and every price is Veljko's to write: a price list somebody
+ * else filled in is a promise somebody else made. These exist so the page
+ * has its shape and so the admin shows where the rows go.
+ */
+async function seedServicePrices(payload: Payload): Promise<void> {
+  const groups: { title: string; order: number }[] = [
+    { title: 'Redovne računovodstvene usluge', order: 10 },
+    { title: 'Registracije i prijave', order: 20 },
+  ];
+
+  const ids = new Map<string, number | string>();
+  for (const group of groups) {
+    const row = await upsert(
+      payload,
+      'servicePriceGroups',
+      { title: { equals: group.title } },
+      {
+        title: group.title,
+        order: group.order,
+      },
+    );
+    if (row) ids.set(group.title, row.id as number | string);
+  }
+
+  const rows: {
+    group: string;
+    name: string;
+    unit: string;
+    order: number;
+    online: boolean;
+  }[] = [
+    {
+      group: 'Redovne računovodstvene usluge',
+      name: placeholder('naziv usluge 1, koji upisuje Veljko'),
+      unit: placeholder('jedinica mere'),
+      order: 10,
+      online: false,
+    },
+    {
+      group: 'Redovne računovodstvene usluge',
+      name: placeholder('naziv usluge 2, koji upisuje Veljko'),
+      unit: placeholder('jedinica mere'),
+      order: 20,
+      online: false,
+    },
+    {
+      group: 'Registracije i prijave',
+      name: placeholder('naziv usluge 3, koji upisuje Veljko'),
+      unit: placeholder('jedinica mere'),
+      order: 10,
+      online: true,
+    },
+    {
+      group: 'Registracije i prijave',
+      name: placeholder('naziv usluge 4, koji upisuje Veljko'),
+      unit: placeholder('jedinica mere'),
+      order: 20,
+      online: false,
+    },
+  ];
+
+  for (const row of rows) {
+    const group = ids.get(row.group);
+    if (!group) continue;
+    await upsert(
+      payload,
+      'servicePrices',
+      { name: { equals: row.name } },
+      {
+        name: row.name,
+        group,
+        order: row.order,
+        unit: row.unit,
+        online: row.online,
+        site: 'www',
+        // Not in the offer until Veljko has written the row and its price.
+        active: false,
+      },
+    );
+  }
 }
 
 /* -------------------------------------------------------------- testimonials */

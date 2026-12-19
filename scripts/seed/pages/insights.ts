@@ -7,6 +7,7 @@ import {
   form,
   heroBand,
   prose,
+  quietBanner,
   reportExample,
   stepLine,
   valueCards,
@@ -237,6 +238,11 @@ export const insightsPages: PageBuilder = () => [
             text: 'Da li imate dovoljno da platite ono što dospeva ove godine.',
           },
         ],
+      }),
+
+      quietBanner({
+        text: 'Izveštaji koji se naručuju pojedinačno imaju napisanu cenu.',
+        cta: { label: 'Dodatne usluge i cene', href: 'https://konfirs.com/cenovnik' },
       }),
 
       ctaPanel({

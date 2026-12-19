@@ -33,6 +33,7 @@ import { PeopleSection } from '@/components/sections/people-section';
 import { TeamSection } from '@/components/sections/team-section';
 import { HistoryLine } from '@/components/sections/history-line';
 import { CompanyFacts } from '@/components/sections/company-facts';
+import { ServicePrices } from '@/components/sections/service-prices';
 import { billingDetails } from '@/lib/commerce/billing';
 import { CONTACT_EMAIL } from '@/lib/people';
 import { PostList } from '@/components/sections/post-list';
@@ -547,6 +548,69 @@ async function RenderBlock({
           labels={{
             copy: (what: string) => t('about.copyValue', { what }),
             copied: t('about.copied'),
+          }}
+          anchor={anchor}
+          spacing={spacingOf(block)}
+        />
+      );
+    }
+
+    case 'servicePrices': {
+      // The rows live in their own collection, so the same block can stand
+      // on three hosts and each shows its own. Sorted in the database by
+      // the group's order and then the row's.
+      const groups = (
+        await listByCollection('servicePriceGroups', { site, locale, limit: 100, sort: 'order' })
+      ).docs as Record<string, unknown>[];
+      const rows = (
+        await listByCollection('servicePrices', { site, locale, limit: 500, sort: 'order' })
+      ).docs as Record<string, unknown>[];
+      const mine = rows.filter(
+        (row) =>
+          row.active !== false && (block.onlyThisSite === false || text(row.site) === String(site)),
+      );
+
+      const byGroup = groups
+        .map((group) => ({
+          title: text(group.title),
+          rows: mine
+            .filter((row) => String(asDoc(row.group)?.id ?? row.group) === String(group.id))
+            .map((row, position) => ({
+              id: idOf(row.id, position),
+              name: text(row.name),
+              group: text(group.title),
+              clientPrice: asText(row.clientPrice),
+              regularPrice: asText(row.regularPrice),
+              unit: asText(row.unit),
+              online: row.online === true,
+              explanation: asText(row.explanation),
+            })),
+        }))
+        .filter((group) => group.rows.length > 0);
+
+      return (
+        <ServicePrices
+          eyebrow={asText(block.eyebrow)}
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          notes={asArray(block.notes)
+            .map((entry) => asText(entry.text) ?? '')
+            .filter((one) => one !== '')}
+          groups={byGroup}
+          labels={{
+            service: t('servicePrices.service'),
+            clientPrice: t('servicePrices.clientPrice'),
+            regularPrice: t('servicePrices.regularPrice'),
+            unit: t('servicePrices.unit'),
+            online: t('servicePrices.online'),
+            onRequest: t('servicePrices.onRequest'),
+            notOffered: t('servicePrices.notOffered'),
+            more: t('servicePrices.more'),
+            explanations: t('servicePrices.explanations'),
+            search: t('servicePrices.search'),
+            searchPlaceholder: t('servicePrices.searchPlaceholder'),
+            all: t('servicePrices.all'),
+            empty: t('servicePrices.empty'),
           }}
           anchor={anchor}
           spacing={spacingOf(block)}

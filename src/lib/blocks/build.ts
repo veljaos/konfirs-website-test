@@ -582,3 +582,24 @@ export function companyFacts(input: {
 }): Block {
   return { blockType: 'companyFacts', ...input };
 }
+
+export function servicePricesBlock(input: {
+  eyebrow?: string;
+  heading: string;
+  intro?: string;
+  notes?: string[];
+  onlyThisSite?: boolean;
+  spacing?: 'normal' | 'tight' | 'loose';
+  anchor?: string;
+}): Block {
+  return {
+    blockType: 'servicePrices',
+    eyebrow: input.eyebrow,
+    heading: input.heading,
+    intro: input.intro,
+    notes: (input.notes ?? []).map((text) => ({ text })),
+    onlyThisSite: input.onlyThisSite ?? true,
+    spacing: input.spacing,
+    anchor: input.anchor,
+  };
+}
