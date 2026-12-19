@@ -4,7 +4,7 @@ import type { Locale } from '@/lib/i18n/locales';
 import type { SiteKey } from '@/lib/site';
 import { KINDS } from './documents';
 import { embedQuery, embeddingsConfigured } from './embed';
-import { search as lexical, sitesOf, type SearchHit } from './query';
+import { atMostTwoPerPage, search as lexical, sitesOf, type SearchHit } from './query';
 import { nearestPassages, vectorsReady } from './vectors';
 
 /**
@@ -161,7 +161,13 @@ export async function hybridSearch(
     });
   });
 
-  const hits = [...scores.values()].sort((one, two) => two.score - one.score).slice(0, limit);
+  // The same cap the lexical half applies: at most two rows from one page
+  // on the first screen, so a page with many passages, like the deadline
+  // calendar with a row per deadline, cannot fill it by itself.
+  const ranked = atMostTwoPerPage(
+    [...scores.values()].sort((one, two) => two.score - one.score),
+  ) as HybridHit[];
+  const hits = ranked.slice(0, limit);
 
   // The counts are the lexical half's facets where there are any, and the
   // merged list's own otherwise: the semantic half can add a kind the

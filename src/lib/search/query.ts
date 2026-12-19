@@ -148,7 +148,7 @@ async function pinnedFor(
  * page answers in more than one way; the rest go to the back rather than
  * away, so nothing is lost for somebody who scrolls.
  */
-function atMostTwoPerPage(hits: SearchHit[]): SearchHit[] {
+export function atMostTwoPerPage(hits: SearchHit[]): SearchHit[] {
   const seen = new Map<string, number>();
   const front: SearchHit[] = [];
   const back: SearchHit[] = [];
