@@ -531,6 +531,35 @@ the search answers with the list of calculators, which is not wrong. Going
 through the forty questions once, and saying what you would want each to
 answer with, is worth more than any amount of tuning.
 
+## 18. What round seven, part two, added to this list
+
+**The large line on each library card.** Admin → Kalkulatori and Admin →
+Dokumenti → „Kratko, krupno”. Two or three words that say what the thing
+answers: "Bruto → neto", "PDV prag". The seven calculators have one each,
+written here; every document has none, and a document whose field is empty
+shows its name instead, which is not wrong, only quieter. It is the first
+thing the eye lands on in a wall of cards, so it is worth your words.
+
+**What each Liro add-on does.** Admin → strana Cenovnik → Cenovnik →
+Dodaci → „Opis”. One sentence an add-on, and five are written here from
+what the modules do. If any of them promises more than the module does,
+that is a promise with your name on it.
+
+**The cover of a post.** Admin → Blog → Naslovna slika. Until a post has
+one, the card and the bento tile draw a cover from the post's category: a
+pattern, the category's own colour, and the category's name set large and
+quiet. It is a drawing rather than a missing picture, and it is not a
+photograph of anybody. A picture you upload replaces it.
+
+**Predaja knjigovodstvene kancelarije.** The page is at
+`/predaja-kancelarije` now and the old address redirects. The terms and
+the fee are still the `[PLACEHOLDER]` from round five, and the public page
+says they are given in writing on request. Everything else on it is
+written: what we take over, what the client gets, what we need from you,
+and five questions.
+
+---
+
 ---
 
 ## If you want to launch with less

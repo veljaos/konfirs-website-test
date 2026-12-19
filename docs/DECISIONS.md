@@ -1885,3 +1885,42 @@ not reappear in January.
 
 They are listed, with everything else that has a day, on "Vrednosti kroz
 vreme".
+
+## Round 7b
+
+**Any run of thirteen digits or more is masked, not exactly thirteen.**
+eUprava's qualified certificate writes the holder's name and then sixteen
+digits, the first thirteen of which are their JMBG, in the common name, and
+the same sixteen behind `CA:RS-` in the serial. A pattern that insisted on
+exactly thirteen matched neither. The verification page prints the given
+name and the surname as the certificate gives them, never the common name.
+
+**One date form: `19.12.2026.`** Serbian keeps the full stop after the
+year, because the year is an ordinal and the stop is part of the word;
+English drops it and nothing else. There is one formatter. The long form
+(`7. decembar 2026.`) is gone, and so is the spaced one: two forms is how
+a third appears on a page nobody has looked at. Month names survive only
+as the deadline calendar's column headings, where they are a heading
+rather than a date.
+
+**The data migrations run from a Payload migration.** They used to run only
+when somebody typed `pnpm migrate:data`, which is not part of a deploy, so
+a copy decision never reached a database that already existed. A migration
+file runs them all; each is safe to run twice. A data migration added after
+it needs a migration file of its own.
+
+**„Portfelj” is not a word accountants use about their own clients.** The
+page is Predaja knjigovodstvene kancelarije, at `/predaja-kancelarije`,
+with a permanent redirect from the old address.
+
+**Two card patterns for posts, one for the libraries.** A listing card for
+the blog index; a bento for the marketing pages, because three equal cards
+under a heading read as a list a visitor scrolls past. The libraries share
+one card with variants: calculators, documents and šifarnici use it. The
+Rečnik's A to Z index does not — two hundred cards is a wall, and a
+dictionary is read by its first letter. The compact Rečnik, a handful of
+terms on a marketing page, does.
+
+**No "Ispraznite polja" on a calculator.** Every field carries its own ×,
+which is where somebody changing one number looks. A button that empties
+all of them answers a case that does not happen.
