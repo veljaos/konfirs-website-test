@@ -58,10 +58,19 @@ const party = {
   city: 'Beograd',
 };
 
+/**
+ * Today, as a calendar day in Serbia.
+ *
+ * SEF refuses an invoice whose issue date is not its own today
+ * (`IssueDateCannotBeDifferentFromTodays`), so the day cannot be written
+ * out here: a date typed in on the day the script was written works once.
+ */
+const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date());
+
 const common = {
-  issueDate: '2026-12-18',
-  supplyDate: '2026-12-18',
-  dueDate: '2026-12-18',
+  issueDate: DAY,
+  supplyDate: DAY,
+  dueDate: DAY,
   seller: party,
   buyer: { ...party },
   reference: '97 162026000001',
@@ -102,7 +111,7 @@ const final: UblInvoice = {
   number: fNumber,
   type: INVOICE_TYPE.final,
   prepaidPara: 2_880_000,
-  closes: { number: aNumber, issueDate: '2026-12-18', netPara: 2_400_000, vatPara: 480_000 },
+  closes: { number: aNumber, issueDate: DAY, netPara: 2_400_000, vatPara: 480_000 },
 };
 const first = await post(
   `sales-invoice/ubl?requestId=${encodeURIComponent(fNumber)}&sendToCir=No`,
