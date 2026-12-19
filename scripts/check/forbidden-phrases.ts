@@ -29,6 +29,10 @@ export const RETIRED: Retired[] = [
   { phrase: 'Vi ne zovete', why: 'R6: we no longer talk about who calls whom.' },
   { phrase: 'Bez poziva', why: 'R6: the same.' },
   { phrase: 'Bez telefona', why: 'R6: the same.' },
+  {
+    phrase: 'Telefon ne objavljujemo',
+    why: 'R6: another wording of the same, written into O nama in round 7c and taken out again.',
+  },
   { phrase: 'ne zovemo', why: 'R6: the same.' },
   {
     phrase: 'portfelj',

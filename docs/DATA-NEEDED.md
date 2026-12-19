@@ -560,6 +560,76 @@ and five questions.
 
 ---
 
+## 19. What round seven, part three, added to this list
+
+**The people on O nama.** Admin → strana „O nama” → blok „Tim”. The three
+of you are written in with your titles and what each title means: Veljko
+Stanojević, Ljiljana Odžić and Smilja Orlović. Two things are open. The
+**photographs**: upload one and it appears, and until then the card shows
+two initials in a quiet frame. No stock photograph is ever used and no
+face is generated. And the **two sentences about each person**, which only
+each person can write. Mine say nothing yet.
+
+**The history on O nama.** Admin → strana „O nama” → blok „Istorijat”.
+The years, what happened in each, and two sentences. Nothing is seeded,
+because inventing a company's history is the one thing a placeholder
+cannot stand in for.
+
+**The activity code.** Admin → Podešavanja → Naplata → „Šifra delatnosti”.
+It goes on O nama beside the PIB and the matični broj. Everything else in
+that block is in: Konfirs d.o.o. Beograd, Timočka 22, 11118 Beograd,
+PIB 114457216, matični broj 22026429, Erste 340-0001000152520-11 and
+office@konfirs.com, each with a button that copies it.
+
+**Cenovnik dodatnih usluga.** Admin → Cenovnik usluga, and the groups in
+Grupe u cenovniku. Two groups and four rows are seeded as examples and are
+**not active**, so the page shows nothing yet. Each row has a name, a
+client price, a regular price, a unit, whether it can be done entirely
+online, and an optional longer explanation. An empty price reads "Na upit";
+a "/" reads "nije dostupno". The header note above the table is a
+placeholder: write what the prices include, and whether PDV is in them.
+
+**Opšta pravila poslovanja.** `/pravno/opsta-pravila-poslovanja` exists,
+with its headings, and is **a draft**: the admin refuses to publish it
+while any section is still a placeholder. The cancellation rules are
+written, from round two. The rest is yours: what the rules cover, how a
+contract comes about, how billing works, and the limits of liability.
+
+**Vodič za strance.** `/za-strance`, also a draft and held the same way.
+The institutions and their official addresses are real and written. The
+eight sections are yours, and the rule on that page is stricter than
+anywhere else: nothing may say more than the official source says. When
+you publish it, say so, and the link to it goes on the services page.
+
+**The Rečnik, from now on.** Every term has a definition of two to four
+plain sentences, the other names it is looked for under, where it appears,
+what it is related to, the day it applies from where that matters, and the
+legal basis. A new term is created as a draft, whoever creates it. Three
+terms are seeded as drafts for you to read: **Bilans stanja**, **Završni
+račun** and **PPP-PD**. Publish them and the search finds them; until then
+the eval reports the questions about them as "strana nije objavljena"
+rather than as misses.
+
+**kPDV.** Admin → Programi → kPDV, unpublished, with no files. Two
+sentences about what it does, and what is needed to run it. The form it
+replaces, POPDV, is abolished from 01.01.2027 and is out of the site
+entirely.
+
+**Pitanja na koja odgovara.** Admin → any text → „Pretraga i veze”. The
+keywords are filled in from the synonym list; the questions are not, and
+deliberately. Copying the eval's own questions into the pages they expect
+would make the search score look good and measure nothing. Three questions
+a text, written the way somebody would ask them, is the single cheapest
+thing that improves the search, and only you can write them.
+
+**The search target is still not met, and Ctrl+K stays off.** Hybrid is at
+71.6 % hit@3 against a target of 90 %, lexical alone at 61.5 % against 80 %.
+What is left is mostly vocabulary: a reader asks about "obračun zarade" and
+the page is called "Neto i bruto", asks about "minimalna osnovica" and
+nothing on the site names it. The twenty worst are in the report.
+
+---
+
 ---
 
 ## If you want to launch with less

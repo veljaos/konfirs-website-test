@@ -95,6 +95,7 @@ export async function search(
     answer.hits = [pinned, ...answer.hits.filter((hit) => hit.path !== pinned.path)];
   }
 
+  answer.hits = atMostTwoPerPage(answer.hits);
   return answer;
 }
 
@@ -135,6 +136,30 @@ async function pinnedFor(
     };
   }
   return null;
+}
+
+/**
+ * At most two results from the same page on the first screen.
+ *
+ * Round 7c made every deadline its own row, which is right: "kada se
+ * predaje PPP-PD" is a question about one deadline and not about the
+ * calendar. The cost is that a search for the calendar itself came back as
+ * four rows with four titles and one address. Two is enough to show that a
+ * page answers in more than one way; the rest go to the back rather than
+ * away, so nothing is lost for somebody who scrolls.
+ */
+function atMostTwoPerPage(hits: SearchHit[]): SearchHit[] {
+  const seen = new Map<string, number>();
+  const front: SearchHit[] = [];
+  const back: SearchHit[] = [];
+
+  for (const hit of hits) {
+    const page = hit.path.split('#')[0] ?? hit.path;
+    const count = (seen.get(page) ?? 0) + 1;
+    seen.set(page, count);
+    (count <= 2 ? front : back).push(hit);
+  }
+  return [...front, ...back];
 }
 
 /** A code with every space and hyphen taken out, for comparing one to another. */

@@ -232,8 +232,18 @@ async function main(): Promise<void> {
   const waiting = all.filter((one) => !one.expect.some((where) => live.has(wanted(where))));
   const questions = all.filter((one) => one.expect.some((where) => live.has(wanted(where))));
 
+  /*
+   * Which forms of a question are worth asking in this language.
+   *
+   * Cyrillic is one of the six because a Serbian reader types either
+   * script. Transliterating an English sentence into Cyrillic is not a
+   * thing anybody does, and scoring it dragged the English average down by
+   * a sixth for no reason anyone could act on.
+   */
+  const forms = VARIANTS.filter((one) => !(english && one === 'cirilica'));
+
   console.log(`  Skup: ${english ? 'engleski' : 'srpski'}, jezik ${locale}`);
-  console.log(`  Pitanja: ${String(questions.length)}, puta ${String(VARIANTS.length)} oblika`);
+  console.log(`  Pitanja: ${String(questions.length)}, puta ${String(forms.length)} oblika`);
   if (waiting.length) {
     console.log(`  Van ocene, strana nije objavljena: ${String(waiting.length)}`);
   }
@@ -242,7 +252,7 @@ async function main(): Promise<void> {
   const words = new Map<Variant, Score>();
   const meaning = new Map<Variant, Score>();
   const both = new Map<Variant, Score>();
-  for (const variant of VARIANTS) {
+  for (const variant of forms) {
     words.set(variant, blank());
     meaning.set(variant, blank());
     both.set(variant, blank());
@@ -264,9 +274,9 @@ async function main(): Promise<void> {
   const latencies: number[] = [];
 
   for (const question of questions) {
-    const forms = variantsOf(question.ask);
-    for (const variant of VARIANTS) {
-      const ask = forms[variant];
+    const asked = variantsOf(question.ask);
+    for (const variant of forms) {
+      const ask = asked[variant];
 
       const at = Date.now();
       const lex = await lexical(payload, ask, { site, locale, limit: AT, suggest: false });
@@ -314,7 +324,7 @@ async function main(): Promise<void> {
     console.log(`  ${name}`);
     console.log(`  ${HEAD}`);
     console.log(`  ${row('ukupno', total(scores))}`);
-    for (const variant of VARIANTS) {
+    for (const variant of forms) {
       console.log(`  ${row(`  ${variant}`, scores.get(variant) as Score)}`);
     }
     console.log('');

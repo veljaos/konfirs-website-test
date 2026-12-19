@@ -70,10 +70,23 @@ export default defineConfig({
       testIgnore: /\.member\.spec\.ts$/,
       use: browser,
     },
+    /*
+     * The member project runs one test at a time. `pnpm e2e` is two
+     * commands for that reason, and CI runs the same two.
+     *
+     * These tests buy the same sample training as the same person, which
+     * is what a reader does, and the Akademija reuses an unpaid pro forma
+     * rather than making a second one. Run two at once and they race over
+     * the one order: one sets two seats, the other one seat, and whichever
+     * reads it second fails on a number the other wrote. Serial is not a
+     * workaround here: a purchase is a sequence, and the alternative is a
+     * third sample training that exists only to keep a test company.
+     */
     {
       name: 'member',
       testMatch: /\.member\.spec\.ts$/,
       dependencies: ['setup'],
+      fullyParallel: false,
       use: { ...browser, storageState: SESSION_FILE },
     },
   ],

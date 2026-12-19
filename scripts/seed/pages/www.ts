@@ -1862,7 +1862,7 @@ export const wwwPages: PageBuilder = (refs) => [
         heading: 'Podaci o firmi, javno.',
         intro:
           'Isti podaci koje nosi i predračun, pročitani sa istog mesta. Svaki broj kopirate jednim dodirom.',
-        note: 'Telefon ne objavljujemo. Pišite nam i odgovor stiže pisano, radnim danom u roku od 24 sata.',
+        note: 'Isti podaci stoje na svakom predračunu i računu koji dobijete.',
       }),
       valueCards({
         eyebrow: 'Kako radimo',

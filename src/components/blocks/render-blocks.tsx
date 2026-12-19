@@ -7,7 +7,7 @@ import { BalanceHero } from '@/components/media/balance-hero';
 import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
-import { publicBlock, publicText } from '@/lib/blocks/placeholders';
+import { PLACEHOLDER_MARK, publicBlock, publicText } from '@/lib/blocks/placeholders';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
 import { CaseStudyList } from '@/components/sections/case-study-list';
@@ -109,7 +109,22 @@ async function RenderBlock({
   // Copy the seed wrote to fill a page is marked, and the mark is a rule:
   // a visitor never reads it, the preview always does. See lib/blocks.
   const { isEnabled: preview } = await draftMode();
-  const cleaned = publicBlock(stored, preview);
+  /*
+   * A person is not a row that disappears.
+   *
+   * The general rule drops any row of an array that still holds a marked
+   * field, which is right for a price or a feature: a row with an unwritten
+   * price says nothing. It is wrong for a person. Round 7c put three names
+   * and three titles on O nama, with the two sentences about each of them
+   * still Veljko's to write, and the general rule took all three off the
+   * page: the names were written, and nobody could read them. So the team
+   * block is cleaned field by field instead, and a card with no biography
+   * is a card with a name, a title and what the title means.
+   */
+  const cleaned =
+    stored.blockType === 'teamSection' && !preview
+      ? teamWithoutUnwrittenLines(stored)
+      : publicBlock(stored, preview);
   // Copy that needs the demo is kept out of a visitor's way the same, and
   // for the same reason, as copy that is still a placeholder. The preview
   // shows both marks, because that screen is where the gaps belong.
@@ -1124,6 +1139,37 @@ async function RenderBlock({
 function spacingOf(block: Record<string, unknown>): 'normal' | 'tight' | 'loose' | null {
   const value = block.spacing;
   return value === 'tight' || value === 'loose' || value === 'normal' ? value : null;
+}
+
+/**
+ * The team block with the unwritten lines taken out, and nobody taken out.
+ *
+ * Only the fields are cleaned: a name, a title and a membership number
+ * stay, a biography or an explanation that is still a placeholder goes.
+ * A person with nothing written at all would be an empty card, so one is
+ * dropped only when their own name is still a placeholder.
+ */
+function teamWithoutUnwrittenLines(block: Block): Block {
+  const people = Array.isArray(block.people) ? (block.people as Row[]) : [];
+  const kept = people
+    .filter((one) => !String(one.name ?? '').includes(PLACEHOLDER_MARK))
+    .map((one) => {
+      const out: Row = {};
+      for (const [key, value] of Object.entries(one)) {
+        if (typeof value === 'string' && value.includes(PLACEHOLDER_MARK)) continue;
+        out[key] = value;
+      }
+      return out;
+    });
+
+  const out: Row = {};
+  for (const [key, value] of Object.entries(block)) {
+    if (key === 'people') continue;
+    if (typeof value === 'string' && value.includes(PLACEHOLDER_MARK)) continue;
+    out[key] = value;
+  }
+  out.people = kept;
+  return out as Block;
 }
 
 function asText(value: unknown): string | null {
