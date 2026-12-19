@@ -408,8 +408,8 @@
       "expect": "/konsalting/dijagnostika"
     },
     {
-      "ask": "Predajem portfelj klijenata, kako to radite?",
-      "expect": "/predaja-portfelja"
+      "ask": "Predajem svoju knjigovodstvenu kancelariju, kako to radite?",
+      "expect": "/predaja-kancelarije"
     },
     {
       "ask": "Petak pitanja",

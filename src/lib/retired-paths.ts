@@ -18,6 +18,9 @@ export const RETIRED_PATHS: Record<string, string> = {
   // them. The post, the Baza znanja entry and the question all go to it.
   '/blog/test-samostalnosti-sta-gledati-pre-potpisa': '/kalkulatori/test-samostalnosti',
   '/baza-znanja/test-samostalnosti-u-praksi': '/kalkulatori/test-samostalnosti',
+  // Round 7b: accountants do not call their clients a portfolio. The page
+  // is the same page, under the name the trade uses.
+  '/predaja-portfelja': '/predaja-kancelarije',
 };
 
 /** Where a retired address goes, or null when the address is not retired. */

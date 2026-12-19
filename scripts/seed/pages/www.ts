@@ -1083,7 +1083,7 @@ export const wwwPages: PageBuilder = (refs) => [
             text: 'Mišljenja i rešenja, sa objašnjenjem šta menjaju u praksi.',
           },
         ],
-        note: 'Kursevi i obuke idu na Konfirs akademiju, kada bude spremna.',
+        note: 'Kursevi, obuke i seminari su na Konfirs Akademiji.',
       }),
       postList({
         heading: 'Najnovije sa bloga',
@@ -1345,8 +1345,12 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
-    slug: 'predaja-portfelja',
-    title: 'Predaja portfelja',
+    // The word „portfelj” is not one accountants use about their own
+    // clients, and a page that opens with it reads as though it were
+    // written by somebody outside the trade. It is an office, and those are
+    // clients. The old address answers with a permanent redirect.
+    slug: 'predaja-kancelarije',
+    title: 'Predaja knjigovodstvene kancelarije',
     seo: {
       description:
         'Za knjigovođe koji se povlače: predaja klijenata uz zadržavanje odnosa i uz pisani dogovor.',
@@ -1355,8 +1359,31 @@ export const wwwPages: PageBuilder = (refs) => [
       heroBand({
         label: 'Za knjigovođe',
         heading: 'Predaja knjigovodstvene kancelarije, bez prekida za Vaše klijente.',
-        lead: 'Ako se povlačite iz posla, klijenti ne moraju da ostanu bez knjigovođe preko noći. Preuzimamo portfelj uz prelazni period i uz Vaše uslove.',
+        lead: 'Ako se povlačite iz posla, Vaši klijenti ne moraju da ostanu bez knjigovođe preko noći. Preuzimamo kancelariju uz prelazni period i uz Vaše uslove.',
         primaryCta: { label: 'Pišite nam', href: '/kontakt' },
+      }),
+      factorList({
+        eyebrow: 'Šta preuzimamo',
+        heading: 'Ovo prelazi na nas, i ništa od toga ne pada na klijenta.',
+        listHeading: 'Preuzimamo',
+        items: [
+          {
+            title: 'Klijente, sa njihovim odnosom',
+            text: 'Svaki klijent zadržava jednog računovođu koji ga vodi i koji odgovara pisano. Niko ne ulazi u red i ne objašnjava svoju firmu ispočetka.',
+          },
+          {
+            title: 'Knjige i dokumentaciju',
+            text: 'Glavnu knjigu, analitike, osnovna sredstva, zarade i poreske evidencije. Stanja proveravamo pre nego što ih preuzmemo i svaki nalaz Vam javimo pisano.',
+          },
+          {
+            title: 'Rokove i prijave',
+            text: 'Od dana preuzimanja rokove vodimo mi. Nijedna prijava ne čeka na to da se dogovor završi.',
+          },
+          {
+            title: 'Pristupe i ovlašćenja',
+            text: 'Portal Poreske uprave, SEF, banke i ostalo, po klijentu, onim redosledom koji ste odobrili.',
+          },
+        ],
       }),
       valueCards({
         heading: 'Kako to radimo',
@@ -1414,17 +1441,91 @@ export const wwwPages: PageBuilder = (refs) => [
             weDo: 'Vodimo rokove i prijave, a Vas pitamo samo ono što se iz dokumentacije ne vidi. Posle prelaznog perioda prestajete da budete potrebni.',
           },
         ],
-        cost: 'Naknadu za predaju portfelja dogovaramo pisano, po ponudi, i ona zavisi od broja klijenata i dužine prelaznog perioda. Klijentima se ništa ne naplaćuje za prelazak.',
+        cost: 'Naknadu za predaju kancelarije dogovaramo pisano, po ponudi, i ona zavisi od broja klijenata i dužine prelaznog perioda. Klijentima se ništa ne naplaćuje za prelazak.',
+      }),
+      valueCards({
+        eyebrow: 'Šta klijent dobija',
+        heading: 'Klijent ne gubi ništa, i dobija ono što dosad nije imao.',
+        columns: '3',
+        spacing: 'tight',
+        items: [
+          {
+            title: 'Svog računovođu',
+            text: 'Jedna osoba koja vodi njegovu firmu i odgovara pisano, radnim danom u roku od 24 sata.',
+          },
+          {
+            title: 'Svoje knjige, u aplikaciji',
+            text: 'Fakture, izvode, zarade i rokove vidi u Liro Business Apps, bez traženja i bez čekanja.',
+          },
+          {
+            title: 'Pravo da ode',
+            text: 'Ako ne želi da pređe, dobija svoju dokumentaciju i ide gde hoće. To stoji u pismu koje potpisujete.',
+          },
+        ],
+      }),
+      stepLine({
+        eyebrow: 'Šta nam treba od Vas',
+        heading: 'Četiri stvari, i nijedna nije hitna.',
+        spacing: 'tight',
+        items: [
+          {
+            title: 'Spisak klijenata',
+            text: 'Oblik, delatnost i obim dokumentacije mesečno. Bez imena, ako tako želite na početku.',
+          },
+          {
+            title: 'Datum kada se povlačite',
+            text: 'Po njemu računamo prelazni period unazad.',
+          },
+          {
+            title: 'Potpis na pismo klijentima',
+            text: 'Nijedan klijent nije kontaktiran pre toga.',
+          },
+          {
+            title: 'Dokumentacija i pristupi',
+            text: 'Po dogovorenom redosledu, klijent po klijent, ne sve odjednom.',
+          },
+        ],
       }),
       prose({
         heading: 'Uslovi',
         paragraphs: [
-          'Uslove i naknadu za predaju portfelja dajemo pisano, na zahtev. Tako stoje na papiru pre nego što se bilo šta dogovori, i tako ih možete pokazati nekome kome verujete.',
+          'Uslove i naknadu za predaju kancelarije dajemo pisano, na zahtev. Tako stoje na papiru pre nego što se bilo šta dogovori, i tako ih možete pokazati nekome kome verujete.',
           placeholder(
-            'Tačni uslovi i naknada za predaju portfelja, koje Veljko potvrđuje pre nego što se upišu umesto ove rečenice.',
+            'Tačni uslovi i naknada za predaju kancelarije, koje Veljko potvrđuje pre nego što se upišu umesto ove rečenice.',
           ),
         ],
         variant: 'callout',
+      }),
+      faq({
+        heading: 'Česta pitanja',
+        spacing: 'tight',
+        items: [
+          {
+            question: 'Da li moji klijenti moraju da pređu?',
+            answer:
+              'Ne. Klijent odlučuje sam. Ako ne želi, dobija svoju dokumentaciju uredno i bez naknade, i nastavlja sa kim hoće.',
+          },
+          {
+            question: 'Koliko traje prelazni period?',
+            answer:
+              'Onoliko koliko se dogovorimo, i upisuje se u ugovor. U praksi je to nekoliko nedelja do nekoliko meseci, zavisno od broja klijenata i od toga koliko toga se iz dokumentacije ne vidi.',
+          },
+          {
+            question: 'Šta ako neki klijent ima zaostatak u knjigama?',
+            answer:
+              'Zatečeno stanje proveravamo pre preuzimanja i nalaz Vam dajemo pisano. Zaostatak nije prepreka, ali se zna ko ga sređuje i po kojoj ceni, pre nego što se počne.',
+          },
+          {
+            question: 'Da li klijenti plaćaju više posle prelaska?',
+            answer:
+              'Cenu za svakog klijenta određujemo posle upitnika, kao i za svaku drugu firmu. Za sam prelazak se klijentu ne naplaćuje ništa.',
+          },
+          {
+            question: 'Ostajem li ja u kontaktu sa klijentima?',
+            answer:
+              'Koliko je dogovoreno. U prelaznom periodu pitamo Vas samo ono što se iz dokumentacije ne vidi, a posle toga prestajete da budete potrebni.',
+          },
+        ],
       }),
       ctaPanel({
         heading: 'Razgovor počinje pisanim pitanjem',

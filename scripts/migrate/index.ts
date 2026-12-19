@@ -8,6 +8,8 @@ import { touchDemo } from './touch-demo';
 import { roundSevenCopy } from './round-seven-copy';
 import { roundSixCopy } from './round-six-copy';
 import { remaskSignerNames } from './remask-signer-names';
+import { officeNotPortfolio } from './office-not-portfolio';
+import { roundSevenBCopy } from './round-seven-b-copy';
 
 /**
  * One-time data migrations.
@@ -27,6 +29,16 @@ export interface DataMigration {
 }
 
 export const MIGRATIONS: DataMigration[] = [
+  {
+    name: 'round-seven-b-copy',
+    what: 'Rečenice koje je sedma runda, drugi deo, zamenila.',
+    run: roundSevenBCopy,
+  },
+  {
+    name: 'office-not-portfolio',
+    what: 'Predaja portfelja postaje Predaja knjigovodstvene kancelarije.',
+    run: officeNotPortfolio,
+  },
   {
     name: 'remask-signer-names',
     what: 'Brojevi sa sertifikata za potpis se maskiraju ponovo, širom maskom.',

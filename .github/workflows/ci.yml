@@ -59,6 +59,76 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
 
+  # A database that was seeded a round ago, brought up to today.
+  #
+  # The seed only ever creates, which is right: it must not overwrite what
+  # Veljko has written. The consequence is that every sentence we have
+  # changed or retired since a database was first seeded is still in it, and
+  # nothing in a fresh-database test can see that. So this takes a real
+  # round-five checkout, seeds from it, migrates that database to HEAD, and
+  # reads it for every phrase we have retired.
+  old-database:
+    name: A round-five database, migrated to today
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: konfirs
+          POSTGRES_PASSWORD: konfirs
+          POSTGRES_DB: konfirs
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U konfirs -d konfirs"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URI: postgres://konfirs:konfirs@127.0.0.1:5432/konfirs
+      PAYLOAD_SECRET: ci-secret-not-a-real-one
+      NEXT_PUBLIC_ROOT_DOMAIN: konfirs.localhost
+      AKADEMIJA_NUMBER_KEY: ci-number-key-not-a-real-one
+      TZ: Europe/Belgrade
+      # The last commit of round five. The database this job builds is the
+      # one a person would have had on that day.
+      ROUND_FIVE: 37b0745^
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Prepare the database
+        run: |
+          psql "$DATABASE_URI" -c 'CREATE EXTENSION IF NOT EXISTS vector;'
+          psql "$DATABASE_URI" -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+          psql "$DATABASE_URI" -c 'CREATE EXTENSION IF NOT EXISTS unaccent;'
+
+      # The old checkout runs with today's node_modules: between that commit
+      # and this one the lockfile has not moved, so the only difference is
+      # the source.
+      - name: Seed as round five seeded
+        run: |
+          git worktree add -f --detach ../round-five "$ROUND_FIVE"
+          ln -s "$PWD/node_modules" ../round-five/node_modules
+          cd ../round-five
+          npx payload migrate
+          npx payload run scripts/seed/index.ts --production
+        env:
+          NODE_ENV: production
+          SEED_ADMIN_PASSWORD: ci-not-a-real-password
+
+      - name: Bring it up to today
+        run: pnpm migrate
+        env:
+          NODE_ENV: production
+
+      - name: Nothing we retired is left in it
+        run: pnpm check:phrases
+
   e2e:
     name: Build and walk the site
     runs-on: ubuntu-latest

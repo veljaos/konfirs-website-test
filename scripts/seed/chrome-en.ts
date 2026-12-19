@@ -52,7 +52,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
           { label: 'Starting a company', href: '/osnivanje-firme' },
           { label: 'Consulting', href: '/konsalting' },
           { label: 'Moving to us', href: '/prelazak' },
-          { label: 'Handing over a portfolio', href: '/predaja-portfelja' },
+          { label: 'Handing over a practice', href: '/predaja-kancelarije' },
         ],
       },
       {

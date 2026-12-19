@@ -39,6 +39,7 @@
     "proctor:assets": "node scripts/proctor-assets.mjs",
     "prebuild": "node scripts/proctor-assets.mjs",
     "seed:keeps": "payload run scripts/seed-keeps.ts --",
+    "check:phrases": "tsx scripts/check/forbidden-phrases.ts",
     "badge:key": "node scripts/badge-key.mjs",
     "sef:demo": "tsx scripts/sef-demo-journey.ts"
   },

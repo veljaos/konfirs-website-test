@@ -72,17 +72,27 @@ export function ValueCards({
         />
         <Action cta={cta} variant="link" />
       </div>
-      <InView className={cn('motion-section grid gap-5', grid)}>
+      {/* Room inside the cards, not only between the sections.
+          Veljko's note on Znanje in round 7b was that it reads tight, and
+          what was tight was the inside: six-pixel-short padding, a five
+          gap, and a title sitting on its text. Four narrow cards need more
+          of both than two wide ones, so the padding follows the count. */}
+      <InView className={cn('motion-section grid gap-6 lg:gap-8', grid)}>
         {items.map((item, index) => (
           <Card
             key={String(item.id ?? `${item.title}-${index}`)}
             as="article"
             size="lg"
-            padding="md"
+            padding={columns === '4' ? 'md' : 'lg'}
             className="flex flex-col overflow-hidden"
           >
             {item.asset || item.picture ? (
-              <div className="bg-surface-sunken border-border -m-6 mb-6 flex h-[150px] items-center justify-center overflow-hidden border-b p-6">
+              <div
+                className={cn(
+                  'bg-surface-sunken border-border mb-6 flex h-[150px] items-center justify-center overflow-hidden border-b',
+                  columns === '4' ? '-m-6 p-6' : '-m-8 p-8',
+                )}
+              >
                 <Asset code={item.asset ?? ''} media={item.picture} alt="" />
               </div>
             ) : null}
