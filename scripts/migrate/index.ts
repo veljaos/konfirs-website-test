@@ -30,11 +30,6 @@ export interface DataMigration {
 
 export const MIGRATIONS: DataMigration[] = [
   {
-    name: 'round-seven-b-copy',
-    what: 'Rečenice koje je sedma runda, drugi deo, zamenila.',
-    run: roundSevenBCopy,
-  },
-  {
     name: 'office-not-portfolio',
     what: 'Predaja portfelja postaje Predaja knjigovodstvene kancelarije.',
     run: officeNotPortfolio,
@@ -83,5 +78,13 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'touch-demo',
     what: '„Vi dodirnete dva puta” postaje demonstracija, a cenovnik dobija podešavanje paketa.',
     run: touchDemo,
+  },
+  // Last, because it fills in fields on rows the migrations above create:
+  // the independence test is made by `independence-test`, and a migration
+  // that ran before it had nothing to fill in.
+  {
+    name: 'round-seven-b-copy',
+    what: 'Rečenice koje je sedma runda, drugi deo, zamenila.',
+    run: roundSevenBCopy,
   },
 ];

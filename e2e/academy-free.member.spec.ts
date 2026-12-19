@@ -155,6 +155,11 @@ test('a free training: from the catalogue to a document in the signing queue', a
   // is made because the learner asked for one, drawn by Liro Folio, and it
   // joins the same queue.
   await page.goto(academy('/nalog/obuke'));
+  // The page before its contents are counted. It streams, and React holds
+  // streamed content in a `display: none` box until it swaps it in: a
+  // `count()` run the moment the document has parsed answers zero, the
+  // button is never pressed and the document is never asked for.
+  await expect(page.getByRole('heading', { name: 'Završene' })).toBeVisible();
   // This training's own row, not the first one on the page: when the paid
   // journey has run too there are two finished trainings here, and `.first()`
   // asked for the other one's Potvrda.
@@ -223,9 +228,29 @@ test('a free training: from the catalogue to a document in the signing queue', a
 
   await page.goto(academy(`/provera/${String(certificate?.number)}`));
   await expect(page.getByText('Potpisao')).toBeVisible();
-  const html = await page.content();
-  expect(html).not.toMatch(/\d{13,}/);
-  expect(html).not.toContain('0101990710123');
+  // What a reader sees, for the shape of the number.
+  //
+  // The page prints the document's SHA-256, and a sixty-four character hex
+  // string has a run of twenty digits in it often enough; that is not a
+  // personal number, so the hashes come out before the shape is looked
+  // for. The number itself is searched for in the whole page, payload
+  // included, because that is where a leak would hide.
+  const read = (await page.locator('body').innerText()).replace(/\b[0-9a-f]{64}\b/gi, ' ');
+  expect(read).not.toMatch(/\d{13,}/);
+  expect(await page.content()).not.toContain('0101990710123');
   // The name is still there: an employer has a right to know who signed.
   await expect(page.getByText('ПЕТАР ПЕТРОВИЋ', { exact: false }).first()).toBeVisible();
+
+  // And the document goes back into the queue it was in. Signing it here is
+  // a stand-in for a card nobody has in a test machine; leaving it signed
+  // would mean the next run finds an issued Sertifikat where it expects one
+  // waiting, and fails on its own leftovers.
+  await api(page, `/certificates/${String(certificate?.id)}`, {
+    method: 'PATCH',
+    data: {
+      versions: certificate?.versions ?? [],
+      status: 'queued',
+      issuedAt: null,
+    },
+  });
 });

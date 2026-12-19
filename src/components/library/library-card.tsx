@@ -49,7 +49,19 @@ export function LibraryCard({
   open: string;
   className?: string;
 }) {
+  /*
+   * The band's colour.
+   *
+   * With a category it is that category's own, derived from its name the
+   * same way the blog's drawn covers are, so one category is the same
+   * colour wherever it appears. Without one it is the host's accent rather
+   * than a colour derived from nothing: a wall of cards in a blue nobody
+   * chose, on a green site, is worse than a wall of cards in the green.
+   */
+  const named = Boolean(category?.trim());
   const hue = categoryHue(category);
+  const band = named ? `hsl(${String(hue)} 55% 55%)` : 'var(--accent)';
+  const leadColour = named ? `hsl(${String(hue)} 45% 32%)` : 'var(--accent-text)';
 
   return (
     <li className={cn('flex', className)}>
@@ -57,16 +69,12 @@ export function LibraryCard({
         {/* The category, as a colour rather than as a word on a chip: the
             word is under the title where it is read, this is what makes a
             wall of cards readable at a glance. */}
-        <span
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-1"
-          style={{ background: `hsl(${String(hue)} 55% 55%)` }}
-        />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: band }} />
 
         <div className="flex flex-1 flex-col p-6 pt-7">
           <p
             className="font-heading text-ink text-2xl leading-tight font-semibold tracking-tight"
-            style={{ color: `hsl(${String(hue)} 45% 32%)` }}
+            style={{ color: leadColour }}
           >
             {lead}
           </p>

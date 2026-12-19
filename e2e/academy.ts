@@ -90,10 +90,15 @@ export async function finishEveryLesson(page: Page, slug: string): Promise<void>
 
   for (const path of links) {
     await page.goto(academy(path));
-    // The bar first. The lesson page streams and the bar is the last thing
-    // in it, so counting buttons the moment the document has parsed finds
-    // none: the run walked through three lessons and marked one.
-    await page.locator('[data-lesson-bar]').first().waitFor({ state: 'attached' });
+    // The bar first, and visible rather than merely attached.
+    //
+    // The lesson page streams, and the bar is the last thing in it. React
+    // puts streamed content into the document inside a `display: none`
+    // holder and swaps it in afterwards, so there is a moment when the bar
+    // is in the DOM, its button is in the DOM, and neither is in the
+    // accessibility tree: `getByRole` finds nothing and the run walks
+    // through three lessons marking none.
+    await page.locator('[data-lesson-bar]').first().waitFor({ state: 'visible' });
     const mark = page.getByRole('button', { name: 'Označite kao završeno' });
     if (await mark.count()) {
       // Wait for the server's answer, not for the word on the button.
