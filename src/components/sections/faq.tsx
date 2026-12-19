@@ -38,19 +38,22 @@ export function Faq({
   spacing,
 }: FaqProps) {
   return (
-    <Section anchor={anchor} spacing={spacing ?? 'normal'}>
+    <Section anchor={anchor} spacing={spacing ?? 'tight'}>
       {/*
-       * Two columns from `lg`: the heading and the intro on the left, the
-       * questions on the right. It used to be one column of `measure` width
-       * under a heading, which on a desktop left the right half of the
-       * screen empty on www, the Akademija and Liro alike. Below `lg` it is
-       * one column, which is the same thing a phone always showed.
+       * One column, centred, about 760 px wide.
+       *
+       * Round seven put the heading in a left column and the questions in a
+       * right one, which filled the screen and made every question a short
+       * line in a narrow strip. Veljko's answer in 7b: a centred column,
+       * the questions at a comfortable measure, less air around the block
+       * and more between the questions themselves. A list of questions is
+       * read, not scanned, and reading wants one column.
        */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+      <div className="mx-auto flex w-full max-w-[47.5rem] flex-col gap-8">
         <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
         <div>
           {variant === 'plain' ? (
-            <dl className="flex max-w-[48rem] flex-col gap-8">
+            <dl className="flex flex-col gap-10">
               {items.map((item, index) => (
                 <div key={`${String(index)}-${item.question}`}>
                   <dt className="text-lg font-medium">{item.question}</dt>
@@ -62,7 +65,7 @@ export function Faq({
               ))}
             </dl>
           ) : (
-            <Accordion type="single" collapsible className="border-border max-w-[48rem] border-t">
+            <Accordion type="single" collapsible className="border-border border-t">
               {items.map((item, index) => (
                 <AccordionItem key={`item-${String(index)}`} value={`item-${String(index)}`}>
                   <AccordionTrigger>{item.question}</AccordionTrigger>

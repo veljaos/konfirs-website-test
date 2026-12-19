@@ -1,3 +1,4 @@
+import { LibraryCard } from '@/components/library/library-card';
 import { Section, SectionHeading } from './section';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
@@ -16,6 +17,8 @@ export interface GlossaryListProps {
   intro?: string | null;
   entries: GlossaryEntry[];
   locale: Locale;
+  /** "Otvorite", on the card. */
+  openLabel?: string;
   anchor?: string | null;
 }
 
@@ -26,6 +29,7 @@ export function GlossaryList({
   intro,
   entries,
   locale,
+  openLabel = 'Otvorite',
   anchor,
 }: GlossaryListProps) {
   const grouped = new Map<string, GlossaryEntry[]>();
@@ -40,22 +44,28 @@ export function GlossaryList({
     <Section anchor={anchor}>
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
 
+      {/*
+       * Two shapes, and the difference is the number of entries.
+       *
+       * A handful of terms on a marketing page are the library card, the
+       * same one the calculators, the documents and the code lists use. The
+       * whole Rečnik is not: two hundred cards is a wall, and a dictionary
+       * is read by its first letter. So the A to Z index stays a list, and
+       * that is a decision rather than an oversight.
+       */}
       {variant === 'compact' ? (
-        <dl className="measure flex flex-col gap-5">
+        <ul className="grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
           {entries.map((entry) => (
-            <div key={entry.id}>
-              <dt className="font-medium">
-                <a
-                  href={localePath(`/recnik/${entry.slug}`, locale)}
-                  className="hover:text-accent-text"
-                >
-                  {entry.term}
-                </a>
-              </dt>
-              <dd className="text-sm text-ink-body">{entry.oneLiner}</dd>
-            </div>
+            <LibraryCard
+              key={entry.id}
+              lead={entry.term}
+              title={entry.term}
+              href={localePath(`/recnik/${entry.slug}`, locale)}
+              open={openLabel}
+              rows={entry.oneLiner ? [{ label: '', value: entry.oneLiner }] : []}
+            />
           ))}
-        </dl>
+        </ul>
       ) : (
         <div className="flex flex-col gap-10">
           {[...grouped.entries()]

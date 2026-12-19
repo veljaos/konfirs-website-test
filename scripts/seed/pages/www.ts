@@ -186,6 +186,9 @@ export const wwwPages: PageBuilder = (refs) => [
         side: 'left',
       }),
       postList({
+        // The home page: a bento rather than three equal cards, which read
+        // as a list a visitor scrolls past.
+        layout: 'bento',
         heading: 'Iz bloga',
         intro: 'Tekstovi sa datumom, autorom i godinom za koju važe.',
         count: 3,
@@ -585,12 +588,17 @@ export const wwwPages: PageBuilder = (refs) => [
         secondaryCta: { label: 'Paušal ili knjige', href: '/pausal-ili-doo' },
         reassurance: 'Sve ide pisano, a odgovor dobijate radnim danom u roku od 24 sata.',
       }),
+      // Tighter than the default rhythm, on every section of this page and
+      // of Predaja kancelarije. Both read as a page with four sentences on
+      // it spread over two screens; the content is there, the air was what
+      // made it look thin.
       valueCards({
         eyebrow: 'Podela posla',
         heading: 'Mi radimo. Vi samo odobrite u Liro Business Apps.',
         intro:
           'Ovo je cela podela, bez sitnih slova. Sve sa leve strane je naš posao i naša odgovornost.',
         columns: '2',
+        spacing: 'tight',
         items: [
           {
             title: 'Mi radimo',
@@ -605,6 +613,7 @@ export const wwwPages: PageBuilder = (refs) => [
       stepLine({
         eyebrow: 'Kako počinjemo',
         heading: 'Tri koraka, i preuzimamo.',
+        spacing: 'tight',
         items: [
           {
             title: 'Upitnik',
@@ -623,6 +632,7 @@ export const wwwPages: PageBuilder = (refs) => [
       faq({
         eyebrow: 'Česta pitanja',
         heading: 'Ono što preduzetnici pitaju pre nego što pređu.',
+        spacing: 'tight',
         items: [
           {
             question: 'Paušal ili knjige, šta je za mene?',
@@ -1086,6 +1096,7 @@ export const wwwPages: PageBuilder = (refs) => [
         note: 'Kursevi, obuke i seminari su na Konfirs Akademiji.',
       }),
       postList({
+        layout: 'bento',
         heading: 'Najnovije sa bloga',
         count: 3,
       }),
@@ -1209,11 +1220,38 @@ export const wwwPages: PageBuilder = (refs) => [
         ],
         cost: 'Naknade APR-a i osnovni kapital su propisani i stoje u kalkulatoru iznad. Naš rad na osnivanju dajemo po ponudi, pisano i pre nego što se počne, i zavisi od toga da li se potpisuje elektronski ili kod beležnika.',
       }),
-      documentList({
-        heading: 'Dokumenti koji Vam trebaju',
-        chooseBy: 'category',
-        category: 'Odluke',
-        limit: 6,
+      // Not a shelf of files to download.
+      //
+      // A person who is founding a company does not want six cards with a
+      // download arrow on them; they want to know which papers the firm
+      // needs and to be handed one. So the block says what each document is
+      // for, and one button leads to the generator, which fills it in with
+      // their own company at the top.
+      factorList({
+        eyebrow: 'Papiri',
+        heading: 'Šta nova firma potpisuje u prvih mesec dana.',
+        intro:
+          'Ovo su dokumenti koje svaka nova firma donosi na početku. Svaki od njih pravite ovde, sa svojim zaglavljem, i preuzimate kao PDF.',
+        listHeading: 'Potrebno je',
+        items: [
+          {
+            title: 'Odluka o osnivanju',
+            text: 'Prvi dokument firme. Nosi osnivače, delatnost, sedište i osnovni kapital.',
+          },
+          {
+            title: 'Odluka o imenovanju direktora',
+            text: 'Ko zastupa firmu i od kog dana. Traži je i banka pri otvaranju računa.',
+          },
+          {
+            title: 'Ugovor o radu ili o pravima direktora',
+            text: 'Zavisi od toga da li je direktor u radnom odnosu. Oba imamo.',
+          },
+          {
+            title: 'Odluka o popisu',
+            text: 'Na kraju prve godine. Određuje komisiju i rok za popis.',
+          },
+        ],
+        cta: { label: 'Napravite dokument', href: '/dokumenti' },
       }),
       faq({
         heading: 'Česta pitanja',
@@ -1388,6 +1426,7 @@ export const wwwPages: PageBuilder = (refs) => [
       valueCards({
         heading: 'Kako to radimo',
         columns: '3',
+        spacing: 'tight',
         items: [
           {
             title: 'Prelazni period',

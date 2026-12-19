@@ -62,6 +62,15 @@ export const Documents: CollectionConfig = {
     placeholderField(),
     { name: 'description', type: 'textarea', localized: true, required: true },
     {
+      name: 'sample',
+      label: 'Kratko, krupno',
+      type: 'text',
+      localized: true,
+      admin: {
+        description: 'Dve do tri reči koje stoje krupno na kartici. Prazno, stoji naziv dokumenta.',
+      },
+    },
+    {
       name: 'answers',
       label: 'Na šta odgovara',
       type: 'text',

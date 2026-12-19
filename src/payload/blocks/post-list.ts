@@ -10,6 +10,19 @@ export const PostList: Block = {
       { label: 'One koje izaberem', value: 'featured' },
       { label: 'Serijal, redom', value: 'series' },
     ]),
+    {
+      name: 'layout',
+      type: 'select',
+      defaultValue: 'cards',
+      options: [
+        { label: 'Kartice u redu', value: 'cards' },
+        { label: 'Raspored različitih veličina', value: 'bento' },
+      ],
+      admin: {
+        description:
+          'Kartice su za spiskove, na primer na blogu. Raspored različitih veličina je za prodajne strane, gde tri iste kartice čitalac preskoči.',
+      },
+    },
     ...headingFields(),
     { name: 'count', type: 'number', defaultValue: 3, min: 1, max: 24 },
     {

@@ -660,6 +660,7 @@ async function RenderBlock({
             description: asText(row.description),
             category: asText(row.category),
             inputs: asTexts(row.inputs),
+            sample: asText(row.sample),
             popular: row.popular === true,
             access: typeof row.access === 'string' ? row.access : 'public',
             made: typeof row.engineType === 'string' && row.engineType.trim() !== '',
@@ -675,6 +676,7 @@ async function RenderBlock({
             made: t('library.made'),
             empty: t('library.empty'),
             open: t('library.open'),
+            gives: t('library.gives'),
           }}
         />
       );
@@ -760,9 +762,24 @@ async function RenderBlock({
               })
             ).docs;
 
+      // The bento's last tile offers the topics, so the categories are read
+      // only for that layout: every other list has no use for them.
+      const layout = block.layout === 'bento' ? ('bento' as const) : ('cards' as const);
+      const topics =
+        layout === 'bento'
+          ? (
+              await listByCollection('categories', { site, locale, limit: 12, sort: 'order' })
+            ).docs.map((entry) => ({
+              name: text(entry.name),
+              href: localePath(`/blog?tema=${text(entry.slug)}`, locale),
+            }))
+          : [];
+
       return (
         <PostList
           variant={variant}
+          layout={layout}
+          topics={topics}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
@@ -785,6 +802,7 @@ async function RenderBlock({
             seeAll: t('common.seeAll'),
             validFor: (year: number) => t('blog.validFor', { year }),
             validPast: (year: number) => t('blog.validPast', { year }),
+            allTopics: t('blog.allTopics'),
           }}
           seeAllHref={localePath('/blog', locale)}
           anchor={anchor}
@@ -810,6 +828,7 @@ async function RenderBlock({
             oneLiner: text(entry.oneLiner),
           }))}
           locale={locale}
+          openLabel={t('library.open')}
           anchor={anchor}
         />
       );

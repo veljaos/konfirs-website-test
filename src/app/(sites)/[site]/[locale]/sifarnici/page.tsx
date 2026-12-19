@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { LibraryCard } from '@/components/library/library-card';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { Alert } from '@/components/ui/alert';
 import { formatDate } from '@/lib/i18n/format';
@@ -49,29 +50,32 @@ export default async function CodeListsPage({
             <p>{t('empty')}</p>
           </Alert>
         ) : (
-          <ul className="grid list-none gap-4 p-0 md:grid-cols-2">
+          // The same card as the calculators and the documents: the
+          // libraries are one list of things with different nouns in them,
+          // and they drifted apart every round until they were written once.
+          <ul className="grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
             {lists.map((list) => {
               const slug = String(list.slug ?? '');
               const rows = parseTable(typeof list.data === 'string' ? list.data : '').rows.length;
               const authority = typeof list.authority === 'string' ? list.authority : '';
               const validFrom = typeof list.validFrom === 'string' ? list.validFrom : '';
               return (
-                <li key={slug}>
-                  <a
-                    href={localePath(`/sifarnici/${slug}`, locale)}
-                    className="border-border bg-surface hover:border-accent block h-full rounded-[var(--radius-lg)] border p-5 no-underline"
-                  >
-                    <span className="font-heading text-ink block">{String(list.name ?? '')}</span>
-                    {typeof list.intro === 'string' && list.intro ? (
-                      <span className="text-small text-ink-body mt-1 block">{list.intro}</span>
-                    ) : null}
-                    <span className="text-caption text-ink-muted mt-3 block">
-                      {t('rows', { count: rows })}
-                      {authority ? ` · ${t('authority', { name: authority })}` : ''}
-                      {validFrom ? ` · ${t('validFrom', { date: formatDate(validFrom) })}` : ''}
-                    </span>
-                  </a>
-                </li>
+                <LibraryCard
+                  key={slug}
+                  lead={t('rows', { count: rows })}
+                  title={String(list.name ?? '')}
+                  href={localePath(`/sifarnici/${slug}`, locale)}
+                  category={authority || null}
+                  open={t('open')}
+                  rows={[
+                    ...(typeof list.intro === 'string' && list.intro
+                      ? [{ label: t('whatItIs'), value: list.intro }]
+                      : []),
+                    ...(validFrom
+                      ? [{ label: t('validFromShort'), value: formatDate(validFrom, locale) }]
+                      : []),
+                  ]}
+                />
               );
             })}
           </ul>

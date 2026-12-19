@@ -436,6 +436,7 @@ export function form(input: {
 export function postList(input: {
   heading: string;
   intro?: string;
+  layout?: 'cards' | 'bento';
   variant?: 'latest' | 'featured' | 'series';
   count?: number;
   category?: string | number;
@@ -444,6 +445,7 @@ export function postList(input: {
 }): Block {
   return {
     blockType: 'postList',
+    layout: input.layout ?? 'cards',
     variant: input.variant ?? 'latest',
     heading: input.heading,
     intro: input.intro,

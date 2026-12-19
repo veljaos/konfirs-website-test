@@ -44,7 +44,7 @@ export const AccordionTrigger = React.forwardRef<
       <AccordionPrimitive.Trigger
         ref={ref}
         className={cn(
-          'flex min-h-14 flex-1 items-center justify-between gap-4 px-4 py-5 text-start',
+          'flex min-h-14 flex-1 items-center justify-between gap-4 px-4 py-6 text-start',
           'text-ink text-xl font-medium [line-height:var(--leading-h3)]',
           'transition-colors hover:text-accent-text',
           'focus-visible:outline-accent focus-visible:outline-2 focus-visible:-outline-offset-2',

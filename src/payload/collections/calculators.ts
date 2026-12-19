@@ -45,6 +45,16 @@ export const Calculators: CollectionConfig = {
     },
     { name: 'description', type: 'textarea', localized: true, required: true },
     {
+      name: 'sample',
+      label: 'Kratko, krupno',
+      type: 'text',
+      localized: true,
+      admin: {
+        description:
+          'Dve do tri reči koje stoje krupno na kartici: „Bruto → neto”, „PDV prag”. Prazno, stoji naziv.',
+      },
+    },
+    {
       name: 'answers',
       label: 'Na šta odgovara',
       type: 'text',

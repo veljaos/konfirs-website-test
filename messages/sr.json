@@ -593,7 +593,8 @@
     "alsoOn": "I na drugim Konfirs adresama",
     "categories": "Teme",
     "faq": "Česta pitanja",
-    "membership": "članski broj {number}"
+    "membership": "članski broj {number}",
+    "allTopics": "Sve teme"
   },
   "blogIndex": {
     "title": "Blog",
@@ -896,7 +897,9 @@
     "downloadNote": "Dodajte q= da biste dobili samo redove koji sadrže tražene reči. Za CSV važe isti parametri kao za kursnu listu: razdvojnik, decimala, zaglavlje i bom.",
     "allLists": "Spisak svih šifarnika: ",
     "backToIndex": "Svi šifarnici",
-    "noteHeading": "Pre nego što je upotrebite"
+    "noteHeading": "Pre nego što je upotrebite",
+    "whatItIs": "Šta je",
+    "validFromShort": "Važi od"
   },
   "common": {
     "skipToContent": "Preskoči na sadržaj",
@@ -1318,7 +1321,8 @@
     "popular": "Često korišćeno",
     "searchLabel": "Tražite",
     "searchPlaceholder": "Pitajte kao što biste rekli",
-    "searchSubmit": "Tražite"
+    "searchSubmit": "Tražite",
+    "gives": "Dobijate"
   },
   "liro": {
     "demoCta": "Isprobajte demo",

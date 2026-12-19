@@ -593,7 +593,8 @@
     "alsoOn": "Also on other Konfirs addresses",
     "categories": "Topics",
     "faq": "Common questions",
-    "membership": "membership number {number}"
+    "membership": "membership number {number}",
+    "allTopics": "All topics"
   },
   "blogIndex": {
     "title": "Blog",
@@ -896,7 +897,9 @@
     "downloadNote": "Add q= to get only the rows holding the words you give. The CSV takes the same parameters as the exchange rate feed: razdvojnik, decimala, zaglavlje and bom.",
     "allLists": "Every list: ",
     "backToIndex": "All code lists",
-    "noteHeading": "Before you use it"
+    "noteHeading": "Before you use it",
+    "whatItIs": "What it is",
+    "validFromShort": "In force from"
   },
   "common": {
     "skipToContent": "Skip to content",
@@ -1318,7 +1321,8 @@
     "popular": "Frequently used",
     "searchLabel": "Search",
     "searchPlaceholder": "Ask it the way you would say it",
-    "searchSubmit": "Search"
+    "searchSubmit": "Search",
+    "gives": "You get"
   },
   "liro": {
     "demoCta": "Try the demo",

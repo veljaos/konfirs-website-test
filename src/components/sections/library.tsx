@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { ArrowRight, Calculator, FileText, Lock } from 'lucide-react';
+import { Calculator, FileText, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { SearchBox } from '@/components/search/search-box';
-import { TabsNav } from '@/components/ui/tabs-nav';
+import { FilterChips } from '@/components/library/filter-chips';
+import { LibraryCard } from '@/components/library/library-card';
 import { Section, SectionHeading } from './section';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
@@ -17,6 +18,11 @@ export interface LibraryItem {
   category?: string | null;
   /** What a reader has to have ready. Calculators only. */
   inputs?: string[];
+  /**
+   * The large line on the card: what this answers, in as few words as it
+   * can be said. "Bruto → neto". Empty, the name stands in its place.
+   */
+  sample?: string | null;
   popular?: boolean;
   /**
    * What it takes to open it, straight from the admin setting: `public`,
@@ -54,7 +60,7 @@ export function Library({
   intro?: string | null;
   items: LibraryItem[];
   locale: Locale;
-  /** The category chosen in the address, if any. */
+  /** The categories chosen in the address, if any. */
   category?: string | null;
   /** `/kalkulatori` or `/dokumenti`. */
   prefix: string;
@@ -70,15 +76,25 @@ export function Library({
     made: string;
     empty: string;
     open: string;
+    /** "Dobijate", the second line of a card. */
+    gives: string;
   };
   anchor?: string | null;
 }) {
   const categories = [...new Set(items.map((item) => item.category).filter(Boolean))] as string[];
-  const shown = category ? items.filter((item) => item.category === category) : items;
-  const popular = category ? [] : items.filter((item) => item.popular);
+  // More than one at a time: the chips toggle, and the address carries them
+  // separated by commas. An unknown name is ignored rather than emptying
+  // the list, because a link somebody kept is worth more than being strict.
+  const chosen = (category ?? '')
+    .split(',')
+    .map((one) => one.trim())
+    .filter((one) => categories.includes(one));
+  const shown = chosen.length
+    ? items.filter((item) => chosen.includes(item.category ?? ''))
+    : items;
+  const popular = chosen.length ? [] : items.filter((item) => item.popular);
 
   const Icon = of === 'calculators' ? Calculator : FileText;
-  const here = localePath(prefix, locale);
 
   return (
     <Section anchor={anchor}>
@@ -114,80 +130,45 @@ export function Library({
       ) : null}
 
       {categories.length > 1 ? (
-        <TabsNav
-          className="mt-8"
-          label={labels.all}
-          items={[
-            { key: 'all', label: labels.all, href: here, current: !category },
-            ...categories.map((name) => ({
-              key: name,
-              label: name,
-              href: `${here}?kategorija=${encodeURIComponent(name)}`,
-              current: name === category,
-            })),
-          ]}
-        />
+        <div className="mt-8">
+          <FilterChips categories={categories} chosen={chosen} allLabel={labels.all} />
+        </div>
       ) : null}
 
       {shown.length === 0 ? (
         <p className="text-ink-body mt-8">{labels.empty}</p>
       ) : (
-        <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((item) => (
-            <li
+            <LibraryCard
               key={item.id}
-              className="border-border bg-surface flex flex-col depth-rest depth-hover rounded-[var(--radius-lg)] border p-5 transition-shadow"
-            >
-              <p className="flex flex-wrap items-center gap-2">
-                <Icon className="text-accent-text size-5" aria-hidden strokeWidth={1.5} />
-                {item.category ? <Badge>{item.category}</Badge> : null}
-                {item.made ? <Badge tone="accent">{labels.made}</Badge> : null}
-                {item.access === 'email' || item.access === 'subscription' ? (
-                  <Badge tone="neutral">
-                    <Lock className="me-1 size-3" aria-hidden />
-                    {item.access === 'subscription'
-                      ? labels.lockedSubscription
-                      : labels.lockedAccount}
-                  </Badge>
-                ) : null}
-              </p>
-
-              <h3 className="font-heading text-ink mt-3 text-lg font-semibold">
-                <Link
-                  href={localePath(`${prefix}/${item.slug}`, locale)}
-                  className="hover:text-accent-text"
-                >
-                  {item.title}
-                </Link>
-              </h3>
-
-              {item.answers || item.description ? (
-                <p className="text-ink-body mt-2 line-clamp-3 text-sm">
-                  {item.answers ?? item.description}
-                </p>
-              ) : null}
-
-              {item.inputs?.length ? (
-                <p className="text-ink-muted mt-3 text-xs">
-                  <span className="font-semibold tracking-wide uppercase">{labels.needs}</span>{' '}
-                  {item.inputs.join(' · ')}
-                </p>
-              ) : null}
-
-              <p className="mt-auto pt-4">
-                <Link
-                  href={localePath(`${prefix}/${item.slug}`, locale)}
-                  className="text-accent-text inline-flex items-center gap-1 text-sm font-medium hover:underline"
-                >
-                  {labels.open}
-                  {/* The title is already a link above; this one says what
-                      it does, so a screen reader reading the links of the
-                      page is not given the same name twice. */}
-                  <span className="sr-only"> {item.title}</span>
-                  <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
-                </Link>
-              </p>
-            </li>
+              lead={item.sample?.trim() || item.title}
+              title={item.title}
+              href={localePath(`${prefix}/${item.slug}`, locale)}
+              category={item.category}
+              open={labels.open}
+              rows={[
+                ...(item.inputs?.length
+                  ? [{ label: labels.needs, value: item.inputs.join(' · ') }]
+                  : []),
+                ...(item.answers || item.description
+                  ? [{ label: labels.gives, value: (item.answers ?? item.description) as string }]
+                  : []),
+              ]}
+              badges={
+                <>
+                  {item.made ? <Badge tone="accent">{labels.made}</Badge> : null}
+                  {item.access === 'email' || item.access === 'subscription' ? (
+                    <Badge tone="neutral">
+                      <Lock className="me-1 size-3" aria-hidden />
+                      {item.access === 'subscription'
+                        ? labels.lockedSubscription
+                        : labels.lockedAccount}
+                    </Badge>
+                  ) : null}
+                </>
+              }
+            />
           ))}
         </ul>
       )}

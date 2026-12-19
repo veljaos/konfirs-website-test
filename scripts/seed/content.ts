@@ -557,6 +557,8 @@ async function seedCalculators(payload: Payload): Promise<void> {
     assumptions: string[];
     /** Up to four amounts offered as buttons above the amount field. */
     quickAmounts?: number[];
+    /** Two or three words, set large on the card: "Bruto → neto". */
+    sample?: string;
     /** Only the checklist calculator: the criteria a reader ticks. */
     criteria?: string[];
     /** Only the checklist calculator: from how many ticks it fails. */
@@ -564,6 +566,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
   }[] = [
     {
       slug: 'neto-bruto',
+      sample: 'Bruto → neto',
       answers: 'Koliko ostaje zaposlenom od bruto plate, i koliko ta plata košta poslodavca.',
       inputs: ['Neto ili bruto iznos'],
       popular: true,
@@ -579,6 +582,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'pausalni-porez',
+      sample: 'Paušal mesečno',
       answers: 'Koliko paušalac plaća mesečno za svoju delatnost.',
       inputs: ['Šifra delatnosti', 'Opština'],
       popular: true,
@@ -594,6 +598,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'troskovi-prve-godine',
+      sample: 'Prva godina',
       answers: 'Na koliko para da računate do kraja prve godine firme.',
       inputs: ['Oblik firme', 'Mesec osnivanja', 'Knjigovodstvena naknada'],
       popular: true,
@@ -605,6 +610,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'pdv-prag',
+      sample: 'PDV prag',
       answers: 'Kada ćete po sadašnjem tempu morati u sistem PDV-a.',
       inputs: ['Prihod do sada', 'Period na koji se odnosi'],
       quickAmounts: [3000000, 5000000, 7000000],
@@ -619,6 +625,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'isplati-li-se',
+      sample: 'Uz zaposlenje',
       answers: 'Isplati li se otvoriti firmu za dopunski rad uz zaposlenje.',
       inputs: ['Očekivani godišnji prihod', 'Da li ste zaposleni'],
       quickAmounts: [600000, 1200000, 2400000],
@@ -633,6 +640,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'kursna-lista',
+      sample: 'Kurs na dan',
       answers: 'Po kom kursu da preračunate iznos u dinare, na dan koji Vam treba.',
       inputs: ['Valuta', 'Iznos', 'Datum'],
       name: 'Kursna lista i konverzija',
@@ -646,6 +654,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
     },
     {
       slug: 'test-samostalnosti',
+      sample: '9 kriterijuma',
       answers: 'Da li Vaš aranžman prolazi test samostalnosti, po devet kriterijuma.',
       inputs: ['Ugovor koji potpisujete', 'Kako posao zaista teče'],
       name: 'Test samostalnosti',
@@ -679,6 +688,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
         kind: entry.kind,
         description: entry.description,
         answers: entry.answers,
+        sample: entry.sample,
         inputs: entry.inputs.map((text) => ({ text })),
         popular: entry.popular ?? false,
         assumptions: entry.assumptions.map((text) => ({ text })),

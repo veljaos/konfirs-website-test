@@ -41,6 +41,10 @@ export function CategoryCover({
 }) {
   const hue = categoryHue(category);
   const pattern = categoryPattern(category);
+  // Long names are cut rather than shrunk: the word is texture, and a
+  // category called "Knjigovodstvo za ugostiteljstvo" set small enough to
+  // fit would read as a caption somebody forgot to style.
+  const name = (category ?? '').trim().slice(0, 14);
   const id = `cover-${String(hue)}-${pattern}`;
 
   // Two tints of one hue: the field and the drawing. Fixed lightness and
@@ -95,6 +99,29 @@ export function CategoryCover({
       {/* A soft wash from the bottom, so the category name sits on something
           quiet rather than on the middle of the pattern. */}
       <rect width="320" height="200" fill={field} opacity="0.35" />
+      {/*
+       * The category's own name, set large and very quiet.
+       *
+       * Round 7b asked for a designed cover rather than a coloured block:
+       * pattern, colour and typography. The word is the typography, and it
+       * is set as texture rather than as a label, at an opacity where it
+       * reads as part of the drawing. The chip under the picture is what
+       * actually names the category; this is the drawing's own material.
+       */}
+      {name ? (
+        <text
+          x="16"
+          y="176"
+          fill={ink}
+          opacity="0.3"
+          fontSize="46"
+          fontWeight="600"
+          fontFamily="var(--font-heading, system-ui), system-ui, sans-serif"
+          letterSpacing="-1"
+        >
+          {name}
+        </text>
+      ) : null}
     </svg>
   );
 }
