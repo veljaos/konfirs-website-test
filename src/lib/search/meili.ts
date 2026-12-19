@@ -496,6 +496,16 @@ export const SEEDED_SYNONYMS: Record<string, string[]> = {
     'godisnji finansijski izvestaj',
     'gfi',
   ],
+  gradjevinsku: ['gradjevinarstvo', 'gradjevinski'],
+  gradjevinski: ['gradjevinarstvo'],
+  gradjevinska: ['gradjevinarstvo'],
+  gradjevinarstvo: ['gradjevinski', 'gradjevinska'],
+  amortizuje: ['amortizacija'],
+  amortizovati: ['amortizacija'],
+  otpisuje: ['amortizacija', 'otpis'],
+  popisu: ['popis', 'inventar'],
+  ulazak: ['prag', 'ulazim', 'registracija'],
+  ulazim: ['prag', 'ulazak'],
 };
 
 export async function ensureIndex(synonyms?: Record<string, string[]>): Promise<Index | null> {

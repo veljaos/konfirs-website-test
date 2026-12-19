@@ -5,7 +5,7 @@ import { serves } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { KINDS, SOURCES, documentId, type SearchDocument } from './documents';
 import { INDEX, searchClient } from './meili';
-import { fold, lexicalQuery, stemField, yearIn } from './serbian';
+import { fold, lexicalQuery, stemField, tokens, yearIn } from './serbian';
 
 export interface SearchHit {
   id: string;
@@ -274,7 +274,7 @@ async function fromMeili(
       ((results[1]?.hits ?? []) as unknown as SearchDocument[]).map(toHit),
       limit,
     );
-    const hits = merged;
+    const hits = demoteHomePages(merged, query);
     const counts = (result.facetDistribution?.kind ?? {}) as Record<string, number>;
     const answer: SearchAnswer = {
       hits,
@@ -315,6 +315,47 @@ async function fromMeili(
     );
     return null;
   }
+}
+
+/**
+ * The names a visitor would type when they actually want a home page.
+ *
+ * Five hosts each have one, and a home page is a page about everything: it
+ * carries the words of every service on it, so it matches a question about
+ * any of them and answers none. Round 7c found them above the answer for
+ * "knjigovodstvo za građevinsku firmu" and for half a dozen others.
+ */
+const BRAND_WORDS = new Set([
+  'konfirs',
+  'liro',
+  'insights',
+  'intelligence',
+  'akademija',
+  'akademiju',
+  'pocetna',
+  'pocetnu',
+  'naslovna',
+  'sajt',
+  'apps',
+  'business',
+  'folio',
+  'bridge',
+]);
+
+/**
+ * A home page goes to the back unless the reader asked for one.
+ *
+ * It is not removed: somebody searching "konfirs" should get konfirs.com,
+ * and somebody who scrolls far enough may still want it. What it loses is
+ * the top of the list, which belongs to the page that answers the question.
+ */
+function demoteHomePages(hits: SearchHit[], query: string): SearchHit[] {
+  const asked = new Set(tokens(query));
+  if ([...asked].some((word) => BRAND_WORDS.has(word))) return hits;
+
+  const home = hits.filter((hit) => hit.path === '/' || hit.path === '');
+  if (!home.length || home.length === hits.length) return hits;
+  return [...hits.filter((hit) => !home.includes(hit)), ...home];
 }
 
 /** The fields a result needs, named once. */

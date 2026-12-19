@@ -117,3 +117,76 @@ describe('a question as a query', () => {
     expect(yearIn('PIB 114457216')).toBeNull();
   });
 });
+
+/**
+ * The words round 7c found the stemmer getting wrong.
+ *
+ * Every pair here is a base form and an inflected one that a reader may
+ * type either way. They used to land in different places, which is worse
+ * than over-stemming both: a reader typing "sistem" did not match a title
+ * that said "sistemu". The stemmer now cuts more than once, so the two
+ * meet, and two endings that read as case endings but are the end of a
+ * common noun, "ma" and "mi", are gone.
+ */
+describe('a base form and an inflected one meet', () => {
+  const pairs: [string, string][] = [
+    ['sistem', 'sistemu'],
+    ['popis', 'popisu'],
+    ['prag', 'praga'],
+    ['rok', 'rokovi'],
+    ['rok', 'rokova'],
+    ['porez', 'poreza'],
+    ['porez', 'porezima'],
+    ['poreski', 'poreskom'],
+    ['firma', 'firmi'],
+    ['firma', 'firme'],
+    ['firma', 'firmama'],
+    ['forma', 'forme'],
+    ['cena', 'ceni'],
+    ['kontrola', 'kontroli'],
+    ['odluka', 'odluku'],
+    ['obuka', 'obuke'],
+    ['seminar', 'seminaru'],
+    ['zarada', 'zaradama'],
+    ['faktura', 'fakture'],
+    ['bilans', 'bilansu'],
+    ['kurs', 'kursu'],
+    ['iznos', 'iznosu'],
+    ['doprinos', 'doprinosa'],
+    ['izvestaj', 'izvestaji'],
+    ['knjiga', 'knjige'],
+  ];
+
+  it.each(pairs)('%s and %s have the same stem', (one, two) => {
+    expect(stemWord(one)).toBe(stemWord(two));
+  });
+
+  it('does not cut a derived word down to nothing', () => {
+    // Three letters of nothing meet half the dictionary. "Ulaska" used to
+    // come back as "ula"; a derivational ending now keeps four letters,
+    // while a plain case ending still keeps three so that "tema" and
+    // "rokovi" can come back to "tem" and "rok".
+    for (const word of ['ulaska', 'gradjevinski', 'poslovanja', 'knjigovodstvo']) {
+      expect(stemWord(word).length, word).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
+describe('a message, rather than a search', () => {
+  it('drops the wrapping and keeps the two words that matter', () => {
+    expect(
+      lexicalQuery(
+        'pozdrav, imam jedno pitanje, jel moze neko da mi kaze koliko kosta knjigovodstvo za doo, hvala unapred',
+      ),
+    ).toBe('kosta knjigovodstvo doo');
+  });
+
+  it('keeps the words that carry the question', () => {
+    // "sistem", "prag" and "ulazak" are the subject, not scaffolding: they
+    // must survive both the question words and the index's stop words.
+    const kept = lexicalQuery('Koliki je prag za ulazak u sistem PDV-a?');
+    for (const word of ['prag', 'ulazak', 'sistem', 'pdv']) {
+      expect(kept, word).toContain(word);
+    }
+  });
+});

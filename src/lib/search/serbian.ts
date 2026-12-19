@@ -136,8 +136,6 @@ const SUFFIXES: string[] = [
   'uti',
   'ste',
   'smo',
-  'sam',
-  'su',
   // Adjectives and participles.
   'anje',
   'enje',
@@ -179,8 +177,10 @@ const SUFFIXES: string[] = [
   'ju',
   'je',
   'ja',
-  'ma',
-  'mi',
+  // 'ma' and 'mi' are not here on purpose: they read as case endings and
+  // are the end of firma, forma, norma, tema, suma and platforma, each of
+  // which came back as three letters of nothing. The plural endings that
+  // really are those are spelled out above as 'ima', 'ama' and 'ovima'.
   'li',
   'la',
   'lo',
@@ -196,11 +196,44 @@ const SUFFIXES: string[] = [
  * How short a stem may get.
  *
  * Below this the stem stops telling words apart: "rok" and "rokovi" should
- * meet, but "ra" would meet half the dictionary. Three letters is the floor,
+ * meet, but "ra" would meet half the dictionary. Four letters is the floor,
  * and an ending that would cut below it is not cut at all, which is why
  * "ima" and "ste" come out whole.
+ *
+ * Two floors, because two kinds of ending are being cut. A case ending is
+ * grammar and the word under it is still the word, so three letters are
+ * enough: "rokovi" has to come back to "rok". A derivational ending builds
+ * one word out of another, and cutting one that close to the root leaves
+ * something that means nothing: round 7c found "ulaska" without its "ska",
+ * which is "ula", three letters that met half the dictionary. Those need
+ * four.
  */
 const KEEP = 3;
+const KEEP_DERIVED = 4;
+
+/** The endings that build a word rather than decline one. */
+const DERIVED = new Set([
+  'ski',
+  'ska',
+  'sko',
+  'ske',
+  'skog',
+  'skom',
+  'skih',
+  'skim',
+  'cki',
+  'cka',
+  'cko',
+  'stvo',
+  'stva',
+  'stvu',
+  'ost',
+  'osti',
+  'anje',
+  'enje',
+  'ovanja',
+  'ivanja',
+]);
 
 const cache = new Map<string, string>();
 
@@ -212,13 +245,28 @@ export function stemWord(word: string): string {
   const cached = cache.get(word);
   if (cached !== undefined) return cached;
 
+  /*
+   * Up to two cuts, not one.
+   *
+   * One cut leaves the base form and the inflected one in different
+   * places, which is worse than over-stemming both. "Sistemu" lost its "u"
+   * and stopped there, at "sistem"; "sistem" itself lost "em" and became
+   * "sist", so a reader typing the word in the nominative did not match a
+   * title that had it in the locative. Cutting again until nothing more
+   * comes off makes the two meet at "sist": not a word, and not meant to
+   * be, but the same not-a-word on both sides, which is all an index needs.
+   */
   let stem = word;
-  for (const suffix of SUFFIXES) {
-    if (!stem.endsWith(suffix)) continue;
-    const cut = stem.slice(0, stem.length - suffix.length);
-    if (cut.length < KEEP) continue;
-    stem = cut;
-    break;
+  for (let pass = 0; pass < 2; pass += 1) {
+    const before = stem;
+    for (const suffix of SUFFIXES) {
+      if (!stem.endsWith(suffix)) continue;
+      const cut = stem.slice(0, stem.length - suffix.length);
+      if (cut.length < (DERIVED.has(suffix) ? KEEP_DERIVED : KEEP)) continue;
+      stem = cut;
+      break;
+    }
+    if (stem === before) break;
   }
 
   // Palatalisation is deliberately not undone. "Ruka" does become "ruci",
@@ -343,6 +391,43 @@ export const QUESTION_WORDS = new Set([
   'vec',
   'kao',
   'ako',
+  /*
+   * The wrapping of a message somebody writes rather than types into a
+   * search box: "pozdrav, imam jedno pitanje, jel moze neko da mi kaze
+   * koliko kosta knjigovodstvo, hvala unapred". Every one of these words
+   * appears in half the documents on the site, so left in they decide the
+   * ranking and the two words that matter do not.
+   */
+  'pozdrav',
+  'zdravo',
+  'postovani',
+  'postovanje',
+  'hvala',
+  'unapred',
+  'jel',
+  'jeli',
+  'dal',
+  'neko',
+  'nekome',
+  'kaze',
+  'kazete',
+  'reci',
+  'recite',
+  'pitanje',
+  'pitanja',
+  'jedno',
+  'molim',
+  'vas',
+  'lep',
+  'lepo',
+  'dan',
+  'dobar',
+  'srdacan',
+  'pomoc',
+  'pomoci',
+  'interesuje',
+  'zanima',
+  'zanimalo',
 ]);
 
 /** A year a query names, which the answer should be about. */

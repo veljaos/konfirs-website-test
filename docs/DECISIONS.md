@@ -1997,3 +1997,31 @@ Each deadline is its own row as well, because "kada se predaje PPP-PD" is a
 question about one deadline and not about the calendar. A test now fails
 the build if a route is neither indexed nor named in a list of what is left
 out, with the reason.
+
+**The stemmer cuts more than once, and two endings came off the list.** The
+worst of round 7c's misses were not missing synonyms: a reader typing
+"sistem" did not match a title saying "sistemu", because one cut left the
+base form at "sist" and the inflected one at "sistem". Cutting until
+nothing more comes off makes the two meet, and over-stemming both the same
+way costs far less than leaving them apart. "Ma" and "mi" are no longer
+endings: they read as case endings and are the end of firma, forma, norma,
+tema, suma and platforma, each of which was coming back as three letters of
+nothing. A derivational ending now has to leave four letters, which is what
+turned "ulaska" into "ula"; a plain case ending still leaves three, so
+"rokovi" can come back to "rok".
+
+**A home page goes to the back of the results unless the reader asked for
+one.** Five hosts have one, and a home page carries the words of every
+service on it, so it matches a question about any of them and answers none.
+It is not removed, because somebody searching "konfirs" wants konfirs.com;
+it loses the top of the list, which belongs to the page that answers the
+question.
+
+**A message is not a search, and is cut down to one.** "Pozdrav, imam jedno
+pitanje, jel moze neko da mi kaze koliko kosta knjigovodstvo za doo, hvala
+unapred" now reaches the index as "kosta knjigovodstvo doo". The wrapping
+words are in half the documents on the site, so left in they decide the
+ranking and the two words that matter do not. The matching strategy stays
+`frequency` rather than `last`: dropping the most common word first is what
+a long question needs, and dropping the last one assumes the reader put the
+subject at the front, which in Serbian they often do not.
