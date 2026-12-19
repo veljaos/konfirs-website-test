@@ -190,28 +190,26 @@ services:
 
   # Liro Folio: the predračun, both invoices, and every generated document.
   # Reachable only from the application: no ports are published and Caddy
-  # does not proxy to it. It is built from the liro-folio checkout beside
-  # this repository, because the image is not published; set LIRO_FOLIO_PATH
-  # if it is somewhere else. It renders only under its licence.
+  # does not proxy to it. It renders only under its licence.
+  #
+  # The image is not published anywhere, so it is built here, by
+  # `scripts/build-liro-folio.sh`, from a fresh clone pinned to
+  # LIRO_FOLIO_REF. Compose does not build it: Liro Folio's .dockerignore
+  # excludes `**/dist` but not `packages/*/tsconfig.tsbuildinfo`, so a
+  # working copy somebody has built carries those files into the image,
+  # TypeScript believes `packages/pack` is already built, skips it, and the
+  # build fails in `packages/assets` with `TS2307: Cannot find module
+  # '@liro-folio/pack'`. A clone that has never been built has no such
+  # file, which is what the script makes. Nothing in the liro-folio
+  # repository changes for this.
+  #
+  # Updating it is three steps: change LIRO_FOLIO_REF, run the script, then
+  # `docker compose up -d documents`.
   documents:
-    # Build this one from a FRESH CLONE of liro-folio, not from a checkout
-    # somebody has built in.
-    #
-    # Its .dockerignore excludes `**/dist` but not `packages/*/
-    # tsconfig.tsbuildinfo`, so a working copy that has been built locally
-    # carries those files into the image. TypeScript then believes
-    # `packages/pack` is already built, skips it, and the build fails in
-    # `packages/assets` with `TS2307: Cannot find module '@liro-folio/pack'`.
-    # A clone that has never been built has no such file and builds.
-    #
-    #   git clone <liro-folio> /srv/liro-folio
-    #   LIRO_FOLIO_PATH=/srv/liro-folio docker compose build documents
-    #
-    # The one-line fix belongs in liro-folio's own .dockerignore and is
-    # Veljko's to make; nothing in this repository changes that one.
-    build:
-      context: ${LIRO_FOLIO_PATH:-../../liro-folio}
-      dockerfile: Dockerfile
+    image: konfirs/liro-folio:${LIRO_FOLIO_REF:?run scripts/build-liro-folio.sh first}
+    # Never reached for: the image is local, and asking a registry for it
+    # would fail with a confusing error instead of the line above.
+    pull_policy: never
     restart: unless-stopped
     environment:
       LIRO_FOLIO_API_KEYS: ${LIRO_FOLIO_API_KEY:?set LIRO_FOLIO_API_KEY}

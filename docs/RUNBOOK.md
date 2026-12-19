@@ -55,30 +55,57 @@ a `down` and it is run by hand:
 dc run --rm --no-deps web pnpm payload migrate:down
 ```
 
-### The Liro Folio image builds from a fresh clone
+### Building and updating Liro Folio
 
-`docker compose build documents` builds the invoice engine from whatever
-checkout `LIRO_FOLIO_PATH` points at. Point it at a clone that has never
-been built in.
+The invoice engine's image is not published anywhere, so the server builds
+it. Compose does not: it runs `konfirs/liro-folio:${LIRO_FOLIO_REF}` and
+fails with a message saying to build it first if the image is not there.
 
-A working copy that has been built carries `packages/*/tsconfig.tsbuildinfo`,
-and liro-folio's `.dockerignore` excludes `**/dist` but not those files. The
-build inside the image then believes `packages/pack` is already built, skips
-it, and fails in `packages/assets` with:
+Why a script and not `docker compose build`: liro-folio's `.dockerignore`
+excludes `**/dist` but not `packages/*/tsconfig.tsbuildinfo`, so a working
+copy somebody has built carries those files into the image. The build inside
+then believes `packages/pack` is already built, skips it, and fails in
+`packages/assets` with:
 
 ```
 error TS2307: Cannot find module '@liro-folio/pack'
 ```
 
-So on the server:
+A clone that has never been built has no such file. So the script clones the
+pinned ref into a temporary directory, builds there, and deletes it. Nothing
+in the liro-folio repository changes, and nothing is copied out of it into
+this one.
+
+Build it:
 
 ```bash
-git clone <liro-folio> /srv/liro-folio
-LIRO_FOLIO_PATH=/srv/liro-folio docker compose build documents
+scripts/build-liro-folio.sh
 ```
 
-Nothing in this repository can fix it: the one line belongs in liro-folio's
-own `.dockerignore`, and that is Veljko's call.
+It reads `LIRO_FOLIO_REF` from `.env`, clones with the server's own git
+credentials, and prints the image id and the commit it was built from. No
+token is written into a URL, a file or the output.
+
+Updating the engine is three steps:
+
+```bash
+sed -i 's/^LIRO_FOLIO_REF=.*/LIRO_FOLIO_REF=<new tag or commit>/' .env
+```
+
+```bash
+scripts/build-liro-folio.sh
+```
+
+```bash
+cd docker && docker compose up -d documents
+```
+
+The licence lives in the `folio` volume, not in the image, so a rebuild does
+not need it activated again. Check it after an update:
+
+```bash
+cd docker && docker compose exec documents liro-folio license status
+```
 
 ## Backups
 

@@ -2025,3 +2025,15 @@ ranking and the two words that matter do not. The matching strategy stays
 `frequency` rather than `last`: dropping the most common word first is what
 a long question needs, and dropping the last one assumes the reader put the
 subject at the front, which in Serbian they often do not.
+
+**The Liro Folio image is built from a fresh clone, by a script in this
+repository.** Veljko wants no change in liro-folio, so the one-line
+`.dockerignore` fix there is not made. `scripts/build-liro-folio.sh` clones
+the ref named by `LIRO_FOLIO_REF` into a temporary directory, builds
+`konfirs/liro-folio:<ref>` there and deletes it; a clone that has never been
+built carries no `tsconfig.tsbuildinfo`, so the build inside the image does
+not skip `packages/pack` and does not fail in `packages/assets`. Compose
+runs the image and no longer builds, and a missing image fails with a line
+saying to run the script. `LIRO_FOLIO_PATH` and the "checkout beside this
+repository" instructions are gone. The clone uses the server's own git
+credentials, and no token is written into a URL, a file or the output.

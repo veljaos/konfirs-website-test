@@ -122,9 +122,21 @@ is no crontab and no second container; the admin lists every run under Jobs,
 and the reports page counts what was imported and when. `RUN_JOBS=false`
 turns them off on a machine that is only a copy.
 
-The third is a service in the compose file, on the internal network only. It
-renders under its own licence, which is activated once inside the container
-and kept in a volume:
+The third is a service in the compose file, on the internal network only.
+Its image is not published anywhere, so the server builds it, from a fresh
+clone pinned by `LIRO_FOLIO_REF`:
+
+```bash
+scripts/build-liro-folio.sh
+```
+
+Compose runs that image and never builds; a missing image fails with a line
+telling you to run the script. Nothing in the liro-folio repository changes
+for this, and nothing is copied out of it into here. The runbook has the
+reason and the three steps for an update.
+
+It renders under its own licence, which is activated once inside the
+container and kept in a volume, so a rebuild does not need it again:
 
 ```bash
 docker compose exec documents liro-folio license activate <token>
