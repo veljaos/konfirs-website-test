@@ -477,7 +477,7 @@
     },
     {
       "ask": "Politika privatnosti",
-      "expect": ["www:/pravno/privatnost"]
+      "expect": ["www:/pravno/obrada-podataka-o-licnosti"]
     },
     {
       "ask": "Uslovi korišćenja sajta",

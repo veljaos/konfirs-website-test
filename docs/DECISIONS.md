@@ -2037,3 +2037,29 @@ runs the image and no longer builds, and a missing image fails with a line
 saying to run the script. `LIRO_FOLIO_PATH` and the "checkout beside this
 repository" instructions are gone. The clone uses the server's own git
 credentials, and no token is written into a URL, a file or the output.
+
+**A link is drawn only when there is a page at the other end.** Round 8's
+crawl found four addresses answering 404, and not one of them was a typo:
+the footer pointed at Opšta pravila poslovanja and at the guide for
+foreigners, both deliberately unpublished; a term pointed at one that is
+still a draft; and a button on O nama pointed at a page only Intelligence
+has. A reader who clicks one does not learn that the page is coming, they
+learn that the site is broken. So every internal address is checked against
+what the host actually answers at, in the shell, in the blocks, in rich
+text and in Povezano, and a dead one is not rendered.
+
+What happens then depends on what the link is. **A word in a sentence keeps
+its words and loses its link**, which is what round 8 asked for: the
+sentence still reads, and the link comes back by itself on the day the page
+is published. **A button is not drawn at all**, because a button that looks
+like a button and does nothing is a trap, and the hero still has its other
+action. **A navigation item is not drawn**, for the same reason: a tab is
+not a word in a sentence. The crawl in `e2e/links.spec.ts` now walks all
+five hosts from their home pages and fails on any internal 404.
+
+**In English, the Serbian address answers too.** A page with an English
+version carries its own slug there, and both `/en/about` and `/en/o-nama`
+are read, because Payload falls back to the Serbian slug for a row nobody
+translated. The first version of the check read only the English slugs,
+which made it stricter than the application and took the address off six
+footer links on `/en` for no reason. Both are counted now.

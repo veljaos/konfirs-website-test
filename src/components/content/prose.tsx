@@ -3,6 +3,8 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react';
 import { cn } from '@/lib/cn';
 import { headingId, nodeText } from '@/lib/blog/toc';
+import { linkChecker } from '@/lib/links/exists';
+import { requestContext } from '@/lib/request-context';
 
 /**
  * Body text from Payload, with one addition the default renderer does not
@@ -14,7 +16,7 @@ import { headingId, nodeText } from '@/lib/blog/toc';
  * `headingId`, so the nth heading gets the same id in the list and in the
  * body even when two headings read the same.
  */
-export function Prose({
+export async function Prose({
   content,
   className,
   anchors = true,
@@ -27,6 +29,8 @@ export function Prose({
   if (!content) return null;
 
   const seen = new Map<string, number>();
+  const { site, locale } = await requestContext();
+  const live = await linkChecker(site, locale);
 
   const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     ...defaultConverters,
@@ -43,6 +47,24 @@ export function Prose({
       );
       const text = nodeText(node).trim();
       return text ? <>{text}</> : null;
+    },
+    /**
+     * A link in a sentence, when the page it names is not there.
+     *
+     * Round 8's rule: the words stay and the link goes. Inside a paragraph
+     * that is exactly right, because the sentence still reads and nobody is
+     * sent to a 404. A page that is a draft today is published tomorrow and
+     * the link comes back on its own.
+     */
+    link: (args) => {
+      const { node, nodesToJSX } = args;
+      const children = nodesToJSX({ nodes: node.children });
+      const fields = (node as { fields?: { linkType?: string; url?: string } }).fields;
+      const url = fields?.linkType === 'custom' ? (fields.url ?? '') : '';
+      if (url && live(url) === null) return <>{children}</>;
+
+      const drawn = defaultConverters.link;
+      return typeof drawn === 'function' ? drawn(args) : children;
     },
     heading: ({ node, nodesToJSX }) => {
       const children = nodesToJSX({ nodes: node.children });

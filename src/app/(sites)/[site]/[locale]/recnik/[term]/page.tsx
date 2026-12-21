@@ -41,20 +41,31 @@ export default async function GlossaryTerm({
   const t = await getTranslations('glossary');
   const name = String(row.term ?? '');
 
+  /*
+   * A related term that is still a draft is not a link.
+   *
+   * Round 8's crawl found "Bilans uspeha" pointing at "Bilans stanja",
+   * which is one of the three terms waiting for Veljko to read them. The
+   * relationship resolves whatever the status, so the status is checked
+   * here: a term that a visitor cannot open is not offered to them.
+   */
   const related = (Array.isArray(row.relatedTerms) ? row.relatedTerms : [])
     .map((entry) => entry as Record<string, unknown>)
-    .filter((entry) => entry && typeof entry === 'object' && entry.term);
+    .filter((entry) => entry && typeof entry === 'object' && entry.term)
+    .filter((entry) => entry._status !== 'draft');
 
   // A term that has a calculator says so. "Test samostalnosti" is the
   // reason: the article that used to explain it is gone, and what a reader
   // wants after the definition is to work out their own case.
   const calculators = (Array.isArray(row.calculators) ? row.calculators : [])
     .map((entry) => entry as Record<string, unknown>)
-    .filter((entry) => entry && typeof entry === 'object' && entry.name && entry.slug);
+    .filter((entry) => entry && typeof entry === 'object' && entry.name && entry.slug)
+    .filter((entry) => entry._status !== 'draft');
 
   const posts = (Array.isArray(row.posts) ? row.posts : [])
     .map((entry) => entry as Record<string, unknown>)
-    .filter((entry) => entry && typeof entry === 'object' && entry.title && entry.slug);
+    .filter((entry) => entry && typeof entry === 'object' && entry.title && entry.slug)
+    .filter((entry) => entry._status !== 'draft');
 
   // The structure every term has carried since round 7c. Each part is
   // optional on a term that does not need it, and nothing empty is drawn.

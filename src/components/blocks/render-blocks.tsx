@@ -8,6 +8,7 @@ import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { PLACEHOLDER_MARK, publicBlock, publicText } from '@/lib/blocks/placeholders';
+import { withLiveLinks } from '@/lib/links/exists';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
 import { CaseStudyList } from '@/components/sections/case-study-list';
@@ -128,11 +129,22 @@ async function RenderBlock({
   // Copy that needs the demo is kept out of a visitor's way the same, and
   // for the same reason, as copy that is still a placeholder. The preview
   // shows both marks, because that screen is where the gaps belong.
-  const block = cleaned && !preview ? demoCopy(cleaned) : cleaned;
-  if (!block) return null;
+  const shown = cleaned && !preview ? demoCopy(cleaned) : cleaned;
+  if (!shown) return null;
 
   const t = await getTranslations();
   const { site, locale } = context;
+
+  /*
+   * And a link is drawn only when there is a page at the other end.
+   *
+   * Every link in a block is a field called `href`, so one walk over the
+   * block catches a hero's two actions, a card's link and the line under
+   * an answer, and catches whatever is added next year without anybody
+   * remembering to. A dead one is removed, and the components already know
+   * what to do with a link that has no address: they do not draw it.
+   */
+  const block = await withLiveLinks(shown, site, locale);
   const anchor = typeof block.anchor === 'string' ? block.anchor : null;
   const variant = block.variant as never;
   // Every call to action passes through here, which is the one place that

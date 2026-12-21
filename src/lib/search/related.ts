@@ -47,6 +47,8 @@ export function chosenRelated(row: Record<string, unknown>, fallbackSite: SiteKe
     if (!doc || typeof doc !== 'object') continue;
 
     const fields = doc as Record<string, unknown>;
+    // A page an editor chose before publishing it is not a page to offer.
+    if (fields._status === 'draft') continue;
     const source = SOURCES.find((two) => two.collection === collection);
     const title = String(fields[source?.titleField ?? 'title'] ?? '');
     const path = pathOf(collection, String(fields.slug ?? ''));

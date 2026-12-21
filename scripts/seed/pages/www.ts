@@ -1798,7 +1798,10 @@ export const wwwPages: PageBuilder = (refs) => [
         heading: 'Mala kancelarija koja odgovara pisano.',
         lead: 'Konfirs vodi knjige firmama i preduzetnicima u Srbiji, i pravi aplikacije koje ti isti klijenti koriste. Sve što kažemo stoji napisano, da može da se sačuva, prosledi i pročita ponovo.',
         primaryCta: { label: 'Pošaljite upit', href: '/kontakt' },
-        secondaryCta: { label: 'Kako radimo', href: '/kako-radimo' },
+        // The page says how we work, further down. Intelligence has a page
+        // of that name; konfirs.com does not, and this button used to point
+        // at it on this host, where it answered 404.
+        secondaryCta: { label: 'Kako radimo', href: '#kako-radimo' },
         reassurance: ANSWER_PROMISE,
       }),
       historyLine({
@@ -1869,6 +1872,7 @@ export const wwwPages: PageBuilder = (refs) => [
         heading: 'Četiri pravila koja važe za svakog klijenta.',
         columns: '2',
         spacing: 'tight',
+        anchor: 'kako-radimo',
         items: [
           {
             title: 'Odgovor pisano, u roku od 24 sata',

@@ -51,7 +51,7 @@ export function MobileNav({
     <>
       <button
         type="button"
-        className="tap flex items-center justify-center rounded-[var(--radius-sm)] lg:hidden"
+        className="tap flex items-center justify-center rounded-[var(--radius-sm)] xl:hidden"
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen((value) => !value)}
@@ -63,7 +63,7 @@ export function MobileNav({
       {open ? (
         <div
           id="mobile-nav"
-          className="border-border bg-bg fixed inset-x-0 top-[var(--header-height)] bottom-0 z-40 flex flex-col overflow-y-auto border-t px-4 py-6 lg:hidden"
+          className="border-border bg-bg fixed inset-x-0 top-[var(--header-height)] bottom-0 z-40 flex flex-col overflow-y-auto border-t px-4 py-6 xl:hidden"
         >
           <nav className="flex-1">
             <ul className="flex flex-col">

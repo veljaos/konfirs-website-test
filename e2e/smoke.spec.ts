@@ -204,3 +204,96 @@ test('no header text is clipped at 360 or at 390', async ({ page }) => {
   }
   expect(bad).toEqual([]);
 });
+
+/**
+ * Nothing in the header sits on top of anything else on a laptop.
+ *
+ * Round 8 found the Intelligence navigation running under the site
+ * switcher at 1440: "Cena" ended where the icon began. Nothing caught it,
+ * because a flex item with `min-w-0` shrinks its box and lets the content
+ * hang out of it, so the page is valid and the drawing is wrong. This
+ * measures what is drawn: every clickable thing in the header, pairwise,
+ * at the three widths a laptop actually is.
+ *
+ * It also asks for a real gap between the last navigation link and the
+ * first control beside it, because touching is not overlapping and still
+ * reads as a mistake.
+ */
+test('nothing in the header overlaps at 1024, 1280 or 1440', async ({ page }) => {
+  const bad: string[] = [];
+  for (const site of ['www', 'liro', 'insights', 'intelligence', 'akademija']) {
+    for (const width of [1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(url({ site, path: '/' }), { waitUntil: 'domcontentloaded' });
+      const found = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        if (!header) return ['no header'];
+
+        /*
+         * What a reader can actually see.
+         *
+         * The site switcher and the language menu keep their lists in the
+         * document while closed, stacked on top of each other under the
+         * control that opens them. They are not drawn, and a measurement
+         * that counts them reports six overlaps on every host and means
+         * nothing. So: visible by the browser's own definition, and not
+         * inside a menu or a dialog.
+         */
+        const inAPanel = (node: HTMLElement) => {
+          for (let at: HTMLElement | null = node; at && at !== header; at = at.parentElement) {
+            const role = at.getAttribute('role');
+            if (role === 'menu' || role === 'dialog' || role === 'listbox') return true;
+            if (at.getAttribute('aria-hidden') === 'true') return true;
+            if (at.hasAttribute('popover')) return true;
+          }
+          return false;
+        };
+
+        const boxes = [...header.querySelectorAll<HTMLElement>('a, button')]
+          .filter((node) => !inAPanel(node))
+          .filter((node) =>
+            node.checkVisibility({
+              opacityProperty: true,
+              visibilityProperty: true,
+              contentVisibilityAuto: true,
+            }),
+          )
+          .map((node) => ({ node, box: node.getBoundingClientRect() }))
+          .filter((one) => one.box.width > 1 && one.box.height > 1);
+
+        const problems: string[] = [];
+        for (let i = 0; i < boxes.length; i += 1) {
+          for (let j = i + 1; j < boxes.length; j += 1) {
+            const one = boxes[i];
+            const two = boxes[j];
+            if (!one || !two) continue;
+            // One inside the other is not an overlap: a button wrapping a
+            // link is one control drawn twice.
+            if (one.node.contains(two.node) || two.node.contains(one.node)) continue;
+            const across = one.box.left < two.box.right && two.box.left < one.box.right;
+            const down = one.box.top < two.box.bottom && two.box.top < one.box.bottom;
+            if (across && down) {
+              const name = (node: HTMLElement) =>
+                (node.textContent?.trim() || node.getAttribute('aria-label') || 'bez teksta').slice(
+                  0,
+                  28,
+                );
+              problems.push(`${name(one.node)} × ${name(two.node)}`);
+            }
+          }
+        }
+
+        // And a gap worth seeing between the links and the controls.
+        const last = header.querySelector('nav ul')?.lastElementChild;
+        const controls = header.querySelector('nav')?.nextElementSibling?.firstElementChild;
+        if (last && controls) {
+          const gap = controls.getBoundingClientRect().left - last.getBoundingClientRect().right;
+          if (gap < 8) problems.push(`razmak do kontrola je ${String(Math.round(gap))} px`);
+        }
+        return problems;
+      });
+      if (found.length) bad.push(`${site} at ${String(width)}: ${found.join(' | ')}`);
+    }
+  }
+  expect(bad).toEqual([]);
+});

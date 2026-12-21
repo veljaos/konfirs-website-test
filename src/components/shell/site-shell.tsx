@@ -13,7 +13,8 @@ import { requestContext } from '@/lib/request-context';
 import { siteConfig, siteOrigin, SITE_KEYS } from '@/lib/site';
 import { liroAppUrl } from '@/lib/liro-app';
 import { enquiryPath, resolveDemoCta } from '@/lib/liro';
-import { localePath } from '@/lib/i18n/paths';
+import { legalUrl, localePath } from '@/lib/i18n/paths';
+import { liveHref } from '@/lib/links/exists';
 import { currentViewer } from '@/lib/auth/viewer';
 import { publishedTrainingCount } from '@/lib/academy/data';
 
@@ -68,25 +69,67 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
   const inThisLanguage = (href: string): string =>
     href.startsWith('/') ? localePath(href, locale) : href;
 
-  const nav: NavLink[] = (settings?.nav ?? []).map((item) => ({
+  /*
+   * Round 8: a link is drawn only when there is a page at the other end.
+   *
+   * The footer pointed at Opšta pravila poslovanja and at the guide for
+   * strangers on every page of every host, and both are deliberately
+   * unpublished until Veljko writes them. A reader who clicked either one
+   * got a 404, which says the site is broken rather than that the page is
+   * coming. The word stays; the link waits for the page.
+   */
+  const live = async (href: string): Promise<string | null> =>
+    await liveHref(inThisLanguage(href), site, locale);
+
+  const navItems = (
+    await Promise.all(
+      (settings?.nav ?? []).map(async (item) => ({
+        label: item.label,
+        href: await live(item.href),
+        description: item.description ?? undefined,
+        // Which other paths belong to this item, so "Znanje" is marked on a
+        // blog post too. Written in the admin, comma separated.
+        covers: (item.covers ?? '')
+          .split(',')
+          .map((path) => path.trim())
+          .filter(Boolean),
+      })),
+    )
+  )
+    // A navigation item with nowhere to go is not a word in a sentence: it
+    // is a tab that does nothing. That one comes out altogether.
+    .filter((item) => item.href !== null);
+
+  const nav: NavLink[] = navItems.map((item) => ({
     label: item.label,
-    href: inThisLanguage(item.href),
-    description: item.description ?? undefined,
-    // Which other paths belong to this item, so "Znanje" is marked on a
-    // blog post too. Written in the admin, comma separated.
-    covers: (item.covers ?? '')
-      .split(',')
-      .map((path) => path.trim())
-      .filter(Boolean),
+    href: item.href as string,
+    description: item.description,
+    covers: item.covers,
   }));
 
-  const columns: FooterColumn[] = (settings?.footerColumns ?? []).map((column) => ({
-    heading: column.heading,
-    links: (column.links ?? []).map((link) => ({
-      label: link.label,
-      href: inThisLanguage(link.href),
+  const columns: FooterColumn[] = await Promise.all(
+    (settings?.footerColumns ?? []).map(async (column) => ({
+      heading: column.heading,
+      links: await Promise.all(
+        (column.links ?? []).map(async (link) => ({
+          label: link.label,
+          href: await live(link.href),
+        })),
+      ),
     })),
-  }));
+  );
+
+  const about = await liveHref(legalUrl('/o-nama', site, locale), site, locale);
+  const legal = await Promise.all(
+    [
+      { href: '/pravno/opsta-pravila-poslovanja', label: t('legal.terms') },
+      { href: '/pravno/kolacici', label: t('legal.cookies') },
+      { href: '/pravno/obrada-podataka-o-licnosti', label: t('legal.privacy') },
+    ].map(async (entry) => ({
+      label: entry.label,
+      href: await liveHref(legalUrl(entry.href, site, locale), site, locale),
+    })),
+  );
 
   /*
    * The header's own button is written in the admin like any other call to
@@ -204,8 +247,9 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
 
       <Footer
         site={config}
-        locale={locale}
         columns={columns}
+        about={about}
+        legal={legal}
         contact={{
           email: settings?.contact?.email ?? 'office@konfirs.com',
           companyName: settings?.contact?.companyName ?? t('footer.company'),

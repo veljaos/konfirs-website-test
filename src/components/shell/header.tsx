@@ -98,8 +98,25 @@ export function Header({
           <Wordmark site={site.key} height={site.key === 'www' ? 24 : 22} />
         </a>
 
+        {/*
+         * The navigation, and what sits beside it.
+         *
+         * Round 8 found the Intelligence header overlapping: its five
+         * links, the longest of which is "Finansijski direktor", plus a
+         * sign-in link and a two-hundred-pixel button, do not fit beside
+         * the mark in a 1200 px row, and the links ran under the site
+         * switcher. Nothing said so, because a flex item with `min-w-0`
+         * shrinks its box and lets the content hang out of it.
+         *
+         * Two changes, and they are about room rather than about
+         * Intelligence. The gaps between the links are a little smaller.
+         * And the sign-in link and the primary button wait for 1280 px
+         * instead of 1024: between those two widths they are in the menu,
+         * which stays open until the same width, so nothing becomes
+         * unreachable. A measured test holds it now.
+         */}
         <nav className="hidden min-w-0 flex-1 lg:block" aria-label={site.name}>
-          <ul className="m-0 flex list-none items-center gap-5 p-0 ps-2 xl:gap-7">
+          <ul className="m-0 flex list-none items-center gap-4 p-0 xl:gap-5">
             {nav.map((link) => {
               const here =
                 inSection(current, link.href) ||
@@ -145,7 +162,7 @@ export function Header({
           ) : signIn ? (
             <a
               href={signIn.href}
-              className="text-ink hover:text-accent-text tap hidden items-center px-2 text-sm no-underline lg:inline-flex"
+              className="text-ink hover:text-accent-text tap hidden items-center px-2 text-sm no-underline xl:inline-flex"
             >
               {signIn.label}
             </a>
@@ -155,7 +172,7 @@ export function Header({
             <Button
               asChild
               size="sm"
-              className="rounded-pill hidden whitespace-nowrap lg:inline-flex"
+              className="rounded-pill hidden whitespace-nowrap xl:inline-flex"
             >
               <a
                 href={primary.href}
