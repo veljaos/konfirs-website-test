@@ -630,6 +630,36 @@ nothing on the site names it. The twenty worst are in the report.
 
 ---
 
+## 20. What round eight added to this list
+
+Round eight was fixes, so it asks for almost nothing new. Three things.
+
+**Two pages are still drafts, and now their links wait with them.** Opšta
+pravila poslovanja and the Vodič za strance are linked from the footer of
+every host, and while they are unpublished the words stay and the link
+does not. The day you publish either one, its link appears by itself, on
+every page, with nothing to switch on. The same goes for the three Rečnik
+terms: publish them and the terms that point at them start linking again.
+
+**"Politika privatnosti" finds nothing.** The page is called Obrada
+podataka o ličnosti now, and the old words are not on it anywhere, so a
+reader who types them gets the Liro pages. One line in Admin → that page →
+Pretraga i veze → Ključne reči fixes it: `politika privatnosti`,
+`privatnost`, `lični podaci`. It is the clearest example of what that field
+is for, and there are a few dozen more like it.
+
+**The search target is still not met.** Lexical hit@3 is 66.3 % against a
+target of 80 %, hybrid 73.8 % against 90 %. Four steps this round took the
+lexical number from 61.2 % to 66.3 % and the share of questions that find
+nothing at all from 2.0 % to 0.1 %. What is left is mostly vocabulary: a
+reader asks about "obračun zarade" and the calculator is called "Neto i
+bruto"; asks about "web shop" and the page says "trgovina na internetu".
+Three questions per text, written the way somebody would ask them, is the
+one thing that moves it now, and only you can write them. Ctrl+K stays off
+until it is met.
+
+---
+
 ---
 
 ## If you want to launch with less
