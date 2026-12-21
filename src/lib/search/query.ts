@@ -268,6 +268,28 @@ async function fromMeili(
      */
     const { results } = await client.multiSearch({
       queries: [
+        /*
+         * The precise pass, first and on its own terms.
+         *
+         * It searches only what names a thing — the title, the keywords an
+         * editor wrote, the questions it answers, and the stems of those —
+         * and it requires every word of the query to be there. A page
+         * whose name is the answer therefore wins outright, which is what
+         * round 8 asked for: "odluka za godišnji popis" was losing to a
+         * long page that happened to contain all four words somewhere.
+         *
+         * Nothing is lost when it finds nothing: it is one query of three
+         * sent together, and the broad passes below are unchanged.
+         */
+        {
+          indexUid: INDEX,
+          q: stemmed || lexical,
+          limit: limit,
+          matchingStrategy: 'all',
+          attributesToSearchOn: ['title', 'keywords', 'questions', 'titleStem', 'heading'],
+          filter: filters,
+          attributesToRetrieve: RETRIEVE,
+        },
         {
           indexUid: INDEX,
           q: lexical,
@@ -289,17 +311,47 @@ async function fromMeili(
               },
             ]
           : []),
+        /*
+         * The wide net, used only when the precise pass found almost
+         * nothing. `last` drops the query's words from the end until
+         * something matches, which is the opposite of `frequency` and the
+         * right opposite here: when a question has no answer by name, the
+         * first words of it are usually the subject.
+         */
+        {
+          indexUid: INDEX,
+          q: lexical,
+          limit: limit * 2,
+          matchingStrategy: 'last' as const,
+          filter: filters,
+          attributesToRetrieve: RETRIEVE,
+        },
       ],
     });
 
-    const result = results[0];
+    const precise = ((results[0]?.hits ?? []) as unknown as SearchDocument[]).map(toHit);
+    const result = results[1];
     if (!result) return null;
     const merged = fuse(
       (result.hits as unknown as SearchDocument[]).map(toHit),
-      ((results[1]?.hits ?? []) as unknown as SearchDocument[]).map(toHit),
+      ((results[2]?.hits ?? []) as unknown as SearchDocument[]).map(toHit),
       limit,
     );
-    const hits = demoteHomePages(merged, query);
+
+    /*
+     * The precise hits go in front, in their own order, and the broad list
+     * follows without repeating them.
+     */
+    const widest =
+      precise.length < 3
+        ? ((results[results.length - 1]?.hits ?? []) as unknown as SearchDocument[]).map(toHit)
+        : [];
+
+    const seenPaths = new Set(precise.map((hit) => hit.path));
+    const broad = merged.filter((hit) => !seenPaths.has(hit.path));
+    for (const hit of broad) seenPaths.add(hit.path);
+    const ordered = [...precise, ...broad, ...widest.filter((hit) => !seenPaths.has(hit.path))];
+    const hits = demoteHomePages(ordered, query).slice(0, limit);
     const counts = (result.facetDistribution?.kind ?? {}) as Record<string, number>;
     const answer: SearchAnswer = {
       hits,
@@ -378,7 +430,14 @@ function demoteHomePages(hits: SearchHit[], query: string): SearchHit[] {
   const asked = new Set(tokens(query));
   if ([...asked].some((word) => BRAND_WORDS.has(word))) return hits;
 
-  const home = hits.filter((hit) => hit.path === '/' || hit.path === '');
+  /*
+   * Round 8: `/pocetna` is a home page too, and that is where this was
+   * failing. A home page's document is seeded with the slug `pocetna`, so
+   * the index holds it at `/pocetna` and not at `/`, and the rule written
+   * in round 7c matched nothing at all. Five `/pocetna` pages were still
+   * answering questions about everything.
+   */
+  const home = hits.filter((hit) => hit.path === '/' || hit.path === '' || hit.path === '/pocetna');
   if (!home.length || home.length === hits.length) return hits;
   return [...hits.filter((hit) => !home.includes(hit)), ...home];
 }

@@ -4,7 +4,7 @@ import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { serves, type CodeRoute } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { PLACEHOLDER_MARK } from '@/lib/blocks/placeholders';
-import { textOfBlocks } from './blocks';
+import { sectionsOfBlocks, textOfBlocks } from './blocks';
 import { plainTextOf, sectionsOf } from './sections';
 import { fold, latin, looksLikeACode, stemField, tokens } from './serbian';
 
@@ -45,6 +45,13 @@ export interface SearchDocument {
    */
   questions: string;
   keywords: string;
+  /**
+   * The name of the thing, stemmed: the title, the keywords and the
+   * questions and nothing else. It is what the precise pass searches, so
+   * that a page whose name is the answer can win against a long page that
+   * merely contains the words.
+   */
+  titleStem: string;
   /** Everything above, stemmed, so a case ending does not hide a word. */
   stem: string;
   /** Form codes, PIB-shaped numbers and years, matched letter for letter. */
@@ -76,6 +83,15 @@ interface Source {
   /** False where the body is not prose and has no headings to cut at. */
   chunked?: boolean;
 }
+
+/**
+ * How long a page has to be before it is indexed block by block.
+ *
+ * About fifteen hundred characters is three or four screens: long enough
+ * that the page is several subjects rather than one, which is when holding
+ * it as a single document starts to cost.
+ */
+const LONG_PAGE = 1500;
 
 export const SOURCES: Source[] = [
   {
@@ -181,6 +197,8 @@ export const SOURCES: Source[] = [
     // the index held nothing but the title until this round.
     bodyFields: ['blocks'],
     drafts: true,
+    // Not rich text, so there are no headings to cut at; a long page is cut
+    // at its blocks instead, which `toDocuments` does for any block array.
     chunked: false,
   },
 ];
@@ -376,7 +394,29 @@ export function toDocuments(
           : cut.length === 1
             ? cut[0]!.text
             : plainTextOf(value);
+
+    /*
+     * A long page is cut into its blocks, the way an article is cut at its
+     * headings.
+     *
+     * Meilisearch's first ranking rule is how many of the query's words a
+     * document holds, so a page that says everything beats a page that
+     * says the one thing: "odluka za godišnji popis" matched all four
+     * words somewhere on Finansijski direktor, above the document called
+     * Odluka o popisu. One passage per block is one passage about one
+     * thing. Short pages stay whole, because cutting a hero in three
+     * helps nobody and fills the index.
+     */
     if (whole) pieces.push({ heading: '', anchor: '', body: whole });
+
+    if (Array.isArray(value) && whole.length > LONG_PAGE) {
+      const sections = sectionsOfBlocks(value);
+      if (sections.length > 1) {
+        for (const section of sections) {
+          pieces.push({ heading: section.heading, anchor: section.anchor, body: section.text });
+        }
+      }
+    }
   }
 
   if (pieces.length === 0) pieces.push({ heading: '', anchor: '', body: '' });
@@ -390,6 +430,7 @@ export function toDocuments(
       id: sectionId(page, index),
       heading: piece.heading,
       body: piece.body,
+      titleStem: stemField([title, questions, keywords].filter(Boolean).join('\n')),
       // Only on the opening section: repeating them on every section of a
       // long article would make one article answer a question five times.
       questions: index === 0 ? questions : '',

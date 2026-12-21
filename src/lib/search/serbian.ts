@@ -428,6 +428,17 @@ export const QUESTION_WORDS = new Set([
   'interesuje',
   'zanima',
   'zanimalo',
+  // Round 8: the rest of the way a person asks rather than searches.
+  'trebalo',
+  'trebam',
+  'potrebno',
+  'potreban',
+  'potrebna',
+  'hteo',
+  'htela',
+  'hteli',
+  'bih',
+  'bismo',
 ]);
 
 /** A year a query names, which the answer should be about. */

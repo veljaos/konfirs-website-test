@@ -134,13 +134,14 @@ const CATALOGUE: Record<Locale, Record<string, unknown>> = {
 
 /** One finished index row, with the stems, codes and year worked out. */
 function asDocument(
-  row: Omit<SearchDocument, 'stem' | 'codes' | 'year' | 'questions' | 'keywords'>,
+  row: Omit<SearchDocument, 'stem' | 'titleStem' | 'codes' | 'year' | 'questions' | 'keywords'>,
 ): SearchDocument {
   const all = [row.title, row.heading, row.excerpt, row.body].filter(Boolean).join('\n');
   return {
     ...row,
     questions: '',
     keywords: '',
+    titleStem: stemField(row.title),
     stem: stemField(all),
     codes: codesIn(all),
     year: yearOf(`${row.title} ${row.heading} ${row.excerpt}`),

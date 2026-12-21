@@ -242,6 +242,52 @@ export const STOP_WORDS = [
   'зашто',
   'због',
   'без',
+  /*
+   * The wrapping of a message somebody writes rather than types into a
+   * search box. Round 8: every one of these is in half the documents on
+   * the site, so left in they decide the ranking and the two words that
+   * matter do not. `lib/search/serbian.ts` drops them from the query; the
+   * index drops them from the documents, so the two agree.
+   */
+  'treba',
+  'trebalo',
+  'trebam',
+  'potrebno',
+  'potreban',
+  'potrebna',
+  'hocu',
+  'hoce',
+  'hteo',
+  'htela',
+  'zelim',
+  'molim',
+  'molimo',
+  'pozdrav',
+  'zdravo',
+  'postovani',
+  'hvala',
+  'unapred',
+  'jel',
+  'jeli',
+  'dal',
+  'neko',
+  'nekome',
+  'kaze',
+  'kazete',
+  'recite',
+  'pitanje',
+  'pitanja',
+  'jedno',
+  'interesuje',
+  'zanima',
+  'zanimalo',
+  'pomoc',
+  'pomoci',
+  'dobar',
+  'dan',
+  'lep',
+  'lepo',
+  'srdacan',
 ] as const;
 
 /**
@@ -264,6 +310,7 @@ export const SETTINGS = {
     'questions',
     'title',
     'keywords',
+    'titleStem',
     'heading',
     'excerpt',
     'body',

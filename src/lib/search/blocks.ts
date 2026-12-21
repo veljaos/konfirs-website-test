@@ -138,3 +138,41 @@ function walk(value: unknown, out: string[], depth: number): void {
     walk(inner, out, depth + 1);
   }
 }
+
+/**
+ * A page's blocks as one passage per block.
+ *
+ * A long page is one document in the index, and that is how a page nobody
+ * is looking for wins: Meilisearch's first rule is how many of the query's
+ * words a document contains, and a page that says everything contains them
+ * all. Round 8's example is exact: "Treba mi odluka za godišnji popis"
+ * matched all four words somewhere on `/finansijski-direktor`, which put it
+ * above the document called "Odluka o popisu".
+ *
+ * Cut into sections, the same page offers one passage that is about one
+ * thing, which is what the article pages have always done. The index still
+ * returns one hit per page, because `distinctAttribute` says so; what
+ * changes is which page wins.
+ *
+ * A block's own heading becomes the section's heading, and its anchor, when
+ * an editor gave it one, makes the hit open where the words are.
+ */
+export function sectionsOfBlocks(
+  value: unknown,
+): { heading: string; anchor: string; text: string }[] {
+  if (!Array.isArray(value)) return [];
+
+  const out: { heading: string; anchor: string; text: string }[] = [];
+  for (const block of value) {
+    if (!block || typeof block !== 'object') continue;
+    const row = block as Record<string, unknown>;
+    const text = textOfBlocks([row]);
+    if (!text) continue;
+    out.push({
+      heading: typeof row.heading === 'string' ? row.heading : '',
+      anchor: typeof row.anchor === 'string' ? row.anchor : '',
+      text,
+    });
+  }
+  return out;
+}

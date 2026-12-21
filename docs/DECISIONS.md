@@ -2075,3 +2075,38 @@ default leaves the address again, so changing a field and changing it back
 gives the clean address rather than one that records the journey. A page
 that arrives with values in its address counts as touched: those are
 somebody's choice, made earlier.
+
+**Four steps on the search, each measured on its own.** Round 8 asked for
+them in order, and the order matters because two of them pull against each
+other.
+
+*Long pages indexed per block, and whole as well.* Cut only into blocks,
+hit@3 fell from 61.2 % to 59.5 %: a page whose answer is spread over two
+blocks stopped matching either. Kept as both, it rises to 61.7 %, because
+the page can still match everything while one block can match sharply. The
+index returns one hit per page either way.
+
+*Conversational stop words.* Treba, potrebno, hteo, molim, pozdrav, hvala,
+jel and the rest, in the query and in the index, so the two agree. Worth
+almost nothing on its own (61.7 % to 61.5 %) and kept, because the queries
+it is for are the long ones a person writes, and those are rare in the set
+and common in life.
+
+*A precise pass, and a wide net behind it.* The precise pass searches only
+what names a thing, with every word required: the title, the keywords, the
+questions, the section headings and their stems. The wide net is the same
+query with `matchingStrategy: "last"`, used when the precise pass found
+fewer than three. Together they are the round's one big move: 61.5 % to
+65.8 %, and the share of questions that found nothing at all fell from
+2.0 % to 0.1 %.
+
+*Home pages to the back.* Round 7c wrote this rule and it never fired: a
+home page is seeded with the slug `pocetna`, so the index holds it at
+`/pocetna` and the rule was looking for `/`. Five home pages were still
+answering questions about everything. Fixed, it is worth another half a
+point: 65.8 % to 66.3 %.
+
+**`attribute` stays after `typo` in the ranking rules.** Putting it first
+was tried: hit@1 rises half a point and hit@3 falls a full one. hit@3 is
+what is promised, because a search page shows several results and a reader
+reads them.
