@@ -2063,3 +2063,15 @@ are read, because Payload falls back to the Serbian slug for a row nobody
 translated. The first version of the check read only the English slugs,
 which made it stricter than the application and took the address off six
 footer links on `/en` for no reason. Both are counted now.
+
+**The address bar says nothing until the reader says something.** Round 8
+found `/osnivanje-firme` turning into `?form=doo&month=1&fee=12.000&…` as
+it finished loading, and the Liro pricing page into
+`?paket=regular&korisnika=2`. Nobody had chosen any of that: they are the
+defaults, written into the bar as if they were a decision, and a reader who
+copies the address shares a page that looks configured and is not. Nothing
+is written now until a field is changed, and a value that goes back to its
+default leaves the address again, so changing a field and changing it back
+gives the clean address rather than one that records the journey. A page
+that arrives with values in its address counts as touched: those are
+somebody's choice, made earlier.

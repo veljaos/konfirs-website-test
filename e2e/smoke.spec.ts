@@ -297,3 +297,41 @@ test('nothing in the header overlaps at 1024, 1280 or 1440', async ({ page }) =>
   }
   expect(bad).toEqual([]);
 });
+
+/**
+ * The address bar says nothing until the reader says something.
+ *
+ * Round 8 found `/osnivanje-firme` turning into
+ * `?form=doo&month=1&fee=12.000&activity=…` as it finished loading, and the
+ * Liro pricing page into `?paket=regular&korisnika=2`. Those are the
+ * defaults, written into the bar as if somebody had chosen them. A reader
+ * who copies the address then shares a page that looks configured and is
+ * not.
+ *
+ * The second half is the other side of the same rule: once something is
+ * chosen, it does go into the address, because that is how a result is
+ * sent to somebody.
+ */
+test('a page with inputs leaves the address alone until one is changed', async ({ page }) => {
+  for (const [site, path] of [
+    ['www', '/osnivanje-firme'],
+    ['liro', '/cenovnik'],
+    ['www', '/kalkulatori/neto-bruto'],
+  ] as const) {
+    await page.goto(url({ site, path }), { waitUntil: 'networkidle' });
+    expect(new URL(page.url()).search, `${site}${path}`).toBe('');
+  }
+});
+
+test('a choice does reach the address', async ({ page }) => {
+  await page.goto(url({ site: 'www', path: '/kalkulatori/neto-bruto' }), {
+    waitUntil: 'networkidle',
+  });
+  await page.getByRole('textbox').first().fill('123.456');
+  await expect
+    .poll(async () => {
+      await page.waitForTimeout(150);
+      return new URL(page.url()).search;
+    })
+    .not.toBe('');
+});
