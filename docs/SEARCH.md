@@ -85,44 +85,33 @@ kvačica, sa greškama, ćirilicom, u drugom padežu, i onako kako bi se reklo
 naglas. Svaki oblik se boduje zasebno, da prosek ne bi skrivao vrstu pitanja
 koja nikad ne radi.
 
-Mereno na zasejanom sadržaju, 185 pitanja puta šest oblika:
+Mereno na zasejanom sadržaju, runda 10:
 
-|             | hit@1  | hit@3  | MRR   | bez ičega |
-| ----------- | ------ | ------ | ----- | --------- |
-| samo reči   | 35,0 % | 46,8 % | 0,422 | 1,6 %     |
-| samo smisao | 43,5 % | 61,8 % | 0,537 | 19,5 %    |
-| oba zajedno | 43,6 % | 64,0 % | 0,564 | 0,9 %     |
+| 247 pitanja puta šest oblika | hit@1  | hit@3  | MRR   | bez ičega |
+| ---------------------------- | ------ | ------ | ----- | --------- |
+| samo reči                    | 65,5 % | 81,4 % | 0,745 | 0,0 %     |
+| samo smisao                  | 59,2 % | 79,3 % | 0,701 | 5,1 %     |
+| oba zajedno                  | 76,7 % | 91,5 % | 0,845 | 0,0 %     |
 
-Brzina leksičkog upita: mediana 7 ms, p95 11 ms.
+Leksički upit: mediana 52 ms, p95 57 ms.
 
-### Šta od traženog nije postignuto
+Cilj za hibridnu pretragu je hit@3 od 90 % na radnom skupu i 85 % na
+kontrolnom. Kontrolni skup je `fixtures/search-eval-holdout.json`, piše ga
+Veljko svojim rečima i po njemu se ništa ne podešava. Dok nije popunjen,
+polje za pretragu u zaglavlju i Ctrl+K ostaju isključeni.
 
-Dva praga jesu: **bez rezultata ispod 2 %** (0,9 %) i **p95 ispod 300 ms**
-(11 ms).
+Pitanje čiji je jedini odgovor strana koja nije objavljena ne ulazi u ocenu,
+i izveštaj kaže koliko ih je takvih.
 
-Dva nisu: **hit@3 od 80 % za leksičku polovinu** (46,8 %) i **90 % za
-hibridnu** (64,0 %).
+### Odakle dolazi porast
 
-Razlog je u sadržaju, ne u mašini. Zasejani sajt ima dvestotinak odeljaka, a
-pitanja su pisana onako kako bi ih čovek postavio, što znači da u velikom
-broju njih nijedna reč iz pitanja ne stoji na strani koja na njega odgovara:
-„Gde vam je kancelarija?” naspram strane Kontakt, „Koliko košta Liro?”
-naspram cenovnika na kom piše „cena”. Leksička pretraga to ne može da reši
-bez sinonima za svaki takav par, a sinonimi se pišu za ono što se zaista
-traži, što je posao admin strane „Šta ljudi traže” kad sajt proradi.
+Od runde devet svaka strana nosi ključne reči i pitanja na koja odgovara, u
+kartici „Pretraga i veze”. Upisuju se samo u prazna polja, pa ono što je
+urednik napisao ostaje. Pitanje koje je skoro isto kao neko iz skupa za
+merenje se ne upisuje: strana ne sme da nosi odgovore sa ispita.
 
-Šta bi podiglo brojeve, po redu koliko vredi:
-
-1. **Pravi sadržaj.** Zasejani tekstovi su primeri; pravi tekstovi su duži i
-   koriste više reči za istu stvar, što leksičkoj polovini daje za šta da
-   se uhvati.
-2. **Sinonimi iz stvarnih upita.** Lista je zasejana sa tridesetak parova i
-   raste iz onoga što ljudi stvarno kucaju.
-3. **Zakucani rezultati** za pitanja sa jednim tačnim odgovorom.
-
-Prag u CI-ju je zato postavljen na 40 % za leksičku polovinu: to je mera
-koja čuva od nazadovanja, a ne tvrdnja da je 40 % dovoljno. Podiže se kako
-sadržaj raste.
+Prag u CI-ju je 75 % za leksičku polovinu. Čuva od nazadovanja; hibridna
+pretraga traži model od dva gigabajta i meri se na serveru.
 
 ## Model
 
