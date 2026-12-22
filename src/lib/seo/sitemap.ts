@@ -136,7 +136,19 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
     const found = await payload
       .find({
         collection: collection as never,
-        ...(fixed ? {} : { where: { site: { equals: site } } }),
+        /*
+         * Published only, as the pages above already are.
+         *
+         * Round 9's new test found three draft Rečnik terms offered to
+         * crawlers and answering 404. Every one of these collections keeps
+         * drafts, and a draft is a page nobody outside the admin can open.
+         */
+        where: {
+          and: [
+            ...(fixed ? [] : [{ site: { equals: site } }]),
+            { _status: { equals: 'published' } },
+          ],
+        },
         sort: 'slug',
         limit: 1000,
         depth: 0,
