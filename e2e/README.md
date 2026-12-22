@@ -1,12 +1,38 @@
 # End-to-end tests
 
-They run against a server that is already up — `pnpm build && pnpm start`,
-or `pnpm dev` — not one Playwright starts, so the same suite can be pointed
-at a staging host without changing anything.
+They run against a server that is already up, not one Playwright starts, so
+the same suite can be pointed at a staging host without changing anything.
 
 ```bash
 E2E_PORT=3000 pnpm e2e
 ```
+
+**Run the whole suite against a production build**, not against `pnpm dev`:
+
+```bash
+pnpm build && pnpm start
+```
+
+A few tests are enough to run against the dev server, but the whole suite is
+not. The link crawl asks for every address on all five hosts, and the dev
+server compiles each route the first time it is asked for and keeps what it
+compiled; it passes four gigabytes somewhere in the middle and the machine
+runs out of memory before the crawl is done. Against a built server nothing
+is compiled and the suite finishes in a few minutes.
+
+`pnpm e2e` is two commands, and so is the same run in CI:
+
+```bash
+playwright test --project=setup --project=public
+```
+
+```bash
+playwright test --project=member --workers=1 --no-deps
+```
+
+The signed-in tests run one at a time because they buy the same sample
+training as the same person, and the Akademija reuses an unpaid pro forma
+rather than making a second one: two at once race over one order.
 
 `*.konfirs.localhost` resolves to 127.0.0.1 on its own; nothing has to be
 added to `/etc/hosts`.

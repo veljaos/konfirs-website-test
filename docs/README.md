@@ -89,7 +89,10 @@ Two addresses worth knowing while building:
 | `pnpm nbs:probe`                       | Print what the National Bank's service actually answers.      |
 | `pnpm folio:types`                     | Print the document engine's catalogue of type keys.           |
 
-`pnpm e2e` runs against a server that is already up rather than starting one
+`pnpm e2e` runs against a server that is already up rather than starting
+one, and the whole suite wants a production build (`pnpm build && pnpm
+start`): the link crawl asks for every address on five hosts, and a dev
+server compiling each one as it goes runs out of memory before the end
 — see `e2e/README.md`, which also explains the two variables the signed-in
 tests need. Without them those tests skip and the rest runs.
 

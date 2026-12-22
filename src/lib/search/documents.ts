@@ -4,6 +4,8 @@ import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { serves, type CodeRoute } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { PLACEHOLDER_MARK } from '@/lib/blocks/placeholders';
+import { demoPageRedirects } from '@/lib/liro';
+import { retiredTo } from '@/lib/retired-paths';
 import { sectionsOfBlocks, textOfBlocks } from './blocks';
 import { plainTextOf, sectionsOf } from './sections';
 import { fold, latin, looksLikeACode, stemField, tokens } from './serbian';
@@ -334,6 +336,23 @@ export function toDocuments(
 
   // A page's slug is its whole address; everything else sits under a prefix.
   const path = source.prefix ? `${source.prefix}/${slug}` : slug === 'home' ? '/' : `/${slug}`;
+
+  /*
+   * An address that redirects is not a page to find.
+   *
+   * Round 9: `/knjigovodstvo-za/it-i-programiranje` answers 301 to
+   * `/racunovodstvo-za-it`, and it was still in the index and still
+   * winning, for "frilenser" among others. The row is kept on purpose, so
+   * that an old link still works; what it must not do is compete with the
+   * page it hands the reader to. Two documents for one page is also two
+   * chances for the wrong one to rank.
+   *
+   * The same for the Liro demo while there is no demo: `/demo` hands the
+   * visitor to the enquiry, and an index entry for it would offer a page
+   * that nobody can read.
+   */
+  if (retiredTo(path) !== null) return [];
+  if (demoPageRedirects(site, slug)) return [];
 
   // Copy nobody has read is not something to find, and the mark says which
   // copy that is. The admin's own note is not the mark: almost every seeded

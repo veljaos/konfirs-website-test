@@ -72,6 +72,25 @@ test('search finds a published term and says so in words', async ({ page }) => {
   await expect(page.getByText(/nema rezultata/i)).toBeVisible();
 });
 
+/**
+ * A synonym written with a stop word in it still finds the page.
+ *
+ * Round 9's defect in one query. "Trgovina na internetu" holds "na", which
+ * Meilisearch takes out of every document and every query but leaves in a
+ * synonym phrase, so the synonym matched neither side and "web shop"
+ * returned nothing at all. The phrases are normalised on their way to the
+ * index now, and this is the proof that they arrive in a form that matches.
+ */
+test('a synonym with a stop word in it finds the page', async ({ page }) => {
+  for (const query of ['web shop', 'online prodavnica']) {
+    await page.goto(url({ site: 'www', path: `/pretraga?q=${encodeURIComponent(query)}` }));
+    await expect(
+      page.getByRole('link', { name: /trgovina na internetu/i }).first(),
+      query,
+    ).toBeVisible();
+  }
+});
+
 test('the Cyrillic switch changes the script and the language attribute', async ({ page }) => {
   await page.goto(url({ site: 'www', path: '/?pismo=cir' }));
   await expect(page.locator('html')).toHaveAttribute('lang', 'sr-Cyrl-RS');

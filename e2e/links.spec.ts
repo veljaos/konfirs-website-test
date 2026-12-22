@@ -159,3 +159,48 @@ test('no internal link answers 404', async ({ request, page }) => {
 
   expect(bad).toEqual([]);
 });
+
+/**
+ * Every address the sitemap offers answers, and answers itself.
+ *
+ * Round 9: `/knjigovodstvo-za/it-i-programiranje` answered 301 to
+ * `/racunovodstvo-za-it` and was still in the index, still ranking. An
+ * address that redirects is not a page to offer: it costs a crawler a
+ * round trip and it competes with the page it hands the reader to. The
+ * same goes for anything that has gone, and for the drafts.
+ *
+ * So: not 404, not 500, and not a redirect either. A sitemap entry that
+ * redirects is an entry that should have been removed.
+ */
+test('nothing the sitemap offers redirects or fails', async ({ request }) => {
+  const bad: string[] = [];
+
+  for (const site of SITES) {
+    const asked = direct({ site, path: '/sitemap.xml' });
+    const sitemap = await request.get(asked.url, { headers: asked.headers });
+    expect(sitemap.status(), `${site} has no sitemap`).toBe(200);
+
+    const xml = await sitemap.text();
+    const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .map((found) => {
+        try {
+          return new URL(found[1] ?? '').pathname;
+        } catch {
+          return '';
+        }
+      })
+      .filter(Boolean);
+
+    expect(paths.length, `${site} has an empty sitemap`).toBeGreaterThan(0);
+
+    for (const path of [...new Set(paths)]) {
+      const one = direct({ site, path });
+      const response = await request.get(one.url, { headers: one.headers, maxRedirects: 0 });
+      if (response.status() !== 200) {
+        bad.push(`${site}${path} answered ${String(response.status())}`);
+      }
+    }
+  }
+
+  expect(bad).toEqual([]);
+});

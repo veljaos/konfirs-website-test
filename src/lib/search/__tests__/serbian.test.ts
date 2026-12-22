@@ -173,12 +173,21 @@ describe('a base form and an inflected one meet', () => {
 });
 
 describe('a message, rather than a search', () => {
-  it('drops the wrapping and keeps the two words that matter', () => {
+  it('drops the wrapping and keeps the words that matter', () => {
+    /*
+     * "Jedno pitanje" is left in, and that is a decision rather than an
+     * oversight. Round 8 put both words on the list of things a person
+     * wraps a question in; round 9 found that this is also the name of a
+     * service on Intelligence, and with the words thrown away that page
+     * could not be found by its own name. A word that names a page is
+     * never dropped, and the price is two extra words in a long message,
+     * which the ranking can carry.
+     */
     expect(
       lexicalQuery(
         'pozdrav, imam jedno pitanje, jel moze neko da mi kaze koliko kosta knjigovodstvo za doo, hvala unapred',
       ),
-    ).toBe('kosta knjigovodstvo doo');
+    ).toBe('jedno pitanje kosta knjigovodstvo doo');
   });
 
   it('keeps the words that carry the question', () => {

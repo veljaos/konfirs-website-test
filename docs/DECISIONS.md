@@ -2110,3 +2110,44 @@ point: 65.8 % to 66.3 %.
 was tried: hit@1 rises half a point and hit@3 falls a full one. hit@3 is
 what is promised, because a search page shows several results and a reader
 reads them.
+
+**A synonym is written twice, because its two sides are matched against
+different things.** Round 9 found the defect that made three queries return
+nothing at all: "web shop", "webshop" and "online prodavnica", with the
+synonym to "trgovina na internetu" correctly set in the admin.
+
+Meilisearch compares a synonym's **key** against the query, which by then
+has had its scaffolding taken out, so a key holding "na" can never match.
+And it matches a synonym's **value** against the documents as a phrase, so
+a value must hold every word the document holds. The two sides are not the
+same shape, and writing either one the other way makes the pair dead.
+
+Round 9 asked for both sides to be stripped. Stripping the value is the
+half that cannot work, and the measurement says so outright: a phrase
+search for `"trgovina internetu"` finds nothing and `"trgovina na
+internetu"` finds the page. A phrase cannot cross a word the index has
+thrown away. So the key is normalised the way a query is, the value is
+written as it stands, and a value of nothing but stop words is dropped,
+because no document phrase can match it.
+
+**The short prepositions are not stop words any more.** Na, za, o, u, i,
+od, do, iz, sa, po and the rest are what holds a name together: "Trgovina
+na internetu", "Odluka o popisu", "Ugovor o delu". With them thrown away
+the index could not hold those names as phrases. Nothing is lost by
+keeping them, because every query this application sends has already had
+them removed by `lexicalQuery`: in the index they were doing no work and
+breaking names.
+
+**A word that names a page is never a stop word.** Round 8 swept up four
+with the wrapping of a message: "Jedno pitanje" is a service on
+Intelligence and "Vaš klijent je Vaš" a page on Liro, and with those words
+gone neither page could be found by its own name. They are back, and the
+price is two extra words in a long message, which the ranking carries.
+
+**An address that redirects is not a page to find.**
+`/knjigovodstvo-za/it-i-programiranje` answers 301 to
+`/racunovodstvo-za-it` and was still indexed and still winning, for
+"frilenser" among others. The row stays so an old link still works; what it
+must not do is compete with the page it hands the reader to. The same for
+the Liro demo while there is no demo. Two tests hold it: no source writes a
+retired address, and nothing the sitemap offers answers anything but 200.

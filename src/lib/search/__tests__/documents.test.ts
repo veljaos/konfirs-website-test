@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CODE_ROUTES, isCodeRendered, sitesServing, type CodeRoute } from '@/lib/routes';
+import { RETIRED_PATHS, retiredTo } from '@/lib/retired-paths';
 import { SOURCES, documentId, toDocument } from '../documents';
 
 const glossary = SOURCES.find((source) => source.collection === 'glossary');
@@ -97,6 +98,65 @@ describe('toDocument', () => {
         isCodeRendered(host!, `${first}/anything`),
         `${source.collection}: nothing answers under ${source.prefix}`,
       ).toBe(true);
+    }
+  });
+});
+
+/**
+ * An address that redirects is not a page to find.
+ *
+ * Round 9: `/knjigovodstvo-za/it-i-programiranje` answers 301 to
+ * `/racunovodstvo-za-it`, and it was still indexed and still winning, for
+ * "frilenser" among others. The row stays so that an old link still works;
+ * what it must not do is compete with the page it hands the reader to.
+ */
+describe('a page that redirects', () => {
+  const industries = SOURCES.find((source) => source.collection === 'industries');
+
+  it('is not indexed', () => {
+    expect(industries).toBeTruthy();
+    const made = toDocument(
+      {
+        id: 3,
+        site: 'www',
+        slug: 'it-i-programiranje',
+        name: 'IT i programiranje',
+        updatedAt: '2027-01-02T10:00:00.000Z',
+      },
+      industries!,
+      'sr',
+    );
+    expect(made).toBeNull();
+  });
+
+  it('while the page it redirects to is', () => {
+    const made = toDocument(
+      {
+        id: 4,
+        site: 'www',
+        slug: 'ugostiteljstvo',
+        name: 'Ugostiteljstvo',
+        updatedAt: '2027-01-02T10:00:00.000Z',
+      },
+      industries!,
+      'sr',
+    );
+    expect(made?.path).toBe('/knjigovodstvo-za/ugostiteljstvo');
+  });
+
+  it('and no path any source would write is a retired one', () => {
+    // The rule, rather than the one example: whatever a source produces,
+    // it is an address a reader can open.
+    for (const source of SOURCES) {
+      for (const slug of Object.keys(RETIRED_PATHS)) {
+        const bare = slug.replace(/^\//, '');
+        const made = toDocument(
+          { id: 5, site: 'www', slug: bare, name: 'x', title: 'x', term: 'x' },
+          source,
+          'sr',
+        );
+        if (made) expect(retiredTo(made.path), made.path).toBeNull();
+      }
     }
   });
 });

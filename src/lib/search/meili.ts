@@ -1,5 +1,6 @@
 import { Meilisearch, type Index } from 'meilisearch';
 import type { SearchDocument } from './documents';
+import { QUESTION_WORDS, tokens } from './serbian';
 
 /**
  * The search index, when there is one.
@@ -70,20 +71,17 @@ export const STOP_WORDS = [
   'cim',
   'da',
   'dakle',
-  'do',
   'dok',
   'dosta',
   'eto',
   'gde',
   'go',
-  'i',
   'iako',
   'ih',
   'ili',
   'ima',
   'imam',
   'imate',
-  'iz',
   'ja',
   'je',
   'jer',
@@ -112,7 +110,6 @@ export const STOP_WORDS = [
   'moram',
   'moze',
   'mozda',
-  'na',
   'nas',
   'nase',
   'ne',
@@ -124,26 +121,18 @@ export const STOP_WORDS = [
   'ni',
   'nije',
   'nisam',
-  'o',
-  'od',
   'ona',
   'onda',
   'oni',
   'ono',
   'opet',
-  'oko',
   'osim',
   'ovo',
   'ovaj',
   'ova',
   'pa',
-  'po',
   'posle',
-  'pre',
   'preko',
-  'pri',
-  's',
-  'sa',
   'sad',
   'sada',
   'sam',
@@ -166,13 +155,9 @@ export const STOP_WORDS = [
   'ti',
   'to',
   'tu',
-  'u',
-  'uz',
   'vam',
-  'vas',
   'vec',
   'vi',
-  'za',
   'zar',
   'zasto',
   'zbog',
@@ -180,18 +165,14 @@ export const STOP_WORDS = [
   'cu',
   'ces',
   'cemo',
-  'bez',
   'ili',
   'а',
   'ако',
   'али',
   'да',
-  'до',
   'ја',
   'је',
   'јер',
-  'и',
-  'из',
   'или',
   'када',
   'како',
@@ -205,21 +186,15 @@ export const STOP_WORDS = [
   'ми',
   'мој',
   'може',
-  'на',
   'не',
   'него',
   'нема',
   'није',
-  'о',
-  'од',
   'она',
   'они',
   'ово',
   'па',
-  'по',
   'после',
-  'пре',
-  'са',
   'сада',
   'сам',
   'само',
@@ -232,16 +207,12 @@ export const STOP_WORDS = [
   'та',
   'тако',
   'то',
-  'у',
-  'уз',
   'вам',
   'ваш',
   'већ',
   'ви',
-  'за',
   'зашто',
   'због',
-  'без',
   /*
    * The wrapping of a message somebody writes rather than types into a
    * search box. Round 8: every one of these is in half the documents on
@@ -275,19 +246,9 @@ export const STOP_WORDS = [
   'kaze',
   'kazete',
   'recite',
-  'pitanje',
-  'pitanja',
-  'jedno',
   'interesuje',
   'zanima',
   'zanimalo',
-  'pomoc',
-  'pomoci',
-  'dobar',
-  'dan',
-  'lep',
-  'lepo',
-  'srdacan',
 ] as const;
 
 /**
@@ -523,11 +484,22 @@ export const SEEDED_SYNONYMS: Record<string, string[]> = {
   'tax representative': ['poreski punomocnik', 'porezni punomocnik'],
   'transfer pricing': ['transferne cene', 'povezana lica'],
   'transferne cene': ['transfer pricing', 'povezana lica'],
-  'trgovina na internetu': ['web shop', 'online prodavnica', 'internet prodaja', 'e-commerce'],
+  'trgovina na internetu': [
+    'web shop',
+    'webshop',
+    'online prodavnica',
+    'internet prodaja',
+    'e-commerce',
+  ],
   ugostiteljstvo: ['kafic', 'restoran'],
   'ugovor na kratko': ['ugovor o delu', 'angazovanje na kratko'],
   'ugovor o delu': ['ugovor na kratko', 'angazovanje na kratko'],
   uputstvo: ['dokumentacija'],
+  // One word, as people write it, and the way it is said in Serbian. Round
+  // 9 named "webshop" as a query that found nothing; it found nothing
+  // because nobody had written it down.
+  webshop: ['web shop', 'online prodavnica', 'trgovina na internetu', 'internet prodaja'],
+  'veb shop': ['web shop', 'trgovina na internetu'],
   'web shop': [
     'online prodavnica',
     'internet prodaja',
@@ -555,6 +527,75 @@ export const SEEDED_SYNONYMS: Record<string, string[]> = {
   ulazim: ['prag', 'ulazak'],
 };
 
+/**
+ * One phrase, as the index will have it.
+ *
+ * Round 9's defect, and it is a good one: Meilisearch takes the stop words
+ * out of every document and out of every query, but it matches a synonym
+ * phrase exactly as written. "Trgovina na internetu" holds "na", so the
+ * document is indexed as "trgovina internetu" and the query becomes
+ * "trgovina internetu", while the synonym still says "trgovina na
+ * internetu" and matches neither. The consequence was total: "web shop",
+ * "webshop" and "online prodavnica" returned nothing at all, with the
+ * synonym correctly set in the admin.
+ *
+ * So a phrase is pushed in the form the index actually holds: folded,
+ * lower case, without the stop words. What Veljko typed stays in the admin,
+ * which is where it is read.
+ *
+ * A phrase made of nothing but stop words comes back empty and is dropped:
+ * there is no form of it the index could match.
+ *
+ * The words inside a name are not stop words, and that took a second look
+ * to get right. Meilisearch matches a multi-word synonym as a phrase, and
+ * a phrase cannot cross a word the index has thrown away: with "na" a stop
+ * word, `"trgovina na internetu"` found the page and `"trgovina
+ * internetu"` found nothing, so no form of that synonym could work. The
+ * short prepositions are out of the index's list now. Nothing is lost by
+ * it: every query this application sends has already had them taken out by
+ * `lexicalQuery`, so they were never doing any work there, and they are
+ * what holds a name together.
+ */
+export function searchablePhrase(value: string): string {
+  const stop = new Set<string>([...STOP_WORDS, ...QUESTION_WORDS]);
+  return tokens(value)
+    .filter((word) => !stop.has(word))
+    .join(' ');
+}
+
+/**
+ * The other side of a synonym: what the document holds.
+ *
+ * A value is matched against the documents as a phrase, so it keeps every
+ * word, down to the "na" in the middle. Only the folding is applied, which
+ * is what the index does to a document anyway.
+ */
+export function indexedPhrase(value: string): string {
+  return tokens(value).join(' ');
+}
+
+/** The same, for a whole synonym map: both sides, with the empties gone. */
+export function searchableSynonyms(map: Record<string, string[]>): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const [term, others] of Object.entries(map)) {
+    // The key is compared against what is left of the query, which has had
+    // its scaffolding taken out; the value is matched against the document,
+    // which still has every word. The two sides are not the same shape.
+    const from = searchablePhrase(term);
+    if (!from) continue;
+    const list = (out[from] ??= []);
+    for (const other of others) {
+      // Written as it stands, but only if there is a word in it the index
+      // would keep: a value of nothing but stop words can never match.
+      if (!searchablePhrase(other)) continue;
+      const to = indexedPhrase(other);
+      if (to && to !== from && !list.includes(to)) list.push(to);
+    }
+    if (list.length === 0) delete out[from];
+  }
+  return out;
+}
+
 export async function ensureIndex(synonyms?: Record<string, string[]>): Promise<Index | null> {
   const meili = adminClient();
   if (!meili) return null;
@@ -566,7 +607,12 @@ export async function ensureIndex(synonyms?: Record<string, string[]>): Promise<
   }
 
   const index = meili.index(INDEX);
-  await index.updateSettings({ ...SETTINGS, synonyms: synonyms ?? SEEDED_SYNONYMS } as never);
+  // Whatever the caller passed, what reaches the index is the form the
+  // index can match. Every caller used to be able to get this wrong.
+  await index.updateSettings({
+    ...SETTINGS,
+    synonyms: searchableSynonyms(synonyms ?? SEEDED_SYNONYMS),
+  } as never);
   return index;
 }
 
