@@ -116,7 +116,7 @@ jobs:
           ln -s "$PWD/node_modules" ../round-five/node_modules
           cd ../round-five
           npx payload migrate
-          npx payload run scripts/seed/index.ts --production
+          npx payload run scripts/seed/index.ts -- --production
         env:
           NODE_ENV: production
           SEED_ADMIN_PASSWORD: ci-not-a-real-password
@@ -383,16 +383,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Liro Folio is built from a checkout beside this one. It is a private
-      # repository of its own; without access the step says so and the rest
-      # of the job still proves the services that live here.
+      # Liro Folio's image is built by its own script, from a clone that has
+      # never been built in. It is a private repository, so the clone is
+      # there only where a token for it has been set; without one the step
+      # says so and the job still proves the services that live here.
       - name: Fetch Liro Folio, if this runner may
         id: folio
         continue-on-error: true
         uses: actions/checkout@v5
         with:
           repository: veljaos/liro-folio
-          path: ../liro-folio
+          path: .liro-folio
+          fetch-depth: 0
           token: ${{ secrets.LIRO_FOLIO_TOKEN }}
 
       # Made-up values, so the file resolves. None of them is a secret and
@@ -409,6 +411,8 @@ jobs:
           AKADEMIJA_NUMBER_KEY=ci-not-a-real-key
           EMBEDDING_API_KEY=ci-not-a-real-key
           ENV
+          # The commit the site is pinned to, read from where it is written.
+          grep '^LIRO_FOLIO_REF=' .env.example >> .env
 
       - name: It parses
         working-directory: docker
@@ -424,8 +428,15 @@ jobs:
         working-directory: docker
         run: |
           targets="web akademija-documents embeddings"
-          if [ -d ../../liro-folio ]; then targets="$targets documents"; fi
           echo "building: $targets"
           # The embedding image fetches two gigabytes of model weights, so
           # it is given room rather than a default timeout.
           docker compose --env-file ../.env build $targets
+
+      - name: The Liro Folio image builds from the pinned commit
+        if: steps.folio.outcome == 'success'
+        run: LIRO_FOLIO_REPO="$PWD/.liro-folio" scripts/build-liro-folio.sh
+
+      - name: Liro Folio was not built, and why
+        if: steps.folio.outcome != 'success'
+        run: echo "::notice::LIRO_FOLIO_TOKEN is not set, so the Liro Folio image was not built here."

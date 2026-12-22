@@ -36,3 +36,6 @@ embeddings/models
 
 *.log
 .DS_Store
+
+# A private clone the CI builds Liro Folio from. Never part of another image.
+.liro-folio

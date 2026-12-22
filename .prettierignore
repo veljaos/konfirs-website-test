@@ -10,4 +10,7 @@ src/migrations
 # against the real schema. Reformatting it would change the file we claim
 # to have downloaded.
 src/lib/academy/badges/schema/
+# Veljko's own rules, kept word for word and mark for mark as he sent them.
+docs/UX-RULES.md
+
 shot.tmp.mjs
