@@ -219,6 +219,28 @@ With no id it lists what is waiting. The job remembers how far it got: if it
 stops half way, run it again and it carries on rather than writing to the
 first half twice.
 
+## Changing many texts at once
+
+```bash
+pnpm content:export
+```
+
+writes `content-export.xlsx`: one sheet per site and one for the prices, one
+row per text, the text as it stands and an empty yellow cell beside it.
+Write only in the yellow cells, then:
+
+```bash
+pnpm content:import content-export.xlsx
+```
+
+Add `--dry-run` to see what it would do without doing it. It says what it
+changed and what it refused, with the reason, and exits with
+1 when anything was refused. Running it twice changes nothing the second
+time. A page that is a draft stays one. To take a change back, open the
+page's **Versions** in the admin and restore the one before.
+
+The file is not committed; `.gitignore` keeps it out.
+
 ## Adding a host
 
 1. `src/lib/site.ts`: one entry.

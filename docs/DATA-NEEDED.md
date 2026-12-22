@@ -5,7 +5,7 @@ platform deploys. What is left is data: the figures, the names, the files
 and the sentences that only you can supply, because inventing any of them
 would be worse than leaving the gap visible.
 
-This is the whole list as it stands after round seven.
+This is the whole list as it stands after round ten.
 Everything you answered then is in the repository and out of this file: the
 company details, the brand files, the people and the signatures, the
 promises about response time and cancellation, the Liro demo, the 2027
@@ -16,6 +16,32 @@ whatever form suits you, and anything that belongs in the admin can be
 typed there directly once the site is up. The reports page in the admin
 (`/admin/izvestaji`) counts what is still seeded, so you can watch this
 list shrink.
+
+---
+
+## 0. New in round ten
+
+- **The hold-out questions — BLOCKING for the search in the header.**
+  `fixtures/search-eval-holdout.json` waits for 40 to 60 questions in your
+  own words, written without looking at the keywords or the questions the
+  pages answer. Search in the header and Ctrl+K stay off until the hybrid
+  search finds 85 % of them; the working set already passes its 90 %.
+- **Nine pages wait for your confirmation** and are not on the site until
+  they have it. Each carries `[PROVERITI: …]` where a fact is yours to
+  check, and the admin will not publish it while one stands:
+  `/likvidacija`, `/za-strance`, `/poslovanje-u-srbiji-za-strance`,
+  `/osnivanje-doo-za-strane-osnivace`, `/poreski-punomocnik`,
+  `/knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu`,
+  `/transferne-cene`, `/dividende-i-porez-po-odbitku` and
+  `/pravno/opsta-pravila-poslovanja`. Correct the sentence, delete the
+  mark, publish. The spreadsheet from `pnpm content:export` lists them all
+  with "da" in the Placeholder column.
+- **Fifteen drafts in the Rečnik.** Read them for the rates they state (PDV
+  20 % and 10 %, dobit 15 %) and for one name: "asignacija" stands as
+  another word for kompenzacija, and in law it is not the same thing.
+- **Pictures still to come**: FOTO-01, EKRAN-L11 and EKRAN-I03 show a frame
+  with their code in it. FOTO-04 is optional; without it the band goes
+  before launch.
 
 ---
 

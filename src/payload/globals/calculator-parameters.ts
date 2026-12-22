@@ -176,6 +176,13 @@ export const CalculatorParameters: GlobalConfig = {
             {
               name: 'coefficients',
               type: 'array',
+              // Only the history gets the short name: spelled out, its table
+              // of translations is 67 characters and Postgres keeps 63,
+              // which stops `pnpm dev` at a question about a rename.
+              dbName: ({ tableName }) =>
+                tableName?.startsWith('_')
+                  ? 'calc_coefficient'
+                  : 'calculator_parameters_years_flat_tax_coefficients',
               labels: { singular: 'Koeficijent', plural: 'Koeficijenti' },
               admin: {
                 components: { RowLabel: '@/payload/components/row-label#ValueRow' },

@@ -737,6 +737,27 @@
     animation-delay: 480ms;
   }
 
+  /* BROJ-N02: the outcomes below the threshold colour in, once. The file
+     draws them coloured, so that is what stands without the animation. */
+  .art.in-view .rep {
+    animation: tail 400ms var(--ease) both;
+  }
+
+  @keyframes tail {
+    from {
+      fill-opacity: 0;
+    }
+    to {
+      fill-opacity: 0.85;
+    }
+  }
+
+  /* BROJ-I01: the twelve months grow from the axis, one after another. */
+  .report-bars.in-view .report-bar {
+    transform-origin: bottom;
+    animation: grow var(--duration-enter) var(--ease) both;
+  }
+
   .art.in-view [id^='bar-'] {
     transform-box: fill-box;
     transform-origin: bottom;

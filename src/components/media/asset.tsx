@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
 import { asset, type AssetEntry } from '@/lib/assets/manifest';
 import { prepareSvg } from '@/lib/assets/svg';
 import { InView } from '@/components/motion/in-view';
+import { LoopVideo } from './loop-video';
 import { PlaceholderFrame } from './placeholder-frame';
 import { CODE_ASSETS } from './code-assets';
 
@@ -82,6 +84,9 @@ export function Asset({
   alt?: string;
   fit?: boolean;
 }) {
+  const locale = useLocale();
+  const t = useTranslations('clip');
+
   // What an editor chose comes first. The manifest code is what the design
   // package delivered, and it stays as the fallback and as the advanced way
   // to put a drawing on a page.
@@ -104,7 +109,7 @@ export function Asset({
   }
 
   const entry = asset(code);
-  const label = alt ?? entry.alt;
+  const label = alt ?? (locale === 'en' ? (entry.altEn ?? entry.alt) : entry.alt);
 
   const drawn = entry.kind === 'code' ? CODE_ASSETS[entry.code] : undefined;
   if (drawn) {
@@ -168,7 +173,7 @@ export function Asset({
     );
   }
 
-  return (
+  const picture = (
     <Image
       src={entry.file}
       alt={label}
@@ -179,6 +184,19 @@ export function Asset({
       className={cn(fit ? 'h-auto max-h-full w-auto' : 'h-auto w-full', className)}
       style={{ maxWidth: fit ? `min(${entry.width}px, 100%)` : entry.width }}
     />
+  );
+  if (entry.onLight) {
+    return (
+      <div className="w-full rounded-xl bg-[#f3f5f8] p-2 sm:p-4" style={{ maxWidth: entry.width }}>
+        {picture}
+      </div>
+    );
+  }
+  if (!entry.film || fit) return picture;
+  return (
+    <LoopVideo {...entry.film} labels={{ pause: t('pause'), play: t('play') }}>
+      {picture}
+    </LoopVideo>
   );
 }
 

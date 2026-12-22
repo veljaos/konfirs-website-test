@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PORTRAITS } from '@/lib/people';
 import { ASSETS } from '../manifest';
 
 /**
@@ -32,6 +33,23 @@ describe('the asset manifest', () => {
       expect(entry.fallbackFile, `${entry.code} has no fallback`).toBeTruthy();
       expect(entry.sourceWidth, `${entry.code} has no source width`).toBeTruthy();
       expect(entry.alt, `${entry.code} is drawn without alt text`).not.toBe('');
+    }
+  });
+
+  it('has both files of every loop, and its first frame', () => {
+    const loops = all.filter((entry) => entry.film);
+    expect(loops.map((entry) => entry.code)).toContain('EKRAN-L05');
+    for (const { film } of loops) {
+      for (const file of [film!.webm, film!.mp4]) {
+        const full = path.join(process.cwd(), 'public', file.replace(/^\//, ''));
+        expect(fs.existsSync(full), `${file} is missing`).toBe(true);
+      }
+    }
+  });
+
+  it('has a portrait for everybody the site names as staff', () => {
+    for (const code of Object.values(PORTRAITS)) {
+      expect(ASSETS[code]).toMatchObject({ status: 'delivered', width: 600, height: 800 });
     }
   });
 });

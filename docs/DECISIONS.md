@@ -101,7 +101,7 @@ Production never pushes: `pnpm migrate` runs the migrations in
 
 ## `dbName` on one array field
 
-`calculatorParameters.years.flatTax.activityCoefficients` generates a table
+`calculatorParameters.years.flatTax.activities` generates a table
 name longer than Postgres's 63-character identifier limit, so it carries
 `dbName: 'calc_activity'`. Without it Payload warns and the name is silently
 truncated, which breaks the next migration.
@@ -2080,19 +2080,19 @@ somebody's choice, made earlier.
 them in order, and the order matters because two of them pull against each
 other.
 
-*Long pages indexed per block, and whole as well.* Cut only into blocks,
+_Long pages indexed per block, and whole as well._ Cut only into blocks,
 hit@3 fell from 61.2 % to 59.5 %: a page whose answer is spread over two
 blocks stopped matching either. Kept as both, it rises to 61.7 %, because
 the page can still match everything while one block can match sharply. The
 index returns one hit per page either way.
 
-*Conversational stop words.* Treba, potrebno, hteo, molim, pozdrav, hvala,
+_Conversational stop words._ Treba, potrebno, hteo, molim, pozdrav, hvala,
 jel and the rest, in the query and in the index, so the two agree. Worth
 almost nothing on its own (61.7 % to 61.5 %) and kept, because the queries
 it is for are the long ones a person writes, and those are rare in the set
 and common in life.
 
-*A precise pass, and a wide net behind it.* The precise pass searches only
+_A precise pass, and a wide net behind it._ The precise pass searches only
 what names a thing, with every word required: the title, the keywords, the
 questions, the section headings and their stems. The wide net is the same
 query with `matchingStrategy: "last"`, used when the precise pass found
@@ -2100,7 +2100,7 @@ fewer than three. Together they are the round's one big move: 61.5 % to
 65.8 %, and the share of questions that found nothing at all fell from
 2.0 % to 0.1 %.
 
-*Home pages to the back.* Round 7c wrote this rule and it never fired: a
+_Home pages to the back._ Round 7c wrote this rule and it never fired: a
 home page is seeded with the slug `pocetna`, so the index holds it at
 `/pocetna` and the rule was looking for `/`. Five home pages were still
 answering questions about everything. Fixed, it is worth another half a
@@ -2151,3 +2151,68 @@ price is two extra words in a long message, which the ranking carries.
 must not do is compete with the page it hands the reader to. The same for
 the Liro demo while there is no demo. Two tests hold it: no source writes a
 retired address, and nothing the sitemap offers answers anything but 200.
+
+## Round 10
+
+**The search metadata is read from a file, once.** Keywords and questions
+for every page live in the seed and are written only into a
+field that is empty, so what an editor has typed is never replaced. A
+proposed question that is nearly the same as one of the measured ones is
+dropped before it is written: a page must not carry the exam's answers. That
+cost 27 of 189 questions and the number is honest because of it.
+
+**Eight filler words stay out of a query, and each was tried alone.** Taking
+any one of them back never raises hit@3. Three of them (`mozete`, `vas`,
+`pitanje`) are worth something; the rest change nothing and stay because
+they are the same kind of word.
+
+**The hold-out is Veljko's and nobody tunes against it.**
+`fixtures/search-eval-holdout.json` is empty until he writes it. Ctrl+K and
+the header search come on when hit@3 is 90 % on the working set and 85 % on
+the hold-out, both, for the hybrid search.
+
+**A page with `[PROVERITI` in it cannot be published**, in the same way as
+one with `[PLACEHOLDER`. Nine pages wait on that. While they wait, a link to
+them is a word and not a link, which is the rule from round 8.
+
+**Every text and every price has a history.** Twenty-five versions, readable
+by editors only: Payload lets anybody signed in read versions unless it is
+told otherwise, and learners are signed in. A migration writes today's state
+as the first version, because a version records what a change left behind and
+not what it replaced: without it the first change could not be undone.
+
+**A table name is 63 characters and Postgres does not say when it cuts one.**
+The versions of the calculator parameters put a joined table past it. The
+field `activityCoefficients` is now `activities`; its table was already
+called something shorter, so nothing moved.
+
+**A hook that reads a document reads it outside the request.** Given both a
+`locale` and the request, Payload's local API changes the request's own
+language. The new publish guard did that, and every save in the admin would
+have written Serbian text as English. It passes the transaction and nothing
+else, and a test holds it.
+
+**The spreadsheet changes text, never structure.** `pnpm content:export`
+writes every readable text on one row with an empty yellow cell beside it;
+`pnpm content:import` takes only what stands in that cell. It refuses a row
+whose text on the site is no longer the one in the sheet, and shows both,
+because somebody edited it in between. It refuses `[PROVERITI` on a page
+that is live. Addresses, keys, billing details and notes for editors are not
+in the file: a mistake there breaks something a text cannot.
+
+**BROJ-I01 is drawn in code and its figures are checked against each
+other.** It is the first thing on the Insights home page. The test
+recomputes the margin from the revenue and the result and compares it with
+the sentence that states it, and holds the last bar to the first figure. The
+company and the month are those of EKRAN-L10.
+
+**The clip can be stopped.** EKRAN-L05 runs for as long as the page is open,
+so it has a button; a reader who asked for less motion gets the first frame.
+WebKit plays the transparent WebM on black, so it is given the MP4, cut to
+the phone's outline.
+
+**The Liro Folio sheets lie on a light card.** The picture was drawn for a
+light section and the Liro pages are dark.
+
+**A row of cards with no pictures leaves no room for them.** "Kako izgleda
+mesec" drew four empty grey fields above four titles.

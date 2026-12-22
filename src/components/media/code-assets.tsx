@@ -1,15 +1,16 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
 import { Asset } from './asset';
+import { MonthlyReport } from './monthly-report';
 
 /**
  * The pictures the manifest marks `kind: 'code'`: compositions that are
  * drawn here rather than delivered as a file, because they are made of the
  * product's own interface and would go stale as a screenshot.
  *
- * Each one is decorative. Every figure in them is invented, nothing in them
- * is a promise, and they carry no text a reader needs, so they are hidden
- * from assistive technology and the page reads the same without them.
+ * Every figure in them is invented and nothing in them is a promise. The
+ * ones here are decorative and hidden from assistive technology. The report
+ * of BROJ-I01 is not: it is what its section is about, and it is read out.
  */
 
 /** A small card of the kind the apps show, floating over the hero. */
@@ -142,4 +143,5 @@ export function OfficeCard({
  */
 export const CODE_ASSETS: Record<string, () => React.ReactElement> = {
   'HERO-L01': LiroHero,
+  'BROJ-I01': MonthlyReport,
 };

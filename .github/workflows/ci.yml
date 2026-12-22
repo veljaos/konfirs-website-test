@@ -349,7 +349,7 @@ jobs:
         run: pnpm search:eval
         env:
           SEARCH_EVAL_LEXICAL: '1'
-          SEARCH_EVAL_GATE: '40'
+          SEARCH_EVAL_GATE: '75'
 
       - run: pnpm e2e
 

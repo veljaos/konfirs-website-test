@@ -1911,5 +1911,25 @@
     "searchPlaceholder": "For example: registering an employee",
     "all": "All groups",
     "empty": "No service matches that. Try fewer words."
+  },
+  "monthlyReport": {
+    "alt": "An example of the monthly report",
+    "title": "Monthly report",
+    "period": "September 2026",
+    "revenue": "Revenue",
+    "revenueNote": "+16.7% on September 2025",
+    "result": "Result before tax",
+    "resultNote": "margin 25.3%",
+    "cash": "Cash in the bank",
+    "cashNote": "+36.0% on 31.08.2026.",
+    "chart": "Revenue by month",
+    "axis": "Thousands of RSD, without VAT",
+    "months": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+    "conclusionLabel": "Conclusion",
+    "conclusion": "September is the best month of the year, but customers are paying more slowly: check the two who are late."
+  },
+  "clip": {
+    "pause": "Pause the clip",
+    "play": "Play the clip"
   }
 }

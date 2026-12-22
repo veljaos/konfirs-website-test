@@ -1,7 +1,7 @@
 /**
  * Who is named on this platform.
  *
- * One person, and no photographs of anyone. An expert text is signed by the
+ * One person signs. An expert text is signed by the
  * licensed accountant; an answer to a business question is signed by the
  * business consultant. The two titles are not decoration: they say under
  * which capacity the sentence was written, and the membership number is the
@@ -33,3 +33,13 @@ export const CONTACT_EMAIL = VELJKO.email;
 
 /** "Veljko Stanojević, poslovni konsultant". */
 export const signedByConsultant = `${VELJKO.name}, ${VELJKO.consultant}`;
+
+/**
+ * The ink portraits of the team, by name, as codes of the asset manifest.
+ * A photograph uploaded in the admin still wins over them.
+ */
+export const PORTRAITS: Readonly<Record<string, string>> = {
+  'Veljko Stanojević': 'TIM-01',
+  'Ljiljana Odžić': 'TIM-02',
+  'Smilja Orlović': 'TIM-03',
+};

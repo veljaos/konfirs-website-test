@@ -1911,5 +1911,25 @@
     "searchPlaceholder": "Na primer: registracija radnika",
     "all": "Sve grupe",
     "empty": "Nijedna usluga ne odgovara pretrazi. Probajte sa manje reči."
+  },
+  "monthlyReport": {
+    "alt": "Primer mesečnog izveštaja",
+    "title": "Mesečni izveštaj",
+    "period": "septembar 2026.",
+    "revenue": "Prihod",
+    "revenueNote": "+16,7% u odnosu na septembar 2025.",
+    "result": "Rezultat pre poreza",
+    "resultNote": "marža 25,3%",
+    "cash": "Novac na računima",
+    "cashNote": "+36,0% u odnosu na 31.08.2026.",
+    "chart": "Prihod po mesecima",
+    "axis": "Hiljade RSD, bez PDV-a",
+    "months": "jan,feb,mar,apr,maj,jun,jul,avg,sep,okt,nov,dec",
+    "conclusionLabel": "Zaključak",
+    "conclusion": "Septembar je najbolji mesec u godini, ali kupci plaćaju sporije: proverite dva kupca koji kasne."
+  },
+  "clip": {
+    "pause": "Zaustavi snimak",
+    "play": "Pusti snimak"
   }
 }

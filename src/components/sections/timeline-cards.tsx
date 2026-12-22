@@ -42,6 +42,10 @@ export function TimelineCards({
   const grid =
     items.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3';
 
+  // The room for pictures is there when the row has at least one. Kept for
+  // all of them then, so the titles stay on one line.
+  const pictured = items.some((item) => item.asset || item.picture);
+
   return (
     <Section anchor={anchor}>
       <SectionHeading
@@ -59,11 +63,13 @@ export function TimelineCards({
             padding="none"
             className="flex flex-col overflow-hidden"
           >
-            <div className="bg-surface-sunken flex h-[190px] items-center justify-center overflow-hidden p-5">
-              {item.asset || item.picture ? (
-                <Asset code={item.asset ?? ''} media={item.picture} alt="" fit />
-              ) : null}
-            </div>
+            {pictured ? (
+              <div className="bg-surface-sunken flex h-[190px] items-center justify-center overflow-hidden p-5">
+                {item.asset || item.picture ? (
+                  <Asset code={item.asset ?? ''} media={item.picture} alt="" fit />
+                ) : null}
+              </div>
+            ) : null}
             <div className="flex flex-col gap-2 px-6 pt-5 pb-6">
               {item.when || item.who ? (
                 <div className="flex items-center justify-between gap-3">

@@ -77,7 +77,7 @@ export function ModuleSection({
               <Asset key={picture.url ?? ''} code="" media={picture} alt="" />
             ))}
             {assets.map((code) => (
-              <Asset key={code} code={code} alt="" />
+              <Asset key={code} code={code} />
             ))}
           </div>
         ) : null}

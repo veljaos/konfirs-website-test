@@ -85762,8 +85762,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._calculator_parameters_v_version_years_flat_tax_coefficients": {
-      "name": "_calculator_parameters_v_version_years_flat_tax_coefficients",
+    "public._calc_coefficient_v": {
+      "name": "_calc_coefficient_v",
       "schema": "",
       "columns": {
         "_order": {
@@ -85810,8 +85810,8 @@
         }
       },
       "indexes": {
-        "_calculator_parameters_v_version_years_flat_tax_co_e2d6661c_idx": {
-          "name": "_calculator_parameters_v_version_years_flat_tax_co_e2d6661c_idx",
+        "_calc_coefficient_v_order_idx": {
+          "name": "_calc_coefficient_v_order_idx",
           "columns": [
             {
               "expression": "_order",
@@ -85825,8 +85825,8 @@
           "method": "btree",
           "with": {}
         },
-        "_calculator_parameters_v_version_years_flat_tax_co_0791c98c_idx": {
-          "name": "_calculator_parameters_v_version_years_flat_tax_co_0791c98c_idx",
+        "_calc_coefficient_v_parent_id_idx": {
+          "name": "_calc_coefficient_v_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -85842,9 +85842,9 @@
         }
       },
       "foreignKeys": {
-        "_calculator_parameters_v_version_years_flat_tax_coe_0b42edd2_fk": {
-          "name": "_calculator_parameters_v_version_years_flat_tax_coe_0b42edd2_fk",
-          "tableFrom": "_calculator_parameters_v_version_years_flat_tax_coefficients",
+        "_calc_coefficient_v_parent_id_fk": {
+          "name": "_calc_coefficient_v_parent_id_fk",
+          "tableFrom": "_calc_coefficient_v",
           "tableTo": "_calculator_parameters_v_version_years",
           "columnsFrom": [
             "_parent_id"
@@ -85862,8 +85862,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._calculator_parameters_v_version_years_flat_tax_coefficients_locales": {
-      "name": "_calculator_parameters_v_version_years_flat_tax_coefficients_locales",
+    "public._calc_coefficient_v_locales": {
+      "name": "_calc_coefficient_v_locales",
       "schema": "",
       "columns": {
         "label": {
@@ -85893,8 +85893,8 @@
         }
       },
       "indexes": {
-        "_calculator_parameters_v_version_years_flat_tax_coefficien_1": {
-          "name": "_calculator_parameters_v_version_years_flat_tax_coefficien_1",
+        "_calc_coefficient_v_locales_locale_parent_id_unique": {
+          "name": "_calc_coefficient_v_locales_locale_parent_id_unique",
           "columns": [
             {
               "expression": "_locale",
@@ -85914,8 +85914,8 @@
           "method": "btree",
           "with": {}
         },
-        "_calculator_parameters_v_version_years_flat_tax_coeffici_idx": {
-          "name": "_calculator_parameters_v_version_years_flat_tax_coeffici_idx",
+        "_calc_coefficient_v_locales_parent_id_idx": {
+          "name": "_calc_coefficient_v_locales_parent_id_idx",
           "columns": [
             {
               "expression": "_parent_id",
@@ -85931,10 +85931,10 @@
         }
       },
       "foreignKeys": {
-        "_calculator_parameters_v_version_years_flat_tax_coefficie_fk": {
-          "name": "_calculator_parameters_v_version_years_flat_tax_coefficie_fk",
-          "tableFrom": "_calculator_parameters_v_version_years_flat_tax_coefficients_locales",
-          "tableTo": "_calculator_parameters_v_version_years_flat_tax_coefficients",
+        "_calc_coefficient_v_locales_parent_id_fk": {
+          "name": "_calc_coefficient_v_locales_parent_id_fk",
+          "tableFrom": "_calc_coefficient_v_locales",
+          "tableTo": "_calc_coefficient_v",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -91529,6 +91529,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "9e381657-59da-4327-932d-f46ef4289380",
+  "id": "e579bace-fdc6-4613-a28d-fa2fcc3abc69",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

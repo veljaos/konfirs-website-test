@@ -624,7 +624,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "_calculator_parameters_v_version_years_flat_tax_coefficients" (
+  CREATE TABLE "_calc_coefficient_v" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"id" serial PRIMARY KEY NOT NULL,
@@ -634,7 +634,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_uuid" varchar
   );
   
-  CREATE TABLE "_calculator_parameters_v_version_years_flat_tax_coefficients_locales" (
+  CREATE TABLE "_calc_coefficient_v_locales" (
   	"label" varchar NOT NULL,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
@@ -935,8 +935,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_site_settings_v_version_sites" ADD CONSTRAINT "_site_settings_v_version_sites_default_og_image_id_media_id_fk" FOREIGN KEY ("default_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_site_settings_v_version_sites" ADD CONSTRAINT "_site_settings_v_version_sites_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_site_settings_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_site_settings_v_version_sites_locales" ADD CONSTRAINT "_site_settings_v_version_sites_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_site_settings_v_version_sites"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_calculator_parameters_v_version_years_flat_tax_coefficients" ADD CONSTRAINT "_calculator_parameters_v_version_years_flat_tax_coe_0b42edd2_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_calculator_parameters_v_version_years"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_calculator_parameters_v_version_years_flat_tax_coefficients_locales" ADD CONSTRAINT "_calculator_parameters_v_version_years_flat_tax_coefficie_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_calculator_parameters_v_version_years_flat_tax_coefficients"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_calc_coefficient_v" ADD CONSTRAINT "_calc_coefficient_v_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_calculator_parameters_v_version_years"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_calc_coefficient_v_locales" ADD CONSTRAINT "_calc_coefficient_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_calc_coefficient_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_calc_activity_v" ADD CONSTRAINT "_calc_activity_v_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_calculator_parameters_v_version_years"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_calc_activity_v_locales" ADD CONSTRAINT "_calc_activity_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_calc_activity_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_calculator_parameters_v_version_years_values" ADD CONSTRAINT "_calculator_parameters_v_version_years_values_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_calculator_parameters_v_version_years"("id") ON DELETE cascade ON UPDATE no action;
@@ -1167,10 +1167,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_site_settings_v_version_sites_locales_parent_id_idx" ON "_site_settings_v_version_sites_locales" USING btree ("_parent_id");
   CREATE INDEX "_site_settings_v_created_at_idx" ON "_site_settings_v" USING btree ("created_at");
   CREATE INDEX "_site_settings_v_updated_at_idx" ON "_site_settings_v" USING btree ("updated_at");
-  CREATE INDEX "_calculator_parameters_v_version_years_flat_tax_co_e2d6661c_idx" ON "_calculator_parameters_v_version_years_flat_tax_coefficients" USING btree ("_order");
-  CREATE INDEX "_calculator_parameters_v_version_years_flat_tax_co_0791c98c_idx" ON "_calculator_parameters_v_version_years_flat_tax_coefficients" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_calculator_parameters_v_version_years_flat_tax_coefficien_1" ON "_calculator_parameters_v_version_years_flat_tax_coefficients_locales" USING btree ("_locale","_parent_id");
-  CREATE INDEX "_calculator_parameters_v_version_years_flat_tax_coeffici_idx" ON "_calculator_parameters_v_version_years_flat_tax_coefficients_locales" USING btree ("_parent_id");
+  CREATE INDEX "_calc_coefficient_v_order_idx" ON "_calc_coefficient_v" USING btree ("_order");
+  CREATE INDEX "_calc_coefficient_v_parent_id_idx" ON "_calc_coefficient_v" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_calc_coefficient_v_locales_locale_parent_id_unique" ON "_calc_coefficient_v_locales" USING btree ("_locale","_parent_id");
+  CREATE INDEX "_calc_coefficient_v_locales_parent_id_idx" ON "_calc_coefficient_v_locales" USING btree ("_parent_id");
   CREATE INDEX "_calc_activity_v_order_idx" ON "_calc_activity_v" USING btree ("_order");
   CREATE INDEX "_calc_activity_v_parent_id_idx" ON "_calc_activity_v" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "_calc_activity_v_locales_locale_parent_id_unique" ON "_calc_activity_v_locales" USING btree ("_locale","_parent_id");
@@ -1271,8 +1271,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_site_settings_v_version_sites" CASCADE;
   DROP TABLE "_site_settings_v_version_sites_locales" CASCADE;
   DROP TABLE "_site_settings_v" CASCADE;
-  DROP TABLE "_calculator_parameters_v_version_years_flat_tax_coefficients" CASCADE;
-  DROP TABLE "_calculator_parameters_v_version_years_flat_tax_coefficients_locales" CASCADE;
+  DROP TABLE "_calc_coefficient_v" CASCADE;
+  DROP TABLE "_calc_coefficient_v_locales" CASCADE;
   DROP TABLE "_calc_activity_v" CASCADE;
   DROP TABLE "_calc_activity_v_locales" CASCADE;
   DROP TABLE "_calculator_parameters_v_version_years_values" CASCADE;

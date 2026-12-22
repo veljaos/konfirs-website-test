@@ -3,6 +3,8 @@ import Image from 'next/image';
 import { Section, SectionHeading } from './section';
 import { InView } from '@/components/motion/in-view';
 import { Card } from '@/components/ui/card';
+import { Asset } from '@/components/media/asset';
+import { PORTRAITS } from '@/lib/people';
 import { cn } from '@/lib/cn';
 import type { MediaLike } from './types';
 
@@ -19,10 +21,9 @@ export interface TeamMember {
 /**
  * The people who do the work, with their faces.
  *
- * Until round 7c there were no photographs of staff anywhere on these
- * sites. Veljko lifted that rule, so a photograph shows where he has
- * uploaded one, and where he has not the card draws the person's initials:
- * a placeholder that reads as a placeholder. Never a stock photograph of
+ * A photograph shows where one has been uploaded, then the ink portrait that
+ * was drawn of the person, and for somebody new without either the card
+ * draws the initials: a placeholder that reads as a placeholder. Never a stock photograph of
  * somebody who does not work here, and never a generated face.
  *
  * "Šta znači ovo zvanje?" is a disclosure rather than a paragraph. A reader
@@ -60,16 +61,23 @@ export function TeamSection({
             padding="lg"
             className="flex flex-col overflow-hidden"
           >
-            <div className="bg-surface-sunken border-border -mx-8 -mt-8 mb-6 flex aspect-[4/3] items-center justify-center overflow-hidden border-b">
+            {/*
+              Three by four and never cropped, so the three portraits are one
+              size, on white: they are ink on paper, and the paper has to
+              read as paper on the dark theme too.
+            */}
+            <div className="border-border -mx-8 -mt-8 mb-6 flex aspect-[3/4] items-center justify-center overflow-hidden border-b bg-white">
               {person.photo?.url ? (
                 <Image
                   src={person.photo.url}
                   alt={person.photo.alt ?? person.name}
-                  width={person.photo.width ?? 640}
-                  height={person.photo.height ?? 480}
+                  width={person.photo.width ?? 600}
+                  height={person.photo.height ?? 800}
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="h-full w-full object-cover"
                 />
+              ) : PORTRAITS[person.name] ? (
+                <Asset code={PORTRAITS[person.name]!} className="h-full object-cover" />
               ) : (
                 <Initials name={person.name} />
               )}
