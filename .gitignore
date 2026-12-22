@@ -39,3 +39,6 @@ __pycache__/
 # flight; this is so that cannot happen twice.
 Dockerfile.verify
 proxy-ca.crt
+
+# `pnpm content:export` writes drafts and the answers of the tests into it.
+/content-export*.xlsx

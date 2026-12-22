@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { CODE_ROUTES, isCodeRendered, sitesServing, type CodeRoute } from '@/lib/routes';
 import { RETIRED_PATHS, retiredTo } from '@/lib/retired-paths';
-import { SOURCES, documentId, toDocument } from '../documents';
+import {
+  SOURCES,
+  documentId,
+  pagesWithoutOwnDocument,
+  toDocument,
+  toDocuments,
+} from '../documents';
+import { routeDocuments } from '../routes';
 
 const glossary = SOURCES.find((source) => source.collection === 'glossary');
 const pages = SOURCES.find((source) => source.collection === 'pages');
@@ -158,5 +165,92 @@ describe('a page that redirects', () => {
         if (made) expect(retiredTo(made.path), made.path).toBeNull();
       }
     }
+  });
+});
+
+describe('every searchable page has one document of its own', () => {
+  const text = (value: string) => ({ type: 'text', text: value, version: 1 });
+  const node = (type: string, value: string, tag?: string) => ({
+    type,
+    ...(tag ? { tag } : {}),
+    version: 1,
+    children: [text(value)],
+  });
+  const richText = (...children: object[]) => ({ root: { type: 'root', version: 1, children } });
+  const words = {
+    keywords: [{ text: 'majstor' }],
+    questions: [{ text: 'Ko vodi knjige izvođaču?' }],
+  };
+
+  // What the five trades look like: the text opens with a heading, so
+  // there is nothing before the first section.
+  const opensWithHeading = richText(
+    node('heading', 'Situacije', 'h2'),
+    node('paragraph', 'Privremena situacija i okončana situacija.'),
+    node('heading', 'Gradilište', 'h2'),
+    node('paragraph', 'Materijal se vodi po gradilištu.'),
+  );
+  const opensWithText = richText(
+    node('paragraph', 'Uvodna rečenica pre prvog naslova.'),
+    node('heading', 'Situacije', 'h2'),
+    node('paragraph', 'Privremena situacija.'),
+    node('heading', 'Gradilište', 'h2'),
+    node('paragraph', 'Materijal se vodi po gradilištu.'),
+  );
+
+  it.each(SOURCES.map((source) => [source.collection, source] as const))('%s', (_name, source) => {
+    for (const body of [opensWithHeading, opensWithText]) {
+      const documents = toDocuments(
+        {
+          id: 1,
+          site: 'www',
+          slug: 'strana',
+          [source.titleField]: 'Naslov strane',
+          ...Object.fromEntries(source.bodyFields.map((field) => [field, body])),
+          ...words,
+        },
+        source,
+        'sr',
+      );
+      expect(pagesWithoutOwnDocument(documents)).toEqual([]);
+      const [own, ...sections] = documents;
+      expect(own?.title).toBe('Naslov strane');
+      expect(own?.heading).toBe('');
+      expect(own?.keywords).toContain('majstor');
+      expect(own?.questions).toContain('izvođaču');
+      expect(own?.titleStem).toContain('majstor');
+      for (const section of sections) {
+        expect(section.keywords + section.questions).toBe('');
+        expect(section.titleStem).not.toContain('majstor');
+      }
+    }
+  });
+
+  it('keeps the opening words on the page and the headings on the sections', () => {
+    const industries = SOURCES.find((source) => source.collection === 'industries')!;
+    const base = { id: 1, slug: 'gradjevinarstvo', name: 'Građevinarstvo' };
+    const withText = toDocuments({ ...base, body: opensWithText }, industries, 'sr');
+    expect(withText.map((one) => one.heading)).toEqual(['', 'Situacije', 'Gradilište']);
+    expect(withText[0]?.body).toContain('Uvodna rečenica');
+    const withHeading = toDocuments({ ...base, body: opensWithHeading }, industries, 'sr');
+    expect(withHeading.map((one) => one.heading)).toEqual(['', 'Situacije', 'Gradilište']);
+    expect(withHeading[0]?.path).toBe('/knjigovodstvo-za/gradjevinarstvo');
+  });
+
+  it('and so do the pages that are code', () => {
+    const documents = routeDocuments();
+    expect(pagesWithoutOwnDocument(documents)).toEqual([]);
+    const upitnik = documents.find((one) => one.path === '/upitnik' && one.locale === 'sr');
+    expect(upitnik?.questions).not.toBe('');
+  });
+
+  it('says which page breaks the rule', () => {
+    expect(
+      pagesWithoutOwnDocument([
+        { id: 'a', page: 'a', path: '/a' },
+        { id: 'b_s1', page: 'b', path: '/b#c' },
+        { id: 'c', page: 'c', path: '/c#d' },
+      ]),
+    ).toEqual(['b', 'c']);
   });
 });

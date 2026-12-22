@@ -1,16 +1,26 @@
 import { getPayload } from 'payload';
 import type { Payload } from 'payload';
 import config from '@payload-config';
-import { buildDocuments, type SearchDocument } from '../src/lib/search/documents';
+import {
+  buildDocuments,
+  pagesWithoutOwnDocument,
+  type SearchDocument,
+} from '../src/lib/search/documents';
 import {
   meiliConfigured,
   replaceAll,
   synonymsFrom,
   SEEDED_SYNONYMS,
 } from '../src/lib/search/meili';
-import { chunksOf } from '../src/lib/search/chunks';
+import { askedChunks, chunksOf } from '../src/lib/search/chunks';
 import { BATCH, embedTexts, embeddingsConfigured } from '../src/lib/search/embed';
-import { clearChunks, countChunks, vectorsReady, writeChunks } from '../src/lib/search/vectors';
+import {
+  clearChunks,
+  countChunks,
+  vectorsByText,
+  vectorsReady,
+  writeChunks,
+} from '../src/lib/search/vectors';
 
 /**
  * `pnpm reindex` — build the search index from the database.
@@ -30,6 +40,14 @@ async function main(): Promise<void> {
   const payload = await getPayload({ config });
   console.log('Reading the content.');
   const documents = await buildDocuments(payload);
+
+  // Said aloud and failed on, because nothing else would notice: a page
+  // with only sections in the index is a page whose keywords and questions
+  // have nowhere to be.
+  const bare = pagesWithoutOwnDocument(documents);
+  if (bare.length) {
+    throw new Error(`Pages without exactly one document of their own: ${bare.join(', ')}`);
+  }
 
   const counts = new Map<string, number>();
   for (const document of documents) {
@@ -110,7 +128,10 @@ async function embedAll(payload: Payload, documents: SearchDocument[]): Promise<
   }[] = [];
 
   for (const document of documents) {
-    for (const chunk of chunksOf(document.title, document.body, document.excerpt)) {
+    for (const chunk of [
+      ...chunksOf(document.title, document.body, document.excerpt),
+      ...askedChunks(document.title, document.questions, document.keywords),
+    ]) {
       rows.push({
         documentId: document.id,
         collection: document.collection,
@@ -125,25 +146,54 @@ async function embedAll(payload: Payload, documents: SearchDocument[]): Promise<
     }
   }
 
-  await clearChunks(payload);
+  // A passage that has not changed keeps its vector. `--fresh` works them
+  // all out again, which is what a new model needs.
+  const known = process.argv.includes('--fresh')
+    ? new Map<string, number[]>()
+    : await vectorsByText(payload);
+  const missing = [...new Set(rows.map((row) => row.text))].filter((text) => !known.has(text));
+  console.log(
+    `  ${String(rows.length)} passages, ${String(missing.length)} of them new or changed.`,
+  );
 
   let done = 0;
-  for (let start = 0; start < rows.length; start += BATCH) {
-    const slice = rows.slice(start, start + BATCH);
-    const vectors = await embedTexts(slice.map((row) => row.text));
+  for (let start = 0; start < missing.length; start += BATCH) {
+    const slice = missing.slice(start, start + BATCH);
+    const vectors = await embedTexts(slice);
     if (!vectors) {
-      console.log('  The embedding worker stopped answering. The vectors are incomplete.');
+      console.log('  The embedding worker stopped answering. The old vectors are still there.');
       return;
     }
-    await writeChunks(
-      payload,
-      slice.map((row, index) => ({ ...row, vector: vectors[index] ?? [] })),
-    );
+    slice.forEach((text, index) => known.set(text, vectors[index] ?? []));
     done += slice.length;
-    if (done % (BATCH * 5) === 0 || done === rows.length) {
-      console.log(`  ${String(done).padStart(5)} / ${String(rows.length)} passages`);
+    if (done % (BATCH * 5) === 0 || done === missing.length) {
+      console.log(`  ${String(done).padStart(5)} / ${String(missing.length)} embedded`);
     }
   }
+
+  // Cleared only once everything is worked out, so a worker that stops
+  // halfway leaves the search as it was.
+  await clearChunks(payload);
+  // In whole documents: writing a document's passages replaces what it had.
+  const byDocument = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const list = byDocument.get(row.documentId) ?? [];
+    list.push(row);
+    byDocument.set(row.documentId, list);
+  }
+  let batch: typeof rows = [];
+  const flush = async () => {
+    await writeChunks(
+      payload,
+      batch.map((row) => ({ ...row, vector: known.get(row.text) ?? [] })),
+    );
+    batch = [];
+  };
+  for (const list of byDocument.values()) {
+    batch.push(...list);
+    if (batch.length >= 100) await flush();
+  }
+  await flush();
 
   console.log(`  ${String(await countChunks(payload)).padStart(5)}  passages with a vector`);
 }

@@ -175,3 +175,87 @@ describe('a training with nothing behind the button', () => {
     ).resolves.toBeTruthy();
   });
 });
+
+describe('a sentence with a fact nobody has confirmed', () => {
+  const page = {
+    title: 'Likvidacija',
+    blocks: [{ blockType: 'faq', items: [{ answer: 'Rok je [PROVERITI: 60 dana] od upisa.' }] }],
+  };
+
+  it('stops the page, even where the box for a finished page is not ticked', async () => {
+    await expect(
+      call(noPlaceholderWhenPublished, { data: { _status: 'published', ...page } }),
+    ).rejects.toThrow(/PROVERITI: 60 dana/);
+  });
+
+  it('is found in the document when the save does not carry the field', async () => {
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: { _status: 'published' },
+        originalDoc: { id: 7, ...page },
+      }),
+    ).rejects.toThrow(/PROVERITI/);
+  });
+
+  it('is found in a language that is not open on the screen', async () => {
+    const asked: string[] = [];
+    const req = {
+      locale: 'sr',
+      payload: {
+        findByID: async ({ locale }: { locale: string }) => {
+          asked.push(locale);
+          return locale === 'en'
+            ? { id: 7, blocks: [{ text: 'Within 60 days [PROVERITI].' }] }
+            : {};
+        },
+      },
+    } as unknown as Args['req'];
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: { _status: 'published', title: 'Likvidacija', blocks: [] },
+        originalDoc: { id: 7 },
+        req,
+      }),
+    ).rejects.toThrow(/„en”/);
+    expect(asked).toEqual(['en']);
+  });
+
+  it('may be saved as a draft, and may be named in a note to the admin', async () => {
+    await expect(
+      call(noPlaceholderWhenPublished, { data: { _status: 'draft', ...page } }),
+    ).resolves.toBeTruthy();
+    await expect(
+      call(noPlaceholderWhenPublished, {
+        data: { _status: 'published', title: 'Gotovo', reviewNote: 'Obrisao sam [PROVERITI].' },
+      }),
+    ).resolves.toBeTruthy();
+  });
+});
+
+describe('reading the other language', () => {
+  it('never hands over the request, which would change the language of the save', async () => {
+    const given: unknown[] = [];
+    const req = {
+      locale: 'sr',
+      transactionID: 7,
+      payload: {
+        // What Payload does with a request it is given along with a locale.
+        findByID: async (args: { locale: string; req: { locale?: string } }) => {
+          given.push(args.req);
+          args.req.locale = args.locale;
+          return { title: 'A finished title' };
+        },
+      },
+    };
+    await call(noPlaceholderWhenPublished, {
+      data: { _status: 'published', title: 'Gotov naslov' },
+      originalDoc: { id: 1 },
+      collection: { slug: 'pages' },
+      req,
+    } as unknown as Partial<Args>);
+
+    expect(given).toHaveLength(1);
+    expect(given[0]).toMatchObject({ transactionID: 7 });
+    expect(req.locale).toBe('sr');
+  });
+});

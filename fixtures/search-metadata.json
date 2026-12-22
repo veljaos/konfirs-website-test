@@ -1,0 +1,718 @@
+{
+  "_about": "Početne \"Ključne reči\" i \"Pitanja na koja odgovara\" po strani, napisane iz sadržaja same strane (22.12.2026.). Pitanje koje deli 0,6 ili više reči sa pitanjem iz merenja pretrage nije ovde, i test to čuva. Upisuje se samo u prazna polja.",
+  "pages": {
+    "akademija:/blog/sta-vlasnik-treba-da-zna-o-svojim-knjigama": {
+      "keywords": ["vlasnik i knjige"],
+      "questions": []
+    },
+    "akademija:/kursevi": {
+      "keywords": ["katalog obuka", "kursevi", "obuke"],
+      "questions": ["Spisak obuka", "Koje kurseve imate?"]
+    },
+    "akademija:/kursevi/citanje-bilansa-za-vlasnike": {
+      "keywords": ["čitanje bilansa", "obuka za vlasnike", "finansijski izveštaji"],
+      "questions": ["Obuka za razumevanje finansijskih izveštaja"]
+    },
+    "akademija:/kursevi/poreski-postupak-u-praksi": {
+      "keywords": ["poreski postupak", "poreska kontrola", "obuka za knjigovođe", "seminar"],
+      "questions": ["Seminar o poreskoj kontroli"]
+    },
+    "akademija:/pocetna": {
+      "keywords": ["Akademija", "obuke", "seminari", "kursevi", "edukacija"],
+      "questions": ["Seminari za knjigovođe"]
+    },
+    "akademija:/provera": {
+      "keywords": ["provera sertifikata", "provera dokumenta", "verodostojnost"],
+      "questions": ["Kako da proverim sertifikat?", "Da li je ovaj sertifikat pravi?"]
+    },
+    "insights:/blog/profit-nije-novac-na-racunu": {
+      "keywords": ["profit", "novac na računu", "likvidnost", "novčani tok"],
+      "questions": []
+    },
+    "insights:/cenovnik": {
+      "keywords": ["cena izveštaja", "Insights cena"],
+      "questions": ["Koliko košta mesečni izveštaj?"]
+    },
+    "insights:/kako-citati-bilans": {
+      "keywords": [
+        "čitanje bilansa",
+        "kako čitati bilans",
+        "bilans red po red",
+        "finansijski izveštaj"
+      ],
+      "questions": ["Kako da pročitam bilans?", "Šta znači koji red u bilansu?"]
+    },
+    "insights:/pocetna": {
+      "keywords": ["mesečni izveštaj", "izveštaj za vlasnika", "Konfirs Insights", "pet brojeva"],
+      "questions": ["Izveštaj o poslovanju za vlasnika", "Kako da pratim kako mi ide firma?"]
+    },
+    "insights:/primeri-izvestaja": {
+      "keywords": ["primer izveštaja", "uzorak izveštaja"],
+      "questions": ["Kako izgleda Vaš izveštaj?", "Primer mesečnog izveštaja"]
+    },
+    "insights:/probni-izvestaj": {
+      "keywords": ["probni izveštaj", "besplatan izveštaj"],
+      "questions": ["Besplatan izveštaj o poslovanju"]
+    },
+    "insights:/recnik": {
+      "keywords": ["rečnik", "pojmovi", "šta znači"],
+      "questions": ["Šta znači neki knjigovodstveni pojam?"]
+    },
+    "insights:/recnik/amortizacija": {
+      "keywords": ["amortizacija", "otpis", "osnovno sredstvo", "otpis opreme"],
+      "questions": ["Kako se otpisuje računar?"]
+    },
+    "insights:/recnik/bilans-uspeha": {
+      "keywords": ["bilans uspeha", "prihodi i rashodi", "dobit", "gubitak"],
+      "questions": ["Gde vidim da li sam u dobiti?"]
+    },
+    "insights:/recnik/bruto-bilans": {
+      "keywords": ["bruto bilans", "stanje konta"],
+      "questions": ["Zašto mi knjigovođa šalje bruto bilans?"]
+    },
+    "insights:/recnik/fiskalizacija": {
+      "keywords": ["fiskalizacija", "fiskalna kasa", "fiskalni račun", "kasa", "ESIR"],
+      "questions": []
+    },
+    "insights:/recnik/likvidnost": {
+      "keywords": ["likvidnost", "nema para na računu", "novčani tok"],
+      "questions": []
+    },
+    "insights:/recnik/pausalno-oporezivanje": {
+      "keywords": ["paušalno oporezivanje", "paušal", "paušalac"],
+      "questions": ["Ko može biti paušalac?"]
+    },
+    "insights:/recnik/pdv-prag": {
+      "keywords": ["PDV prag", "granica za PDV", "8 miliona"],
+      "questions": ["Granica prometa za PDV"]
+    },
+    "insights:/recnik/porez-po-odbitku": {
+      "keywords": [
+        "porez po odbitku",
+        "PPP-PD",
+        "PPPD",
+        "isplata honorara",
+        "porez na ugovor o delu"
+      ],
+      "questions": []
+    },
+    "insights:/recnik/potrazivanja": {
+      "keywords": ["potraživanja", "kupci ne plaćaju", "nenaplaćene fakture", "dugovanja kupaca"],
+      "questions": []
+    },
+    "insights:/recnik/test-samostalnosti": {
+      "keywords": ["test samostalnosti", "samostalnost"],
+      "questions": []
+    },
+    "intelligence:/arhiva-pitanja": {
+      "keywords": ["arhiva pitanja", "primeri pitanja"],
+      "questions": ["Koja pitanja ste rešavali?", "Primeri pitanja klijenata"]
+    },
+    "intelligence:/blog/jedno-pitanje-i-zasto-samo-jedno": {
+      "keywords": ["jedno pitanje"],
+      "questions": []
+    },
+    "intelligence:/cena": {
+      "keywords": ["cena pitanja", "koliko košta analiza"],
+      "questions": ["Cena analize"]
+    },
+    "intelligence:/finansijski-direktor": {
+      "keywords": [
+        "finansijski direktor",
+        "CFO",
+        "novčani tok",
+        "plan",
+        "razgovor sa bankom",
+        "marže"
+      ],
+      "questions": ["CFO za malu firmu", "Ko može da mi napravi finansijski plan?"]
+    },
+    "intelligence:/jedno-pitanje": {
+      "keywords": ["jedno pitanje", "postavite pitanje"],
+      "questions": ["Kako da postavim pitanje?", "Imam jedno poslovno pitanje"]
+    },
+    "intelligence:/kako-radimo": {
+      "keywords": ["kako radimo", "postupak", "tok rada"],
+      "questions": ["Kako teče saradnja?", "Kako radite na pitanju?"]
+    },
+    "intelligence:/metode": {
+      "keywords": ["metode", "linearno programiranje", "simulacija", "statistika", "prognoza"],
+      "questions": ["Koje metode koristite?"]
+    },
+    "intelligence:/pocetna": {
+      "keywords": ["Konfirs Intelligence", "analiza podataka", "odluke", "modeli odlučivanja"],
+      "questions": [
+        "Pomoć pri poslovnoj odluci na osnovu brojeva",
+        "Šta radi Konfirs Intelligence?"
+      ]
+    },
+    "intelligence:/studije": {
+      "keywords": ["studije", "primeri analiza"],
+      "questions": ["Primeri Vaših analiza"]
+    },
+    "intelligence:/studije/da-li-se-isplati-drugi-lokal": {
+      "keywords": ["drugi lokal", "širenje", "nova radnja", "isplativost"],
+      "questions": ["Isplati li se drugi lokal?"]
+    },
+    "liro:/blog/uvoz-iz-excela-bez-gubljenja-podataka": {
+      "keywords": ["uvoz iz Excela"],
+      "questions": ["Kako preći sa Excela bez gubljenja podataka?"]
+    },
+    "liro:/blog/zasto-liro-ne-zamenjuje-knjigovodju": {
+      "keywords": ["Liro i knjigovođa"],
+      "questions": ["Da li mi i dalje treba knjigovođa ako imam Liro?"]
+    },
+    "liro:/cenovnik": {
+      "keywords": ["Liro cena", "koliko košta Liro", "Liro paketi", "Regular", "Pro", "Enterprise"],
+      "questions": ["Liro cene i paketi"]
+    },
+    "liro:/changelog": {
+      "keywords": ["changelog", "nove verzije", "šta je novo", "izmene"],
+      "questions": []
+    },
+    "liro:/dokumentacija": {
+      "keywords": ["dokumentacija", "uputstvo", "pomoć"],
+      "questions": ["Uputstvo za Liro"]
+    },
+    "liro:/moduli": {
+      "keywords": ["moduli", "fakture", "plaćanja", "zarade", "kasa", "SEF", "e-fakture"],
+      "questions": ["Šta sve ima Liro?", "Da li Liro radi e-fakture?", "Liro za kasu"]
+    },
+    "liro:/nadji-knjigovodju": {
+      "keywords": ["nađi knjigovođu", "tražim knjigovođu", "knjigovođa koji koristi Liro"],
+      "questions": ["Kako da nađem knjigovođu?"]
+    },
+    "liro:/partner": {
+      "keywords": ["partner", "prijava partnera"],
+      "questions": ["Kako da postanem partner?"]
+    },
+    "liro:/pocetna": {
+      "keywords": [
+        "Liro",
+        "Liro Business Apps",
+        "aplikacija za fakture",
+        "fakturisanje",
+        "program za firmu"
+      ],
+      "questions": ["Program za vođenje firme", "Šta je Liro?"]
+    },
+    "liro:/poredjenje/excel": {
+      "keywords": ["Liro ili Excel", "Excel"],
+      "questions": ["Zašto Liro umesto Excela?"]
+    },
+    "liro:/radi-sa-vasim-knjigovodjom": {
+      "keywords": ["knjigovođa", "saradnja sa knjigovođom"],
+      "questions": []
+    },
+    "liro:/upit": {
+      "keywords": ["Liro upit", "demo"],
+      "questions": ["Hoću ponudu za Liro"]
+    },
+    "liro:/uvoz-iz-excela": {
+      "keywords": ["Excel", "uvoz", "prelazak sa Excela"],
+      "questions": []
+    },
+    "liro:/za-knjigovodje": {
+      "keywords": ["za knjigovođe", "partnerski program", "knjigovodstvena agencija"],
+      "questions": ["Partnerski program za knjigovođe"]
+    },
+    "liro:/za-knjigovodje/vas-klijent-je-vas": {
+      "keywords": ["moj klijent", "preuzimanje klijenata", "politika prema knjigovođama"],
+      "questions": []
+    },
+    "www:/administracija": {
+      "keywords": [
+        "registracija firme",
+        "prijava radnika",
+        "kadrovska evidencija",
+        "papirologija",
+        "APR promene",
+        "promena direktora",
+        "promena adrese sedišta"
+      ],
+      "questions": [
+        "Ko može da mi prijavi radnika?",
+        "Kako se menja sedište firme u APR-u?",
+        "Treba mi pomoć oko papirologije za firmu",
+        "Ko vodi kadrovsku evidenciju?"
+      ]
+    },
+    "www:/baza-znanja": {
+      "keywords": ["baza znanja", "mišljenja ministarstva", "praksa", "rešenja"],
+      "questions": ["Gde mogu da nađem mišljenja ministarstva?", "Baza znanja"]
+    },
+    "www:/baza-znanja/pdv-na-usluge-stranom-licu": {
+      "keywords": [
+        "PDV na usluge",
+        "strano lice",
+        "mesto prometa",
+        "izvoz usluga",
+        "faktura za inostranstvo"
+      ],
+      "questions": ["PDV kada pružam uslugu stranoj firmi"]
+    },
+    "www:/blog/kada-ulazim-u-pdv": {
+      "keywords": ["ulazak u PDV", "PDV prag", "obveznik PDV-a", "prijava za PDV"],
+      "questions": ["Šta se menja kad postanem obveznik PDV-a?"]
+    },
+    "www:/blog/pausal-ili-knjige-sta-se-isplati": {
+      "keywords": ["paušal ili knjige", "prelazak sa paušala", "paušalac"],
+      "questions": [
+        "Da li da ostanem paušalac?",
+        "Kada se isplati prelazak na knjige?",
+        "Paušal ili knjige, šta je jeftinije?"
+      ]
+    },
+    "www:/blog/prva-godina-firme-sta-stvarno-kosta": {
+      "keywords": ["prva godina firme", "troškovi firme", "koliko košta firma"],
+      "questions": ["Šta sve plaćam prve godine firme?"]
+    },
+    "www:/cenovnik": {
+      "keywords": ["cenovnik", "cene dodatnih usluga", "cena hitne fakture", "cene registracija"],
+      "questions": ["Koliko koštaju dodatne usluge?", "Cenovnik usluga van knjigovodstva"]
+    },
+    "www:/dividende-i-porez-po-odbitku": {
+      "keywords": [
+        "dividenda",
+        "isplata dobiti",
+        "porez na dividendu",
+        "ugovor o izbegavanju dvostrukog oporezivanja"
+      ],
+      "questions": [
+        "Kako se isplaćuje dividenda vlasniku iz inostranstva?",
+        "Koliki je porez na dividendu?",
+        "Kako da isplatim dobit vlasniku?"
+      ]
+    },
+    "www:/dokumenti": {
+      "keywords": ["dokumenti", "obrasci", "šabloni", "ugovori"],
+      "questions": ["Gde mogu da nađem obrasce?", "Treba mi šablon dokumenta"]
+    },
+    "www:/dokumenti/kontrolna-lista-za-poresku-kontrolu": {
+      "keywords": [
+        "poreska kontrola",
+        "poreska inspekcija",
+        "kontrolna lista",
+        "priprema za kontrolu"
+      ],
+      "questions": ["Kako se pripremiti za poresku kontrolu?"]
+    },
+    "www:/dokumenti/odluka-o-popisu": {
+      "keywords": [
+        "odluka o popisu",
+        "popis",
+        "godišnji popis",
+        "popis imovine",
+        "popisna komisija"
+      ],
+      "questions": ["Kako se određuje popisna komisija?"]
+    },
+    "www:/dokumenti/ugovor-o-delu": {
+      "keywords": ["ugovor o delu", "šablon ugovora", "angažovanje na kratko", "honorar"],
+      "questions": [
+        "Treba mi ugovor o delu",
+        "Koji ugovor za posao na kratko?",
+        "Kako da angažujem nekoga za jedan posao?"
+      ]
+    },
+    "www:/kalendar-rokova": {
+      "keywords": [
+        "rokovi",
+        "poreski rokovi",
+        "rok za PDV",
+        "rok za PPP-PD",
+        "rok za završni račun",
+        "kalendar"
+      ],
+      "questions": [
+        "Koji su poreski rokovi ovog meseca?",
+        "Do kada se predaje PDV prijava?",
+        "Kada ističe rok za prijavu?"
+      ]
+    },
+    "www:/kalkulatori": {
+      "keywords": ["kalkulatori", "kalkulator", "obračun"],
+      "questions": ["Koje kalkulatore imate?", "Gde mogu nešto da izračunam?"]
+    },
+    "www:/kalkulatori/isplati-li-se": {
+      "keywords": [
+        "dopunski rad",
+        "honorarni posao",
+        "posao pored stalnog",
+        "preduzetnik uz zaposlenje"
+      ],
+      "questions": [
+        "Imam stalni posao i hoću honorarno da radim",
+        "Preduzetnik uz zaposlenje, isplati li se?"
+      ]
+    },
+    "www:/kalkulatori/kursna-lista": {
+      "keywords": ["kurs", "srednji kurs", "konverzija", "evro u dinare", "NBS kurs"],
+      "questions": ["Koliki je kurs evra?"]
+    },
+    "www:/kalkulatori/neto-bruto": {
+      "keywords": [
+        "plata",
+        "zarada",
+        "neto",
+        "bruto",
+        "obračun zarade",
+        "doprinosi",
+        "porez na zarade",
+        "kalkulator plate"
+      ],
+      "questions": ["Koliki su doprinosi na platu?"]
+    },
+    "www:/kalkulatori/pausalni-porez": {
+      "keywords": ["paušalni porez", "paušal", "porez paušalca", "doprinosi paušalca"],
+      "questions": ["Koliko plaća paušalac mesečno?", "Koliki je paušal za programera?"]
+    },
+    "www:/kalkulatori/pdv-prag": {
+      "keywords": ["PDV prag", "ulazak u PDV", "8 miliona", "obveznik PDV-a", "promet"],
+      "questions": ["Da li moram da uđem u sistem PDV-a?"]
+    },
+    "www:/kalkulatori/test-samostalnosti": {
+      "keywords": [
+        "test samostalnosti",
+        "samostalnost preduzetnika",
+        "prikriveni radni odnos",
+        "jedan klijent"
+      ],
+      "questions": ["Kako poreska proverava da li sam samostalan?"]
+    },
+    "www:/kalkulatori/troskovi-prve-godine": {
+      "keywords": ["troškovi osnivanja", "troškovi prve godine", "koliko košta firma", "APR taksa"],
+      "questions": ["Koji su troškovi prve godine firme?"]
+    },
+    "www:/knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu": {
+      "keywords": [
+        "firma u stranom vlasništvu",
+        "strani vlasnik",
+        "izveštaj na engleskom",
+        "ćerka firma"
+      ],
+      "questions": [
+        "Knjigovodstvo za firmu čiji je vlasnik stranac",
+        "Da li šaljete izveštaje na engleskom?",
+        "Ko vodi knjige za ćerku firmu strane kompanije?"
+      ]
+    },
+    "www:/knjigovodstvo-za/frizerske-i-kozmeticke-usluge": {
+      "keywords": ["frizer", "frizerski salon", "kozmetički salon", "salon lepote"],
+      "questions": ["Knjigovodstvo za frizerski salon", "Frizerka paušalac, šta plaćam?"]
+    },
+    "www:/knjigovodstvo-za/gradjevinarstvo": {
+      "keywords": ["građevinska firma", "građevinarstvo", "izvođač radova", "PDV u građevinarstvu"],
+      "questions": ["Imam građevinsku firmu, ko vodi knjige?"]
+    },
+    "www:/knjigovodstvo-za/konsalting-i-usluge": {
+      "keywords": [
+        "konsultantske usluge",
+        "konsalting firma",
+        "uslužna delatnost",
+        "fakturisanje usluga u inostranstvo"
+      ],
+      "questions": ["Pružam usluge stranim klijentima, šta sa PDV-om?"]
+    },
+    "www:/knjigovodstvo-za/trgovina-na-internetu": {
+      "keywords": [
+        "web shop",
+        "online prodavnica",
+        "internet prodaja",
+        "e-commerce",
+        "trgovina na internetu"
+      ],
+      "questions": ["Imam web shop, šta mi treba od knjigovodstva?"]
+    },
+    "www:/knjigovodstvo-za/ugostiteljstvo": {
+      "keywords": ["kafić", "restoran", "ugostiteljstvo", "kafana", "bar"],
+      "questions": ["Knjigovodstvo za restoran", "Vodim ugostiteljski objekat, šta mi treba?"]
+    },
+    "www:/konsalting": {
+      "keywords": ["poslovni savetnik", "konsultant", "savetovanje firmi", "poreski savetnik"],
+      "questions": [
+        "Treba mi poslovni savet za firmu",
+        "Da li radite konsalting za veće firme?",
+        "Kako dobijam ponudu za konsalting?"
+      ]
+    },
+    "www:/konsalting/dijagnostika": {
+      "keywords": ["dijagnostika poslovanja", "pregled firme", "analiza poslovanja"],
+      "questions": [
+        "Kako da proverim u kakvom je stanju firma?",
+        "Da li radite pregled poslovanja firme?"
+      ]
+    },
+    "www:/konsalting/jedno-pitanje": {
+      "keywords": ["jedno pitanje", "pitanje stručnjaku", "konsultacija"],
+      "questions": []
+    },
+    "www:/konsalting/misljenja": {
+      "keywords": ["pisano mišljenje", "stručno mišljenje", "poresko mišljenje"],
+      "questions": [
+        "Kako izgleda Vaše mišljenje o poreskom pitanju?",
+        "Treba mi stručno mišljenje za poresku situaciju"
+      ]
+    },
+    "www:/kontakt": {
+      "keywords": ["kontakt", "adresa", "e-mail", "kancelarija", "Timočka 22"],
+      "questions": ["Gde se nalazite?", "Koja je Vaša e-adresa?"]
+    },
+    "www:/likvidacija": {
+      "keywords": [
+        "likvidacija",
+        "zatvaranje firme",
+        "gašenje firme",
+        "brisanje firme",
+        "ugasiti d.o.o."
+      ],
+      "questions": [
+        "Koliko traje likvidacija?",
+        "Kako se briše firma iz APR-a?",
+        "Hoću da ugasim d.o.o."
+      ]
+    },
+    "www:/o-nama": {
+      "keywords": [
+        "o nama",
+        "ko ste",
+        "tim",
+        "zaposleni",
+        "ovlašćeni računovođa",
+        "podaci o firmi",
+        "matični broj",
+        "PIB Konfirs",
+        "žiro račun"
+      ],
+      "questions": [
+        "Ko stoji iza Konfirsa?",
+        "Koji je PIB i matični broj Konfirsa?",
+        "Da li ste ovlašćeni računovođe?"
+      ]
+    },
+    "www:/open-source": {
+      "keywords": ["open source", "otvoreni kod", "besplatni programi", "besplatni alati"],
+      "questions": ["Koje besplatne alate preporučujete?"]
+    },
+    "www:/osnivanje-doo-za-strane-osnivace": {
+      "keywords": [
+        "strani osnivač",
+        "stranac osniva firmu",
+        "foreign founder",
+        "company registration Serbia"
+      ],
+      "questions": [
+        "Koja dokumenta trebaju stranom osnivaču?",
+        "Može li stranac da otvori d.o.o. u Srbiji?"
+      ]
+    },
+    "www:/osnivanje-firme": {
+      "keywords": [
+        "otvaranje firme",
+        "registracija firme",
+        "osnivanje d.o.o.",
+        "osnivanje preduzetnika",
+        "APR registracija",
+        "PIB"
+      ],
+      "questions": [
+        "Koliko traje registracija firme u APR-u?",
+        "Hoću da otvorim firmu, odakle da počnem?",
+        "Preduzetnik ili d.o.o.?"
+      ]
+    },
+    "www:/pausal-ili-doo": {
+      "keywords": [
+        "paušal ili d.o.o.",
+        "paušal ili knjige",
+        "preduzetnik ili d.o.o.",
+        "koji oblik firme"
+      ],
+      "questions": [
+        "Da li da otvorim paušal ili d.o.o.?",
+        "Šta je bolje, paušal ili firma?",
+        "Koji oblik firme da izaberem?"
+      ]
+    },
+    "www:/petak-pitanja": {
+      "keywords": ["petak pitanja", "pitanja i odgovori"],
+      "questions": ["Gde su odgovori na pitanja čitalaca?"]
+    },
+    "www:/pocetna": {
+      "keywords": [
+        "knjigovodstvena agencija",
+        "računovođa za firmu",
+        "knjigovođa Beograd",
+        "računovodstvena agencija"
+      ],
+      "questions": [
+        "Tražim knjigovođu za svoju firmu",
+        "Kakve usluge nudi Konfirs?",
+        "Ko vodi knjige za d.o.o. u Beogradu?"
+      ]
+    },
+    "www:/poreski-punomocnik": {
+      "keywords": [
+        "poreski punomoćnik",
+        "porezni punomoćnik",
+        "tax representative",
+        "PDV za stranu firmu"
+      ],
+      "questions": [
+        "Da li stranoj firmi treba poreski punomoćnik?",
+        "Strana firma bez ogranka mora u PDV, šta sad?"
+      ]
+    },
+    "www:/poslovanje-u-srbiji-za-strance": {
+      "keywords": [
+        "stranci",
+        "strana firma",
+        "strani investitor",
+        "doing business in Serbia",
+        "foreign company"
+      ],
+      "questions": [
+        "Ja sam stranac i hoću da poslujem u Srbiji",
+        "Šta treba stranoj firmi u Srbiji?",
+        "Pomoć za strane firme u Srbiji"
+      ]
+    },
+    "www:/pravno/kolacici": {
+      "keywords": ["kolačići", "cookies"],
+      "questions": []
+    },
+    "www:/pravno/obrada-podataka-o-licnosti": {
+      "keywords": [
+        "politika privatnosti",
+        "privatnost",
+        "lični podaci",
+        "zaštita podataka",
+        "GDPR"
+      ],
+      "questions": ["Kako čuvate moje podatke?"]
+    },
+    "www:/pravno/uslovi": {
+      "keywords": ["uslovi korišćenja", "uslovi"],
+      "questions": []
+    },
+    "www:/predaja-kancelarije": {
+      "keywords": [
+        "predaja kancelarije",
+        "prodaja knjigovodstvene agencije",
+        "penzionisanje knjigovođe",
+        "preuzimanje klijenata"
+      ],
+      "questions": [
+        "Knjigovođa sam i odlazim u penziju, šta sa klijentima?",
+        "Kako da predam svoju knjigovodstvenu kancelariju?",
+        "Ko može da preuzme moje klijente?"
+      ]
+    },
+    "www:/prelazak": {
+      "keywords": [
+        "promena knjigovođe",
+        "prelazak kod drugog knjigovođe",
+        "preuzimanje dokumentacije"
+      ],
+      "questions": ["Kako da promenim knjigovođu?", "Nisam zadovoljan svojim knjigovođom"]
+    },
+    "www:/programi": {
+      "keywords": ["programi", "preuzimanje", "download", "softver"],
+      "questions": ["Koje programe mogu da preuzmem?", "Gde da skinem Vaše programe?"]
+    },
+    "www:/programi/liro-bridge": {
+      "keywords": [
+        "Liro Bridge",
+        "čitač kartice",
+        "elektronski potpis",
+        "potpis ličnom kartom",
+        "kvalifikovani potpis"
+      ],
+      "questions": [
+        "Kako da potpišem dokument ličnom kartom?",
+        "Program za čitač kartice",
+        "Gde da skinem Liro Bridge?"
+      ]
+    },
+    "www:/programi/liro-folio": {
+      "keywords": ["Liro Folio", "PDF dokumenti", "pravljenje faktura u PDF"],
+      "questions": ["Šta je Liro Folio?", "Program koji pravi PDF fakture"]
+    },
+    "www:/racunovodstvo": {
+      "keywords": [
+        "vođenje knjiga",
+        "knjigovodstvene usluge",
+        "računovodstvene usluge",
+        "knjigovodstvo za d.o.o.",
+        "cena knjigovodstva",
+        "PDV prijava",
+        "završni račun",
+        "zarade"
+      ],
+      "questions": [
+        "Koliko košta knjigovodstvo za d.o.o.?",
+        "Ko može da mi vodi knjige?",
+        "Šta sve ulazi u knjigovodstvenu uslugu?",
+        "Da li radite PDV prijave i plate?",
+        "Treba mi računovođa za firmu"
+      ]
+    },
+    "www:/racunovodstvo-za-it": {
+      "keywords": [
+        "IT",
+        "frilenser",
+        "freelancer",
+        "programer",
+        "Upwork",
+        "strani klijent",
+        "IT paušal"
+      ],
+      "questions": [
+        "Radim za strane klijente, šta mi treba?",
+        "Frilenser sam u IT-u, paušal ili d.o.o.?",
+        "Naplata preko Upworka i porez"
+      ]
+    },
+    "www:/sifarnici": {
+      "keywords": ["šifarnici", "šifre"],
+      "questions": ["Gde su šifarnici?"]
+    },
+    "www:/sifarnici/sifre-valuta": {
+      "keywords": ["šifre valuta", "ISO 4217", "oznaka valute"],
+      "questions": []
+    },
+    "www:/srednji-kurs": {
+      "keywords": ["srednji kurs", "kursna lista", "NBS"],
+      "questions": ["Gde je zvanična kursna lista?"]
+    },
+    "www:/transferne-cene": {
+      "keywords": [
+        "transferne cene",
+        "povezana lica",
+        "elaborat o transfernim cenama",
+        "transfer pricing"
+      ],
+      "questions": [
+        "Šta su transferne cene?",
+        "Da li mi treba elaborat o transfernim cenama?",
+        "Poslujem sa povezanom firmom u inostranstvu"
+      ]
+    },
+    "www:/upitnik": {
+      "keywords": ["ponuda", "upitnik", "zahtev za ponudu", "cena usluge"],
+      "questions": ["Kako da dobijem ponudu za knjigovodstvo?", "Koliko bi koštalo za moju firmu?"]
+    },
+    "www:/za-preduzetnike": {
+      "keywords": ["preduzetnik", "paušalac", "paušal", "knjigovođa za preduzetnika"],
+      "questions": [
+        "Knjigovodstvo za preduzetnika",
+        "Paušalac sam, šta mi treba?",
+        "Ko može da vodi sve umesto mene kao preduzetnika?"
+      ]
+    },
+    "www:/znanje": {
+      "keywords": ["znanje", "blog", "saveti"],
+      "questions": ["Gde su Vaši tekstovi i saveti?"]
+    }
+  }
+}

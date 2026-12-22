@@ -107,3 +107,23 @@ export function chunksOf(title: string, body: string, summary = ''): Chunk[] {
 
   return out;
 }
+
+/**
+ * What an editor wrote about the page, as passages of their own.
+ *
+ * A question is closest to another question. Folded into the text they
+ * would be one sentence of many; on its own, "Kako da promenim
+ * knjigovođu?" is exactly what somebody types, and the page it is written
+ * on is the answer. The keywords go in together, under the title.
+ *
+ * Their positions are below zero, which is how the search knows they are a
+ * way in and not text to print under a result.
+ */
+export function askedChunks(title: string, questions: string, keywords: string): Chunk[] {
+  const asked = questions
+    .split(' \u00b7 ')
+    .map((one) => one.trim())
+    .filter(Boolean);
+  const texts = keywords.trim() ? [...asked, `${title.trim()}: ${keywords.trim()}`] : asked;
+  return texts.map((text, index) => ({ position: -1 - index, text }));
+}

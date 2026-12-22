@@ -292,7 +292,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
         },
         flatTax: {
           revenueLimit: row.flatTax.revenueLimit,
-          activityCoefficients: row.flatTax.activities.map((activity) => ({
+          activities: row.flatTax.activities.map((activity) => ({
             code: activity.code,
             label: activity.label,
             coefficient: activity.startingBase,

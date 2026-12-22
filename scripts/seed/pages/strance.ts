@@ -1,3 +1,4 @@
+import { DRAFT_NOTE, HUB_ANSWERS, TOPIC_DRAFTS } from '../drafts';
 import { ctaPanel, faq, heroBand, prose, valueCards } from '../blocks';
 import type { PageSeed } from './types';
 
@@ -10,10 +11,10 @@ import type { PageSeed } from './types';
  * long page about everything. English is a full language here and not a
  * leftover: every page has both versions, with the same structure.
  *
- * Every legal sentence is a `[PLACEHOLDER]`, which the placeholder rule
- * keeps off the public page and shows in the admin. What is already true is
- * written plainly: that Konfirs answers in writing, in English, within one
- * working day.
+ * Every legal sentence is a draft Veljko has not read yet, so all of these
+ * pages are held as drafts: `../drafts` has the sentences and the facts he
+ * has to confirm in them. What is already true is written plainly: that
+ * Konfirs answers in writing, in English, within one working day.
  */
 
 interface Topic {
@@ -23,7 +24,7 @@ interface Topic {
   seoTitle?: string;
   lead: string;
   en: { slug: string; title: string; lead: string };
-  /** What the page says before Veljko writes it. */
+  /** What the page says: a draft until Veljko has read it. */
   open: string;
   openEn: string;
 }
@@ -33,67 +34,62 @@ const TOPICS: Topic[] = [
     slug: 'osnivanje-doo-za-strane-osnivace',
     title: 'Osnivanje d.o.o. za strane osnivače',
     lead: 'Šta je potrebno kada osnivač nije iz Srbije, od dokumenata do prvog računa u banci.',
-    open: '[PLACEHOLDER] Veljko piše šta strani osnivač prilaže, šta se overava, koliko traje i šta ide u APR.',
+    open: TOPIC_DRAFTS['osnivanje-doo-za-strane-osnivace'].sr,
     en: {
       slug: 'setting-up-a-company-as-a-foreign-founder',
       title: 'Setting up a company as a foreign founder',
       lead: 'What a founder from outside Serbia needs, from documents to the first bank account.',
     },
-    openEn:
-      '[PLACEHOLDER] Veljko writes what a foreign founder provides, what has to be notarised, how long it takes and what goes to the business registry.',
+    openEn: TOPIC_DRAFTS['osnivanje-doo-za-strane-osnivace'].en,
   },
   {
     slug: 'poreski-punomocnik',
     title: 'Poreski punomoćnik za strane kompanije',
     lead: 'Za stranu kompaniju koja u Srbiji nema ogranak, a ima obavezu da se prijavi za PDV.',
-    open: '[PLACEHOLDER] Veljko piše ko mora da ima punomoćnika, šta punomoćnik radi i za šta odgovara.',
+    open: TOPIC_DRAFTS['poreski-punomocnik'].sr,
     en: {
       slug: 'tax-representative',
       title: 'Tax representative for foreign companies',
       lead: 'For a foreign company with no branch in Serbia that has to register for VAT.',
     },
-    openEn:
-      '[PLACEHOLDER] Veljko writes who needs a representative, what the representative does and what they are liable for.',
+    openEn: TOPIC_DRAFTS['poreski-punomocnik'].en,
   },
   {
     slug: 'knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu',
     title: 'Knjigovodstvo i zarade za firme u stranom vlasništvu',
     lead: 'Knjige, prijave i zarade, sa mesečnim izveštajem na engleskom.',
-    open: '[PLACEHOLDER] Veljko piše šta ulazi u mesečni izveštaj i kako teče saradnja sa finansijama u matičnoj firmi.',
+    open: TOPIC_DRAFTS['knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu'].sr,
     en: {
       slug: 'accounting-and-payroll-for-foreign-owned-companies',
       title: 'Accounting and payroll for foreign-owned companies',
       lead: 'Books, filings and payroll, with a monthly report in English.',
     },
-    openEn:
-      '[PLACEHOLDER] Veljko writes what the monthly report holds and how the work runs with a finance team abroad.',
+    openEn: TOPIC_DRAFTS['knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu'].en,
   },
   {
     slug: 'transferne-cene',
     title: 'Transferne cene sa povezanim licima',
     lead: 'Kada firma posluje sa povezanim licem u inostranstvu, i šta se o tome podnosi.',
-    open: '[PLACEHOLDER] Veljko piše ko ima obavezu, koji su rokovi i šta studija sadrži.',
+    open: TOPIC_DRAFTS['transferne-cene'].sr,
     en: {
       slug: 'transfer-pricing',
       title: 'Transfer pricing with related parties abroad',
       lead: 'When a company trades with a related party abroad, and what has to be filed about it.',
     },
-    openEn:
-      '[PLACEHOLDER] Veljko writes who is obliged, what the deadlines are and what the study holds.',
+    openEn: TOPIC_DRAFTS['transferne-cene'].en,
   },
   {
     slug: 'dividende-i-porez-po-odbitku',
     title: 'Dividende, porez po odbitku i ugovori o izbegavanju dvostrukog oporezivanja',
     seoTitle: 'Dividende i porez po odbitku za vlasnike u inostranstvu',
     lead: 'Kada dobit ide vlasniku u inostranstvu, i koliko od nje ostaje.',
-    open: '[PLACEHOLDER] Veljko piše kako se primenjuje ugovor o izbegavanju dvostrukog oporezivanja i šta treba od potvrda.',
+    open: TOPIC_DRAFTS['dividende-i-porez-po-odbitku'].sr,
     en: {
       slug: 'dividends-and-withholding-tax',
       title: 'Dividends, withholding tax and double tax treaties',
       lead: 'When profit goes to an owner abroad, and how much of it stays there.',
     },
-    openEn:
-      '[PLACEHOLDER] Veljko writes how a double tax treaty is applied and which certificates are needed.',
+    openEn: TOPIC_DRAFTS['dividende-i-porez-po-odbitku'].en,
   },
 ];
 
@@ -121,6 +117,8 @@ export function strancePages(): PageSeed[] {
       description:
         'Osnivanje firme, poreski punomoćnik, knjigovodstvo i zarade, transferne cene, dividende i zatvaranje firme. Pisano, na engleskom, u roku od 24 sata.',
     },
+    hold: true,
+    note: DRAFT_NOTE,
     blocks: [
       heroBand({
         label: 'Za strane osnivače i kompanije',
@@ -160,7 +158,7 @@ export function strancePages(): PageSeed[] {
         items: [
           {
             question: 'Da li osnivač mora da dođe u Srbiju?',
-            answer: '[PLACEHOLDER] Veljko piše odgovor, zajedno sa tim šta može preko punomoćja.',
+            answer: HUB_ANSWERS.founder.sr,
           },
           {
             question: 'Na kom jeziku dobijam izveštaje?',
@@ -169,7 +167,7 @@ export function strancePages(): PageSeed[] {
           },
           {
             question: 'Možete li da sarađujete sa našim revizorom u inostranstvu?',
-            answer: '[PLACEHOLDER] Veljko piše kako to izgleda u praksi.',
+            answer: HUB_ANSWERS.auditor.sr,
           },
         ],
       }),
@@ -226,8 +224,7 @@ export function strancePages(): PageSeed[] {
           items: [
             {
               question: 'Does the founder have to come to Serbia?',
-              answer:
-                '[PLACEHOLDER] Veljko writes the answer, and what a power of attorney covers.',
+              answer: HUB_ANSWERS.founder.en,
             },
             {
               question: 'What language are the reports in?',
@@ -236,7 +233,7 @@ export function strancePages(): PageSeed[] {
             },
             {
               question: 'Can you work with our auditor abroad?',
-              answer: '[PLACEHOLDER] Veljko writes what that looks like in practice.',
+              answer: HUB_ANSWERS.auditor.en,
             },
           ],
         }),
@@ -256,6 +253,8 @@ export function strancePages(): PageSeed[] {
     slug: topic.slug,
     title: topic.title,
     seo: { title: topic.seoTitle ?? topic.title, description: topic.lead },
+    hold: true,
+    note: DRAFT_NOTE,
     blocks: [
       heroBand({
         label: 'Poslovanje u Srbiji za strance',

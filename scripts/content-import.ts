@@ -1,0 +1,79 @@
+import { getPayload } from 'payload';
+import config from '@payload-config';
+import { importWishes, type Outcome } from '../src/lib/content-sheet/apply';
+import { unchanged } from '../src/lib/content-sheet/rich-text';
+import { readWorkbook, tidy } from '../src/lib/content-sheet/workbook';
+
+/**
+ * `pnpm content:import <file> [--dry-run]` — the filled-in rows, back.
+ *
+ * Only a row with something under "Novi tekst" does anything. The dry run
+ * prints what would change; the real one writes it, one version per
+ * document and language, and every one can be undone in the admin.
+ */
+const file = process.argv.slice(2).find((one) => one.endsWith('.xlsx'));
+const dryRun = process.argv.includes('--dry-run');
+if (!file) {
+  console.error('  Kaži koji fajl:  pnpm content:import content-export.xlsx --dry-run');
+  process.exit(2);
+}
+
+const wishes = await readWorkbook(file);
+const payload = await getPayload({ config });
+const outcomes = await importWishes(payload, wishes, { dryRun });
+
+const lines = (sign: string, value: string) =>
+  value
+    .split('\n')
+    .map((line) => `      ${sign} ${line}`)
+    .join('\n');
+
+/** Only the lines that differ. A long article would otherwise be printed twice. */
+function difference(before: string, after: string): string {
+  const old = before.split('\n');
+  const now = after.split('\n');
+  const pairs = unchanged(old, now);
+  const kept = new Set(pairs.values());
+  const gone = old.filter((line, index) => !kept.has(index) && line);
+  const come = now.filter((line, index) => !pairs.has(index) && line);
+  const rest = [...pairs.keys()].filter((index) => now[index]).length;
+  return [
+    ...(gone.length || !come.length ? [lines('-', gone.join('\n'))] : []),
+    ...(come.length ? [lines('+', come.join('\n'))] : []),
+    ...(rest ? [`        (${String(rest)} redova teksta ostaje isto)`] : []),
+  ].join('\n');
+}
+
+function show(one: Outcome): void {
+  const { wish } = one;
+  const id = wish.id === null ? '' : ` ${String(wish.id)}`;
+  console.log(
+    `\n  ${wish.tab}, red ${String(wish.line)}: ${wish.collection}${id}  ${wish.path}  [${wish.locale ?? 'svi'}]`,
+  );
+  for (const note of one.notes) console.log(`      ! ${note}`);
+  if (one.state === 'refused' && one.found !== null && one.found !== wish.current) {
+    console.log(`      U izvozu je pisalo:\n${lines(' ', wish.current)}`);
+    console.log(`      Sada piše:\n${lines(' ', one.found)}`);
+    console.log(`      Tražili ste:\n${lines(' ', wish.next)}`);
+    return;
+  }
+  console.log(difference(tidy(one.found ?? wish.current), wish.next));
+}
+
+const of = (state: Outcome['state']) => outcomes.filter((one) => one.state === state);
+const ready = of('ready');
+const refused = of('refused');
+
+if (ready.length) console.log(dryRun ? '\nMenja se:' : '\nPromenjeno:');
+ready.forEach(show);
+if (refused.length) console.log('\nOdbijeno, ostaje kako jeste:');
+refused.forEach(show);
+
+console.log(
+  `\n  Popunjenih redova: ${String(wishes.length)}. ` +
+    `${dryRun ? 'Za upis' : 'Upisano'}: ${String(ready.length)}. ` +
+    `Već tako piše: ${String(of('same').length)}. Odbijeno: ${String(refused.length)}.`,
+);
+if (dryRun) console.log('  Ovo je bila proba, ništa nije upisano.');
+console.log('');
+process.exit(refused.length ? 1 : 0);

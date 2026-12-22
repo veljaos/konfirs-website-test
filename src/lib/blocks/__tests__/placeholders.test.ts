@@ -99,3 +99,13 @@ describe('publicBlock', () => {
     expect(publicBlock(block, true)).toBe(block);
   });
 });
+
+describe('a fact that is still to be confirmed', () => {
+  it('is kept from a visitor like the other mark, and shown in the preview', () => {
+    const text = 'Predaje se u roku [PROVERITI: 60 dana od registracije].';
+    expect(hasPlaceholder({ answer: text })).toBe(true);
+    expect(publicText(text, false)).toBeNull();
+    expect(publicText(text, true)).toBe(text);
+    expect(publicBlock({ intro: text, heading: 'Rokovi' }, false)).toEqual({ heading: 'Rokovi' });
+  });
+});

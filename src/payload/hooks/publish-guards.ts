@@ -1,4 +1,6 @@
-import type { CollectionBeforeValidateHook } from 'payload';
+import type { CollectionBeforeValidateHook, PayloadRequest } from 'payload';
+import { PLACEHOLDER_MARK, VERIFY_MARK, isUnread } from '@/lib/blocks/placeholders';
+import { LOCALES } from '@/lib/i18n/locales';
 
 /**
  * What must be true before something goes live.
@@ -7,9 +9,6 @@ import type { CollectionBeforeValidateHook } from 'payload';
  * expensive, so the refusals happen here, with a sentence that says what to
  * do rather than what went wrong.
  */
-
-/** The marker the seed leaves on text nobody has read yet. */
-const PLACEHOLDER = '[PLACEHOLDER]';
 
 /** Every string anywhere inside a document, however deep. */
 function strings(value: unknown, depth = 0): string[] {
@@ -44,28 +43,93 @@ function strings(value: unknown, depth = 0): string[] {
  */
 const OWN_WORDS = ['title', 'slug', 'seo'];
 
-export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
+/** Notes for the admin, which no visitor sees whatever they say. */
+const NOTES = ['placeholderNote', 'reviewNote'];
+
+/**
+ * The first `[PROVERITI` anywhere in the document, in any of its languages.
+ *
+ * Unlike the seed's marker this one is never fine inside a section. The
+ * sentence around it is finished and reads as true, and the page filter
+ * would drop the whole of it, so a page published with one has a hole where
+ * its most important paragraph was. Publishing is for every language at
+ * once, so the ones that are not open on the screen are read as well.
+ */
+async function unconfirmed(
+  whole: Record<string, unknown>,
+  collection: string,
+  req: PayloadRequest | undefined,
+): Promise<{ text: string; locale: string | null } | null> {
+  const inText = (row: Record<string, unknown>) =>
+    strings(Object.fromEntries(Object.entries(row).filter(([key]) => !NOTES.includes(key)))).find(
+      (text) => text.includes(VERIFY_MARK),
+    );
+
+  const here = inText(whole);
+  if (here) return { text: here, locale: null };
+  if (!req?.payload || !whole.id) return null;
+
+  for (const locale of LOCALES) {
+    if (locale === req.locale) continue;
+    const other = (await req.payload
+      .findByID({
+        collection: collection as never,
+        id: whole.id as number,
+        locale,
+        fallbackLocale: false,
+        depth: 0,
+        draft: true,
+        overrideAccess: true,
+        // Never the request itself. A call that names a language sets it on
+        // the request it is given, and the save this hook belongs to would
+        // go on in that language: Serbian text written down as English.
+        // The transaction is all this read needs from it.
+        req: { transactionID: req.transactionID } as PayloadRequest,
+      })
+      .catch(() => null)) as Record<string, unknown> | null;
+    const text = other ? inText(other) : undefined;
+    if (text) return { text, locale };
+  }
+  return null;
+}
+
+export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = async ({
+  data,
+  originalDoc,
+  collection,
+  req,
+}) => {
   const row = data as Record<string, unknown> | undefined;
   if (!row || row._status !== 'published') return data;
 
   const whole = { ...(originalDoc ?? {}), ...row } as Record<string, unknown>;
   const own = Object.fromEntries(Object.entries(whole).filter(([key]) => OWN_WORDS.includes(key)));
 
-  const found = strings(own).filter((text) => text.includes(PLACEHOLDER));
+  const found = strings(own).filter(isUnread);
   if (found.length) {
     throw new Error(
-      `Naslov ili opis za pretraživače još nosi ${PLACEHOLDER}: ` +
+      `Naslov ili opis za pretraživače još nosi ${PLACEHOLDER_MARK}: ` +
         `„${found[0]?.slice(0, 120) ?? ''}”. Napišite ga, pa objavite. ` +
         'Oznaka unutar sekcija je u redu: nju posetilac ne vidi, vidi se samo u adminu.',
     );
   }
 
+  const open = await unconfirmed(whole, collection?.slug ?? '', req);
+  if (open) {
+    const at = open.text.indexOf(VERIFY_MARK);
+    throw new Error(
+      `U tekstu${open.locale ? ` na jeziku „${open.locale}”` : ''} još stoji podatak koji treba ` +
+        `proveriti: „${open.text.slice(at, at + 140)}”. Potvrdite ga i obrišite oznaku ` +
+        'zajedno sa zagradom, pa objavite.',
+    );
+  }
+
   if (whole.holdUntilWritten === true) {
-    const inside = strings(whole.blocks).filter((text) => text.includes(PLACEHOLDER));
+    const inside = strings(whole.blocks).filter(isUnread);
     if (inside.length) {
       throw new Error(
         'Ova strana je označena kao „ne objavljuj dok nije napisana”, a u sekcijama ' +
-          `još stoji ${PLACEHOLDER}: „${inside[0]?.slice(0, 120) ?? ''}”. ` +
+          `još stoji ${PLACEHOLDER_MARK}: „${inside[0]?.slice(0, 120) ?? ''}”. ` +
           'Napišite sve odeljke, pa objavite. Ako strana sme da ide napolje i ovakva, ' +
           'skinite štiklu sa te oznake u desnoj koloni.',
       );

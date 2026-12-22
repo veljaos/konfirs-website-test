@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { namedFirst, type SearchHit } from '../query';
 import {
   SEEDED_SYNONYMS,
   indexedPhrase,
@@ -89,6 +90,12 @@ describe('the synonyms as they are pushed', () => {
  * "Jedno pitanje" is a service on Intelligence, "Vaš klijent je Vaš" is a
  * page on Liro. With those as stop words the index held neither name and
  * neither page could be found by its own name.
+ *
+ * Round 10 measured "pitanje" and "vas" again and put them back among the
+ * words taken out of a query, where they help more questions than they
+ * hurt. They stay out of the index's own stop words, so the documents still
+ * hold the whole name, and a page typed by its whole name goes first
+ * whatever is left of the query (`namedFirst`).
  */
 describe('a page can be found by its own name', () => {
   const NAMES = [
@@ -108,9 +115,18 @@ describe('a page can be found by its own name', () => {
     expect(lexicalQuery(name).trim()).not.toBe('');
   });
 
-  it('keeps the distinctive word of a name made of common ones', () => {
-    expect(searchablePhrase('Jedno pitanje')).toContain('pitanje');
-    expect(lexicalQuery('Jedno pitanje')).toContain('pitanje');
+  it('stays whole in the index, whatever the query loses', () => {
+    for (const word of ['jedno', 'pitanje', 'vas', 'klijent']) {
+      expect(STOP_WORDS as readonly string[], word).not.toContain(word);
+    }
+  });
+
+  it('goes first when the whole of it was typed', () => {
+    const hit = (title: string) => ({ title, path: `/${title}` }) as SearchHit;
+    const hits = [hit('Konsalting i usluge'), hit('Vaš klijent je Vaš'), hit('Jedno pitanje')];
+    expect(namedFirst(hits, 'vas klijent je vas')[0]?.title).toBe('Vaš klijent je Vaš');
+    expect(namedFirst(hits, 'Једно питање')[0]?.title).toBe('Jedno pitanje');
+    expect(namedFirst(hits, 'klijent')).toEqual(hits);
   });
 
   it('still drops the wrapping of a message', () => {

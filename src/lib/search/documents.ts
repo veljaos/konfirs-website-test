@@ -3,7 +3,7 @@ import type { AccessLevel } from '@/lib/access';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { serves, type CodeRoute } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
-import { PLACEHOLDER_MARK } from '@/lib/blocks/placeholders';
+import { isUnread } from '@/lib/blocks/placeholders';
 import { demoPageRedirects } from '@/lib/liro';
 import { retiredTo } from '@/lib/retired-paths';
 import { sectionsOfBlocks, textOfBlocks } from './blocks';
@@ -65,7 +65,7 @@ export interface SearchDocument {
   updatedAt: string;
 }
 
-interface Source {
+export interface Source {
   collection: string;
   /**
    * The host this collection belongs to, for the one collection that has no
@@ -268,6 +268,31 @@ export function documentId(collection: string, id: string | number, locale: Loca
   return `${collection}_${String(id)}_${locale}`;
 }
 
+/** Where a row is read: a page's slug is its whole address, the rest sits under a prefix. */
+export function pathOf(source: Source, slug: string): string {
+  if (source.prefix) return `${source.prefix}/${slug}`;
+  return slug === 'home' ? '/' : `/${slug}`;
+}
+
+/**
+ * The pages that break the rule of one document each.
+ *
+ * A page is one row under its own address, with its title, its keywords and
+ * its questions, and then as many sections as it has. Returns the pages
+ * where that row is missing, is there twice, or carries an anchor, so that
+ * the reindex can refuse to call itself done.
+ */
+export function pagesWithoutOwnDocument(
+  documents: Pick<SearchDocument, 'id' | 'page' | 'path'>[],
+): string[] {
+  const own = new Map<string, number>();
+  for (const document of documents) {
+    const isPage = document.id === document.page && !document.path.includes('#');
+    own.set(document.page, (own.get(document.page) ?? 0) + (isPage ? 1 : 0));
+  }
+  return [...own].filter(([, count]) => count !== 1).map(([page]) => page);
+}
+
 /** The id of one section of one page. */
 export function sectionId(page: string, index: number): string {
   return index === 0 ? page : `${page}_s${String(index)}`;
@@ -334,8 +359,7 @@ export function toDocuments(
   const title = text(row[source.titleField]);
   if (!slug || !site || !title) return [];
 
-  // A page's slug is its whole address; everything else sits under a prefix.
-  const path = source.prefix ? `${source.prefix}/${slug}` : slug === 'home' ? '/' : `/${slug}`;
+  const path = pathOf(source, slug);
 
   /*
    * An address that redirects is not a page to find.
@@ -361,7 +385,7 @@ export function toDocuments(
   // What is skipped is a document whose title is still a placeholder, and
   // inside a body the marked paragraphs are dropped exactly as the page
   // drops them, so the index and the page hold the same words.
-  if (title.includes(PLACEHOLDER_MARK)) return [];
+  if (isUnread(title)) return [];
 
   // "Pretraga i veze": written by a person, so they carry real weight.
   const rows = (name: string): string =>
@@ -374,7 +398,7 @@ export function toDocuments(
 
   const rawExcerpt =
     source.excerptFields.map((field) => text(fieldOf(row, field))).find(Boolean) ?? '';
-  const excerpt = rawExcerpt.includes(PLACEHOLDER_MARK) ? '' : rawExcerpt;
+  const excerpt = isUnread(rawExcerpt) ? '' : rawExcerpt;
 
   const page = documentId(source.collection, row.id as string | number, locale);
   const common = {
@@ -396,7 +420,19 @@ export function toDocuments(
     // else is cut at its own.
     const cut = source.chunked === false ? [] : sectionsOf(value);
     if (cut.length > 1) {
-      for (const section of cut) {
+      /*
+       * The page itself, then its sections.
+       *
+       * Round 10: an article that opens with a heading had no document of
+       * its own, only sections, and its keywords and questions sat on the
+       * first of them, under an address with an anchor. All five trades
+       * were like that. The page is always the first row now: its opening
+       * words where it has any before the first heading, and otherwise the
+       * title, the summary and what an editor wrote about it.
+       */
+      const opening = cut[0]!.heading ? null : cut[0]!;
+      pieces.push({ heading: '', anchor: '', body: opening?.text ?? '' });
+      for (const section of opening ? cut.slice(1) : cut) {
         pieces.push({ heading: section.heading, anchor: section.anchor, body: section.text });
       }
       continue;
@@ -441,24 +477,22 @@ export function toDocuments(
   if (pieces.length === 0) pieces.push({ heading: '', anchor: '', body: '' });
 
   return pieces.map((piece, index) => {
-    const all = [title, questions, keywords, piece.heading, excerpt, piece.body]
-      .filter(Boolean)
-      .join('\n');
+    // What an editor wrote about the page belongs to the page, not to each
+    // of its sections: repeated on every one, a long article would answer a
+    // question five times over.
+    const own = index === 0 ? [questions, keywords] : [];
+    const all = [title, ...own, piece.heading, excerpt, piece.body].filter(Boolean).join('\n');
     return {
       ...common,
       id: sectionId(page, index),
       heading: piece.heading,
       body: piece.body,
-      titleStem: stemField([title, questions, keywords].filter(Boolean).join('\n')),
-      // Only on the opening section: repeating them on every section of a
-      // long article would make one article answer a question five times.
+      titleStem: stemField([title, ...own].filter(Boolean).join('\n')),
       questions: index === 0 ? questions : '',
       keywords: index === 0 ? keywords : '',
       stem: stemField(all),
       codes: codesIn(all),
       year: yearOf(`${title} ${piece.heading} ${excerpt}`),
-      // The anchor is on the first section too when it has one, so a hit
-      // always opens where its words are.
       path: piece.anchor ? `${path}#${piece.anchor}` : path,
     };
   });

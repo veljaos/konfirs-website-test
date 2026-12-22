@@ -127,6 +127,20 @@ export async function writeChunks(
   );
 }
 
+/**
+ * The vectors already worked out, by the text they came from.
+ *
+ * A passage's vector depends on its words and on nothing else, so a reindex
+ * after a small edit has a handful to embed and not a thousand.
+ */
+export async function vectorsByText(payload: Payload): Promise<Map<string, number[]>> {
+  const rows = await rowsOf(
+    payload,
+    sql.raw(`select distinct on (text) text, vector::text as vector from ${TABLE}`),
+  );
+  return new Map(rows.map((row) => [String(row.text), JSON.parse(String(row.vector)) as number[]]));
+}
+
 /** How many passages are stored, for the reindex report. */
 export async function countChunks(payload: Payload): Promise<number> {
   const rows = await rowsOf(payload, sql.raw(`select count(*)::int as n from ${TABLE}`));
@@ -166,9 +180,17 @@ export async function nearestPassages(
       // lowest document_id rather than the nearest ones. The nearest
       // passage per document is chosen inside, and the nearest documents
       // are chosen outside.
-      `select * from (
+      //
+      // A passage below zero is a question or the keywords an editor wrote:
+      // it is how the page was found and not what to print under it, so the
+      // page's own first passage is returned in its place.
+      `select nearest.*, case when nearest.position < 0
+           then coalesce((select first.text from ${TABLE} first
+             where first.document_id = nearest.document_id and first.position = 0), nearest.title)
+           else nearest.text end as shown
+       from (
          select distinct on (document_id)
-           document_id, collection, site, title, path, access, text,
+           document_id, collection, site, title, path, access, position, text,
            vector <=> '${literal}'::vector(${String(DIMENSIONS)}) as distance
          from ${TABLE}
          where site in (${hosts}) and locale = '${options.locale}'
@@ -187,7 +209,7 @@ export async function nearestPassages(
       title: String(row.title),
       path: String(row.path),
       access: String(row.access),
-      passage: String(row.text),
+      passage: String(row.shown),
       distance: Number(row.distance),
     }))
     .sort((one, two) => one.distance - two.distance)

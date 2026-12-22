@@ -1,3 +1,4 @@
+import { isUnread } from '@/lib/blocks/placeholders';
 import { cache } from 'react';
 import { payloadClient } from '@/lib/payload/client';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
@@ -36,7 +37,7 @@ export interface AcademySettings {
 function visible(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const text = value.trim();
-  if (!text || text.includes('[PLACEHOLDER]')) return null;
+  if (!text || isUnread(text)) return null;
   return text;
 }
 

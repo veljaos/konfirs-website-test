@@ -87,7 +87,8 @@ export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void>
         blocks: page.blocks,
         seo: page.seo,
         reviewNote: page.reviewNote,
-        placeholderNote: `${PLACEHOLDER} seed strana, pročitati i potvrditi tekst pre objave`,
+        placeholderNote:
+          page.note ?? `${PLACEHOLDER} seed strana, pročitati i potvrditi tekst pre objave`,
         holdUntilWritten: page.hold === true,
         _status: page.hold === true ? 'draft' : 'published',
       },

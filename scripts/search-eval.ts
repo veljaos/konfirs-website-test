@@ -2,10 +2,12 @@ import { getPayload } from 'payload';
 import type { Payload } from 'payload';
 import config from '@payload-config';
 import fixture from '../fixtures/search-eval.json';
+import holdoutFixture from '../fixtures/search-eval-holdout.json';
 import englishFixture from '../fixtures/search-eval.en.json';
 import { search as lexical } from '../src/lib/search/query';
 import { hybridSearch, semantic } from '../src/lib/search/hybrid';
-import { embeddingsConfigured } from '../src/lib/search/embed';
+import { clashWith } from '../src/lib/search/eval-guard';
+import { embeddingsConfigured, warmQueries } from '../src/lib/search/embed';
 import { meiliConfigured } from '../src/lib/search/meili';
 import { vectorsReady } from '../src/lib/search/vectors';
 import { VARIANTS, variantsOf, type Variant } from '../src/lib/search/variants';
@@ -31,9 +33,18 @@ import type { SiteKey } from '../src/lib/site';
  * out loud. Each way is scored on its own, so a healthy average cannot be
  * hiding a kind of question that never works.
  *
- * The questions come from `fixtures/search-eval.json` and from the admin
- * collection, where Veljko adds the ones he actually hears. Each question
- * carries one or more acceptable answers, written `site:path`, best first:
+ * Three sets, each with its own number, because they mean different things.
+ *
+ *  - Razvojni: `fixtures/search-eval.json`. The search is tuned against it,
+ *    so it says how good the tuning is.
+ *  - Kontrolni: `fixtures/search-eval-holdout.json`. Veljko's own questions,
+ *    never tuned against, so it says how good the search is.
+ *  - Provere: the questions from the admin and from the pages' own "Pitanja
+ *    na koja odgovara". A page is supposed to be found by the question
+ *    written on it, so these are checks and not a measure, and they are
+ *    never added to either number.
+ *
+ * Each question carries one or more acceptable answers, written `site:path`, best first:
  * several pages can be a fair answer to one question, and five hosts each
  * have a `/pocetna`, so the host is part of the answer and not a detail.
  *
@@ -43,15 +54,17 @@ import type { SiteKey } from '../src/lib/site';
  *
  *   pnpm search:eval                 everything
  *   pnpm search:eval --lexical       the lexical half alone, as CI runs it
- *   pnpm search:eval --gate 80       fail under this hit@3, as CI runs it
+ *   pnpm search:eval --gate 80       fail under this hit@3 on the dev set, as CI runs it
  *   pnpm search:eval --en            the English set against English content
  */
 
+type Set3 = 'dev' | 'holdout' | 'checks';
+
 interface Question {
   ask: string;
+  set: Set3;
   /** Acceptable answers as `site:path`, best first. */
   expect: string[];
-  from: 'fixture' | 'admin';
   /** Which set it came with, so the new questions can be read on their own. */
   group: string;
 }
@@ -114,13 +127,18 @@ function record(score: Score, rank: number, found: number): void {
   if (rank >= 1) score.reciprocal += 1 / rank;
 }
 
-async function questionsFrom(payload: Payload, site: SiteKey, set: Fixture): Promise<Question[]> {
-  const out: Question[] = set.questions.map((row) => ({
+function questionsIn(set: Fixture, name: Set3): Question[] {
+  return set.questions.map((row) => ({
     ask: row.ask,
+    set: name,
     expect: row.expect,
-    from: 'fixture' as const,
     group: typeof row.from === 'string' && row.from ? row.from : 'prvi skup',
   }));
+}
+
+/** The ones added in the admin, which are checks like the pages' own. */
+async function fromAdmin(payload: Payload, site: SiteKey): Promise<Question[]> {
+  const out: Question[] = [];
 
   const found = await payload
     .find({
@@ -139,7 +157,7 @@ async function questionsFrom(payload: Payload, site: SiteKey, set: Fixture): Pro
     const where = row.expect.includes(':')
       ? row.expect
       : `${String(row.site ?? site)}:${row.expect}`;
-    out.push({ ask: row.ask, expect: [where], from: 'admin', group: 'iz admina' });
+    out.push({ ask: row.ask, set: 'checks', expect: [where], group: 'iz admina' });
   }
   return out;
 }
@@ -173,8 +191,8 @@ async function fromContent(
       if (text.length < 6) continue;
       questions.push({
         ask: text,
+        set: 'checks',
         expect: [key(one.site, one.path)],
-        from: 'admin',
         group: 'iz sadržaja',
       });
     }
@@ -226,7 +244,16 @@ async function main(): Promise<void> {
 
   const content = await fromContent(payload, locale);
   const live = content.pages;
-  const all = [...(await questionsFrom(payload, site, set)), ...content.questions];
+  const measured = [
+    ...questionsIn(set, 'dev'),
+    ...(english ? [] : questionsIn(holdoutFixture as Fixture, 'holdout')),
+  ];
+  const all = [
+    ...measured,
+    ...(english ? [] : await fromAdmin(payload, site)),
+    ...content.questions,
+  ];
+  const asked = (name: Set3) => questions.filter((one) => one.set === name).length;
 
   // A question whose every answer is still a draft is set aside, not failed.
   const waiting = all.filter((one) => !one.expect.some((where) => live.has(wanted(where))));
@@ -243,19 +270,36 @@ async function main(): Promise<void> {
   const forms = VARIANTS.filter((one) => !(english && one === 'cirilica'));
 
   console.log(`  Skup: ${english ? 'engleski' : 'srpski'}, jezik ${locale}`);
-  console.log(`  Pitanja: ${String(questions.length)}, puta ${String(forms.length)} oblika`);
+  console.log(`  Razvojni skup: ${String(asked('dev'))} pitanja`);
+  if (!english) {
+    const holdout = (holdoutFixture as Fixture).questions.length;
+    console.log(
+      holdout
+        ? `  Kontrolni skup: ${String(holdout)} pitanja`
+        : '  Kontrolni skup: 0 pitanja, čeka Veljka',
+    );
+  }
+  console.log(`  Provere sa strana i iz admina: ${String(asked('checks'))}`);
+  console.log(`  Svako pitanje u ${String(forms.length)} oblika`);
   if (waiting.length) {
     console.log(`  Van ocene, strana nije objavljena: ${String(waiting.length)}`);
   }
   console.log('');
 
-  const words = new Map<Variant, Score>();
-  const meaning = new Map<Variant, Score>();
-  const both = new Map<Variant, Score>();
-  for (const variant of forms) {
-    words.set(variant, blank());
-    meaning.set(variant, blank());
-    both.set(variant, blank());
+  type Scores = Map<Variant, Score>;
+  const board = (): Scores => new Map(forms.map((variant) => [variant, blank()]));
+  const boards = Object.fromEntries(
+    (['dev', 'holdout', 'checks'] as const).map((name) => [
+      name,
+      { words: board(), meaning: board(), both: board() },
+    ]),
+  ) as Record<Set3, { words: Scores; meaning: Scores; both: Scores }>;
+
+  if (haveVectors) {
+    const every = questions.flatMap((one) =>
+      one.set === 'checks' ? [one.ask] : forms.map((form) => variantsOf(one.ask)[form]),
+    );
+    await warmQueries(every);
   }
 
   // The same numbers per set of questions, because an average over both
@@ -269,21 +313,32 @@ async function main(): Promise<void> {
     return made;
   };
 
-  const missed: { ask: string; variant: Variant; expect: string[]; where: string[] }[] = [];
+  const empties: string[] = [];
+  const missedChecks: string[] = [];
+  const missed: { set: Set3; ask: string; variant: Variant; expect: string[]; where: string[] }[] =
+    [];
   const started = Date.now();
   const latencies: number[] = [];
 
-  for (const question of questions) {
-    const asked = variantsOf(question.ask);
-    for (const variant of forms) {
-      const ask = asked[variant];
+  /*
+   * Eight at a time: the questions do not depend on each other, and one
+   * after another they take minutes. The speed is measured separately,
+   * one query at a time, because that is how a visitor asks.
+   */
+  const measure = async (question: Question) => {
+    const { words, meaning, both } = boards[question.set];
+    const forms6 = variantsOf(question.ask);
+    // A check is asked as it is written: it is a yes or a no, not a measure.
+    for (const variant of question.set === 'checks' ? (['original'] as const) : forms) {
+      const ask = forms6[variant];
 
-      const at = Date.now();
       const lex = await lexical(payload, ask, { site, locale, limit: AT, suggest: false });
-      latencies.push(Date.now() - at);
       const lexRank = rankOf(lex.hits, question.expect);
       record(words.get(variant) as Score, lexRank, lex.hits.length);
-      record(groupOf(question.group).words, lexRank, lex.hits.length);
+      if (question.set === 'dev') {
+        record(groupOf(question.group).words, lexRank, lex.hits.length);
+      }
+      if (lex.hits.length === 0) empties.push(`${ask}  (${variant})`);
 
       if (haveVectors) {
         const sem = await semantic(payload, ask, { site, locale }, AT);
@@ -294,11 +349,19 @@ async function main(): Promise<void> {
         ? await hybridSearch(payload, ask, { site, locale, limit: AT })
         : { hits: lex.hits };
       const rank = rankOf(answer.hits, question.expect);
+      if (question.set === 'checks' && (rank === 0 || rank > 3)) {
+        missedChecks.push(
+          `${question.expect[0] ?? ''}  "${ask}"  ${rank ? `mesto ${String(rank)}` : 'nije među prvih deset'}`,
+        );
+      }
       record(both.get(variant) as Score, rank, answer.hits.length);
-      record(groupOf(question.group).both, rank, answer.hits.length);
+      if (question.set === 'dev') {
+        record(groupOf(question.group).both, rank, answer.hits.length);
+      }
 
       if (variant === 'original' && rank === 0) {
         missed.push({
+          set: question.set,
           ask,
           variant,
           expect: question.expect,
@@ -306,6 +369,14 @@ async function main(): Promise<void> {
         });
       }
     }
+  };
+  for (let start = 0; start < questions.length; start += 8) {
+    await Promise.all(questions.slice(start, start + 8).map(measure));
+  }
+  for (const question of questions.slice(0, 40)) {
+    const at = Date.now();
+    await lexical(payload, question.ask, { site, locale, limit: AT, suggest: false });
+    latencies.push(Date.now() - at);
   }
 
   const total = (scores: Map<Variant, Score>): Score => {
@@ -320,7 +391,8 @@ async function main(): Promise<void> {
     return sum;
   };
 
-  const show = (name: string, scores: Map<Variant, Score>) => {
+  const show = (name: string, scores: Scores) => {
+    if (total(scores).asked === 0) return;
     console.log(`  ${name}`);
     console.log(`  ${HEAD}`);
     console.log(`  ${row('ukupno', total(scores))}`);
@@ -330,9 +402,53 @@ async function main(): Promise<void> {
     console.log('');
   };
 
-  show('Samo reči (leksički, sa obradom jezika)', words);
-  if (haveVectors) show('Samo smisao (semantički)', meaning);
-  show(haveVectors ? 'Oba zajedno (hibridno)' : 'Ukupno', both);
+  for (const [name, title] of [
+    ['dev', 'Razvojni skup'],
+    ['holdout', 'Kontrolni skup'],
+  ] as const) {
+    const { words, meaning, both } = boards[name];
+    show(`${title}: samo reči (leksički)`, words);
+    if (haveVectors) {
+      show(`${title}: samo smisao (semantički)`, meaning);
+      show(`${title}: oba zajedno (hibridno)`, both);
+    }
+  }
+
+  const checks = total(boards.checks.both);
+  if (checks.asked) {
+    console.log(
+      `  Provere: ${String(checks.hit3)} od ${String(checks.asked)} strana nađeno među prva tri po pitanju koje na njima piše.\n`,
+    );
+  }
+
+  const lost = missedChecks.slice(0, 20);
+  if (lost.length) {
+    console.log(`  Strane koje se ne nađu ni po svom pitanju (${String(missedChecks.length)}):`);
+    for (const one of lost) console.log(`    ${one}`);
+    console.log('');
+  }
+
+  // A page whose own question is nearly one of ours is found because of
+  // that. Veljko may write it; the number then has to be read with it.
+  const evalAsks = measured.map((one) => one.ask);
+  const close = content.questions
+    .map((one) => ({ one, clash: clashWith(one.ask, evalAsks) }))
+    .filter((row) => row.clash !== null);
+  if (close.length) {
+    console.log(
+      `  Strane čije je pitanje skoro isto kao pitanje iz merenja (${String(close.length)}):`,
+    );
+    for (const { one, clash } of close) {
+      console.log(`    ${one.expect[0] ?? ''}  "${one.ask}"  ~  "${clash?.evalQuestion ?? ''}"`);
+    }
+    console.log('');
+  }
+
+  if (empties.length) {
+    console.log(`  Upiti bez ijednog rezultata (${String(empties.length)}):`);
+    for (const one of empties.slice(0, 20)) console.log(`    ${one}`);
+    console.log('');
+  }
 
   if (byGroup.size > 1) {
     console.log('  Po skupovima pitanja');
@@ -369,9 +485,11 @@ async function main(): Promise<void> {
   );
   console.log(`  Ukupno trajanje: ${((Date.now() - started) / 1000).toFixed(1)} s\n`);
 
-  if (missed.length) {
-    console.log(`  Dvadeset najgorih promašaja (od ${String(missed.length)}):`);
-    for (const one of missed.slice(0, 20)) {
+  // Never the control set's own misses: reading them is tuning against them.
+  const readable = missed.filter((one) => one.set === 'dev');
+  if (readable.length) {
+    console.log(`  Dvadeset najgorih promašaja (od ${String(readable.length)}):`);
+    for (const one of readable.slice(0, 20)) {
       console.log(`    "${one.ask}"`);
       console.log(`      traženo: ${one.expect.join(' ili ')}`);
       console.log(`      našlo:   ${one.where.join(', ') || '(ništa)'}`);
@@ -380,7 +498,7 @@ async function main(): Promise<void> {
   }
 
   if (gate !== null && Number.isFinite(gate)) {
-    const scored = total(only ? words : both);
+    const scored = total(haveVectors ? boards.dev.both : boards.dev.words);
     const hit3 = (scored.hit3 / Math.max(1, scored.asked)) * 100;
     if (hit3 < gate) {
       console.error(

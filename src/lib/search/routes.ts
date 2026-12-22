@@ -6,6 +6,7 @@ import { parseRules } from '@/lib/deadlines';
 import { sitesServing, type CodeRoute } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
 import { codesIn, yearOf, type SearchDocument } from './documents';
+import { metadataFor, type PageMetadata } from './metadata';
 import { stemField } from './serbian';
 
 /**
@@ -135,13 +136,17 @@ const CATALOGUE: Record<Locale, Record<string, unknown>> = {
 /** One finished index row, with the stems, codes and year worked out. */
 function asDocument(
   row: Omit<SearchDocument, 'stem' | 'titleStem' | 'codes' | 'year' | 'questions' | 'keywords'>,
+  words: PageMetadata | null = null,
 ): SearchDocument {
-  const all = [row.title, row.heading, row.excerpt, row.body].filter(Boolean).join('\n');
+  const questions = (words?.questions ?? []).join(' \u00b7 ');
+  const keywords = (words?.keywords ?? []).join(' \u00b7 ');
+  const named = [row.title, questions, keywords].filter(Boolean).join('\n');
+  const all = [named, row.heading, row.excerpt, row.body].filter(Boolean).join('\n');
   return {
     ...row,
-    questions: '',
-    keywords: '',
-    titleStem: stemField(row.title),
+    questions,
+    keywords,
+    titleStem: stemField(named),
     stem: stemField(all),
     codes: codesIn(all),
     year: yearOf(`${row.title} ${row.heading} ${row.excerpt}`),
@@ -183,21 +188,26 @@ export function routeDocuments(
         const path = entry.path ?? `/${entry.route}`;
 
         out.push(
-          asDocument({
-            id: `route_${entry.route}_${site}_${locale}`,
-            page: `route_${entry.route}_${site}_${locale}`,
-            collection: 'routes',
-            kind: entry.kind,
-            site,
-            locale,
-            title,
-            heading: '',
-            excerpt: lead,
-            body: [lead, ...(locale === 'sr' ? (entry.keywords ?? []) : [])].join(' '),
-            path,
-            access: 'public',
-            updatedAt: new Date(0).toISOString(),
-          }),
+          asDocument(
+            {
+              id: `route_${entry.route}_${site}_${locale}`,
+              page: `route_${entry.route}_${site}_${locale}`,
+              collection: 'routes',
+              kind: entry.kind,
+              site,
+              locale,
+              title,
+              heading: '',
+              excerpt: lead,
+              body: [lead, ...(locale === 'sr' ? (entry.keywords ?? []) : [])].join(' '),
+              path,
+              access: 'public',
+              updatedAt: new Date(0).toISOString(),
+            },
+            // A page that is code has no fields in the admin, so its words
+            // are read from the same file the seed fills the others from.
+            locale === 'sr' ? metadataFor(site, path) : null,
+          ),
         );
       }
     }

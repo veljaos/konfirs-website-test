@@ -247,7 +247,7 @@ export const FIELD_LABELS: Record<string, string> = {
   accepted: 'Prihvaćeni odgovori',
   acceptedAt: 'Prihvaćeno',
   activatedBy: 'Uključio',
-  activityCoefficients: 'Koeficijenti po delatnosti',
+  activities: 'Koeficijenti po delatnosti',
   algorithm: 'Algoritam',
   answerNumber: 'Tačan broj',
   answerTitle: 'Zvanje uz odgovore',

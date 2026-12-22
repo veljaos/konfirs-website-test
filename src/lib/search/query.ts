@@ -250,6 +250,7 @@ async function fromMeili(
    */
   const lexical = lexicalQuery(query);
   const stemmed = stemField(lexical);
+  const hasStems = Boolean(stemmed) && stemmed !== lexical;
 
   try {
     /**
@@ -299,7 +300,7 @@ async function fromMeili(
           facets: ['kind'],
           attributesToRetrieve: RETRIEVE,
         },
-        ...(stemmed && stemmed !== lexical
+        ...(hasStems
           ? [
               {
                 indexUid: INDEX,
@@ -334,7 +335,8 @@ async function fromMeili(
     if (!result) return null;
     const merged = fuse(
       (result.hits as unknown as SearchDocument[]).map(toHit),
-      ((results[2]?.hits ?? []) as unknown as SearchDocument[]).map(toHit),
+      // Without a stem query the third result is the wide net, not stems.
+      hasStems ? ((results[2]?.hits ?? []) as unknown as SearchDocument[]).map(toHit) : [],
       limit,
     );
 
@@ -351,11 +353,13 @@ async function fromMeili(
     const broad = merged.filter((hit) => !seenPaths.has(hit.path));
     for (const hit of broad) seenPaths.add(hit.path);
     const ordered = [...precise, ...broad, ...widest.filter((hit) => !seenPaths.has(hit.path))];
-    const hits = demoteHomePages(ordered, query).slice(0, limit);
-    const counts = (result.facetDistribution?.kind ?? {}) as Record<string, number>;
+    const apart = ordered.length ? null : await wordByWord(client, lexical, filters, limit);
+    const found = demoteHomePages(apart?.hits ?? ordered, query);
+    const hits = namedFirst(found, query).slice(0, limit);
+    const counts = apart?.counts ?? ((result.facetDistribution?.kind ?? {}) as Counts);
     const answer: SearchAnswer = {
       hits,
-      total: result.estimatedTotalHits ?? hits.length,
+      total: apart?.total ?? result.estimatedTotalHits ?? hits.length,
       engine: 'meilisearch',
       counts,
     };
@@ -392,6 +396,66 @@ async function fromMeili(
     );
     return null;
   }
+}
+
+type Counts = Record<string, number>;
+
+/**
+ * Each word of the query on its own, for when all of them together found
+ * nothing.
+ *
+ * Meilisearch never gives up the first word under `last`, nor the rarest
+ * under `frequency`. "postvoani molim vas hitno mi treba ugovor za radinka"
+ * therefore returned nothing: a misspelt greeting nobody ever wrote is the
+ * first word, and "hitno" and "radinka" are equally rare and never on one
+ * page, so "ugovor" was not tried.
+ *
+ * Asked for one by one, a word the index does not know costs nothing, and
+ * a page that answers to several of them rises above one that has a single
+ * word. One known word is enough for an answer.
+ *
+ * And when not one of them is known, their beginnings are tried: "likvdian"
+ * is nowhere, "likv" is likvidnost and likvidacija. A query whose words do
+ * not even begin like anything here, like "zzzqqq", still finds nothing,
+ * and the page says so.
+ */
+async function wordByWord(
+  client: NonNullable<ReturnType<typeof searchClient>>,
+  lexical: string,
+  filters: string[],
+  limit: number,
+): Promise<{ hits: SearchHit[]; total: number; counts: Counts } | null> {
+  const words = [...new Set(lexical.split(/\s+/).filter(Boolean))].slice(0, 20);
+  const beginnings = (letters: number) =>
+    words.filter((word) => word.length > letters + 1).map((word) => word.slice(0, letters));
+
+  let scored = new Map<string, { hit: SearchHit; score: number }>();
+  for (const list of [words, beginnings(5), beginnings(4)]) {
+    if (list.length === 0) continue;
+    scored = new Map();
+    const { results } = await client.multiSearch({
+      queries: [...new Set(list)].map((q) => ({
+        indexUid: INDEX,
+        q,
+        limit: limit * 2,
+        filter: filters,
+        attributesToRetrieve: RETRIEVE,
+      })),
+    });
+    for (const result of results) {
+      (result.hits as unknown as SearchDocument[]).map(toHit).forEach((hit, index) => {
+        const score = (scored.get(hit.id)?.score ?? 0) + 1 / (K + index + 1);
+        scored.set(hit.id, { hit, score });
+      });
+    }
+    if (scored.size > 0) break;
+  }
+  if (scored.size === 0) return null;
+
+  const all = [...scored.values()].sort((one, two) => two.score - one.score).map((one) => one.hit);
+  const counts: Counts = {};
+  for (const hit of all) counts[hit.kind] = (counts[hit.kind] ?? 0) + 1;
+  return { hits: all.slice(0, limit), total: all.length, counts };
 }
 
 /**
@@ -440,6 +504,20 @@ function demoteHomePages(hits: SearchHit[], query: string): SearchHit[] {
   const home = hits.filter((hit) => hit.path === '/' || hit.path === '' || hit.path === '/pocetna');
   if (!home.length || home.length === hits.length) return hits;
   return [...hits.filter((hit) => !home.includes(hit)), ...home];
+}
+
+/**
+ * A page typed by its whole name goes first.
+ *
+ * "Vaš klijent je Vaš" loses three of its four words on the way to the
+ * index, because in a question they say nothing, and what is left is in
+ * half the pages. The whole name, as typed, is compared here instead.
+ */
+export function namedFirst(hits: SearchHit[], query: string): SearchHit[] {
+  const asked = tokens(query).join(' ');
+  const named = hits.filter((hit) => tokens(hit.title).join(' ') === asked);
+  if (!named.length) return hits;
+  return [...named, ...hits.filter((hit) => !named.includes(hit))];
 }
 
 /** The fields a result needs, named once. */

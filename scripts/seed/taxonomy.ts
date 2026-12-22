@@ -368,6 +368,168 @@ const GLOSSARY: {
     legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dohodak građana.',
     draft: true,
   },
+  {
+    term: 'PDV',
+    slug: 'pdv',
+    oneLiner:
+      'Porez na dodatu vrednost: plaća ga krajnji kupac, a firma ga naplaćuje i predaje državi.',
+    body: [
+      'PDV je porez koji se dodaje na cenu robe i usluga. Firma koja je u sistemu PDV obračunava ga na svoje račune, a od toga odbija PDV koji je platila dobavljačima i razliku plaća državi, ili je traži nazad.',
+      'Opšta stopa je 20%, a za deo robe i usluga važi posebna stopa od 10%. Ko ulazi u sistem PDV i kada, zavisi od prometa: vidite PDV prag.',
+    ],
+    alsoCalled: ['porez na dodatu vrednost', 'pdv obveznik', 'ulazak u pdv'],
+    appearsIn: [{ what: 'Kalkulator praga za PDV', href: '/kalkulatori/pdv-prag' }],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dodatu vrednost.',
+    draft: true,
+  },
+  {
+    term: 'Prethodni porez',
+    slug: 'prethodni-porez',
+    oneLiner: 'PDV koji je firma platila dobavljačima i koji odbija od svog PDV-a.',
+    body: [
+      'Kada firma u sistemu PDV kupi robu ili uslugu, PDV sa ulazne fakture je prethodni porez. Za njega umanjuje PDV koji duguje državi.',
+      'Pravo na odbitak postoji samo za nabavke koje služe poslovanju i samo na osnovu ispravne fakture, za domaće nabavke one koja je prihvaćena u SEF-u.',
+    ],
+    alsoCalled: ['ulazni pdv', 'odbitak pdv', 'pdv na ulazu'],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dodatu vrednost.',
+    draft: true,
+  },
+  {
+    term: 'SEF',
+    slug: 'sef',
+    oneLiner:
+      'Sistem elektronskih faktura: državni sistem preko kog firme šalju i primaju fakture.',
+    body: [
+      'SEF je sistem Ministarstva finansija preko kog firme jedna drugoj i državi šalju elektronske fakture. Faktura koja nije prošla kroz SEF, a morala je, ne daje kupcu pravo na odbitak PDV-a.',
+      'Kupac fakturu prihvata ili odbija u SEF-u, u zakonskom roku. Iz SEF-a se vidi i evidencija PDV-a.',
+    ],
+    alsoCalled: ['e-faktura', 'elektronska faktura', 'sistem elektronskih faktura', 'efaktura'],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje elektronsko fakturisanje.',
+    draft: true,
+  },
+  {
+    term: 'Poreski bilans',
+    slug: 'poreski-bilans',
+    oneLiner: 'Obračun kojim se dobit iz knjiga pretvara u osnovicu za porez na dobit.',
+    body: [
+      'Dobit iz bilansa uspeha nije isto što i osnovica za porez. Poreski bilans ispravlja dobit za rashode koje zakon ne priznaje i prihode koji se ne oporezuju, pa se tek na tako dobijen iznos računa porez.',
+      'Predaje se Poreskoj upravi zajedno sa poreskom prijavom, u roku od 180 dana od kraja godine.',
+    ],
+    alsoCalled: ['PB1', 'poreska prijava za porez na dobit', 'PDP'],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dobit pravnih lica.',
+    draft: true,
+  },
+  {
+    term: 'Porez na dobit',
+    slug: 'porez-na-dobit',
+    oneLiner: 'Porez koji firma plaća na dobit, po stopi od 15%.',
+    body: [
+      'Firma plaća porez na dobit na osnovicu iz poreskog bilansa. Tokom godine plaća mesečne akontacije, a posle predaje poreskog bilansa doplaćuje razliku ili joj se preplata vraća ili prenosi.',
+      'Preduzetnici ne plaćaju porez na dobit nego porez na prihode od samostalne delatnosti.',
+    ],
+    alsoCalled: ['porez na profit', 'akontacija poreza na dobit', 'PDP'],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dobit pravnih lica.',
+    draft: true,
+  },
+  {
+    term: 'Likvidacija',
+    slug: 'likvidacija',
+    oneLiner: 'Uredno zatvaranje firme koja može da plati sve što duguje.',
+    body: [
+      'Likvidacija je postupak u kome firma prodaje imovinu, plaća sve obaveze i ono što ostane deli vlasnicima, a zatim se briše iz registra. Traje najmanje oko četiri meseca, jer oglas poveriocima stoji 90 dana.',
+      'Firma koja ne može da plati svoje obaveze ne ide u likvidaciju nego u stečaj.',
+    ],
+    alsoCalled: [
+      'zatvaranje firme',
+      'gašenje firme',
+      'brisanje firme',
+      'zatvoriti doo',
+      'ugasiti firmu',
+    ],
+    appearsIn: [{ what: 'Likvidacija privrednog društva', href: '/likvidacija' }],
+    legalBasis: 'U skladu sa zakonom kojim se uređuju privredna društva.',
+    draft: true,
+  },
+  {
+    term: 'Poreski punomoćnik',
+    slug: 'poreski-punomocnik',
+    oneLiner: 'Domaća firma koja za stranu kompaniju obavlja sve poslove oko PDV-a.',
+    body: [
+      'Strana kompanija koja u Srbiji prodaje licima koja nisu obveznici PDV, a nema ogranak, registruje se za PDV preko poreskog punomoćnika. On u njeno ime izdaje fakture, predaje prijave i plaća PDV.',
+      'Punomoćnika odobrava Poreska uprava rešenjem, a on za te obaveze odgovara zajedno sa stranom kompanijom.',
+    ],
+    alsoCalled: ['poreski zastupnik', 'tax representative', 'punomoćnik za pdv'],
+    appearsIn: [{ what: 'Poreski punomoćnik za strane kompanije', href: '/poreski-punomocnik' }],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dodatu vrednost.',
+    draft: true,
+  },
+  {
+    term: 'Transferne cene',
+    slug: 'transferne-cene',
+    oneLiner: 'Cene u poslovima između povezanih lica, koje moraju biti kao između nepovezanih.',
+    body: [
+      'Kada firma posluje sa povezanim licem, na primer sa matičnom firmom u inostranstvu, mora da pokaže da su cene iste kao one koje bi dogovorila nezavisna lica. To se dokazuje dokumentacijom o transfernim cenama, koja se predaje uz poreski bilans.',
+      'Ako cena odstupa, poreska osnovica se ispravlja u poreskom bilansu.',
+    ],
+    alsoCalled: [
+      'transfer pricing',
+      'studija transfernih cena',
+      'povezana lica',
+      'princip van dohvata ruke',
+    ],
+    appearsIn: [{ what: 'Transferne cene sa povezanim licima', href: '/transferne-cene' }],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dobit pravnih lica.',
+    draft: true,
+  },
+  {
+    term: 'Doprinosi',
+    slug: 'doprinosi',
+    oneLiner:
+      'Obavezna davanja na zaradu za penzijsko, zdravstveno i osiguranje za slučaj nezaposlenosti.',
+    body: [
+      'Na svaku zaradu plaćaju se doprinosi: deo ide iz zarade zaposlenog, a deo plaća poslodavac preko toga. Zajedno sa porezom na zarade to je razlika između neto i bruto iznosa.',
+      'Koliko tačno iznose za Vaš iznos plate, vidite u kalkulatoru plate.',
+    ],
+    alsoCalled: ['doprinosi na platu', 'PIO', 'zdravstveno osiguranje', 'socijalno osiguranje'],
+    appearsIn: [{ what: 'Kalkulator plate', href: '/kalkulatori/neto-bruto' }],
+    legalBasis: 'U skladu sa zakonom kojim se uređuju doprinosi za obavezno socijalno osiguranje.',
+    draft: true,
+  },
+  {
+    term: 'IOS',
+    slug: 'ios',
+    oneLiner: 'Izvod otvorenih stavki: pismo kojim firme jedna drugoj potvrđuju koliko duguju.',
+    body: [
+      'IOS je spisak neplaćenih faktura između dve firme na jedan dan, koji jedna strana šalje drugoj da potvrdi ili ospori. Najčešće se šalje sa stanjem na 31.12., uz popis.',
+      'Potvrđen IOS je dokaz da se dug i potraživanje slažu, pa je važan i za bilans i za eventualni spor.',
+    ],
+    alsoCalled: ['izvod otvorenih stavki', 'usaglašavanje', 'usaglašavanje potraživanja i obaveza'],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje računovodstvo.',
+    draft: true,
+  },
+  {
+    term: 'Avansni račun',
+    slug: 'avansni-racun',
+    oneLiner: 'Račun za novac primljen pre nego što je roba isporučena ili usluga pružena.',
+    body: [
+      'Kada kupac plati unapred, firma u sistemu PDV izdaje avansni račun i na primljeni iznos obračunava PDV. Kada isporuči robu ili uslugu, izdaje konačni račun i u njemu umanjuje ono što je već obračunato kroz avans.',
+      'Avansni račun nije predračun: predračun je samo ponuda za plaćanje i ne stvara poresku obavezu.',
+    ],
+    alsoCalled: ['avans', 'avansna faktura', 'uplata unapred'],
+    legalBasis: 'U skladu sa zakonom kojim se uređuje porez na dodatu vrednost.',
+    draft: true,
+  },
+  {
+    term: 'Kompenzacija',
+    slug: 'kompenzacija',
+    oneLiner: 'Prebijanje međusobnih dugovanja dve firme, bez plaćanja novcem.',
+    body: [
+      'Kada dve firme duguju jedna drugoj, mogu da se dogovore da manji iznos prebiju sa većim. Zaključuje se pisana izjava o kompenzaciji, a preostali dug se plaća.',
+    ],
+    alsoCalled: ['prebijanje', 'prebijanje dugova', 'multilateralna kompenzacija', 'asignacija'],
+    legalBasis: 'U skladu sa zakonom kojim se uređuju obligacioni odnosi.',
+    draft: true,
+  },
 ];
 
 export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
@@ -429,11 +591,9 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
       title: VELJKO.accountant,
       answerTitle: VELJKO.consultant,
       licenses: [{ name: 'Ovlašćeni računovođa', number: VELJKO.membership }],
-      bio: richText([
-        placeholder(
-          'Kratka biografija, dve do tri rečenice, bez marketinga. Ovo je mesto za ono što čitaocu daje osnov da veruje tekstu.',
-        ),
-      ]),
+      bio: placeholder(
+        'Kratka biografija, dve do tri rečenice, bez marketinga. Ovo je mesto za ono što čitaocu daje osnov da veruje tekstu.',
+      ),
       email: VELJKO.email,
     },
   );

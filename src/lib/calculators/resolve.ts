@@ -96,8 +96,8 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
         .filter((entry) => entry.key && Number.isFinite(entry.value))
     : [];
 
-  const activities = Array.isArray(flatTax.activityCoefficients)
-    ? (flatTax.activityCoefficients as Record<string, unknown>[]).map((entry) => ({
+  const activities = Array.isArray(flatTax.activities)
+    ? (flatTax.activities as Record<string, unknown>[]).map((entry) => ({
         code: String(entry.code ?? ''),
         label: String(entry.label ?? entry.code ?? ''),
         startingBase: Number(entry.coefficient ?? 0),

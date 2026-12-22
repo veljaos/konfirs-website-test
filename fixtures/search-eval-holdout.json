@@ -1,0 +1,6 @@
+{
+  "note": "Kontrolni skup. Popunjava ga Veljko, svojim rečima, 40 do 60 pitanja, bez gledanja u polja \"Ključne reči\" i \"Pitanja na koja odgovara\". Isti oblik kao search-eval.json: \"ask\" je pitanje, \"expect\" je jedan ili više odgovora u obliku \"sajt:putanja\", najbolji prvi. Pretraga se po ovom skupu ne podešava, samo se meri.",
+  "site": "www",
+  "locale": "sr",
+  "questions": []
+}

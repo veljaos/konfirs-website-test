@@ -1,3 +1,4 @@
+import { withHistory } from '../history';
 import type { CollectionConfig } from 'payload';
 import { Authors } from './authors';
 import { Calculators } from './calculators';
@@ -44,7 +45,7 @@ import { AuthAttempts } from './auth-attempts';
 import { UserEvents } from './user-events';
 import { Users } from './users';
 
-export const collections: CollectionConfig[] = [
+const all: CollectionConfig[] = [
   // Content
   Pages,
   Posts,
@@ -111,3 +112,5 @@ export const collections: CollectionConfig[] = [
   SearchPins,
   DocumentUses,
 ];
+
+export const collections = all.map(withHistory);

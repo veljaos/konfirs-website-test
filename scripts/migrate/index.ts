@@ -11,6 +11,7 @@ import { remaskSignerNames } from './remask-signer-names';
 import { officeNotPortfolio } from './office-not-portfolio';
 import { roundSevenBCopy } from './round-seven-b-copy';
 import { roundSevenCCopy } from './round-seven-c-copy';
+import { roundTenDrafts } from './round-ten-drafts';
 
 /**
  * One-time data migrations.
@@ -92,5 +93,10 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'round-seven-c-copy',
     what: 'POPDV izlazi iz teksta i sinonima, definicije pojmova dobijaju svoje polje, dve strane se drže kao nacrt.',
     run: roundSevenCCopy,
+  },
+  {
+    name: 'round-ten-drafts',
+    what: 'Nacrti za likvidaciju, teme za strance i kPDV, tamo gde i dalje stoji oznaka iz semena.',
+    run: roundTenDrafts,
   },
 ];

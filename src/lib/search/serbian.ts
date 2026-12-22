@@ -428,6 +428,14 @@ export const QUESTION_WORDS = new Set([
   'hteli',
   'bih',
   'bismo',
+  'mozete',
+  'mozes',
+  'vas',
+  'objasni',
+  'objasnite',
+  'pitanje',
+  'znam',
+  'svaki',
 ]);
 
 /** A year a query names, which the answer should be about. */

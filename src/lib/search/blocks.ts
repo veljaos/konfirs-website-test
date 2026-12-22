@@ -1,5 +1,5 @@
 import { plainTextOf } from './sections';
-import { PLACEHOLDER_MARK } from '@/lib/blocks/placeholders';
+import { isUnread } from '@/lib/blocks/placeholders';
 
 /**
  * The words on a page built from blocks.
@@ -131,7 +131,7 @@ function walk(value: unknown, out: string[], depth: number): void {
       // sentence rather than a key, and not a placeholder nobody checked.
       if (!READABLE.has(key)) continue;
       const text = inner.trim();
-      if (!text || text.includes(PLACEHOLDER_MARK)) continue;
+      if (!text || isUnread(text)) continue;
       out.push(text);
       continue;
     }

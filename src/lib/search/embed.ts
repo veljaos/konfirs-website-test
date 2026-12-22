@@ -86,10 +86,41 @@ export async function embedTexts(
   return out;
 }
 
+/**
+ * The vectors of questions already asked.
+ *
+ * The same question comes back often: a filter pill, a second page, the
+ * same words from the next reader. Its vector never changes, and working
+ * it out is the slowest step of a search. The oldest one goes when full.
+ */
+const asked = new Map<string, number[]>();
+const REMEMBER = 2000;
+
+function remember(text: string, vector: number[]): void {
+  if (asked.size >= REMEMBER) {
+    const oldest = asked.keys().next().value;
+    if (oldest !== undefined) asked.delete(oldest);
+  }
+  asked.set(text, vector);
+}
+
 /** One vector, for a visitor's question. */
 export async function embedQuery(text: string): Promise<number[] | null> {
+  const known = asked.get(text);
+  if (known) return known;
   const vectors = await embedTexts([text], 'query');
-  return vectors?.[0] ?? null;
+  const vector = vectors?.[0] ?? null;
+  if (vector) remember(text, vector);
+  return vector;
+}
+
+/** Many questions at once, so an evaluation does not ask them one by one. */
+export async function warmQueries(texts: string[]): Promise<boolean> {
+  const fresh = [...new Set(texts)].filter((text) => !asked.has(text)).slice(0, REMEMBER);
+  const vectors = await embedTexts(fresh, 'query');
+  if (!vectors) return false;
+  fresh.forEach((text, index) => remember(text, vectors[index]!));
+  return true;
 }
 
 /** pgvector reads a vector as a string: `[0.1,0.2,...]`. */

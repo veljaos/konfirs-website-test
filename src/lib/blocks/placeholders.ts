@@ -18,9 +18,21 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
  */
 export const PLACEHOLDER_MARK = '[PLACEHOLDER]';
 
+/**
+ * The second mark: a sentence that is written, with a fact in it nobody has
+ * confirmed. `[PROVERITI: rok je 60 dana]` stands in the text itself, so it
+ * has no closing bracket here: what follows it is different every time.
+ */
+export const VERIFY_MARK = '[PROVERITI';
+
+/** Is this text still a note to ourselves, in either of the two ways? */
+export function isUnread(text: string): boolean {
+  return text.includes(PLACEHOLDER_MARK) || text.includes(VERIFY_MARK);
+}
+
 /** Does this value, or anything inside it, carry the mark? */
 export function hasPlaceholder(value: unknown): boolean {
-  if (typeof value === 'string') return value.includes(PLACEHOLDER_MARK);
+  if (typeof value === 'string') return isUnread(value);
   if (Array.isArray(value)) return value.some(hasPlaceholder);
   if (value && typeof value === 'object') return Object.values(value).some(hasPlaceholder);
   return false;
@@ -29,7 +41,7 @@ export function hasPlaceholder(value: unknown): boolean {
 /** A line of copy, or nothing where a visitor would have read the mark. */
 export function publicText(value: string | null | undefined, preview: boolean): string | null {
   if (value === null || value === undefined) return null;
-  if (preview || !value.includes(PLACEHOLDER_MARK)) return value;
+  if (preview || !isUnread(value)) return value;
   return null;
 }
 
@@ -86,7 +98,7 @@ export function publicBlock<T extends Record<string, unknown>>(
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(block)) {
     if (typeof value === 'string') {
-      if (!value.includes(PLACEHOLDER_MARK)) out[key] = value;
+      if (!isUnread(value)) out[key] = value;
       continue;
     }
     if (Array.isArray(value)) {

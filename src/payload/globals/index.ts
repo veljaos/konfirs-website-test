@@ -1,3 +1,4 @@
+import { withGlobalHistory } from '../history';
 import type { GlobalConfig } from 'payload';
 import { Academy } from './academy';
 import { Billing } from './billing';
@@ -6,7 +7,7 @@ import { CalculatorParameters } from './calculator-parameters';
 import { Deadlines } from './deadlines';
 import { SiteSettings } from './site-settings';
 
-export const globals: GlobalConfig[] = [
+const all: GlobalConfig[] = [
   SiteSettings,
   CalculatorParameters,
   Deadlines,
@@ -14,3 +15,5 @@ export const globals: GlobalConfig[] = [
   Academy,
   DocumentSettings,
 ];
+
+export const globals = all.map(withGlobalHistory);

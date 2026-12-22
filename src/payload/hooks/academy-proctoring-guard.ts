@@ -1,3 +1,4 @@
+import { isUnread } from '@/lib/blocks/placeholders';
 import type { CollectionBeforeValidateHook } from 'payload';
 
 /**
@@ -28,7 +29,7 @@ export const requireProctoringTexts: CollectionBeforeValidateHook = async ({ dat
   const consent = (settings?.proctoringConsent ?? '').trim();
   const days = settings?.retentionDays ?? null;
   const missing: string[] = [];
-  if (!consent || consent.includes('[PLACEHOLDER]')) missing.push('the consent text');
+  if (!consent || isUnread(consent)) missing.push('the consent text');
   if (!days || days < 1) missing.push('the retention period');
 
   if (missing.length) {

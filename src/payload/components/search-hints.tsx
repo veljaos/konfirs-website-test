@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDocumentInfo, useFormFields, useLocale } from '@payloadcms/ui';
 
 interface Suggestions {
@@ -11,10 +11,13 @@ interface Suggestions {
 /**
  * The panel under "Pretraga i veze".
  *
- * It does two things and neither of them writes a field. It says, while the
+ * It does three things and none of them writes a field. It says, while the
  * document is open, whether there is enough here for the text to be found
  * at all; and on request it offers words a reader would type and the pages
- * nearest to this one by meaning, for the editor to copy or ignore.
+ * nearest to this one by meaning, for the editor to copy or ignore. And it
+ * says when a question here is nearly one the search is measured with: the
+ * page is then found because it holds the question, and the number means
+ * less. That is a notice and not a stop, because the question may be right.
  *
  * Nothing fills itself in on save. A field that filled itself is a field
  * nobody reads, and the whole point of these three is that a person decided
@@ -30,6 +33,37 @@ export function SearchHints() {
   const keywords = useFormFields(([fields]) => Number(fields?.keywords?.rows?.length ?? 0));
   const questions = useFormFields(([fields]) => Number(fields?.questions?.rows?.length ?? 0));
   const thin = keywords + questions < 3;
+
+  // One string, so that the form's every keystroke does not make a new list.
+  const written = useFormFields(([fields]) =>
+    Object.entries(fields ?? {})
+      .filter(([path]) => /^questions\.\d+\.text$/.test(path))
+      .map(([, field]) => (typeof field?.value === 'string' ? field.value.trim() : ''))
+      .filter(Boolean)
+      .join('\n'),
+  );
+  const [close, setClose] = useState<string[]>([]);
+
+  useEffect(() => {
+    let current = true;
+    const timer = setTimeout(async () => {
+      if (!written) {
+        setClose([]);
+        return;
+      }
+      const response = await fetch('/api/pretraga/pitanja', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ questions: written.split('\n') }),
+      }).catch(() => null);
+      const data = (await response?.json().catch(() => null)) as { close?: string[] } | null;
+      if (current) setClose(data?.close ?? []);
+    }, 600);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [written]);
 
   const ask = async () => {
     if (!id || !collectionSlug) return;
@@ -59,6 +93,17 @@ export function SearchHints() {
         <p style={{ margin: '0 0 0.75rem', opacity: 0.85 }}>
           Dodajte bar tri ključne reči ili pitanja, da bi tekst mogao da se nađe.
         </p>
+      ) : null}
+
+      {close.length ? (
+        <div role="status" style={{ margin: '0 0 0.75rem' }}>
+          {close.map((one) => (
+            <p key={one} style={{ margin: '0 0 0.25rem' }}>
+              „{one}“: ovo pitanje je skoro isto kao pitanje iz testa pretrage. Možete da ga
+              sačuvate, a izveštaj merenja će navesti ovu stranu.
+            </p>
+          ))}
+        </div>
       ) : null}
 
       {id ? (

@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import { KPDV_SUMMARY } from './drafts';
 import { upsert } from './helpers';
 
 /**
@@ -60,7 +61,7 @@ export async function seedPrograms(payload: Payload): Promise<void> {
       name: 'kPDV',
       slug: 'kpdv',
       brand: 'konfirs',
-      summary: '[PLACEHOLDER] Veljko piše šta kPDV radi, u dve rečenice.',
+      summary: KPDV_SUMMARY,
       licenceKind: 'free',
       requirements: '[PLACEHOLDER] Veljko upisuje šta je potrebno za pokretanje.',
       _status: 'draft',

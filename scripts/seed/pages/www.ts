@@ -1,3 +1,4 @@
+import { DRAFT_NOTE, LIKVIDACIJA } from '../drafts';
 import { VELJKO, signedByConsultant } from '@/lib/people';
 import { placeholder } from '../helpers';
 import {
@@ -473,6 +474,8 @@ export const wwwPages: PageBuilder = (refs) => [
       description:
         'Zatvaranje firme koja više ne posluje, od odluke do brisanja iz registra. Konfirs vodi postupak, Vi potpisujete ono što mora da potpišete.',
     },
+    hold: true,
+    note: DRAFT_NOTE,
     blocks: [
       heroBand({
         label: 'Likvidacija',
@@ -486,37 +489,36 @@ export const wwwPages: PageBuilder = (refs) => [
         eyebrow: 'Postupak',
         heading: 'Od odluke do brisanja iz registra.',
         anchor: 'postupak',
-        intro:
-          '[PLACEHOLDER] Veljko piše koliko koji korak traje i šta tačno ide u kom roku. Dok to ne stigne, ovde stoje samo nazivi koraka.',
+        intro: LIKVIDACIJA.intro,
         steps: [
           {
-            when: '[PLACEHOLDER] rok',
+            when: LIKVIDACIJA.steps[0].when,
             title: 'Odluka o pokretanju likvidacije',
-            weDo: '[PLACEHOLDER] Veljko piše šta se tačno donosi i ko potpisuje.',
+            weDo: LIKVIDACIJA.steps[0].weDo,
           },
           {
-            when: '[PLACEHOLDER] rok',
+            when: LIKVIDACIJA.steps[1].when,
             title: 'Registracija i oglas poveriocima',
-            weDo: '[PLACEHOLDER] Veljko piše kako teče oglas i koliko traje.',
+            weDo: LIKVIDACIJA.steps[1].weDo,
           },
           {
-            when: '[PLACEHOLDER] rok',
+            when: LIKVIDACIJA.steps[2].when,
             title: 'Popis, poreski bilans i prijave',
-            weDo: '[PLACEHOLDER] Veljko piše šta se podnosi i kojim redom.',
+            weDo: LIKVIDACIJA.steps[2].weDo,
           },
           {
-            when: '[PLACEHOLDER] rok',
+            when: LIKVIDACIJA.steps[3].when,
             title: 'Izveštaj likvidacionog upravnika i deoba',
-            weDo: '[PLACEHOLDER] Veljko piše šta se radi sa imovinom koja preostane.',
+            weDo: LIKVIDACIJA.steps[3].weDo,
           },
           {
-            when: '[PLACEHOLDER] rok',
+            when: LIKVIDACIJA.steps[4].when,
             title: 'Brisanje iz registra',
-            weDo: '[PLACEHOLDER] Veljko piše šta ostaje posle brisanja i koliko dugo se čuva dokumentacija.',
+            weDo: LIKVIDACIJA.steps[4].weDo,
           },
         ],
         cost: 'Na upit',
-        note: '[PLACEHOLDER] Veljko piše napomenu o troškovima postupka i naknadama APR-a.',
+        note: LIKVIDACIJA.note,
       }),
       valueCards({
         eyebrow: 'Šta nam treba od Vas',
@@ -525,24 +527,22 @@ export const wwwPages: PageBuilder = (refs) => [
         items: [
           {
             title: 'Osnivačka dokumentacija',
-            text: '[PLACEHOLDER] Veljko piše šta tačno treba od osnivačkih akata.',
+            text: LIKVIDACIJA.papers[0],
           },
           {
             title: 'Knjige i izvodi',
-            text: '[PLACEHOLDER] Veljko piše koje godine i koje izvode treba pripremiti.',
+            text: LIKVIDACIJA.papers[1],
           },
           {
             title: 'Ugovori i obaveze',
-            text: '[PLACEHOLDER] Veljko piše koje ugovore i obaveze treba prijaviti.',
+            text: LIKVIDACIJA.papers[2],
           },
         ],
-        note: '[PLACEHOLDER] Veljko piše šta ako nešto od ovoga nedostaje.',
+        note: LIKVIDACIJA.papersNote,
       }),
       prose({
         heading: 'Kada likvidacija nije pravi put',
-        paragraphs: [
-          '[PLACEHOLDER] Veljko piše kada firma ne može u likvidaciju, pre svega kada ne može da izmiri obaveze, i šta se tada radi umesto toga. Ovo je važno da stoji pre nego što iko bilo šta plati.',
-        ],
+        paragraphs: [LIKVIDACIJA.wrongRoad],
         variant: 'callout',
       }),
       faq({
@@ -551,19 +551,19 @@ export const wwwPages: PageBuilder = (refs) => [
         items: [
           {
             question: 'Koliko traje likvidacija?',
-            answer: '[PLACEHOLDER] Veljko piše koliko postupak realno traje.',
+            answer: LIKVIDACIJA.answers[0],
           },
           {
             question: 'Mogu li da zatvorim firmu ako imam dugovanja?',
-            answer: '[PLACEHOLDER] Veljko piše odgovor i upućuje na pravi postupak.',
+            answer: LIKVIDACIJA.answers[1],
           },
           {
             question: 'Šta biva sa zaposlenima?',
-            answer: '[PLACEHOLDER] Veljko piše šta se radi sa zaposlenima i u kom roku.',
+            answer: LIKVIDACIJA.answers[2],
           },
           {
             question: 'Šta posle brisanja iz registra?',
-            answer: '[PLACEHOLDER] Veljko piše koliko se čuva dokumentacija i ko za šta odgovara.',
+            answer: LIKVIDACIJA.answers[3],
           },
         ],
       }),

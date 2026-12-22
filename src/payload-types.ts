@@ -8946,7 +8946,7 @@ export interface CalculatorParameter {
           /**
            * Mesečna polazna osnovica po delatnosti. Uredba je ne objavljuje kao broj: ona daje koeficijent delatnosti u Prilogu 1, a osnovica se iz njega računa po formuli iz člana 4, sa prosečnom zaradom, brojem zaposlenih i brojem stanovnika opštine. Ovde upisujete iznos koji ste tako dobili, za opštinu koju kalkulator pretpostavlja.
            */
-          activityCoefficients?:
+          activities?:
             | {
                 /**
                  * Šifra delatnosti, na primer 62.01.
@@ -9358,7 +9358,7 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
                     note?: T;
                     id?: T;
                   };
-              activityCoefficients?:
+              activities?:
                 | T
                 | {
                     code?: T;

@@ -7,7 +7,7 @@ import { BalanceHero } from '@/components/media/balance-hero';
 import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
-import { PLACEHOLDER_MARK, publicBlock, publicText } from '@/lib/blocks/placeholders';
+import { isUnread, publicBlock, publicText } from '@/lib/blocks/placeholders';
 import { withLiveLinks } from '@/lib/links/exists';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
@@ -1164,11 +1164,11 @@ function spacingOf(block: Record<string, unknown>): 'normal' | 'tight' | 'loose'
 function teamWithoutUnwrittenLines(block: Block): Block {
   const people = Array.isArray(block.people) ? (block.people as Row[]) : [];
   const kept = people
-    .filter((one) => !String(one.name ?? '').includes(PLACEHOLDER_MARK))
+    .filter((one) => !isUnread(String(one.name ?? '')))
     .map((one) => {
       const out: Row = {};
       for (const [key, value] of Object.entries(one)) {
-        if (typeof value === 'string' && value.includes(PLACEHOLDER_MARK)) continue;
+        if (typeof value === 'string' && isUnread(value)) continue;
         out[key] = value;
       }
       return out;
@@ -1177,7 +1177,7 @@ function teamWithoutUnwrittenLines(block: Block): Block {
   const out: Row = {};
   for (const [key, value] of Object.entries(block)) {
     if (key === 'people') continue;
-    if (typeof value === 'string' && value.includes(PLACEHOLDER_MARK)) continue;
+    if (typeof value === 'string' && isUnread(value)) continue;
     out[key] = value;
   }
   out.people = kept;

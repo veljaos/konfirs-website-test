@@ -217,7 +217,11 @@ export const CalculatorParameters: GlobalConfig = {
               ],
             },
             {
-              name: 'activityCoefficients',
+              // Short on purpose. Payload names a joined table after the path
+              // to it, and Postgres cuts names at 63 characters: with a longer
+              // word here the table and its translations became one name, and
+              // a version of this page could not be read back.
+              name: 'activities',
               type: 'array',
               // Postgres truncates identifiers at 63 characters, and the
               // generated name for this array's localized table is longer.

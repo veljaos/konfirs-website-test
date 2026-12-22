@@ -19,8 +19,10 @@ import * as migration_20261218_203923_configurator_and_demo from './20261218_203
 import * as migration_20261218_204707_command_palette from './20261218_204707_command_palette';
 import * as migration_20261219_130142_round_seven_b from './20261219_130142_round_seven_b';
 import * as migration_20261219_130150_round_seven_c from './20261219_130150_round_seven_c';
+import * as migration_20261219_130155_text_and_price_history from './20261219_130155_text_and_price_history';
 import * as migration_20261219_130200_copy_rounds_five_to_seven from './20261219_130200_copy_rounds_five_to_seven';
 import * as migration_20261219_130210_copy_round_seven_c from './20261219_130210_copy_round_seven_c';
+import * as migration_20261222_170000_copy_round_ten from './20261222_170000_copy_round_ten';
 
 export const migrations = [
   {
@@ -123,20 +125,15 @@ export const migrations = [
     down: migration_20261219_130142_round_seven_b.down,
     name: '20261219_130142_round_seven_b',
   },
-  /*
-   * Round 7c's schema goes before round 7b's copy, on purpose.
-   *
-   * A data migration runs through the Payload API, which uses today's
-   * configuration. The moment the configuration grew `hold_until_written`,
-   * `keywords` and `questions`, every data migration that reads a page
-   * began asking for columns the database did not have yet, and the round
-   * 7b copy migration failed on a fresh database. The schema has to be
-   * there first. Every round after this one has the same obligation.
-   */
   {
     up: migration_20261219_130150_round_seven_c.up,
     down: migration_20261219_130150_round_seven_c.down,
     name: '20261219_130150_round_seven_c',
+  },
+  {
+    up: migration_20261219_130155_text_and_price_history.up,
+    down: migration_20261219_130155_text_and_price_history.down,
+    name: '20261219_130155_text_and_price_history',
   },
   {
     up: migration_20261219_130200_copy_rounds_five_to_seven.up,
@@ -147,5 +144,10 @@ export const migrations = [
     up: migration_20261219_130210_copy_round_seven_c.up,
     down: migration_20261219_130210_copy_round_seven_c.down,
     name: '20261219_130210_copy_round_seven_c',
+  },
+  {
+    up: migration_20261222_170000_copy_round_ten.up,
+    down: migration_20261222_170000_copy_round_ten.down,
+    name: '20261222_170000_copy_round_ten',
   },
 ];

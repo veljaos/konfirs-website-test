@@ -19,7 +19,8 @@ import type { CollectionSlug, Field } from 'payload';
  * one always wins; where nothing is chosen, the page offers the three
  * nearest by meaning, its own host first.
  *
- * Nothing is filled in automatically. The panel suggests; a person decides.
+ * The seed writes a first set into empty fields, once. After that nothing is
+ * filled in automatically: the panel suggests, a person decides.
  */
 
 /** Everything a reader can search, for the related-pages field. */

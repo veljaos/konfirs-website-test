@@ -175,19 +175,16 @@ describe('a base form and an inflected one meet', () => {
 describe('a message, rather than a search', () => {
   it('drops the wrapping and keeps the words that matter', () => {
     /*
-     * "Jedno pitanje" is left in, and that is a decision rather than an
-     * oversight. Round 8 put both words on the list of things a person
-     * wraps a question in; round 9 found that this is also the name of a
-     * service on Intelligence, and with the words thrown away that page
-     * could not be found by its own name. A word that names a page is
-     * never dropped, and the price is two extra words in a long message,
-     * which the ranking can carry.
+     * "Pitanje" goes and "jedno" stays. It has gone back and forth: round 9
+     * kept it because "Jedno pitanje" is also a page; round 10 measured
+     * each filler on its own and the measure is better without it, while
+     * the page typed by its name is put first by `namedFirst`.
      */
     expect(
       lexicalQuery(
         'pozdrav, imam jedno pitanje, jel moze neko da mi kaze koliko kosta knjigovodstvo za doo, hvala unapred',
       ),
-    ).toBe('jedno pitanje kosta knjigovodstvo doo');
+    ).toBe('jedno kosta knjigovodstvo doo');
   });
 
   it('keeps the words that carry the question', () => {
