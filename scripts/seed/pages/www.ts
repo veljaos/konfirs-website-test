@@ -941,12 +941,12 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             title: 'Zapošljavanje',
             text: 'Šta zaposleni zaista košta i kakve obaveze nosi.',
-            link: { label: 'Kalkulator zarade', href: '/kalkulatori/zarada' },
+            link: { label: 'Kalkulator zarade', href: '/kalkulatori/neto-bruto' },
           },
           {
             title: 'PDV',
             text: 'Kada ulazite u sistem i šta se tada menja u fakturisanju.',
-            link: { label: 'Kalkulator praga za PDV', href: '/kalkulatori/prag-za-pdv' },
+            link: { label: 'Kalkulator praga za PDV', href: '/kalkulatori/pdv-prag' },
           },
           {
             title: 'Zalihe, raspored i cena',

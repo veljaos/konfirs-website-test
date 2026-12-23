@@ -15,6 +15,16 @@ const WWW = siteOrigin('www');
  */
 function fakePayload(rows: Record<string, Record<string, unknown>[]>) {
   return {
+    // Which collections keep drafts, the way the configuration says it.
+    collections: {
+      ...Object.fromEntries(
+        COLLECTION_PATHS.map(({ collection }) => [
+          collection,
+          { config: { versions: { drafts: true } } },
+        ]),
+      ),
+      calculators: { config: { versions: {} } },
+    },
     find: vi.fn(async ({ collection, locale }: { collection: string; locale?: string }) => {
       const docs: Record<string, unknown>[] = (rows[collection] ?? []).map((row, index) => ({
         ...row,
@@ -48,6 +58,22 @@ describe('what a host offers', () => {
     expect(paths).toContain('/kako-citati-bilans');
     expect(paths).not.toContain('/kalendar-rokova');
     expect(paths).not.toContain('/kursevi');
+  });
+
+  it('asks for published rows only where a collection keeps drafts', async () => {
+    // Asked of a collection without them, `_status` is refused and the whole
+    // collection falls out of the map without a word: no calculator was in it.
+    const payload = fakePayload({ calculators: [page('otpremnina')] });
+    const asked = payload.find;
+    (payload as { find: unknown }).find = vi.fn(
+      (query: { collection: string; where?: unknown }) => {
+        const status = JSON.stringify(query.where ?? {}).includes('_status');
+        if (query.collection === 'calculators' && status) throw new Error('no such field');
+        return asked(query);
+      },
+    );
+    const entries = await sitemapEntries(payload as never, 'www');
+    expect(entries.map((entry) => entry.path)).toContain('/kalkulatori/otpremnina');
   });
 
   it('never offers an account page', async () => {

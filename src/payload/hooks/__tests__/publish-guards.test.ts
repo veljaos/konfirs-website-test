@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { CollectionBeforeValidateHook } from 'payload';
-import { noPlaceholderWhenPublished, trainingNeedsALesson } from '../publish-guards';
+import {
+  noPlaceholderWhenPublished,
+  readBeforePublishing,
+  trainingNeedsALesson,
+} from '../publish-guards';
 
 /**
  * What the admin refuses to put in front of a visitor.
@@ -257,5 +261,34 @@ describe('reading the other language', () => {
     expect(given).toHaveLength(1);
     expect(given[0]).toMatchObject({ transactionID: 7 });
     expect(req.locale).toBe('sr');
+  });
+});
+
+describe('a document nobody has read yet', () => {
+  const note = '[PLACEHOLDER] pročitati pre objave';
+  const draft = { _status: 'draft', placeholderNote: note };
+
+  it('is not published while the note stands', async () => {
+    await expect(
+      call(readBeforePublishing, { data: { _status: 'published' }, originalDoc: draft }),
+    ).rejects.toThrow(/niko nije pročitao/);
+  });
+
+  it('is published once the note is taken off', async () => {
+    await expect(
+      call(readBeforePublishing, {
+        data: { _status: 'published', placeholderNote: '' },
+        originalDoc: draft,
+      }),
+    ).resolves.toBeTruthy();
+  });
+
+  it('is no obstacle for one that was already public', async () => {
+    await expect(
+      call(readBeforePublishing, {
+        data: { _status: 'published', title: 'Nov naslov' },
+        originalDoc: { _status: 'published', placeholderNote: note },
+      }),
+    ).resolves.toBeTruthy();
   });
 });

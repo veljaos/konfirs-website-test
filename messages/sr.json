@@ -1105,10 +1105,16 @@
     "generateMissing": "Proverite polja: nešto obavezno nije popunjeno ili nije u ispravnom obliku.",
     "generateSubscribe": "Pretplatite se",
     "generateYourCompany": "Vaša firma",
-    "generateYourCompanyHint": "Ovo ide u zaglavlje dokumenta. Dokument je Vaš, pa nosi Vaše podatke, ne naše.",
+    "generateYourCompanyHint": "Ovi podaci stoje u dokumentu. Dokument je Vaš, pa nosi Vaše podatke, ne naše.",
     "generateTheDocument": "Sam dokument",
     "generatePibInvalid": "PIB ima devet cifara i kontrolni broj koji se ne poklapa. Proverite ga u APR-u.",
-    "generateMbInvalid": "Matični broj ima osam cifara."
+    "generateMbInvalid": "Matični broj ima osam cifara.",
+    "previewHeading": "Pregled",
+    "previewNote": "Ovako će dokument da glasi. Prazna mesta čekaju Vaš odgovor. PDF je uredno složen, sa stranama i mestom za potpis.",
+    "previewPage": "Nova strana",
+    "choose": "Izaberite",
+    "optional": "nije obavezno",
+    "generateSaying": "Proverite pre nego što preuzmete:"
   },
   "downloads": {
     "intro": "Ovde su dokumenti koje Vaš nalog može da otvori i spisak onoga što ste već preuzeli.",

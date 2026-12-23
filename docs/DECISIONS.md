@@ -2370,3 +2370,30 @@ all of it. `migrations-order.test.ts` keeps it that way.
   an English form: they were never translated, and that is not in this round.
 - Found on the way, for every calculator: a page opened with values in its address was drawn with
   the defaults on the server, and an amount with decimals left its card at desktop width.
+
+### Four employer's documents (section 11)
+
+- **Drafts, and closed.** Documents did not keep drafts before; they do now. A draft has no page,
+  no file, no line in the sitemap and no place in the index, for everybody but the staff. The three
+  that were already public were marked published by the migration. The staff read a draft in its
+  own place, through "Pregled" in the admin.
+- **The template can do more, for every document**: a choice from a list, an amount, a question or
+  a paragraph that depends on an answer, a piece of a sentence left out when its answer is empty,
+  tables, two signatures side by side, a new page, and a warning about a likely mistake. All of it
+  is edited in the admin.
+- **The preview and the PDF are one function**, so what the visitor sees while typing is what the
+  paper says. The preview is not a picture of the page: the pages are set by Liro Folio.
+- **A warning never blocks.** The law has exceptions the form cannot see, a proportional part of
+  the leave for one.
+- **Three copies of the contract, not two**: član 30 asks for at least three, one for the employee.
+- **The three things the law lets an act settle** (hours, elements of pay, deadlines) are chosen
+  one by one, because an employer may have an act for one of them and not for the others.
+- **No amount is filled in**: not the allowance, not the pay. The travel order's second page is for
+  a pen, after the journey; only the advance is carried over.
+- **The notice under član 177 stands on its own page, after the agreement**, so it can be handed
+  over and signed first. The agreement names its date.
+- **Written by reading the laws, not by a lawyer.** Each carries `[PLACEHOLDER] pročitati pre
+objave` and somebody who knows the law has to read it before it is published.
+- Found on the way: no calculator had ever been in the sitemap; two cards on Konsalting led to
+  calculators that do not exist; the questions about the company stayed in Latin on a Cyrillic
+  page; dates in generated documents were `5.1.2027.` and are `05.01.2027.` now.

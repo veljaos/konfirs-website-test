@@ -2,8 +2,9 @@ import { createReadStream, statSync } from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { headers } from 'next/headers';
-import { accessVerdict } from '@/lib/access';
+import { accessVerdict, mayRead } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
+import { countDownload } from '@/lib/documents/count';
 import { track } from '@/lib/events/track';
 import { payloadClient } from '@/lib/payload/client';
 import { GENERATED_DIR, PRIVATE_DIR } from '@/payload/upload-dirs';
@@ -52,7 +53,7 @@ export async function GET(
   const document = (await payload
     .findByID({ collection: 'documents', id: numericId, depth: 0, overrideAccess: true })
     .catch(() => null)) as Record<string, unknown> | null;
-  if (!document) return plain(404, 'Not found');
+  if (!document || !mayRead(viewer, document)) return plain(404, 'Not found');
 
   const verdict = accessVerdict(
     viewer,
@@ -69,15 +70,7 @@ export async function GET(
   if (response.ok) {
     // The count on the page is derived from the events, but the field is kept
     // in step so the admin list can be sorted by it without a query per row.
-    await payload
-      .update({
-        collection: 'documents',
-        id: numericId,
-        data: { downloadCount: Number(document.downloadCount ?? 0) + 1 },
-        overrideAccess: true,
-        context: { skipRevalidate: true },
-      })
-      .catch(() => undefined);
+    await countDownload(payload, numericId);
 
     await track({
       kind: 'document_downloaded',

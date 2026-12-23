@@ -8,7 +8,8 @@ import type { SiteKey } from '../../src/lib/site';
 import { LJILJANA } from '../../src/lib/people';
 import { ABOUT_HISTORY } from '../seed/pages/www';
 import { ENGLISH_CHROME, englishWords } from '../seed/chrome-en';
-import { seedCalculators } from '../seed/content';
+import { linkEmploymentDocuments, seedCalculators, seedDocuments } from '../seed/content';
+import { EMPLOYMENT_DOCUMENTS } from '../seed/employment-documents';
 import { seedStatutoryFigures } from '../seed/settings';
 import { SEEDED_SYNONYMS } from '../../src/lib/search/words';
 import list from './round-eleven-copy.json';
@@ -83,6 +84,12 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   await aboutUs(payload);
   await seedStatutoryFigures(payload);
   await seedCalculators(payload, ['zatezna-kamata', 'otpremnina']);
+  await seedDocuments(
+    payload,
+    EMPLOYMENT_DOCUMENTS.map((one) => one.slug),
+  );
+  await linkEmploymentDocuments(payload);
+  await calculatorLinks(payload);
 
   const wishes: Wish[] = [];
   let same = 0;
@@ -310,5 +317,49 @@ async function membership(payload: Payload): Promise<void> {
       overrideAccess: true,
     });
     console.log('  Ljiljana Odžić: upisan članski broj');
+  }
+}
+
+/**
+ * Two cards on Konsalting led to calculators under names they never had.
+ * Every language keeps its own words; the address is the same in all.
+ */
+const MOVED: Record<string, string> = {
+  '/kalkulatori/zarada': '/kalkulatori/neto-bruto',
+  '/kalkulatori/prag-za-pdv': '/kalkulatori/pdv-prag',
+};
+
+async function calculatorLinks(payload: Payload): Promise<void> {
+  type Item = { link?: { href?: string | null } | null };
+  type Block = { blockType?: string; items?: Item[] };
+  const pages = await payload.find({
+    collection: 'pages',
+    where: { site: { equals: 'www' } },
+    limit: 500,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  });
+  for (const page of pages.docs) {
+    const blocks = structuredClone((page.blocks ?? []) as unknown as Block[]);
+    let changed = 0;
+    for (const block of blocks) {
+      if (block.blockType !== 'valueCards') continue;
+      for (const item of block.items ?? []) {
+        const next = MOVED[item.link?.href ?? ''];
+        if (!next || !item.link) continue;
+        item.link.href = next;
+        changed += 1;
+      }
+    }
+    if (!changed) continue;
+    await payload.update({
+      collection: 'pages',
+      id: page.id,
+      data: { blocks: blocks as never },
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+    console.log(`  ispravljene veze ka kalkulatorima: ${String(changed)} na strani ${page.slug}`);
   }
 }

@@ -6,7 +6,7 @@ import { seedCodeLists } from './code-lists';
 import { seedSearch } from './search';
 import { seedSearchFields } from './search-fields';
 import { seedCommerce } from './commerce';
-import { seedContent } from './content';
+import { linkEmploymentDocuments, seedContent } from './content';
 import { collectRefs } from './refs';
 import { seedPages } from './pages';
 import { seedEnglishChrome } from './chrome-en';
@@ -121,6 +121,7 @@ async function main(): Promise<void> {
 
   const refs = await collectRefs(payload, taxonomy);
   await seedPages(payload, refs);
+  await linkEmploymentDocuments(payload);
   console.log('  pages, for all five hosts');
 
   // Last, because it reads every document that the run has just written.

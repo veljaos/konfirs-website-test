@@ -70,6 +70,19 @@ export function canAccess(
   }
 }
 
+/**
+ * Whether this row is there for this reader at all. A draft is a page only
+ * staff can open, and its file and its form are not to be had by its number
+ * either. A row of a collection without drafts carries no status.
+ */
+export function mayRead(
+  viewer: ViewerLike | null | undefined,
+  row: { _status?: unknown } | null | undefined,
+): boolean {
+  if (!row) return false;
+  return row._status !== 'draft' || isEditor(viewer);
+}
+
 /** Why a reader was turned away, so a page can say the right thing. */
 export type AccessVerdict =
   | { allowed: true }

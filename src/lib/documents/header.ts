@@ -44,7 +44,7 @@ export const HEADER_FIELDS: readonly DocumentField[] = [
     label: 'Naziv Vaše firme',
     kind: 'text',
     required: true,
-    hint: 'Onako kako stoji u APR-u. Ovo ide u zaglavlje dokumenta.',
+    hint: 'Onako kako stoji u APR-u.',
   },
   {
     name: HEADER.address,

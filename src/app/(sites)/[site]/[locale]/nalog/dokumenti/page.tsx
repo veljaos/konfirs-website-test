@@ -36,7 +36,7 @@ export default async function DownloadsPage({
 
   const documents = await payload.find({
     collection: 'documents',
-    where: { site: { equals: site } },
+    where: { site: { equals: site }, _status: { equals: 'published' } },
     sort: 'title',
     locale,
     limit: 200,

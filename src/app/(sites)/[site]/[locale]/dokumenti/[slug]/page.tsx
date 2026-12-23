@@ -10,7 +10,7 @@ import { Section, SectionHeading } from '@/components/sections/section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { accessVerdict } from '@/lib/access';
-import { questionsFor, readFields } from '@/lib/documents/envelope';
+import { inScript, questionsFor, readBody, readChecks, readFields } from '@/lib/documents/envelope';
 import {
   DEVICE_COOKIE,
   addressOf,
@@ -18,6 +18,7 @@ import {
   documentSettings,
   hashAddress,
 } from '@/lib/documents/limit';
+import { cn } from '@/lib/cn';
 import { currentViewer } from '@/lib/auth/viewer';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
@@ -69,11 +70,23 @@ export default async function DocumentPage({
   // A row either carries a file or is drawn by the engine when it is asked
   // for. The page is the same either way; only the button differs.
   const engineType = String(row.engineType ?? '').trim();
-  const engineFields = questionsFor({
-    fields: readFields(row.engineFields),
-    letterhead: row.engineLetterhead !== false,
-  });
+  const letterhead = row.engineLetterhead !== false;
+  const company = row.engineCompany === true;
+  // The names, the conditions and the document itself are read as they are
+  // stored; only the words a reader sees follow the script of the page.
+  const questions = questionsFor({ fields: readFields(found.engineFields), letterhead, company });
+  const engineFields = inScript(
+    questions,
+    (applyScript({ questions }, locale, script) as { questions: typeof questions }).questions,
+  );
+  const engineChecks = readChecks(found.engineChecks).map((check, at) => ({
+    ...check,
+    message: readChecks(row.engineChecks)[at]?.message ?? check.message,
+  }));
   const generated = engineType !== '' && engineFields.length > 0;
+
+  // The form and its preview stand side by side, so that page is wider.
+  const filling = generated && verdict.allowed;
 
   // How many free documents are left. Asked here as well as in the route, so
   // the page can say what is happening rather than let a visitor fill in a
@@ -107,7 +120,7 @@ export default async function DocumentPage({
   return (
     <>
       <Section spacing="tight">
-        <div className="mx-auto w-full max-w-[72ch]">
+        <div className={cn('mx-auto w-full', filling ? 'max-w-[72rem]' : 'max-w-[72ch]')}>
           <p className="flex flex-wrap items-center gap-2 text-sm text-ink-body">
             {category ? <Badge>{category}</Badge> : null}
             {downloads > 0 ? <span>{t('downloadCount', { count: downloads })}</span> : null}
@@ -123,7 +136,7 @@ export default async function DocumentPage({
             ) : null}
           </p>
           <SectionHeading heading={String(row.title ?? '')} level={1} className="mt-3" />
-          <p className="measure text-lg text-ink-body">{String(row.description ?? '')}</p>
+          <p className="measure mt-3 text-lg text-ink-body">{String(row.description ?? '')}</p>
 
           <div className="mt-6">
             <ValidityBanner
@@ -160,6 +173,13 @@ export default async function DocumentPage({
                 <GenerateDocumentForm
                   action={`/api/dokumenti/${String(found.id)}`}
                   fields={engineFields}
+                  document={{
+                    fields: readFields(found.engineFields),
+                    body: readBody(found.engineBody),
+                    letterhead,
+                    company,
+                  }}
+                  checks={engineChecks}
                   labels={{
                     submit: t('generate'),
                     working: t('generating'),
@@ -171,6 +191,12 @@ export default async function DocumentPage({
                     theDocument: t('generateTheDocument'),
                     pibInvalid: t('generatePibInvalid'),
                     mbInvalid: t('generateMbInvalid'),
+                    choose: t('choose'),
+                    optional: t('optional'),
+                    check: t('generateSaying'),
+                    preview: t('previewHeading'),
+                    previewNote: t('previewNote'),
+                    previewPage: t('previewPage'),
                   }}
                 />
               </>

@@ -29,6 +29,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { SearchHints as SearchHints_7590b6081ad4f5ced9c34a036853deae } from '@/payload/components/search-hints'
 import { LinkRow as LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { QuestionRow as QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { CheckRow as CheckRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { AmountRow as AmountRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { EnrolmentActions as EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97 } from '@/payload/components/enrolment-actions'
 import { CertificateActions as CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b } from '@/payload/components/certificate-actions'
@@ -97,6 +98,7 @@ export const importMap = {
   "@/payload/components/search-hints#SearchHints": SearchHints_7590b6081ad4f5ced9c34a036853deae,
   "@/payload/components/row-label#LinkRow": LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#QuestionRow": QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#CheckRow": CheckRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#AmountRow": AmountRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/enrolment-actions#EnrolmentActions": EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97,
   "@/payload/components/certificate-actions#CertificateActions": CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b,

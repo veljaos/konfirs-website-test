@@ -11,7 +11,8 @@ import {
   richTextWithHeadings,
   upsert,
 } from './helpers';
-import type { BlockKind, FieldKind } from '@/lib/documents/envelope';
+import { PAGE_METADATA } from '@/lib/search/metadata';
+import { EMPLOYMENT_DOCUMENTS, type EngineTemplate } from './employment-documents';
 import { placeholderPdf } from './pdf';
 import type { TaxonomyIds } from './taxonomy';
 
@@ -395,18 +396,9 @@ interface SeedDocument {
    * `pnpm folio:types`. The rest of the catalogue is mapped as the engine
    * comes up on the server, because a key is never guessed.
    */
-  engine?: {
-    type: string;
-    letterhead: boolean;
-    fields: {
-      name: string;
-      label: string;
-      kind: FieldKind;
-      required: boolean;
-      hint?: string;
-    }[];
-    body: { kind: BlockKind; text: string; role?: string }[];
-  };
+  engine?: EngineTemplate;
+  /** Written, and not on the site until somebody has read it. */
+  draft?: boolean;
 }
 
 const DOCUMENTS: SeedDocument[] = [
@@ -490,11 +482,15 @@ const DOCUMENTS: SeedDocument[] = [
   },
 ];
 
-async function seedDocuments(payload: Payload): Promise<void> {
+/** What a document is also searched by, from the one file that says so. */
+const words = (slug: string) => PAGE_METADATA[`www:/dokumenti/${slug}`];
+
+export async function seedDocuments(payload: Payload, only?: string[]): Promise<void> {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'konfirs-seed-'));
 
   try {
-    for (const entry of DOCUMENTS) {
+    for (const entry of [...DOCUMENTS, ...EMPLOYMENT_DOCUMENTS] as SeedDocument[]) {
+      if (only && !only.includes(entry.slug)) continue;
       const where: Where = {
         and: [{ site: { equals: 'www' } }, { slug: { equals: entry.slug } }],
       };
@@ -509,15 +505,24 @@ async function seedDocuments(payload: Payload): Promise<void> {
         category: entry.category,
         access: entry.access,
         tags: entry.tags.map((tag) => ({ tag })),
+        _status: entry.draft ? ('draft' as const) : ('published' as const),
+        ...(entry.draft
+          ? {
+              keywords: words(entry.slug)?.keywords.map((text) => ({ text })),
+              questions: words(entry.slug)?.questions.map((text) => ({ text })),
+            }
+          : {}),
         placeholderNote: entry.engine
-          ? `${PLACEHOLDER} tekst odluke, pročitati pre objave`
+          ? `${PLACEHOLDER} ${entry.draft ? '' : 'tekst odluke, '}pročitati pre objave`
           : `${PLACEHOLDER} generisani fajl, zameniti pravim obrascem`,
         ...(entry.engine
           ? {
               engineType: entry.engine.type,
               engineLetterhead: entry.engine.letterhead,
+              engineCompany: entry.engine.company ?? false,
               engineFields: entry.engine.fields,
               engineBody: entry.engine.body,
+              engineChecks: entry.engine.checks ?? [],
             }
           : {}),
       };
@@ -549,6 +554,48 @@ async function seedDocuments(payload: Payload): Promise<void> {
     }
   } finally {
     await fs.rm(directory, { recursive: true, force: true });
+  }
+}
+
+/**
+ * The four documents an employer signs lead to one another and to
+ * Administracija, whose people do this for a client. Written after the
+ * pages, and only where nobody has chosen anything.
+ */
+export async function linkEmploymentDocuments(payload: Payload): Promise<void> {
+  const slugs = EMPLOYMENT_DOCUMENTS.map((one) => one.slug);
+  const documents = await payload.find({
+    collection: 'documents',
+    where: { site: { equals: 'www' }, slug: { in: slugs } },
+    limit: slugs.length,
+    depth: 0,
+    draft: true,
+    overrideAccess: true,
+  });
+  const page = await payload.find({
+    collection: 'pages',
+    where: { site: { equals: 'www' }, slug: { equals: 'administracija' } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  for (const row of documents.docs) {
+    if (row.related?.length) continue;
+    await payload.update({
+      collection: 'documents',
+      id: row.id,
+      draft: row._status === 'draft',
+      data: {
+        related: [
+          ...page.docs.map((one) => ({ relationTo: 'pages' as const, value: one.id })),
+          ...documents.docs
+            .filter((one) => one.id !== row.id)
+            .map((one) => ({ relationTo: 'documents' as const, value: one.id })),
+        ],
+      },
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
   }
 }
 

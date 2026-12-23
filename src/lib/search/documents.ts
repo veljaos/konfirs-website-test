@@ -126,6 +126,7 @@ export const SOURCES: Source[] = [
     titleField: 'title',
     excerptFields: ['description'],
     bodyFields: [],
+    drafts: true,
   },
   {
     collection: 'caseStudies',

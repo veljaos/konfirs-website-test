@@ -289,7 +289,7 @@ export interface Page {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -1672,7 +1672,7 @@ export interface Testimonial {
   consentGiven: boolean;
   consentAt?: string | null;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   updatedAt: string;
@@ -1694,7 +1694,7 @@ export interface Calculator {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -1880,7 +1880,7 @@ export interface Post {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -2138,7 +2138,7 @@ export interface KnowledgeBase {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -2275,7 +2275,7 @@ export interface Document {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   description: string;
@@ -2305,13 +2305,17 @@ export interface Document {
       }[]
     | null;
   /**
-   * Oznaka vrste u pogonu za dokumente, na primer act.decision ili contract.standard. Copy it from the catalogue (pnpm folio:types); a key the engine does not know is refused when the document is drawn.
+   * Oznaka vrste u pogonu za dokumente, na primer act.decision ili contract.standard. Prepisuje se iz kataloga (pnpm folio:types): oznaku koju pogon ne poznaje odbija kada se dokument crta.
    */
   engineType?: string | null;
   /**
    * Akt, odluka i dopis nose i jedno i drugo, i tada se posetiocu dodaju pitanja za zaglavlje: naziv njegove firme, sedište, matični broj, PIB, broj i datum. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.
    */
   engineLetterhead?: boolean | null;
+  /**
+   * Za ugovor: posetilac upisuje istu firmu, broj i datum, a u tekst idu kao {{zaglavlje_naziv}}, {{zaglavlje_sediste}}, {{zaglavlje_mb}}, {{zaglavlje_pib}}, {{dokument_broj}} i {{dokument_datum}}.
+   */
+  engineCompany?: boolean | null;
   /**
    * Svako postaje polje na strani. U telu dokumenta se poziva kao {{name}}.
    */
@@ -2322,23 +2326,78 @@ export interface Document {
          */
         name: string;
         label: string;
-        kind: 'text' | 'textarea' | 'date' | 'number';
+        kind: 'text' | 'textarea' | 'date' | 'number' | 'amount' | 'select';
+        /**
+         * Jedan u redu. Izabrani odgovor ide u dokument ovako kako piše.
+         */
+        options?: string | null;
         required?: boolean | null;
         hint?: string | null;
+        /**
+         * Polja sa istom grupom stoje zajedno, pod tim naslovom.
+         */
+        group?: string | null;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad.
+   * Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad, a deo u duplim uglastim zagradama, na primer [[, PIB: {{pib}}]], štampa se samo ako je na polje u njemu odgovoreno.
    */
   engineBody?:
     | {
-        kind: 'preamble' | 'title' | 'text' | 'point' | 'dash' | 'plain' | 'signature';
-        text: string;
+        kind:
+          | 'preamble'
+          | 'title'
+          | 'number'
+          | 'article'
+          | 'subsection'
+          | 'text'
+          | 'point'
+          | 'numbered-sub'
+          | 'dash'
+          | 'plain'
+          | 'table'
+          | 'signature'
+          | 'signature-row'
+          | 'page';
+        /**
+         * Tabela: jedan red teksta je jedan red tabele, a | je granica ćelije. Prvi red su nazivi kolona, uz širinu u milimetrima, i minus za poravnanje desno: „Iznos :-40”. Red koji počinje sa = je zbir. Potpisi jedan pored drugog: po jedan red za svakoga, „POSLODAVAC | Naziv firme | Ime”.
+         */
+        text?: string | null;
         /**
          * Za blok sa potpisom: ko potpisuje, na primer Direktor.
          */
         role?: string | null;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Šta liči na grešku dok se obrazac popunjava. Upozorenje stoji uz polje i nikoga ne zaustavlja: dokument može da se napravi i tako.
+   */
+  engineChecks?:
+    | {
+        /**
+         * Naziv polja iz spiska iznad.
+         */
+        field: string;
+        kind: 'before' | 'after' | 'less' | 'more';
+        /**
+         * Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije.
+         */
+        against: string;
+        message: string;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -2425,6 +2484,7 @@ export interface Document {
     | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -2451,7 +2511,7 @@ export interface CaseStudy {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -2589,7 +2649,7 @@ export interface Glossary {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -2764,7 +2824,7 @@ export interface CodeList {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -2898,7 +2958,7 @@ export interface Course {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -3236,7 +3296,7 @@ export interface Lesson {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   title: string;
@@ -3828,7 +3888,7 @@ export interface Industry {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   /**
@@ -3989,7 +4049,7 @@ export interface Service {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   summary: string;
@@ -4428,7 +4488,7 @@ export interface Event {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.
+   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
    */
   placeholderNote?: string | null;
   kind: 'petak-pitanja' | 'webinar' | 'course-intake';
@@ -7305,14 +7365,18 @@ export interface DocumentsSelect<T extends boolean = true> {
       };
   engineType?: T;
   engineLetterhead?: T;
+  engineCompany?: T;
   engineFields?:
     | T
     | {
         name?: T;
         label?: T;
         kind?: T;
+        options?: T;
         required?: T;
         hint?: T;
+        group?: T;
+        when?: T;
         id?: T;
       };
   engineBody?:
@@ -7321,6 +7385,17 @@ export interface DocumentsSelect<T extends boolean = true> {
         kind?: T;
         text?: T;
         role?: T;
+        when?: T;
+        id?: T;
+      };
+  engineChecks?:
+    | T
+    | {
+        field?: T;
+        kind?: T;
+        against?: T;
+        message?: T;
+        when?: T;
         id?: T;
       };
   downloadCount?: T;
@@ -7339,6 +7414,7 @@ export interface DocumentsSelect<T extends boolean = true> {
   related?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;

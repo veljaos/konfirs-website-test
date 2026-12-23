@@ -77,7 +77,8 @@ export async function relatedFor(
   options: { site: SiteKey; locale: Locale; path: string; text: string; limit?: number },
 ): Promise<RelatedPage[]> {
   const chosen = chosenRelated(row, options.site);
-  if (chosen.length) return chosen.slice(0, options.limit ?? 3);
+  // Everything an editor chose is shown: the limit is for what we guess.
+  if (chosen.length) return chosen;
 
   const text = options.text.trim();
   if (!text || !embeddingsConfigured() || !(await vectorsReady(payload))) return [];

@@ -6,7 +6,15 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
-import type { DocumentField } from '@/lib/documents/envelope';
+import { Select } from '@/components/ui/select';
+import { DocumentPreview, type PreviewDocument } from '@/components/documents/document-preview';
+import {
+  asked,
+  warnings,
+  type Answers,
+  type DocumentCheck,
+  type DocumentField,
+} from '@/lib/documents/compose';
 import { HEADER, HEADER_NAMES } from '@/lib/documents/header';
 import { checkPib } from '@/lib/forms/pib';
 
@@ -28,10 +36,15 @@ import { checkPib } from '@/lib/forms/pib';
 export function GenerateDocumentForm({
   action,
   fields,
+  document: paper,
+  checks,
   labels,
 }: {
   action: string;
   fields: DocumentField[];
+  /** The template, for the preview beside the form. */
+  document: PreviewDocument;
+  checks: DocumentCheck[];
   labels: {
     submit: string;
     working: string;
@@ -43,6 +56,12 @@ export function GenerateDocumentForm({
     theDocument: string;
     pibInvalid: string;
     mbInvalid: string;
+    choose: string;
+    optional: string;
+    check: string;
+    preview: string;
+    previewNote: string;
+    previewPage: string;
   };
 }) {
   const [busy, setBusy] = React.useState(false);
@@ -82,6 +101,19 @@ export function GenerateDocumentForm({
     () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(new Date()),
     [],
   );
+
+  /*
+   * What has been answered so far. The inputs keep their own values and post
+   * themselves; this is a copy, for what depends on an answer: which
+   * questions are left, what looks like a mistake, and the preview.
+   */
+  const [answers, setAnswers] = React.useState<Answers>({ dokument_datum: today });
+  const open = asked(fields, answers);
+  const doubts = warnings(checks, answers);
+  const heard = (event: React.FormEvent<HTMLFormElement>) => {
+    const { name, value } = event.target as HTMLInputElement;
+    if (name) setAnswers((was) => ({ ...was, [name]: value }));
+  };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -146,18 +178,38 @@ export function GenerateDocumentForm({
         label={field.label}
         hint={field.hint}
         error={invalid[field.name]}
+        warning={doubts[field.name]}
         required={field.required}
+        optionalLabel={labels.optional}
       >
         {(props) =>
           field.kind === 'textarea' ? (
-            <Textarea {...props} name={field.name} rows={4} />
+            <Textarea
+              {...props}
+              name={field.name}
+              rows={3}
+              defaultValue={answers[field.name] ?? ''}
+            />
+          ) : field.kind === 'select' ? (
+            <Select {...props} name={field.name} defaultValue={answers[field.name] ?? ''}>
+              <option value="">{labels.choose}</option>
+              {(field.options ?? []).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
           ) : (
             <Input
               {...props}
               name={field.name}
               type={field.kind === 'date' ? 'date' : 'text'}
-              inputMode={field.kind === 'number' || checked ? 'decimal' : undefined}
-              defaultValue={field.name === 'dokument_datum' ? today : undefined}
+              inputMode={
+                field.kind === 'number' || field.kind === 'amount' || checked
+                  ? 'decimal'
+                  : undefined
+              }
+              defaultValue={answers[field.name] ?? ''}
               onBlur={
                 checked
                   ? (event) => {
@@ -173,41 +225,87 @@ export function GenerateDocumentForm({
   };
 
   // The head of the document and the document itself are two different
-  // things to answer, so they are asked as two groups rather than as one
-  // long column: the first is about the visitor's company, the second about
-  // what this particular document says.
-  const head = fields.filter((field) => HEADER_NAMES.includes(field.name));
-  const rest = fields.filter((field) => !HEADER_NAMES.includes(field.name));
+  // things to answer, so they are asked as separate groups rather than as
+  // one long column: the first is about the visitor's company, the others
+  // about what this particular document says, under the template's headings.
+  const head = open.filter((field) => HEADER_NAMES.includes(field.name));
+  const rest = open.filter((field) => !HEADER_NAMES.includes(field.name));
+  const groups: { heading: string; fields: DocumentField[] }[] = [];
+  for (const field of rest) {
+    const heading = field.group ?? (head.length ? labels.theDocument : '');
+    const same = groups.find((group) => group.heading === heading);
+    if (same) same.fields.push(field);
+    else groups.push({ heading, fields: [field] });
+  }
 
   return (
-    <form onSubmit={submit} className="mt-8 flex flex-col gap-8" noValidate>
-      {head.length ? (
-        <fieldset className="flex flex-col gap-5 border-0 p-0">
-          <legend className="text-fg text-lg font-medium">{labels.yourCompany}</legend>
-          <p className="text-fg-muted -mt-2 max-w-[65ch] text-sm">{labels.yourCompanyHint}</p>
-          {head.map(one)}
-        </fieldset>
-      ) : null}
-
-      <fieldset className="flex flex-col gap-5 border-0 p-0">
+    <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <form
+        onSubmit={submit}
+        onInput={heard}
+        onChange={heard}
+        className="flex flex-col gap-8"
+        noValidate
+      >
         {head.length ? (
-          <legend className="text-fg text-lg font-medium">{labels.theDocument}</legend>
+          <fieldset className="flex flex-col gap-5 border-0 p-0">
+            <legend className="text-fg mb-3 text-lg font-medium">{labels.yourCompany}</legend>
+            <p className="text-fg-muted max-w-[65ch] text-sm">{labels.yourCompanyHint}</p>
+            {head.map(one)}
+          </fieldset>
         ) : null}
-        {rest.map(one)}
-      </fieldset>
 
-      {error ? (
-        <Alert tone="warning">
-          <p>{error}</p>
-        </Alert>
-      ) : null}
+        {groups.map((group) => (
+          <fieldset key={group.heading} className="flex flex-col gap-5 border-0 p-0">
+            {group.heading ? (
+              <legend className="text-fg mb-3 text-lg font-medium">{group.heading}</legend>
+            ) : null}
+            {group.fields.map(one)}
+          </fieldset>
+        ))}
 
-      <div>
-        <Button type="submit" size="hero" disabled={busy}>
-          <Download aria-hidden />
-          {busy ? labels.working : labels.submit}
-        </Button>
-      </div>
-    </form>
+        {Object.keys(doubts).length ? (
+          <Alert tone="warning">
+            <p>{labels.check}</p>
+            <ul className="mt-2 list-disc ps-5">
+              {Object.entries(doubts).map(([name, message]) => (
+                <li key={name}>{message}</li>
+              ))}
+            </ul>
+          </Alert>
+        ) : null}
+
+        {error ? (
+          <Alert tone="warning">
+            <p>{error}</p>
+          </Alert>
+        ) : null}
+
+        <div>
+          <Button type="submit" size="hero" disabled={busy}>
+            <Download aria-hidden />
+            {busy ? labels.working : labels.submit}
+          </Button>
+        </div>
+      </form>
+
+      <section className="lg:sticky lg:top-24">
+        <h3 className="text-fg m-0 text-lg font-medium">{labels.preview}</h3>
+        <p className="text-fg-muted mt-1 mb-4 text-sm">{labels.previewNote}</p>
+        <div
+          className="lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto"
+          tabIndex={0}
+          role="group"
+          aria-label={labels.preview}
+        >
+          <DocumentPreview
+            document={paper}
+            answers={answers}
+            today={today}
+            labels={{ page: labels.previewPage }}
+          />
+        </div>
+      </section>
+    </div>
   );
 }

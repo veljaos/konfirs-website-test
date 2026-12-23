@@ -92,6 +92,13 @@ interface Row {
   seo?: { noindex?: boolean | null } | null;
 }
 
+/** Whether a collection has drafts to leave out, read from its own config. */
+function keepsDrafts(payload: Payload, collection: string): boolean {
+  const all = payload.collections as Record<string, { config: { versions?: unknown } } | undefined>;
+  const versions = all[collection]?.config.versions as { drafts?: unknown } | false | undefined;
+  return typeof versions === 'object' && versions !== null && Boolean(versions.drafts);
+}
+
 export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = [{ path: '/', locales: [...LOCALES] }];
 
@@ -140,13 +147,17 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
          * Published only, as the pages above already are.
          *
          * Round 9's new test found three draft Rečnik terms offered to
-         * crawlers and answering 404. Every one of these collections keeps
-         * drafts, and a draft is a page nobody outside the admin can open.
+         * crawlers and answering 404. A draft is a page nobody outside the
+         * admin can open. A collection that keeps none has no such column,
+         * and asking for it refused the whole query: every calculator was
+         * missing from the sitemap for two rounds because of it.
          */
         where: {
           and: [
             ...(fixed ? [] : [{ site: { equals: site } }]),
-            { _status: { equals: 'published' } },
+            ...(keepsDrafts(payload, collection)
+              ? [{ _status: { equals: 'published' as const } }]
+              : []),
           ],
         },
         sort: 'slug',

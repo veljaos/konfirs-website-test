@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { accessVerdict } from '@/lib/access';
+import { accessVerdict, mayRead } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
 import {
   buildEnvelope,
@@ -18,6 +18,7 @@ import {
   newDeviceKey,
   recordDocument,
 } from '@/lib/documents/limit';
+import { countDownload } from '@/lib/documents/count';
 import { track } from '@/lib/events/track';
 import { payloadClient } from '@/lib/payload/client';
 import { isSiteKey, siteFromHost, type SiteKey } from '@/lib/site';
@@ -51,7 +52,7 @@ export async function POST(
   const row = (await payload
     .findByID({ collection: 'documents', id: numericId, depth: 0, overrideAccess: true })
     .catch(() => null)) as Record<string, unknown> | null;
-  if (!row) return plain(404, 'Not found');
+  if (!row || !mayRead(viewer, row)) return plain(404, 'Not found');
 
   const type = String(row.engineType ?? '').trim();
   if (!type) return plain(404, 'Not a generated document');
@@ -71,7 +72,8 @@ export async function POST(
   const letterhead = row.engineLetterhead !== false;
   // The head of the document is asked for too, and it belongs to whoever is
   // making it: the document is their company's, not ours.
-  const fields = questionsFor({ fields: own, letterhead });
+  const company = row.engineCompany === true;
+  const fields = questionsFor({ fields: own, letterhead, company });
   const form = await request.formData();
   const typed: Record<string, string> = {};
   for (const field of fields) {
@@ -79,7 +81,7 @@ export async function POST(
     typed[field.name] = typeof value === 'string' ? value : '';
   }
 
-  const parsed = formSchema(fields).safeParse(typed);
+  const parsed = formSchema(fields, typed).safeParse(typed);
   if (!parsed.success) return plain(422, 'invalid-fields');
 
   // How many are left. The device key is read here and written back on the
@@ -99,6 +101,7 @@ export async function POST(
       fields: own,
       body: readBody(row.engineBody),
       letterhead,
+      company,
     },
     parsed.data,
     settings.footer,
@@ -120,15 +123,7 @@ export async function POST(
     return plain(error instanceof EngineError && error.retryable ? 503 : 502, 'engine-failed');
   }
 
-  await payload
-    .update({
-      collection: 'documents',
-      id: numericId,
-      data: { downloadCount: Number(row.downloadCount ?? 0) + 1 },
-      overrideAccess: true,
-      context: { skipRevalidate: true },
-    })
-    .catch(() => undefined);
+  await countDownload(payload, numericId);
 
   await track({
     kind: 'document_downloaded',

@@ -275,7 +275,7 @@ describe('buildEnvelope', () => {
 describe('printable', () => {
   it('writes a date the way a Serbian document prints it', () => {
     expect(printable('2026-12-31', 'date')).toBe('31.12.2026.');
-    expect(printable('2027-01-05', 'date')).toBe('5.1.2027.');
+    expect(printable('2027-01-05', 'date')).toBe('05.01.2027.');
   });
 
   it('leaves everything else exactly as it was typed', () => {

@@ -125,3 +125,6 @@ export const WageRow = make(['month'], 'Mesec', (row, text) =>
     ? `${dayOf(row.month).slice(3)}: bruto ${Number(row.gross ?? 0).toLocaleString('sr-RS')}`
     : text,
 );
+
+/** `Poslednji dan je pre prvog dana.`: a warning by what it says. */
+export const CheckRow = make(['message', 'field'], 'Upozorenje');

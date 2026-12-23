@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload';
-import { BLOCK_KINDS, FIELD_KINDS } from '@/lib/documents/envelope';
+import type { BlockKind, CheckKind, FieldKind } from '@/lib/documents/compose';
 import { UPLOAD_MIME_TYPES } from '@/lib/forms/kinds';
-import { anyone, editorForTheirSites } from '../access';
+import { editorForTheirSites, publishedOrStaff } from '../access';
 import {
   accessField,
   placeholderField,
@@ -10,6 +10,7 @@ import {
   validityFields,
 } from '../fields/common';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
+import { noPlaceholderWhenPublished, readBeforePublishing } from '../hooks/publish-guards';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { GENERATED_DIR } from '../upload-dirs';
 import { searchFields } from '../fields/search';
@@ -27,18 +28,64 @@ import { searchFields } from '../fields/search';
  * The type key belongs to the engine's catalogue and is never invented here:
  * `pnpm folio:types` prints it, or `GET /v1/types` on the running service.
  */
+const FIELD_LABELS: Record<FieldKind, string> = {
+  text: 'Kratak odgovor',
+  textarea: 'Duži odgovor, u više redova',
+  date: 'Datum',
+  number: 'Broj',
+  amount: 'Iznos u dinarima',
+  select: 'Izbor',
+};
+
+const BLOCK_LABELS: Record<BlockKind, string> = {
+  preamble: 'Uvodna rečenica',
+  title: 'Naslov dokumenta',
+  number: 'Broj ispod naslova (samo ugovor)',
+  article: 'Član (samo ugovor, broji se sam)',
+  subsection: 'Podnaslov (samo akt)',
+  text: 'Pasus',
+  point: 'Tačka (broji se sama)',
+  'numbered-sub': 'Podtačke, jedna po redu',
+  dash: 'Stavka sa crticom',
+  plain: 'Red bez uvlačenja',
+  table: 'Tabela',
+  signature: 'Potpis',
+  'signature-row': 'Potpisi jedan pored drugog',
+  page: 'Nova strana',
+};
+
+const CHECK_LABELS: Record<CheckKind, string> = {
+  before: 'je pre dana',
+  after: 'je posle dana',
+  less: 'je manje od',
+  more: 'je više od',
+};
+
+const optionsOf = <Kind extends string>(labels: Record<Kind, string>) =>
+  (Object.keys(labels) as Kind[]).map((value) => ({ label: labels[value], value }));
+
+const WHEN =
+  'Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.';
+
 export const Documents: CollectionConfig = {
   slug: 'documents',
   labels: { singular: 'Dokument', plural: 'Dokumenti' },
   admin: {
     group: 'Sadržaj',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'access', 'site', 'downloadCount'],
+    defaultColumns: ['title', 'category', 'access', 'site', 'downloadCount', '_status'],
+    livePreview: {
+      url: ({ data }) =>
+        `/api/preview?collection=documents&slug=${encodeURIComponent(String(data?.slug ?? ''))}&site=${String(data?.site ?? 'www')}`,
+    },
   },
+  // A document nobody has read yet is a draft: it has its page and its form
+  // for whoever is to read it, and no visitor finds it.
+  versions: { drafts: true, maxPerDoc: 25 },
   access: {
     // The row is public so a locked document can still be listed with its
     // description; the file behind it is not.
-    read: anyone,
+    read: publishedOrStaff,
     create: editorForTheirSites,
     update: editorForTheirSites,
     delete: editorForTheirSites,
@@ -52,7 +99,11 @@ export const Documents: CollectionConfig = {
     ],
   },
   hooks: {
-    beforeValidate: [uniqueSlugPerSiteAndLocale('documents')],
+    beforeValidate: [
+      uniqueSlugPerSiteAndLocale('documents'),
+      noPlaceholderWhenPublished,
+      readBeforePublishing,
+    ],
     afterChange: [indexOnChange],
     afterDelete: [dropFromIndex],
   },
@@ -119,8 +170,7 @@ export const Documents: CollectionConfig = {
           admin: {
             description:
               'Oznaka vrste u pogonu za dokumente, na primer act.decision ili contract.standard. ' +
-              'Copy it from the catalogue (pnpm folio:types); a key the engine does not know ' +
-              'is refused when the document is drawn.',
+              'Prepisuje se iz kataloga (pnpm folio:types): oznaku koju pogon ne poznaje odbija kada se dokument crta.',
           },
         },
         {
@@ -131,6 +181,18 @@ export const Documents: CollectionConfig = {
           admin: {
             description:
               'Akt, odluka i dopis nose i jedno i drugo, i tada se posetiocu dodaju pitanja za zaglavlje: naziv njegove firme, sedište, matični broj, PIB, broj i datum. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.',
+          },
+        },
+        {
+          name: 'engineCompany',
+          label: 'Pitajte za firmu i bez memoranduma',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Za ugovor: posetilac upisuje istu firmu, broj i datum, a u tekst idu kao {{zaglavlje_naziv}}, {{zaglavlje_sediste}}, {{zaglavlje_mb}}, {{zaglavlje_pib}}, {{dokument_broj}} i {{dokument_datum}}.',
+            condition: (_data, siblings: Record<string, unknown>) =>
+              siblings.engineLetterhead === false,
           },
         },
         {
@@ -154,10 +216,32 @@ export const Documents: CollectionConfig = {
               type: 'select',
               required: true,
               defaultValue: 'text',
-              options: FIELD_KINDS.map((kind) => ({ label: kind, value: kind })),
+              options: optionsOf(FIELD_LABELS),
+            },
+            {
+              name: 'options',
+              label: 'Mogući odgovori',
+              type: 'textarea',
+              admin: {
+                description: 'Jedan u redu. Izabrani odgovor ide u dokument ovako kako piše.',
+                condition: (_data, siblings: Record<string, unknown>) => siblings.kind === 'select',
+              },
             },
             { name: 'required', type: 'checkbox', defaultValue: true },
             { name: 'hint', type: 'text', localized: true },
+            {
+              name: 'group',
+              label: 'Grupa',
+              type: 'text',
+              localized: true,
+              admin: { description: 'Polja sa istom grupom stoje zajedno, pod tim naslovom.' },
+            },
+            {
+              name: 'when',
+              label: 'Pita se samo ako',
+              type: 'text',
+              admin: { description: WHEN },
+            },
           ],
         },
         {
@@ -167,7 +251,7 @@ export const Documents: CollectionConfig = {
           admin: {
             components: { RowLabel: '@/payload/components/row-label#CardRow' },
             description:
-              'Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad.',
+              'Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad, a deo u duplim uglastim zagradama, na primer [[, PIB: {{pib}}]], štampa se samo ako je na polje u njemu odgovoreno.',
           },
           fields: [
             {
@@ -175,9 +259,19 @@ export const Documents: CollectionConfig = {
               type: 'select',
               required: true,
               defaultValue: 'text',
-              options: BLOCK_KINDS.map((kind) => ({ label: kind, value: kind })),
+              options: optionsOf(BLOCK_LABELS),
             },
-            { name: 'text', type: 'textarea', localized: true, required: true },
+            {
+              name: 'text',
+              label: 'Tekst',
+              type: 'textarea',
+              localized: true,
+              admin: {
+                description:
+                  'Tabela: jedan red teksta je jedan red tabele, a | je granica ćelije. Prvi red su nazivi kolona, uz širinu u milimetrima, i minus za poravnanje desno: „Iznos :-40”. Red koji počinje sa = je zbir. Potpisi jedan pored drugog: po jedan red za svakoga, „POSLODAVAC | Naziv firme | Ime”.',
+                condition: (_data, siblings: Record<string, unknown>) => siblings.kind !== 'page',
+              },
+            },
             {
               name: 'role',
               type: 'text',
@@ -187,6 +281,67 @@ export const Documents: CollectionConfig = {
                 condition: (_data, siblings: Record<string, unknown>) =>
                   siblings.kind === 'signature',
               },
+            },
+            {
+              name: 'when',
+              label: 'Štampa se samo ako',
+              type: 'text',
+              admin: { description: WHEN },
+            },
+          ],
+        },
+        {
+          name: 'engineChecks',
+          label: 'Upozorenja',
+          type: 'array',
+          admin: {
+            components: { RowLabel: '@/payload/components/row-label#CheckRow' },
+            description:
+              'Šta liči na grešku dok se obrazac popunjava. Upozorenje stoji uz polje i nikoga ne zaustavlja: dokument može da se napravi i tako.',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'field',
+                  label: 'Polje',
+                  type: 'text',
+                  required: true,
+                  admin: { description: 'Naziv polja iz spiska iznad.' },
+                },
+                {
+                  name: 'kind',
+                  label: 'Kada',
+                  type: 'select',
+                  required: true,
+                  defaultValue: 'after',
+                  options: optionsOf(CHECK_LABELS),
+                },
+                {
+                  name: 'against',
+                  label: 'Od čega',
+                  type: 'text',
+                  required: true,
+                  admin: {
+                    description:
+                      'Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije.',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'message',
+              label: 'Šta piše',
+              type: 'text',
+              localized: true,
+              required: true,
+            },
+            {
+              name: 'when',
+              label: 'Važi samo ako',
+              type: 'text',
+              admin: { description: WHEN },
             },
           ],
         },

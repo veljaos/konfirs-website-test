@@ -1105,10 +1105,16 @@
     "generateMissing": "Check the fields: something required is empty or not in the right form.",
     "generateSubscribe": "Subscribe",
     "generateYourCompany": "Your company",
-    "generateYourCompanyHint": "This goes at the head of the document. The document is yours, so it carries your details, not ours.",
+    "generateYourCompanyHint": "These details stand in the document. The document is yours, so it carries your details, not ours.",
     "generateTheDocument": "The document itself",
     "generatePibInvalid": "A PIB has nine digits and a check digit that does not match. Check it in the APR register.",
-    "generateMbInvalid": "A matični broj has eight digits."
+    "generateMbInvalid": "A matični broj has eight digits.",
+    "previewHeading": "Preview",
+    "previewNote": "This is what the document will say. Empty places are waiting for your answers. The PDF is properly laid out, with pages and room for signatures.",
+    "previewPage": "New page",
+    "choose": "Choose",
+    "optional": "optional",
+    "generateSaying": "Check before you download:"
   },
   "downloads": {
     "intro": "The documents your account can open, and what you have already taken.",

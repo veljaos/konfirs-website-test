@@ -1,5 +1,25 @@
 import { z } from 'zod';
-import { headerFrom, HEADER_FIELDS, HEADER_NAMES, type DocumentHeader } from './header';
+import { today as todayInSerbia } from '@/lib/time/day';
+import {
+  BLOCK_KINDS,
+  CHECK_KINDS,
+  FIELD_KINDS,
+  amountOf,
+  asked,
+  compose,
+  readTable,
+  type Answers,
+  type BlockKind,
+  type CheckKind,
+  type DocumentBlock,
+  type DocumentCheck,
+  type DocumentField,
+  type FieldKind,
+} from './compose';
+import { headerFrom, HEADER_NAMES, type DocumentHeader } from './header';
+
+export { BLOCK_KINDS, FIELD_KINDS, fill, printable, questionsFor } from './compose';
+export type { BlockKind, DocumentBlock, DocumentField, FieldKind } from './compose';
 
 /**
  * Turning a `documents` row and what a visitor typed into an envelope the
@@ -16,36 +36,6 @@ import { headerFrom, HEADER_FIELDS, HEADER_NAMES, type DocumentHeader } from './
  * not quietly dropped here, so a mistake in the admin shows itself.
  */
 
-export const FIELD_KINDS = ['text', 'textarea', 'date', 'number'] as const;
-export type FieldKind = (typeof FIELD_KINDS)[number];
-
-export const BLOCK_KINDS = [
-  'preamble',
-  'title',
-  'text',
-  'point',
-  'dash',
-  'plain',
-  'signature',
-] as const;
-export type BlockKind = (typeof BLOCK_KINDS)[number];
-
-export interface DocumentField {
-  name: string;
-  label: string;
-  kind: FieldKind;
-  required: boolean;
-  hint?: string;
-}
-
-export interface DocumentBlock {
-  kind: BlockKind;
-  /** The text, which may carry `{{field}}` placeholders. */
-  text: string;
-  /** For a signature block: who signs. */
-  role?: string;
-}
-
 export interface EngineDocument {
   type: string;
   fields: DocumentField[];
@@ -57,6 +47,8 @@ export interface EngineDocument {
    * own blocks — and the engine refuses a block its family does not take.
    */
   letterhead: boolean;
+  /** Ask for the company anyway, for a contract that names it in a sentence. */
+  company?: boolean;
 }
 
 /**
@@ -91,6 +83,67 @@ export function readFields(value: unknown): DocumentField[] {
       kind: (FIELD_KINDS as readonly string[]).includes(kind) ? (kind as FieldKind) : 'text',
       required: row.required !== false,
       ...(typeof row.hint === 'string' && row.hint ? { hint: row.hint } : {}),
+      ...(typeof row.group === 'string' && row.group ? { group: row.group } : {}),
+      ...(typeof row.when === 'string' && row.when ? { when: row.when } : {}),
+      ...(kind === 'select' ? { options: readOptions(row.options) } : {}),
+    });
+  }
+  return out;
+}
+
+/** One answer a line, as the admin types them. */
+function readOptions(value: unknown): { value: string; label: string }[] {
+  return String(value ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => ({ value: line, label: line }));
+}
+
+/**
+ * The fields with their names, conditions and answers as they are stored,
+ * and the words a reader sees in the script of the page. A condition is read
+ * against what the form sends, so an answer turned into Cyrillic on its way
+ * to the page would match nothing.
+ */
+export function inScript(stored: DocumentField[], shown: DocumentField[]): DocumentField[] {
+  return stored.map((field, at) => {
+    const seen = shown[at];
+    if (!seen) return field;
+    return {
+      ...field,
+      label: seen.label,
+      ...(seen.hint ? { hint: seen.hint } : {}),
+      ...(seen.group ? { group: seen.group } : {}),
+      ...(field.options
+        ? {
+            options: field.options.map((option, place) => ({
+              value: option.value,
+              label: seen.options?.[place]?.label ?? option.label,
+            })),
+          }
+        : {}),
+    };
+  });
+}
+
+export function readChecks(value: unknown): DocumentCheck[] {
+  if (!Array.isArray(value)) return [];
+  const out: DocumentCheck[] = [];
+  for (const entry of value) {
+    const row = entry as Record<string, unknown>;
+    const kind = String(row.kind ?? '');
+    const field = String(row.field ?? '').trim();
+    const against = String(row.against ?? '').trim();
+    const message = String(row.message ?? '').trim();
+    if (!field || !against || !message) continue;
+    if (!(CHECK_KINDS as readonly string[]).includes(kind)) continue;
+    out.push({
+      field,
+      against,
+      message,
+      kind: kind as CheckKind,
+      ...(typeof row.when === 'string' && row.when ? { when: row.when } : {}),
     });
   }
   return out;
@@ -107,6 +160,7 @@ export function readBody(value: unknown): DocumentBlock[] {
       kind: kind as BlockKind,
       text: String(row.text ?? ''),
       ...(typeof row.role === 'string' && row.role ? { role: row.role } : {}),
+      ...(typeof row.when === 'string' && row.when ? { when: row.when } : {}),
     });
   }
   return out;
@@ -122,7 +176,12 @@ const SHAPES: Partial<Record<FieldKind, RegExp>> = {
   number: /^-?\d+([.,]\d+)?$/,
 };
 
-export function formSchema(fields: DocumentField[]): z.ZodType<Record<string, string>> {
+export function formSchema(
+  declared: DocumentField[],
+  answers: Answers = {},
+): z.ZodType<Record<string, string>> {
+  // A question that was not asked is neither missing nor read.
+  const fields = asked(declared, answers);
   const shape: Record<string, z.ZodType<string>> = {};
   for (const field of fields) {
     const pattern = SHAPES[field.kind];
@@ -133,30 +192,18 @@ export function formSchema(fields: DocumentField[]): z.ZodType<Record<string, st
       // A field nobody has to fill in may be empty; one that is filled in is
       // checked whether it had to be or not.
       .refine((value) => (field.required ? value.length > 0 : true), 'required')
-      .refine((value) => value === '' || !pattern || pattern.test(value), field.kind);
+      .refine((value) => value === '' || !pattern || pattern.test(value), field.kind)
+      .refine(
+        (value) => value === '' || field.kind !== 'amount' || amountOf(value) !== null,
+        'amount',
+      )
+      .refine(
+        (value) =>
+          value === '' || !field.options || field.options.some((option) => option.value === value),
+        'select',
+      );
   }
   return z.object(shape).strip() as unknown as z.ZodType<Record<string, string>>;
-}
-
-/** `{{name}}` becomes what the visitor typed; an unknown name becomes nothing. */
-export function fill(text: string, values: Record<string, string>): string {
-  return text.replace(/\{\{\s*([\w-]+)\s*\}\}/g, (_match, name: string) => values[name] ?? '');
-}
-
-/**
- * What a typed value looks like inside a sentence.
- *
- * A date is the one that cannot be left alone: the visitor's field hands
- * back `2026-12-31`, which no Serbian document prints. The engine can write
- * a date itself, but only where a whole value stands on its own — in a meta
- * row or a cell — and not in the middle of a sentence, so a date that goes
- * into a sentence is written here, in the short numeric form that is
- * grammatical whatever the sentence around it does.
- */
-export function printable(value: string, kind: FieldKind): string {
-  if (kind !== 'date' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const [year, month, day] = value.split('-');
-  return `${Number(day)}.${Number(month)}.${year}.`;
 }
 
 /**
@@ -167,25 +214,13 @@ function engineDate(value: string): { format: 'date'; value: string; style: 'lon
   return { format: 'date', value, style: 'long' };
 }
 
-/**
- * Every question the visitor answers: the head of the document first, then
- * what the template itself asks. A template without a letterhead — a
- * contract names its parties in its own blocks — asks only its own.
- */
-export function questionsFor(document: {
-  fields: DocumentField[];
-  letterhead: boolean;
-}): DocumentField[] {
-  return document.letterhead ? [...HEADER_FIELDS, ...document.fields] : document.fields;
-}
-
 export function buildEnvelope(
   document: EngineDocument,
   values: Record<string, string>,
   footer: DocumentFooter,
   options: { today?: string } = {},
 ): Record<string, unknown> {
-  const today = options.today ?? new Date().toISOString().slice(0, 10);
+  const today = options.today ?? todayInSerbia();
   const head: DocumentHeader = headerFrom(values, today);
 
   const blocks: Record<string, unknown>[] = document.letterhead
@@ -205,44 +240,132 @@ export function buildEnvelope(
       ]
     : [];
 
-  // Every answer is written the way it is to be read before it goes into a
-  // sentence; see `printable`.
-  const written: Record<string, string> = {};
-  for (const field of document.fields) {
-    written[field.name] = printable(values[field.name] ?? '', field.kind);
-  }
-
-  for (const block of document.body) {
-    const text = fill(block.text, written).trim();
-    if (!text) continue;
-    if (block.kind === 'title') {
-      blocks.push({ k: 'title', gap: 5.04, lines: text.split('\n').filter(Boolean) });
-      continue;
-    }
-    if (block.kind === 'signature') {
-      blocks.push({
-        k: 'signature',
-        gap: 9,
-        role: block.role ?? '',
-        lines: text.split('\n').filter(Boolean),
-        area: true,
-      });
-      continue;
-    }
-    blocks.push({ k: block.kind, gap: block.kind === 'preamble' ? 4.8 : 5.04, text });
-  }
+  blocks.push(...draw(document, values));
 
   return {
     type: document.type,
     schemaVersion: '1',
     locale: { lang: 'sr', script: 'Latn' },
     // Whoever is making the document issues it. Konfirs is the tool.
-    issuer: { name: head.name },
+    // A contract names nobody at its head, so the visitor's own name for it
+    // stands there: the engine asks for an issuer whatever the document is.
+    issuer: { name: head.name || document.type },
     options: { pdfStandard: 'a-2b' },
     document: {
-      ...(head.number ? { number: head.number } : { number: '' }),
+      // A contract's number is printed at the foot with its word before it.
+      number:
+        head.number && document.type.startsWith('contract.') ? `Broj ${head.number}` : head.number,
       footer: footer.show ? footer.line : '',
       blocks,
     },
   };
+}
+
+/**
+ * Space above a block, in millimetres. These are the distances of the
+ * engine's own approved samples, which is where they were read from.
+ */
+const GAP: Record<Exclude<BlockKind, 'page'>, number> = {
+  preamble: 4.8,
+  title: 5.04,
+  number: 4.8,
+  article: 4.8,
+  subsection: 4.8,
+  text: 5.04,
+  point: 5.04,
+  'numbered-sub': 0,
+  dash: 5.04,
+  plain: 5.04,
+  table: 2,
+  signature: 9,
+  'signature-row': 9.6,
+};
+
+/**
+ * More space than a page has. The engine drops the space above whatever
+ * starts a page, so a block that asks for this much of it starts the next
+ * one: the flow families have no page break of their own.
+ */
+const NEXT_PAGE = 400;
+
+/** The body, in the engine's own blocks. */
+function draw(document: EngineDocument, values: Answers): Record<string, unknown>[] {
+  const contract = document.type.startsWith('contract.');
+  const out: Record<string, unknown>[] = [];
+  let turned = false;
+  // An article stays with the sentence under it, and the last one with the
+  // signatures: a page that holds nothing but two signatures proves nothing.
+  let keep = 0;
+  let heading = false;
+  let sentence = false;
+
+  for (const block of compose(document, values)) {
+    if (block.kind === 'page') {
+      turned = true;
+      continue;
+    }
+    const lines = block.text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const base =
+      contract && block.kind === 'title'
+        ? 10.07
+        : block.kind === 'table' && out.at(-1)?.k === 'table'
+          ? 9
+          : GAP[block.kind];
+    const gap = turned ? NEXT_PAGE : heading ? 0 : base;
+    if (block.kind === 'article') keep += 1;
+    const held =
+      block.kind === 'article' || heading || (sentence && block.kind === 'signature-row')
+        ? { keep }
+        : {};
+    sentence = heading && !turned;
+    heading = block.kind === 'article';
+    turned = false;
+
+    switch (block.kind) {
+      case 'title':
+      case 'article':
+      case 'number':
+        out.push({ k: block.kind, gap, ...held, lines });
+        break;
+      case 'numbered-sub':
+        lines.forEach((text, at) => out.push({ k: 'numbered-sub', gap: at ? 0 : gap, text }));
+        break;
+      case 'signature':
+        out.push({ k: 'signature', gap, role: block.role ?? '', lines, area: true });
+        break;
+      case 'signature-row':
+        out.push({
+          k: 'signature-row',
+          gap,
+          ...held,
+          n: 2,
+          signatures: lines.map((line) => {
+            const [role = '', ...names] = line.split('|').map((one) => one.trim());
+            const signed = names.filter(Boolean);
+            return { role, lines: signed.length ? signed : [' '], area: true };
+          }),
+        });
+        break;
+      case 'table': {
+        const table = readTable(block.text);
+        out.push({
+          k: 'table',
+          gap,
+          columns: table.columns.map((one) => ({
+            label: one.label,
+            width: one.width,
+            ...(one.right ? { align: 'right' } : {}),
+          })),
+          rows: table.rows.map((row) => ({ cells: row.cells, ...(row.sum ? { sum: true } : {}) })),
+        });
+        break;
+      }
+      default:
+        out.push({ k: block.kind, gap, ...held, text: block.text });
+    }
+  }
+  return out;
 }

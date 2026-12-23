@@ -93,6 +93,25 @@ async function unconfirmed(
   return null;
 }
 
+/**
+ * A drafted document goes live only when somebody has read it and taken the
+ * note off. A contract is signed the way it was printed, so here the note is
+ * more than a reminder. What was already public with a note stays editable.
+ */
+export const readBeforePublishing: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
+  const row = data as Record<string, unknown> | undefined;
+  const before = originalDoc as Record<string, unknown> | undefined;
+  if (row?._status !== 'published' || before?._status !== 'draft') return data;
+  const note = 'placeholderNote' in row ? row.placeholderNote : before.placeholderNote;
+  if (typeof note === 'string' && note.includes(PLACEHOLDER_MARK)) {
+    throw new Error(
+      'Ovaj dokument još niko nije pročitao. Pročitajte ga, obrišite polje ' +
+        '„Napomena: tekst još nije potvrđen”, pa objavite.',
+    );
+  }
+  return data;
+};
+
 export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = async ({
   data,
   originalDoc,

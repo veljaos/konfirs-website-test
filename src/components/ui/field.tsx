@@ -11,6 +11,8 @@ export interface FieldProps {
   label: string;
   hint?: string;
   error?: string;
+  /** Something to look at again. It stops nothing, so it is not an error. */
+  warning?: string;
   required?: boolean;
   optionalLabel?: string;
   /** A link opposite the label, such as "forgotten your password?". */
@@ -29,6 +31,7 @@ export function Field({
   label,
   hint,
   error,
+  warning,
   required,
   optionalLabel,
   action,
@@ -37,7 +40,8 @@ export function Field({
 }: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+  const warningId = warning ? `${id}-warning` : undefined;
+  const describedBy = [hintId, errorId, warningId].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
@@ -64,6 +68,11 @@ export function Field({
       {error ? (
         <p id={errorId} className="text-small text-danger m-0 font-medium" role="alert">
           {error}
+        </p>
+      ) : null}
+      {warning ? (
+        <p id={warningId} className="text-small text-warning m-0 font-medium" role="status">
+          {warning}
         </p>
       ) : null}
     </div>

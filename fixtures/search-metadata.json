@@ -307,6 +307,18 @@
       ],
       "questions": ["Kako se određuje popisna komisija?"]
     },
+    "www:/dokumenti/putni-nalog": {
+      "keywords": ["službeni put", "dnevnice", "obračun putnih troškova", "akontacija za put"],
+      "questions": ["Kako se pravdaju troškovi službenog puta?"]
+    },
+    "www:/dokumenti/resenje-o-godisnjem-odmoru": {
+      "keywords": ["godišnji odmor", "slobodni dani zaposlenog", "raspored odmora"],
+      "questions": ["Koliko dana odmora pripada zaposlenom?"]
+    },
+    "www:/dokumenti/sporazum-o-prestanku-radnog-odnosa": {
+      "keywords": ["prestanak rada", "raskid radnog odnosa", "odlazak zaposlenog"],
+      "questions": ["Kako se radni odnos završava dogovorom?"]
+    },
     "www:/dokumenti/ugovor-o-delu": {
       "keywords": ["ugovor o delu", "šablon ugovora", "angažovanje na kratko", "honorar"],
       "questions": [
@@ -314,6 +326,15 @@
         "Koji ugovor za posao na kratko?",
         "Kako da angažujem nekoga za jedan posao?"
       ]
+    },
+    "www:/dokumenti/ugovor-o-radu": {
+      "keywords": [
+        "zasnivanje radnog odnosa",
+        "zapošljavanje radnika",
+        "rad na određeno vreme",
+        "rad na neodređeno vreme"
+      ],
+      "questions": ["Šta sve mora da piše u ugovoru sa zaposlenim?"]
     },
     "www:/kalendar-rokova": {
       "keywords": [

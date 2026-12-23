@@ -74,6 +74,7 @@ export function seoField(): Field {
 export function accessField(defaultValue: (typeof ACCESS_LEVELS)[number] = 'public'): Field {
   return {
     name: 'access',
+    label: 'Ko može da pristupi',
     type: 'select',
     required: true,
     defaultValue,
@@ -127,7 +128,7 @@ export function placeholderField(): Field {
           'string' &&
         String((siblingData as { placeholderNote?: unknown }).placeholderNote).trim() !== '',
       description:
-        'Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strana ne može da se objavi.',
+        'Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.',
     },
   };
 }
