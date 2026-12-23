@@ -110,6 +110,8 @@ export const FOREIGN_NAMES = [
   'Excel',
   'LinkedIn',
   'JavaScript',
+  'Metabase',
+  'WhatsApp',
   'Pantheon',
   'Minimax',
   'Outlook',

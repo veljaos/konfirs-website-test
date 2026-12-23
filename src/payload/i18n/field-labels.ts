@@ -481,6 +481,8 @@ export const FIELD_LABELS: Record<string, string> = {
   columns: 'Kolone',
   composition: 'Kompozicija',
   compositionAlt: 'Opis kompozicije',
+  cyrillicVersion: 'Slika za ćirilicu',
+  englishVersion: 'Slika za engleski',
   compositionCard: 'Tekst na kartici kompozicije',
   compositionSheet: 'Tekst na listu kompozicije',
   content: 'Sadržaj',

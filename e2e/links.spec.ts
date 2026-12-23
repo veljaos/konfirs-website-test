@@ -172,6 +172,21 @@ test('no internal link answers 404', async ({ request, page }) => {
  * So: not 404, not 500, and not a redirect either. A sitemap entry that
  * redirects is an entry that should have been removed.
  */
+/**
+ * What a visitor must never see on a page: one of our own marks, in either
+ * script, or a frame standing in for a picture that has not arrived.
+ *
+ * Read in the markup and not in the scripts beside it, and in Cyrillic too:
+ * the marks are looked for after a page has been converted, and `[DEMO]`
+ * turned into `[ДЕМО]` stood on a home page for two rounds.
+ */
+function unfinished(html: string): string[] {
+  const seen = html.replace(/<script\b[\s\S]*?<\/script>/g, '');
+  const marks = seen.match(/\[(?:PLACEHOLDER|PROVERITI|DEMO|CENA|ПЛА|ПРОВ|ДЕМО|ЦЕНА)[^<]{0,40}/g);
+  const frames = seen.match(/data-placeholder="[A-Z]+-[A-Z]?\d+"/g);
+  return [...(marks ?? []), ...(frames ?? [])];
+}
+
 test('nothing the sitemap offers redirects or fails', async ({ request }) => {
   const bad: string[] = [];
 
@@ -198,7 +213,14 @@ test('nothing the sitemap offers redirects or fails', async ({ request }) => {
       const response = await request.get(one.url, { headers: one.headers, maxRedirects: 0 });
       if (response.status() !== 200) {
         bad.push(`${site}${path} answered ${String(response.status())}`);
+        continue;
       }
+      const cyrillic = path.startsWith('/en') ? null : direct({ site, path: `${path}?pismo=cir` });
+      const pages = [await response.text()];
+      if (cyrillic) {
+        pages.push(await (await request.get(cyrillic.url, { headers: cyrillic.headers })).text());
+      }
+      for (const mark of new Set(pages.flatMap(unfinished))) bad.push(`${site}${path}: ${mark}`);
     }
   }
 

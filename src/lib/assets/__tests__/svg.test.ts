@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ASSETS } from '../manifest';
-import { prepareSvg } from '../svg';
+import english from '../drawing-texts.en.json';
+import { prepareSvg, wordsInVersion } from '../svg';
 
 /**
  * Every drawing is inlined, and inlining used to strip the size off every
@@ -78,5 +79,28 @@ describe('prepareSvg', () => {
     it('asks the page for its own size', () => {
       expect(prepared.startsWith('<svg width="100%" height="100%"')).toBe(true);
     });
+  });
+
+  describe('its words, in the three versions', () => {
+    const inlined = drawings.filter((entry) => !entry.versions);
+    const words = (svg: string) =>
+      [...svg.matchAll(/<(?:text|tspan)\b[^>]*>([^<]+)</g)].map((match) => match[1]!.trim());
+
+    it.each(inlined.map((entry) => [entry.code, entry.file!] as const))(
+      '%s is translated whole',
+      (code, file) => {
+        const latin = words(read(file)).filter((word) => /\p{L}/u.test(word));
+        const brands = ['Konfirs', 'Konfirs Intelligence'];
+        for (const word of latin.filter((one) => !brands.includes(one))) {
+          expect(Object.keys(english), `${code}: ${word}`).toContain(word);
+        }
+        expect(wordsInVersion(read(file), 'lat')).toBe(read(file));
+        // Not one Latin word is left on a Cyrillic page, brand names aside.
+        const left = words(wordsInVersion(read(file), 'cir'))
+          .filter((word) => /[a-zčćšžđ]/i.test(word))
+          .filter((word) => !brands.includes(word));
+        expect(left, code).toEqual([]);
+      },
+    );
   });
 });

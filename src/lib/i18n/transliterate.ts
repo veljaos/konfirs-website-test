@@ -1,4 +1,4 @@
-import { LATIN_IN_SERBIAN } from '@/lib/names';
+import { FOREIGN_NAMES, LATIN_IN_SERBIAN } from '@/lib/names';
 
 /**
  * Serbian script conversion. Serbian is one locale here, written in two
@@ -137,6 +137,11 @@ const PROTECTED_PATTERNS: readonly RegExp[] = [
   /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/gi,
   /\bwww\.[^\s<>"']+/gi,
   /&[a-z]+;|&#\d+;/gi,
+  // A mark of ours at the head of a text: `[PLACEHOLDER]`, `[PROVERITI: ...`,
+  // `[DEMO]`, `[CENA]`. It is a rule the code reads after the page has been
+  // converted, and a `[ДЕМО]` nobody recognised once stood on the Cyrillic
+  // home page of Liro Business Apps, with the sentence it was meant to hide.
+  /\[[A-ZČĆŽŠĐ]{4,}/g,
   // The tag names of a rich message. `t.rich('consentLabel', { privacy })`
   // matches the tag by name, so a transliterated `<privacy>` is an unmatched
   // closing tag and the whole page fails to render. Only the tag is
@@ -178,6 +183,17 @@ function protectRuns(input: string, extra: readonly string[]): { text: string; k
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${escaped})(?![\\p{L}\\p{N}])`, 'giu');
     text = text.replace(pattern, (_m, before: string, hit: string) => `${before}${hide(hit)}`);
+  }
+
+  // A foreign name in a case other than the nominative. The name stays as it
+  // is written and the ending is Serbian, joined with the hyphen the
+  // orthography asks for: `u Metabaseu` is `у Metabase-у`, not `у Метабасеу`.
+  for (const word of FOREIGN_NAMES) {
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${word})-?(a|u|om|em)(?![\\p{L}\\p{N}])`, 'gu');
+    text = text.replace(
+      pattern,
+      (_m, before: string, hit: string, ending: string) => `${before}${hide(hit)}-${ending}`,
+    );
   }
 
   return { text, kept };

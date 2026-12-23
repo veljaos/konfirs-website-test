@@ -177,9 +177,7 @@ async function RenderBlock({
       // it is never hidden from a screen reader.
       const balance = block.composition === 'balance';
       const lesson = block.composition === 'lesson';
-      const balanceAlt =
-        asText(block.compositionAlt) ??
-        'Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom';
+      const balanceAlt = asText(block.compositionAlt) ?? t('balanceAlt');
       const speaks = balance
         ? true
         : heroMedia
@@ -425,6 +423,7 @@ async function RenderBlock({
           cards={asArray(block.cards).map((entry, position) => ({
             key: text(entry.key) || String(idOf(entry.id, position)),
             asset: asText(entry.asset),
+            picture: pictureOf(entry.assetMedia),
             title: text(entry.title),
             text: asText(entry.text),
             forWhom: asText(entry.forWhom),

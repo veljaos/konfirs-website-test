@@ -1568,6 +1568,14 @@ export interface Media {
    */
   alt: string;
   credit?: string | null;
+  /**
+   * Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na ćirilici. Prazno znači da se prikazuje ova slika.
+   */
+  cyrillicVersion?: (number | null) | Media;
+  /**
+   * Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na engleskom. Prazno znači da se prikazuje ova slika.
+   */
+  englishVersion?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -7475,6 +7483,8 @@ export interface EventsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   credit?: T;
+  cyrillicVersion?: T;
+  englishVersion?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

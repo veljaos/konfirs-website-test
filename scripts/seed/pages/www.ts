@@ -1758,6 +1758,7 @@ export const wwwPages: PageBuilder = (refs) => [
           heading: 'A small practice that answers in writing.',
           lead: 'Konfirs keeps the books of companies and entrepreneurs in Serbia, and builds the applications its own clients use. Everything we say is written down, so it can be kept, forwarded and read again.',
           primaryCta: { label: 'Send an enquiry', href: '/en/kontakt' },
+          asset: 'SLIKA-O01',
         }),
         teamSection({
           eyebrow: 'The people',
@@ -1803,6 +1804,7 @@ export const wwwPages: PageBuilder = (refs) => [
         // at it on this host, where it answered 404.
         secondaryCta: { label: 'Kako radimo', href: '#kako-radimo' },
         reassurance: ANSWER_PROMISE,
+        asset: 'SLIKA-O01',
       }),
       historyLine({
         eyebrow: 'Otkad',

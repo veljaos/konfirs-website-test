@@ -54,6 +54,16 @@ export interface AssetEntry {
   onLight?: boolean;
   /** A short loop drawn over `file`, which is its first frame. */
   film?: { webm: string; mp4: string; clip: string };
+  /**
+   * The versions there are beside the Latin one, for a picture with words in
+   * it. They are files of the same name with `_cir` or `_en` in it, see
+   * `versioned` below. One that is not listed falls back to the Latin file.
+   */
+  versions?: readonly ('cir' | 'en')[];
+  /** Height on a phone, for a tall picture that would push the text away. */
+  shortOnPhone?: boolean;
+  /** A drawing of something that is not a real screen yet, and says so. */
+  illustration?: boolean;
   /** What a frame should say while the file is missing. */
   note?: string;
   /**
@@ -76,9 +86,11 @@ const entries: AssetEntry[] = [
     kind: 'drawing',
     site: 'www',
     file: '/media/www/hero-01_www_bruto-bilans.svg',
+    versions: ['cir', 'en'],
     width: 520,
     height: 411,
     alt: 'Bruto bilans firme Dunavik Solutions, sa označenim redom za dobavljače u zemlji',
+    altEn: 'The trial balance of Dunavik Solutions, with the row for domestic suppliers marked',
   },
   {
     code: 'EKRAN-W01',
@@ -86,9 +98,11 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'www',
     file: '/media/www/ekran-w01_www_red-fakture_2x.png',
+    versions: ['cir', 'en'],
     width: 398,
     height: 385,
     alt: 'Ulazne fakture koje čekaju odobrenje u Liro Business Apps',
+    altEn: 'Supplier invoices waiting for approval in Liro Business Apps',
   },
   {
     code: 'EKRAN-W02',
@@ -96,9 +110,11 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'www',
     file: '/media/www/ekran-w02_www_rokovi-status_2x.png',
+    versions: ['cir', 'en'],
     width: 872,
     height: 415,
     alt: 'Provere obračuna zarada u Liro Business Apps, sa statusima',
+    altEn: 'Payroll checks in Liro Business Apps, with their statuses',
   },
   {
     code: 'LINIJA-W01',
@@ -110,6 +126,7 @@ const entries: AssetEntry[] = [
     height: 100,
     drawLength: 138,
     alt: 'Linija od starog knjigovođe do Konfirsa sa kvačicom',
+    altEn: 'A line from the old accountant to Konfirs, with a check mark',
   },
   {
     code: 'EKRAN-L02',
@@ -117,19 +134,24 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'www',
     file: '/media/www/ekran-l02_www_pregled-meseca_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 788,
     alt: 'Pregled u Liro Business Apps: prihod, potraživanja, novac i PDV',
+    altEn: 'The overview in Liro Business Apps: revenue, receivables, cash and VAT',
   },
   {
+    // Drawn in the style of the portraits, transparent, and never presented
+    // as the Konfirs team: it is decoration beside the text.
     code: 'FOTO-01',
-    status: 'placeholder',
+    status: 'delivered',
     kind: 'photo',
     site: 'www',
-    width: 640,
-    height: 480,
-    alt: 'Dve osobe za stolom gledaju Liro Business Apps na ekranu',
-    note: 'Fotografija: dve osobe za stolom, Liro Business Apps na ekranu',
+    file: '/media/www/foto-01_www_dvoje-za-laptopom.webp',
+    versions: ['cir', 'en'],
+    width: 720,
+    height: 405,
+    alt: '',
   },
   {
     code: 'FOTO-03',
@@ -140,16 +162,7 @@ const entries: AssetEntry[] = [
     width: 768,
     height: 512,
     alt: 'Ruke na tastaturi, na laptopu i telefonu je Liro Business Apps',
-  },
-  {
-    code: 'FOTO-04',
-    status: 'placeholder',
-    kind: 'photo',
-    site: 'www',
-    width: 1200,
-    height: 440,
-    alt: 'Kancelarija tokom radnog dana',
-    note: 'Fotografija: kancelarija tokom radnog dana',
+    altEn: 'Hands on a keyboard, with Liro Business Apps on the laptop and the phone',
   },
   {
     code: 'EKRAN-W03',
@@ -157,9 +170,11 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'www',
     file: '/media/www/ekran-w03_www_faktura-telefon_2x.png',
+    versions: ['cir', 'en'],
     width: 482,
     height: 936,
     alt: 'Ulazna faktura na telefonu sa dugmetom Odobri',
+    altEn: 'A supplier invoice on a phone, with the Approve button',
   },
   {
     code: 'DOK-W01',
@@ -170,6 +185,7 @@ const entries: AssetEntry[] = [
     width: 300,
     height: 100,
     alt: 'Proknjiženi dokumenti sa kvačicom',
+    altEn: 'Posted documents with a check mark',
   },
   {
     code: 'EKRAN-W04',
@@ -177,9 +193,11 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'www',
     file: '/media/www/ekran-w04_www_pdv-predato_2x.png',
+    versions: ['cir', 'en'],
     width: 336,
     height: 147,
     alt: 'PDV koji dospeva 15. oktobra',
+    altEn: 'VAT due on 15 October',
   },
   {
     code: 'EKRAN-W05',
@@ -187,9 +205,11 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'www',
     file: '/media/www/ekran-w05_www_plate-potvrda_2x.png',
+    versions: ['cir', 'en'],
     width: 1052,
     height: 340,
     alt: 'Pregled obračuna zarada pre knjiženja',
+    altEn: 'A payroll run in review before posting',
   },
   {
     code: 'DOK-W02',
@@ -200,6 +220,7 @@ const entries: AssetEntry[] = [
     width: 520,
     height: 360,
     alt: 'Rešenje o registraciji firme posle sedam dana',
+    altEn: 'The registration decision of a company after seven days',
   },
   {
     code: 'DOK-W03',
@@ -207,9 +228,11 @@ const entries: AssetEntry[] = [
     kind: 'photo',
     site: 'www',
     file: '/media/www/dok-w03_www_pisano-misljenje.png',
+    versions: ['cir', 'en'],
     width: 480,
     height: 340,
     alt: 'Pisano mišljenje sa zaključkom na vrhu',
+    altEn: 'A written opinion with the conclusion at the top',
   },
   {
     code: 'SLIKA-P01',
@@ -219,6 +242,7 @@ const entries: AssetEntry[] = [
     width: 0,
     height: 0,
     alt: 'Konfirs kancelarija otvorena 24/7',
+    altEn: 'The Konfirs office, open around the clock',
   },
   {
     code: 'EKRAN-L03',
@@ -226,9 +250,11 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'liro',
     file: '/media/liro/ekran-l03_liro_izlazne-fakture_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 692,
     alt: 'Lista izlaznih faktura u Liro Business Apps sa statusima',
+    altEn: 'Sales invoices in Liro Business Apps with their statuses',
   },
   {
     code: 'EKRAN-L04',
@@ -236,6 +262,7 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'liro',
     file: '/media/liro/ekran-l04_liro_odobravanje-telefon_2x.png',
+    versions: ['cir', 'en'],
     width: 482,
     height: 936,
     alt: 'Ulazne fakture koje čekaju odobrenje, na telefonu',
@@ -263,6 +290,7 @@ const entries: AssetEntry[] = [
       mp4: '/media/liro/ekran-l05_liro_odobri-fakturu.mp4',
       clip: 'inset(3.74% 7.26% round 12% / 6.2%)',
     },
+    versions: ['cir', 'en'],
     width: 320,
     height: 621,
     alt: 'Odobravanje ulazne fakture na telefonu',
@@ -274,6 +302,7 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'liro',
     file: '/media/liro/ekran-l06_liro_izvod-banke_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 864,
     alt: 'Izvod banke sa uparivanjem uplata',
@@ -285,6 +314,7 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'liro',
     file: '/media/liro/ekran-l07_liro_obracun-zarada_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 864,
     alt: 'Obračun zarada u pregledu, sa proverama',
@@ -296,6 +326,7 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'liro',
     file: '/media/liro/ekran-l08_liro_dokument-potpis_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 864,
     alt: 'Postavljanje mesta za potpis na dokumentu',
@@ -303,13 +334,15 @@ const entries: AssetEntry[] = [
   },
   {
     code: 'EKRAN-L11',
-    status: 'placeholder',
+    status: 'delivered',
     kind: 'screen',
     site: 'liro',
-    width: 900,
-    height: 560,
-    alt: 'Liro Bridge potpisuje PDF kvalifikovanim sertifikatom sa kartice',
-    note: 'Liro Bridge: kartica prepoznata, dugme Potpiši',
+    file: '/media/liro/ekran-l11_liro_bridge_2x.png',
+    versions: ['cir', 'en'],
+    width: 880,
+    height: 580,
+    alt: 'Liro Bridge sa karticom u čitaču, spreman za potpis',
+    altEn: 'Liro Bridge with the card in the reader, ready to sign',
   },
   {
     code: 'EKRAN-L12',
@@ -318,6 +351,8 @@ const entries: AssetEntry[] = [
     site: 'liro',
     file: '/media/liro/ekran-l12_liro_folio-dokumenti_2x.png',
     onLight: true,
+    // The documents on it are Serbian ones, so English shows the Latin file.
+    versions: ['cir'],
     width: 1144,
     height: 748,
     alt: 'Faktura, ugovor o radu, obračun zarade i fiskalni račun iz Liro Folio',
@@ -329,6 +364,7 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'liro',
     file: '/media/liro/ekran-l09_liro_kasa_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 864,
     alt: 'Kasa u Liro Business Apps, sa korpom i naplatom',
@@ -340,6 +376,7 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'liro',
     file: '/media/liro/ekran-l10_liro_pregled_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 864,
     alt: 'Pregled meseca: prihod, potraživanja, novac i PDV',
@@ -355,6 +392,7 @@ const entries: AssetEntry[] = [
     height: 220,
     drawLength: 334,
     alt: 'Liro Business Apps povezuje firmu i knjigovođu u oba smera',
+    altEn: 'Liro Business Apps connects the company and the accountant both ways',
   },
   {
     code: 'BROJ-I01',
@@ -372,20 +410,26 @@ const entries: AssetEntry[] = [
     kind: 'screen',
     site: 'insights',
     file: '/media/insights/ekran-i02_insights_analiza-troskova_2x.png',
+    versions: ['cir', 'en'],
     width: 1344,
     height: 624,
     alt: 'Analiza troškova po dobavljaču u Liro Business Apps',
     altEn: 'Costs by supplier in Liro Business Apps',
   },
   {
+    // Our own drawing, not a Metabase screen, and it says so under it. When
+    // the real dashboard arrives, it replaces this file and the flag goes.
     code: 'EKRAN-I03',
-    status: 'later',
+    status: 'delivered',
     kind: 'screen',
     site: 'insights',
-    width: 1200,
-    height: 760,
-    alt: 'Primer interaktivnog izveštaja u Metabaseu',
-    note: 'Metabase: interaktivni pregled',
+    file: '/media/insights/ekran-i03_insights_interaktivni-pregled_2x.png',
+    versions: ['cir', 'en'],
+    illustration: true,
+    width: 1080,
+    height: 680,
+    alt: 'Ilustracija interaktivnog pregleda sa filterima',
+    altEn: 'Illustration of an interactive view with filters',
   },
   {
     // The one picture on the platform that is drawn edge to edge. Its own
@@ -405,6 +449,7 @@ const entries: AssetEntry[] = [
     width: 640,
     height: 427,
     alt: 'Od mnogo mogućih ishoda, jedan izračunat kao najbolji',
+    altEn: 'Of many possible outcomes, one worked out to be the best',
   },
   {
     code: 'BROJ-N02',
@@ -437,6 +482,7 @@ const entries: AssetEntry[] = [
     width: 520,
     height: 392,
     alt: 'Pisani odgovor na poslovno pitanje sa zaključkom na vrhu',
+    altEn: 'A written answer to a business question, with the conclusion at the top',
   },
   {
     code: 'EKRAN-A01',
@@ -446,7 +492,63 @@ const entries: AssetEntry[] = [
     width: 1200,
     height: 620,
     alt: 'Lekcija Konfirs akademije',
+    altEn: 'A lesson in Konfirs Akademija',
     note: 'Ekran lekcije',
+  },
+  {
+    code: 'SLIKA-O01',
+    status: 'delivered',
+    kind: 'photo',
+    site: 'www',
+    file: '/media/www/slika-o01_www_konfirs-jelka.webp',
+    shortOnPhone: true,
+    width: 324,
+    height: 560,
+    alt: '',
+  },
+  {
+    code: 'SLIKA-O02',
+    status: 'delivered',
+    kind: 'photo',
+    site: 'www',
+    file: '/media/www/slika-o02_www_prva-kancelarija.webp',
+    width: 480,
+    height: 520,
+    alt: 'Zgrada u kojoj je bila prva kancelarija Konfirsa',
+    altEn: 'The building of the first Konfirs office',
+  },
+  {
+    code: 'SLIKA-O03',
+    status: 'delivered',
+    kind: 'photo',
+    site: 'www',
+    file: '/media/www/slika-o03_www_prvi-dan.webp',
+    width: 480,
+    height: 643,
+    alt: 'Veljko Stanojević za radnim stolom, prvog dana',
+    altEn: 'Veljko Stanojević at his desk on the first day',
+  },
+  {
+    code: 'SLIKA-O04',
+    status: 'delivered',
+    kind: 'photo',
+    site: 'www',
+    file: '/media/www/slika-o04_www_ljiljana-u-staroj-kancelariji.webp',
+    width: 480,
+    height: 630,
+    alt: 'Ljiljana Odžić radi u staroj kancelariji',
+    altEn: 'Ljiljana Odžić at work in the old office',
+  },
+  {
+    code: 'SLIKA-O05',
+    status: 'delivered',
+    kind: 'photo',
+    site: 'www',
+    file: '/media/www/slika-o05_www_ljiljana-i-smilja-u-novoj-kancelariji.webp',
+    width: 480,
+    height: 537,
+    alt: 'Ljiljana Odžić i Smilja Orlović rade u novoj kancelariji',
+    altEn: 'Ljiljana Odžić and Smilja Orlović at work in the new office',
   },
   {
     code: 'TIM-01',
@@ -491,6 +593,42 @@ export const ASSETS: Record<string, AssetEntry> = Object.fromEntries(
 );
 
 export const ASSET_CODES = entries.map((entry) => entry.code);
+
+/** The three versions of the site, as a picture knows them. */
+export type PictureVersion = 'lat' | 'cir' | 'en';
+
+export function pictureVersion(locale: string, script: string): PictureVersion {
+  if (locale === 'en') return 'en';
+  return script === 'cir' ? 'cir' : 'lat';
+}
+
+/**
+ * The same file in another version. The mark stands before `_poster`, before
+ * `_2x`, or before the extension: `x_2x.png` is `x_cir_2x.png` in Cyrillic.
+ */
+export function versioned(file: string, version: PictureVersion): string {
+  if (version === 'lat') return file;
+  return file.replace(/(_poster|_2x)?(\.[a-z0-9]+)$/, `_${version}$1$2`);
+}
+
+/** An entry with the files of one version, or the Latin ones where it has none. */
+export function inVersion(entry: AssetEntry, version: PictureVersion): AssetEntry {
+  if (version === 'lat' || !entry.versions?.includes(version)) return entry;
+  return {
+    ...entry,
+    ...(entry.file ? { file: versioned(entry.file, version) } : {}),
+    ...(entry.fallbackFile ? { fallbackFile: versioned(entry.fallbackFile, version) } : {}),
+    ...(entry.film
+      ? {
+          film: {
+            ...entry.film,
+            webm: versioned(entry.film.webm, version),
+            mp4: versioned(entry.film.mp4, version),
+          },
+        }
+      : {}),
+  };
+}
 
 export function asset(code: string): AssetEntry {
   const entry = ASSETS[code];

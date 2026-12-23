@@ -1931,5 +1931,13 @@
   "clip": {
     "pause": "Zaustavi snimak",
     "play": "Pusti snimak"
-  }
+  },
+  "liroHero": {
+    "payroll": "Plate spremne za potvrdu",
+    "payrollNote": "Decembar · 4 zaposlena",
+    "payment": "Plaćanje poslato banci",
+    "paymentNote": "3 naloga · 63.840,00 RSD"
+  },
+  "illustration": "Ilustracija",
+  "balanceAlt": "Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom"
 }

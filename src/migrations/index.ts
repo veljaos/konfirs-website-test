@@ -23,6 +23,7 @@ import * as migration_20261219_130155_text_and_price_history from './20261219_13
 import * as migration_20261219_130200_copy_rounds_five_to_seven from './20261219_130200_copy_rounds_five_to_seven';
 import * as migration_20261219_130210_copy_round_seven_c from './20261219_130210_copy_round_seven_c';
 import * as migration_20261222_170000_copy_round_ten from './20261222_170000_copy_round_ten';
+import * as migration_20261223_011959_round_eleven_pictures from './20261223_011959_round_eleven_pictures';
 
 export const migrations = [
   {
@@ -149,5 +150,10 @@ export const migrations = [
     up: migration_20261222_170000_copy_round_ten.up,
     down: migration_20261222_170000_copy_round_ten.down,
     name: '20261222_170000_copy_round_ten',
+  },
+  {
+    up: migration_20261223_011959_round_eleven_pictures.up,
+    down: migration_20261223_011959_round_eleven_pictures.down,
+    name: '20261223_011959_round_eleven_pictures'
   },
 ];

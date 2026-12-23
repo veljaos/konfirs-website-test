@@ -121,3 +121,18 @@ describe('rich message tags', () => {
     expect(latinToCyrillic('<cta-2>Javite se</cta-2>')).toBe('<cta-2>Јавите се</cta-2>');
   });
 });
+
+describe('what a Cyrillic page must not convert', () => {
+  it('leaves the marks the code reads after the conversion', () => {
+    expect(latinToCyrillic('[DEMO] Demo je gotova firma')).toBe('[DEMO] Демо је готова фирма');
+    expect(latinToCyrillic('[PLACEHOLDER] rok')).toBe('[PLACEHOLDER] рок');
+    expect(latinToCyrillic('Rok je [PROVERITI: 60 dana].')).toContain('[PROVERITI');
+  });
+
+  it('keeps a foreign name in Latin in every case, with its ending in Cyrillic', () => {
+    expect(latinToCyrillic('U Metabaseu, iz Excela, pod Windowsom.')).toBe(
+      'У Metabase-у, из Excel-а, под Windows-ом.',
+    );
+    expect(latinToCyrillic('Pišite nam na WhatsApp.')).toBe('Пишите нам на WhatsApp.');
+  });
+});

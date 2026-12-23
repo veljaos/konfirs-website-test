@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
 import { Asset } from './asset';
 import { MonthlyReport } from './monthly-report';
@@ -59,6 +60,7 @@ function FloatCard({
  * fewer words.
  */
 export function LiroHero() {
+  const t = useTranslations('liroHero');
   return (
     <div aria-hidden className="relative mx-auto w-full max-w-[42rem] py-12 sm:py-16">
       <div className="ms-auto w-full sm:w-[80%]">
@@ -76,13 +78,13 @@ export function LiroHero() {
 
       <FloatCard
         className="motion-float-2 absolute top-2 right-[6%] hidden max-w-[15rem] md:flex"
-        title="Plate spremne za potvrdu"
-        note="Decembar · 4 zaposlena"
+        title={t('payroll')}
+        note={t('payrollNote')}
       />
       <FloatCard
         className="motion-float-3 absolute right-[-2%] bottom-6 hidden max-w-[15rem] md:flex"
-        title="Plaćanje poslato banci"
-        note="3 naloga · 63.840,00 RSD"
+        title={t('payment')}
+        note={t('paymentNote')}
       />
     </div>
   );

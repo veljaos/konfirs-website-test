@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Image from 'next/image';
-import { useLocale, useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { cn } from '@/lib/cn';
-import { asset, type AssetEntry } from '@/lib/assets/manifest';
-import { prepareSvg } from '@/lib/assets/svg';
+import { asset, inVersion, type AssetEntry, type PictureVersion } from '@/lib/assets/manifest';
+import { prepareSvg, wordsInVersion } from '@/lib/assets/svg';
+import { requestedVersion } from '@/lib/assets/version';
+import { latinToCyrillic } from '@/lib/i18n/transliterate';
+import { previewing } from '@/lib/payload/queries';
 import { InView } from '@/components/motion/in-view';
 import { LoopVideo } from './loop-video';
 import { PlaceholderFrame } from './placeholder-frame';
@@ -25,19 +28,25 @@ import { CODE_ASSETS } from './code-assets';
  * registered for it in code-assets.tsx, because it is built out of the
  * product's own interface and no file of it would stay true.
  *
- * Anything that has not arrived becomes a frame of the same size.
+ * A picture with words in it has three files, one for each version of the
+ * site, and the reader gets the one that matches the page. A version that
+ * does not exist falls back to the Latin file, never to a frame.
+ *
+ * Anything that has not arrived is a frame of the same size, in the preview
+ * and in development only. A visitor never sees a frame with a code in it.
  */
 
 const cache = new Map<string, string>();
 
-function readSvg(file: string): string {
-  const cached = cache.get(file);
+function readSvg(file: string, version: PictureVersion): string {
+  const key = `${version}:${file}`;
+  const cached = cache.get(key);
   if (cached) return cached;
   const full = path.join(process.cwd(), 'public', file.replace(/^\//, ''));
   // The root element carries its own width and height; the page decides the
   // size. Everything inside keeps the size it was drawn with.
-  const svg = prepareSvg(fs.readFileSync(full, 'utf8'));
-  cache.set(file, svg);
+  const svg = wordsInVersion(prepareSvg(fs.readFileSync(full, 'utf8')), version);
+  cache.set(key, svg);
   return svg;
 }
 
@@ -62,7 +71,7 @@ export function pictureOf(value: unknown): Picture | null {
   return typeof row.url === 'string' && row.url ? (row as Picture) : null;
 }
 
-export function Asset({
+export async function Asset({
   code,
   media,
   className,
@@ -84,9 +93,6 @@ export function Asset({
   alt?: string;
   fit?: boolean;
 }) {
-  const locale = useLocale();
-  const t = useTranslations('clip');
-
   // What an editor chose comes first. The manifest code is what the design
   // package delivered, and it stays as the fallback and as the advanced way
   // to put a drawing on a page.
@@ -108,8 +114,9 @@ export function Asset({
     );
   }
 
-  const entry = asset(code);
-  const label = alt ?? (locale === 'en' ? (entry.altEn ?? entry.alt) : entry.alt);
+  const version = await requestedVersion();
+  const entry = inVersion(asset(code), version);
+  const label = alt ?? altIn(entry, version);
 
   const drawn = entry.kind === 'code' ? CODE_ASSETS[entry.code] : undefined;
   if (drawn) {
@@ -118,6 +125,7 @@ export function Asset({
   }
 
   if (entry.status !== 'delivered' || !entry.file) {
+    if (process.env.NODE_ENV === 'production' && !(await previewing())) return null;
     return (
       <PlaceholderFrame
         code={entry.code}
@@ -131,7 +139,9 @@ export function Asset({
   }
 
   if (entry.kind === 'drawing') {
-    return <Drawing entry={entry} label={label} className={className} fit={fit} />;
+    return (
+      <Drawing entry={entry} label={label} version={version} className={className} fit={fit} />
+    );
   }
 
   // A picture that carries its own background is served as it was made: one
@@ -181,7 +191,11 @@ export function Asset({
       height={entry.height}
       priority={priority}
       sizes={`(max-width: ${entry.width}px) 100vw, ${entry.width}px`}
-      className={cn(fit ? 'h-auto max-h-full w-auto' : 'h-auto w-full', className)}
+      className={cn(
+        fit ? 'h-auto max-h-full w-auto' : 'h-auto w-full',
+        entry.shortOnPhone && 'max-md:mx-auto max-md:h-80 max-md:w-auto',
+        className,
+      )}
       style={{ maxWidth: fit ? `min(${entry.width}px, 100%)` : entry.width }}
     />
   );
@@ -193,6 +207,7 @@ export function Asset({
     );
   }
   if (!entry.film || fit) return picture;
+  const t = await getTranslations('clip');
   return (
     <LoopVideo {...entry.film} labels={{ pause: t('pause'), play: t('play') }}>
       {picture}
@@ -200,18 +215,26 @@ export function Asset({
   );
 }
 
+/** The alt text of an entry in one version of the site. */
+export function altIn(entry: AssetEntry, version: PictureVersion): string {
+  if (version === 'en') return entry.altEn ?? entry.alt;
+  return version === 'cir' ? latinToCyrillic(entry.alt) : entry.alt;
+}
+
 function Drawing({
   entry,
   label,
+  version,
   className,
   fit = false,
 }: {
   entry: AssetEntry;
   label: string;
+  version: PictureVersion;
   className?: string;
   fit?: boolean;
 }) {
-  const svg = readSvg(entry.file!);
+  const svg = readSvg(entry.file!, version);
   return (
     <InView
       as="figure"

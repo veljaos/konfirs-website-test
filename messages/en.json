@@ -1931,5 +1931,13 @@
   "clip": {
     "pause": "Pause the clip",
     "play": "Play the clip"
-  }
+  },
+  "liroHero": {
+    "payroll": "Payroll ready to confirm",
+    "payrollNote": "December · 4 employees",
+    "payment": "Payment sent to the bank",
+    "paymentNote": "3 orders · RSD 63,840.00"
+  },
+  "illustration": "Illustration",
+  "balanceAlt": "A supplier invoice from Liro Business Apps lands on the trial balance, with a green check mark"
 }

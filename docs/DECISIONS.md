@@ -2216,3 +2216,28 @@ light section and the Liro pages are dark.
 
 **A row of cards with no pictures leaves no room for them.** "Kako izgleda
 mesec" drew four empty grey fields above four titles.
+
+## Round 11
+
+**A picture with words in it has three files, and one rule names them.** The
+manifest says which versions exist (`versions: ['cir', 'en']`) and the file
+name follows from it, so nobody lists forty addresses. A missing version
+falls back to the Latin file. Words inside an inlined drawing are text, so
+they are converted or looked up on the server and need no file at all; four
+lines that ran over in Cyrillic are fitted in `src/lib/assets/svg.ts`.
+
+**An editor's picture has its versions beside it in the library**, not on
+every block that uses it. The two fields are on the picture, so a picture
+used on five pages is versioned once, and `applyScript` swaps it in.
+
+**A frame with a code in it is for the preview only.** The public site draws
+nothing where a picture has not arrived. FOTO-04 is gone from the manifest.
+
+**Our marks survive the switch to Cyrillic.** `[DEMO]` was converted with the
+page, so nobody recognised it, and the sentence it was hiding stood on the
+Cyrillic home page of Liro Business Apps. Anything that starts with a square
+bracket and capitals now stays as it is written, and the crawl looks for the
+marks in both scripts.
+
+**A foreign name keeps its spelling in every case.** `u Metabaseu` is
+`у Metabase-у` in Cyrillic, with the hyphen the orthography asks for.

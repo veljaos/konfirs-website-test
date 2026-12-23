@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { asset, inVersion } from '@/lib/assets/manifest';
+import { requestedVersion } from '@/lib/assets/version';
 
 /**
  * HERO-01: the trial balance, the Liro Business Apps card that lands on it,
@@ -53,9 +55,9 @@ export const CARD = { x: 560, y: 310, width: 395, height: 382 } as const;
 /** Where the line leaves the card. */
 export const LINE_START = { x: CARD.x + 6, y: CARD.y + 106 } as const;
 
-export function BalanceHero({
-  sheet = '/media/www/hero-01_www_bruto-bilans.svg',
-  card = '/media/www/ekran-w01_www_red-fakture_2x.png',
+export async function BalanceHero({
+  sheet,
+  card,
   alt,
 }: {
   /** Layer 1, replaceable in the admin. */
@@ -65,6 +67,10 @@ export function BalanceHero({
   /** Empty marks the composition as decoration. */
   alt?: string;
 }) {
+  const version = await requestedVersion();
+  const sheetFile = sheet ?? inVersion(asset('HERO-01'), version).file;
+  const cardFile = card ?? inVersion(asset('EKRAN-W01'), version).file;
+
   // The line leaves the card's left edge and curves back to the badge.
   const start = LINE_START;
   const path = `M ${String(start.x)} ${String(start.y)} C ${String(start.x - 70)} ${String(
@@ -79,7 +85,7 @@ export function BalanceHero({
       focusable="false"
     >
       <image
-        href={sheet}
+        href={sheetFile}
         x={SHEET.x}
         y={SHEET.y}
         width={SHEET.width}
@@ -89,7 +95,7 @@ export function BalanceHero({
       />
 
       <image
-        href={card}
+        href={cardFile}
         x={CARD.x}
         y={CARD.y}
         width={CARD.width}

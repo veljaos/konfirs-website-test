@@ -56,5 +56,27 @@ export const Media: CollectionConfig = {
       admin: { description: 'Šta je na slici, za čitaoca koji je ne vidi.' },
     },
     { name: 'credit', type: 'text' },
+    {
+      // Only a picture with words in it needs these. Where they are empty,
+      // the picture itself is shown in all three versions of the site.
+      name: 'cyrillicVersion',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Slika za ćirilicu',
+      admin: {
+        description:
+          'Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na ćirilici. Prazno znači da se prikazuje ova slika.',
+      },
+    },
+    {
+      name: 'englishVersion',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Slika za engleski',
+      admin: {
+        description:
+          'Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na engleskom. Prazno znači da se prikazuje ova slika.',
+      },
+    },
   ],
 };

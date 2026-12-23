@@ -163,8 +163,31 @@ function isMachineValue(value: unknown): boolean {
 }
 
 export function applyScript<T>(value: T, locale: Locale, script: Script): T {
-  if (!scriptApplies(locale, script)) return value;
-  return convert(value) as T;
+  const cyrillic = scriptApplies(locale, script);
+  const pictured =
+    cyrillic || locale === 'en'
+      ? withPictures(value, cyrillic ? 'cyrillicVersion' : 'englishVersion')
+      : value;
+  return (cyrillic ? convert(pictured) : pictured) as T;
+}
+
+/**
+ * Pictures with words in them can have a file for each version of the site,
+ * chosen in the library beside the picture itself. Where the right one is
+ * there it takes the picture's place, here rather than in every section, and
+ * keeps the first one's alt text.
+ */
+function withPictures(value: unknown, field: 'cyrillicVersion' | 'englishVersion'): unknown {
+  if (Array.isArray(value)) return value.map((item) => withPictures(item, field));
+  if (!value || typeof value !== 'object' || value instanceof Date) return value;
+  const record = value as Record<string, unknown>;
+  const other = record[field] as Record<string, unknown> | null | undefined;
+  if (typeof record.url === 'string' && other && typeof other === 'object' && other.url) {
+    return { ...other, id: record.id, alt: record.alt, credit: record.credit };
+  }
+  return Object.fromEntries(
+    Object.entries(record).map(([key, item]) => [key, withPictures(item, field)]),
+  );
 }
 
 function convert(value: unknown): unknown {

@@ -1,6 +1,8 @@
 import * as React from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
+import { asset } from '@/lib/assets/manifest';
 import { cn } from '@/lib/cn';
 import { Asset, type Picture } from '@/components/media/asset';
 import { InView } from '@/components/motion/in-view';
@@ -11,6 +13,8 @@ import { Section, SectionHeading } from './section';
 export interface ReportCard {
   key: string;
   asset?: string | null;
+  /** A picture chosen in the admin, which wins over the code. */
+  picture?: Picture | null;
   title: string;
   text?: string | null;
   forWhom?: string | null;
@@ -25,6 +29,10 @@ export interface ReportCard {
  * is empty no button is rendered, because the demos come after Liro Core and
  * a button that goes nowhere is worse than no button at all.
  */
+/** A drawing standing in for a screen that is not there yet says so. */
+const illustrated = (card: ReportCard) =>
+  !card.picture && !!card.asset && asset(card.asset).illustration === true;
+
 export function ReportExample({
   eyebrow,
   heading,
@@ -46,6 +54,7 @@ export function ReportExample({
   level?: 1 | 2;
   anchor?: string | null;
 }) {
+  const t = useTranslations();
   // A card sits one step under the section's own heading, so a hero section
   // (whose heading is the page's h1) gives its cards h2 and an ordinary
   // section gives them h3. Skipping a level is the one accessibility fault
@@ -82,10 +91,17 @@ export function ReportExample({
                 whatever shape the two pictures turn out to be, and nothing
                 moves when a frame is replaced by the real screen.
               */}
-              {card.asset ? (
-                <div className="bg-surface-sunken flex h-[260px] items-center justify-center overflow-hidden p-6">
-                  <Asset code={card.asset} alt="" fit />
-                </div>
+              {card.asset || card.picture ? (
+                <figure className="bg-surface-sunken m-0 flex h-[260px] flex-col items-center justify-center gap-2 overflow-hidden p-6">
+                  <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+                    <Asset code={card.asset ?? ''} media={card.picture} alt="" fit />
+                  </div>
+                  {illustrated(card) ? (
+                    <figcaption className="text-caption text-ink-muted">
+                      {t('illustration')}
+                    </figcaption>
+                  ) : null}
+                </figure>
               ) : null}
               <div className="flex flex-1 flex-col gap-3 p-8">
                 <CardHeading className="text-h3 text-ink font-semibold">{card.title}</CardHeading>
