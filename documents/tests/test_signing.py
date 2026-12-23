@@ -504,5 +504,9 @@ class TestADocumentTimeStamp:
         pdf, folder = stamped
         monkeypatch.setattr(signing, "TRUST", folder)
         verdict = signing.validate(pdf)
-        assert not re.search(r"\d{13,}", json.dumps(verdict, ensure_ascii=False))
+        said = json.dumps(verdict, ensure_ascii=False)
+        assert "0101990710123" not in said
+        # Not inside a fingerprint: sixty-four random hexadecimal signs have
+        # thirteen digits in a row about once in fifteen runs.
+        assert not re.search(r"(?<![0-9A-Fa-f])\d{13,}(?![0-9A-Fa-f])", said)
         assert verdict["signer"]["name"] == "ПЕТАР ПЕТРОВИЋ"
