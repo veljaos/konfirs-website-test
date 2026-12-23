@@ -14,7 +14,82 @@ export interface Outcome {
   notes: string[];
   /** What stands there now. Differs from `wish.current` when somebody changed it. */
   found: string | null;
+  /** The round of ours that changed the text after the export. */
+  round?: number;
 }
+
+/** A text we changed ourselves after the export went out, and in which round. */
+export interface Rewritten {
+  round: number;
+  collection: string;
+  /** Empty where the field is one for every language. */
+  locale: string | null;
+  old: string;
+  new: string;
+}
+
+/** A field a round took away, or whose texts it put in another order. */
+export interface Reshaped {
+  round: number;
+  collection: string;
+  locale: string | null;
+  path: RegExp;
+}
+
+/** Everything of ours that happened to the texts after an export. */
+export interface OurChanges {
+  texts: Rewritten[];
+  places: Reshaped[];
+}
+
+const NO_CHANGES: OurChanges = { texts: [], places: [] };
+
+/**
+ * Where the section went, when another one was put in front of it.
+ *
+ * The path of a field counts the sections, so one new section moves all that
+ * follow. With exactly one of its kind on the page there is no doubt which
+ * it was, and the text itself is still compared before anything is written.
+ */
+function followed(path: string, paths: Iterable<string>): string {
+  const [, , type] = /^blocks\[(\d+):(\w+)\]/.exec(path) ?? [];
+  if (!type) return path;
+  const places = new Set<string>();
+  for (const one of paths) {
+    const [head, , kind] = /^blocks\[(\d+):(\w+)\]/.exec(one) ?? [];
+    if (head && kind === type) places.add(head);
+  }
+  const [only] = places;
+  return only && places.size === 1 ? path.replace(/^blocks\[\d+:\w+\]/, only) : path;
+}
+
+/**
+ * The round that changed this text, if it was one of ours.
+ *
+ * A refused row reads the same whether an editor or a round changed the
+ * text, and they ask for different things: one is a question for the
+ * editor, the other a row to be written again over our own correction.
+ */
+function roundOf(wish: Wish, found: string, ours: OurChanges): number | null {
+  const was = tidy(wish.current);
+  const is = tidy(found);
+  const hit = ours.texts.find(
+    (one) =>
+      one.collection === wish.collection &&
+      (one.locale === null || one.locale === localeOf(wish)) &&
+      was.includes(tidy(one.old)) &&
+      is.includes(tidy(one.new)),
+  );
+  return hit?.round ?? placeOfOurs(wish, ours);
+}
+
+const placeOfOurs = (wish: Wish, ours: OurChanges): number | null =>
+  ours.places.find(
+    (one) =>
+      one.collection === wish.collection &&
+      (one.locale === null || one.locale === localeOf(wish)) &&
+      one.path.test(wish.path),
+  )?.round ?? null;
 
 const localeOf = (wish: Wish): Locale => wish.locale ?? DEFAULT_LOCALE;
 const groupOf = (wish: Wish) => `${wish.collection}#${String(wish.id)}#${localeOf(wish)}`;
@@ -38,10 +113,19 @@ function asKept(wish: Wish, kind: string): string {
  * the real one go through the same lines, so what the first prints is what
  * the second does.
  */
-export function fill(collection: string, fields: FieldLike[], doc: Doc, wishes: Wish[]): Outcome[] {
+export function fill(
+  collection: string,
+  fields: FieldLike[],
+  doc: Doc,
+  wishes: Wish[],
+  ours: OurChanges = NO_CHANGES,
+): Outcome[] {
   const leaves = new Map(leavesOf(collection, fields, doc).map((leaf) => [leaf.path, leaf]));
 
-  return wishes.map((wish) => {
+  return wishes.map((asked) => {
+    const wish = leaves.has(asked.path)
+      ? asked
+      : { ...asked, path: followed(asked.path, leaves.keys()) };
     const leaf = leaves.get(wish.path);
     const refused = (note: string): Outcome => ({
       wish,
@@ -50,14 +134,22 @@ export function fill(collection: string, fields: FieldLike[], doc: Doc, wishes: 
       found: leaf ? leaf.text : null,
     });
 
-    if (!leaf) return refused('ovog polja više nema: sekcija je obrisana ili premeštena');
+    if (!leaf) {
+      const round = placeOfOurs(wish, ours);
+      return round === null
+        ? refused('ovog polja više nema: sekcija je obrisana ili premeštena')
+        : { ...refused(`ovo polje je ukinuto u rundi ${String(round)}, posle izvoza`), round };
+    }
     if (leaf.locked) return refused(`samo za čitanje: ${leaf.locked}`);
     if (tidy(leaf.text) !== wish.current) {
       // The same file imported twice, or somebody typed the same thing.
       if (tidy(leaf.text) === asKept(wish, leaf.kind)) {
         return { wish, state: 'same', notes: [], found: leaf.text };
       }
-      return refused('tekst je promenjen posle izvoza');
+      const round = roundOf(wish, leaf.text, ours);
+      return round === null
+        ? refused('tekst je promenjen posle izvoza')
+        : { ...refused(`tekst je promenjen u rundi ${String(round)}, posle izvoza`), round };
     }
     if (asKept(wish, leaf.kind) === wish.current)
       return { wish, state: 'same', notes: [], found: leaf.text };
@@ -123,7 +215,7 @@ function settle(wishes: Wish[]): { clear: Wish[]; clash: Outcome[] } {
 export async function importWishes(
   payload: Payload,
   wishes: Wish[],
-  options: { dryRun: boolean },
+  options: { dryRun: boolean; ours?: OurChanges },
 ): Promise<Outcome[]> {
   const { clear, clash } = settle(wishes);
   const outcomes = [...clash];
@@ -160,7 +252,7 @@ export async function importWishes(
       );
       continue;
     }
-    const done = fill(collection, fieldsOf(payload, collection), doc, list);
+    const done = fill(collection, fieldsOf(payload, collection), doc, list, options.ours);
     const ready = done.filter((one) => one.state === 'ready');
     if (ready.length && !options.dryRun) {
       try {

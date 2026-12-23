@@ -3,7 +3,7 @@ import { importWishes } from '../../src/lib/content-sheet/apply';
 import { gatherRows, type SheetRow } from '../../src/lib/content-sheet/rows';
 import { tidy, type Wish } from '../../src/lib/content-sheet/workbook';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '../../src/lib/i18n/locales';
-import { isUnread } from '../../src/lib/blocks/placeholders';
+import { hasPlaceholder, isUnread } from '../../src/lib/blocks/placeholders';
 import type { SiteKey } from '../../src/lib/site';
 import { LJILJANA } from '../../src/lib/people';
 import { ABOUT_HISTORY } from '../seed/pages/www';
@@ -90,6 +90,7 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   );
   await linkEmploymentDocuments(payload);
   await calculatorLinks(payload);
+  await emptyPages(payload);
 
   const wishes: Wish[] = [];
   let same = 0;
@@ -361,5 +362,52 @@ async function calculatorLinks(payload: Payload): Promise<void> {
       context: { skipRevalidate: true },
     });
     console.log(`  ispravljene veze ka kalkulatorima: ${String(changed)} na strani ${page.slug}`);
+  }
+}
+
+/**
+ * Two pages that announce something which is not there yet.
+ *
+ * The case studies page listed none, and the sample reports page has no
+ * reports. Both go back to a draft, and with them every link in the menus,
+ * the sitemap and the search. A page that got its content in the meantime
+ * is left alone.
+ */
+async function emptyPages(payload: Payload): Promise<void> {
+  const { docs: studies } = await payload.find({
+    collection: 'caseStudies',
+    where: { and: [{ site: { equals: 'intelligence' } }, { _status: { equals: 'published' } }] },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  });
+  // The seeded sample is published in the admin and hidden from everybody.
+  const real = studies.filter((one) => !hasPlaceholder(one));
+  const { docs } = await payload.find({
+    collection: 'pages',
+    where: {
+      and: [
+        { _status: { equals: 'published' } },
+        {
+          or: [
+            { and: [{ site: { equals: 'intelligence' } }, { slug: { equals: 'studije' } }] },
+            { and: [{ site: { equals: 'insights' } }, { slug: { equals: 'primeri-izvestaja' } }] },
+          ],
+        },
+      ],
+    },
+    depth: 0,
+    overrideAccess: true,
+  });
+  for (const page of docs) {
+    if (page.slug === 'studije' ? real.length > 0 : !hasPlaceholder(page.blocks)) continue;
+    await payload.update({
+      collection: 'pages',
+      id: page.id,
+      data: { _status: 'draft', holdUntilWritten: true } as never,
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+    console.log(`  vraćena u nacrt, nema šta da pokaže: /${page.slug}`);
   }
 }

@@ -554,7 +554,9 @@ test('a flagged attempt waits for a person, and nothing fails by itself', async 
     .poll(
       async () => {
         if (await accept.isVisible().catch(() => false)) {
-          await accept.click().catch(() => undefined);
+          // Bounded: once the decision is in, the button is gone, and an open
+          // click would wait for it until the whole poll runs out.
+          await accept.click({ timeout: 2_000 }).catch(() => undefined);
         }
         const row = await findOne<Attempt>(
           page,

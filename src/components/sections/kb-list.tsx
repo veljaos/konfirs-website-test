@@ -10,6 +10,7 @@ export interface KbEntry {
   id: string | number;
   title: string;
   slug: string;
+  /** Empty while nobody has confirmed the act; the date goes with it. */
   source: string;
   date: string;
   summary: string;
@@ -43,11 +44,13 @@ export function KbList({ eyebrow, heading, intro, entries, locale, labels, ancho
             key={entry.id}
             className="border-border bg-surface flex flex-col rounded-[var(--radius)] depth-rest depth-hover border p-5 transition-shadow"
           >
-            <p className="text-ink-body flex flex-wrap items-center gap-2 text-xs">
-              <span>{formatDate(entry.date, locale)}</span>
-              <span>·</span>
-              <span>{entry.source}</span>
-            </p>
+            {entry.source ? (
+              <p className="text-ink-body flex flex-wrap items-center gap-2 text-xs">
+                <span>{formatDate(entry.date, locale)}</span>
+                <span>·</span>
+                <span>{entry.source}</span>
+              </p>
+            ) : null}
             <CardTitle level={heading ? 3 : 2} className="mt-2 text-lg">
               <a
                 href={localePath(`/baza-znanja/${entry.slug}`, locale)}

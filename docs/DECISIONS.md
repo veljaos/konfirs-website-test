@@ -2397,3 +2397,26 @@ objave` and somebody who knows the law has to read it before it is published.
 - Found on the way: no calculator had ever been in the sitemap; two cards on Konsalting led to
   calculators that do not exist; the questions about the company stayed in Latin on a Cyrillic
   page; dates in generated documents were `5.1.2027.` and are `05.01.2027.` now.
+
+### The spreadsheet after this round (section 12)
+
+- **A refused row says whose change it was.** The rows this round changed are listed first, with the
+  round, the old text and the new one, and counted on their own. On the round-ten export with every
+  row filled in, 116 rows of 4,037 are refused for it: 104 changed texts and 12 fields that are gone.
+- **A section that only moved is followed**, when it is the one of its kind on the page. The text is
+  still compared before anything is written. Before, one new section above it refused all its rows.
+- **`DATA-NEEDED.md` is one list again**, "Pre otvaranja". What ten rounds of notes had answered
+  or overtaken is out of it.
+
+### Nothing empty in front of a visitor (section 12)
+
+- **Two pages went back to drafts**: `/studije` on Intelligence, which listed no study, and
+  `/primeri-izvestaja` on Insights, which had no report. The menus, footers, sitemap and search
+  follow the page's state by themselves, so no link leads to either. The migration leaves a page
+  alone once it has something to show.
+- **Unwritten paragraphs are dropped where text is drawn, not where it is fetched.** An article
+  and the Baza znanja printed `[PLACEHOLDER]` to readers, because each caller had to remember the
+  filter and two did not. `Prose` applies it now, takes a heading that lost everything under it
+  along, and the table of contents reads the same text.
+- **An entry of the Baza znanja without a confirmed act shows neither source nor date.** The date
+  was the act's own. The entry stays public, because the search questions count on it.

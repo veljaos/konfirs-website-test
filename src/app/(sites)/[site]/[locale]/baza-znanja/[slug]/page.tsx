@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Download } from 'lucide-react';
@@ -11,12 +12,13 @@ import { Button } from '@/components/ui/button';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { accessVerdict } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
+import { publicRichText, publicText } from '@/lib/blocks/placeholders';
 import { track } from '@/lib/events/track';
 import { formatDate, isoDate } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
-import { docBySlug, listByCollection } from '@/lib/payload/queries';
+import { docBySlug, listByCollection, previewing } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { requireRoute, serves } from '@/lib/routes';
@@ -75,6 +77,12 @@ export default async function KnowledgeBaseEntry({
     sort: '-date',
   });
 
+  // The date is the act's own, so it goes with the act: without a confirmed
+  // source it would be a date of nothing.
+  const preview = await previewing();
+  const source = publicText(String(row.source ?? ''), preview);
+  const body = publicRichText(row.body as SerializedEditorState | null, preview);
+
   const summary = (
     <div>
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-body">
@@ -100,10 +108,12 @@ export default async function KnowledgeBaseEntry({
       <Section spacing="tight">
         <div className="mx-auto w-full max-w-[72ch]">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-body">
-            <span>
-              {t('source')}: {String(row.source ?? '')}
-            </span>
-            {row.date ? (
+            {source ? (
+              <span>
+                {t('source')}: {source}
+              </span>
+            ) : null}
+            {source && row.date ? (
               <time dateTime={isoDate(String(row.date))}>
                 {formatDate(String(row.date), locale)}
               </time>
@@ -126,10 +136,14 @@ export default async function KnowledgeBaseEntry({
           {verdict.allowed ? (
             <>
               {summary}
-              <h2 className="mt-10 text-xl">{t('bodyHeading')}</h2>
-              <div className="mt-4">
-                <Prose content={row.body as never} />
-              </div>
+              {body ? (
+                <>
+                  <h2 className="mt-10 text-xl">{t('bodyHeading')}</h2>
+                  <div className="mt-4">
+                    <Prose content={body} />
+                  </div>
+                </>
+              ) : null}
               {file?.id ? (
                 <p className="mt-8">
                   <Button asChild variant="secondary">

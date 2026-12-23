@@ -256,6 +256,8 @@ export const insightsPages: PageBuilder = () => [
   {
     site: 'insights',
     slug: 'primeri-izvestaja',
+    // Out of sight until the examples themselves are here.
+    hold: true,
     title: 'Primeri izveštaja',
     blocks: [
       heroBand({

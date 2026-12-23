@@ -118,3 +118,45 @@ describe('a fact that is still to be confirmed', () => {
     expect(publicBlock({ intro: text, heading: 'Rokovi' }, false)).toEqual({ heading: 'Rokovi' });
   });
 });
+
+describe('a heading over sentences nobody has written', () => {
+  const h = (tag: string, text: string) => ({
+    type: 'heading',
+    tag,
+    children: [{ type: 'text', text }],
+  });
+  const p = (text: string) => ({ type: 'paragraph', children: [{ type: 'text', text }] });
+  const of = (...children: unknown[]) => ({ root: { type: 'root', children } }) as never;
+  const left = (state: never) =>
+    (publicRichText(state, false)?.root.children ?? []).map(
+      (one) => (one as unknown as { children: { text: string }[] }).children[0]!.text,
+    );
+
+  it('goes with them, and so does the one above it', () => {
+    expect(
+      left(
+        of(
+          p('Uvod'),
+          h('h2', 'Primer'),
+          h('h3', 'Brojevi'),
+          p(mark('primer')),
+          h('h2', 'Kraj'),
+          p('Da'),
+        ),
+      ),
+    ).toEqual(['Uvod', 'Kraj', 'Da']);
+  });
+
+  it('stays while anything under it is written, or when it was bare to begin with', () => {
+    expect(left(of(h('h2', 'Primer'), p('Prvi'), p(mark('drugi'))))).toEqual(['Primer', 'Prvi']);
+    expect(left(of(h('h2', 'Sam'), h('h2', 'Drugi'), p('Da'), p(mark('x'))))).toEqual([
+      'Sam',
+      'Drugi',
+      'Da',
+    ]);
+  });
+
+  it('leaves nothing when nothing was written', () => {
+    expect(publicRichText(of(h('h2', 'Šta kaže'), p(mark('prepis'))), false)).toBeNull();
+  });
+});

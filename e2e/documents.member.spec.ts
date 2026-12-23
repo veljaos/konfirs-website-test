@@ -37,7 +37,14 @@ test('the form warns, asks only what is needed, and shows the paper', async ({ p
 
   // Through the address the admin's preview uses, which turns drafts on.
   const query = 'collection=documents&site=www&locale=sr&slug=putni-nalog';
-  await page.goto(url({ site: 'www', path: `/api/preview?${query}` }));
+  // Asked rather than followed: a production build sends the editor on to the
+  // real konfirs.com, which is right for an editor and nowhere for a test.
+  await page.goto(page_('odluka-o-popisu'));
+  await page.evaluate(
+    async (to) => void (await fetch(to, { redirect: 'manual' })),
+    `/api/preview?${query}&tu=1`,
+  );
+  await page.goto(page_('putni-nalog'));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Putni nalog');
 
   const plate = page.getByLabel(/Registarska oznaka/);

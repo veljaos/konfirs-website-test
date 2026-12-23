@@ -67,7 +67,36 @@ export function publicRichText(
   const children = root.children.filter((node) => !hasPlaceholder(node));
   if (children.length === 0) return null;
   if (children.length === root.children.length) return state;
-  return { ...state, root: { ...state.root, children } } as SerializedEditorState;
+  const kept = withText(children, root.children);
+  if (kept.length === 0) return null;
+  return { ...state, root: { ...state.root, children: kept } } as SerializedEditorState;
+}
+
+const levelOf = (node: unknown): number => {
+  const { type, tag } = (node ?? {}) as { type?: string; tag?: string };
+  return type === 'heading' ? Number((tag ?? 'h2').slice(1)) : 0;
+};
+
+/**
+ * Without the headings whose every sentence was an unwritten one.
+ *
+ * A heading that had nothing under it in the first place is left: that is
+ * how somebody wrote it, and not something this file took away.
+ */
+function withText(children: unknown[], all: unknown[]): unknown[] {
+  const bare = (nodes: unknown[], at: number): boolean => {
+    const level = levelOf(nodes[at]);
+    const next = nodes[at + 1];
+    return next === undefined || (levelOf(next) > 0 && levelOf(next) <= level);
+  };
+  let kept = children;
+  // From the bottom up, so a heading over an emptied subheading goes too.
+  for (let at = children.length - 1; at >= 0; at -= 1) {
+    const node = children[at];
+    if (levelOf(node) === 0 || !bare(kept, kept.indexOf(node))) continue;
+    if (!bare(all, all.indexOf(node))) kept = kept.filter((one) => one !== node);
+  }
+  return kept;
 }
 
 /** Does this look like a Payload rich-text document? */

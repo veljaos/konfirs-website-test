@@ -105,6 +105,39 @@ describe('which fields go out', () => {
 });
 
 describe('putting the new text back', () => {
+  it('says when the text was changed by a round of ours, and not by an editor', () => {
+    const ours = {
+      texts: [{ round: 11, collection: 'pages', locale: 'sr', old: 'e-adresu', new: 'imejl' }],
+      places: [{ round: 11, collection: 'pages', locale: null, path: /^stari$/ }],
+    };
+    const doc = { ...page(), title: 'Na Vaš imejl' };
+    const say = (path: string, current: string) =>
+      fill('pages', FIELDS, doc, [wish(path, current, 'Novo')], ours)[0];
+
+    expect(say('title', 'Na Vašu e-adresu')).toMatchObject({
+      state: 'refused',
+      round: 11,
+      found: 'Na Vaš imejl',
+      notes: ['tekst je promenjen u rundi 11, posle izvoza'],
+    });
+    expect(say('title', 'Nešto treće')).toMatchObject({
+      state: 'refused',
+      notes: ['tekst je promenjen posle izvoza'],
+    });
+    expect(say('title', 'Nešto treće')?.round).toBeUndefined();
+    expect(say('stari', 'x')).toMatchObject({ state: 'refused', round: 11 });
+  });
+
+  it('follows a section another one was put in front of', () => {
+    const doc = page() as { blocks: unknown[] };
+    doc.blocks.unshift({ blockType: 'heroBand' });
+    const [one] = fill('pages', FIELDS, doc as never, [
+      wish('blocks[0:faq].items[0].question', 'Koliko košta?', 'Kolika je taksa?'),
+    ]);
+    expect(one).toMatchObject({ state: 'ready' });
+    expect(one?.wish.path).toBe('blocks[1:faq].items[0].question');
+  });
+
   it('changes the field and nothing around it', () => {
     const doc = page();
     const [one] = fill('pages', FIELDS, doc, [
@@ -129,8 +162,11 @@ describe('putting the new text back', () => {
     expect(one!.state).toBe('same');
   });
 
-  it('refuses a section that is no longer in that place', () => {
-    const doc = { ...page(), blocks: [{ blockType: 'heroBand' }, ...page().blocks] };
+  it('refuses a moved section when the page has two of its kind', () => {
+    const doc = {
+      ...page(),
+      blocks: [{ blockType: 'heroBand' }, ...page().blocks, ...page().blocks],
+    };
     const [one] = fill('pages', FIELDS, doc, [
       wish('blocks[0:faq].heading', 'Česta pitanja', 'Pitanja'),
     ]);

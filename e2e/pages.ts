@@ -34,7 +34,7 @@ export const PUBLIC_PAGES: Address[] = [
   { site: 'www', path: '/ove-strane-nema', status: 404 },
   { site: 'liro', path: '/' },
   { site: 'intelligence', path: '/' },
-  { site: 'intelligence', path: '/studije' },
+  { site: 'intelligence', path: '/metode' },
   { site: 'insights', path: '/' },
   { site: 'insights', path: '/recnik' },
   { site: 'insights', path: '/kako-citati-bilans' },

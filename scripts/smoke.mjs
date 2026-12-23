@@ -90,7 +90,7 @@ const CHECKS = [
   [W, '/pravno/privatnost', 200],
   [L, '/poredjenje/excel', 200],
   [L, '/upit', 200],
-  [I, '/studije', 200],
+  [I, '/studije', 404],
   [I, '/finansijski-direktor', 200],
   [I, '/metode', 200],
   [N, '/kako-citati-bilans', 200],

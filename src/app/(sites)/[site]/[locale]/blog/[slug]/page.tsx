@@ -23,7 +23,8 @@ import { isLocale, type Locale, type Script } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { payloadClient } from '@/lib/payload/client';
-import { docBySlug, listPosts, postBySlug } from '@/lib/payload/queries';
+import { publicRichText } from '@/lib/blocks/placeholders';
+import { docBySlug, listPosts, postBySlug, previewing } from '@/lib/payload/queries';
 import { needsTableOfContents, readingMinutes } from '@/lib/reading-time';
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/json-ld';
 import { serves } from '@/lib/routes';
@@ -113,7 +114,8 @@ export default async function PostOrCategory({
   const categoryRow = asRow(post.category);
   const cover = asRow(post.cover);
   const series = asRow(post.series);
-  const body = post.body as SerializedEditorState | undefined;
+  const body =
+    publicRichText(post.body as SerializedEditorState | undefined, await previewing()) ?? undefined;
   const faq = asArray(post.faq).map((item) => ({
     question: String((item as Row).question ?? ''),
     answer: String((item as Row).answer ?? ''),

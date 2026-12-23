@@ -1369,6 +1369,8 @@ export const intelligencePages: PageBuilder = (refs) => [
   {
     site: 'intelligence',
     slug: 'studije',
+    // Out of sight until the first study is published: a list of nothing.
+    hold: true,
     title: 'Studije',
     blocks: [
       heroBand({

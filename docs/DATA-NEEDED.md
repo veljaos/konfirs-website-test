@@ -1,693 +1,166 @@
-# What is still needed, and from whom
+# Pre otvaranja
 
-The code is finished. Every route answers, the suite is green, and the
-platform deploys. What is left is data: the figures, the names, the files
-and the sentences that only you can supply, because inventing any of them
-would be worse than leaving the gap visible.
+One list of everything that waits on somebody, as it stands after round
+eleven. The code for all of it is finished. Nothing here is invented on the
+site in the meantime: what is missing is either not shown or says so.
 
-This is the whole list as it stands after round ten.
-Everything you answered then is in the repository and out of this file: the
-company details, the brand files, the people and the signatures, the
-promises about response time and cancellation, the Liro demo, the 2027
-public holidays, English, and the fact that Konfirs has no price list.
+Each line says where the answer goes. **Admin** means it is typed there and
+needs no code. What has been answered is out of this file.
 
-Each item says where it goes and what breaks until it arrives. Answer in
-whatever form suits you, and anything that belongs in the admin can be
-typed there directly once the site is up. The reports page in the admin
-(`/admin/izvestaji`) counts what is still seeded, so you can watch this
-list shrink.
+## 1. Must be there before the first visitor
 
----
+| What                                                                                                                             | Whose              | Where it goes                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------- |
+| Domain and DNS: `konfirs.com`, `www`, `liro`, `intelligence`, `insights`, `akademija`, and `konfirs.rs` if it is to redirect     | Veljko             | At the registrar                                                     |
+| The server, 4 GB of memory at least, 8 GB if videos are prepared on it                                                           | Veljko             | `docs/RUNBOOK.md`                                                    |
+| Mail: the Resend key, the From and reply-to addresses, the office address, the verified domains, the ACME address                | Veljko             | `.env` on the server                                                 |
+| Postgres password, Payload secret, `LIRO_FOLIO_API_KEY`, `AKADEMIJA_DOCUMENTS_API_KEY`                                           | Made on the server | `.env` on the server                                                 |
+| Liro Folio: the licence activation token and access to the package                                                               | Veljko             | `.env` on the server. Without it no document and no invoice is drawn |
+| Scan one pro forma QR code with a real banking application. The account, the amount and the reference must fill in by themselves | Veljko             | A sentence back: it does, or a screenshot                            |
+| The bank's name as it should be printed. "Erste Bank a.d. Novi Sad" stands now                                                   | Veljko             | Admin → Naplata i predračun                                          |
+| Code of activity of Konfirs                                                                                                      | Veljko             | Admin → Naplata i predračun                                          |
+| Data retention periods, per kind of data                                                                                         | Veljko             | Admin → Obrada podataka o ličnosti                                   |
 
-## 0. New in round ten
+## 2. Numbers
 
-- **The hold-out questions — BLOCKING for the search in the header.**
-  `fixtures/search-eval-holdout.json` waits for 40 to 60 questions in your
-  own words, written without looking at the keywords or the questions the
-  pages answer. Search in the header and Ctrl+K stay off until the hybrid
-  search finds 85 % of them; the working set already passes its 90 %.
-- **Nine pages wait for your confirmation** and are not on the site until
-  they have it. Each carries `[PROVERITI: …]` where a fact is yours to
-  check, and the admin will not publish it while one stands:
-  `/likvidacija`, `/za-strance`, `/poslovanje-u-srbiji-za-strance`,
+- **Prosečna zarada for October, RZS, due on 25.12.2026.** Admin → Kamata i
+  otpremnina, one new row. Otpremnina is computed from the last three
+  published months, so until then it counts through September.
+- **The reference rate after the meeting of the NBS Executive Board on
+  12.01.2027.** The same screen. The first page of the admin says so from
+  three days before until somebody ticks "Provereno". The bank had not
+  published the other dates of 2027 where they could be found: add them.
+- **Read the two calculators and confirm them**: Zatezna kamata and
+  Otpremnina, one tick each on the same screen. Until then each prints that
+  its figures are not confirmed.
+- **The 2027 tax table.** `docs/2027-PORESKE-VREDNOSTI.md` has every figure
+  with its source and says which do not exist yet. Admin → Vrednosti za
+  kalkulatore, one row per year; "Vrednosti kroz vreme" shows them all side
+  by side. The calculators carry the 2026 values and a warning.
+- **Paušal**: the formula of the decree or an estimate that says it is one
+  (section 3 of the same file), and which activity codes to offer.
+- **One worked example per older calculator** (neto i bruto, paušal, prva
+  godina, prag za PDV, isplati li se): an input and the answer you know is
+  right. They become tests.
+- **The nine criteria of the independence test and the number at which it
+  fails.** Admin → Kalkulatori → Test samostalnosti.
+- **Deadlines per profile.** Admin → Kalendar rokova. What is there is a
+  first state to correct. A deadline that moves gets a closing date and a
+  new row, so last year's calendar stays right.
+- **Five real PIB numbers** for the test of the control digit.
+
+## 3. Texts to read before they are published
+
+All of these are written and none is on the site. The admin refuses to
+publish them while a mark or a note stands.
+
+- **Four documents**, by Veljko or Ljiljana: Ugovor o radu, Rešenje o
+  korišćenju godišnjeg odmora, Putni nalog, Sporazum o prestanku radnog
+  odnosa. Admin → Dokumenti; "Pregled" shows the page with its form. Empty
+  the field "Napomena: tekst još nije potvrđen" and publish.
+- **Nine pages with `[PROVERITI: …]` or empty sections**: `/likvidacija`,
+  `/za-strance`, `/poslovanje-u-srbiji-za-strance`,
   `/osnivanje-doo-za-strane-osnivace`, `/poreski-punomocnik`,
   `/knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu`,
-  `/transferne-cene`, `/dividende-i-porez-po-odbitku` and
-  `/pravno/opsta-pravila-poslovanja`. Correct the sentence, delete the
-  mark, publish. The spreadsheet from `pnpm content:export` lists them all
-  with "da" in the Placeholder column.
-- **Fifteen drafts in the Rečnik.** Read them for the rates they state (PDV
-  20 % and 10 %, dobit 15 %) and for one name: "asignacija" stands as
-  another word for kompenzacija, and in law it is not the same thing.
-- **Pictures still to come**: FOTO-01, EKRAN-L11 and EKRAN-I03 show a frame
-  with their code in it. FOTO-04 is optional; without it the band goes
-  before launch.
-
----
-
-## 1. One check only you can make — BLOCKING for the first payment
-
-The pro forma prints an IPS QR code with your bank account, the amount and
-`Pretplata po predračunu`. Every field is built from your details and the
-code is generated by the same library banks' own tools use, but nobody here
-can scan it with a real banking application.
-
-**Open the admin, make a pro forma, and scan its QR code with your phone.**
-The pro forma is a page and a PDF, drawn by Liro Folio, which checks the IPS
-payload against the National Bank's annex itself; both carry the same code,
-so scanning either settles it. Above 300.000 dinara there is no code at all,
-by the scheme's own rule: the payment details stay printed.
-If the payment form in the bank's application fills itself in with the
-right account, amount and reference, the whole paying half of the platform
-is proven. If it does not, send me the screenshot and it is a short fix.
-
-While it is unscanned, nothing is wrong on the site: the code is drawn and
-the payment details are also printed as text, which is what a payer uses if
-a scan fails.
-
----
-
-## 2. Two sentences of mine to confirm
-
-Both are text I wrote where you had not yet written yours. They are
-public, so they should be in your words.
-
-- **"Vaš klijent je Vaš"** on `liro.konfirs.com/za-knjigovodje/vas-klijent-je-vas`.
-  You sent this text yourself in round two and said you may replace it; it
-  is on the page word for word until you do.
-- **The bank's name**, printed beside the account as **Erste Bank a.d.
-  Novi Sad**. You gave bank code 340 and asked for the name from the code
-  table; the repository has no such table, so I wrote the name out. Confirm
-  the spelling you want on a document that goes to clients.
-
-One file, too:
-
-- **The 2400 px master of BROJ-N01.** The Intelligence hero image is in
-  place and drawn edge to edge, but the file in the repository is the
-  2000 px copy that came through the chat, not the
-  `..._2400.webp` and `.jpg` from the package. Send the package, or drop
-  the two files into `public/media/intelligence/`, and the manifest entry
-  takes one number: `sourceWidth`.
-
----
-
-## 3. Prices that are still open
-
-Konfirs has no price list and no page asks for one. Three prices are
-missing all the same.
-
-- **Liro Business Apps**, three plans, Regular, Pro and Enterprise, plus
-  the add-ons. Every figure reads `[CENA]` on the price list and on the
-  home page. The plans and the add-ons are already named; only the numbers
-  are missing.
-- **Akademija courses** and **the knowledge-base subscription**. Both
-  refuse to be ordered while the price is zero, which is deliberate: a plan
-  with no price cannot be bought by accident.
-
-Goes in **Admin → Commerce → Plans**, one row each.
-
----
-
-## 4. The 2027 tax table — BLOCKING for the calculators
-
-Five calculators read these figures. They carry the 2026 values marked
-unconfirmed, and every calculator prints a warning saying so.
-
-The file has arrived: **`docs/2027-PORESKE-VREDNOSTI.md`**. Every figure in
-it carries its source, and every figure that does not exist yet says so.
-Nothing in the calculators changes until you have confirmed them.
-
-What it found that needs a decision from you, beyond confirming the
-figures: the admin's "Grupe opština" field was built from the decree on
-flat-rate taxation that was replaced in 2020. The decree in force computes
-the base from a formula, not from a table of municipality groups. That field
-is gone, and in its place is a free table of coefficients: a key, a name and
-a number, as many rows as the decree has. The calculator offers exactly what
-is in the table. **The decision is yours**: the file sets out the two ways
-forward in its section 3, the formula or an estimate that says it is one.
-
-They are typed into **Admin → Settings → Calculator parameters**, one row
-per year, each row with the day it starts applying from. Every field says
-which act its figure comes from, so you can check it against the source
-rather than against my memory. A figure that changes in the middle of a
-year is a second row for that year: a calculation for an earlier day reads
-the row that was in force then.
-
-**To read them rather than type them**, open **Admin → Vrednosti kroz
-vreme**: every figure is a line, every period a column, the column in force
-today is marked, and a figure that moved from the period before it is in
-bold. Each line names the act it comes from, and each column says whether
-somebody typed it in and whether it has been confirmed.
-
-What is needed from you:
-
-- **Your confirmation**, figure by figure, of the file when it arrives.
-- **Paušal**: which activity codes you actually want offered. Seven are
-  seeded (62.01, 69.20, 47.91, 96.02, 43.21, 56.10, 85.59).
-- **Worked examples**, one per calculator: an input and the answer you know
-  to be right. These become test fixtures, so a future change that breaks
-  the arithmetic fails loudly instead of quietly.
-  - **Neto↔bruto**: a gross salary and the net it produces
-  - **Paušalni porez**: an activity, a municipality, and the monthly tax
-  - **Troškovi prve godine**: a scenario and the total
-  - **PDV prag**: a turnover pattern and the month registration is due
-  - **Isplati li se**: an income and the answer the comparison should give
-
----
-
-## 5. Your own words, where a placeholder stands in the admin
-
-Each of these renders nothing to a visitor. The placeholder is visible only
-in the admin, and the public page says the same thing in one honest
-sentence until your text arrives.
-
-- **Your biography**, for the author box and for the paragraph on
-  `intelligence.konfirs.com/metode` about who stands behind the methods.
-  Until then the author box prints your name, your title and your
-  membership number, which is already true.
-- **Partner terms and the fee** on `liro.konfirs.com/partner`, and
-  **portfolio handover terms and the fee** on `/predaja-portfelja`. The
-  public pages say the terms are given in writing on request.
-- **Data retention periods**, per kind of data, for the privacy page. The
-  page says today what we keep and why; the table of periods is the part
-  that is missing.
-- **The `/pausal-ili-doo` wording**: the comparison itself is built and
-  computed; the paragraph that frames it is yours.
-
----
-
-## 6. Proof, when there is any
-
-- **Testimonials** and **case studies** are hidden, not drafted. A
-  testimonial appears on the site only when its row is marked as consented,
-  and a case study only when its placeholder note is cleared. Both blocks
-  draw nothing while there is nothing real in them, so this needs no work
-  from me: one client's written permission is enough to make the section
-  appear.
-- **Counters** are gone from `/baza-znanja` and from Intelligence. They
-  come back when there is something real to count.
-
----
-
-## 7. Documents and the knowledge base
-
-- **Six document templates** are generated stubs that say so in their own
-  text: `odluka-o-popisu`, `ugovor-o-delu`,
-  `kontrolna-lista-za-poresku-kontrolu`, and the rest. Send the real files
-  and they replace the stubs.
-- **Knowledge base entries** cite ministry opinions by number and date, and
-  the numbers are placeholders. Two entries are seeded; each needs the
-  exact act, its number, its date, and the passage quoted.
-
----
-
-## 8. The deadline calendar
-
-The 2027 public holidays you sent are in the admin, in **Neradni dani**:
-one row per day. A deadline falling on a Saturday, a Sunday or one of those
-days moves to the next working day, and the calendar says in a note which
-years it can check. 2028 is eleven rows typed into the admin, by you,
-whenever the next list is published.
-
-What is open is **the list of deadlines per profile** (paušalac,
-preduzetnik sa knjigama, d.o.o.): what is due, on what date, and for whom.
-That list is edited in **Admin → Settings → Deadline calendar**, and what is
-seeded there now is a first state to correct rather than a finished list.
-
-Each deadline carries **"važi od"** and **"važi do"**, both of which may be
-left empty, meaning it has always applied and still does. When a deadline
-moves, do not edit it: close the old row on its last day and write a new one
-from the day the new rule starts. The calendar for a year then draws the
-rules that applied in that year, and last year's calendar stays right. Every
-deadline, with its two dates and whether it applies today, is on
-**Admin → Vrednosti kroz vreme**.
-
----
-
-## 9. The right to publish the exchange-rate list
-
-`/srednji-kurs` and its three feeds are built and work. They serve what the
-job has fetched from the National Bank.
-
-**A decision, and not mine to make:** may we republish the bank's list? The
-licence was given in order to read rates, which is not obviously the right
-to hand them to anybody who asks. The page carries a note saying we are
-checking. Ask the bank in writing and send me the answer; if the answer is
-no, the page stays and the three feed addresses come out, which is one
-route folder and one line in `routes.ts`.
-
-The job fetches list 1, the official middle rate, and only that. The code
-already stores lists 2 and 3; say the word and the job asks for all three.
-
----
-
-## 10. The code lists themselves
-
-`/sifarnici` holds one list, the ISO 4217 currency codes, as an example of
-the shape. The lists a bookkeeper actually reaches for are yours to paste
-in: šifre plaćanja, šifre opština, šifarnik delatnosti, and anything else
-you are tired of looking up.
-
-Each one is one document: a name, who publishes it, the day it took effect,
-and the rows pasted into the one text field. Paste straight out of Excel or
-out of the authority's file; the first line has to be the column names and
-the separator is worked out by itself.
-
----
-
-## 11. Five real PIB numbers
-
-Any five publicly listed tax numbers of real companies. They go into a test
-that proves the control-digit check is right. Three are in there now and
-the test says they are unconfirmed; the check is a warning rather than a
-hard rule until you confirm them.
-
----
-
-## 12. The English pages, read once by you
-
-The entry pages exist in English and each is marked **"Draft, for Veljko's
-review."** in the admin: the konfirs.com home, Računovodstvo,
-Administracija, Za strance, the Upitnik, the Liro home with its price list
-and demo page, the Insights home with the trial report, and the
-Intelligence home with Metode, Jedno pitanje and Finansijski direktor.
-
-The Liro home now has an enquiry page in English as well, `/en/enquiry`,
-and the Liro demo page is only reachable once the demo exists.
-
-Nothing breaks while they are unread: they are live, and the language
-dropdown offers English only on a page that has it. But they are my
-English, not yours, and one read-through is worth doing before the site is
-announced.
-
-**One gap, and it is yours to fill or to tell me to fill.** The frame
-around those pages is still Serbian: the navigation labels, the footer
-columns and the header button come out of Admin → Settings, which has an
-English locale nobody has typed into, so an English reader sees "Popunite
-upitnik" above an English page. Either type the English labels in the admin
-(there is a language switch at the top of the settings screen) or say the
-word and I write them, with the same "draft" mark as the pages.
-
----
-
-## 13. Infrastructure — needed to deploy, never in the repository
-
-These go in `.env` on the server, and nowhere else. Do not send them in a
-message if you can avoid it; put them straight on the machine.
-
-- **Domain and DNS**: A records for `konfirs.com`, `www`, `liro`,
-  `intelligence`, `insights`, `akademija`, and `konfirs.rs` if the old
-  domain is to redirect.
-- **The server**: where it is, how it is reached.
-- **Resend**: API key, the `From` address, the reply-to address, and the
-  office address enquiries are copied to.
-- **ACME e-mail** for the certificates.
-- **Postgres password**, **Payload secret** —
-  generated on the machine, not chosen by hand.
-- **Umami**: whether you want it, and if so where it will run.
-- **National Bank of Serbia**: the user name, the password and the licence
-  id for the exchange-rate service (`NBS_USERNAME`, `NBS_PASSWORD`,
-  `NBS_LICENCE_ID`). Until they are there the fetch job writes "waiting" in
-  the log and the currency calculator says no rate is available yet. Both
-  states were tested against the live service.
-- **The public Liro demo**: `NEXT_PUBLIC_LIRO_DEMO_URL`, once the demo
-  exists. While it is empty there is no demo button anywhere and the call
-  to action is a written enquiry.
-- **Liro Folio**: the licence activation token, and access to the
-  repository or the package so the image can be built. The engine is a
-  service of its own in the compose file and draws every generated document
-  and every invoice; without the licence it starts and refuses to render,
-  and the page says the document cannot be made yet. `LIRO_FOLIO_API_KEY` is
-  generated on the machine, not given by anyone.
-- **The document worker**: the Akademija's own container, in `documents/`,
-  with Python, Chrome pinned to the build the designs were drawn with, and
-  the drawing code. `AKADEMIJA_DOCUMENTS_API_KEY` is generated on the
-  machine. `KONFIRS_SIGNATURE_SVG` points at your traced signature, which
-  lives there and nowhere else: without it the documents are drawn with an
-  obviously fake one, on purpose.
-- **The passkeys' domain**: `WEBAUTHN_RP_ID=konfirs.com` and
-  `WEBAUTHN_ORIGINS` listing every host. One passkey then works on all of
-  them; a wrong value there means every passkey is refused.
-- **Mail**: `MAIL_VERIFIED_DOMAINS`, the domains the mail provider has
-  verified for sending. The admin refuses a sender address on any other
-  domain, so a typo cannot stop every e-mail.
-
-**One thing only the running engine can settle.** Each generated document
-carries the engine's own type key. One is mapped — `odluka-o-popisu` is
-`act.decision` — from the engine's catalogue in the source. The rest are to
-be mapped once the service runs and `pnpm folio:types` can be read: the
-keys are not guessed.
-
----
-
-## 14. Konfirs Akademija — what the platform cannot supply itself
-
-The Akademija is built and walks end to end on a seeded database: the
-catalogue, a training, enrolment, the predračun with the IPS code, seats,
-lessons, the player, tests, both documents in three languages, the signing
-queue, the verification page, the Open Badge and both levels of proctoring.
-These are the things that are not code.
-
-**BLOCKING for a watched test**
-
-- **The consent text** a learner reads before a proctored test: what is
-  recorded, why, and who sees it. Admin → Settings → Akademija.
-- **The retention period** for the recordings, in days, beside it. There is
-  no default: a promise about how long something is kept is not ours to
-  invent. While either is empty a proctored test cannot be published, and
-  the gate refuses to start one. The seed puts a `[PLACEHOLDER]` in both so
-  you can see where they go; a placeholder never reaches a learner.
-
-**BLOCKING for the first document anybody is handed**
-
-- **One PDF signed by you in the eUprava cloud**, from the "Dokumenti za
-  potpis" queue. The queue, the ZIP out, the files back and the whole
-  validation are built: the signature has to cover the document, be intact,
-  chain to the Serbian qualified roots, be yours, and sit under the page we
-  drew. All of that is proven here against the sample you sent. What cannot
-  be proven here is that it recognises a document **you** signed from this
-  queue, because the sample is of an older design. Sign one and upload it.
-- **Your qualified certificate's serial number** for Admin → Settings →
-  Akademija, so the server knows which signer to accept. On the sample it
-  reads `CA:RS-6911742366539001`.
-
-**BLOCKING for the first paid training by a private person**
-
-- **The card provider**: which bank or processor, and its keys. The whole
-  card flow is built and tested against a mock, and the card option stays
-  hidden until a provider is configured. Private persons pay by IPS QR in
-  the meantime, exactly as firms do.
-- **The ESIR**: which one, once you decide. Until then the order says a
-  fiscal receipt is needed and you attach it in the admin, which e-mails it
-  to the buyer. Access is granted on payment, so nobody waits.
-
-**Keys that are yours to make or to ask for**
-
-- **`SEF_API_KEY`**, Konfirs's own key for the system of electronic
-  invoices. Until it is set, SEF is never asked: a buyer's invoice is drawn
-  as a PDF and the admin says the SEF branch is unavailable, rather than
-  guessing. Guessing wrong means an invoice nobody receives.
-- **The document number key**, `AKADEMIJA_NUMBER_KEY`: 32 random bytes, made
-  once, kept on the server. It is what makes a document number impossible to
-  guess. Changing it later changes every number issued from then on, so it
-  is made once and never rotated casually.
-- **The badge key**, `AKADEMIJA_BADGE_KEY`: `pnpm badge:key` makes the pair.
-  The public half goes in the DID document the site publishes; the private
-  half signs the badges. Without it a badge is still issued and still
-  downloadable, with no proof on it.
-
-**Your words, where a placeholder stands in the admin**
-
-- **Refunds and withdrawal**: the terms for a training bought by a private
-  person. Nothing is invented; the page says the terms are given in writing
-  on request until your text arrives.
-- **The badge picture**, if you want one of your own per training: square,
-  at least 600 × 600, PNG, uploaded on the training. Until then a badge
-  carries the square crop of the certificate's rosette.
-- **Your LinkedIn company id**, for "Dodajte na LinkedIn". Empty, the link
-  still works and LinkedIn asks the person to pick Konfirs by name.
-
-**Prices**
-
-- **What each training costs.** The two seeded trainings are marked as
-  samples and their price is a placeholder. No training can be ordered
-  without a price.
-
-**Two tests only you can run**
-
-- **Safe Exam Browser on Windows, and on macOS if you have one.** Level 2
-  generates the `.seb` configuration and checks the Config Key and the
-  Browser Exam Key on every request, which is tested here with real and
-  forged keys. Whether SEB's own browser hands the camera to the level 1
-  checks on your machine is a fact about your machine: SEB has no Linux
-  build, so I cannot find out. Start a level 2 exam there once and tell me
-  what the camera did.
-- **A passkey on your own phone.** The whole journey is walked here with
-  Chrome's virtual authenticator, which signs exactly as a real device does,
-  but a fingerprint cannot be scripted. Add one on your phone, sign out, and
-  sign back in with it.
-
-## 15. Two switches only you can turn on
-
-Neither is a decision about the business; both are a key or a setting that
-lives outside this repository.
-
-**The invoice engine in CI.** The three money journeys walk an order from the
-predračun to the final invoice, and every document in them is drawn by **Liro
-Folio**, which is a repository of its own and a private one. The public
-repository's own token cannot read it, so in CI the journeys stand aside and
-say so rather than pass without drawing anything. To turn them on, add a
-token that may read `veljaos/liro-folio` as a repository secret and let the
-workflow check it out and start it. Until then they run on your machine,
-where both repositories are, and that is where I ran them.
-
-**The SEF key.** `SEF_API_KEY` decides whether a buyer registered in the
-system of electronic invoices gets their invoice there instead of as a PDF.
-Until it is set, nothing is guessed: SEF is simply not asked, and the admin
-says so. In CI and on my machine a mock answers in its place
-(`scripts/sef-mock.mjs`), which lets both sides of the rule be walked but
-proves nothing about the real service.
-
----
-
-## What I do when each of these arrives
-
-Most of it is typed into the admin and needs no code at all. These do:
-
-| Your data                  | The change                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------- |
-| 2027 tax table             | typed into the admin; the bundled net in `src/lib/calculators/parameters.ts` follows it         |
-| Calculator worked examples | new test fixtures                                                                               |
-| Five PIB numbers           | the fixture in `src/lib/forms/__tests__/pib.test.ts`, and the control digit becomes a hard rule |
-| 2028 public holidays       | nothing: eleven rows in Admin → Settings → Neradni dani                                         |
-| Deadlines per profile      | nothing: Admin → Settings → Deadline calendar                                                   |
-| A refusal from the bank    | the three feed routes come out of `routes.ts`                                                   |
-| Real document templates    | the files replace the stubs, and `pnpm folio:types` maps the rest                               |
-
----
-
-## 16. What round six added to this list
-
-**The free document limit.** Admin → Podešavanja → Dokumenti: besplatno
-pravljenje. The defaults are one free document without an account, none
-extra with a free one, counted over thirty days, and no subscription
-unlocking the rest. The last of those is the decision: until a plan is named
-there, nobody can buy their way past the limit.
-
-A note on what the limit is, because it is worth knowing before it is
-relied on. It counts three keys: a random value in a cookie, the address the
-request came from, and the account when there is one. None is reliable on
-its own. A whole office shares one address and so does a mobile network, so
-counting by it alone locks out the second person in a building; a cookie is
-cleared by anybody who wants to; and most people making their first document
-have no account. All three together make it a speed bump for somebody being
-careless and nothing at all for somebody being deliberate. That is the most
-an unauthenticated limit can be. Requiring an account for the first document
-would make it real, and that is a decision about how many people turn away
-at the door, which is yours.
-
-**The search's own questions.** Admin → Podešavanja → Pitanja za pretragu.
-Forty are in `fixtures/search-eval.json`; the ones you actually hear belong
-here, and `pnpm search:eval` reads both. The search is measured by whether
-it finds the right thing for a question nobody wrote the article for, and
-that measurement is only as good as the questions in it.
-
-**The embedding worker needs a machine with room.** `embeddings/README.md`
-has the measurements: the model holds about 1.6 GB and peaks near 1.9 GB
-under load, so a server with 4 GB of RAM runs it beside everything else and
-one with 2 GB does not. It is the one new thing to run, it is on the same
-machine as the rest, and no visitor's question leaves Konfirs.
-
-**The search's Serbian stop words** are in
-`src/lib/search/words.ts`. If a word there turns out to be a word somebody
-searches for, it is one line to remove.
-
----
-
-## 17. What round seven added to this list
-
-**The criteria of the independence test, and the number at which it
-fails.** Admin → Kalkulatori → Test samostalnosti. Nine rows are seeded as
-`[PLACEHOLDER]` and the threshold as five of nine. The article and the Baza
-znanja entry that explained the same criteria in prose are gone; this
-calculator is what answers the question now, and until the nine criteria
-are written in your words it answers nothing. They are the text of a rule,
-so they want quoting rather than paraphrasing.
-
-**Who teaches a training.** Admin → Ljudi → Predavači. Your name and
-"ovlašćeni računovođa" are seeded; the two sentences under them are a
-placeholder, and a visitor never reads a placeholder. The photograph stays
-empty unless you upload one yourself: the standing rule has not changed.
-
-**How long signing a Sertifikat takes.** Admin → Podešavanja → Akademija →
-„Kada potpisujemo sertifikat”. Somebody who has just passed an exam reads
-one sentence about what happens next. Empty, they read that it is signed
-and sent by e-mail, with no promise about when. A time belongs there only
-once it is a time you will keep.
-
-**The quick amounts on the calculators.** Admin → Kalkulatori → Brzi
-iznosi. Three figures per calculator are seeded from what people are likely
-to type; they are a guess, and you hear the real ones every week.
-
-**The recommended package on the Liro price list, and its badge.** Admin →
-strana Cenovnik → Cenovnik → „Najčešći izbor”. Pro carries it. If that is
-not the one you want recommended, it is a checkbox.
-
-**The Ctrl+K quick search is built and switched off.** Admin →
-Podešavanja → „Brza pretraga na Ctrl+K”. The search's own measurement is
-hit@3 of 64 %, against a target of 90 %, so the box does not yet deserve a
-shortcut that says it knows the whole site. The switch is one click when
-the measurement says otherwise; §16's questions are what move that number.
-
-**And a note on the measurement itself.** Some of the expected answers in
-`fixtures/search-eval.json` are debatable, and a debatable expectation
-makes the number look worse than the search is. "POPDV" expects the
-currency code list; "Kalkulator plate" expects the salary calculator and
-the search answers with the list of calculators, which is not wrong. Going
-through the forty questions once, and saying what you would want each to
-answer with, is worth more than any amount of tuning.
-
-## 18. What round seven, part two, added to this list
-
-**The large line on each library card.** Admin → Kalkulatori and Admin →
-Dokumenti → „Kratko, krupno”. Two or three words that say what the thing
-answers: "Bruto → neto", "PDV prag". The seven calculators have one each,
-written here; every document has none, and a document whose field is empty
-shows its name instead, which is not wrong, only quieter. It is the first
-thing the eye lands on in a wall of cards, so it is worth your words.
-
-**What each Liro add-on does.** Admin → strana Cenovnik → Cenovnik →
-Dodaci → „Opis”. One sentence an add-on, and five are written here from
-what the modules do. If any of them promises more than the module does,
-that is a promise with your name on it.
-
-**The cover of a post.** Admin → Blog → Naslovna slika. Until a post has
-one, the card and the bento tile draw a cover from the post's category: a
-pattern, the category's own colour, and the category's name set large and
-quiet. It is a drawing rather than a missing picture, and it is not a
-photograph of anybody. A picture you upload replaces it.
-
-**Predaja knjigovodstvene kancelarije.** The page is at
-`/predaja-kancelarije` now and the old address redirects. The terms and
-the fee are still the `[PLACEHOLDER]` from round five, and the public page
-says they are given in writing on request. Everything else on it is
-written: what we take over, what the client gets, what we need from you,
-and five questions.
-
----
-
-## 19. What round seven, part three, added to this list
-
-**The people on O nama.** Admin → strana „O nama” → blok „Tim”. The three
-of you are written in with your titles and what each title means: Veljko
-Stanojević, Ljiljana Odžić and Smilja Orlović. Two things are open. The
-**photographs**: upload one and it appears, and until then the card shows
-two initials in a quiet frame. No stock photograph is ever used and no
-face is generated. And the **two sentences about each person**, which only
-each person can write. Mine say nothing yet.
-
-**The history on O nama.** Admin → strana „O nama” → blok „Istorijat”.
-The years, what happened in each, and two sentences. Nothing is seeded,
-because inventing a company's history is the one thing a placeholder
-cannot stand in for.
-
-**The activity code.** Admin → Podešavanja → Naplata → „Šifra delatnosti”.
-It goes on O nama beside the PIB and the matični broj. Everything else in
-that block is in: Konfirs d.o.o. Beograd, Timočka 22, 11118 Beograd,
-PIB 114457216, matični broj 22026429, Erste 340-0001000152520-11 and
-office@konfirs.com, each with a button that copies it.
-
-**Cenovnik dodatnih usluga.** Admin → Cenovnik usluga, and the groups in
-Grupe u cenovniku. Two groups and four rows are seeded as examples and are
-**not active**, so the page shows nothing yet. Each row has a name, a
-client price, a regular price, a unit, whether it can be done entirely
-online, and an optional longer explanation. An empty price reads "Na upit";
-a "/" reads "nije dostupno". The header note above the table is a
-placeholder: write what the prices include, and whether PDV is in them.
-
-**Opšta pravila poslovanja.** `/pravno/opsta-pravila-poslovanja` exists,
-with its headings, and is **a draft**: the admin refuses to publish it
-while any section is still a placeholder. The cancellation rules are
-written, from round two. The rest is yours: what the rules cover, how a
-contract comes about, how billing works, and the limits of liability.
-
-**Vodič za strance.** `/za-strance`, also a draft and held the same way.
-The institutions and their official addresses are real and written. The
-eight sections are yours, and the rule on that page is stricter than
-anywhere else: nothing may say more than the official source says. When
-you publish it, say so, and the link to it goes on the services page.
-
-**The Rečnik, from now on.** Every term has a definition of two to four
-plain sentences, the other names it is looked for under, where it appears,
-what it is related to, the day it applies from where that matters, and the
-legal basis. A new term is created as a draft, whoever creates it. Three
-terms are seeded as drafts for you to read: **Bilans stanja**, **Završni
-račun** and **PPP-PD**. Publish them and the search finds them; until then
-the eval reports the questions about them as "strana nije objavljena"
-rather than as misses.
-
-**kPDV.** Admin → Programi → kPDV, unpublished, with no files. Two
-sentences about what it does, and what is needed to run it. The form it
-replaces, POPDV, is abolished from 01.01.2027 and is out of the site
-entirely.
-
-**Pitanja na koja odgovara.** Admin → any text → „Pretraga i veze”. The
-keywords are filled in from the synonym list; the questions are not, and
-deliberately. Copying the eval's own questions into the pages they expect
-would make the search score look good and measure nothing. Three questions
-a text, written the way somebody would ask them, is the single cheapest
-thing that improves the search, and only you can write them.
-
-**The search target is still not met, and Ctrl+K stays off.** Hybrid is at
-71.6 % hit@3 against a target of 90 %, lexical alone at 61.5 % against 80 %.
-What is left is mostly vocabulary: a reader asks about "obračun zarade" and
-the page is called "Neto i bruto", asks about "minimalna osnovica" and
-nothing on the site names it. The twenty worst are in the report.
-
----
-
-## 20. What round eight added to this list
-
-Round eight was fixes, so it asks for almost nothing new. Three things.
-
-**Two pages are still drafts, and now their links wait with them.** Opšta
-pravila poslovanja and the Vodič za strance are linked from the footer of
-every host, and while they are unpublished the words stay and the link
-does not. The day you publish either one, its link appears by itself, on
-every page, with nothing to switch on. The same goes for the three Rečnik
-terms: publish them and the terms that point at them start linking again.
-
-**"Politika privatnosti" finds nothing.** The page is called Obrada
-podataka o ličnosti now, and the old words are not on it anywhere, so a
-reader who types them gets the Liro pages. One line in Admin → that page →
-Pretraga i veze → Ključne reči fixes it: `politika privatnosti`,
-`privatnost`, `lični podaci`. It is the clearest example of what that field
-is for, and there are a few dozen more like it.
-
-**The search target is still not met.** Lexical hit@3 is 66.3 % against a
-target of 80 %, hybrid 73.8 % against 90 %. Four steps this round took the
-lexical number from 61.2 % to 66.3 % and the share of questions that find
-nothing at all from 2.0 % to 0.1 %. What is left is mostly vocabulary: a
-reader asks about "obračun zarade" and the calculator is called "Neto i
-bruto"; asks about "web shop" and the page says "trgovina na internetu".
-Three questions per text, written the way somebody would ask them, is the
-one thing that moves it now, and only you can write them. Ctrl+K stays off
-until it is met.
-
----
-
----
-
-## If you want to launch with less
-
-The smallest set that makes the site honest rather than complete:
-
-1. **Scan one pro forma QR code** (§1) — or nobody can pay with confidence.
-2. **The Liro prices** (§3) — or the one price list on the platform reads
-   "Na upit" on every line.
-3. **The 2027 tax table** (§4) — or every calculator carries a warning.
-4. **Your biography** (§5) — one paragraph, and the author box is complete.
-
-Everything else can stay marked as a placeholder and be filled in after
-launch. A page that says a figure is not confirmed is fine. A page that
-quotes a figure nobody confirmed is not.
+  `/transferne-cene`, `/dividende-i-porez-po-odbitku`,
+  `/pravno/opsta-pravila-poslovanja`. Links to them appear by themselves on
+  the day they are published.
+- **Fifteen terms in the Rečnik.** Check the rates they state, and
+  "asignacija", which stands as another name for kompenzacija and in law is
+  not the same thing.
+- **The English pages**, marked "Draft, for Veljko's review." They are live.
+  The seven older calculators have no English of their own yet.
+
+## 4. Texts and files that do not exist yet
+
+Nothing of this shows on the site while it is empty.
+
+- **The filled text table** (`Konfirs-tabela-za-popunjavanje.xlsx`). It
+  comes back through Claude. `pnpm content:import` names every row it
+  refuses because the text changed since the export it was made from.
+- **O nama**: the years, titles and sentences of the history, with pictures
+  (Admin → O nama → Istorijat), and two sentences about each person.
+- **Veljko's biography**, for the author box and for `/metode`.
+- **The WhatsApp Business link**, `https://wa.me/...`. Admin →
+  Podešavanja sajtova. Nothing says WhatsApp until it is in.
+- **Terms and fees**: partners on `liro.konfirs.com/partner`, the handover
+  of an office on `/predaja-kancelarije`, refunds for a training bought by a
+  private person. The pages say the terms are given in writing on request.
+- **The paragraph that frames `/pausal-ili-doo`**, and the wording of "Vaš
+  klijent je Vaš" if it is to change.
+- **Cenovnik dodatnih usluga**: the rows and the note above them. Four
+  examples are seeded and not active.
+- **Testimonials and case studies.** One written permission is enough for
+  the section to appear. The page `/studije` on Intelligence is a draft until
+  then: publish the study, then the page, and the menu links come back.
+- **Sample reports, the Liro manuals, video transcripts, and what kPDV and
+  Liro Bridge need to run.** The page `/primeri-izvestaja` on Insights is a
+  draft and cannot be published while its place for the PDFs is empty.
+- **The installers of kPDV and Liro Bridge.** Admin → Programi: upload the
+  files, turn the state to "Dostupno", and the waiting list is written to.
+- **The real files** of the two templates that are still stubs (ugovor o
+  delu, kontrolna lista).
+- **The act behind the one public entry in the Baza znanja**, PDV na usluge
+  stranom licu: its number, its date and its text. The entry shows its title
+  and summary; who pays the subscription finds no text in it yet.
+- **The code lists** beyond ISO 4217. Admin → Šifarnici, pasted from Excel.
+
+## 5. Prices
+
+- **Liro Business Apps**: Regular, Pro, Enterprise and the add-ons. They
+  read "Na upit".
+- **The trainings and the subscription to the Baza znanja.** Neither can be
+  ordered while its price is zero.
+- **What unlocks unlimited documents.** Admin → Dokumenti: besplatno
+  pravljenje. One free document in thirty days stands now, and no plan that
+  lifts the limit.
+
+## 6. Keys, contracts and other people's answers
+
+- **`SEF_API_KEY`** for the real SEF. Until then an invoice goes out as a
+  PDF and the admin says SEF is not connected.
+- **The card provider** and its keys. The flow is built against a mock and
+  the option is hidden. Private persons pay by IPS QR meanwhile.
+- **The ESIR.** Until then the fiscal receipt is attached by hand.
+- **`NBS_USERNAME`, `NBS_PASSWORD`, `NBS_LICENCE_ID`** for the exchange
+  rates, and the bank's answer whether its list may be republished. If not,
+  the three feeds come out and the page stays.
+- **The Liro demo**: `NEXT_PUBLIC_LIRO_DEMO_URL`. No demo button until then.
+- **The Metabase example** for the reports of Liro Business Apps.
+- **Umami**, if you want it, and where it runs.
+- **`WEBAUTHN_RP_ID=konfirs.com` and `WEBAUTHN_ORIGINS`** with every host,
+  or every passkey is refused.
+- **A token that may read `veljaos/liro-folio`**, as a secret of the public
+  repository. Without it the money journeys stand aside in CI and say so.
+
+## 7. Akademija
+
+- **The consent text and the retention period** for a watched test. A
+  watched test cannot be published while either is empty.
+- **One Sertifikat signed by you in the eUprava cloud** and returned through
+  the queue, and the serial number of your certificate. The sample proves
+  the check; only your own signature proves the queue.
+- **The number key and the badge key**, `AKADEMIJA_NUMBER_KEY` and
+  `AKADEMIJA_BADGE_KEY` (`pnpm badge:key`), made once on the server.
+- **How long signing takes**, if you want to promise it, the badge picture,
+  and the LinkedIn company id. All three may stay empty.
+- **Two tests with your hands**: Safe Exam Browser on Windows, for what it
+  does with the camera, and a passkey on your own phone.
+
+## 8. The search
+
+- **The hold-out questions**, `fixtures/search-eval-holdout.json`. They come
+  through Claude. Search in the header and Ctrl+K stay off until both
+  searches together find 90 % of the working set and 85 % of these.
+- **The topics we do not cover.** Admin → Šta ljudi traže lists what visitors
+  asked and marks what found nothing. Nine topics from the test of
+  23.12.2026. have no page here: paying paušal late, sick leave of an
+  entrepreneur, whether a paušalac must use SEF, accepting and cancelling an
+  e-invoice, and so on; the list is in
+  `fixtures/search-eval-strangers.json`.
+
+## The smallest set to open with
+
+Section 1, the reading of the nine pages you want on the first day, and the
+Liro prices. Everything else can arrive after the opening: a figure that is
+not confirmed says so, and what is empty is not shown.

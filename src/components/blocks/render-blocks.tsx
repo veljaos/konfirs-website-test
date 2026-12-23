@@ -1137,7 +1137,7 @@ async function RenderBlock({
             id: idOf(entry.id, position),
             title: text(entry.title),
             slug: text(entry.slug),
-            source: text(entry.source),
+            source: publicText(text(entry.source), preview) ?? '',
             date: text(entry.date),
             summary: text(entry.summary),
             topics: asTopics(entry.topics),

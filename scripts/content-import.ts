@@ -1,6 +1,7 @@
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { importWishes, type Outcome } from '../src/lib/content-sheet/apply';
+import roundEleven from './migrate/round-eleven-copy.json';
 import { unchanged } from '../src/lib/content-sheet/rich-text';
 import { readWorkbook, tidy } from '../src/lib/content-sheet/workbook';
 
@@ -20,7 +21,25 @@ if (!file) {
 
 const wishes = await readWorkbook(file);
 const payload = await getPayload({ config });
-const outcomes = await importWishes(payload, wishes, { dryRun });
+const outcomes = await importWishes(payload, wishes, {
+  dryRun,
+  ours: {
+    texts: roundEleven.map((one) => ({ round: 11, ...one })),
+    places: [
+      // The price of a service and two copies of a membership number are gone.
+      { round: 11, collection: 'services', locale: null, path: /^pricing\b/ },
+      { round: 11, collection: 'academy', locale: null, path: /^membershipNumber$/ },
+      { round: 11, collection: 'pages', locale: null, path: /:teamSection\]\.people.*\.licence$/ },
+      // English labels stood beside the wrong links and were put back.
+      {
+        round: 11,
+        collection: 'siteSettings',
+        locale: 'en',
+        path: /^sites\[\d+\]\.(nav|footerColumns)\[/,
+      },
+    ],
+  },
+});
 
 const lines = (sign: string, value: string) =>
   value
@@ -66,13 +85,24 @@ const refused = of('refused');
 
 if (ready.length) console.log(dryRun ? '\nMenja se:' : '\nPromenjeno:');
 ready.forEach(show);
-if (refused.length) console.log('\nOdbijeno, ostaje kako jeste:');
-refused.forEach(show);
+// Ours first and on their own: they are not a disagreement with anybody, the
+// new text only has to be written again over the corrected sentence.
+const ours = refused.filter((one) => one.round);
+const others = refused.filter((one) => !one.round);
+if (ours.length) {
+  console.log('\nOdbijeno jer smo tekst promenili mi, posle izvoza (runda piše uz svaki red):');
+  ours.forEach(show);
+}
+if (others.length) {
+  console.log(`\nOdbijeno${ours.length ? ' iz drugih razloga' : ''}, ostaje kako jeste:`);
+  others.forEach(show);
+}
 
 console.log(
   `\n  Popunjenih redova: ${String(wishes.length)}. ` +
     `${dryRun ? 'Za upis' : 'Upisano'}: ${String(ready.length)}. ` +
-    `Već tako piše: ${String(of('same').length)}. Odbijeno: ${String(refused.length)}.`,
+    `Već tako piše: ${String(of('same').length)}. Odbijeno: ${String(refused.length)}` +
+    `${ours.length ? `, od toga ${String(ours.length)} zbog naših izmena` : ''}.`,
 );
 if (dryRun) console.log('  Ovo je bila proba, ništa nije upisano.');
 console.log('');

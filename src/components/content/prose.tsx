@@ -3,7 +3,9 @@ import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical
 import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react';
 import { cn } from '@/lib/cn';
 import { headingId, nodeText } from '@/lib/blog/toc';
+import { publicRichText } from '@/lib/blocks/placeholders';
 import { linkChecker } from '@/lib/links/exists';
+import { previewing } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 
 /**
@@ -17,7 +19,7 @@ import { requestContext } from '@/lib/request-context';
  * body even when two headings read the same.
  */
 export async function Prose({
-  content,
+  content: stored,
   className,
   anchors = true,
 }: {
@@ -26,6 +28,9 @@ export async function Prose({
   /** Off for a short excerpt, where ids would collide with the page's own. */
   anchors?: boolean;
 }) {
+  // Here and not at each caller: every article, answer and lesson is drawn by
+  // this component, so a paragraph nobody has written yet is left out once.
+  const content = publicRichText(stored, await previewing());
   if (!content) return null;
 
   const seen = new Map<string, number>();
