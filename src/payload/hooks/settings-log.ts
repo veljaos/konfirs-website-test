@@ -125,7 +125,14 @@ export function logGlobalChanges(slug: string): GlobalAfterChangeHook {
       changes: differences(
         previousDoc as Record<string, unknown> | undefined,
         doc as Record<string, unknown>,
-      ).map((change) => ({ ...change, field: fieldName(slug, change.field) })),
+      ).map((change) => ({
+        ...change,
+        // That it changed is worth a line; the number in it is not.
+        ...(change.field === 'whatsapp'
+          ? { before: change.before ? 'upisana' : '', after: change.after ? 'upisana' : '' }
+          : {}),
+        field: fieldName(slug, change.field),
+      })),
     });
     return doc;
   };

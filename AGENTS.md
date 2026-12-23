@@ -18,6 +18,12 @@ in an e-mail template. Visitors reach Konfirs through the site forms and
 `office@konfirs.com`. This is a decided policy, not an omission -- see
 `docs/DECISIONS.md`.
 
+One exception, decided on 22.12.2026.: a WhatsApp link, because WhatsApp is a
+written channel. It is typed in the admin (Podešavanja sajtova, "WhatsApp
+veza") and shows as a sentence with a link under it. While the field is empty
+nothing about WhatsApp shows anywhere. The number is never printed, and never
+goes into the repository, a fixture or a log.
+
 ## Language
 
 Everything technical is English: identifiers, comments, commit messages,

@@ -926,7 +926,8 @@
     "months": "januar,februar,mart,april,maj,jun,jul,avgust,septembar,oktobar,novembar,decembar",
     "announcement": "Obaveštenje",
     "dismiss": "Zatvorite",
-    "undo": "Opozovite"
+    "undo": "Opozovite",
+    "whatsapp": "Ako Vam je lakše, pišite nam na WhatsApp."
   },
   "comparison": {
     "rowHeader": "Stavka",
@@ -1127,7 +1128,8 @@
     "whatHappensNext": "Šta se dešava posle",
     "yes": "Da",
     "trialReportPromise": "Izveštaj Vam stiže pisano, na Vašu imejl adresu, u roku od 48 časova.",
-    "trialReportSuccess": "Potvrdu smo poslali na Vašu imejl adresu. Izveštaj stiže pisano, u roku od 48 časova."
+    "trialReportSuccess": "Potvrdu smo poslali na Vašu imejl adresu. Izveštaj stiže pisano, u roku od 48 časova.",
+    "privacyLabel": "Privatnost"
   },
   "glossary": {
     "title": "Rečnik",
@@ -1317,7 +1319,9 @@
   "legal": {
     "privacy": "Obrada podataka o ličnosti",
     "terms": "Opšta pravila poslovanja",
-    "cookies": "Kolačići"
+    "cookies": "Kolačići",
+    "whatsapp": "Ako nam pišete na WhatsApp, delite svoj broj i poruke sa tim servisom, po njegovim uslovima. Mi te podatke koristimo samo da Vam odgovorimo. Isto možete da uradite i preko obrasca ili na office@konfirs.com, bez WhatsApp naloga.",
+    "whatsappHeading": "WhatsApp"
   },
   "library": {
     "all": "Sve",

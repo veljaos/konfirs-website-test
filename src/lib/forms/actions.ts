@@ -1,5 +1,6 @@
 'use server';
 
+import { whatsApp } from '@/lib/payload/queries';
 import { headers } from 'next/headers';
 import { randomBytes } from 'node:crypto';
 import { payloadClient } from '@/lib/payload/client';
@@ -201,6 +202,7 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
     name: String(values.name),
     rows,
     fileNames: files.map((file) => file.filename),
+    whatsapp: await whatsApp(),
   });
 
   await deliver({

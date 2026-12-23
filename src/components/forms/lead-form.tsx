@@ -10,6 +10,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { ConsentCheckbox } from './consent-checkbox';
 import { FileDrop } from './file-drop';
 import { Honeypot } from './honeypot';
+import { WhatsAppLink } from './whatsapp-link';
 import { asksFor } from '@/lib/forms/asks';
 import { submitLead } from '@/lib/forms/actions';
 import { emptyFormState } from '@/lib/forms/state';
@@ -29,6 +30,8 @@ export interface LeadFormProps {
    */
   defaultMessage?: string;
   whatHappensNext?: string | null;
+  /** The WhatsApp link from the admin, or null while there is none. */
+  whatsapp?: string | null;
   submitLabel?: string;
   privacyHref: string;
   sourceUrl?: string;
@@ -61,6 +64,7 @@ export function LeadForm({
   messageLabel,
   defaultMessage,
   whatHappensNext,
+  whatsapp,
   submitLabel,
   privacyHref,
   sourceUrl,
@@ -69,6 +73,7 @@ export function LeadForm({
   questions = [],
 }: LeadFormProps) {
   const t = useTranslations('forms');
+  const common = useTranslations('common');
   const asks = asksFor(kind);
   const takesFiles = (withFiles ?? LEAD_KIND_META[kind].takesFiles) && asks.length > 0;
   const [state, action, pending] = useActionState(submitLead, emptyFormState);
@@ -79,6 +84,7 @@ export function LeadForm({
     return (
       <Alert tone="success" title={t('successTitle')} role="status">
         <p>{t(kind === 'trial-report' ? 'trialReportSuccess' : 'successBody')}</p>
+        <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
       </Alert>
     );
   }
@@ -193,7 +199,7 @@ export function LeadForm({
         label={t('consent')}
         error={errorFor('consent')}
         privacyHref={privacyHref}
-        privacyLabel={t('name') === 'Name' ? 'Privacy' : 'Privatnost'}
+        privacyLabel={t('privacyLabel')}
       />
 
       {offerNewsletter ? (
@@ -212,9 +218,16 @@ export function LeadForm({
         </p>
       </div>
 
-      <Button type="submit" size="hero" disabled={pending} className="self-start">
-        {pending ? t('submitting') : (submitLabel ?? t('submit'))}
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" size="hero" disabled={pending}>
+          {pending ? t('submitting') : (submitLabel ?? t('submit'))}
+        </Button>
+        {/* On the two forms that are a way of getting in touch. A request
+            for a report or a licence is not a conversation. */}
+        {kind === 'contact' || kind === 'liro' ? (
+          <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
+        ) : null}
+      </div>
     </form>
   );
 }

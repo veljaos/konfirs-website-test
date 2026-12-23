@@ -8,6 +8,7 @@ import { LEAD_KIND_META, isLeadKind, type LeadKind } from '@/lib/forms/kinds';
 import { isEntityKind, type EntityKind } from '@/lib/forms/schemas';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
+import { whatsApp } from '@/lib/payload/queries';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, siteOrigin } from '@/lib/site';
@@ -51,6 +52,7 @@ export default async function QuestionnairePage({
       <Questionnaire
         kind={kind}
         site={site}
+        whatsapp={await whatsApp()}
         locale={locale}
         asks={asksFor(kind)}
         privacyHref={privacyUrl(site, locale)}

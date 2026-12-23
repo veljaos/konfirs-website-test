@@ -5,6 +5,7 @@ import { tidy, type Wish } from '../../src/lib/content-sheet/workbook';
 import { DEFAULT_LOCALE, type Locale } from '../../src/lib/i18n/locales';
 import type { SiteKey } from '../../src/lib/site';
 import { LJILJANA } from '../../src/lib/people';
+import { ENGLISH_CHROME, englishWords } from '../seed/chrome-en';
 import { SEEDED_SYNONYMS } from '../../src/lib/search/meili';
 import list from './round-eleven-copy.json';
 
@@ -73,6 +74,7 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
 
   await membership(payload);
   await imejl(payload);
+  await englishLabels(payload);
 
   const wishes: Wish[] = [];
   let same = 0;
@@ -110,6 +112,62 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   }
   const written = outcomes.filter((outcome) => outcome.state === 'ready').length;
   console.log(`  ispravljeno ${String(written)}, već tačno ${String(same)}`);
+}
+
+/**
+ * The English words of the menus and footers, put on the links they name.
+ *
+ * They were laid down by position, and rows were added above them later, so
+ * "Consulting" stood on the link for closing a company. Only a label that is
+ * one of our own drafts, or still Serbian, is moved: a word somebody typed
+ * stays.
+ */
+async function englishLabels(payload: Payload): Promise<void> {
+  type Row = Record<string, unknown>;
+  const read = async (locale: Locale) =>
+    (
+      (await payload.findGlobal({
+        slug: 'siteSettings',
+        locale,
+        fallbackLocale: false,
+        depth: 0,
+        overrideAccess: true,
+      })) as unknown as { sites?: Row[] }
+    ).sites ?? [];
+  const [serbian, english] = [await read('sr'), await read('en')];
+  const list = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : []);
+  const linksOf = (site: Row | undefined) => [
+    ...list(site?.nav),
+    ...list(site?.footerColumns).flatMap((column) => list(column.links)),
+  ];
+  // Written at all: an English frame nobody has started stays Serbian.
+  if (!english.some((site) => linksOf(site).some((link) => link.label))) return;
+
+  let moved = 0;
+  english.forEach((site, index) => {
+    const draft = ENGLISH_CHROME.find((entry) => entry.site === site.site);
+    if (!draft) return;
+    const words = englishWords(draft);
+    const ours = new Set(words.values());
+    const inSerbian = new Map(linksOf(serbian[index]).map((link) => [link.id, link.label]));
+    for (const link of linksOf(site)) {
+      const wanted = words.get(String(link.href));
+      const untouched =
+        !link.label || ours.has(String(link.label)) || link.label === inSerbian.get(link.id);
+      if (!wanted || wanted === link.label || !untouched) continue;
+      link.label = wanted;
+      moved += 1;
+    }
+  });
+  if (!moved) return;
+  await payload.updateGlobal({
+    slug: 'siteSettings',
+    locale: 'en',
+    data: { sites: english } as never,
+    depth: 0,
+    overrideAccess: true,
+  });
+  console.log(`  engleski nazivi u meniju i podnožju: ${String(moved)} na svojim vezama`);
 }
 
 /** One word on the site, and every other spelling of it in the search. */

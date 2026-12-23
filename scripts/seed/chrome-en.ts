@@ -50,9 +50,12 @@ export const ENGLISH_CHROME: SiteChrome[] = [
           { label: 'For sole traders', href: '/za-preduzetnike' },
           { label: 'Administration', href: '/administracija' },
           { label: 'Starting a company', href: '/osnivanje-firme' },
+          { label: 'Closing a company', href: '/likvidacija' },
+          { label: 'For foreigners', href: '/poslovanje-u-srbiji-za-strance' },
           { label: 'Consulting', href: '/konsalting' },
           { label: 'Moving to us', href: '/prelazak' },
           { label: 'Handing over a practice', href: '/predaja-kancelarije' },
+          { label: 'Prices of additional services', href: '/cenovnik' },
         ],
       },
       {
@@ -64,6 +67,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
           { label: 'Deadline calendar', href: '/kalendar-rokova' },
           { label: 'Middle exchange rate', href: '/srednji-kurs' },
           { label: 'Code lists', href: '/sifarnici' },
+          { label: 'Programs', href: '/programi' },
           { label: 'Knowledge base', href: '/baza-znanja' },
         ],
       },
@@ -174,11 +178,21 @@ export const ENGLISH_CHROME: SiteChrome[] = [
   {
     site: 'akademija',
     tagline: 'Courses for owners and for accountants',
-    nav: [{ label: 'Blog', href: '/blog' }],
+    nav: [
+      { label: 'Trainings', href: '/kursevi' },
+      { label: 'Check a document', href: '/provera' },
+      { label: 'Blog', href: '/blog' },
+    ],
     footerColumns: [
       {
         heading: 'Akademija',
-        links: [{ label: 'Tell me when it starts', href: '/#prijava' }],
+        links: [
+          { label: 'Trainings', href: '/kursevi' },
+          { label: 'Check a document', href: '/provera' },
+          { label: 'Questions and answers', href: '/#pitanja' },
+          { label: 'My trainings', href: '/nalog/obuke' },
+          { label: 'Tell me when it starts', href: '/#prijava' },
+        ],
       },
       {
         heading: 'Konfirs',
@@ -207,6 +221,15 @@ function written(current: Record<string, unknown>): boolean {
 
 type Row = Record<string, unknown>;
 
+/** The English word for each address of one host. */
+export const englishWords = (english: SiteChrome): Map<string, string> =>
+  new Map(
+    [...english.nav, ...english.footerColumns.flatMap((column) => column.links)].map((link) => [
+      link.href,
+      link.label,
+    ]),
+  );
+
 /**
  * The English words laid over the rows that are already there.
  *
@@ -226,25 +249,23 @@ function withEnglish(sites: Row[]): Row[] {
     const nav = Array.isArray(row.nav) ? (row.nav as Row[]) : [];
     const columns = Array.isArray(row.footerColumns) ? (row.footerColumns as Row[]) : [];
 
+    // Matched by address. Matching by position put "Moving to us" on the
+    // link for foreigners the day a row was added above it. A row the draft
+    // does not name keeps the Serbian word rather than losing it.
+    const words = englishWords(english);
     return {
       ...row,
       tagline: english.tagline,
-      // A row keeps its place: the English list is written in the order the
-      // Serbian one has, and a row the English draft does not name keeps the
-      // Serbian word rather than losing it.
-      nav: nav.map((item, index) => ({
-        ...item,
-        label: english.nav[index]?.label ?? item.label,
-      })),
+      nav: nav.map((item) => ({ ...item, label: words.get(String(item.href)) ?? item.label })),
       footerColumns: columns.map((column, index) => {
         const source = english.footerColumns[index];
         const links = Array.isArray(column.links) ? (column.links as Row[]) : [];
         return {
           ...column,
           heading: source?.heading ?? column.heading,
-          links: links.map((link, position) => ({
+          links: links.map((link) => ({
             ...link,
-            label: source?.links[position]?.label ?? link.label,
+            label: words.get(String(link.href)) ?? link.label,
           })),
         };
       }),

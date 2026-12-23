@@ -13,6 +13,8 @@ const RESPONSE_PROMISE = 'Odgovaramo pisano, na Vašu imejl adresu, radnim danom
 const TRIAL_REPORT_PROMISE =
   'Izveštaj Vam stiže pisano, na Vašu imejl adresu, u roku od 48 časova.';
 
+const WHATSAPP = 'Ako Vam je lakše, pišite nam na WhatsApp.';
+
 const promiseFor = (kind: LeadKind) =>
   kind === 'trial-report' ? TRIAL_REPORT_PROMISE : RESPONSE_PROMISE;
 
@@ -67,6 +69,8 @@ export function confirmationEmail(options: {
   name: string;
   rows: LeadSummaryRow[];
   fileNames: string[];
+  /** From the admin, or null. One quiet line, never the number itself. */
+  whatsapp?: string | null;
 }): { subject: string; html: string; text: string } {
   const meta = LEAD_KIND_META[options.kind];
   const subject = `Primili smo Vaš zahtev: ${meta.label}`;
@@ -89,6 +93,9 @@ export function confirmationEmail(options: {
       definitionList(options.rows.map((row) => [row.label, row.value] as [string, string])),
       filesHtml,
       `<p style="margin:16px 0 0;padding:12px 16px;background:#e4efe9;border-radius:8px;">${escapeHtml(promiseFor(options.kind))}</p>`,
+      options.whatsapp
+        ? `<p style="margin:16px 0 0;"><a href="${escapeHtml(options.whatsapp)}" style="color:#1f5a48;">${WHATSAPP}</a></p>`
+        : '',
       '<p style="margin:16px 0 0;color:#5d5853;font-size:14px;">Ako ovo nije od Vas, javite nam na office@konfirs.com i brišemo zapis.</p>',
     ].join('\n'),
   );
@@ -102,6 +109,7 @@ export function confirmationEmail(options: {
     '',
     promiseFor(options.kind),
     '',
+    ...(options.whatsapp ? [`${WHATSAPP} ${options.whatsapp}`, ''] : []),
     'Ako ovo nije od Vas, javite nam na office@konfirs.com i brišemo zapis.',
   ].join('\n');
 

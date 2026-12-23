@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { PageTitle } from '@/components/sections/page-title';
+import { Section } from '@/components/sections/section';
 import { RenderBlocks } from './render-blocks';
 import { redirectFor } from '@/lib/redirects';
 import { applyScript } from '@/lib/i18n/script';
 import { localePaths } from '@/lib/i18n/available';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
-import { pageBySlug, siteSettings } from '@/lib/payload/queries';
+import { pageBySlug, siteSettings, whatsApp } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { faqJsonLd, hostJsonLd } from '@/lib/seo/json-ld';
 import { isSiteKey, siteConfig, type SiteKey } from '@/lib/site';
@@ -17,6 +18,8 @@ import { demoPageRedirects, enquiryPath } from '@/lib/liro';
 import { getTranslations } from 'next-intl/server';
 import { draftMode } from 'next/headers';
 import { publicRows } from '@/lib/blocks/placeholders';
+
+const PRIVACY_SLUG = 'pravno/obrada-podataka-o-licnosti';
 
 /**
  * A marketing page: find the `pages` document for this host and slug, render
@@ -96,6 +99,8 @@ export async function renderPage({
   const config = siteConfig(site);
   const blurb = await getTranslations({ locale, namespace: 'siteBlurb' });
 
+  const legal = await getTranslations({ locale, namespace: 'legal' });
+
   const isHome = !slug || slug === 'pocetna';
 
   /*
@@ -124,6 +129,15 @@ export async function renderPage({
       />
       {ownsTitle ? null : <PageTitle title={String(page.title ?? '')} />}
       <RenderBlocks blocks={blocks} context={{ site, locale, query }} />
+      {/* The privacy page says what WhatsApp gets, on the day it is offered. */}
+      {slug === PRIVACY_SLUG && (await whatsApp()) ? (
+        <Section spacing="tight">
+          <div className="prose-konfirs">
+            <h2>{legal('whatsappHeading')}</h2>
+            <p>{legal('whatsapp')}</p>
+          </div>
+        </Section>
+      ) : null}
     </>
   );
 }

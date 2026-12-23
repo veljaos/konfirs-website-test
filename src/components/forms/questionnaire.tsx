@@ -13,6 +13,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { ConsentCheckbox } from './consent-checkbox';
 import { FileDrop } from './file-drop';
 import { Honeypot } from './honeypot';
+import { WhatsAppLink } from './whatsapp-link';
 import { CompanyLookupField, type FoundCompany } from './company-lookup';
 import { submitLead } from '@/lib/forms/actions';
 import { emptyFormState } from '@/lib/forms/state';
@@ -32,6 +33,8 @@ import type { SiteKey } from '@/lib/site';
 import { cn } from '@/lib/cn';
 
 export interface QuestionnaireProps {
+  /** The WhatsApp link from the admin, or null while there is none. */
+  whatsapp?: string | null;
   kind: LeadKind;
   site: SiteKey;
   /** Recorded with the lead, so the office knows which language was being read. */
@@ -122,9 +125,11 @@ export function Questionnaire({
   accountHref = '/nalog/upiti',
   sourceUrl,
   entity: openedAs = 'doo',
+  whatsapp,
 }: QuestionnaireProps) {
   const t = useTranslations('forms');
   const q = useTranslations('intake');
+  const common = useTranslations('common');
   const hydrated = useHydrated();
   const [state, action, pending] = useActionState(submitLead, emptyFormState);
   const [startedAt] = React.useState(() => Date.now());
@@ -254,6 +259,7 @@ export function Questionnaire({
               link: q('doneLink'),
             }}
           />
+          <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
         </div>
       </div>
     );
@@ -495,7 +501,7 @@ export function Questionnaire({
             label={t('consent')}
             error={errorFor('consent')}
             privacyHref={privacyHref}
-            privacyLabel={locale === 'en' ? 'Privacy' : 'Privatnost'}
+            privacyLabel={t('privacyLabel')}
           />
           <ConsentCheckbox
             id="q-newsletter"

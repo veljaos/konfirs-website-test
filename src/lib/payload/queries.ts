@@ -1,3 +1,4 @@
+import { whatsAppLink } from '@/lib/whatsapp';
 import { cache } from 'react';
 import { draftMode } from 'next/headers';
 import type { BasePayload, Where } from 'payload';
@@ -57,6 +58,20 @@ async function publishedOnly(payload: BasePayload, collection: string): Promise<
   if (await previewing()) return [];
   return hasDrafts(payload, collection) ? [{ _status: { equals: 'published' } }] : [];
 }
+
+/** The WhatsApp link Veljko typed in the admin, or null. See lib/whatsapp.ts. */
+export const whatsApp = cache(async (): Promise<string | null> => {
+  const payload = await payloadClient();
+  const global = await payload
+    .findGlobal({
+      slug: 'siteSettings',
+      depth: 0,
+      select: { whatsapp: true },
+      overrideAccess: true,
+    })
+    .catch(() => null);
+  return whatsAppLink(global?.whatsapp);
+});
 
 export const siteSettings = cache(async (site: SiteKey, locale: Locale) => {
   const payload = await payloadClient();

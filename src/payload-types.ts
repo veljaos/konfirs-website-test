@@ -8726,6 +8726,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Cela veza, https://wa.me/... Dok je prazno, WhatsApp se na sajtovima nigde ne pominje. Kada je upisana, pojavljuje se kao drugo, tiše dugme uz obrazac za kontakt i upit, u podnožju, posle poslatog obrasca i u poruci sa potvrdom, a strana o privatnosti dobija pasus o tome. Broj se nigde ne ispisuje.
+   */
+  whatsapp?: string | null;
   sites?:
     | {
         site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
@@ -9208,6 +9212,7 @@ export interface PayloadJobsStat {
  * via the `definition` "siteSettings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  whatsapp?: T;
   sites?:
     | T
     | {

@@ -926,7 +926,8 @@
     "months": "January,February,March,April,May,June,July,August,September,October,November,December",
     "announcement": "Announcement",
     "dismiss": "Dismiss",
-    "undo": "Undo"
+    "undo": "Undo",
+    "whatsapp": "If it is easier for you, write to us on WhatsApp."
   },
   "comparison": {
     "rowHeader": "Item",
@@ -1127,7 +1128,8 @@
     "whatHappensNext": "What happens next",
     "yes": "Yes",
     "trialReportPromise": "The report arrives in writing, at your email address, within 48 hours.",
-    "trialReportSuccess": "A confirmation is on its way to your email address. The report follows in writing within 48 hours."
+    "trialReportSuccess": "A confirmation is on its way to your email address. The report follows in writing within 48 hours.",
+    "privacyLabel": "Privacy"
   },
   "glossary": {
     "title": "Glossary",
@@ -1317,7 +1319,9 @@
   "legal": {
     "privacy": "Personal data",
     "terms": "General terms of business",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "whatsapp": "If you write to us on WhatsApp, you share your number and your messages with that service, under its terms. We use them only to answer you. The form and office@konfirs.com do the same without a WhatsApp account.",
+    "whatsappHeading": "WhatsApp"
   },
   "library": {
     "all": "All",

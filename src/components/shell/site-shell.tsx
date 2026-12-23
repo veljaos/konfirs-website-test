@@ -8,7 +8,7 @@ import { Header } from './header';
 import type { NavLink } from './mobile-nav';
 import { applyScript } from '@/lib/i18n/script';
 import { languageOptions } from '@/lib/i18n/available';
-import { siteSettings } from '@/lib/payload/queries';
+import { siteSettings, whatsApp } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { siteConfig, siteOrigin, SITE_KEYS } from '@/lib/site';
 import { liroAppUrl } from '@/lib/liro-app';
@@ -257,6 +257,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           pib: settings?.contact?.pib ?? null,
           mb: settings?.contact?.mb ?? null,
           note: settings?.contact?.note ?? null,
+          whatsapp: await whatsApp(),
         }}
         labels={{
           sitesHeading: t('footer.sitesHeading'),
@@ -267,6 +268,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           terms: t('legal.terms'),
           cookies: t('legal.cookies'),
           rights: t('footer.rights'),
+          whatsapp: t('common.whatsapp'),
         }}
       />
 

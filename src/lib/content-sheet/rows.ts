@@ -120,6 +120,9 @@ export async function gatherRows(payload: Payload): Promise<SheetRow[]> {
         if (!leaves.some((leaf) => leaf.text)) continue;
       }
       for (const leaf of leaves) {
+        // The one field that holds a number. It is typed in the admin and
+        // does not travel in a spreadsheet.
+        if (slug === 'siteSettings' && leaf.path === 'whatsapp') continue;
         // The settings of all five sites are one document with five rows.
         const index = slug === 'siteSettings' ? /^sites\[(\d+)\]/.exec(leaf.path)?.[1] : undefined;
         const owner = index ? (main.sites as Doc[] | undefined)?.[Number(index)]?.site : undefined;

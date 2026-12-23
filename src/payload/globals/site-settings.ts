@@ -1,3 +1,4 @@
+import { isWhatsAppLink } from '@/lib/whatsapp';
 import type { GlobalConfig } from 'payload';
 import { logGlobalChanges } from '../hooks/settings-log';
 import { SITE_KEYS, SITES } from '@/lib/site';
@@ -39,6 +40,17 @@ export const SiteSettings: GlobalConfig = {
   admin: { group: 'Podešavanja' },
   access: { read: anyone, update: editorOrAdmin },
   fields: [
+    {
+      name: 'whatsapp',
+      label: 'WhatsApp veza',
+      type: 'text',
+      validate: (value: unknown) =>
+        !value || isWhatsAppLink(value) ? true : 'Veza počinje sa https://wa.me/',
+      admin: {
+        description:
+          'Cela veza, https://wa.me/... Dok je prazno, WhatsApp se na sajtovima nigde ne pominje. Kada je upisana, pojavljuje se kao drugo, tiše dugme uz obrazac za kontakt i upit, u podnožju, posle poslatog obrasca i u poruci sa potvrdom, a strana o privatnosti dobija pasus o tome. Broj se nigde ne ispisuje.',
+      },
+    },
     {
       name: 'sites',
       type: 'array',

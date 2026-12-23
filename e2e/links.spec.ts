@@ -190,7 +190,9 @@ function unfinished(html: string): string[] {
     .match(
       /[^.]{0,40}(?:\badminu\b|у админу|Veljko (?:ih |ga |je )?(?:piše|upisuje|unosi|potvrđuje)|Вељко (?:их |га |је )?(?:пише|уписује|уноси|потврђује))[^.]{0,40}/g,
     );
-  return [...(marks ?? []), ...(frames ?? []), ...(notes ?? [])];
+  // The link is empty in the seed, so nothing about it may show.
+  const whatsapp = seen.match(/[^<>]{0,40}(?:WhatsApp|wa\.me)[^<>]{0,20}/g);
+  return [...(marks ?? []), ...(frames ?? []), ...(notes ?? []), ...(whatsapp ?? [])];
 }
 
 test('nothing the sitemap offers redirects or fails', async ({ request }) => {

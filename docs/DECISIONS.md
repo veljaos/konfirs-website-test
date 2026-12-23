@@ -2263,3 +2263,12 @@ and it is edited as text.
 
 **The price block of a service is gone**, field and tables. Konfirs has no
 price list for bookkeeping and no page drew it.
+
+**WhatsApp is the one exception to the rule about telephones**, because it is
+a written channel. One field in the admin holds a `https://wa.me/...` link and
+it is empty until Veljko fills it; until then nothing on any host says the
+word. The change log records that the link changed and not what it is, the
+content spreadsheet leaves it out, and no page prints it. The questionnaire
+stays the main action: the link is a quieter button beside "Pošaljite" on the
+contact form and on the Liro Business Apps enquiry, and a line in the footer,
+after a form has been sent and in the confirmation.

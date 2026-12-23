@@ -29,6 +29,7 @@ export interface FooterLabels {
   terms: string;
   cookies: string;
   rights: string;
+  whatsapp: string;
 }
 
 /**
@@ -36,7 +37,8 @@ export interface FooterLabels {
  * the mark, the company, the e-mail address, the way to the rest of the
  * group, and the small print.
  *
- * There is no telephone number anywhere, by decision. The language and the
+ * There is no telephone number anywhere, by decision. A WhatsApp link shows
+ * when one is typed in the admin, as a sentence and never as a number. The language and the
  * script used to be chosen here, in two controls; they are now one menu in
  * the header, where a reader who cannot read the page will look for it.
  */
@@ -61,6 +63,7 @@ export function Footer({
     pib?: string | null;
     mb?: string | null;
     note?: string | null;
+    whatsapp?: string | null;
   };
   labels: FooterLabels;
 }) {
@@ -88,6 +91,16 @@ export function Footer({
             </p>
           ) : null}
           {contact.note ? <p className="text-caption text-ink-muted m-0">{contact.note}</p> : null}
+          {contact.whatsapp ? (
+            <a
+              href={contact.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="text-caption text-ink-body hover:text-accent-text"
+            >
+              {labels.whatsapp}
+            </a>
+          ) : null}
         </div>
 
         {columns.slice(0, 2).map((column) => (
