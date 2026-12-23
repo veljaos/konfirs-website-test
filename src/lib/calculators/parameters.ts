@@ -297,4 +297,7 @@ export const PARAMETERS_USED: Record<CalculatorKind, (keyof YearParameters)[]> =
   'kursna-lista': [],
   // A rule, not a figure: its text is on the calculator row itself.
   'test-samostalnosti': [],
+  // Not yearly either: `statutory.ts`, with days of their own.
+  'zatezna-kamata': [],
+  otpremnina: [],
 };

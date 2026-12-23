@@ -1,5 +1,10 @@
 export * from './kinds';
 export * from './parameters';
+export * from './statutory';
+export { calculateLateInterest } from './zatezna-kamata';
+export type { InterestPeriod, LateInterestInput, LateInterestResult } from './zatezna-kamata';
+export { calculateSeverance } from './otpremnina';
+export type { SeveranceInput, SeveranceResult } from './otpremnina';
 export { calculateSalary, fromGross, fromNet } from './neto-bruto';
 export type { SalaryBreakdown, SalaryInput } from './neto-bruto';
 export { calculateFlatTax } from './pausalni-porez';

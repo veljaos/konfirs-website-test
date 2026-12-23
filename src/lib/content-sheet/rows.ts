@@ -57,6 +57,7 @@ export const COLLECTIONS: { slug: string; site?: SiteKey }[] = [
 export const GLOBALS: { slug: string; site?: SiteKey }[] = [
   { slug: 'siteSettings' },
   { slug: 'calculatorParameters', site: 'www' },
+  { slug: 'statutoryFigures', site: 'www' },
   { slug: 'deadlines', site: 'www' },
   { slug: 'documentSettings', site: 'www' },
   { slug: 'academy', site: 'akademija' },

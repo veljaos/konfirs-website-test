@@ -61,6 +61,7 @@ const PLACES: Record<string, string> = {
   academy: 'Akademija',
   billing: 'Naplata',
   calculatorParameters: 'Vrednosti za kalkulatore',
+  statutoryFigures: 'Kamata i otpremnina',
   deadlines: 'Kalendar rokova',
   siteSettings: 'Podešavanja sajtova',
   bankAccounts: 'Bankovni računi',

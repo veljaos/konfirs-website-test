@@ -6,10 +6,12 @@ import { DocumentSettings } from './documents';
 import { CalculatorParameters } from './calculator-parameters';
 import { Deadlines } from './deadlines';
 import { SiteSettings } from './site-settings';
+import { StatutoryFigures } from './statutory-figures';
 
 const all: GlobalConfig[] = [
   SiteSettings,
   CalculatorParameters,
+  StatutoryFigures,
   Deadlines,
   Billing,
   Academy,

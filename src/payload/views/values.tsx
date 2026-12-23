@@ -5,6 +5,7 @@ import { isEditor, type Role } from '@/lib/access';
 import { resolveEveryPeriod } from '@/lib/calculators/resolve';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { changedFrom, FIGURES, inForceOn, periodsOf, type Period } from '@/lib/calculators/history';
+import { parseStatutory } from '@/lib/calculators/statutory';
 import { parseTable } from '@/lib/codelists/parse';
 import { parseRules, ruleApplies, type DeadlineRule } from '@/lib/deadlines';
 import { today } from '@/lib/time/day';
@@ -161,6 +162,16 @@ export default async function Values({
   );
   const now = inForceOn(periods, today());
 
+  const statutory = isEditor(user)
+    ? parseStatutory(
+        (await req.payload.findGlobal({
+          slug: 'statutoryFigures',
+          depth: 0,
+          overrideAccess: true,
+        })) as never,
+      )
+    : null;
+
   const accounts = isEditor(user)
     ? await req.payload.find({
         collection: 'bankAccounts',
@@ -283,6 +294,61 @@ export default async function Values({
             ) : (
               <p style={{ opacity: 0.7 }}>Nijedna nije upisana.</p>
             )}
+
+            <h2 style={{ marginTop: '2rem' }}>Referentna stopa NBS</h2>
+            <p style={{ opacity: 0.7, marginTop: 0, maxWidth: '52rem' }}>
+              Upisuje se u Podešavanja, Kamata i otpremnina. Zatezna kamata je ova stopa plus
+              dodatak iz zakona, i svaki period duga se računa po stopi koja je tada važila.
+            </p>
+            <table style={{ borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+              <thead>
+                <tr>
+                  <th style={head}>Odluka od</th>
+                  <th style={{ ...head, textAlign: 'right' }}>Referentna</th>
+                  <th style={{ ...head, textAlign: 'right' }}>Dug firmi ili osobi</th>
+                  <th style={{ ...head, textAlign: 'right' }}>Porez i doprinosi</th>
+                  <th style={head}>Stanje</th>
+                </tr>
+              </thead>
+              <tbody>
+                {statutory?.referenceRates.toReversed().map((one, position) => (
+                  <tr key={one.from}>
+                    <td style={cell}>{dan(`${one.from}T00:00:00.000Z`)}</td>
+                    {[0, statutory.marginDebt, statutory.marginPublic].map((margin) => (
+                      <td key={margin} style={{ ...cell, textAlign: 'right' }}>
+                        {number(one.rate + margin, 'percent')}
+                      </td>
+                    ))}
+                    <td style={cell}>{position === 0 ? <Mark>poslednja</Mark> : ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <h2 style={{ marginTop: '2rem' }}>Prosečna zarada u Srbiji</h2>
+            <p style={{ opacity: 0.7, marginTop: 0, maxWidth: '52rem' }}>
+              Po njoj se računa najmanja otpremnina za odlazak u penziju. Uzima se najnoviji mesec.
+            </p>
+            <table style={{ borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+              <thead>
+                <tr>
+                  <th style={head}>Mesec</th>
+                  <th style={{ ...head, textAlign: 'right' }}>Bruto</th>
+                  <th style={{ ...head, textAlign: 'right' }}>Neto</th>
+                  <th style={head}>Izvor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {statutory?.averageWages.toReversed().map((one) => (
+                  <tr key={one.month}>
+                    <td style={cell}>{one.month.split('-').reverse().join('.')}.</td>
+                    <td style={{ ...cell, textAlign: 'right' }}>{number(one.gross, 'rsd')}</td>
+                    <td style={{ ...cell, textAlign: 'right' }}>{number(one.net, 'rsd')}</td>
+                    <td style={cell}>{one.publishedIn}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
             <h2 style={{ marginTop: '2rem' }}>Bankovni računi</h2>
             <p style={{ opacity: 0.7, marginTop: 0, maxWidth: '52rem' }}>

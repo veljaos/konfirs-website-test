@@ -214,6 +214,7 @@ export interface Config {
   globals: {
     siteSettings: SiteSetting;
     calculatorParameters: CalculatorParameter;
+    statutoryFigures: StatutoryFigure;
     deadlines: Deadline;
     billing: Billing;
     academy: Academy;
@@ -223,6 +224,7 @@ export interface Config {
   globalsSelect: {
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     calculatorParameters: CalculatorParametersSelect<false> | CalculatorParametersSelect<true>;
+    statutoryFigures: StatutoryFiguresSelect<false> | StatutoryFiguresSelect<true>;
     deadlines: DeadlinesSelect<false> | DeadlinesSelect<true>;
     billing: BillingSelect<false> | BillingSelect<true>;
     academy: AcademySelect<false> | AcademySelect<true>;
@@ -1705,7 +1707,9 @@ export interface Calculator {
     | 'pdv-prag'
     | 'isplati-li-se'
     | 'kursna-lista'
-    | 'test-samostalnosti';
+    | 'test-samostalnosti'
+    | 'zatezna-kamata'
+    | 'otpremnina';
   description: string;
   /**
    * Dve do tri reči koje stoje krupno na kartici: „Bruto → neto”, „PDV prag”. Prazno, stoji naziv.
@@ -9070,6 +9074,82 @@ export interface CalculatorParameter {
   createdAt?: string | null;
 }
 /**
+ * Brojevi za kalkulatore zatezne kamate i otpremnine. Stari redovi se ne brišu: po njima se računa dug iz tog vremena.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "statutoryFigures".
+ */
+export interface StatutoryFigure {
+  id: number;
+  /**
+   * Dok nije označeno, kalkulator piše da parametri nisu potvrđeni.
+   */
+  interestConfirmed?: boolean | null;
+  /**
+   * Jedan red za svaku promenu, sa danom kada je Izvršni odbor NBS doneo odluku. Od koga dana važi za koju vrstu duga, kalkulator računa sam. Izvor: nbs.rs, saopštenja sa sednica.
+   */
+  referenceRates?:
+    | {
+        from: string;
+        rate: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Procentni poeni na referentnu stopu. Zakon o zateznoj kamati. Nova stopa važi od dana posle odluke.
+   */
+  marginDebt: number;
+  /**
+   * Procentni poeni na referentnu stopu. Zakon o poreskom postupku i poreskoj administraciji, član 75. Nova stopa važi od dana odluke.
+   */
+  marginPublic: number;
+  /**
+   * NBS ne daje referentnu stopu kroz svoj servis, pa je upisuje čovek. Na dan sednice početna strana admina podseća da se proveri.
+   */
+  meetings?:
+    | {
+        day: string;
+        /**
+         * Označite kad pogledate odluku, i ako je stopa ostala ista. Ako je promenjena, prvo upišite nov red iznad.
+         */
+        checked?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Dok nije označeno, kalkulator piše da parametri nisu potvrđeni.
+   */
+  severanceConfirmed?: boolean | null;
+  /**
+   * Jedan red za svaki mesec koji objavi RZS, oko 25. u mesecu. Kalkulator uzima najnoviji.
+   */
+  averageWages?:
+    | {
+        /**
+         * Bilo koji dan u mesecu na koji se zarada odnosi.
+         */
+        month: string;
+        gross: number;
+        net: number;
+        /**
+         * Broj saopštenja RZS i broj Službenog glasnika.
+         */
+        source: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Za svaku punu godinu zarada se deli ovim brojem: 3 znači trećina. Zakon o radu, član 158.
+   */
+  redundancyDivisor: number;
+  /**
+   * Zakon o radu, član 119.
+   */
+  retirementWages: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "deadlines".
  */
@@ -9452,6 +9532,44 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "statutoryFigures_select".
+ */
+export interface StatutoryFiguresSelect<T extends boolean = true> {
+  interestConfirmed?: T;
+  referenceRates?:
+    | T
+    | {
+        from?: T;
+        rate?: T;
+        id?: T;
+      };
+  marginDebt?: T;
+  marginPublic?: T;
+  meetings?:
+    | T
+    | {
+        day?: T;
+        checked?: T;
+        id?: T;
+      };
+  severanceConfirmed?: T;
+  averageWages?:
+    | T
+    | {
+        month?: T;
+        gross?: T;
+        net?: T;
+        source?: T;
+        id?: T;
+      };
+  redundancyDivisor?: T;
+  retirementWages?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

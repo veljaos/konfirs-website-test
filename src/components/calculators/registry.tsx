@@ -1,7 +1,4 @@
 import type { CalculatorKind } from '@/lib/calculators/kinds';
-import type { YearParameters } from '@/lib/calculators/parameters';
-import type { StoredList } from '@/lib/nbs/store';
-import type { SendResultTarget } from './calculator-shell';
 import type { CalculatorProps } from './types';
 import { CurrencyCalculator } from './currency';
 import { IndependenceCalculator } from './independence';
@@ -10,6 +7,8 @@ import { FlatTaxCalculator } from './flat-tax';
 import { SalaryCalculator } from './salary';
 import { SideActivityCalculator } from './side-activity';
 import { VatThresholdCalculator } from './vat-threshold';
+import { LateInterestCalculator } from './late-interest';
+import { SeveranceCalculator } from './severance';
 
 /**
  * Kind to component. Adding a calculator is one function in lib/calculators,
@@ -23,38 +22,11 @@ const COMPONENTS: Record<CalculatorKind, React.ComponentType<CalculatorProps>> =
   'isplati-li-se': SideActivityCalculator,
   'kursna-lista': CurrencyCalculator,
   'test-samostalnosti': IndependenceCalculator,
+  'zatezna-kamata': LateInterestCalculator,
+  otpremnina: SeveranceCalculator,
 };
 
-export function CalculatorRuntime({
-  kind,
-  parameters,
-  rates,
-  sendResult,
-  questionnaireHref,
-  asked,
-  settings,
-  quickAmounts,
-}: {
-  kind: CalculatorKind;
-  parameters: YearParameters;
-  rates?: StoredList | null;
-  sendResult?: SendResultTarget;
-  questionnaireHref: string;
-  asked?: number;
-  settings?: { criteria: string[]; threshold: number };
-  quickAmounts?: number[];
-}) {
+export function CalculatorRuntime({ kind, ...props }: CalculatorProps & { kind: CalculatorKind }) {
   const Component = COMPONENTS[kind];
-  if (!Component) return null;
-  return (
-    <Component
-      parameters={parameters}
-      rates={rates}
-      sendResult={sendResult}
-      questionnaireHref={questionnaireHref}
-      asked={asked}
-      settings={settings}
-      quickAmounts={quickAmounts}
-    />
-  );
+  return Component ? <Component {...props} /> : null;
 }

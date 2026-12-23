@@ -292,6 +292,11 @@ export const calculatorParameters = cache(async (locale: Locale) => {
   }) as Promise<{ years?: Array<Record<string, unknown>> }>;
 });
 
+export const statutoryFigures = cache(async () => {
+  const payload = await payloadClient();
+  return payload.findGlobal({ slug: 'statutoryFigures', depth: 0, overrideAccess: true });
+});
+
 /**
  * The non-working days, from the admin, with the bundled list behind them.
  *

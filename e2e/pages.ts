@@ -15,6 +15,8 @@ export const PUBLIC_PAGES: Address[] = [
   { site: 'www', path: '/' },
   { site: 'www', path: '/upitnik' },
   { site: 'www', path: '/kalkulatori' },
+  { site: 'www', path: '/kalkulatori/zatezna-kamata' },
+  { site: 'www', path: '/kalkulatori/otpremnina' },
   { site: 'www', path: '/pausal-ili-doo' },
   { site: 'www', path: '/kalendar-rokova' },
   { site: 'www', path: '/blog' },

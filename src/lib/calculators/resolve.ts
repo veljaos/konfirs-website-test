@@ -1,4 +1,4 @@
-import { calculatorParameters } from '@/lib/payload/queries';
+import { calculatorParameters, statutoryFigures } from '@/lib/payload/queries';
 import type { Locale } from '@/lib/i18n/locales';
 import { calendarDay } from '@/lib/time/day';
 import {
@@ -9,6 +9,7 @@ import {
   parametersOn,
   type YearParameters,
 } from './parameters';
+import { BUNDLED_STATUTORY, parseStatutory, type StatutoryFigures } from './statutory';
 
 /**
  * The parameters a calculator actually runs on: the rows an editor keeps in
@@ -161,4 +162,13 @@ export async function resolveDefaultParameters(
   const year = defaultParametersYear(asked, rows);
   const parameters = parametersFor(year, rows);
   return { parameters, asked, standingIn: parameters.year !== asked };
+}
+
+/** The reference rate, the average salary, and what the law adds to them. */
+export async function resolveStatutory(): Promise<StatutoryFigures> {
+  try {
+    return parseStatutory((await statutoryFigures()) as unknown as Record<string, unknown>);
+  } catch {
+    return BUNDLED_STATUTORY;
+  }
 }

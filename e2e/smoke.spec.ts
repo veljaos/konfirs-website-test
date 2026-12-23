@@ -72,8 +72,11 @@ test('search finds a published term and says so in words', async ({ page }) => {
   // question goes along to the questionnaire.
   await page.goto(url({ site: 'insights', path: '/pretraga?q=zzzqqq' }));
   await expect(page.getByText('Nemamo tekst baš o tome.')).toBeVisible();
-  await page.getByRole('link', { name: 'Pošaljite pitanje' }).click();
-  await expect(page).toHaveURL(/www\.[^/]+\/upitnik\?pitanje=zzzqqq$/);
+  // Read and not followed: a production build links to the real host, which
+  // is not the one this suite is walking.
+  const link = page.getByRole('link', { name: 'Pošaljite pitanje' });
+  await expect(link).toHaveAttribute('href', /\/upitnik\?pitanje=zzzqqq$/);
+  await page.goto(url({ site: 'www', path: '/upitnik?pitanje=zzzqqq' }));
   await expect(page.locator('textarea[name="oneSentence"]')).toHaveValue('zzzqqq');
 });
 
@@ -356,4 +359,31 @@ test('a choice does reach the address', async ({ page }) => {
       return new URL(page.url()).search;
     })
     .not.toBe('');
+});
+
+test('late interest adds up, period by period', async ({ page }) => {
+  const query = '?due=2023-12-15&paid=2024-07-15&amount=250.000';
+  await page.goto(url({ site: 'www', path: `/kalkulatori/zatezna-kamata${query}` }), {
+    waitUntil: 'networkidle',
+  });
+  const table = page.getByTestId('interest-periods');
+  await expect(table.locator('tbody tr')).toHaveCount(4);
+  await expect(table.locator('tfoot')).toContainText('21.039,17');
+  await expect(page.getByText('Parametri još nisu potvrđeni')).toBeVisible();
+
+  // Before the first rate we hold there is a sentence and no number.
+  await page.getByLabel('Rok za plaćanje').fill('2019-05-01');
+  await expect(page.getByText('11.12.2020. ili kasnije')).toBeVisible();
+  await expect(table).toHaveCount(0);
+});
+
+test('severance is the legal minimum, for both ways a job ends', async ({ page }) => {
+  await page.goto(url({ site: 'www', path: '/kalkulatori/otpremnina?years=7' }), {
+    waitUntil: 'networkidle',
+  });
+  await expect(page.getByText('Zakonski minimum', { exact: true })).toBeVisible();
+  await expect(page.getByText('280.000,00', { exact: false }).first()).toBeVisible();
+  await page.getByText('Odlazak u penziju', { exact: true }).click();
+  await expect(page.getByText('329.492,00', { exact: false }).first()).toBeVisible();
+  await expect(page.getByLabel('Pune godine kod ovog poslodavca')).toHaveCount(0);
 });

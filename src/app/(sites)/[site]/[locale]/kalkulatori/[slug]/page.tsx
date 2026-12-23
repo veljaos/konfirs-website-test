@@ -8,7 +8,11 @@ import { Section, SectionHeading } from '@/components/sections/section';
 import { publicText } from '@/lib/blocks/placeholders';
 import { isCalculatorKind } from '@/lib/calculators/kinds';
 import { currentYear, PARAMETERS_USED } from '@/lib/calculators/parameters';
-import { resolveDefaultParameters, resolveParameters } from '@/lib/calculators/resolve';
+import {
+  resolveDefaultParameters,
+  resolveParameters,
+  resolveStatutory,
+} from '@/lib/calculators/resolve';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
@@ -19,6 +23,7 @@ import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
+import { today } from '@/lib/time/day';
 import { Related } from '@/components/content/related-pages';
 
 export const revalidate = 3600;
@@ -64,6 +69,11 @@ export default async function CalculatorPage({
   // reads it from our own database: nothing here calls the National Bank.
   const rates = kind === 'kursna-lista' ? await latestList(await payloadClient()) : null;
 
+  const statutory =
+    kind === 'zatezna-kamata' || kind === 'otpremnina'
+      ? { figures: applyScript(await resolveStatutory(), locale, script), today: today() }
+      : undefined;
+
   const calc = await getTranslations('calculators');
   const library = await getTranslations('library');
   const others = await listByCollection('calculators', { site, locale, limit: 12 });
@@ -87,6 +97,7 @@ export default async function CalculatorPage({
           kind={kind}
           parameters={parameters}
           rates={rates}
+          statutory={statutory}
           sendResult={{
             calculator: slug,
             calculatorName: name,

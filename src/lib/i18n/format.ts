@@ -107,6 +107,12 @@ export function formatDate(value: Date | string | number, locale: Locale = DEFAU
   return locale === 'en' ? `${day}.${month}.${year}` : `${day}.${month}.${year}.`;
 }
 
+/** The same for a calendar day, `2026-12-19`, which has no time zone to be read in. */
+export function formatDay(day: string, locale: Locale = DEFAULT_LOCALE): string {
+  const written = day.split('-').reverse().join('.');
+  return locale === 'en' || !written ? written : `${written}.`;
+}
+
 /** `19.12.2026. u 14.30` */
 export function formatDateTime(
   value: Date | string | number,

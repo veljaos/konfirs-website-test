@@ -2349,3 +2349,24 @@ all of it. `migrations-order.test.ts` keeps it that way.
   whole page instead of 629.
 - The team in Cyrillic had no portraits and no membership numbers, since round ten: people were
   looked up by a name that had already been turned into Cyrillic.
+
+### Zatezna kamata and otpremnina (section 10)
+
+- **Their own global, "Kamata i otpremnina", and not the yearly row.** The bank moves its rate on
+  the day it decides to and the statistics office publishes a salary every month, so each is a
+  table that only grows. "Vrednosti kroz vreme" shows both. The margins, the third and the two
+  average salaries are fields as well, with the article beside each.
+- **One confirmation per calculator**, and a table that fell back to the code is never confirmed.
+- **The NBS services do not carry the reference rate.** Checked on 23.12.2026.: their list of
+  services has exchange rates, registers, code lists, pension-fund units and effective overnight
+  rates, and the WSDLs have no such operation. So a person types it, and the first screen of the
+  admin says so from three days before a meeting until somebody ticks "Provereno". The next one,
+  12.01.2027., is in; the bank had not published the rest of the year where we could find it.
+- **Whole-number arithmetic**, rounded per period, so the table adds up to its own total. A new
+  period starts on 1 January only where one of the two years is a leap year.
+- **The due date boundary is one day for both kinds** (11.12.2020.), the later of the two.
+- **The result goes by e-mail with the periods in it**, as rows under the total.
+- **Both have English of their own.** The seven older calculators still show Serbian words around
+  an English form: they were never translated, and that is not in this round.
+- Found on the way, for every calculator: a page opened with values in its address was drawn with
+  the defaults on the server, and an amount with decimals left its card at desktop width.

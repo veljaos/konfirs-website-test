@@ -50,10 +50,12 @@ export interface SendResultTarget {
  */
 export function CalculatorShell({
   year,
+  basis,
   confirmed,
   asked,
   inputs,
   rows,
+  detail,
   resultExtra,
   assumptions,
   shareHref,
@@ -63,6 +65,8 @@ export function CalculatorShell({
 }: {
   /** Left out by a calculator whose answer does not depend on the tax year. */
   year?: number;
+  /** What the figures are, where they belong to a day and not to a year. */
+  basis?: string;
   confirmed?: boolean;
   /**
    * The year that was asked for, when it is not the year being calculated
@@ -77,6 +81,8 @@ export function CalculatorShell({
    * screen and the figures in the e-mail can never say different things.
    */
   rows: ResultRow[];
+  /** Rows the screen shows as a table of its own, and the e-mail as rows. */
+  detail?: ResultRow[];
   /** Anything that is not a row: a limit bar, a warning, a verdict. */
   resultExtra?: React.ReactNode;
   /** Message keys under `calc.assumptions`, as the pure functions return them. */
@@ -131,9 +137,9 @@ export function CalculatorShell({
        * asked for a year whose figures are not in yet, which year is being
        * calculated with instead.
        */}
-      {year === undefined ? null : (
+      {year === undefined && !basis ? null : (
         <p className="text-ink-body flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <span>{t('parametersValidFor', { year })}</span>
+          <span>{basis ?? t('parametersValidFor', { year: year ?? currentYear() })}</span>
           {!confirmed ? (
             <span className="border-warning bg-warning-soft text-ink rounded-full border px-2 py-0.5 text-xs font-medium">
               {t('notConfirmed')}
@@ -229,9 +235,9 @@ export function CalculatorShell({
               ) : null}
             </div>
           </div>
-          {sendResult ? (
+          {sendResult && rows.length ? (
             <SendResultForm
-              rows={rows}
+              rows={detail ? [...rows, ...detail] : rows}
               // A calculator with no tax year of its own still records the
               // year the result was produced in, so an e-mail read next
               // spring says when it was worked out.
@@ -291,13 +297,23 @@ export function ResultLine({
 }) {
   if (headline) {
     return (
-      <div className="border-border mb-4 border-b pb-4">
+      <div className="border-border @container mb-4 border-b pb-4">
         <span className="text-ink-body text-sm">
           {label}
           {note ? <span className="text-ink-muted block text-xs">{note}</span> : null}
         </span>
         <span
           className="font-heading text-ink tabular mt-1 block text-4xl leading-tight font-semibold md:text-5xl"
+          // An amount never breaks and never leaves its card: a long one is
+          // set as large as its own number of characters allows.
+          style={
+            /^\d/.test(value) && value.length > 11
+              ? {
+                  fontSize: `min(3rem, ${(165 / value.length).toFixed(1)}cqi)`,
+                  whiteSpace: 'nowrap',
+                }
+              : undefined
+          }
           data-numeric
         >
           {/*

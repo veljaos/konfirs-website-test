@@ -86,6 +86,7 @@ export default buildConfig({
           exact: true,
         },
       },
+      beforeDashboard: ['@/payload/components/rate-reminder#RateReminder'],
       afterNavLinks: [
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',

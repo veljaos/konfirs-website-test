@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useSearchParams } from 'next/navigation';
 
 /**
  * Inputs live in the address bar, so a result can be sent to somebody as a
@@ -23,12 +24,14 @@ import * as React from 'react';
 export function useUrlState<T extends Record<string, string>>(
   defaults: T,
 ): [T, (patch: Partial<T>) => void, () => string] {
+  // The address as the server saw it too. Read from `window`, a page opened
+  // with values in its address was drawn with the defaults on the server and
+  // with the values in the browser, and React reported the difference.
+  const address = useSearchParams();
   const [values, setValues] = React.useState<T>(() => {
-    if (typeof window === 'undefined') return defaults;
-    const params = new URLSearchParams(window.location.search);
     const out = { ...defaults };
     for (const key of Object.keys(defaults)) {
-      const found = params.get(key);
+      const found = address.get(key);
       if (found !== null) out[key as keyof T] = found as T[keyof T];
     }
     return out;
@@ -37,11 +40,9 @@ export function useUrlState<T extends Record<string, string>>(
   // Has the visitor touched anything? A page that arrives with values in
   // its address counts as touched: those values are somebody's choice,
   // made earlier, and they belong in the bar.
-  const [touched, setTouched] = React.useState(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
-    return Object.keys(defaults).some((key) => params.has(key));
-  });
+  const [touched, setTouched] = React.useState(() =>
+    Object.keys(defaults).some((key) => address.has(key)),
+  );
 
   const update = React.useCallback((patch: Partial<T>) => {
     setTouched(true);

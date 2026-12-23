@@ -613,7 +613,8 @@ async function seedKnowledgeBase(payload: Payload): Promise<void> {
 
 /* --------------------------------------------------------------- calculators */
 
-async function seedCalculators(payload: Payload): Promise<void> {
+/** All of them, or the ones named: a new calculator reaches a live database too. */
+export async function seedCalculators(payload: Payload, only?: readonly string[]): Promise<void> {
   const calculators: {
     slug: string;
     name: string;
@@ -633,6 +634,15 @@ async function seedCalculators(payload: Payload): Promise<void> {
     criteria?: string[];
     /** Only the checklist calculator: from how many ticks it fails. */
     failThreshold?: number;
+    /** The card and the page in English, for the calculators that have it. */
+    en?: {
+      name: string;
+      sample: string;
+      description: string;
+      answers: string;
+      inputs: string[];
+      assumptions: string[];
+    };
   }[] = [
     {
       slug: 'neto-bruto',
@@ -745,10 +755,54 @@ async function seedCalculators(payload: Payload): Promise<void> {
       ),
       failThreshold: 5,
     },
+    {
+      slug: 'zatezna-kamata',
+      sample: 'Zatezna kamata',
+      answers: 'Kolika je zakonska zatezna kamata na dug u dinarima koji nije plaćen u roku.',
+      inputs: ['Iznos duga', 'Rok za plaćanje', 'Dan plaćanja'],
+      quickAmounts: [50000, 100000, 500000],
+      name: 'Zatezna kamata',
+      kind: 'zatezna-kamata',
+      description:
+        'Zakonska zatezna kamata na dug firmi ili osobi, i na porez i doprinose. Sa tabelom perioda, jer se stopa menja sa odlukama Narodne banke Srbije.',
+      assumptions: ['Delimične uplate nisu uračunate.', 'Ugovor može da predvidi drugu stopu.'],
+      en: {
+        name: 'Late payment interest',
+        sample: 'Late interest',
+        description:
+          'Statutory interest on a debt to a firm or a person, and on tax and contributions. With a table of periods, because the rate changes with the decisions of the National Bank of Serbia.',
+        answers:
+          'How much statutory interest is due on a debt in dinars that was not paid on time.',
+        inputs: ['Amount owed', 'Due date', 'Payment date'],
+        assumptions: ['Partial payments are not included.', 'A contract may set another rate.'],
+      },
+    },
+    {
+      slug: 'otpremnina',
+      sample: 'Otpremnina',
+      answers: 'Koliki je najmanji iznos otpremnine koji zakon propisuje.',
+      inputs: ['Razlog prestanka', 'Prosečna zarada', 'Pune godine kod poslodavca'],
+      quickAmounts: [80000, 120000, 200000],
+      name: 'Otpremnina',
+      kind: 'otpremnina',
+      description:
+        'Zakonski minimum otpremnine za tehnološki višak i za odlazak u penziju. Poslodavac svojim aktom može da predvidi veći iznos.',
+      assumptions: ['Nepuna godina rada se ne računa.', 'Porez nije računat.'],
+      en: {
+        name: 'Severance pay',
+        sample: 'Severance pay',
+        description:
+          'The legal minimum of severance pay for redundancy and for retirement in Serbia. The employer\u2019s own rules may set a higher amount.',
+        answers: 'What is the lowest severance pay the law in Serbia allows.',
+        inputs: ['Why the job ends', 'Average salary', 'Full years with the employer'],
+        assumptions: ['An incomplete year does not count.', 'Tax is not calculated.'],
+      },
+    },
   ];
 
   for (const entry of calculators) {
-    await upsert(
+    if (only && !only.includes(entry.slug)) continue;
+    const { id, created } = await upsert(
       payload,
       'calculators',
       {
@@ -770,6 +824,30 @@ async function seedCalculators(payload: Payload): Promise<void> {
         failThreshold: entry.failThreshold,
       },
     );
+    if (!created || !entry.en) continue;
+    const { inputs, assumptions, ...en } = entry.en;
+    // The rows of a list carry ids: the English words go onto the same rows.
+    const made = (await payload.findByID({
+      collection: 'calculators',
+      id,
+      depth: 0,
+      overrideAccess: true,
+    })) as Record<'inputs' | 'assumptions', { id?: string | null }[] | null>;
+    const onto = (name: 'inputs' | 'assumptions', texts: string[]) =>
+      texts.map((text, position) => ({ id: made[name]?.[position]?.id, text }));
+    await payload.update({
+      collection: 'calculators',
+      id,
+      locale: 'en',
+      data: {
+        ...en,
+        slug: entry.slug,
+        inputs: onto('inputs', inputs),
+        assumptions: onto('assumptions', assumptions),
+      } as never,
+      overrideAccess: true,
+      context: { skipRevalidate: true, seed: true },
+    });
   }
 }
 

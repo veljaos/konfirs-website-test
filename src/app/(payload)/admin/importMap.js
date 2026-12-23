@@ -39,6 +39,9 @@ import { OrderActions as OrderActions_e023683c615120fc922b918f66efe13e } from '@
 import { SiteRow as SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { ValueRow as ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { YearRow as YearRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { RateRow as RateRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { MeetingRow as MeetingRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { WageRow as WageRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { RowFilter as RowFilter_c16453baf11ed7d500617da8967680d7 } from '@/payload/components/row-filter'
 import { DeadlineRow as DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { SignersNote as SignersNote_e539f16c14ae6503b09f547756be0032 } from '@/payload/components/signers-note'
@@ -50,6 +53,7 @@ import { SigningLink as SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08 } from '@/p
 import { SignersLink as SignersLink_8197f3bded4fbaa2012cdda62401e9bc } from '@/payload/views/signers-link'
 import { StatementLink as StatementLink_152c9911bce44596a233d01923bd47df } from '@/payload/views/statement-link'
 import { ValuesLink as ValuesLink_b42e9715c75e698de73a3ea06cb16eb3 } from '@/payload/views/values-link'
+import { RateReminder as RateReminder_6a531f2d2425d347a9156b15cff1b6b1 } from '@/payload/components/rate-reminder'
 import { default as default_d8c9a0d6d8eadf86e3c50cad23ee2cf9 } from '@/payload/views/reports'
 import { default as default_929586404e55e32973ace73afc1dca29 } from '@/payload/views/review'
 import { default as default_3df980179663f2faeca81059041ba8a5 } from '@/payload/views/queries'
@@ -103,6 +107,9 @@ export const importMap = {
   "@/payload/components/row-label#SiteRow": SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#ValueRow": ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#YearRow": YearRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#RateRow": RateRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#MeetingRow": MeetingRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#WageRow": WageRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-filter#RowFilter": RowFilter_c16453baf11ed7d500617da8967680d7,
   "@/payload/components/row-label#DeadlineRow": DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/signers-note#SignersNote": SignersNote_e539f16c14ae6503b09f547756be0032,
@@ -114,6 +121,7 @@ export const importMap = {
   "@/payload/views/signers-link#SignersLink": SignersLink_8197f3bded4fbaa2012cdda62401e9bc,
   "@/payload/views/statement-link#StatementLink": StatementLink_152c9911bce44596a233d01923bd47df,
   "@/payload/views/values-link#ValuesLink": ValuesLink_b42e9715c75e698de73a3ea06cb16eb3,
+  "@/payload/components/rate-reminder#RateReminder": RateReminder_6a531f2d2425d347a9156b15cff1b6b1,
   "@/payload/views/reports#default": default_d8c9a0d6d8eadf86e3c50cad23ee2cf9,
   "@/payload/views/review#default": default_929586404e55e32973ace73afc1dca29,
   "@/payload/views/queries#default": default_3df980179663f2faeca81059041ba8a5,

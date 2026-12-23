@@ -103,3 +103,25 @@ export const AmountRow = function AmountRow() {
   if (!Number.isFinite(amount)) return <span>Iznos {String((rowNumber ?? 0) + 1)}</span>;
   return <span>{amount.toLocaleString('sr-RS')}</span>;
 };
+
+const dayOf = (value: unknown): string =>
+  typeof value === 'string' && value ? `${value.slice(0, 10).split('-').reverse().join('.')}.` : '';
+const percent = (value: unknown): string =>
+  typeof value === 'number' ? `${value.toLocaleString('sr-RS')} %` : '';
+
+/** `12.11.2026.: 6 %`: one decision of the National Bank. */
+export const RateRow = make(['rate'], 'Stopa', (row, text) =>
+  row.from ? `${dayOf(row.from)}: ${percent(row.rate)}` : text,
+);
+
+/** `12.01.2027., čeka proveru`: a meeting that decides on the rate. */
+export const MeetingRow = make(['day'], 'Sednica', (row, text) =>
+  row.day ? `${dayOf(row.day)}${row.checked ? ', provereno' : ', čeka proveru'}` : text,
+);
+
+/** `09.2026.: bruto 164.746`: a published average salary. */
+export const WageRow = make(['month'], 'Mesec', (row, text) =>
+  row.month
+    ? `${dayOf(row.month).slice(3)}: bruto ${Number(row.gross ?? 0).toLocaleString('sr-RS')}`
+    : text,
+);

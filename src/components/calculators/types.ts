@@ -1,5 +1,6 @@
 import type { SendResultTarget } from './calculator-shell';
 import type { YearParameters } from '@/lib/calculators/parameters';
+import type { StatutoryFigures } from '@/lib/calculators/statutory';
 import type { StoredList } from '@/lib/nbs/store';
 
 /**
@@ -26,6 +27,8 @@ export interface CalculatorProps {
    * the number of them at which it fails.
    */
   settings?: { criteria: string[]; threshold: number };
+  /** Late interest and severance: figures with days of their own. */
+  statutory?: { figures: StatutoryFigures; today: string };
   /** Up to four amounts offered as buttons above the amount field. */
   quickAmounts?: number[];
 }

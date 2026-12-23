@@ -1,5 +1,6 @@
 import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
+import { BUNDLED_STATUTORY } from '../../src/lib/calculators/statutory';
 import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
 import { hasRows, isoDay, placeholder, seedGlobal, upsert } from './helpers';
 import { dayWindow } from '@/lib/time/day';
@@ -308,6 +309,8 @@ export async function seedSettings(payload: Payload): Promise<void> {
     (current) => hasRows(current.years),
   );
 
+  await seedStatutoryFigures(payload);
+
   await seedGlobal(
     payload,
     'deadlines',
@@ -478,4 +481,24 @@ export async function seedSettings(payload: Payload): Promise<void> {
       { date: holiday.date, name: holiday.name },
     );
   }
+}
+
+/** The reference rate and the average salary, on a database that has neither. */
+export async function seedStatutoryFigures(payload: Payload): Promise<void> {
+  const { referenceRates, averageWages, meetings, ...rest } = BUNDLED_STATUTORY;
+  await seedGlobal(
+    payload,
+    'statutoryFigures',
+    {
+      ...rest,
+      referenceRates,
+      meetings,
+      averageWages: averageWages.map(({ publishedIn, month, ...one }) => ({
+        ...one,
+        month: `${month}-01`,
+        source: publishedIn,
+      })),
+    },
+    (current) => hasRows(current.referenceRates) || hasRows(current.averageWages),
+  );
 }

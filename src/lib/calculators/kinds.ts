@@ -12,6 +12,8 @@ export const CALCULATOR_KINDS = [
   'isplati-li-se',
   'kursna-lista',
   'test-samostalnosti',
+  'zatezna-kamata',
+  'otpremnina',
 ] as const;
 
 export type CalculatorKind = (typeof CALCULATOR_KINDS)[number];
@@ -25,6 +27,8 @@ export const CALCULATOR_KIND_LABELS: Record<CalculatorKind, string> = {
   'isplati-li-se': 'Isplati li se',
   'kursna-lista': 'Kursna lista',
   'test-samostalnosti': 'Test samostalnosti',
+  'zatezna-kamata': 'Zatezna kamata',
+  otpremnina: 'Otpremnina',
 };
 
 export function isCalculatorKind(value: string | undefined | null): value is CalculatorKind {

@@ -8,6 +8,8 @@ import type { SiteKey } from '../../src/lib/site';
 import { LJILJANA } from '../../src/lib/people';
 import { ABOUT_HISTORY } from '../seed/pages/www';
 import { ENGLISH_CHROME, englishWords } from '../seed/chrome-en';
+import { seedCalculators } from '../seed/content';
+import { seedStatutoryFigures } from '../seed/settings';
 import { SEEDED_SYNONYMS } from '../../src/lib/search/words';
 import list from './round-eleven-copy.json';
 
@@ -79,6 +81,8 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   await englishLabels(payload);
   await kpdv(payload);
   await aboutUs(payload);
+  await seedStatutoryFigures(payload);
+  await seedCalculators(payload, ['zatezna-kamata', 'otpremnina']);
 
   const wishes: Wish[] = [];
   let same = 0;
