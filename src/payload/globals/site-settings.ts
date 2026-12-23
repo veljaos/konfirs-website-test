@@ -162,7 +162,7 @@ export const SiteSettings: GlobalConfig = {
           defaultValue: false,
           admin: {
             description:
-              'Dodaje lupu u zaglavlje i otvara polje preko strane na Ctrl+K. Podrazumevano je isključeno: pretraga u sedmoj rundi pogađa 64 % umesto ciljanih 90 %, a ovo obećava da kutijica zna ceo sajt. Uključite ga kada merenje pređe cilj.',
+              'Dodaje lupu u zaglavlje i otvara polje preko strane na Ctrl+K. Podrazumevano je isključeno, jer obećava da kutijica zna ceo sajt. Uključite ga kad pretraga pređe 90 % na radnom skupu i 85 % na kontrolnim pitanjima.',
           },
         },
         {

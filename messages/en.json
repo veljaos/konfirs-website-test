@@ -1574,7 +1574,6 @@
     "title": "Search",
     "placeholder": "What are you looking for?",
     "noResults": "Nothing found for {query}.",
-    "noResultsHint": "Try a single word or a different term.",
     "resultCount": "{count, plural, one {# result} other {# results}}",
     "filterType": "Type",
     "filterSite": "Service",
@@ -1614,13 +1613,13 @@
       "obuka": "Training",
       "delatnost": "Industry",
       "strana": "Page",
-      "odgovor": "Answer"
+      "odgovor": "Answer",
+      "program": "Program",
+      "rok": "Deadline",
+      "alat": "Tool"
     },
     "all": "All",
     "didYouMean": "Did you mean",
-    "noResultsAsk": "Ask us",
-    "noResultsAskHint": "Write your question to us and we answer in writing, on a working day, within 24 hours.",
-    "nearest": "This is the nearest we have",
     "loading": "Searching",
     "paletteOpen": "Search the whole site",
     "paletteTitle": "Quick search",
@@ -1631,7 +1630,11 @@
     "commandGlossary": "Open the VAT threshold term",
     "commandCertificate": "Verify a document",
     "commandTrainings": "Open My trainings",
-    "related": "Related"
+    "related": "Related",
+    "noAnswer": "We have not written about that yet.",
+    "noAnswerHint": "Ask us. We answer in writing, on a working day, within 24 hours.",
+    "noAnswerAsk": "Send your question",
+    "mayHelp": "This may help"
   },
   "siteBlurb": {
     "www": "Accounting and administration for small companies",

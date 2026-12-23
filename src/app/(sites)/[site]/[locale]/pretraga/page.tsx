@@ -13,7 +13,7 @@ import { payloadClient } from '@/lib/payload/client';
 import { requireRoute } from '@/lib/routes';
 import { hybridSearch, type HybridHit } from '@/lib/search/hybrid';
 import { logSearch } from '@/lib/search/log';
-import { yearIn } from '@/lib/search/serbian';
+import { hasNoAnswer } from '@/lib/search/query';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, SITE_KEYS, siteOrigin } from '@/lib/site';
 
@@ -22,7 +22,7 @@ export const dynamic = 'force-dynamic';
 /**
  * One search over everything, in the words a person would say it.
  *
- * Two halves behind one box: Meilisearch for the word somebody typed, and
+ * Two halves behind one box: the words somebody typed, and
  * bge-m3 in pgvector for what they meant. Fused with reciprocal rank
  * fusion, grouped by what each result is, and shown with the passage that
  * matched. See lib/search/hybrid.ts.
@@ -50,18 +50,17 @@ export default async function SearchPage({
   const query = await searchParams;
   const term = typeof query.q === 'string' ? query.q : '';
   const kind = typeof query.vrsta === 'string' ? query.vrsta : undefined;
-  // A year in the question narrows the answer: "prag za PDV 2027" is about
-  // 2027, and the content that names another year is not the answer.
-  const year = yearIn(term) ?? undefined;
 
   const t = await getTranslations('search');
 
   const payload = await payloadClient();
   const viewer = await currentViewer();
 
-  const answer = term.trim()
-    ? await hybridSearch(payload, term, { site, locale, kind, year })
-    : null;
+  const answer = term.trim() ? await hybridSearch(payload, term, { site, locale, kind }) : null;
+
+  // Said plainly rather than hidden behind ten pages about something else.
+  // Not when a filter is on: then it is the filter that finds little.
+  const noAnswer = answer !== null && !kind && hasNoAnswer(answer);
 
   // What was asked and how many answers came back, with nothing at all
   // about who asked. See lib/search/log.ts.
@@ -69,6 +68,7 @@ export default async function SearchPage({
     ? await logSearch(payload, {
         query: term,
         results: answer.hits.length,
+        noAnswer,
         site,
         locale,
       })
@@ -120,23 +120,43 @@ export default async function SearchPage({
               </p>
             ) : null}
 
-            {answer.hits.length === 0 ? (
-              <div className="measure mt-8">
-                <p>{t('noResults', { query: term })}</p>
-                <p className="text-ink-body mt-2">{t('noResultsHint')}</p>
-                {/* Never a dead end: the question goes straight into the
-                    enquiry form, so a reader who found nothing has
-                    somewhere to go that is not the back button. */}
-                <p className="mt-6">
-                  <a
-                    href={`${localePath('/kontakt', locale)}?pitanje=${encodeURIComponent(term)}`}
-                    className="bg-accent text-accent-ink inline-flex min-h-12 items-center rounded-[var(--radius)] px-6 font-medium"
-                  >
-                    {t('noResultsAsk')}
-                  </a>
-                </p>
-                <p className="text-ink-muted mt-3 text-sm">{t('noResultsAskHint')}</p>
+            {noAnswer ? (
+              <div className="mt-8">
+                <div className="measure">
+                  <p className="font-heading text-ink text-xl font-semibold">{t('noAnswer')}</p>
+                  <p className="text-ink-body mt-2">{t('noAnswerHint')}</p>
+                  {/* Never a dead end: the question goes straight into the
+                      questionnaire, so a reader who found nothing has
+                      somewhere to go that is not the back button. */}
+                  <p className="mt-6">
+                    <a
+                      href={`${origins.www}${localePath('/upitnik', locale)}?pitanje=${encodeURIComponent(term.slice(0, 400))}`}
+                      className="bg-accent text-accent-ink inline-flex min-h-12 items-center rounded-[var(--radius)] px-6 font-medium"
+                    >
+                      {t('noAnswerAsk')}
+                    </a>
+                  </p>
+                </div>
+                {answer.hits.length > 0 ? (
+                  <>
+                    <h2 className="mt-12 text-lg font-semibold">{t('mayHelp')}</h2>
+                    <SearchResults
+                      hits={answer.hits.slice(0, 3)}
+                      term={term}
+                      locale={locale}
+                      site={site}
+                      searchId={searchId}
+                      labels={{
+                        kind: kindLabel,
+                        locked: (hit) => lockedLabel(t, hit, viewer),
+                        bySense: t('bySense'),
+                      }}
+                    />
+                  </>
+                ) : null}
               </div>
+            ) : answer.hits.length === 0 ? (
+              <p className="mt-8">{t('noResults', { query: term })}</p>
             ) : (
               <>
                 <SearchFilters
@@ -145,7 +165,7 @@ export default async function SearchPage({
                   href={filterHref}
                   labels={kindLabel}
                   allLabel={t('all')}
-                  total={answer.total}
+                  total={Object.values(answer.counts).reduce((sum, one) => sum + one, 0)}
                 />
                 <p className="text-ink-body mt-6 text-sm">
                   {t('resultCount', { count: answer.total })}

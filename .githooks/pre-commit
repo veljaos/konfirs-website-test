@@ -31,7 +31,7 @@ for file in $staged; do
   [ -f "$file" ] || continue
   if git diff --cached -- "$file" | grep -nE '^\+' \
     | grep -vE 'not-a-real|ci-[a-z-]*key|mock|local-[a-z-]*key|change-me' \
-    | grep -qiE '(SEF_API_KEY|ApiKey)["'"'"'[:space:]:=]{1,6}[0-9a-f]{8}-[0-9a-f]{4}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|(PAYLOAD_SECRET|MEILI_MASTER_KEY|RESEND_API_KEY|NBS_PASSWORD)["'"'"'[:space:]:=]{1,6}[A-Za-z0-9_-]{16,}'; then
+    | grep -qiE '(SEF_API_KEY|ApiKey)["'"'"'[:space:]:=]{1,6}[0-9a-f]{8}-[0-9a-f]{4}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|(PAYLOAD_SECRET|RESEND_API_KEY|NBS_PASSWORD)["'"'"'[:space:]:=]{1,6}[A-Za-z0-9_-]{16,}'; then
     echo "Tajna u: $file"
     found=1
   fi

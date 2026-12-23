@@ -116,13 +116,12 @@ export default buildConfig({
 
   editor: lexicalEditor(),
   /**
-   * An empty index is filled on the way up.
+   * The search is brought level with the content on the way up.
    *
-   * Meilisearch keeps its own data, and that data can be gone: a fresh
-   * container, a volume somebody cleared, a first deploy. The index then
-   * answers every question with nothing, which looks exactly like a site
-   * with no content. So it is counted once at startup and filled if it is
-   * empty, in the background, because the site must come up either way.
+   * Every save does that for its own page. What a save does not see is a
+   * migration that wrote past Payload, or a restored database, and a server
+   * starts after both. In the background, because the site must come up
+   * either way.
    */
   onInit: (payload) => {
     void warmSearchIndex(payload);

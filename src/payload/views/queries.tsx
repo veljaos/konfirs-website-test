@@ -3,7 +3,7 @@ import { DefaultTemplate } from '@payloadcms/next/templates';
 import { Gutter } from '@payloadcms/ui';
 import { isEditor, type Role } from '@/lib/access';
 import { queryReport } from '@/lib/search/log';
-import { indexStatus } from '@/lib/search/meili';
+import { indexStatus } from '@/lib/search/store';
 import { ReindexButton } from './queries-actions';
 
 /**
@@ -54,11 +54,13 @@ export default async function Queries({
   }
 
   const rows = await queryReport(req.payload, 90);
-  const status = await indexStatus();
+  const status = await indexStatus(req.payload);
 
   const top = rows.slice(0, 30);
-  const empty = rows.filter((row) => row.empty > 0).slice(0, 30);
-  const unopened = rows.filter((row) => row.empty === 0 && row.clicks === 0).slice(0, 30);
+  const empty = rows.filter((row) => row.empty > 0 || row.noAnswer > 0).slice(0, 30);
+  const unopened = rows
+    .filter((row) => row.empty === 0 && row.noAnswer === 0 && row.clicks === 0)
+    .slice(0, 30);
 
   const table = (
     title: string,
@@ -128,7 +130,7 @@ export default async function Queries({
 
       <p style={{ opacity: 0.7 }}>
         {status
-          ? `U indeksu je ${String(status.documents)} odeljaka.`
+          ? `U pretrazi je ${String(status.pages)} strana, na oba jezika.`
           : 'Indeks pretrage nije dostupan.'}
       </p>
       <ReindexButton />
@@ -140,12 +142,13 @@ export default async function Queries({
       ])}
 
       {table(
-        'Ne nalaze ništa',
+        'Nemamo tekst o tome',
         'Rupe u sadržaju. Najkraći način da se zatvore jeste napisati stranu.',
         empty,
         [
           { head: 'Puta', of: (row) => String(row.times) },
           { head: 'Bez rezultata', of: (row) => String(row.empty) },
+          { head: 'Samo nešto slično', of: (row) => String(row.noAnswer) },
         ],
       )}
 

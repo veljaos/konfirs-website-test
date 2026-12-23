@@ -1574,7 +1574,6 @@
     "title": "Pretraga",
     "placeholder": "Šta tražite?",
     "noResults": "Nema rezultata za {query}.",
-    "noResultsHint": "Pokušajte sa jednom rečju ili drugim izrazom.",
     "resultCount": "{count, plural, one {# rezultat} few {# rezultata} other {# rezultata}}",
     "filterType": "Tip",
     "filterSite": "Servis",
@@ -1614,13 +1613,13 @@
       "obuka": "Obuka",
       "delatnost": "Delatnost",
       "strana": "Strana",
-      "odgovor": "Odgovor"
+      "odgovor": "Odgovor",
+      "program": "Program",
+      "rok": "Rok",
+      "alat": "Alat"
     },
     "all": "Sve",
     "didYouMean": "Da li ste mislili",
-    "noResultsAsk": "Pitajte nas",
-    "noResultsAskHint": "Napišite nam pitanje i odgovaramo pisano, radnim danom u roku od 24 sata.",
-    "nearest": "Ovo je najbliže što imamo",
     "loading": "Tražimo",
     "paletteOpen": "Pretražite ceo sajt",
     "paletteTitle": "Brza pretraga",
@@ -1631,7 +1630,11 @@
     "commandGlossary": "Otvorite pojam Prag za PDV",
     "commandCertificate": "Proverite dokument",
     "commandTrainings": "Otvorite Moje obuke",
-    "related": "Povezano"
+    "related": "Povezano",
+    "noAnswer": "Nemamo tekst baš o tome.",
+    "noAnswerHint": "Pitajte nas. Odgovaramo pisano, radnim danom u roku od 24 sata.",
+    "noAnswerAsk": "Pošaljite pitanje",
+    "mayHelp": "Možda pomaže"
   },
   "siteBlurb": {
     "www": "Računovodstvo i administracija za male firme",

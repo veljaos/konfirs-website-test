@@ -2313,3 +2313,29 @@ all of it. `migrations-order.test.ts` keeps it that way.
   platform of the file, and one sentence about the Windows warning.
 - Payload refuses an `.exe` by default, so no installer could have been uploaded before this
   round. `programFiles` now allows it; only an editor can upload there.
+
+### Search by words is ours (section 8)
+
+- **Meilisearch is gone.** On the same database and questions, hit@3 by words went from 81.8 to
+  95.5 % on the working set and from 39.7 to 87.9 % on the strangers' questions. Suggestions and
+  "da li ste mislili" work without it, so nothing was left for the container to do.
+- **One table, a copy in every process.** `search.pages` holds a row per page and language, written
+  in the transaction of the save. A process asks for the sum of the stamps before it answers and
+  reads the rows that changed, so there is no message to send between processes and none to lose.
+- **The Rečnik was in the index as bare names.** `SOURCES` read `body`, which is empty on most
+  terms, and never the definition. Every text field a page shows is read now, for posts,
+  industries and case studies too, and "Kako se još kaže" counts as keywords, as the admin said.
+- **The fusion was weighed again.** With equal votes the vectors took good first places down:
+  hit@1 77.7 % together against 83.5 % for the words alone. K is 10 and not 60, and in Serbian a
+  vote of the words counts twice. Chosen on the working set. The question detector that moved the
+  weights is gone, because it made no difference.
+- **A year narrows less.** The old filter wanted pages that name the year asked for. Now a page
+  that names another year is out and a page that names none stays.
+- **"Nemamo tekst baš o tome."** below a coverage of 0.30. It hides 19 of 1,569 good answers and
+  catches 5 of the 11 known gaps, 4 of the strangers' nine. A topic that shares its main word with
+  something we do write about ("porez na kriptovalute") is not caught at any threshold worth its
+  price.
+- **Drafts.** The hooks used to skip bulk writes, so a page the seed or a migration withdrew stayed
+  findable until the next reindex, and the semantic half kept it after an ordinary unpublish as
+  well. Both are closed and `pnpm search:drafts` walks them in CI.
+- **Locked text is found and not shown.** A result for a subscriber's article prints its summary.

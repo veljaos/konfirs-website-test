@@ -22,10 +22,10 @@ curl -s https://konfirs.com/api/health
 
 - `database: false` is an outage. The container takes itself out of
   rotation; go to **The database will not come up**.
-- `search: "failing"` is not an outage. Search falls back to the database
-  and is slower and stricter about spelling. Go to **Search is down**.
-- `search: "off"` means no search service is configured for this
-  deployment. That is a setting, not a fault.
+- `search: "empty"` is a database whose search was never filled. The search
+  reads the content directly until then. `pnpm reindex` fills it.
+- `search: "failing"` means the table is not there or cannot be read, which
+  is a migration that did not run. Go to **Search is down**.
 
 ## Deploying
 
@@ -180,21 +180,21 @@ Going back is the same setting; our own files stay where they are.
 
 ## Search is down
 
-Search falls back to a database query on its own, so this is not urgent.
+The search runs inside the application and reads one table, `search.pages`.
+Without it, search falls back to a plain database query, so this is not
+urgent.
 
 ```bash
-dc ps search
-dc logs --tail=50 search
-dc restart search
+dc exec -T web pnpm migrate
 dc exec -T web pnpm reindex
 ```
 
-The index is a copy of the database and is rebuilt in seconds. There is
-nothing in it worth recovering, which is why the backup does not take it.
+The table is derived from the content and is rebuilt in seconds.
 
-If the index is there but a page that was just published cannot be found,
-the hook that keeps it fresh failed quietly. `pnpm reindex` puts it right,
-and `dc logs web | grep 'Search index'` says why it happened.
+If a page that was just published cannot be found, or one that was taken
+down still can, the hook that keeps the search level failed quietly.
+`pnpm reindex` puts it right, a restart does too, and
+`dc logs web | grep 'Search index'` says why it happened.
 
 ## The database will not come up
 

@@ -1,8 +1,8 @@
 # Every push and every pull request, from a clean machine.
 #
 # The point of this file is that nothing here is special to one laptop: the
-# same commands a person runs locally run here, against a real Postgres and
-# a real Meilisearch, and the end-to-end suite walks the built site rather
+# same commands a person runs locally run here, against a real Postgres,
+# and the end-to-end suite walks the built site rather
 # than a development server.
 
 name: CI
@@ -143,18 +143,10 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U konfirs -d konfirs"
           --health-interval 10s --health-timeout 5s --health-retries 10
-      search:
-        image: getmeili/meilisearch:v1.60.2
-        env:
-          MEILI_MASTER_KEY: ci-master-key
-          MEILI_NO_ANALYTICS: 'true'
-        ports: ['7700:7700']
     env:
       DATABASE_URI: postgres://konfirs:konfirs@127.0.0.1:5432/konfirs
       PAYLOAD_SECRET: ci-secret-not-a-real-one
       NEXT_PUBLIC_ROOT_DOMAIN: konfirs.localhost
-      MEILI_HOST: http://127.0.0.1:7700
-      MEILI_MASTER_KEY: ci-master-key
       E2E_PORT: '3000'
       # One session across five hosts, as in production, where the cookie is
       # written for .konfirs.com. Without it the Akademija host does not see
@@ -345,11 +337,14 @@ jobs:
       # the embedding worker and two gigabytes of model weights, which is a
       # server's job and not a build machine's. The hybrid number is
       # measured on the server after deploy.
+      - name: What is not published cannot be found
+        run: pnpm search:drafts
+
       - name: The search still finds things
         run: pnpm search:eval
         env:
           SEARCH_EVAL_LEXICAL: '1'
-          SEARCH_EVAL_GATE: '75'
+          SEARCH_EVAL_GATE: '88'
 
       - run: pnpm e2e
 
@@ -404,7 +399,6 @@ jobs:
           cat > .env <<'ENV'
           POSTGRES_PASSWORD=ci-not-a-real-password
           PAYLOAD_SECRET=ci-not-a-real-secret
-          MEILI_MASTER_KEY=ci-not-a-real-key
           ACME_EMAIL=office@konfirs.com
           LIRO_FOLIO_API_KEY=ci-not-a-real-key
           AKADEMIJA_DOCUMENTS_API_KEY=ci-not-a-real-key
@@ -417,12 +411,6 @@ jobs:
       - name: It parses
         working-directory: docker
         run: docker compose --env-file ../.env config
-
-      - name: The pinned Meilisearch tag really exists
-        working-directory: docker
-        run: |
-          tag=$(grep -oE 'getmeili/meilisearch:[^ ]+' docker-compose.yml | head -1)
-          docker pull "$tag"
 
       - name: Every image builds
         working-directory: docker

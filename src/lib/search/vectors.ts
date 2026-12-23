@@ -24,7 +24,7 @@ import { DIMENSIONS, toVectorLiteral } from './embed';
 export const TABLE = '"search"."chunks"';
 
 export interface ChunkRow {
-  /** `posts_17_sr`, the same key Meilisearch uses. */
+  /** `posts_17_sr`, the same key the index by words uses. */
   documentId: string;
   collection: string;
   site: SiteKey;
@@ -184,6 +184,10 @@ export async function nearestPassages(
       // A passage below zero is a question or the keywords an editor wrote:
       // it is how the page was found and not what to print under it, so the
       // page's own first passage is returned in its place.
+      //
+      // Only pages the index still holds. A page set back to draft leaves
+      // the index with the save, and its vectors stay for the day it is
+      // published again, so what they belong to is asked for here.
       `select nearest.*, case when nearest.position < 0
            then coalesce((select first.text from ${TABLE} first
              where first.document_id = nearest.document_id and first.position = 0), nearest.title)
@@ -194,6 +198,8 @@ export async function nearestPassages(
            vector <=> '${literal}'::vector(${String(DIMENSIONS)}) as distance
          from ${TABLE}
          where site in (${hosts}) and locale = '${options.locale}'
+           and exists (select 1 from "search"."pages" live
+             where live.page = regexp_replace(document_id, '_s[0-9]+$', ''))
          order by document_id, distance
        ) as nearest
        order by distance

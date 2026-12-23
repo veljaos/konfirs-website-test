@@ -7,9 +7,9 @@ import { siteFromHost } from '@/lib/site';
 /**
  * Typeahead: what the search would find, while somebody is still typing.
  *
- * It is the same backend as the results page, with a smaller limit and the
- * second "did you mean" query turned off: a suggestion list that costs two
- * round trips per keystroke is a suggestion list that arrives late.
+ * It is the same backend as the results page, with a smaller limit, and the
+ * last word is taken as the beginning of one: somebody who has typed "amor"
+ * is already shown Amortizacija.
  *
  * Nothing is logged here. A half-typed word is not a question, and counting
  * it would drown the real ones in the admin.
@@ -29,6 +29,8 @@ export async function GET(request: Request): Promise<Response> {
     locale: isLocale(locale) ? locale : DEFAULT_LOCALE,
     limit: 8,
     suggest: false,
+    // Up to the space, the last word is not finished.
+    typing: !/\s$/.test(url.searchParams.get('q') ?? ''),
   });
 
   return Response.json({

@@ -1,6 +1,6 @@
 import type { Payload } from 'payload';
 import { SOURCES, pathOf, type Source } from '../../src/lib/search/documents';
-import { SEEDED_SYNONYMS } from '../../src/lib/search/meili';
+import { SEEDED_SYNONYMS } from '../../src/lib/search/words';
 import { PAGE_METADATA, type PageMetadata } from '../../src/lib/search/metadata';
 import { ROUTE_PAGES } from '../../src/lib/search/routes';
 import { sitesServing } from '../../src/lib/routes';

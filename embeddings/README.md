@@ -61,5 +61,5 @@ only thing that runs it in bulk.
 
 `lib/search/embed.ts` calls it, `lib/search/vectors.ts` stores what comes
 back in `search.chunks`, and `lib/search/hybrid.ts` fuses it with
-Meilisearch. Every one of those answers "no vectors" rather than throwing
+the search by words. Every one of those answers "no vectors" rather than throwing
 when the worker is away, and the search falls back to words alone.

@@ -1,6 +1,5 @@
 import type { CollectionConfig } from 'payload';
 import { anyone, editorOrAdmin } from '../access';
-import { synonymsOnChange, synonymsOnDelete } from '../hooks/search-index';
 
 /**
  * The words that mean the same thing.
@@ -10,8 +9,8 @@ import { synonymsOnChange, synonymsOnDelete } from '../hooks/search-index';
  * vocabulary test, and the person who fails it is the one who needed the
  * answer most.
  *
- * Veljko edits it, and the index picks it up without a deploy: saving a row
- * writes the whole list into Meilisearch's settings.
+ * Veljko edits it, and the search picks it up without a deploy: before every
+ * query the server asks whether this list changed.
  */
 export const SearchSynonyms: CollectionConfig = {
   slug: 'searchSynonyms',
@@ -24,7 +23,6 @@ export const SearchSynonyms: CollectionConfig = {
       'Reči koje znače isto. Kad neko traži jednu, pretraga nalazi i ostale. Važi odmah posle čuvanja, bez objavljivanja sajta.',
   },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: editorOrAdmin },
-  hooks: { afterChange: [synonymsOnChange], afterDelete: [synonymsOnDelete] },
   fields: [
     {
       name: 'term',
@@ -72,7 +70,7 @@ export const SearchQueries: CollectionConfig = {
   admin: {
     group: 'Pretraga',
     useAsTitle: 'query',
-    defaultColumns: ['query', 'results', 'clickedPath', 'site', 'createdAt'],
+    defaultColumns: ['query', 'results', 'noAnswer', 'clickedPath', 'site', 'createdAt'],
     description:
       'Upiti bez ijednog podatka o tome ko ih je otkucao. Čuvaju se dok ne isteknu, pa se brišu.',
   },
@@ -96,6 +94,18 @@ export const SearchQueries: CollectionConfig = {
       },
     },
     { name: 'results', label: 'Broj rezultata', type: 'number', required: true, index: true },
+    {
+      name: 'noAnswer',
+      label: 'Nemamo tekst baš o tome',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: {
+        readOnly: true,
+        description:
+          'Nijedna strana ne odgovara na dovoljno od onoga što je pitano, pa je posetilac to i pročitao. Ovo je spisak tekstova koje treba napisati.',
+      },
+    },
     { name: 'site', label: 'Sajt', type: 'text' },
     { name: 'locale', label: 'Jezik', type: 'text' },
     {

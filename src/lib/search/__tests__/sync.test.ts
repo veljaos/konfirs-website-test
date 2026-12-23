@@ -1,14 +1,16 @@
 import type { Payload } from 'payload';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const put = vi.fn<(documents: { id: string }[]) => Promise<void>>();
-const drop = vi.fn<(pages: string[]) => Promise<void>>();
-let configured = true;
+const write = vi.fn<(pages: string[], documents: { id: string }[], req: unknown) => void>();
+let ready = true;
 
-vi.mock('../meili', () => ({
-  meiliConfigured: () => configured,
-  putDocuments: (documents: { id: string }[]) => put(documents),
-  dropByPages: (pages: string[]) => drop(pages),
+vi.mock('../store', () => ({
+  pagesReady: () => Promise.resolve(ready),
+  writeCollection: vi.fn(),
+  writePages: (_payload: unknown, pages: string[], documents: { id: string }[], req: unknown) => {
+    write(pages, documents, req);
+    return Promise.resolve();
+  },
 }));
 
 const { removeDocument, syncDocument } = await import('../sync');
@@ -23,6 +25,8 @@ function payloadWith(rows: Record<string, Record<string, unknown> | null>): Payl
   } as unknown as Payload;
 }
 
+const none = {} as Payload;
+
 const published = {
   id: 7,
   site: 'insights',
@@ -33,20 +37,18 @@ const published = {
 };
 
 beforeEach(() => {
-  put.mockReset();
-  drop.mockReset();
-  configured = true;
+  write.mockReset();
+  ready = true;
 });
 
 describe('syncDocument', () => {
   it('writes the languages a row has, and clears the row first', async () => {
     await syncDocument(payloadWith({ sr: published, en: null }), 'glossary', 7);
 
-    // Everything the row held is removed before the new sections go in: a
-    // row that lost a heading has fewer sections than it had, and writing
-    // without clearing would leave the older, longer version's behind.
-    expect(drop).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en']);
-    expect(put.mock.calls[0]?.[0].map((document) => document.id)).toEqual(['glossary_7_sr']);
+    // Every page the row could occupy is named, so the languages it lost go.
+    const [pages, documents] = write.mock.calls[0]!;
+    expect(pages).toEqual(['glossary_7_sr', 'glossary_7_en']);
+    expect(documents.map((document) => document.id)).toEqual(['glossary_7_sr']);
   });
 
   it('takes an unpublished row out of the index', async () => {
@@ -56,8 +58,7 @@ describe('syncDocument', () => {
       7,
     );
 
-    expect(put).toHaveBeenCalledWith([]);
-    expect(drop).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en']);
+    expect(write).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en'], [], undefined);
   });
 
   it('takes a row whose own name has become a placeholder out of the index', async () => {
@@ -67,38 +68,34 @@ describe('syncDocument', () => {
       7,
     );
 
-    expect(drop).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en']);
+    expect(write).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en'], [], undefined);
   });
 
   it('leaves a row out when its host does not serve that route', async () => {
     // The glossary is only read on insights; www does not serve /recnik.
     await syncDocument(payloadWith({ sr: { ...published, site: 'www' }, en: null }), 'glossary', 7);
 
-    expect(put).toHaveBeenCalledWith([]);
-    expect(drop).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en']);
+    expect(write).toHaveBeenCalledWith(['glossary_7_sr', 'glossary_7_en'], [], undefined);
   });
 
   it('does nothing at all for a collection that is not indexed', async () => {
     await syncDocument(payloadWith({ sr: published, en: null }), 'leads', 7);
-    await removeDocument('leads', 7);
+    await removeDocument(none, 'leads', 7);
 
-    expect(put).not.toHaveBeenCalled();
-    expect(drop).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
   });
 
-  it('does not reach for a service that is not configured', async () => {
-    configured = false;
+  it('reads nothing while the table is not there', async () => {
+    ready = false;
     await syncDocument(payloadWith({ sr: published, en: null }), 'glossary', 7);
-    await removeDocument('glossary', 7);
 
-    expect(put).not.toHaveBeenCalled();
-    expect(drop).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
   });
 });
 
 describe('removeDocument', () => {
   it('drops every section of every language of a deleted row', async () => {
-    await removeDocument('posts', 'abc');
-    expect(drop).toHaveBeenCalledWith(['posts_abc_sr', 'posts_abc_en']);
+    await removeDocument(none, 'posts', 'abc');
+    expect(write).toHaveBeenCalledWith(['posts_abc_sr', 'posts_abc_en'], [], undefined);
   });
 });

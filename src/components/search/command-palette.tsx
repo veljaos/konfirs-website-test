@@ -16,11 +16,10 @@ import type { Suggestion } from './typeahead';
  * are the same result. What it adds is reach: a reader three pages deep does
  * not have to go back to the search page to ask something.
  *
- * It is off unless Veljko switches it on in Admin → Podešavanja. The reason
- * is in the round-seven report: the search's own evaluation reaches hit@3 of
- * 64 % against a target of 90 %, and a palette is a promise that the box
- * knows the site. Until the box earns it, the page with the filters and the
- * highlighted passages is the honest way in.
+ * It is off unless Veljko switches it on in Admin → Podešavanja: a palette
+ * is a promise that the box knows the site, and it is kept until the search
+ * finds nine in ten of the working questions and 85 in a hundred of the
+ * control ones. `docs/SEARCH.md` has where it stands.
  */
 export function CommandPalette({
   locale,

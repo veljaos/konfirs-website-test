@@ -8,7 +8,8 @@ import { fold } from './serbian';
  * visitor typed, so it is worth being exact about what is kept and why.
  *
  * Kept: the words, the same words folded so that two spellings of one
- * question count as one, how many answers came back, which answer was
+ * question count as one, how many answers came back and whether any of them
+ * was about it, which answer was
  * opened and where in the list it was, and the host. That is what makes
  * "Šta ljudi traže" useful: the questions that find nothing are the gaps in
  * the content, and the questions that find plenty and are never clicked are
@@ -27,6 +28,8 @@ import { fold } from './serbian';
 export interface LoggedSearch {
   query: string;
   results: number;
+  /** The page said "Nemamo tekst baš o tome." */
+  noAnswer: boolean;
   site: string;
   locale: string;
 }
@@ -42,6 +45,7 @@ export async function logSearch(payload: Payload, entry: LoggedSearch): Promise<
         query,
         normalized: fold(query),
         results: entry.results,
+        noAnswer: entry.noAnswer,
         site: entry.site,
         locale: entry.locale,
       } as never,
@@ -82,6 +86,8 @@ export interface QueryReport {
   times: number;
   /** How often it found nothing at all. */
   empty: number;
+  /** How often the reader was told that we have no text about it. */
+  noAnswer: number;
   /** How often somebody opened a result. */
   clicks: number;
   /** The one most often opened, where there is one. */
@@ -116,12 +122,14 @@ export async function queryReport(payload: Payload, days = 90): Promise<QueryRep
       query: String(row.query ?? key),
       times: 0,
       empty: 0,
+      noAnswer: 0,
       clicks: 0,
       opened: null,
       opens: new Map<string, number>(),
     };
     entry.times += 1;
     if (Number(row.results ?? 0) === 0) entry.empty += 1;
+    if (row.noAnswer === true) entry.noAnswer += 1;
     const path = typeof row.clickedPath === 'string' ? row.clickedPath : '';
     if (path) {
       entry.clicks += 1;
@@ -135,6 +143,7 @@ export async function queryReport(payload: Payload, days = 90): Promise<QueryRep
       query: entry.query,
       times: entry.times,
       empty: entry.empty,
+      noAnswer: entry.noAnswer,
       clicks: entry.clicks,
       opened: [...entry.opens].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
     }))

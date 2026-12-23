@@ -6,12 +6,7 @@ import {
   pagesWithoutOwnDocument,
   type SearchDocument,
 } from '../src/lib/search/documents';
-import {
-  meiliConfigured,
-  replaceAll,
-  synonymsFrom,
-  SEEDED_SYNONYMS,
-} from '../src/lib/search/meili';
+import { replaceAll } from '../src/lib/search/store';
 import { askedChunks, chunksOf } from '../src/lib/search/chunks';
 import { BATCH, embedTexts, embeddingsConfigured } from '../src/lib/search/embed';
 import {
@@ -25,16 +20,15 @@ import {
 /**
  * `pnpm reindex` — build the search index from the database.
  *
- * Two indexes now, and each can be absent without the other failing. The
- * lexical one is Meilisearch; the semantic one is passages and their vectors
+ * Two halves. The words are a table of what every page says, which each
+ * server reads into memory; the meaning is passages and their vectors, also
  * in Postgres, which is what makes a question in plain language find the
  * article that answers it.
  *
- * Run it after a seed, after a bulk import, and after anything that changed
- * content outside the admin. Day to day the lexical index keeps itself up to
- * date through the collection hooks; the vectors are rebuilt here, because
- * embedding a document costs real CPU and doing it inside a save would make
- * every save in the admin wait for it.
+ * Every deploy runs it. Day to day the words keep themselves up to date
+ * with each save; the vectors are rebuilt here, because embedding a
+ * document costs real CPU and doing it inside a save would make every save
+ * in the admin wait for it.
  */
 async function main(): Promise<void> {
   const payload = await getPayload({ config });
@@ -59,41 +53,14 @@ async function main(): Promise<void> {
     console.log(`  ${String(count).padStart(5)}  ${collection}`);
   }
 
-  if (!meiliConfigured()) {
-    console.log('\n  MEILI_HOST is not set, so there is no lexical index to fill.');
-    console.log('  Search still works: it falls back to the database.');
-  } else {
-    const written = await replaceAll(documents, await synonyms(payload));
-    if (written === null) {
-      console.log('\n  MEILI_MASTER_KEY is not set, so nothing could be written.');
-    } else {
-      console.log(`  ${String(written).padStart(5)}  in the lexical index`);
-    }
+  const written = await replaceAll(payload, documents);
+  if (written === null) {
+    throw new Error('The search.pages table is not there. Run the migrations first.');
   }
+  console.log(`  ${String(written).padStart(5)}  in the index of words`);
 
   await embedAll(payload, documents);
   console.log('');
-}
-
-/**
- * The synonyms as Veljko has them, with the seeded list behind them.
- *
- * An empty collection means a database nobody has edited yet, not a
- * decision that there should be no synonyms, so the built-in list stands
- * until the first row is written.
- */
-async function synonyms(payload: Payload): Promise<Record<string, string[]>> {
-  const found = await payload
-    .find({
-      collection: 'searchSynonyms' as never,
-      limit: 500,
-      depth: 0,
-      overrideAccess: true,
-      pagination: false,
-    })
-    .catch(() => null);
-  const rows = (found?.docs ?? []) as { term?: unknown; synonyms?: unknown; both?: unknown }[];
-  return rows.length ? synonymsFrom(rows) : SEEDED_SYNONYMS;
 }
 
 /**
@@ -106,7 +73,7 @@ async function synonyms(payload: Payload): Promise<Record<string, string[]>> {
 async function embedAll(payload: Payload, documents: SearchDocument[]): Promise<void> {
   if (!embeddingsConfigured()) {
     console.log('\n  EMBEDDING_URL is not set, so there are no vectors.');
-    console.log('  Search still works: it is then the lexical half alone.');
+    console.log('  Search still works: it is then the words alone.');
     return;
   }
   if (!(await vectorsReady(payload))) {

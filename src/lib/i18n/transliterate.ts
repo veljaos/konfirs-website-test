@@ -348,7 +348,7 @@ export function cyrillicToLatin(input: string): string {
 
 /**
  * The form a search index and a search query are both reduced to: Latin
- * letters, lower case, diacritics kept (Meilisearch folds those itself).
+ * letters, lower case, diacritics kept (`fold` in lib/search/serbian.ts takes those).
  * "порез", "Porez" and "POREZ" all reduce to "porez".
  */
 export function toSearchLatin(input: string): string {

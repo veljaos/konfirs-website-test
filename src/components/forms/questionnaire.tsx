@@ -46,6 +46,8 @@ export interface QuestionnaireProps {
   sourceUrl?: string;
   /** Where the visitor came from: Za preduzetnike opens the form as one. */
   entity?: EntityKind;
+  /** What the visitor asked the search and got no text about. */
+  asked?: string;
 }
 
 /** The step names down the side, in order. */
@@ -125,6 +127,7 @@ export function Questionnaire({
   accountHref = '/nalog/upiti',
   sourceUrl,
   entity: openedAs = 'doo',
+  asked = '',
   whatsapp,
 }: QuestionnaireProps) {
   const t = useTranslations('forms');
@@ -186,6 +189,8 @@ export function Questionnaire({
       for (const field of KEPT) {
         const value = kept[field];
         if (typeof value !== 'string' || value === '') continue;
+        // What the link brought is newer than what was left here before.
+        if (field === 'oneSentence' && asked) continue;
         const control = node.elements.namedItem(field);
         if (control instanceof RadioNodeList) {
           for (const radio of control) {
@@ -203,7 +208,7 @@ export function Questionnaire({
       }
       if (any) setRestored(true);
     },
-    [restored, storageKey],
+    [asked, restored, storageKey],
   );
 
   const drop = React.useCallback((): void => {
@@ -417,6 +422,7 @@ export function Questionnaire({
                 rows={3}
                 maxLength={400}
                 placeholder={q('oneSentencePlaceholder')}
+                defaultValue={asked}
               />
             )}
           </Field>

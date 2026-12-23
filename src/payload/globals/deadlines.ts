@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { indexDeadlines } from '../hooks/search-index';
 import { logGlobalChanges } from '../hooks/settings-log';
 import { anyone, editorOrAdmin } from '../access';
 import { dayOnlyField } from '../fields/day';
@@ -10,7 +11,7 @@ import { dayOnlyField } from '../fields/day';
  */
 export const Deadlines: GlobalConfig = {
   slug: 'deadlines',
-  hooks: { afterChange: [logGlobalChanges('deadlines')] },
+  hooks: { afterChange: [logGlobalChanges('deadlines'), indexDeadlines] },
   label: 'Kalendar rokova',
   admin: { group: 'Podešavanja' },
   access: { read: anyone, update: editorOrAdmin },

@@ -1,12 +1,11 @@
 import { currentViewer } from '@/lib/auth/viewer';
 import { payloadClient } from '@/lib/payload/client';
-import { buildDocuments } from '@/lib/search/documents';
-import { meiliConfigured, replaceAll, SEEDED_SYNONYMS, synonymsFrom } from '@/lib/search/meili';
+import { rebuild } from '@/lib/search/store';
 
 /**
- * Rebuild the lexical index, now.
+ * Read the whole index again from the content, now.
  *
- * Only the lexical half: the vectors cost real CPU and are rebuilt by
+ * Only the words: the vectors cost real CPU and are rebuilt by
  * `pnpm reindex`, which is a command somebody runs rather than a button
  * somebody might press twice.
  */
@@ -15,30 +14,13 @@ export async function POST(): Promise<Response> {
   if (!viewer?.roles.some((role) => role === 'admin' || role === 'editor')) {
     return new Response('Not found', { status: 404 });
   }
-  if (!meiliConfigured()) {
-    return Response.json({ ok: false, message: 'MEILI_HOST nije podešen.' });
-  }
 
-  const payload = await payloadClient();
-  const documents = await buildDocuments(payload);
-  const rows = (
-    await payload
-      .find({
-        collection: 'searchSynonyms' as never,
-        limit: 500,
-        depth: 0,
-        overrideAccess: true,
-        pagination: false,
-      })
-      .catch(() => null)
-  )?.docs as { term?: unknown; synonyms?: unknown; both?: unknown }[] | undefined;
-
-  const written = await replaceAll(documents, rows?.length ? synonymsFrom(rows) : SEEDED_SYNONYMS);
+  const written = await rebuild(await payloadClient());
   return Response.json({
     ok: written !== null,
     message:
       written === null
-        ? 'Nema ključa za pisanje u indeks.'
+        ? 'Tabela za pretragu ne postoji. Pokrenite migracije.'
         : `U indeksu je ${String(written)} odeljaka.`,
   });
 }

@@ -96,16 +96,8 @@ server compiling each one as it goes runs out of memory before the end
 — see `e2e/README.md`, which also explains the two variables the signed-in
 tests need. Without them those tests skip and the rest runs.
 
-Search needs Meilisearch. Without it the site falls back to a database
-query, which is slower and unforgiving about spelling, so start one while
-working on search:
-
-```bash
-docker run -p 7700:7700 -e MEILI_MASTER_KEY=dev getmeili/meilisearch:v1.60.2
-```
-
-Then put `MEILI_HOST` and `MEILI_MASTER_KEY` in `.env` and run
-`pnpm reindex`.
+Search needs nothing beside the database. `pnpm reindex` fills it after a
+seed; after that every save keeps it level.
 
 ## What comes from outside
 
@@ -347,9 +339,9 @@ What is waiting, and all of it is waiting on Veljko rather than on code:
   the artwork arrives, and the wordmark's placeholder symbol is marked in the
   markup so nobody ships it by accident. It is also the one thing keeping
   Lighthouse's best-practices score off 100: a 404 in the console.
-- **Search works without a search service.** Meilisearch is better at this
-  and is what production runs, but a deployment without one still has a
-  working search box.
+- **Search is not a service.** The words are ranked inside the application,
+  from one table; only the semantic half has a worker of its own, and the
+  search works without it.
 - **Visits are counted in aggregate and nowhere else.** Umami, cookieless,
   not loaded on the members' area or the preview.
 

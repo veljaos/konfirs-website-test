@@ -2,7 +2,7 @@ import type { Payload, PayloadRequest } from 'payload';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { serves } from '@/lib/routes';
 import { SOURCES, documentId, indexed, toDocuments, type SearchDocument } from './documents';
-import { dropByPages, meiliConfigured, putDocuments } from './meili';
+import { pagesReady, writeCollection, writePages } from './store';
 
 /**
  * Keeping the index level with the database, one saved row at a time.
@@ -20,11 +20,9 @@ import { dropByPages, meiliConfigured, putDocuments } from './meili';
  *
  * The `req` argument matters more than it looks. A collection hook runs
  * inside the save's transaction, so a read that does not carry the request
- * sees the row as it was before the save: without it, a new document never
- * reaches the index and an edit lands one save late. The cost of carrying it
- * is that the index is written just before the commit, so a save that rolls
- * back afterwards leaves one stale row behind until the next reindex. That
- * is the cheaper of the two mistakes.
+ * sees the row as it was before the save, and an edit lands one save late.
+ * The index row is written in the same transaction, so a save that is
+ * rolled back leaves nothing behind.
  */
 
 /** The documents one row should have in the index right now. */
@@ -68,10 +66,9 @@ export async function documentsFor(
  * Every page key one row could occupy, in every language.
  *
  * A row is several documents now, one per section, and how many there are
- * changes when somebody adds a heading. So removal is by page rather than
- * by id: delete everything that belongs to this row, then write what should
- * be there. Deleting by id would leave the sections of the older, longer
- * version behind.
+ * changes when somebody adds a heading. So the index is written a page at a
+ * time, all of its sections together, and nothing of an older, longer
+ * version can stay behind.
  */
 function pagesFor(collection: string, id: string | number): string[] {
   return LOCALES.map((locale: Locale) => documentId(collection, id, locale));
@@ -84,17 +81,33 @@ export async function syncDocument(
   id: string | number,
   req?: PayloadRequest,
 ): Promise<void> {
-  if (!meiliConfigured() || !indexed(collection)) return;
-
+  // Asked before anything is read: a data migration on a new database runs
+  // before the later tables and columns exist, and one failed read inside
+  // its transaction would fail the whole of it.
+  if (!indexed(collection) || !(await pagesReady(payload, req))) return;
   const documents = await documentsFor(payload, collection, id, req);
-
-  // Clear first, then write: the row may have fewer sections than it had.
-  await dropByPages(pagesFor(collection, id));
-  await putDocuments(documents);
+  await writePages(payload, pagesFor(collection, id), documents, req);
 }
 
 /** Take a deleted row out, in every language. */
-export async function removeDocument(collection: string, id: string | number): Promise<void> {
-  if (!meiliConfigured() || !indexed(collection)) return;
-  await dropByPages(pagesFor(collection, id));
+export async function removeDocument(
+  payload: Payload,
+  collection: string,
+  id: string | number,
+  req?: PayloadRequest,
+): Promise<void> {
+  if (!indexed(collection)) return;
+  await writePages(payload, pagesFor(collection, id), [], req);
+}
+
+/** The deadlines of the calendar, which are one global and a row each here. */
+export async function syncDeadlines(payload: Payload, req?: PayloadRequest): Promise<void> {
+  if (!(await pagesReady(payload, req))) return;
+  const { deadlineDocuments } = await import('./routes');
+  await writeCollection(
+    payload,
+    'deadlines',
+    await deadlineDocuments(payload, req ? { req } : {}),
+    req,
+  );
 }

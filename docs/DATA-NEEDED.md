@@ -302,7 +302,7 @@ message if you can avoid it; put them straight on the machine.
 - **Resend**: API key, the `From` address, the reply-to address, and the
   office address enquiries are copied to.
 - **ACME e-mail** for the certificates.
-- **Postgres password**, **Payload secret**, **Meilisearch master key** —
+- **Postgres password**, **Payload secret** —
   generated on the machine, not chosen by hand.
 - **Umami**: whether you want it, and if so where it will run.
 - **National Bank of Serbia**: the user name, the password and the licence
@@ -498,8 +498,8 @@ under load, so a server with 4 GB of RAM runs it beside everything else and
 one with 2 GB does not. It is the one new thing to run, it is on the same
 machine as the rest, and no visitor's question leaves Konfirs.
 
-**Meilisearch's Serbian stop words** are in
-`src/lib/search/meili.ts`. If a word there turns out to be a word somebody
+**The search's Serbian stop words** are in
+`src/lib/search/words.ts`. If a word there turns out to be a word somebody
 searches for, it is one line to remove.
 
 ---

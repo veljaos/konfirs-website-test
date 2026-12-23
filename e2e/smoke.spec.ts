@@ -68,18 +68,21 @@ test('search finds a published term and says so in words', async ({ page }) => {
   await page.goto(url({ site: 'insights', path: '/pretraga?q=bilans' }));
   await expect(page.getByRole('link', { name: /bilans/i }).first()).toBeVisible();
 
+  // What nobody has written about is said plainly, on every host, and the
+  // question goes along to the questionnaire.
   await page.goto(url({ site: 'insights', path: '/pretraga?q=zzzqqq' }));
-  await expect(page.getByText(/nema rezultata/i)).toBeVisible();
+  await expect(page.getByText('Nemamo tekst baš o tome.')).toBeVisible();
+  await page.getByRole('link', { name: 'Pošaljite pitanje' }).click();
+  await expect(page).toHaveURL(/www\.[^/]+\/upitnik\?pitanje=zzzqqq$/);
+  await expect(page.locator('textarea[name="oneSentence"]')).toHaveValue('zzzqqq');
 });
 
 /**
  * A synonym written with a stop word in it still finds the page.
  *
- * Round 9's defect in one query. "Trgovina na internetu" holds "na", which
- * Meilisearch takes out of every document and every query but leaves in a
- * synonym phrase, so the synonym matched neither side and "web shop"
- * returned nothing at all. The phrases are normalised on their way to the
- * index now, and this is the proof that they arrive in a form that matches.
+ * Round 9's defect in one query: "Trgovina na internetu" holds "na", which
+ * is taken out of every document and every query, and the phrase it was
+ * looked up by kept it, so "web shop" found nothing at all.
  */
 test('a synonym with a stop word in it finds the page', async ({ page }) => {
   for (const query of ['web shop', 'online prodavnica']) {

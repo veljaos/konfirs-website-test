@@ -10,7 +10,7 @@
 #   uploads.tar.zst what readers uploaded and what we uploaded for them
 #   MANIFEST        sizes, checksums, and the table count read back out
 #
-# Meilisearch is not backed up on purpose: it is a copy of the database and
+# The search needs nothing of its own here: it is derived from the content and
 # `pnpm reindex` rebuilds it in seconds. Backing up a derived store is how
 # you end up restoring a stale one.
 set -euo pipefail

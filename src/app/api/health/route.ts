@@ -1,5 +1,5 @@
 import { payloadClient } from '@/lib/payload/client';
-import { meiliConfigured, searchClient, INDEX } from '@/lib/search/meili';
+import { indexStatus } from '@/lib/search/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,9 +10,9 @@ export const dynamic = 'force-dynamic';
  * orchestrator is really asking: not "is Node running" — the request
  * arriving proves that — but "can this process reach the one thing it
  * cannot work without". That is the database. A failing answer takes the
- * container out of rotation, so nothing else may fail it: search being down
- * is reported and is not an outage, because the site falls back to the
- * database for it.
+ * container out of rotation, so nothing else may fail it: an empty search
+ * index is reported and is not an outage, because the site falls back to
+ * reading the content directly.
  *
  * It says nothing a stranger could use: no versions, no hostnames, no
  * connection strings, no counts.
@@ -39,15 +39,11 @@ async function checkDatabase(): Promise<boolean> {
   }
 }
 
-/** `off` is a deployment without search configured, which is not a fault. */
-async function checkSearch(): Promise<'ok' | 'off' | 'failing'> {
-  if (!meiliConfigured()) return 'off';
-  try {
-    const client = searchClient();
-    if (!client) return 'failing';
-    await client.index(INDEX).getStats();
-    return 'ok';
-  } catch {
-    return 'failing';
-  }
+/** `empty` is a database nobody has filled yet; the search reads it directly. */
+async function checkSearch(): Promise<'ok' | 'empty' | 'failing'> {
+  const status = await payloadClient()
+    .then(indexStatus)
+    .catch(() => null);
+  if (!status) return 'failing';
+  return status.pages > 0 ? 'ok' : 'empty';
 }

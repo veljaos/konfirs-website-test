@@ -25,7 +25,7 @@ function row(extra: Record<string, unknown> = {}): Record<string, unknown> {
 }
 
 describe('documentId', () => {
-  it('uses only characters Meilisearch accepts in a primary key', () => {
+  it('uses only letters, digits, hyphens and underscores', () => {
     const id = documentId('knowledgeBase', 17, 'sr');
     expect(id).toBe('knowledgeBase_17_sr');
     expect(id).toMatch(/^[A-Za-z0-9_-]+$/);
@@ -218,10 +218,8 @@ describe('every searchable page has one document of its own', () => {
       expect(own?.heading).toBe('');
       expect(own?.keywords).toContain('majstor');
       expect(own?.questions).toContain('izvođaču');
-      expect(own?.titleStem).toContain('majstor');
       for (const section of sections) {
         expect(section.keywords + section.questions).toBe('');
-        expect(section.titleStem).not.toContain('majstor');
       }
     }
   });
@@ -252,5 +250,36 @@ describe('every searchable page has one document of its own', () => {
         { id: 'c', page: 'c', path: '/c#d' },
       ]),
     ).toEqual(['b', 'c']);
+  });
+});
+
+/**
+ * A term in the Rečnik is its definition.
+ *
+ * Until round eleven only `body` was read, which is empty on most terms,
+ * and every one of them was in the index as a bare name.
+ */
+describe('a Rečnik entry', () => {
+  const glossary = SOURCES.find((one) => one.collection === 'glossary')!;
+  const [found] = toDocuments(
+    {
+      id: 1,
+      site: 'insights',
+      slug: 'amortizacija',
+      term: 'Amortizacija',
+      oneLiner: 'Trošak opreme kroz više godina.',
+      definition: 'Laptop kupljen u januaru nije ceo trošak januara.',
+      alsoCalled: [{ text: 'otpis opreme' }],
+      keywords: [{ text: 'osnovno sredstvo' }],
+    },
+    glossary,
+    'sr',
+  );
+
+  it('carries its sentence, its definition and its other names', () => {
+    expect(found?.excerpt).toBe('Trošak opreme kroz više godina.');
+    expect(found?.body).toContain('Laptop kupljen u januaru');
+    expect(found?.keywords).toContain('osnovno sredstvo');
+    expect(found?.keywords).toContain('otpis opreme');
   });
 });

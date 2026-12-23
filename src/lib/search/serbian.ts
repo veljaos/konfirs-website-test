@@ -17,7 +17,7 @@ import { cyrillicToLatin } from '@/lib/i18n/transliterate';
  *
  * **Inflection.** Serbian declines everything: porez, poreza, porezu,
  * porezom, porezi, poreza, porezima; zarada, zarade, zaradi, zaradu,
- * zaradom. Meilisearch has no Serbian stemmer, and a search that cannot see
+ * zaradom. A search that cannot see
  * through a case ending finds half of what it should.
  *
  * What is here is a stemmer of our own, written from the endings themselves

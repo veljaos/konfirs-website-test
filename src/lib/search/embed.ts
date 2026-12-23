@@ -5,8 +5,7 @@
  * question never leaves Konfirs and there is no bill per query. It is a
  * service all the same, which means it can be absent: on a laptop, on a
  * first deploy, while it restarts. Everything here answers `null` in that
- * case and the search falls back to the lexical half, exactly as it falls
- * back to the database when Meilisearch is away.
+ * case and the search falls back to the words alone.
  */
 
 /** The dense vector's size. The migration writes the same number. */

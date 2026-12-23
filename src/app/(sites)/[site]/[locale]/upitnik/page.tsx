@@ -59,6 +59,7 @@ export default async function QuestionnairePage({
         accountHref={localePath('/nalog/upiti', locale)}
         sourceUrl={`${siteOrigin(site)}${localePath('/upitnik', locale)}`}
         entity={entity}
+        asked={(first(query.pitanje) ?? '').trim().slice(0, 400)}
       />
     </FocusShell>
   );

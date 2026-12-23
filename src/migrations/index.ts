@@ -28,6 +28,7 @@ import * as migration_20261223_013429_round_eleven_one_source from './20261223_0
 import * as migration_20261223_014800_round_eleven_whatsapp from './20261223_014800_round_eleven_whatsapp';
 import * as migration_20261223_020148_round_eleven_videos from './20261223_020148_round_eleven_videos';
 import * as migration_20261223_022201_round_eleven_programs from './20261223_022201_round_eleven_programs';
+import * as migration_20261223_024423_round_eleven_search from './20261223_024423_round_eleven_search';
 import * as migration_20261223_230000_copy_round_eleven from './20261223_230000_copy_round_eleven';
 
 export const migrations = [
@@ -182,8 +183,13 @@ export const migrations = [
     name: '20261223_022201_round_eleven_programs',
   },
   {
+    up: migration_20261223_024423_round_eleven_search.up,
+    down: migration_20261223_024423_round_eleven_search.down,
+    name: '20261223_024423_round_eleven_search',
+  },
+  {
     up: migration_20261223_230000_copy_round_eleven.up,
     down: migration_20261223_230000_copy_round_eleven.down,
-    name: '20261223_230000_copy_round_eleven',
+    name: '20261223_230000_copy_round_eleven'
   },
 ];

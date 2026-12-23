@@ -1,22 +1,23 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Payload } from 'payload';
-import { removeDocument, syncDocument } from '@/lib/search/sync';
-import { ensureIndex, meiliConfigured, SEEDED_SYNONYMS, synonymsFrom } from '@/lib/search/meili';
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  GlobalAfterChangeHook,
+} from 'payload';
+import { removeDocument, syncDeadlines, syncDocument } from '@/lib/search/sync';
 
 /**
- * The index follows the editor.
+ * The index follows the editor, and the seed, and every migration that
+ * writes through Payload.
  *
- * Both hooks swallow their own failures on purpose. Meilisearch is a
- * separate process, and a search index that is a few minutes stale is a far
- * smaller problem than an editor who cannot save because a container is
- * down. The failure is logged where the rest of the server's failures are
- * logged, and `pnpm reindex` puts the index right.
+ * Bulk writes used to be skipped here and left to the reindex after them,
+ * because a write to the index was a call to another service. It is a row
+ * in this database now, so nothing is skipped: a page the seed turns back
+ * into a draft leaves the search with that very write.
+ *
+ * Both hooks swallow their own failures on purpose. A search that is a
+ * little behind is a far smaller problem than an editor who cannot save.
  */
 export const indexOnChange: CollectionAfterChangeHook = async ({ collection, doc, req }) => {
-  // A bulk write (the seed, an import) sets this flag and reindexes once at
-  // the end; doing it per row would mean a few thousand index writes for
-  // one command.
-  if (req.context?.skipRevalidate) return doc;
-
   const id = (doc as { id?: string | number }).id;
   if (id === undefined) return doc;
 
@@ -30,43 +31,19 @@ export const indexOnChange: CollectionAfterChangeHook = async ({ collection, doc
 };
 
 export const dropFromIndex: CollectionAfterDeleteHook = async ({ collection, id, req }) => {
-  if (req.context?.skipRevalidate) return;
-
   try {
-    await removeDocument(collection.slug, id);
+    await removeDocument(req.payload, collection.slug, id, req);
   } catch (error) {
     req.payload.logger.error({ err: error, msg: `Search index not cleaned: ${collection.slug}` });
   }
 };
 
-/**
- * A synonym saved in the admin reaches the index at once.
- *
- * The whole list is written each time rather than the one row, because
- * Meilisearch holds synonyms as one setting and not as rows. It is a few
- * hundred short strings, so rewriting it is cheaper than keeping a diff.
- */
-export const synonymsOnChange: CollectionAfterChangeHook = async ({ req }) => {
-  await writeSynonyms(req.payload);
-};
-
-export const synonymsOnDelete: CollectionAfterDeleteHook = async ({ req }) => {
-  await writeSynonyms(req.payload);
-};
-
-async function writeSynonyms(payload: Payload): Promise<void> {
-  if (!meiliConfigured()) return;
+/** Every deadline is a row of its own in the search, and they are one global. */
+export const indexDeadlines: GlobalAfterChangeHook = async ({ doc, req }) => {
   try {
-    const found = await payload.find({
-      collection: 'searchSynonyms' as never,
-      limit: 500,
-      depth: 0,
-      overrideAccess: true,
-      pagination: false,
-    });
-    const rows = found.docs as { term?: unknown; synonyms?: unknown; both?: unknown }[];
-    await ensureIndex(rows.length ? synonymsFrom(rows) : SEEDED_SYNONYMS);
+    await syncDeadlines(req.payload, req);
   } catch (error) {
-    payload.logger.error({ err: error, msg: 'Search synonyms not written' });
+    req.payload.logger.error({ err: error, msg: 'Search index not updated: deadlines' });
   }
-}
+  return doc;
+};

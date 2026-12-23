@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chunksOf } from '../chunks';
 import { fold, mark, termsOf, windowAround } from '../highlight';
-import { looksLikeAQuestion } from '../hybrid';
 import { toVectorLiteral } from '../embed';
 
 describe('cutting a document into passages', () => {
@@ -38,20 +37,6 @@ describe('cutting a document into passages', () => {
 
   it('gives an empty document nothing but its name', () => {
     expect(chunksOf('Samo naslov', '')).toEqual([{ position: 0, text: 'Samo naslov' }]);
-  });
-});
-
-describe('telling a question from a word', () => {
-  it('knows a question when it sees one', () => {
-    expect(looksLikeAQuestion('Kada mi stiže PDV?')).toBe(true);
-    expect(looksLikeAQuestion('kako se obračunava porez na zaradu')).toBe(true);
-    expect(looksLikeAQuestion('da li moram u PDV ako prodajem usluge')).toBe(true);
-  });
-
-  it('leaves a code or a term alone', () => {
-    expect(looksLikeAQuestion('PPP-PD')).toBe(false);
-    expect(looksLikeAQuestion('amortizacija')).toBe(false);
-    expect(looksLikeAQuestion('obrazac M-4')).toBe(false);
   });
 });
 

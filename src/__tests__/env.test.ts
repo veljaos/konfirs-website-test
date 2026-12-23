@@ -59,7 +59,16 @@ function namesRead(): Map<string, string[]> {
  * Names the runtime itself provides or the harness sets. None of them is a
  * setting anybody types into a file.
  */
-const PROVIDED = new Set(['NODE_ENV', 'NEXT_PHASE', 'PORT', 'CI', 'TZ', 'PWD', 'HOME']);
+const PROVIDED = new Set([
+  'NEXT_RUNTIME',
+  'NODE_ENV',
+  'NEXT_PHASE',
+  'PORT',
+  'CI',
+  'TZ',
+  'PWD',
+  'HOME',
+]);
 
 const example = readFileSync(path.join(ROOT, '.env.example'), 'utf8');
 const compose = readFileSync(path.join(ROOT, 'docker/docker-compose.yml'), 'utf8');
@@ -99,11 +108,6 @@ describe('the compose file', () => {
     expect(compose).toContain('embeddings:');
     expect(compose).toContain('context: ../embeddings');
     expect(compose).toMatch(/limits:\s*\n\s*memory:/);
-  });
-
-  it('pins Meilisearch to an exact version rather than a moving tag', () => {
-    const tag = /getmeili\/meilisearch:(\S+)/.exec(compose)?.[1];
-    expect(tag).toMatch(/^v\d+\.\d+\.\d+$/);
   });
 
   it('gives the application the names it reads for the two document engines', () => {

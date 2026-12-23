@@ -1,8 +1,8 @@
 # What counts as a secret here.
 #
-# The default rules find the usual API keys and private keys. Two things are
+# The default rules find the usual API keys and private keys. One thing is
 # added: the SEF key, which is a bare UUID in a header and would otherwise
-# look like any other identifier, and the Meilisearch master key.
+# look like any other identifier.
 #
 # What is deliberately allowed is every made-up value in this repository:
 # CI's own throwaway keys, the examples in `.env.example`, and the fixtures.
@@ -16,12 +16,6 @@ useDefault = true
 id = "sef-api-key"
 description = "A SEF API key (a bare UUID behind SEF_API_KEY or an ApiKey header)"
 regex = '''(?i)(?:SEF_API_KEY|ApiKey)["'\s:=]{1,6}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'''
-secretGroup = 1
-
-[[rules]]
-id = "meili-master-key"
-description = "A Meilisearch master key"
-regex = '''(?i)MEILI_MASTER_KEY["'\s:=]{1,6}([A-Za-z0-9_\-]{24,})'''
 secretGroup = 1
 
 [allowlist]

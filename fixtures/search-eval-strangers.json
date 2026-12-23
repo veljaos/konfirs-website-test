@@ -1,0 +1,240 @@
+{
+  "note": "Pitanja koja je 23.12.2026. napisao neko ko sajt nije video. Pročitana su, pa više nisu kontrolni skup: mere kako pretraga radi za čoveka koji ne zna naše reči. Ne prepisuju se u strane, ključne reči ni sinonime. Isti oblik kao search-eval.json; u \"gaps\" su teme o kojima nemamo tekst.",
+  "site": "www",
+  "locale": "sr",
+  "questions": [
+    {
+      "ask": "moj sadasnji knjigovodja mi stalno kasni sa papirima i dobijam opomene iz poreske kako da predjem kod vas",
+      "expect": ["www:/prelazak"]
+    },
+    {
+      "ask": "promena knjigovodje procedura",
+      "expect": ["www:/prelazak"]
+    },
+    {
+      "ask": "Да ли можете да преузмете вођење књига усред године ако нисам задовољан?",
+      "expect": ["www:/prelazak", "www:/racunovodstvo"]
+    },
+    {
+      "ask": "kolko kosta knjigovodsstvo za mali doo sa tri radnika",
+      "expect": ["www:/racunovodstvo", "www:/upitnik", "www:/cenovnik"]
+    },
+    {
+      "ask": "knjigovodja mi samo kaze koliki je porez a ja pojma nemam da li sam u plusu jel pravite vi neke normalne tabele za gazde",
+      "expect": ["insights:/pocetna", "insights:/probni-izvestaj", "insights:/primeri-izvestaja"]
+    },
+    {
+      "ask": "hocu da otvorim svoju firmu od nule al ne znam sta je bolje ono za jednog coveka ili pravo preduzece",
+      "expect": ["www:/pausal-ili-doo", "www:/osnivanje-firme"]
+    },
+    {
+      "ask": "otvaranje firme koraci",
+      "expect": ["www:/osnivanje-firme"]
+    },
+    {
+      "ask": "Koliko para mesečno moram da dajem državi ako nemam nijednog radnika?",
+      "expect": [
+        "www:/kalkulatori/pausalni-porez",
+        "www:/pausal-ili-doo",
+        "www:/kalkulatori/troskovi-prve-godine"
+      ]
+    },
+    {
+      "ask": "sta mi sve trebe od papira da registrujem radnju",
+      "expect": ["www:/osnivanje-firme"]
+    },
+    {
+      "ask": "kolko je pausal",
+      "expect": ["www:/kalkulatori/pausalni-porez", "insights:/recnik/pausalno-oporezivanje"]
+    },
+    {
+      "ask": "treba mi neka prostija aplikacija za kucanje racuna na telefonu za salon nista komplkovano",
+      "expect": [
+        "liro:/moduli",
+        "liro:/pocetna",
+        "www:/knjigovodstvo-za/frizerske-i-kozmeticke-usluge"
+      ]
+    },
+    {
+      "ask": "pausal limit 6 miliona",
+      "expect": [
+        "insights:/recnik/pausalno-oporezivanje",
+        "www:/kalkulatori/pausalni-porez",
+        "www:/blog/pausal-ili-knjige-sta-se-isplati"
+      ]
+    },
+    {
+      "ask": "Kako se oporezuje prihod iz inostranstva za programera koji radi kao preduzetnik?",
+      "expect": ["www:/racunovodstvo-za-it", "www:/knjigovodstvo-za/konsalting-i-usluge"]
+    },
+    {
+      "ask": "da li se obracunava pdv na fakture za klijenta iz amerike",
+      "expect": ["www:/baza-znanja/pdv-na-usluge-stranom-licu", "www:/racunovodstvo-za-it"]
+    },
+    {
+      "ask": "test samostalnosti kalkulator",
+      "expect": ["www:/kalkulatori/test-samostalnosti", "insights:/recnik/test-samostalnosti"]
+    },
+    {
+      "ask": "radim za strance i prelazim limit za pausal pa me zanima da li mi se vise isplati knjigas sa licnom zaradom ili doo",
+      "expect": [
+        "www:/blog/pausal-ili-knjige-sta-se-isplati",
+        "www:/pausal-ili-doo",
+        "www:/racunovodstvo-za-it"
+      ]
+    },
+    {
+      "ask": "Da li vaš program za fakturisanje podržava izdavanje deviznih računa na engleskom?",
+      "expect": ["liro:/moduli", "liro:/pocetna"]
+    },
+    {
+      "ask": "kasa za kafic cena",
+      "expect": ["liro:/cenovnik", "liro:/moduli", "www:/knjigovodstvo-za/ugostiteljstvo"]
+    },
+    {
+      "ask": "Колико ме укупно кошта радник на минималцу са свим доприносима?",
+      "expect": ["www:/kalkulatori/neto-bruto"]
+    },
+    {
+      "ask": "jel ima kod vas da povzem kasu sa magacinom da mi samo skida pice kad kucam",
+      "expect": ["liro:/moduli", "www:/knjigovodstvo-za/ugostiteljstvo"]
+    },
+    {
+      "ask": "Da li radite kompletan obračun zarada za firme sa preko trideset zaposlenih?",
+      "expect": ["www:/racunovodstvo"]
+    },
+    {
+      "ask": "Kakve izveštaje za menadžment i analizu novčanih tokova možete da pripremate mesečno?",
+      "expect": [
+        "insights:/pocetna",
+        "intelligence:/finansijski-direktor",
+        "insights:/primeri-izvestaja"
+      ]
+    },
+    {
+      "ask": "rastemo brzo i imam osecaj da nam pare cure negde u troskovima treba mi neko da sedne sa mnom i pregleda bilanse",
+      "expect": [
+        "www:/konsalting/dijagnostika",
+        "www:/konsalting",
+        "intelligence:/finansijski-direktor"
+      ]
+    },
+    {
+      "ask": "Како функционише сарадња ако желимо да пребацимо цело рачуноводство код вас?",
+      "expect": ["www:/prelazak", "www:/racunovodstvo"]
+    },
+    {
+      "ask": "analiza profitabilnosti po projektu",
+      "expect": ["intelligence:/finansijski-direktor", "insights:/pocetna", "intelligence:/metode"]
+    },
+    {
+      "ask": "kako da potpisem dokument elektronskim potpisom u vasem programu",
+      "expect": ["liro:/moduli", "www:/programi/liro-bridge"]
+    },
+    {
+      "ask": "Da li organizujete stručne obuke za izmene poreskih propisa i e-fakture?",
+      "expect": ["akademija:/kursevi", "akademija:/pocetna"]
+    },
+    {
+      "ask": "Da li imate kurs knjigovodstva za pocetnike?",
+      "expect": ["akademija:/kursevi", "akademija:/pocetna"]
+    },
+    {
+      "ask": "Kako se pravilno knjiži avansni račun kada se isporuka desi u narednom poreskom periodu?",
+      "expect": ["insights:/recnik/avansni-racun"]
+    },
+    {
+      "ask": "gasenje doo cena",
+      "expect": ["www:/likvidacija", "insights:/recnik/likvidacija"]
+    },
+    {
+      "ask": "zatvaram firmu a moj knjigovodja nece da mi uradi zavrsni papir jel mozete vi samo to da zavrsite",
+      "expect": ["www:/likvidacija"]
+    },
+    {
+      "ask": "ja sam iz nemacka i hocu otvorim firma u beograd sta treba za stranac",
+      "expect": [
+        "www:/osnivanje-doo-za-strane-osnivace",
+        "www:/poslovanje-u-srbiji-za-strance",
+        "www:/za-strance"
+      ]
+    },
+    {
+      "ask": "da li vi radite boravisna dozvola i radna dozvola za direktora stranca",
+      "expect": ["www:/za-strance"]
+    },
+    {
+      "ask": "kako ide porez na dividenda ako zivim u inostranstvo i imam doo u srbija",
+      "expect": ["www:/dividende-i-porez-po-odbitku", "insights:/recnik/porez-po-odbitku"]
+    },
+    {
+      "ask": "ja ne pricam dobro srpski a imam firma u novi sad jel imate knjigovodja sto zna engleski",
+      "expect": [
+        "www:/knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu",
+        "www:/poslovanje-u-srbiji-za-strance"
+      ]
+    },
+    {
+      "ask": "ugovor o radu obrazac",
+      "expect": ["www:/dokumenti/ugovor-o-radu"]
+    },
+    {
+      "ask": "resenje godisnji odmor wrd",
+      "expect": ["www:/dokumenti/resenje-o-godisnjem-odmoru"]
+    },
+    {
+      "ask": "Где могу да скинем образац за путни налог за службено путовање?",
+      "expect": ["www:/dokumenti/putni-nalog"]
+    },
+    {
+      "ask": "hitno mi treba onaj papir kad radnik daje otkaz sporazumno da ga samo popunim i odstampam",
+      "expect": ["www:/dokumenti/sporazum-o-prestanku-radnog-odnosa"]
+    },
+    {
+      "ask": "obracun kamate za kasnjenje",
+      "expect": ["www:/kalkulatori/zatezna-kamata"]
+    },
+    {
+      "ask": "otpremnina racunanje",
+      "expect": ["www:/kalkulatori/otpremnina"]
+    }
+  ],
+  "gaps": [
+    {
+      "ask": "pausal porez kasnenje",
+      "missing": "Kašnjenje sa uplatom paušala: kamata, opomena i reprogram"
+    },
+    {
+      "ask": "papir za bolovanje pausalac",
+      "missing": "Bolovanje preduzetnika i paušalca: ko plaća i koji papiri idu"
+    },
+    {
+      "ask": "musterija mi trazi racun na firmu a ja sam pauslac jel moram na ono za e fakture",
+      "missing": "Da li paušalac mora na SEF i kada"
+    },
+    {
+      "ask": "dobavljac mi poslao neki elektronski racun na onaj drzavni portal i sad ne znam gde da kliknem da ga prihvatim",
+      "missing": "Kako se u SEF-u prihvata ili odbija ulazna faktura, i u kom roku"
+    },
+    {
+      "ask": "Da li vodite robno knjigovodstvo za maloprodaju i koliko često treba da šaljem pazare?",
+      "missing": "Robno knjigovodstvo i pazar u maloprodaji"
+    },
+    {
+      "ask": "storniranje e fakture rok",
+      "missing": "Storniranje e-fakture: rok i postupak"
+    },
+    {
+      "ask": "hocu da zatvorim preduzetnciku radnju jer nemam posla kolko dugo to traje i jel moram prvo sve poreze da platim",
+      "missing": "Zatvaranje preduzetničke radnje: koraci, rok i porezi"
+    },
+    {
+      "ask": "Која је разлика између привременог прекида рада и трајног затварања радње?",
+      "missing": "Privremeni prekid rada preduzetnika naspram odjave"
+    },
+    {
+      "ask": "mi imamo firma u srbija i prodajemo roba za evropa kako ide povrat pdv za izvoz",
+      "missing": "PDV kod izvoza robe i povraćaj PDV-a"
+    }
+  ]
+}

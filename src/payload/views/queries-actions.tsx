@@ -8,7 +8,7 @@ import { Button } from '@payloadcms/ui';
  *
  * The index keeps itself level with the admin on every save, so this is for
  * the two times that is not enough: after content changed outside the admin,
- * and after Meilisearch itself was emptied or replaced.
+ * and after a database was restored.
  */
 export function ReindexButton() {
   const [busy, setBusy] = useState(false);

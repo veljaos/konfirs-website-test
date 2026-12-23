@@ -8,7 +8,7 @@ import { demoPageRedirects } from '@/lib/liro';
 import { retiredTo } from '@/lib/retired-paths';
 import { sectionsOfBlocks, textOfBlocks } from './blocks';
 import { plainTextOf, sectionsOf } from './sections';
-import { fold, latin, looksLikeACode, stemField, tokens } from './serbian';
+import { latin, tokens } from './serbian';
 
 /**
  * What the index holds.
@@ -47,17 +47,6 @@ export interface SearchDocument {
    */
   questions: string;
   keywords: string;
-  /**
-   * The name of the thing, stemmed: the title, the keywords and the
-   * questions and nothing else. It is what the precise pass searches, so
-   * that a page whose name is the answer can win against a long page that
-   * merely contains the words.
-   */
-  titleStem: string;
-  /** Everything above, stemmed, so a case ending does not hide a word. */
-  stem: string;
-  /** Form codes, PIB-shaped numbers and years, matched letter for letter. */
-  codes: string;
   /** The year the text is about, where it names one. */
   year: number | null;
   path: string;
@@ -79,7 +68,10 @@ export interface Source {
   route?: CodeRoute;
   titleField: string;
   excerptFields: string[];
+  /** Every field whose words the reader sees on the page, in that order. */
   bodyFields: string[];
+  /** Lists of other names for the same thing, beside the editor's keywords. */
+  keywordFields?: string[];
   /** Collections with drafts are indexed published only. */
   drafts?: boolean;
   /** False where the body is not prose and has no headings to cut at. */
@@ -102,7 +94,7 @@ export const SOURCES: Source[] = [
     route: 'blog',
     titleField: 'title',
     excerptFields: ['excerpt'],
-    bodyFields: ['body'],
+    bodyFields: ['tldr', 'body', 'faq'],
     drafts: true,
   },
   {
@@ -119,8 +111,12 @@ export const SOURCES: Source[] = [
     prefix: '/recnik',
     route: 'recnik',
     titleField: 'term',
-    excerptFields: [],
-    bodyFields: ['body'],
+    excerptFields: ['oneLiner'],
+    // The definition is the term: `body` is what goes beyond it and is empty
+    // on most of them. Until round eleven only `body` was read here, so the
+    // whole Rečnik was in the index as twenty bare names.
+    bodyFields: ['definition', 'body'],
+    keywordFields: ['alsoCalled'],
     drafts: true,
   },
   {
@@ -137,7 +133,7 @@ export const SOURCES: Source[] = [
     route: 'studije',
     titleField: 'title',
     excerptFields: ['summary'],
-    bodyFields: ['body'],
+    bodyFields: ['problem', 'whatWeDid', 'body'],
     drafts: true,
   },
   {
@@ -166,7 +162,7 @@ export const SOURCES: Source[] = [
     route: 'knjigovodstvo-za',
     titleField: 'name',
     excerptFields: ['summary'],
-    bodyFields: ['body'],
+    bodyFields: ['specifics', 'typicalMistakes', 'vatNotes', 'body'],
     drafts: true,
   },
   {
@@ -258,11 +254,8 @@ export async function buildDocuments(
 /**
  * The key of one row in one language.
  *
- * Meilisearch accepts only letters, digits, hyphens and underscores in a
- * primary key, so a colon — the obvious separator — is rejected outright
- * and the whole batch fails with it. Underscores it is, and this is the one
- * place that spells the key out, so the hooks that delete a document cannot
- * disagree with the script that wrote it.
+ * This is the one place that spells the key out, so the hooks that delete a
+ * document cannot disagree with the script that wrote it.
  */
 export function documentId(collection: string, id: string | number, locale: Locale): string {
   return `${collection}_${String(id)}_${locale}`;
@@ -318,21 +311,6 @@ export const KINDS: Record<string, string> = {
   programs: 'program',
   pages: 'strana',
 };
-
-/**
- * The codes inside a text, kept apart so that typo tolerance can be turned
- * off for them. PPP-PD with one letter wrong is a different form, not a
- * near miss, and a search that corrects it answers confidently and wrongly.
- */
-export function codesIn(text: string): string {
-  const out = new Set<string>();
-  for (const raw of text.split(/[^\p{L}\p{N}-]+/u)) {
-    const word = raw.trim();
-    if (!word || word.length < 2) continue;
-    if (looksLikeACode(word)) out.add(fold(word));
-  }
-  return [...out].join(' ');
-}
 
 /** The year a text is about, where its title or opening says one. */
 export function yearOf(text: string): number | null {
@@ -394,7 +372,9 @@ export function toDocuments(
       .filter(Boolean)
       .join(' \u00b7 ');
   const questions = rows('questions');
-  const keywords = rows('keywords');
+  const keywords = [rows('keywords'), ...(source.keywordFields ?? []).map(rows)]
+    .filter(Boolean)
+    .join(' \u00b7 ');
 
   const rawExcerpt =
     source.excerptFields.map((field) => text(fieldOf(row, field))).find(Boolean) ?? '';
@@ -413,85 +393,66 @@ export function toDocuments(
     updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : new Date().toISOString(),
   };
 
-  const pieces: { heading: string; anchor: string; body: string }[] = [];
+  // The page itself is always the first row, with every word that stands
+  // under no heading. Round 10: an article that opened with a heading had no
+  // row of its own, and its keywords sat on its first section, under an
+  // address with an anchor.
+  const opening: string[] = [];
+  const sections: { heading: string; anchor: string; body: string }[] = [];
   for (const field of source.bodyFields) {
     const value = fieldOf(row, field);
-    // A code list's rows are not prose and have no headings; everything
-    // else is cut at its own.
-    const cut = source.chunked === false ? [] : sectionsOf(value);
-    if (cut.length > 1) {
-      /*
-       * The page itself, then its sections.
-       *
-       * Round 10: an article that opens with a heading had no document of
-       * its own, only sections, and its keywords and questions sat on the
-       * first of them, under an address with an anchor. All five trades
-       * were like that. The page is always the first row now: its opening
-       * words where it has any before the first heading, and otherwise the
-       * title, the summary and what an editor wrote about it.
-       */
-      const opening = cut[0]!.heading ? null : cut[0]!;
-      pieces.push({ heading: '', anchor: '', body: opening?.text ?? '' });
-      for (const section of opening ? cut.slice(1) : cut) {
-        pieces.push({ heading: section.heading, anchor: section.anchor, body: section.text });
+
+    // A plain field: a definition, a summary, a code list's rows pasted in
+    // as text, which is exactly what somebody looking for a code searches.
+    if (typeof value === 'string') {
+      if (!isUnread(value)) opening.push(value.trim());
+      continue;
+    }
+
+    /*
+     * An array of blocks is walked for the words a reader sees. A long page
+     * is also cut into its blocks, the way an article is cut at its
+     * headings: one passage per block is one passage about one thing, so a
+     * vector of it means something and a result can open at it. Short pages
+     * stay whole, because cutting a hero in three helps nobody.
+     */
+    if (Array.isArray(value)) {
+      const whole = textOfBlocks(value);
+      opening.push(whole);
+      const blocks = whole.length > LONG_PAGE ? sectionsOfBlocks(value) : [];
+      if (blocks.length > 1) {
+        for (const one of blocks) {
+          sections.push({ heading: one.heading, anchor: one.anchor, body: one.text });
+        }
       }
       continue;
     }
-    // A plain text field is itself: a code list's rows are pasted in as
-    // text, not written in the editor, and that is exactly the thing
-    // somebody looking for a code is searching inside. An array of blocks
-    // is walked for the words a reader sees.
-    const whole =
-      typeof value === 'string'
-        ? value.trim()
-        : Array.isArray(value)
-          ? textOfBlocks(value)
-          : cut.length === 1
-            ? cut[0]!.text
-            : plainTextOf(value);
 
-    /*
-     * A long page is cut into its blocks, the way an article is cut at its
-     * headings.
-     *
-     * Meilisearch's first ranking rule is how many of the query's words a
-     * document holds, so a page that says everything beats a page that
-     * says the one thing: "odluka za godišnji popis" matched all four
-     * words somewhere on Finansijski direktor, above the document called
-     * Odluka o popisu. One passage per block is one passage about one
-     * thing. Short pages stay whole, because cutting a hero in three
-     * helps nobody and fills the index.
-     */
-    if (whole) pieces.push({ heading: '', anchor: '', body: whole });
-
-    if (Array.isArray(value) && whole.length > LONG_PAGE) {
-      const sections = sectionsOfBlocks(value);
-      if (sections.length > 1) {
-        for (const section of sections) {
-          pieces.push({ heading: section.heading, anchor: section.anchor, body: section.text });
-        }
-      }
+    // Rich text is cut at its own headings. What is not prose has none.
+    const cut = source.chunked === false ? [] : sectionsOf(value);
+    if (cut.length === 0) opening.push(plainTextOf(value));
+    for (const one of cut) {
+      if (cut.length === 1 || !one.heading) opening.push(one.text);
+      else sections.push({ heading: one.heading, anchor: one.anchor, body: one.text });
     }
   }
 
-  if (pieces.length === 0) pieces.push({ heading: '', anchor: '', body: '' });
+  const pieces = [
+    { heading: '', anchor: '', body: opening.filter(Boolean).join('\n') },
+    ...sections,
+  ];
 
   return pieces.map((piece, index) => {
     // What an editor wrote about the page belongs to the page, not to each
     // of its sections: repeated on every one, a long article would answer a
     // question five times over.
-    const own = index === 0 ? [questions, keywords] : [];
-    const all = [title, ...own, piece.heading, excerpt, piece.body].filter(Boolean).join('\n');
     return {
       ...common,
       id: sectionId(page, index),
       heading: piece.heading,
       body: piece.body,
-      titleStem: stemField([title, ...own].filter(Boolean).join('\n')),
       questions: index === 0 ? questions : '',
       keywords: index === 0 ? keywords : '',
-      stem: stemField(all),
-      codes: codesIn(all),
       year: yearOf(`${title} ${piece.heading} ${excerpt}`),
       path: piece.anchor ? `${path}#${piece.anchor}` : path,
     };

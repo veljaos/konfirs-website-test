@@ -1,13 +1,12 @@
-import type { Payload } from 'payload';
+import type { Payload, PayloadRequest } from 'payload';
 import sr from '../../../messages/sr.json';
 import en from '../../../messages/en.json';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { parseRules } from '@/lib/deadlines';
 import { sitesServing, type CodeRoute } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
-import { codesIn, yearOf, type SearchDocument } from './documents';
+import { yearOf, type SearchDocument } from './documents';
 import { metadataFor, type PageMetadata } from './metadata';
-import { stemField } from './serbian';
 
 /**
  * The pages that are code, not content.
@@ -135,20 +134,13 @@ const CATALOGUE: Record<Locale, Record<string, unknown>> = {
 
 /** One finished index row, with the stems, codes and year worked out. */
 function asDocument(
-  row: Omit<SearchDocument, 'stem' | 'titleStem' | 'codes' | 'year' | 'questions' | 'keywords'>,
+  row: Omit<SearchDocument, 'year' | 'questions' | 'keywords'>,
   words: PageMetadata | null = null,
 ): SearchDocument {
-  const questions = (words?.questions ?? []).join(' \u00b7 ');
-  const keywords = (words?.keywords ?? []).join(' \u00b7 ');
-  const named = [row.title, questions, keywords].filter(Boolean).join('\n');
-  const all = [named, row.heading, row.excerpt, row.body].filter(Boolean).join('\n');
   return {
     ...row,
-    questions,
-    keywords,
-    titleStem: stemField(named),
-    stem: stemField(all),
-    codes: codesIn(all),
+    questions: (words?.questions ?? []).join(' \u00b7 '),
+    keywords: (words?.keywords ?? []).join(' \u00b7 '),
     year: yearOf(`${row.title} ${row.heading} ${row.excerpt}`),
   };
 }
@@ -226,7 +218,7 @@ export function routeDocuments(
  */
 export async function deadlineDocuments(
   payload: Payload,
-  options: { sites?: SiteKey[]; locales?: Locale[] } = {},
+  options: { sites?: SiteKey[]; locales?: Locale[]; req?: PayloadRequest } = {},
 ): Promise<SearchDocument[]> {
   const locales = options.locales ?? [...LOCALES];
   const hosts = sitesServing('kalendar-rokova').filter(
@@ -237,7 +229,13 @@ export async function deadlineDocuments(
   const out: SearchDocument[] = [];
   for (const locale of locales) {
     const global = await payload
-      .findGlobal({ slug: 'deadlines', locale, depth: 0, overrideAccess: true })
+      .findGlobal({
+        slug: 'deadlines',
+        locale,
+        depth: 0,
+        overrideAccess: true,
+        ...(options.req ? { req: options.req } : {}),
+      })
       .catch(() => null);
     const rules = parseRules((global as { items?: unknown } | null)?.items);
 

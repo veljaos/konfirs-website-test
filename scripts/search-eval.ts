@@ -2,13 +2,15 @@ import { getPayload } from 'payload';
 import type { Payload } from 'payload';
 import config from '@payload-config';
 import fixture from '../fixtures/search-eval.json';
+import strangersFixture from '../fixtures/search-eval-strangers.json';
 import holdoutFixture from '../fixtures/search-eval-holdout.json';
 import englishFixture from '../fixtures/search-eval.en.json';
 import { search as lexical } from '../src/lib/search/query';
 import { hybridSearch, semantic } from '../src/lib/search/hybrid';
 import { clashWith } from '../src/lib/search/eval-guard';
 import { embeddingsConfigured, warmQueries } from '../src/lib/search/embed';
-import { meiliConfigured } from '../src/lib/search/meili';
+import { indexStatus } from '../src/lib/search/store';
+import { ANSWERS_FROM } from '../src/lib/search/query';
 import { vectorsReady } from '../src/lib/search/vectors';
 import { VARIANTS, variantsOf, type Variant } from '../src/lib/search/variants';
 import { buildDocuments } from '../src/lib/search/documents';
@@ -33,10 +35,13 @@ import type { SiteKey } from '../src/lib/site';
  * out loud. Each way is scored on its own, so a healthy average cannot be
  * hiding a kind of question that never works.
  *
- * Three sets, each with its own number, because they mean different things.
+ * Four sets, each with its own number, because they mean different things.
  *
  *  - Razvojni: `fixtures/search-eval.json`. The search is tuned against it,
  *    so it says how good the tuning is.
+ *  - Pitanja sa strane: `fixtures/search-eval-strangers.json`, written by
+ *    somebody who had never seen the site. They have been read since, so they
+ *    are not a control set, but they say how a stranger's words do.
  *  - Kontrolni: `fixtures/search-eval-holdout.json`. Veljko's own questions,
  *    never tuned against, so it says how good the search is.
  *  - Provere: the questions from the admin and from the pages' own "Pitanja
@@ -58,11 +63,11 @@ import type { SiteKey } from '../src/lib/site';
  *   pnpm search:eval --en            the English set against English content
  */
 
-type Set3 = 'dev' | 'holdout' | 'checks';
+type Set4 = 'dev' | 'strangers' | 'holdout' | 'checks';
 
 interface Question {
   ask: string;
-  set: Set3;
+  set: Set4;
   /** Acceptable answers as `site:path`, best first. */
   expect: string[];
   /** Which set it came with, so the new questions can be read on their own. */
@@ -127,7 +132,7 @@ function record(score: Score, rank: number, found: number): void {
   if (rank >= 1) score.reciprocal += 1 / rank;
 }
 
-function questionsIn(set: Fixture, name: Set3): Question[] {
+function questionsIn(set: Fixture, name: Set4): Question[] {
   return set.questions.map((row) => ({
     ask: row.ask,
     set: name,
@@ -235,17 +240,18 @@ async function main(): Promise<void> {
         ? Number(process.env.SEARCH_EVAL_GATE)
         : null;
 
-  const haveWords = meiliConfigured();
+  const inIndex = await indexStatus(payload);
   const haveVectors = !only && embeddingsConfigured() && (await vectorsReady(payload));
 
   console.log('');
-  console.log(`  Leksički (Meilisearch): ${haveWords ? 'da' : 'ne, pa je to baza'}`);
+  console.log(`  Strana u pretrazi po rečima: ${String(inIndex?.pages ?? 0)}`);
   console.log(`  Semantički (bge-m3 + pgvector): ${haveVectors ? 'da' : 'ne'}`);
 
   const content = await fromContent(payload, locale);
   const live = content.pages;
   const measured = [
     ...questionsIn(set, 'dev'),
+    ...(english ? [] : questionsIn(strangersFixture as Fixture, 'strangers')),
     ...(english ? [] : questionsIn(holdoutFixture as Fixture, 'holdout')),
   ];
   const all = [
@@ -253,7 +259,7 @@ async function main(): Promise<void> {
     ...(english ? [] : await fromAdmin(payload, site)),
     ...content.questions,
   ];
-  const asked = (name: Set3) => questions.filter((one) => one.set === name).length;
+  const asked = (name: Set4) => questions.filter((one) => one.set === name).length;
 
   // A question whose every answer is still a draft is set aside, not failed.
   const waiting = all.filter((one) => !one.expect.some((where) => live.has(wanted(where))));
@@ -272,6 +278,7 @@ async function main(): Promise<void> {
   console.log(`  Skup: ${english ? 'engleski' : 'srpski'}, jezik ${locale}`);
   console.log(`  Razvojni skup: ${String(asked('dev'))} pitanja`);
   if (!english) {
+    console.log(`  Pitanja sa strane: ${String(asked('strangers'))} pitanja`);
     const holdout = (holdoutFixture as Fixture).questions.length;
     console.log(
       holdout
@@ -289,11 +296,11 @@ async function main(): Promise<void> {
   type Scores = Map<Variant, Score>;
   const board = (): Scores => new Map(forms.map((variant) => [variant, blank()]));
   const boards = Object.fromEntries(
-    (['dev', 'holdout', 'checks'] as const).map((name) => [
+    (['dev', 'strangers', 'holdout', 'checks'] as const).map((name) => [
       name,
       { words: board(), meaning: board(), both: board() },
     ]),
-  ) as Record<Set3, { words: Scores; meaning: Scores; both: Scores }>;
+  ) as Record<Set4, { words: Scores; meaning: Scores; both: Scores }>;
 
   if (haveVectors) {
     const every = questions.flatMap((one) =>
@@ -313,9 +320,14 @@ async function main(): Promise<void> {
     return made;
   };
 
+  // Both sides of the line under which the page says "Nemamo tekst baš o
+  // tome": the good answers it would hide and the missing topics it catches.
+  const goodAnswers: number[] = [];
+  const gapAnswers: number[] = [];
+
   const empties: string[] = [];
   const missedChecks: string[] = [];
-  const missed: { set: Set3; ask: string; variant: Variant; expect: string[]; where: string[] }[] =
+  const missed: { set: Set4; ask: string; variant: Variant; expect: string[]; where: string[] }[] =
     [];
   const started = Date.now();
   const latencies: number[] = [];
@@ -349,6 +361,9 @@ async function main(): Promise<void> {
         ? await hybridSearch(payload, ask, { site, locale, limit: AT })
         : { hits: lex.hits };
       const rank = rankOf(answer.hits, question.expect);
+      if (question.set !== 'checks' && rank >= 1 && rank <= 3) {
+        goodAnswers.push(lex.coverage);
+      }
       if (question.set === 'checks' && (rank === 0 || rank > 3)) {
         missedChecks.push(
           `${question.expect[0] ?? ''}  "${ask}"  ${rank ? `mesto ${String(rank)}` : 'nije među prvih deset'}`,
@@ -404,6 +419,7 @@ async function main(): Promise<void> {
 
   for (const [name, title] of [
     ['dev', 'Razvojni skup'],
+    ['strangers', 'Pitanja sa strane'],
     ['holdout', 'Kontrolni skup'],
   ] as const) {
     const { words, meaning, both } = boards[name];
@@ -469,14 +485,26 @@ async function main(): Promise<void> {
     console.log('');
   }
 
-  if (set.gaps?.length) {
-    console.log(`  Teme koje fale (${String(set.gaps.length)}):`);
-    for (const gap of set.gaps) {
+  const gaps = [...(set.gaps ?? []), ...(english ? [] : strangersFixture.gaps)];
+  if (gaps.length) {
+    console.log(`  Teme koje fale (${String(gaps.length)}):`);
+    for (const gap of gaps) {
+      const found = await lexical(payload, gap.ask, { site, locale, limit: 1, suggest: false });
+      gapAnswers.push(found.coverage);
       console.log(`    "${gap.ask}"`);
       console.log(`      ${gap.missing}`);
     }
     console.log('');
   }
+
+  const below = (list: number[], at: number) => list.filter((one) => one < at).length;
+  console.log('  Ispod kog praga piše „Nemamo tekst baš o tome”:');
+  for (const at of [ANSWERS_FROM, 0.35, 0.45, 0.6, 0.75]) {
+    console.log(
+      `    ${at.toFixed(2)}  krije ${String(below(goodAnswers, at))} od ${String(goodAnswers.length)} dobrih odgovora, hvata ${String(below(gapAnswers, at))} od ${String(gapAnswers.length)} tema koje fale`,
+    );
+  }
+  console.log('');
 
   latencies.sort((a, b) => a - b);
   const p95 = latencies[Math.floor(latencies.length * 0.95)] ?? 0;
@@ -486,7 +514,7 @@ async function main(): Promise<void> {
   console.log(`  Ukupno trajanje: ${((Date.now() - started) / 1000).toFixed(1)} s\n`);
 
   // Never the control set's own misses: reading them is tuning against them.
-  const readable = missed.filter((one) => one.set === 'dev');
+  const readable = missed.filter((one) => one.set === 'dev' || one.set === 'strangers');
   if (readable.length) {
     console.log(`  Dvadeset najgorih promašaja (od ${String(readable.length)}):`);
     for (const one of readable.slice(0, 20)) {

@@ -1,8 +1,8 @@
-# The production stack on the VPS. One file, seven services, no orchestrator.
+# The production stack on the VPS. One file, six services, no orchestrator.
 #
 # Everything the platform needs runs here: the Next application that carries
-# Payload inside it, Postgres with pgvector, Meilisearch for the lexical half
-# of the search, the embedding worker for the semantic half, Liro Folio for
+# Payload inside it, Postgres with pgvector, the embedding worker for the
+# semantic half of the search, Liro Folio for
 # the invoices and generated documents, the Akademija's own document worker
 # for the Potvrda and the Sertifikat, and Caddy in front doing TLS for all
 # five hosts. Umami is a separate compose file, because analytics going down
@@ -18,8 +18,8 @@
 # .env.example names.
 #
 # The machine wants 4 GB of memory. The embedding worker holds about 1.6 GB
-# of it once the model is loaded; the rest is Postgres, Meilisearch, Chrome
-# inside the document worker, and the application.
+# of it once the model is loaded; the rest is Postgres, Chrome inside the
+# document worker, and the application.
 
 name: konfirs
 
@@ -67,10 +67,7 @@ services:
       EMAIL_LOG_FILE: ${EMAIL_LOG_FILE}
 
       # --- Search -----------------------------------------------------------
-      MEILI_HOST: http://search:7700
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
-      MEILI_SEARCH_KEY: ${MEILI_SEARCH_KEY}
-      # The semantic half. Empty means the lexical half alone, and the search
+      # The semantic half. Empty means the words alone, and the search
       # says nothing about the difference.
       EMBEDDING_URL: http://embeddings:8084
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?set EMBEDDING_API_KEY}
@@ -303,21 +300,6 @@ services:
       # The model takes the better part of a minute to load from cold.
       start_period: 120s
 
-  search:
-    # An exact tag, not a floating one: a search that changes its answers
-    # because an image moved is a search nobody can debug. This is the
-    # version the suite is run against.
-    image: getmeili/meilisearch:v1.60.2
-    restart: unless-stopped
-    environment:
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY}
-      MEILI_ENV: production
-      MEILI_NO_ANALYTICS: 'true'
-    volumes:
-      - search:/meili_data
-    expose:
-      - '7700'
-
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -341,7 +323,6 @@ volumes:
   db:
   uploads:
   video:
-  search:
   folio:
   caddy-data:
   caddy-config:

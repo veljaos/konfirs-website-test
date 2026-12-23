@@ -4,7 +4,9 @@ import type { Locale } from '@/lib/i18n/locales';
 import type { SiteKey } from '@/lib/site';
 import { KINDS } from './documents';
 import { embedQuery, embeddingsConfigured } from './embed';
-import { atMostTwoPerPage, search as lexical, sitesOf, type SearchHit } from './query';
+import { search as lexical, sitesOf, type SearchHit } from './query';
+import { pageKey } from './ranker';
+import { currentIndex } from './store';
 import { nearestPassages, vectorsReady } from './vectors';
 
 /**
@@ -12,9 +14,9 @@ import { nearestPassages, vectorsReady } from './vectors';
  *
  * Two halves, each good at what the other is bad at.
  *
- *   Lexical (Meilisearch) finds a word. Somebody who types "PPP-PD" or
+ *   Lexical (`ranker.ts`) finds a word. Somebody who types "PPP-PD" or
  *   "obrazac M-4" wants the document with that string in it, and no vector
- *   beats an index at that.
+ *   beats a word at that.
  *
  *   Semantic (bge-m3 in pgvector) finds a meaning. "kada mi stiže PDV ako
  *   fakturišem u decembru, a plate mi u januaru" shares almost no words with
@@ -33,8 +35,25 @@ import { nearestPassages, vectorsReady } from './vectors';
  * grounded in.
  */
 
-/** RRF's constant. 60 is the value from the paper and the usual default. */
-const K = 60;
+/**
+ * RRF's constant: how quickly a place further down is worth less.
+ *
+ * The paper says 60, for lists of a thousand, and with 60 the first place
+ * and the fifth are worth nearly the same. A reader looks at three.
+ */
+const K = 10;
+
+/**
+ * What a vote of the words is worth against a vote of the meaning.
+ *
+ * While the words were a general engine's, the two were nearly equal. The
+ * ranking in `ranker.ts` is right about the first place far more often than
+ * the vectors are, and with equal votes the vectors took good answers down.
+ * Chosen on the working questions, of 1, 1.5, 2, 3, 4 and 6. In English the
+ * words are not ahead, because half of what is there is a Serbian term, so
+ * there the votes stay equal.
+ */
+const WORDS: Record<Locale, number> = { sr: 2, en: 1 };
 
 /**
  * How near the nearest passage has to be before the semantic half says
@@ -75,7 +94,9 @@ export interface HybridAnswer {
   engines: { lexical: boolean; semantic: boolean };
   /** How many of each kind, for the filter pills. */
   counts: Record<string, number>;
-  /** A spelling the index does know, when this one found little. */
+  /** How much of the question the best page answers, by its words, 0 to 1. */
+  coverage: number;
+  /** A spelling the index does know, when this one is nowhere. */
   didYouMean?: string | null;
 }
 
@@ -92,20 +113,6 @@ export interface HybridOptions {
   year?: number;
 }
 
-/**
- * Does this read like a question rather than a word?
- *
- * A question is routed to the semantic half first; a single word or a code
- * is a lexical lookup. It only changes the order of the two lists' weights,
- * never whether a result is shown, so a wrong guess costs nothing.
- */
-export function looksLikeAQuestion(term: string): boolean {
-  const text = term.trim().toLocaleLowerCase('sr-RS');
-  if (text.includes('?')) return true;
-  if (text.split(/\s+/).length >= 5) return true;
-  return /^(kada|kad|kako|zašto|zasto|šta|sta|koji|koja|koje|koliko|da li|gde|ko )/.test(text);
-}
-
 export async function hybridSearch(
   payload: Payload,
   term: string,
@@ -114,42 +121,56 @@ export async function hybridSearch(
   const query = term.trim();
   const limit = options.limit ?? 30;
   if (query.length < 2) {
-    return { hits: [], total: 0, engines: { lexical: false, semantic: false }, counts: {} };
+    return {
+      hits: [],
+      total: 0,
+      engines: { lexical: false, semantic: false },
+      coverage: 0,
+      counts: {},
+    };
   }
 
-  const words = await lexical(payload, query, { ...options, limit: limit * 2 });
+  // Neither half waits for the other: one is a millisecond, the other is a
+  // model working out a vector.
+  const [words, passages] = await Promise.all([
+    lexical(payload, query, { ...options, limit: limit * 2 }),
+    semantic(payload, query, options, limit * 2),
+  ]);
 
-  const passages = await semantic(payload, query, options, limit * 2);
-
-  // The semantic half weighs more when the question is a question, because
-  // that is where words fail. Never to zero on either side: an exact code in
-  // a long question must still win.
-  const question = looksLikeAQuestion(query);
-  const weights = question ? { lexical: 0.8, semantic: 1.2 } : { lexical: 1.2, semantic: 0.8 };
-
+  // By page and not by section: the two halves often find the same page at
+  // two different headings, and that is one answer with two votes.
   const scores = new Map<string, HybridHit>();
 
   words.hits.forEach((hit, index) => {
-    scores.set(hit.id, {
+    const page = pageKey(hit.site, hit.path);
+    if (scores.has(page)) return;
+    scores.set(page, {
       ...hit,
       found: 'lexical',
-      score: weights.lexical / (K + index + 1),
+      score: WORDS[options.locale] / (K + index + 1),
     });
   });
 
-  passages.forEach((hit, index) => {
-    const found = scores.get(hit.documentId);
-    const add = weights.semantic / (K + index + 1);
+  const voted = new Set<string>();
+  passages.forEach((hit) => {
+    const page = pageKey(hit.site, hit.path);
+    if (voted.has(page)) return;
+    voted.add(page);
+
+    const found = scores.get(page);
+    const add = 1 / (K + voted.size);
     if (found) {
       found.score += add;
       found.found = 'both';
-      found.passage ??= hit.passage;
+      // The link opens where the words are, so a passage from another
+      // section of the page would not be what the reader lands on.
+      if (!found.path.includes('#') || found.path === hit.path) found.passage ??= hit.passage;
       return;
     }
-    scores.set(hit.documentId, {
+    scores.set(page, {
       id: hit.documentId,
       collection: hit.collection,
-      kind: KINDS[hit.collection] ?? hit.collection,
+      kind: hit.kind,
       site: hit.site,
       title: hit.title,
       excerpt: hit.passage.slice(0, 220),
@@ -161,13 +182,7 @@ export async function hybridSearch(
     });
   });
 
-  // The same cap the lexical half applies: at most two rows from one page
-  // on the first screen, so a page with many passages, like the deadline
-  // calendar with a row per deadline, cannot fill it by itself.
-  const ranked = atMostTwoPerPage(
-    [...scores.values()].sort((one, two) => two.score - one.score),
-  ) as HybridHit[];
-  const hits = ranked.slice(0, limit);
+  const hits = [...scores.values()].sort((one, two) => two.score - one.score).slice(0, limit);
 
   // The counts are the lexical half's facets where there are any, and the
   // merged list's own otherwise: the semantic half can add a kind the
@@ -181,10 +196,14 @@ export async function hybridSearch(
     hits,
     total: scores.size,
     engines: { lexical: words.hits.length > 0, semantic: passages.length > 0 },
+    coverage: words.coverage,
     counts,
     ...(words.didYouMean ? { didYouMean: words.didYouMean } : {}),
   };
 }
+
+/** What the semantic half found, with what kind of thing it is. */
+export type Passage = Awaited<ReturnType<typeof nearestPassages>>[number] & { kind: string };
 
 /** The semantic half on its own, for the evaluation and for the fusion. */
 export async function semantic(
@@ -192,11 +211,14 @@ export async function semantic(
   query: string,
   options: HybridOptions,
   limit = 30,
-): Promise<Awaited<ReturnType<typeof nearestPassages>>> {
+): Promise<Passage[]> {
   if (!embeddingsConfigured()) return [];
   if (!(await vectorsReady(payload))) return [];
-  const vector = await embedQuery(query);
-  if (!vector) return [];
+  const [vector, index] = await Promise.all([
+    embedQuery(query),
+    currentIndex(payload, options.locale),
+  ]);
+  if (!vector || !index) return [];
 
   const found = await nearestPassages(payload, vector, {
     sites: sitesOf(options),
@@ -206,5 +228,16 @@ export async function semantic(
 
   const nearest = found[0]?.distance;
   if (nearest === undefined || nearest > NEAREST_MUST_BE) return [];
-  return found.filter((hit) => hit.distance <= nearest + WINDOW);
+  return found
+    .filter((hit) => hit.distance <= nearest + WINDOW)
+    .map((hit) => {
+      const now = index.documents.get(hit.documentId);
+      return {
+        ...hit,
+        kind: now?.kind ?? KINDS[hit.collection] ?? hit.collection,
+        // Locked text is found by its meaning and shown by its summary.
+        passage: hit.access === 'public' ? hit.passage : (now?.excerpt ?? ''),
+      };
+    })
+    .filter((hit) => !options.kind || hit.kind === options.kind);
 }

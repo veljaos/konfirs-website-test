@@ -73,7 +73,7 @@ describe('the route pages themselves', () => {
   it('writes a title and a searchable body in both languages', () => {
     for (const document of documents) {
       expect(document.title, `${document.path} ${document.locale}`).not.toBe('');
-      expect(document.stem, `${document.path} ${document.locale}`).not.toBe('');
+      expect(document.body, `${document.path} ${document.locale}`).not.toBe('');
     }
   });
 

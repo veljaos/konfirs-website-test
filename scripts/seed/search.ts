@@ -1,5 +1,5 @@
 import type { Payload } from 'payload';
-import { ONE_WAY_SYNONYMS, SEEDED_SYNONYMS } from '../../src/lib/search/meili';
+import { ONE_WAY_SYNONYMS, SEEDED_SYNONYMS } from '../../src/lib/search/words';
 import { upsert } from './helpers';
 
 /**

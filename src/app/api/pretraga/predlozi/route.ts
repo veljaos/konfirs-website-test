@@ -4,7 +4,7 @@ import { getPayload, type Payload } from 'payload';
 import config from '@payload-config';
 import { SOURCES } from '@/lib/search/documents';
 import { embedTexts, embeddingsConfigured } from '@/lib/search/embed';
-import { SEEDED_SYNONYMS } from '@/lib/search/meili';
+import { SEEDED_SYNONYMS } from '@/lib/search/words';
 import { fold, tokens } from '@/lib/search/serbian';
 import { nearestPassages, vectorsReady } from '@/lib/search/vectors';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
