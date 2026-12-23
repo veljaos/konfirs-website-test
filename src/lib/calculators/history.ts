@@ -102,13 +102,13 @@ export const FIGURES: Figure[] = [
   },
   {
     key: 'vat.standardRate',
-    label: 'Opšta stopa PDV',
+    label: 'Opšta stopa PDV-a',
     act: 'Zakon o PDV, član 23 stav 1',
     unit: 'percent',
   },
   {
     key: 'vat.reducedRate',
-    label: 'Posebna stopa PDV',
+    label: 'Posebna stopa PDV-a',
     act: 'Zakon o PDV, član 23 stav 2',
     unit: 'percent',
   },

@@ -12,7 +12,9 @@ import { anchorField, headingFields, spacingField } from './shared';
  *
  * Each card also carries "Šta znači ovo zvanje?", because "ovlašćeni
  * računovođa" is a licence with a membership number behind it and most
- * readers have no way of knowing that.
+ * readers have no way of knowing that. The number itself is not typed here:
+ * it is on the person under "Autori", once, and every card and every
+ * signature reads it from there.
  */
 export const TeamSectionBlock: Block = {
   slug: 'teamSection',
@@ -28,7 +30,16 @@ export const TeamSectionBlock: Block = {
         components: { RowLabel: '@/payload/components/row-label#CardRow' },
       },
       fields: [
-        { name: 'name', label: 'Ime i prezime', type: 'text', required: true },
+        {
+          name: 'name',
+          label: 'Ime i prezime',
+          type: 'text',
+          required: true,
+          admin: {
+            description:
+              'Isto kao u „Ljudi → Autori”. Odatle se uzima članski broj i stoji ispod zvanja.',
+          },
+        },
         {
           name: 'role',
           label: 'Zvanje',
@@ -61,12 +72,6 @@ export const TeamSectionBlock: Block = {
           admin: {
             description: 'Objašnjenje zvanja običnim rečima. Stoji sklopljeno, otvara se na klik.',
           },
-        },
-        {
-          name: 'licence',
-          label: 'Članski broj',
-          type: 'text',
-          admin: { description: 'Ako zvanje ima članski broj. Stoji ispod zvanja.' },
         },
       ],
     },

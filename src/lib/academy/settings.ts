@@ -18,7 +18,6 @@ export interface AcademySettings {
   retentionDays: number | null;
   signatureName: string;
   signatureTitle: string;
-  membershipNumber: string | null;
   numberPrefix: string;
   potvrdaNumbered: boolean;
   signatureBox: boolean;
@@ -58,7 +57,6 @@ export const academySettings = cache(
           : null,
       signatureName: visible(global?.signatureName) ?? 'Veljko Stanojević',
       signatureTitle: visible(global?.signatureTitle) ?? 'ovlašćeni računovođa',
-      membershipNumber: visible(global?.membershipNumber),
       numberPrefix: visible(global?.numberPrefix) ?? 'KA',
       potvrdaNumbered: global?.potvrdaNumbered !== false,
       signatureBox: global?.signatureBox === true,
@@ -66,7 +64,7 @@ export const academySettings = cache(
       linkedinOrganisationId: visible(global?.linkedinOrganisationId),
       senderEmail: visible(global?.senderEmail) ?? 'office@konfirs.com',
       place: visible(global?.place) ?? 'Beograd',
-      fiscalLine: visible(global?.fiscalLine) ?? 'Fiskalni račun šaljemo na ovu e-adresu.',
+      fiscalLine: visible(global?.fiscalLine) ?? 'Fiskalni račun šaljemo na ovu imejl adresu.',
       lecturer: visible(global?.lecturer) ?? 'Veljko Stanojević, ovlašćeni računovođa',
     };
   },

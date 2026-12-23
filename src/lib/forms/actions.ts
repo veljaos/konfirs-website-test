@@ -27,7 +27,7 @@ import type { FormState } from './state';
 
 const LABELS: Record<string, string> = {
   name: 'Ime i prezime',
-  email: 'E-adresa',
+  email: 'Imejl adresa',
   company: 'Firma',
   mb: 'Matični broj',
   pib: 'PIB',

@@ -47,7 +47,7 @@ import type { PageBuilder } from './types';
  * platform is Liro Business Apps.
  */
 
-const ANSWER_PROMISE = 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.';
+const ANSWER_PROMISE = 'Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata.';
 
 /**
  * The note on a page whose process copy was written to carry it until
@@ -87,7 +87,7 @@ export const wwwPages: PageBuilder = (refs) => [
           primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
           secondaryCta: { label: 'How we work', href: '/en/accounting' },
           reassurance:
-            'Three minutes, with a trial balance if you have one. We answer in writing, to your e-mail address, on working days within 24 hours.',
+            'Three minutes, with a trial balance if you have one. We answer in writing, to your email address, on working days within 24 hours.',
           composition: 'balance',
           compositionAlt:
             'A supplier invoice card from Liro Business Apps lands on a trial balance, with a green check',
@@ -134,7 +134,7 @@ export const wwwPages: PageBuilder = (refs) => [
         }),
         ctaPanel({
           heading: 'Send a trial balance, get an offer within 24 hours.',
-          lead: 'No telephone call and no obligation. We answer in writing, to your e-mail address.',
+          lead: 'No obligation. We answer in writing, to your email address, on working days within 24 hours.',
           cta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
         }),
       ],
@@ -201,7 +201,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       ctaPanel({
         heading: 'Pošaljite bruto bilans, dobijte ponudu za 24 sata.',
-        lead: 'Bez obaveze. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
+        lead: 'Bez obaveze. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata.',
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
@@ -301,12 +301,12 @@ export const wwwPages: PageBuilder = (refs) => [
             {
               question: 'Do I have to use Liro Business Apps?',
               answer:
-                'No. It comes free with the service, but we keep the books just as well if you send the documents by e-mail.',
+                'No. It comes free with the service, but we keep the books just as well if you send the documents by email.',
             },
             {
               question: 'How do I reach you with a question?',
               answer:
-                'You write to your own accountant, from Liro Business Apps or by e-mail. We answer in writing, on working days within 24 hours. There is no telephone number, so that every answer stays on record.',
+                'You write to your own accountant, from Liro Business Apps or by email. We answer in writing, on working days within 24 hours, so every answer stays on record.',
             },
             {
               question: 'How is the price set?',
@@ -389,11 +389,11 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             question: 'Da li moram da koristim Liro Business Apps?',
             answer:
-              'Ne morate. Liro Business Apps ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na e-adresu.',
+              'Ne morate. Liro Business Apps ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na imejl adresu.',
           },
           {
             question: 'Kako Vas kontaktiram kad imam pitanje?',
-            answer: `Pišete svom računovođi, iz Liro Business Apps ili na e-adresu. ${ANSWER_PROMISE}`,
+            answer: `Pišete svom računovođi, iz Liro Business Apps ili na imejl adresu. ${ANSWER_PROMISE}`,
           },
           {
             question: 'Kako se formira cena?',
@@ -423,7 +423,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       ctaPanel({
         heading: 'Pošaljite bruto bilans, dobijte ponudu za 24 sata.',
-        lead: 'Bez obaveze. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
+        lead: 'Bez obaveze. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata.',
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
@@ -472,7 +472,7 @@ export const wwwPages: PageBuilder = (refs) => [
     seo: {
       title: 'Likvidacija privrednog društva',
       description:
-        'Zatvaranje firme koja više ne posluje, od odluke do brisanja iz registra. Konfirs vodi postupak, Vi potpisujete ono što mora da potpišete.',
+        'Zatvaranje firme koja više ne posluje, od odluke do brisanja iz registra. Konfirs vodi postupak, Vi potpisujete ono što morate da potpišete.',
     },
     hold: true,
     note: DRAFT_NOTE,
@@ -483,7 +483,7 @@ export const wwwPages: PageBuilder = (refs) => [
         lead: 'Firma koja više ne posluje ne prestaje sama od sebe: dok god postoji, postoje i prijave, i rokovi, i odgovornost. Likvidacija je način da se zatvori kako treba, a ne da se ostavi.',
         primaryCta: { label: 'Pošaljite upit za likvidaciju', href: '#upit' },
         secondaryCta: { label: 'Kako teče postupak', href: '#postupak' },
-        reassurance: 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
+        reassurance: 'Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata.',
       }),
       processLine({
         eyebrow: 'Postupak',
@@ -626,7 +626,7 @@ export const wwwPages: PageBuilder = (refs) => [
         items: [
           {
             title: 'Upitnik',
-            text: 'Upišete PIB ili matični broj i čime se bavite. Traje par minuta, sa telefona.',
+            text: 'Upišete PIB ili matični broj i čime se bavite. Traje oko tri minuta, i sa telefona.',
           },
           {
             title: 'Pisana ponuda',
@@ -704,7 +704,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       ctaPanel({
         heading: 'Popunite upitnik i prestanite da mislite o ovome.',
-        lead: 'Par minuta sa telefona. Ponudu dobijate pisano, radnim danom u roku od 24 sata.',
+        lead: 'Tri minuta, i sa telefona. Ponudu dobijate pisano, radnim danom u roku od 24 sata.',
         cta: { label: 'Popunite upitnik', href: '/upitnik?entity=preduzetnik' },
       }),
     ],
@@ -734,7 +734,7 @@ export const wwwPages: PageBuilder = (refs) => [
           lead: 'Company formation, changes at the business register, employee registrations, employment records and the decisions a company has to hold. We do the work, you sign.',
           primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
           reassurance:
-            'We answer in writing, to your e-mail address, on working days within 24 hours.',
+            'We answer in writing, to your email address, on working days within 24 hours.',
         }),
         valueCards({
           heading: 'What we do',
@@ -983,7 +983,7 @@ export const wwwPages: PageBuilder = (refs) => [
           },
           {
             title: 'Nalaz',
-            text: 'Pisani nalaz sa nalazima po prioritetu, i sa onim što se može ispraviti odmah.',
+            text: 'Pisani izveštaj sa nalazima po prioritetu, i sa onim što se može ispraviti odmah.',
           },
           {
             title: 'Plan',
@@ -1074,7 +1074,7 @@ export const wwwPages: PageBuilder = (refs) => [
     title: 'Znanje',
     seo: {
       description:
-        'Blog, kalkulatori, gotovi dokumenti i baza znanja. Otvoreno koliko god može, bez ostavljanja e-adrese.',
+        'Blog, kalkulatori, gotovi dokumenti i baza znanja. Otvoreno koliko god može, bez ostavljanja imejl adrese.',
     },
     blocks: [
       heroBand({
@@ -1159,7 +1159,7 @@ export const wwwPages: PageBuilder = (refs) => [
             title: 'Dokumentacija',
             text: 'Pripremimo osnivački akt, odluke i prijave. Vi potpisujete.',
           },
-          { title: 'Registracija u APR', text: 'Prijava, PIB i prijava poreskog statusa.' },
+          { title: 'Registracija u APR-u', text: 'Prijava, PIB i prijava poreskog statusa.' },
           { title: 'Banka i prvi račun', text: 'Otvaranje računa i prvi izlazni dokument.' },
         ],
       }),
@@ -1302,7 +1302,7 @@ export const wwwPages: PageBuilder = (refs) => [
       heroBand({
         label: 'Prelazak',
         heading: 'Prelazak kod nas, bez prekida u rokovima.',
-        lead: 'Pošaljite bruto bilans i zadnje prijave. Pregledamo ih besplatno, kažemo Vam u kakvom su stanju knjige, i tek onda pričamo o saradnji.',
+        lead: 'Pošaljite bruto bilans i poslednje prijave. Pregledamo ih besplatno, kažemo Vam u kakvom su stanju knjige, i tek onda pričamo o saradnji.',
         primaryCta: { label: 'Pošaljite knjige na pregled', href: '#pregled' },
         secondaryCta: { label: 'Kako radimo', href: '/racunovodstvo' },
       }),
@@ -1372,7 +1372,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             when: 'Prvi mesec',
             title: 'Prva prijava iz naših knjiga',
-            youGive: 'Dokumenta za tekući mesec, u Liro Business Apps ili e-poštom.',
+            youGive: 'Dokumenta za tekući mesec, u Liro Business Apps ili imejlom.',
             weDo: 'Predajemo prvu prijavu iz naših knjiga i javljamo Vam šta je predato i kada. Od tog meseca rokovi su naša briga.',
           },
         ],
@@ -1589,7 +1589,7 @@ export const wwwPages: PageBuilder = (refs) => [
     title: 'Kalkulatori',
     seo: {
       description:
-        'Kalkulatori za neto i bruto zaradu, paušalni porez, PDV prag i troškove prve godine. Bez prijave i bez ostavljanja e-adrese.',
+        'Kalkulatori za neto i bruto zaradu, paušalni porez, PDV prag i troškove prve godine. Bez prijave i bez ostavljanja imejl adrese.',
     },
     blocks: [
       heroBand({
@@ -1671,7 +1671,7 @@ export const wwwPages: PageBuilder = (refs) => [
         heading: 'Vaše pitanje za petak',
         formKind: 'friday-question',
         whatHappensNext:
-          'Ako pitanje bude izabrano, odgovor izlazi u petak na ovoj strani, bez Vašeg imena. Potvrdu prijema dobijate na e-adresu.',
+          'Ako pitanje bude izabrano, odgovor izlazi u petak na ovoj strani, bez Vašeg imena. Potvrdu prijema dobijate na imejl adresu.',
       }),
       postList({
         heading: 'Arhiva',
@@ -1767,7 +1767,6 @@ export const wwwPages: PageBuilder = (refs) => [
             {
               name: 'Veljko Stanojević',
               role: 'business consultant, licensed accountant',
-              licence: '008461',
               bio: placeholder('Veljko writes his own two to four sentences.'),
               titleMeans: placeholder('What a licensed accountant is, in plain words.'),
             },
@@ -1809,8 +1808,7 @@ export const wwwPages: PageBuilder = (refs) => [
       historyLine({
         eyebrow: 'Otkad',
         heading: 'Kako smo stigli dovde.',
-        intro:
-          'Godine i ono što se u njima desilo. Veljko ih upisuje u adminu, pa ovde stoji ono što je tačno.',
+        intro: 'Godine i ono što se u njima desilo.',
         entries: [
           {
             when: placeholder('godina'),
@@ -1833,7 +1831,6 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             name: 'Veljko Stanojević',
             role: 'poslovni konsultant, ovlašćeni računovođa',
-            licence: '008461',
             bio: placeholder('Veljkove dve do četiri rečenice o sebi.'),
             titleMeans: placeholder(
               'šta je ovlašćeni računovođa, običnim rečima, i šta taj broj znači',
@@ -1878,7 +1875,7 @@ export const wwwPages: PageBuilder = (refs) => [
         items: [
           {
             title: 'Odgovor pisano, u roku od 24 sata',
-            text: 'Radnim danom, na Vašu e-adresu. Odgovor može da se sačuva, prosledi i pročita ponovo kroz godinu.',
+            text: 'Radnim danom, na Vašu imejl adresu. Odgovor može da se sačuva, prosledi i pročita ponovo kroz godinu.',
           },
           {
             title: 'Ponuda pre posla',
@@ -1947,7 +1944,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             heading: 'Koje podatke prikupljamo',
             paragraphs: [
-              'Podatke koje sami unesete u obrasce: ime, e-adresu, naziv firme, PIB i tekst Vašeg pitanja, kao i dokumente koje priložite.',
+              'Podatke koje sami unesete u obrasce: ime, imejl adresu, naziv firme, PIB i tekst Vašeg pitanja, kao i dokumente koje priložite.',
               'Tehničke podatke o poseti u anonimnom obliku, bez kolačića za praćenje i bez profilisanja.',
             ],
           },
@@ -2385,8 +2382,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       faq({
         heading: 'Vodič',
-        intro:
-          'Svaka tema se otvara na klik. Tekst piše Veljko, isključivo po zvaničnim izvorima, a veza ispod vodi na sam izvor.',
+        intro: 'Svaka tema se otvara na klik, a veza ispod nje vodi na zvanični izvor.',
         anchor: 'vodic',
         items: [
           {

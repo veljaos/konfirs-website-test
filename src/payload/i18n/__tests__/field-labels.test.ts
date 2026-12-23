@@ -120,7 +120,7 @@ describe('putting the words on', () => {
       blocks?: { fields?: { label?: string }[] }[];
     }[];
 
-    expect(fields[0]?.fields?.[0]?.label).toBe('E-adresa');
+    expect(fields[0]?.fields?.[0]?.label).toBe('Imejl adresa');
     expect(fields[1]?.fields?.[0]?.label).toBe('Natpis');
     expect(fields[2]?.tabs?.[0]?.fields?.[0]?.label).toBe('Beleška');
     expect(fields[3]?.blocks?.[0]?.fields?.[0]?.label).toBe('Naslov');

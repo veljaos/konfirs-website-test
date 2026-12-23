@@ -71,6 +71,16 @@ export const pageCopy: [string, string][] = [
   ...fromFile(path.join(ROOT, 'src/lib/assets/manifest.ts'), literals),
 ];
 
+/**
+ * What Veljko and the office read in the admin, and what the server says to
+ * a person: labels, descriptions, messages. Blunt, like the rest: a slug or
+ * a class name comes along, and no rule here can mistake one for a sentence.
+ */
+export const adminCopy: [string, string][] = ['src/payload', 'src/lib', 'src/app', 'src/components']
+  .flatMap((dir) => [...files(path.join(ROOT, dir), '.ts'), ...files(path.join(ROOT, dir), '.tsx')])
+  .filter((file) => !/__tests__|payload-types|names\.ts$|[\\/]search[\\/]/.test(file))
+  .flatMap((file) => fromFile(file, literals));
+
 /** The e-mails and the two documents, which are read by people as well. */
 export const otherCopy: [string, string][] = [
   ...fromFile(path.join(ROOT, 'src/lib/email/templates.ts'), literals),

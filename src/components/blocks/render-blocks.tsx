@@ -8,6 +8,7 @@ import { Asset, pictureOf, type Picture } from '@/components/media/asset';
 import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { isUnread, publicBlock, publicText } from '@/lib/blocks/placeholders';
+import { memberships } from '@/lib/memberships';
 import { withLiveLinks } from '@/lib/links/exists';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
@@ -482,7 +483,8 @@ async function RenderBlock({
         />
       );
 
-    case 'teamSection':
+    case 'teamSection': {
+      const numbers = await memberships();
       return (
         <TeamSection
           eyebrow={asText(block.eyebrow)}
@@ -492,7 +494,7 @@ async function RenderBlock({
             id: idOf(entry.id, position),
             name: text(entry.name),
             role: asText(entry.role),
-            licence: asText(entry.licence),
+            licence: numbers.get(text(entry.name).trim()) ?? null,
             bio: asText(entry.bio),
             titleMeans: asText(entry.titleMeans),
             photo: asMedia(entry.photo),
@@ -502,6 +504,7 @@ async function RenderBlock({
           spacing={spacingOf(block)}
         />
       );
+    }
 
     case 'historyLine':
       return (

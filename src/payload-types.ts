@@ -860,6 +860,9 @@ export interface Page {
              */
             people?:
               | {
+                  /**
+                   * Isto kao u „Ljudi → Autori”. Odatle se uzima članski broj i stoji ispod zvanja.
+                   */
                   name: string;
                   /**
                    * Na primer: ovlašćeni računovođa, poslovni konsultant.
@@ -877,10 +880,6 @@ export interface Page {
                    * Objašnjenje zvanja običnim rečima. Stoji sklopljeno, otvara se na klik.
                    */
                   titleMeans?: string | null;
-                  /**
-                   * Ako zvanje ima članski broj. Stoji ispod zvanja.
-                   */
-                  licence?: string | null;
                   id?: string | null;
                 }[]
               | null;
@@ -3660,7 +3659,7 @@ export interface LiveSession {
    */
   recordingLesson?: (number | null) | Lesson;
   /**
-   * Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak e-adresa.
+   * Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak imejl adresa.
    */
   attendance?:
     | {
@@ -3696,7 +3695,7 @@ export interface User {
    */
   nameCyrl?: string | null;
   /**
-   * Koja jezička verzija se šalje na e-adresu. Druge dve stoje na strani za proveru.
+   * Koja jezička verzija se šalje na imejl adresu. Druge dve stoje na strani za proveru.
    */
   documentLocale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
   roles: ('member' | 'editor' | 'admin')[];
@@ -3973,27 +3972,6 @@ export interface Service {
     };
     [k: string]: unknown;
   } | null;
-  pricing?:
-    | {
-        name: string;
-        price: string;
-        period?: string | null;
-        includes?:
-          | {
-              item: string;
-              id?: string | null;
-            }[]
-          | null;
-        excludes?:
-          | {
-              item: string;
-              id?: string | null;
-            }[]
-          | null;
-        highlighted?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
   process?:
     | {
         title: string;
@@ -4626,7 +4604,7 @@ export interface Order {
   requiresFiscalReceipt?: boolean | null;
   fiscalReceiptRef?: string | null;
   /**
-   * Prikačite račun ovde i šalje se kupcu na e-adresu.
+   * Prikačite račun ovde i šalje se kupcu na imejl adresu.
    */
   fiscalReceiptFile?: (number | null) | PrivateUpload;
   fiscalReceiptSentAt?: string | null;
@@ -4879,7 +4857,7 @@ export interface Certificate {
    */
   requestedAt?: string | null;
   /**
-   * Jezik koji je polaznik izabrao. Taj se šalje na e-adresu, a ostali stoje na strani za proveru.
+   * Jezik koji je polaznik izabrao. Taj se šalje na imejl adresu, a ostali stoje na strani za proveru.
    */
   locale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
   /**
@@ -4992,7 +4970,7 @@ export interface Invoice {
   file?: (number | null) | CertificateFile;
   sha256?: string | null;
   /**
-   * Kad je faktura otišla kupcu, e-poštom ili kroz SEF.
+   * Kad je faktura otišla kupcu, imejlom ili kroz SEF.
    */
   sentAt?: string | null;
   sentHow?: ('email' | 'sef' | 'rucno') | null;
@@ -5003,7 +4981,7 @@ export interface Invoice {
      */
     required?: boolean | null;
     /**
-     * Faktura koja čeka slanje stoji u listi „Čeka slanje na SEF“, dok se ne pošalje ili dok je ne pošaljete ručno.
+     * Faktura koja čeka slanje stoji u listi „Čeka slanje na SEF”, dok se ne pošalje ili dok je ne pošaljete ručno.
      */
     status?: ('nije-potrebno' | 'ceka' | 'poslato' | 'greska') | null;
     sentAt?: string | null;
@@ -5347,7 +5325,7 @@ export interface AuthAttempt {
   id: number;
   action: 'login' | 'totp' | 'recovery' | 'reset' | 'register';
   /**
-   * Otisak. Nije adresa i nije e-adresa.
+   * Otisak. Nije adresa i nije imejl adresa.
    */
   key: string;
   at: string;
@@ -5462,7 +5440,7 @@ export interface SearchQuestion {
 export interface SearchSynonym {
   id: number;
   /**
-   * Ono što posetilac otkuca, na primer „plata“.
+   * Ono što posetilac otkuca, na primer „plata”.
    */
   term: string;
   /**
@@ -5470,7 +5448,7 @@ export interface SearchSynonym {
    */
   synonyms: string;
   /**
-   * Uključeno: ko traži „zarada“ nalazi i „plata“. Isključeno: samo prvi smer, što odgovara skraćenici.
+   * Uključeno: ko traži „zarada” nalazi i „plata”. Isključeno: samo prvi smer, što odgovara skraćenici.
    */
   both?: boolean | null;
   updatedAt: string;
@@ -6396,7 +6374,6 @@ export interface PagesSelect<T extends boolean = true> {
                     photo?: T;
                     bio?: T;
                     titleMeans?: T;
-                    licence?: T;
                     id?: T;
                   };
               spacing?: T;
@@ -7015,27 +6992,6 @@ export interface ServicesSelect<T extends boolean = true> {
   placeholderNote?: T;
   summary?: T;
   body?: T;
-  pricing?:
-    | T
-    | {
-        name?: T;
-        price?: T;
-        period?: T;
-        includes?:
-          | T
-          | {
-              item?: T;
-              id?: T;
-            };
-        excludes?:
-          | T
-          | {
-              item?: T;
-              id?: T;
-            };
-        highlighted?: T;
-        id?: T;
-      };
   process?:
     | T
     | {
@@ -9152,10 +9108,6 @@ export interface Academy {
    */
   signatureTitle?: string | null;
   /**
-   * Štampa se u okviru o autoru i na dokumentu.
-   */
-  membershipNumber?: string | null;
-  /**
    * Sa koje adrese stižu poruke Akademije. Sme biti samo adresa na domenu koji je pošiljalac potvrdio za slanje, da jedna greška u kucanju ne zaustavi svaku poruku.
    */
   senderEmail?: string | null;
@@ -9184,7 +9136,7 @@ export interface Academy {
    */
   signatureBox?: boolean | null;
   /**
-   * Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete e-poštom.
+   * Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete imejlom.
    */
   signingNote?: string | null;
   /**
@@ -9465,7 +9417,6 @@ export interface AcademySelect<T extends boolean = true> {
   retentionDays?: T;
   signatureName?: T;
   signatureTitle?: T;
-  membershipNumber?: T;
   senderEmail?: T;
   fiscalLine?: T;
   place?: T;

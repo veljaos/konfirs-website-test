@@ -32,7 +32,7 @@ export const SearchSynonyms: CollectionConfig = {
       type: 'text',
       required: true,
       index: true,
-      admin: { description: 'Ono što posetilac otkuca, na primer „plata“.' },
+      admin: { description: 'Ono što posetilac otkuca, na primer „plata”.' },
     },
     {
       name: 'synonyms',
@@ -51,7 +51,7 @@ export const SearchSynonyms: CollectionConfig = {
       defaultValue: true,
       admin: {
         description:
-          'Uključeno: ko traži „zarada“ nalazi i „plata“. Isključeno: samo prvi smer, što odgovara skraćenici.',
+          'Uključeno: ko traži „zarada” nalazi i „plata”. Isključeno: samo prvi smer, što odgovara skraćenici.',
       },
     },
   ],

@@ -78,7 +78,7 @@ export function LeadForm({
   if (state.status === 'success') {
     return (
       <Alert tone="success" title={t('successTitle')} role="status">
-        <p>{t('successBody')}</p>
+        <p>{t(kind === 'trial-report' ? 'trialReportSuccess' : 'successBody')}</p>
       </Alert>
     );
   }
@@ -207,7 +207,9 @@ export function LeadForm({
 
       <div className="rounded-[var(--radius-sm)] border border-border bg-surface-sunken p-4 text-sm">
         <p className="font-medium">{t('whatHappensNext')}</p>
-        <p className="mt-1 text-ink-body">{whatHappensNext ?? t('responsePromise')}</p>
+        <p className="mt-1 text-ink-body">
+          {whatHappensNext ?? t(kind === 'trial-report' ? 'trialReportPromise' : 'responsePromise')}
+        </p>
       </div>
 
       <Button type="submit" size="hero" disabled={pending} className="self-start">

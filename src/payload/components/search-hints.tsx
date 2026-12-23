@@ -99,7 +99,7 @@ export function SearchHints() {
         <div role="status" style={{ margin: '0 0 0.75rem' }}>
           {close.map((one) => (
             <p key={one} style={{ margin: '0 0 0.25rem' }}>
-              „{one}“: ovo pitanje je skoro isto kao pitanje iz testa pretrage. Možete da ga
+              „{one}”: ovo pitanje je skoro isto kao pitanje iz testa pretrage. Možete da ga
               sačuvate, a izveštaj merenja će navesti ovu stranu.
             </p>
           ))}

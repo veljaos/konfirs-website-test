@@ -68,7 +68,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
         ],
       },
     ],
-    note: 'We keep no telephone. Everything goes in writing, so that it stays on the record and the answer is a checked one.',
+    note: 'We answer in writing, to your email address, on working days within 24 hours.',
     primaryCta: 'Fill in the questionnaire',
   },
   {
@@ -101,7 +101,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
         ],
       },
     ],
-    note: 'Support goes in writing, by e-mail. We answer on a working day, within 24 hours.',
+    note: 'Support goes in writing, by email. We answer on a working day, within 24 hours.',
     primaryCta: 'Try the demo',
   },
   {
@@ -168,7 +168,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
         ],
       },
     ],
-    note: 'Send the accounts and you get the report. No calls and no presentation.',
+    note: 'Send the trial balance and you get the report, in writing, within 48 hours.',
     primaryCta: 'Trial report',
   },
   {
@@ -188,7 +188,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
         ],
       },
     ],
-    note: 'Signing up and everything after it goes in writing, by e-mail.',
+    note: 'Signing up and everything after it goes in writing, by email.',
     primaryCta: 'Tell me when it starts',
   },
 ];

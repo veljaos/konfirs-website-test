@@ -312,12 +312,12 @@ export const LessonEmbed: Block = {
         description: `Only these hosts are allowed: ${EMBED_HOSTS.join(', ')}. Anything else is refused on save.`,
       },
       validate: (value: unknown) => {
-        if (typeof value !== 'string' || !value.trim()) return 'An address is needed.';
+        if (typeof value !== 'string' || !value.trim()) return 'Upišite adresu.';
         let host = '';
         try {
           host = new URL(value).hostname.toLowerCase().replace(/^www\./, '');
         } catch {
-          return 'That is not a full address.';
+          return 'To nije cela adresa.';
         }
         return EMBED_HOSTS.includes(host as never)
           ? true

@@ -91,9 +91,9 @@ export default async function Sef({ initPageResult, params, searchParams }: Admi
     <div style={{ paddingBottom: '4rem' }}>
       <h1 style={{ marginBottom: '0.25rem' }}>Čeka slanje na SEF</h1>
       <p style={{ opacity: 0.7, marginTop: 0, maxWidth: '44rem' }}>
-        Kupac upisan u sistem elektronskih faktura fakturu dobija tamo, i PDF e-poštom nije zamena
-        za to. Zato se faktura izda i ovde čeka dok ne prođe. Ništa se ne šalje dvaput: broj fakture
-        je i oznaka zahteva, pa isti broj uvek daje isti dokument u SEF-u.
+        Kupac upisan u sistem elektronskih faktura fakturu dobija tamo, i PDF imejlom nije zamena za
+        to. Zato se faktura izda i ovde čeka dok ne prođe. Ništa se ne šalje dvaput: broj fakture je
+        i oznaka zahteva, pa isti broj uvek daje isti dokument u SEF-u.
       </p>
 
       {configured ? (

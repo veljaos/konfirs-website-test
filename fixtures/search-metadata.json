@@ -456,7 +456,7 @@
     },
     "www:/kontakt": {
       "keywords": ["kontakt", "adresa", "e-mail", "kancelarija", "Timočka 22"],
-      "questions": ["Gde se nalazite?", "Koja je Vaša e-adresa?"]
+      "questions": ["Gde se nalazite?", "Koja je Vaša imejl adresa?"]
     },
     "www:/likvidacija": {
       "keywords": [

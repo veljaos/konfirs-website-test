@@ -289,7 +289,7 @@ export const LiveSessions: CollectionConfig = {
       access: { read: staffFieldOnly },
       admin: {
         description:
-          'Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak e-adresa.',
+          'Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak imejl adresa.',
       },
       fields: [
         { name: 'user', type: 'relationship', relationTo: 'users', required: true },

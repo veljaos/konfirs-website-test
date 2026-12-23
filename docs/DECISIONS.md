@@ -2241,3 +2241,25 @@ marks in both scripts.
 
 **A foreign name keeps its spelling in every case.** `u Metabaseu` is
 `у Metabase-у` in Cyrillic, with the hyphen the orthography asks for.
+
+**The word is "imejl", everywhere Serbian is read**: pages, e-mails,
+documents, the admin. English writes "email". `wording.test.ts` holds that
+rule and the others of 22. and 23.12.2026: 48 hours for the trial report, three
+minutes for the questionnaire, "PDV-a" in the genitive, „ and ”, and nothing
+on a page about who types what. The approved invoice samples were changed in
+two words for it ("imejlom", "sa PDV-om"), and in nothing else.
+
+**A corrected sentence reaches an existing database by what it says.** The
+list in `scripts/migrate/round-eleven-copy.json` is the difference between
+the old seed and the new one: Veljko's seventy-five rows and nine more that
+the same rules ask for. A row is found by document, field, language and old
+text. Whatever was rewritten in the admin stays, and is printed.
+
+**A membership number is kept on the person, under Ljudi → Autori, and
+nowhere else.** The card on "O nama" and the signature under an article read
+it from there. The copies on the team block and in the Akademija settings are
+gone. Two answers in an FAQ name the number inside a sentence; that is text,
+and it is edited as text.
+
+**The price block of a service is gone**, field and tables. Konfirs has no
+price list for bookkeeping and no page drew it.

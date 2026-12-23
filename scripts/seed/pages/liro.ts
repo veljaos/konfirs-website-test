@@ -324,7 +324,7 @@ export const liroPages: PageBuilder = (refs) => [
           lead: 'Your accountant prepares it two days before the deadline. You read the numbers and confirm, and the payslips go out to the staff.',
           bullets: [
             'Ready before the deadline',
-            'Payslips e-mailed to employees',
+            'Payslips emailed to employees',
             'Registrations in one place',
           ],
           asset: 'EKRAN-L07',
@@ -413,7 +413,7 @@ export const liroPages: PageBuilder = (refs) => [
       moduleSection({
         label: 'Fakture',
         heading: 'Faktura stigne. Vi je odobrite jednim dodirom.',
-        lead: 'Ulazne fakture sa SEF-a čekaju Vas u aplikaciji, a ne u mejlu. Izlazne pravite za minut, sa podacima kupca iz APR-a.',
+        lead: 'Ulazne fakture sa SEF-a čekaju Vas u aplikaciji, a ne u imejlu. Izlazne pravite za minut, sa podacima kupca iz APR-a.',
         bullets: [
           'Sve fakture sa SEF-a na jednom mestu',
           'Odobrenje sa telefona',
@@ -438,7 +438,7 @@ export const liroPages: PageBuilder = (refs) => [
         lead: 'Vaš knjigovođa pripremi obračun dva dana pre roka. Vi pregledate brojeve i potvrdite, platne liste stižu zaposlenima.',
         bullets: [
           'Obračun spreman pre roka',
-          'Platne liste zaposlenima na mejl',
+          'Platne liste zaposlenima na imejl',
           'Prijave i odjave na jednom mestu',
         ],
         asset: 'EKRAN-L07',
@@ -708,7 +708,7 @@ export const liroPages: PageBuilder = (refs) => [
             title: 'Izvoz za knjiženje',
             text: 'Dokumenti u obliku koji njegov program čita, bez prepisivanja.',
           },
-          { title: 'Manje pitanja', text: 'Ono što bi inače tražio mejlom, vidi sam.' },
+          { title: 'Manje pitanja', text: 'Ono što bi inače tražio imejlom, vidi sam.' },
         ],
       }),
       prose({
@@ -779,7 +779,7 @@ export const liroPages: PageBuilder = (refs) => [
           {
             question: 'Da li ćete da mi uzmete klijente?',
             answer:
-              'Ne. Politika „Tvoj klijent je tvoj“ stoji na posebnoj strani i obavezuje nas pisano.',
+              'Ne. Politika „Vaš klijent je Vaš” stoji na posebnoj strani i obavezuje nas pisano.',
           },
           {
             question: 'Moram li da menjam program za knjige?',
@@ -1038,7 +1038,7 @@ export const liroPages: PageBuilder = (refs) => [
             {
               question: 'Do I have to register for the demo?',
               answer:
-                'No. The demo opens with a click, with no account and no e-mail address. The data in it are made up, and nothing you do in the demo is saved.',
+                'No. The demo opens with a click, with no account and no email address. The data in it are made up, and nothing you do in the demo is saved.',
             },
             {
               question: 'Can I try it on my own data?',
@@ -1069,7 +1069,7 @@ export const liroPages: PageBuilder = (refs) => [
           {
             question: 'Da li moram da se registrujem za demo?',
             answer:
-              'Ne. Demo se otvara klikom, bez naloga i bez e-adrese. Podaci u njemu su izmišljeni, a ono što u demou uradite se ne čuva.',
+              'Ne. Demo se otvara klikom, bez naloga i bez imejl adrese. Podaci u njemu su izmišljeni, a ono što u demou uradite se ne čuva.',
           },
           {
             question: 'Mogu li da probam na svojim podacima?',
@@ -1106,7 +1106,7 @@ export const liroPages: PageBuilder = (refs) => [
         heroBand({
           label: 'Liro Business Apps',
           heading: 'Tell us what the company does.',
-          lead: 'We answer in writing, with a proposal for what to switch on and what it costs. No call, no meeting you have to find time for.',
+          lead: 'We answer in writing, on working days within 24 hours, with a proposal for what to switch on and what it costs.',
           primaryCta: { label: 'Send an enquiry', href: '#upit' },
           secondaryCta: { label: 'See the pricing', href: '/en/pricing' },
         }),

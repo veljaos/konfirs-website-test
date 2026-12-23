@@ -109,7 +109,7 @@ async function account(
 
   console.log('');
   console.log(`  ${options.label}`);
-  console.log(`    e-mail          ${options.email}`);
+  console.log(`    imejl           ${options.email}`);
   console.log(
     `    password        ${password}${
       invented && options.passwordFrom

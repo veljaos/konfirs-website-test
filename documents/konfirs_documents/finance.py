@@ -101,7 +101,7 @@ d["totals"] = [
 ]
 d["notes"] = [
     "Predračun nije poreska isprava.",
-    "Po prijemu uplate šaljemo Vam potvrdu e-poštom i izdajemo avansnu fakturu, a mesta na obuci su potvrđena.",
+    "Po prijemu uplate šaljemo Vam potvrdu imejlom i izdajemo avansnu fakturu, a mesta na obuci su potvrđena.",
     f"Pri uplati navedite model 97 i poziv na broj {REF[:2]} {REF[2:]}, kako bismo uplatu odmah povezali sa predračunom.",
 ]
 ips = (f"K:PR|V:01|C:1|R:{ACCOUNT.replace('-', '')}|N:Konfirs d.o.o. Beograd|I:RSD{rsd(gross).replace('.', '')}|"

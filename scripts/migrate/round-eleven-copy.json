@@ -1,0 +1,758 @@
+[
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Tri minuta, uz bruto bilans ako ga imate. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Tri minuta, uz bruto bilans ako ga imate. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[5:ctaPanel].lead",
+    "locale": "sr",
+    "old": "Bez obaveze. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Bez obaveze. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "en",
+    "old": "Three minutes, with a trial balance if you have one. We answer in writing, to your e-mail address, on working days within 24 hours.",
+    "new": "Three minutes, with a trial balance if you have one. We answer in writing, to your email address, on working days within 24 hours."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[4:ctaPanel].lead",
+    "locale": "en",
+    "old": "No telephone call and no obligation. We answer in writing, to your e-mail address.",
+    "new": "No obligation. We answer in writing, to your email address, on working days within 24 hours."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[4:faq].items[1].answer",
+    "locale": "sr",
+    "old": "Ne morate. Liro Business Apps ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na e-adresu.",
+    "new": "Ne morate. Liro Business Apps ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na imejl adresu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[4:faq].items[2].answer",
+    "locale": "sr",
+    "old": "Pišete svom računovođi, iz Liro Business Apps ili na e-adresu. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Pišete svom računovođi, iz Liro Business Apps ili na imejl adresu. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[7:ctaPanel].lead",
+    "locale": "sr",
+    "old": "Bez obaveze. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Bez obaveze. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[3:faq].items[1].answer",
+    "locale": "en",
+    "old": "No. It comes free with the service, but we keep the books just as well if you send the documents by e-mail.",
+    "new": "No. It comes free with the service, but we keep the books just as well if you send the documents by email."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[3:faq].items[2].answer",
+    "locale": "en",
+    "old": "You write to your own accountant, from Liro Business Apps or by e-mail. We answer in writing, on working days within 24 hours. There is no telephone number, so that every answer stays on record.",
+    "new": "You write to your own accountant, from Liro Business Apps or by email. We answer in writing, on working days within 24 hours, so every answer stays on record."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Likvidacija privrednog društva  /likvidacija",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Likvidacija privrednog društva  /likvidacija",
+    "field": "blocks[1:processLine].steps[2].weDo",
+    "locale": "sr",
+    "old": "Sa stanjem na dan pre registracije likvidacije sastavljamo finansijske izveštaje, poreski bilans i poresku prijavu i predajemo ih APR-u i Poreskoj upravi u zakonskom roku [PROVERITI: po izmenama zakona o porezu na dobit pravnih lica rok je 60 dana od registracije u APR-u]. Radimo popis imovine i obaveza. Mesečne prijave se predaju i dalje, uključujući naknadu likvidacionom upravniku, sa porezom i doprinosima.",
+    "new": "Sa stanjem na dan pre registracije likvidacije sastavljamo finansijske izveštaje, poreski bilans i poresku prijavu i predajemo ih APR-u i Poreskoj upravi u roku od 60 dana od registracije likvidacije. Radimo popis imovine i obaveza. Mesečne prijave se predaju i dalje, uključujući naknadu likvidacionom upravniku, sa porezom i doprinosima."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Likvidacija privrednog društva  /likvidacija",
+    "field": "blocks[4:faq].items[3].answer",
+    "locale": "sr",
+    "old": "Firma više ne postoji, ali papiri ostaju: poslovne knjige i isprave čuvaju se u rokovima koje propisuje zakon kojim se uređuje računovodstvo. Članovi odgovaraju za obaveze firme do visine onoga što su primili iz likvidacionog ostatka [PROVERITI: rok od tri godine od brisanja i solidarna odgovornost za porez iz prijave po okončanju likvidacije, po izmenama iz 2025.].",
+    "new": "Firma više ne postoji, ali papiri ostaju: poslovne knjige i isprave čuvaju se u rokovima koje propisuje zakon kojim se uređuje računovodstvo. Članovi za obaveze firme odgovaraju do visine onoga što su primili iz likvidacionog ostatka, a poverioci to mogu da traže tri godine od brisanja. Isto važi i za porez koji ostane po završnoj prijavi."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Likvidacija privrednog društva  /likvidacija",
+    "field": "seo.description",
+    "locale": "sr",
+    "old": "Zatvaranje firme koja više ne posluje, od odluke do brisanja iz registra. Konfirs vodi postupak, Vi potpisujete ono što mora da potpišete.",
+    "new": "Zatvaranje firme koja više ne posluje, od odluke do brisanja iz registra. Konfirs vodi postupak, Vi potpisujete ono što morate da potpišete."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Za preduzetnike  /za-preduzetnike",
+    "field": "blocks[2:stepLine].items[0].text",
+    "locale": "sr",
+    "old": "Upišete PIB ili matični broj i čime se bavite. Traje par minuta, sa telefona.",
+    "new": "Upišete PIB ili matični broj i čime se bavite. Traje oko tri minuta, i sa telefona."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Za preduzetnike  /za-preduzetnike",
+    "field": "blocks[5:ctaPanel].lead",
+    "locale": "sr",
+    "old": "Par minuta sa telefona. Ponudu dobijate pisano, radnim danom u roku od 24 sata.",
+    "new": "Tri minuta, i sa telefona. Ponudu dobijate pisano, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Administracija  /administracija",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Administracija  /administracija",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "en",
+    "old": "We answer in writing, to your e-mail address, on working days within 24 hours.",
+    "new": "We answer in writing, to your email address, on working days within 24 hours."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Dijagnostika  /konsalting/dijagnostika",
+    "field": "blocks[1:stepLine].items[1].text",
+    "locale": "sr",
+    "old": "Pisani nalaz sa nalazima po prioritetu, i sa onim što se može ispraviti odmah.",
+    "new": "Pisani izveštaj sa nalazima po prioritetu, i sa onim što se može ispraviti odmah."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Dijagnostika  /konsalting/dijagnostika",
+    "field": "blocks[2:form].whatHappensNext",
+    "locale": "sr",
+    "old": "Pregledamo šta ste poslali i pišemo Vam šta nam još treba i koliko traje. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Pregledamo šta ste poslali i pišemo Vam šta nam još treba i koliko traje. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Jedno pitanje  /konsalting/jedno-pitanje",
+    "field": "blocks[3:form].whatHappensNext",
+    "locale": "sr",
+    "old": "Potvrđujemo prijem i kažemo Vam rok za odgovor. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Potvrđujemo prijem i kažemo Vam rok za odgovor. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Znanje  /znanje",
+    "field": "seo.description",
+    "locale": "sr",
+    "old": "Blog, kalkulatori, gotovi dokumenti i baza znanja. Otvoreno koliko god može, bez ostavljanja e-adrese.",
+    "new": "Blog, kalkulatori, gotovi dokumenti i baza znanja. Otvoreno koliko god može, bez ostavljanja imejl adrese."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Osnivanje firme  /osnivanje-firme",
+    "field": "blocks[1:stepLine].items[2].title",
+    "locale": "sr",
+    "old": "Registracija u APR",
+    "new": "Registracija u APR-u"
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Prelazak kod nas  /prelazak",
+    "field": "blocks[0:heroBand].lead",
+    "locale": "sr",
+    "old": "Pošaljite bruto bilans i zadnje prijave. Pregledamo ih besplatno, kažemo Vam u kakvom su stanju knjige, i tek onda pričamo o saradnji.",
+    "new": "Pošaljite bruto bilans i poslednje prijave. Pregledamo ih besplatno, kažemo Vam u kakvom su stanju knjige, i tek onda pričamo o saradnji."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Prelazak kod nas  /prelazak",
+    "field": "blocks[3:processLine].steps[4].youGive",
+    "locale": "sr",
+    "old": "Dokumenta za tekući mesec, u Liro Business Apps ili e-poštom.",
+    "new": "Dokumenta za tekući mesec, u Liro Business Apps ili imejlom."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Prelazak kod nas  /prelazak",
+    "field": "blocks[4:form].whatHappensNext",
+    "locale": "sr",
+    "old": "Pregledamo dokumentaciju i pišemo Vam nalaz. Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Pregledamo dokumentaciju i pišemo Vam nalaz. Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Kalkulatori  /kalkulatori",
+    "field": "seo.description",
+    "locale": "sr",
+    "old": "Kalkulatori za neto i bruto zaradu, paušalni porez, PDV prag i troškove prve godine. Bez prijave i bez ostavljanja e-adrese.",
+    "new": "Kalkulatori za neto i bruto zaradu, paušalni porez, PDV prag i troškove prve godine. Bez prijave i bez ostavljanja imejl adrese."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Petak pitanja  /petak-pitanja",
+    "field": "blocks[1:form].whatHappensNext",
+    "locale": "sr",
+    "old": "Ako pitanje bude izabrano, odgovor izlazi u petak na ovoj strani, bez Vašeg imena. Potvrdu prijema dobijate na e-adresu.",
+    "new": "Ako pitanje bude izabrano, odgovor izlazi u petak na ovoj strani, bez Vašeg imena. Potvrdu prijema dobijate na imejl adresu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "O nama  /o-nama",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "O nama  /o-nama",
+    "field": "blocks[1:historyLine].intro",
+    "locale": "sr",
+    "old": "Godine i ono što se u njima desilo. Veljko ih upisuje u adminu, pa ovde stoji ono što je tačno.",
+    "new": "Godine i ono što se u njima desilo."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "O nama  /o-nama",
+    "field": "blocks[5:valueCards].items[0].text",
+    "locale": "sr",
+    "old": "Radnim danom, na Vašu e-adresu. Odgovor može da se sačuva, prosledi i pročita ponovo kroz godinu.",
+    "new": "Radnim danom, na Vašu imejl adresu. Odgovor može da se sačuva, prosledi i pročita ponovo kroz godinu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Kontakt  /kontakt",
+    "field": "blocks[1:form].whatHappensNext",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Obrada podataka o ličnosti  /pravno/obrada-podataka-o-licnosti",
+    "field": "blocks[0:richText].content",
+    "locale": "sr",
+    "old": "[PLACEHOLDER] Ceo tekst politike privatnosti mora da pregleda i potvrdi Veljko pre objave. Ispod je struktura sa onim što je tačno po pitanju tehnike.\n\n## Koje podatke prikupljamo\n\nPodatke koje sami unesete u obrasce: ime, e-adresu, naziv firme, PIB i tekst Vašeg pitanja, kao i dokumente koje priložite.\n\nTehničke podatke o poseti u anonimnom obliku, bez kolačića za praćenje i bez profilisanja.\n\n## Zašto ih prikupljamo\n\nDa bismo odgovorili na Vaš upit, pripremili ponudu i vodili knjige ako postanemo Vaš knjigovođa. Bez ovih podataka ne možemo da odgovorimo.\n\n## Koliko ih čuvamo\n\nPodatke čuvamo dok traje saradnja, a posle nje onoliko koliko nalažu poreski i računovodstveni propisi za tu vrstu dokumenta. Upite koji ne postanu saradnja brišemo kad prestanu da nam trebaju za odgovor.\n\nTačne rokove po vrsti podatka dajemo pisano, na zahtev, na office@konfirs.com.\n\n## Rokovi čuvanja po vrsti podatka\n\n[PLACEHOLDER] Tabela rokova čuvanja po vrsti podatka, koju Veljko potvrđuje pre nego što stane na javnu stranicu umesto rečenice da rokove dajemo na zahtev.\n\n## Vaša prava\n\nMožete da zatražite kopiju svojih podataka, ispravku ili brisanje. Ako imate nalog, izvoz podataka i zahtev za brisanje su dostupni na stranici Vašeg naloga.",
+    "new": "[PLACEHOLDER] Ceo tekst politike privatnosti mora da pregleda i potvrdi Veljko pre objave. Ispod je struktura sa onim što je tačno po pitanju tehnike.\n\n## Koje podatke prikupljamo\n\nPodatke koje sami unesete u obrasce: ime, imejl adresu, naziv firme, PIB i tekst Vašeg pitanja, kao i dokumente koje priložite.\n\nTehničke podatke o poseti u anonimnom obliku, bez kolačića za praćenje i bez profilisanja.\n\n## Zašto ih prikupljamo\n\nDa bismo odgovorili na Vaš upit, pripremili ponudu i vodili knjige ako postanemo Vaš knjigovođa. Bez ovih podataka ne možemo da odgovorimo.\n\n## Koliko ih čuvamo\n\nPodatke čuvamo dok traje saradnja, a posle nje onoliko koliko nalažu poreski i računovodstveni propisi za tu vrstu dokumenta. Upite koji ne postanu saradnja brišemo kad prestanu da nam trebaju za odgovor.\n\nTačne rokove po vrsti podatka dajemo pisano, na zahtev, na office@konfirs.com.\n\n## Rokovi čuvanja po vrsti podatka\n\n[PLACEHOLDER] Tabela rokova čuvanja po vrsti podatka, koju Veljko potvrđuje pre nego što stane na javnu stranicu umesto rečenice da rokove dajemo na zahtev.\n\n## Vaša prava\n\nMožete da zatražite kopiju svojih podataka, ispravku ili brisanje. Ako imate nalog, izvoz podataka i zahtev za brisanje su dostupni na stranici Vašeg naloga."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo za IT  /racunovodstvo-za-it",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Cenovnik dodatnih usluga  /cenovnik",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Vodič za strance  /za-strance",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Vodič za strance  /za-strance",
+    "field": "blocks[1:faq].intro",
+    "locale": "sr",
+    "old": "Svaka tema se otvara na klik. Tekst piše Veljko, isključivo po zvaničnim izvorima, a veza ispod vodi na sam izvor.",
+    "new": "Svaka tema se otvara na klik, a veza ispod nje vodi na zvanični izvor."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Poslovanje u Srbiji za strance  /poslovanje-u-srbiji-za-strance",
+    "field": "blocks[3:faq].items[0].answer",
+    "locale": "sr",
+    "old": "Ne mora. Osnivački akt može da potpiše u inostranstvu, kod javnog beležnika i uz apostil, ili da punomoćjem ovlasti nekoga u Srbiji da osnuje firmu umesto njega. Neke banke ipak traže da vlasnik ili direktor dođe lično ili se identifikuje video vezom pre otvaranja računa. [PROVERITI]",
+    "new": "Ne mora. Osnivački akt može da potpiše u inostranstvu, kod javnog beležnika i uz apostil, ili da punomoćjem ovlasti nekoga u Srbiji da osnuje firmu umesto njega. Za otvaranje računa svaka banka ima svoja pravila, pa pre dolaska proverimo sa bankom koju izaberete šta traži."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Poslovanje u Srbiji za strance  /poslovanje-u-srbiji-za-strance",
+    "field": "blocks[3:faq].items[0].answer",
+    "locale": "en",
+    "old": "No. The founder can sign the founding act abroad before a notary, with an apostille, or authorise someone in Serbia by power of attorney to set the company up. Some banks still ask the owner or director to come in person, or to identify by video call, before opening the account. [PROVERITI]",
+    "new": "No. The founder can sign the founding act abroad before a notary, with an apostille, or authorise someone in Serbia by power of attorney to set the company up. Each bank has its own rules for opening an account, so before you travel we check with the bank you choose what it asks for."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Osnivanje d.o.o. za strane osnivače  /osnivanje-doo-za-strane-osnivace",
+    "field": "blocks[1:richText].content",
+    "locale": "sr",
+    "old": "Strani osnivač, bilo firma ili fizičko lice, može sam da osnuje d.o.o. u Srbiji. Za firmu kao osnivača treba izvod iz registra države sedišta, sa apostilom i prevodom ovlašćenog sudskog tumača. Za fizičko lice dovoljan je pasoš. Potpis na osnivačkom aktu overava javni beležnik, u Srbiji ili u inostranstvu uz apostil. Kada su papiri potpuni, APR registruje firmu za nekoliko radnih dana i ona istog dana dobija matični broj i PIB. Najduže obično traje otvaranje računa u banci, jer banka mora da utvrdi ko je stvarni vlasnik. [PROVERITI: koliko star sme da bude izvod iz registra i šta banke danas traže]",
+    "new": "Strani osnivač, bilo firma ili fizičko lice, može sam da osnuje d.o.o. u Srbiji. Za firmu kao osnivača treba izvod iz registra države sedišta, sa apostilom i prevodom ovlašćenog sudskog tumača. Za fizičko lice dovoljan je pasoš. Potpis na osnivačkom aktu overava javni beležnik, u Srbiji ili u inostranstvu uz apostil. Kada su papiri potpuni, APR registruje firmu za nekoliko radnih dana i ona istog dana dobija matični broj i PIB. Najduže obično traje otvaranje računa u banci, jer banka mora da utvrdi ko je stvarni vlasnik. Pre nego što krenete da pribavljate papire, proverimo sa APR-om i sa bankom koju izaberete šta tačno traže."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Osnivanje d.o.o. za strane osnivače  /osnivanje-doo-za-strane-osnivace",
+    "field": "blocks[1:richText].content",
+    "locale": "en",
+    "old": "A foreign founder, whether a company or a person, can set up a limited liability company (d.o.o.) in Serbia on their own. A company as founder needs an extract from the business register of its home country, with an apostille and a translation by a sworn court interpreter. A person needs a passport. The signature on the founding act is certified by a notary, in Serbia or abroad with an apostille. Once the papers are complete, the business registry (APR) registers the company within a few working days, and it receives its registration and tax numbers the same day. Opening the bank account usually takes longest, because the bank has to establish the beneficial owner. [PROVERITI]",
+    "new": "A foreign founder, whether a company or a person, can set up a limited liability company (d.o.o.) in Serbia on their own. A company as founder needs an extract from the business register of its home country, with an apostille and a translation by a sworn court interpreter. A person needs a passport. The signature on the founding act is certified by a notary, in Serbia or abroad with an apostille. Once the papers are complete, the business registry (APR) registers the company within a few working days, and it receives its registration and tax numbers the same day. Opening the bank account usually takes longest, because the bank has to establish the beneficial owner. Before you start collecting papers, we check with the registry and with the bank you choose exactly what they ask for."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Poreski punomoćnik za strane kompanije  /poreski-punomocnik",
+    "field": "blocks[1:richText].content",
+    "locale": "sr",
+    "old": "Strana kompanija koja nema ogranak u Srbiji, a prodaje robu ili usluge licima koja nisu obveznici PDV, mora da se registruje za PDV preko poreskog punomoćnika, bez obzira na iznos prometa. Kada prodaje samo obveznicima PDV, PDV obračunava kupac i punomoćnik nije potreban. Punomoćnik je domaće lice koje je najmanje 12 meseci u sistemu PDV i nema neplaćenih poreskih dugova, a Poreska uprava ga odobrava rešenjem. Posle toga on u ime strane kompanije izdaje elektronske fakture, predaje prijave i plaća PDV, i za te obaveze odgovara zajedno sa njom. [PROVERITI: da li Konfirs sam preuzima ulogu punomoćnika ili ga pronalazi]",
+    "new": "Strana kompanija koja nema ogranak u Srbiji, a prodaje robu ili usluge licima koja nisu obveznici PDV-a, mora da se registruje za PDV preko poreskog punomoćnika, bez obzira na iznos prometa. Kada prodaje samo obveznicima PDV-a, PDV obračunava kupac i punomoćnik nije potreban. Punomoćnik je domaće lice koje je najmanje 12 meseci u sistemu PDV-a i nema neplaćenih poreskih dugova, a Poreska uprava ga odobrava rešenjem. Posle toga on u ime strane kompanije izdaje elektronske fakture, predaje prijave i plaća PDV, i za te obaveze odgovara zajedno sa njom. Ulogu poreskog punomoćnika može da preuzme Konfirs."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Poreski punomoćnik za strane kompanije  /poreski-punomocnik",
+    "field": "blocks[1:richText].content",
+    "locale": "en",
+    "old": "A foreign company with no branch in Serbia that sells goods or services to buyers who are not VAT payers must register for VAT through a tax representative, whatever its turnover. If it sells only to VAT payers, the buyer accounts for the VAT and no representative is needed. The representative is a Serbian person or company that has been registered for VAT for at least 12 months and owes no tax, and the Tax Administration approves them by decision. From then on the representative issues e-invoices, files returns and pays VAT on the foreign company's behalf, and is jointly liable for those obligations. [PROVERITI]",
+    "new": "A foreign company with no branch in Serbia that sells goods or services to buyers who are not VAT payers must register for VAT through a tax representative, whatever its turnover. If it sells only to VAT payers, the buyer accounts for the VAT and no representative is needed. The representative is a Serbian person or company that has been registered for VAT for at least 12 months and owes no tax, and the Tax Administration approves them by decision. From then on the representative issues e-invoices, files returns and pays VAT on the foreign company's behalf, and is jointly liable for those obligations. Konfirs can act as the tax representative."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Transferne cene sa povezanim licima  /transferne-cene",
+    "field": "blocks[1:richText].content",
+    "locale": "sr",
+    "old": "Firma koja posluje sa povezanim licem mora da pokaže da su cene u tim poslovima iste kao između nepovezanih lica. To se pokazuje dokumentacijom o transfernim cenama, koja se predaje uz poreski bilans, u roku od 180 dana od kraja poslovne godine, za većinu firmi do 30.06. Dokumentacija opisuje grupu i transakcije, a za veće iznose sadrži i poređenje sa nezavisnim firmama. Kada su iznosi mali, dozvoljena je skraćena dokumentacija [PROVERITI: pragovi za skraćenu dokumentaciju]. Ako cena odstupa, poreska osnovica se ispravlja u poreskom bilansu.",
+    "new": "Firma koja posluje sa povezanim licem mora da pokaže da su cene u tim poslovima iste kao između nepovezanih lica. To se pokazuje dokumentacijom o transfernim cenama, koja se predaje uz poreski bilans, u roku od 180 dana od kraja poslovne godine, za većinu firmi do 30.06. Dokumentacija opisuje grupu i transakcije, a za veće iznose sadrži i poređenje sa nezavisnim firmama. Kada poslovi sa jednim povezanim licem u toku godine, ili jedna jednokratna transakcija, ne prelaze 8.000.000 dinara, dovoljan je izveštaj u skraćenom obliku. To ne važi za zajmove i kredite. Ako cena odstupa, poreska osnovica se ispravlja u poreskom bilansu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Transferne cene sa povezanim licima  /transferne-cene",
+    "field": "blocks[1:richText].content",
+    "locale": "en",
+    "old": "A company that trades with a related party has to show that the prices in those transactions match what unrelated parties would agree. It does so with transfer pricing documentation, filed with the corporate tax return within 180 days of the end of the business year, for most companies by 30 June. The documentation describes the group and the transactions, and for larger amounts compares them with independent companies. Small amounts allow a shortened documentation [PROVERITI]. Where a price deviates, the tax base is adjusted in the tax return.",
+    "new": "A company that trades with a related party has to show that the prices in those transactions match what unrelated parties would agree. It does so with transfer pricing documentation, filed with the corporate tax return within 180 days of the end of the business year, for most companies by 30 June. The documentation describes the group and the transactions, and for larger amounts compares them with independent companies. When the transactions with one related party during the year, or a single one-off transaction, do not exceed RSD 8,000,000, a shortened report is enough. This does not apply to loans. Where a price deviates, the tax base is adjusted in the tax return."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Dividende, porez po odbitku i ugovori o izbegavanju dvostrukog oporezivanja  /dividende-i-porez-po-odbitku",
+    "field": "blocks[1:richText].content",
+    "locale": "sr",
+    "old": "Kada firma isplaćuje dividendu vlasniku u inostranstvu, porez po odbitku zadržava se po stopi koju propisuje zakon [PROVERITI: 20% za strano pravno lice, 15% za strano fizičko lice]. Ako Srbija sa državom vlasnika ima ugovor o izbegavanju dvostrukog oporezivanja, stopa može biti niža, ali samo ako pre isplate imamo potvrdu o rezidentnosti vlasnika na propisanom obrascu, overenu od poreskog organa njegove države. Bez nje se plaća puna stopa, a razlika se kasnije teško vraća. Porez se plaća istog dana kada i dividenda, a prijavu predajemo mi.",
+    "new": "Kada firma isplaćuje dividendu vlasniku u inostranstvu, porez po odbitku zadržava se po stopi od 20% kada je vlasnik firma, a 15% kada je vlasnik fizičko lice. Ako Srbija sa državom vlasnika ima ugovor o izbegavanju dvostrukog oporezivanja, stopa može biti niža, ali samo ako pre isplate imamo potvrdu o rezidentnosti vlasnika na propisanom obrascu, overenu od poreskog organa njegove države. Bez nje se plaća puna stopa, a razlika se kasnije teško vraća. Porez se plaća istog dana kada i dividenda, a prijavu predajemo mi."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Dividende, porez po odbitku i ugovori o izbegavanju dvostrukog oporezivanja  /dividende-i-porez-po-odbitku",
+    "field": "blocks[1:richText].content",
+    "locale": "en",
+    "old": "When a company pays a dividend to an owner abroad, withholding tax is held back at the rate the law sets [PROVERITI]. If Serbia has a double tax treaty with the owner's country the rate can be lower, but only if, before the payment, we hold a certificate of the owner's tax residence on the prescribed form, certified by the tax authority of their country. Without it the full rate applies and the difference is hard to recover later. The tax is paid on the same day as the dividend, and we file the return.",
+    "new": "When a company pays a dividend to an owner abroad, withholding tax is held back at 20% when the owner is a company and at 15% when the owner is a person. If Serbia has a double tax treaty with the owner's country the rate can be lower, but only if, before the payment, we hold a certificate of the owner's tax residence on the prescribed form, certified by the tax authority of their country. Without it the full rate applies and the difference is hard to recover later. The tax is paid on the same day as the dividend, and we file the return."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Liro Business Apps  /pocetna",
+    "field": "blocks[1:moduleSection].lead",
+    "locale": "sr",
+    "old": "Ulazne fakture sa SEF-a čekaju Vas u aplikaciji, a ne u mejlu. Izlazne pravite za minut, sa podacima kupca iz APR-a.",
+    "new": "Ulazne fakture sa SEF-a čekaju Vas u aplikaciji, a ne u imejlu. Izlazne pravite za minut, sa podacima kupca iz APR-a."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Liro Business Apps  /pocetna",
+    "field": "blocks[3:moduleSection].bullets[1].text",
+    "locale": "sr",
+    "old": "Platne liste zaposlenima na mejl",
+    "new": "Platne liste zaposlenima na imejl"
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Liro Business Apps  /pocetna",
+    "field": "blocks[3:moduleSection].bullets[1].text",
+    "locale": "en",
+    "old": "Payslips e-mailed to employees",
+    "new": "Payslips emailed to employees"
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Radi sa Vašim knjigovođom  /radi-sa-vasim-knjigovodjom",
+    "field": "blocks[1:valueCards].items[2].text",
+    "locale": "sr",
+    "old": "Ono što bi inače tražio mejlom, vidi sam.",
+    "new": "Ono što bi inače tražio imejlom, vidi sam."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Za knjigovođe  /za-knjigovodje",
+    "field": "blocks[4:faq].items[0].answer",
+    "locale": "sr",
+    "old": "Ne. Politika „Tvoj klijent je tvoj“ stoji na posebnoj strani i obavezuje nas pisano.",
+    "new": "Ne. Politika „Vaš klijent je Vaš” stoji na posebnoj strani i obavezuje nas pisano."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Demo  /demo",
+    "field": "blocks[1:faq].items[0].answer",
+    "locale": "sr",
+    "old": "Ne. Demo se otvara klikom, bez naloga i bez e-adrese. Podaci u njemu su izmišljeni, a ono što u demou uradite se ne čuva.",
+    "new": "Ne. Demo se otvara klikom, bez naloga i bez imejl adrese. Podaci u njemu su izmišljeni, a ono što u demou uradite se ne čuva."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Demo  /demo",
+    "field": "blocks[1:faq].items[0].answer",
+    "locale": "en",
+    "old": "No. The demo opens with a click, with no account and no e-mail address. The data in it are made up, and nothing you do in the demo is saved.",
+    "new": "No. The demo opens with a click, with no account and no email address. The data in it are made up, and nothing you do in the demo is saved."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Pošaljite upit  /upit",
+    "field": "blocks[0:heroBand].lead",
+    "locale": "en",
+    "old": "We answer in writing, with a proposal for what to switch on and what it costs. No call, no meeting you have to find time for.",
+    "new": "We answer in writing, on working days within 24 hours, with a proposal for what to switch on and what it costs."
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Izveštaj kakav dobija vlasnik firme  /pocetna",
+    "field": "blocks[2:stepLine].items[1].title",
+    "locale": "sr",
+    "old": "Za 48 sati izveštaj",
+    "new": "Za 48 časova izveštaj"
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Izveštaj kakav dobija vlasnik firme  /pocetna",
+    "field": "blocks[5:ctaPanel].heading",
+    "locale": "sr",
+    "old": "Pošaljite bilans, za 48 sati znate gde ste.",
+    "new": "Pošaljite bilans, za 48 časova znate gde ste."
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Izveštaj kakav dobija vlasnik firme  /pocetna",
+    "field": "blocks[2:stepLine].heading",
+    "locale": "en",
+    "old": "Three steps, no meeting.",
+    "new": "Three steps to your report."
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Probni izveštaj  /probni-izvestaj",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "sr",
+    "old": "Pošaljete bilans, dobijete izveštaj, pisano, radnim danom u roku od 24 sata.",
+    "new": "Pošaljete bilans, dobijete izveštaj, pisano, u roku od 48 časova."
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Probni izveštaj  /probni-izvestaj",
+    "field": "blocks[1:form].whatHappensNext",
+    "locale": "sr",
+    "old": "Potvrđujemo prijem i pišemo Vam kada izveštaj bude gotov. Pošaljete bilans, dobijete izveštaj, pisano, radnim danom u roku od 24 sata.",
+    "new": "Potvrđujemo prijem i pišemo Vam kada izveštaj bude gotov. Pošaljete bilans, dobijete izveštaj, pisano, u roku od 48 časova."
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Probni izveštaj  /probni-izvestaj",
+    "field": "blocks[0:heroBand].reassurance",
+    "locale": "en",
+    "old": "You send the balance and get the report. No calls, no presentation and no meeting.",
+    "new": "You send the trial balance and get the report, in writing, within 48 hours."
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Probni izveštaj  /probni-izvestaj",
+    "field": "blocks[1:form].whatHappensNext",
+    "locale": "en",
+    "old": "We confirm that it arrived and write to you when the report is ready. You send the balance and get the report. No calls, no presentation and no meeting.",
+    "new": "We confirm that it arrived and write to you when the report is ready. You send the trial balance and get the report, in writing, within 48 hours."
+  },
+  {
+    "site": "akademija",
+    "collection": "pages",
+    "document": "Konfirs Akademija  /pocetna",
+    "field": "blocks[6:faq].items[4].answer",
+    "locale": "sr",
+    "old": "Na njenoj strani stoji „Javite mi kada počne”. Ostavite e-adresu i pišemo Vam jednom, kada bude objavljena.",
+    "new": "Na njenoj strani stoji „Javite mi kada počne”. Ostavite imejl adresu i pišemo Vam jednom, kada bude objavljena."
+  },
+  {
+    "site": "akademija",
+    "collection": "pages",
+    "document": "Konfirs Akademija  /pocetna",
+    "field": "blocks[7:form].intro",
+    "locale": "sr",
+    "old": "Ako na spisku još nema onoga što Vas zanima, ostavite e-adresu i napišite koja tema. Pišemo Vam kada bude objavljena, i ništa drugo.",
+    "new": "Ako na spisku još nema onoga što Vas zanima, ostavite imejl adresu i napišite koja tema. Pišemo Vam kada bude objavljena, i ništa drugo."
+  },
+  {
+    "site": "insights",
+    "collection": "posts",
+    "document": "Profit nije novac na računu  /profit-nije-novac-na-racunu",
+    "field": "body",
+    "locale": "sr",
+    "old": "Prihod se priznaje kada je usluga izvršena, a ne kada je novac naplaćen. Razlika između tih dva trenutka se zove potraživanje, i ona troši gotovinu.",
+    "new": "Prihod se priznaje kada je usluga izvršena, a ne kada je novac naplaćen. Razlika između ta dva trenutka se zove potraživanje, i ona troši gotovinu."
+  },
+  {
+    "site": "www",
+    "collection": "services",
+    "document": "Knjigovodstvo  /knjigovodstvo",
+    "field": "process[0].text",
+    "locale": "sr",
+    "old": "Pet koraka, sa mestom za bruto bilans i zadnje prijave. Traje oko deset minuta.",
+    "new": "Pet koraka, sa mestom za bruto bilans i poslednje prijave. Traje oko tri minuta."
+  },
+  {
+    "site": "www",
+    "collection": "services",
+    "document": "Osnivanje firme  /osnivanje-firme",
+    "field": "process[2].text",
+    "locale": "sr",
+    "old": "Prijava u APR, PIB, i prijava poreskog statusa.",
+    "new": "Prijava u APR-u, PIB, i prijava poreskog statusa."
+  },
+  {
+    "site": "www",
+    "collection": "services",
+    "document": "Konsalting  /konsalting",
+    "field": "process[2].text",
+    "locale": "sr",
+    "old": "Pisano, sa izvorima i sa onim što bi Vas moglo demontovati.",
+    "new": "Pisano, sa izvorima i sa onim što bi zaključak moglo oboriti."
+  },
+  {
+    "site": "insights",
+    "collection": "glossary",
+    "document": "PDV  /pdv",
+    "field": "definition",
+    "locale": "sr",
+    "old": "PDV je porez koji se dodaje na cenu robe i usluga. Firma koja je u sistemu PDV obračunava ga na svoje račune, a od toga odbija PDV koji je platila dobavljačima i razliku plaća državi, ili je traži nazad.\n\nOpšta stopa je 20%, a za deo robe i usluga važi posebna stopa od 10%. Ko ulazi u sistem PDV i kada, zavisi od prometa: vidite PDV prag.",
+    "new": "PDV je porez koji se dodaje na cenu robe i usluga. Firma koja je u sistemu PDV-a obračunava ga na svoje račune, a od toga odbija PDV koji je platila dobavljačima i razliku plaća državi, ili je traži nazad.\n\nOpšta stopa je 20%, a za deo robe i usluga važi posebna stopa od 10%. Ko ulazi u sistem PDV-a i kada, zavisi od prometa: vidite PDV prag."
+  },
+  {
+    "site": "insights",
+    "collection": "glossary",
+    "document": "Prethodni porez  /prethodni-porez",
+    "field": "definition",
+    "locale": "sr",
+    "old": "Kada firma u sistemu PDV kupi robu ili uslugu, PDV sa ulazne fakture je prethodni porez. Za njega umanjuje PDV koji duguje državi.\n\nPravo na odbitak postoji samo za nabavke koje služe poslovanju i samo na osnovu ispravne fakture, za domaće nabavke one koja je prihvaćena u SEF-u.",
+    "new": "Kada firma u sistemu PDV-a kupi robu ili uslugu, PDV sa ulazne fakture je prethodni porez. Za njega umanjuje PDV koji duguje državi.\n\nPravo na odbitak postoji samo za nabavke koje služe poslovanju i samo na osnovu ispravne fakture, za domaće nabavke one koja je prihvaćena u SEF-u."
+  },
+  {
+    "site": "insights",
+    "collection": "glossary",
+    "document": "Poreski punomoćnik  /poreski-punomocnik",
+    "field": "definition",
+    "locale": "sr",
+    "old": "Strana kompanija koja u Srbiji prodaje licima koja nisu obveznici PDV, a nema ogranak, registruje se za PDV preko poreskog punomoćnika. On u njeno ime izdaje fakture, predaje prijave i plaća PDV.\n\nPunomoćnika odobrava Poreska uprava rešenjem, a on za te obaveze odgovara zajedno sa stranom kompanijom.",
+    "new": "Strana kompanija koja u Srbiji prodaje licima koja nisu obveznici PDV-a, a nema ogranak, registruje se za PDV preko poreskog punomoćnika. On u njeno ime izdaje fakture, predaje prijave i plaća PDV.\n\nPunomoćnika odobrava Poreska uprava rešenjem, a on za te obaveze odgovara zajedno sa stranom kompanijom."
+  },
+  {
+    "site": "insights",
+    "collection": "glossary",
+    "document": "Avansni račun  /avansni-racun",
+    "field": "definition",
+    "locale": "sr",
+    "old": "Kada kupac plati unapred, firma u sistemu PDV izdaje avansni račun i na primljeni iznos obračunava PDV. Kada isporuči robu ili uslugu, izdaje konačni račun i u njemu umanjuje ono što je već obračunato kroz avans.\n\nAvansni račun nije predračun: predračun je samo ponuda za plaćanje i ne stvara poresku obavezu.",
+    "new": "Kada kupac plati unapred, firma u sistemu PDV-a izdaje avansni račun i na primljeni iznos obračunava PDV. Kada isporuči robu ili uslugu, izdaje konačni račun i u njemu umanjuje ono što je već obračunato kroz avans.\n\nAvansni račun nije predračun: predračun je samo ponuda za plaćanje i ne stvara poresku obavezu."
+  },
+  {
+    "site": "www",
+    "collection": "calculators",
+    "document": "Paušalni porez  /pausalni-porez",
+    "field": "assumptions[0].text",
+    "locale": "sr",
+    "old": "Osnovica se računa po polaznoj osnovici za delatnost i koeficijentima koji su upisani u adminu.",
+    "new": "Osnovica se računa po polaznoj osnovici za delatnost i propisanim koeficijentima."
+  },
+  {
+    "site": "www",
+    "collection": "calculators",
+    "document": "Troškovi prve godine  /troskovi-prve-godine",
+    "field": "assumptions[0].text",
+    "locale": "sr",
+    "old": "Firma radi celih dvanaest meseci.",
+    "new": "Firma radi bez prekida od izabranog meseca osnivanja do kraja godine."
+  },
+  {
+    "site": "www",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[0].contact.note",
+    "locale": "sr",
+    "old": "Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "liro",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[1].contact.note",
+    "locale": "sr",
+    "old": "Podrška ide pisano, na e-adresu. Odgovaramo radnim danom u roku od 24 sata.",
+    "new": "Podrška ide pisano, na imejl adresu. Odgovaramo radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "insights",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[3].contact.note",
+    "locale": "sr",
+    "old": "Pošaljite bilans i dobijate izveštaj, pisano, radnim danom u roku od 24 sata.",
+    "new": "Pošaljite bilans i dobijate izveštaj, pisano, u roku od 48 časova."
+  },
+  {
+    "site": "akademija",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[4].contact.note",
+    "locale": "sr",
+    "old": "Prijavu i odgovore šaljemo na Vašu e-adresu, radnim danom u roku od 24 sata.",
+    "new": "Prijavu i odgovore šaljemo na Vašu imejl adresu, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "www",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[0].contact.note",
+    "locale": "en",
+    "old": "We keep no telephone. Everything goes in writing, so that it stays on the record and the answer is a checked one.",
+    "new": "We answer in writing, to your email address, on working days within 24 hours."
+  },
+  {
+    "site": "liro",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[1].contact.note",
+    "locale": "en",
+    "old": "Support goes in writing, by e-mail. We answer on a working day, within 24 hours.",
+    "new": "Support goes in writing, by email. We answer on a working day, within 24 hours."
+  },
+  {
+    "site": "insights",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[3].contact.note",
+    "locale": "en",
+    "old": "Send the accounts and you get the report. No calls and no presentation.",
+    "new": "Send the trial balance and you get the report, in writing, within 48 hours."
+  },
+  {
+    "site": "akademija",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[4].contact.note",
+    "locale": "en",
+    "old": "Signing up and everything after it goes in writing, by e-mail.",
+    "new": "Signing up and everything after it goes in writing, by email."
+  },
+  {
+    "site": "akademija",
+    "collection": "academy",
+    "document": "academy",
+    "field": "fiscalLine",
+    "locale": null,
+    "old": "Fiskalni račun šaljemo na ovu e-adresu.",
+    "new": "Fiskalni račun šaljemo na ovu imejl adresu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Kontakt  /kontakt",
+    "field": "questions[1].text",
+    "locale": "sr",
+    "old": "Koja je Vaša e-adresa?",
+    "new": "Koja je Vaša imejl adresa?"
+  },
+  {
+    "site": "www",
+    "collection": "deadlines",
+    "document": "deadlines",
+    "field": "items[2].formName",
+    "locale": null,
+    "old": "PPPDV",
+    "new": "PP PDV"
+  }
+]

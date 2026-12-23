@@ -34,7 +34,7 @@ export function uniqueSlugPerSiteAndLocale(collection: string): CollectionBefore
 
     if (clash) {
       throw new Error(
-        `The slug "${slug}" is already used on this site in this language. Choose another one.`,
+        `Adresa „${slug}” već postoji na ovom sajtu i na ovom jeziku. Izaberite drugu.`,
       );
     }
 

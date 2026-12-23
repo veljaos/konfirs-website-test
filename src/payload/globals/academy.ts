@@ -89,17 +89,11 @@ export const Academy: GlobalConfig = {
           admin: { description: 'Zvanje koje se štampa ispod imena.' },
         },
         {
-          name: 'membershipNumber',
-          type: 'text',
-          defaultValue: '008461',
-          admin: { description: 'Štampa se u okviru o autoru i na dokumentu.' },
-        },
-        {
           name: 'senderEmail',
           type: 'text',
           defaultValue: 'office@konfirs.com',
           validate: (value: unknown) => {
-            if (typeof value !== 'string' || !value.includes('@')) return 'An e-mail address.';
+            if (typeof value !== 'string' || !value.includes('@')) return 'Upišite imejl adresu.';
             const allowed = (process.env.MAIL_VERIFIED_DOMAINS ?? '')
               .split(',')
               .map((domain) => domain.trim().toLowerCase())
@@ -108,7 +102,7 @@ export const Academy: GlobalConfig = {
             const domain = value.split('@').at(-1)?.toLowerCase() ?? '';
             return allowed.includes(domain)
               ? true
-              : `The mail provider has not verified ${domain}. Verified: ${allowed.join(', ')}.`;
+              : `Domen ${domain} nije potvrđen za slanje pošte. Potvrđeni: ${allowed.join(', ')}.`;
           },
           admin: {
             description:
@@ -118,7 +112,7 @@ export const Academy: GlobalConfig = {
         {
           name: 'fiscalLine',
           type: 'textarea',
-          defaultValue: 'Fiskalni račun šaljemo na ovu e-adresu.',
+          defaultValue: 'Fiskalni račun šaljemo na ovu imejl adresu.',
           admin: {
             description:
               'Stoji u poruci o primljenoj uplati, i to samo kupcu bez PIB-a: fizičko lice dobija fiskalni račun, a ne fakturu. Kada ESIR bude povezan, ovde se upiše šta tačno stiže i kada.',
@@ -176,7 +170,7 @@ export const Academy: GlobalConfig = {
           localized: true,
           admin: {
             description:
-              'Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete e-poštom.',
+              'Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete imejlom.',
           },
         },
         {

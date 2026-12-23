@@ -53,7 +53,7 @@ export function InvoiceActions() {
       <p style={{ margin: 0, opacity: 0.7, maxWidth: '36rem' }}>
         {sentAt
           ? 'Faktura je već poslata. Ovo samo ponavlja slanje, ne pravi novi dokument.'
-          : 'Faktura još nije poslata. Ovo je šalje tamo gde pripada: kupcu e-poštom, ili u SEF.'}
+          : 'Faktura još nije poslata. Ovo je šalje tamo gde pripada: kupcu imejlom, ili u SEF.'}
       </p>
       {message ? (
         <p role="status" style={{ margin: 0 }}>

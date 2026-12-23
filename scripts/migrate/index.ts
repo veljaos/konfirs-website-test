@@ -12,6 +12,7 @@ import { officeNotPortfolio } from './office-not-portfolio';
 import { roundSevenBCopy } from './round-seven-b-copy';
 import { roundSevenCCopy } from './round-seven-c-copy';
 import { roundTenDrafts } from './round-ten-drafts';
+import { roundElevenCopy } from './round-eleven-copy';
 
 /**
  * One-time data migrations.
@@ -98,5 +99,10 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'round-ten-drafts',
     what: 'Nacrti za likvidaciju, teme za strance i kPDV, tamo gde i dalje stoji oznaka iz semena.',
     run: roundTenDrafts,
+  },
+  {
+    name: 'round-eleven-copy',
+    what: 'Ispravke tekstova od 22. i 23.12.2026, samo tamo gde stoji stari tekst.',
+    run: roundElevenCopy,
   },
 ];

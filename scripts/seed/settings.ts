@@ -77,7 +77,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           ],
           contact: {
             ...COMPANY,
-            note: 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.',
+            note: 'Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata.',
           },
           social: [{ network: 'linkedin', url: 'https://www.linkedin.com/company/konfirs' }],
           // No announcement bar: the boards do not have one, and the page
@@ -119,7 +119,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           ],
           contact: {
             ...COMPANY,
-            note: 'Podrška ide pisano, na e-adresu. Odgovaramo radnim danom u roku od 24 sata.',
+            note: 'Podrška ide pisano, na imejl adresu. Odgovaramo radnim danom u roku od 24 sata.',
           },
           announcement: { enabled: false },
           primaryCta: { label: 'Isprobajte demo', href: '/demo' },
@@ -195,7 +195,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           ],
           contact: {
             ...COMPANY,
-            note: 'Pošaljite bilans i dobijate izveštaj, pisano, radnim danom u roku od 24 sata.',
+            note: 'Pošaljite bilans i dobijate izveštaj, pisano, u roku od 48 časova.',
           },
           announcement: { enabled: false },
           primaryCta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
@@ -226,7 +226,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           ],
           contact: {
             ...COMPANY,
-            note: 'Prijavu i odgovore šaljemo na Vašu e-adresu, radnim danom u roku od 24 sata.',
+            note: 'Prijavu i odgovore šaljemo na Vašu imejl adresu, radnim danom u roku od 24 sata.',
           },
           announcement: { enabled: false },
           // No filled button in the header. The page's own action is the
@@ -338,7 +338,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
           recurrence: 'monthly',
           dayOfMonth: 15,
           authority: 'Poreska uprava',
-          formName: 'PPPDV',
+          formName: 'PP PDV',
         },
         {
           title: 'Akontacija poreza na dobit',
@@ -448,7 +448,6 @@ export async function seedSettings(payload: Payload): Promise<void> {
       refundTerms: placeholder('uslovi za odustanak i povraćaj novca'),
       signatureName: 'Veljko Stanojević',
       signatureTitle: 'ovlašćeni računovođa',
-      membershipNumber: '008461',
       senderEmail: COMPANY.email,
       place: 'Beograd',
       lecturer: 'Veljko Stanojević, ovlašćeni računovođa',

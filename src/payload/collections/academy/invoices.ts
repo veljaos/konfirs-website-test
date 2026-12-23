@@ -93,7 +93,7 @@ export const Invoices: CollectionConfig = {
       type: 'date',
       admin: {
         readOnly: true,
-        description: 'Kad je faktura otišla kupcu, e-poštom ili kroz SEF.',
+        description: 'Kad je faktura otišla kupcu, imejlom ili kroz SEF.',
       },
     },
     {
@@ -101,7 +101,7 @@ export const Invoices: CollectionConfig = {
       label: 'Kako je poslato',
       type: 'select',
       options: [
-        { label: 'E-poštom', value: 'email' },
+        { label: 'Imejlom', value: 'email' },
         { label: 'Kroz SEF', value: 'sef' },
         { label: 'Ručno', value: 'rucno' },
       ],
@@ -144,7 +144,7 @@ export const Invoices: CollectionConfig = {
           ],
           admin: {
             description:
-              'Faktura koja čeka slanje stoji u listi „Čeka slanje na SEF“, dok se ne pošalje ili dok je ne pošaljete ručno.',
+              'Faktura koja čeka slanje stoji u listi „Čeka slanje na SEF”, dok se ne pošalje ili dok je ne pošaljete ručno.',
           },
         },
         { name: 'sentAt', label: 'Poslato', type: 'date', admin: { readOnly: true } },

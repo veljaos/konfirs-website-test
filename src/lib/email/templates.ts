@@ -7,7 +7,14 @@ import { formatDateTime } from '@/lib/i18n/format';
  * with images off, and a person with a screen reader, actually get.
  */
 
-const RESPONSE_PROMISE = 'Odgovaramo pisano, na Vašu e-adresu, radnim danom u roku od 24 sata.';
+const RESPONSE_PROMISE = 'Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata.';
+
+/** The trial report is work and not an answer, and it takes two days. */
+const TRIAL_REPORT_PROMISE =
+  'Izveštaj Vam stiže pisano, na Vašu imejl adresu, u roku od 48 časova.';
+
+const promiseFor = (kind: LeadKind) =>
+  kind === 'trial-report' ? TRIAL_REPORT_PROMISE : RESPONSE_PROMISE;
 
 function layout(title: string, bodyHtml: string, footer?: string): string {
   return `<!doctype html>
@@ -81,7 +88,7 @@ export function confirmationEmail(options: {
       paragraphs(intro),
       definitionList(options.rows.map((row) => [row.label, row.value] as [string, string])),
       filesHtml,
-      `<p style="margin:16px 0 0;padding:12px 16px;background:#e4efe9;border-radius:8px;">${escapeHtml(RESPONSE_PROMISE)}</p>`,
+      `<p style="margin:16px 0 0;padding:12px 16px;background:#e4efe9;border-radius:8px;">${escapeHtml(promiseFor(options.kind))}</p>`,
       '<p style="margin:16px 0 0;color:#5d5853;font-size:14px;">Ako ovo nije od Vas, javite nam na office@konfirs.com i brišemo zapis.</p>',
     ].join('\n'),
   );
@@ -93,7 +100,7 @@ export function confirmationEmail(options: {
     '',
     options.fileNames.length ? `Dokumenti: ${options.fileNames.join(', ')}` : 'Dokumenti: nijedan.',
     '',
-    RESPONSE_PROMISE,
+    promiseFor(options.kind),
     '',
     'Ako ovo nije od Vas, javite nam na office@konfirs.com i brišemo zapis.',
   ].join('\n');
@@ -130,7 +137,9 @@ export function officeNotificationEmail(options: {
       filesHtml,
       `<p style="margin:20px 0 0;"><a href="${escapeHtml(options.adminUrl)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Otvorite u administraciji</a></p>`,
     ].join('\n'),
-    'Obaveštenje iz sajta. Odgovara se pisano, u roku od 24 sata.',
+    options.kind === 'trial-report'
+      ? 'Obaveštenje sa sajta. Izveštaj se šalje pisano, u roku od 48 časova.'
+      : 'Obaveštenje sa sajta. Odgovara se pisano, u roku od 24 sata.',
   );
 
   const text = [
@@ -270,7 +279,7 @@ export function verifyEmailMessage(verifyUrl: string): {
   html: string;
   text: string;
 } {
-  const subject = 'Potvrdite e-adresu za Konfirs nalog';
+  const subject = 'Potvrdite imejl adresu za Konfirs nalog';
   const lines = [
     'Dobar dan,',
     'otvoren je nalog sa ovom adresom. Ostalo je da potvrdite da je adresa Vaša.',
@@ -390,7 +399,7 @@ export function paymentReceivedEmail(options: {
 
   const lines = [
     'Poštovani,',
-    `Vaša uplata u iznosu od ${options.amount} za obuku „${options.courseTitle}“ je uspešno primljena.`,
+    `Vaša uplata u iznosu od ${options.amount} za obuku „${options.courseTitle}” je uspešno primljena.`,
   ];
 
   const html = layout(

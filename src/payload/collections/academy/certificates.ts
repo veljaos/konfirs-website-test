@@ -125,7 +125,7 @@ export const Certificates: CollectionConfig = {
       options: DOCUMENT_LANGUAGES.map((value) => ({ label: value, value })),
       admin: {
         description:
-          'Jezik koji je polaznik izabrao. Taj se šalje na e-adresu, a ostali stoje na strani za proveru.',
+          'Jezik koji je polaznik izabrao. Taj se šalje na imejl adresu, a ostali stoje na strani za proveru.',
       },
     },
     {

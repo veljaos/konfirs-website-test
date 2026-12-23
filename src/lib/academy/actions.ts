@@ -249,7 +249,7 @@ export async function inviteToSeat(_prev: AcademyState, formData: FormData): Pro
   const parsed = z
     .object({
       order: z.coerce.number().int().positive(),
-      email: z.string().email('Treba cela e-adresa.'),
+      email: z.string().email('Treba cela imejl adresa.'),
     })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) {

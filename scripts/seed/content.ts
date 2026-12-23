@@ -226,28 +226,10 @@ async function seedServices(payload: Payload): Promise<void> {
           ],
         },
       ]),
-      pricing: [
-        {
-          name: placeholder('naziv paketa'),
-          price: placeholder('cena'),
-          period: 'mesečno',
-          includes: [
-            { item: 'Knjiženje do dogovorenog broja dokumenata' },
-            { item: 'Poreske prijave u rokovima' },
-            { item: 'Obračun zarada za prijavljene zaposlene' },
-            { item: 'Odgovori na pitanja, pisano, u roku od 24 sata radnim danom' },
-          ],
-          excludes: [
-            { item: 'Zaostala dokumentacija iz prethodnog perioda' },
-            { item: 'Poreske kontrole' },
-          ],
-          highlighted: false,
-        },
-      ],
       process: [
         {
           title: 'Upitnik',
-          text: 'Pet koraka, sa mestom za bruto bilans i zadnje prijave. Traje oko deset minuta.',
+          text: 'Pet koraka, sa mestom za bruto bilans i poslednje prijave. Traje oko tri minuta.',
         },
         {
           title: 'Pregled',
@@ -295,7 +277,7 @@ async function seedServices(payload: Payload): Promise<void> {
           title: 'Dokumentacija',
           text: 'Pripremimo osnivački akt, odluke i prijave. Vi potpisujete.',
         },
-        { title: 'Registracija', text: 'Prijava u APR, PIB, i prijava poreskog statusa.' },
+        { title: 'Registracija', text: 'Prijava u APR-u, PIB, i prijava poreskog statusa.' },
         { title: 'Banka i prvi račun', text: 'Otvaranje računa i prvi izlazni dokument.' },
       ],
       placeholderNote: `${PLACEHOLDER} cena osnivanja i rokovi, potvrditi`,
@@ -318,7 +300,7 @@ async function seedServices(payload: Payload): Promise<void> {
       process: [
         { title: 'Pitanje', text: 'Postavljate ga pisano, sa podacima koje imate.' },
         { title: 'Provera osnova', text: 'Nalazimo propis i praksu na koje se odgovor oslanja.' },
-        { title: 'Odgovor', text: 'Pisano, sa izvorima i sa onim što bi Vas moglo demontovati.' },
+        { title: 'Odgovor', text: 'Pisano, sa izvorima i sa onim što bi zaključak moglo oboriti.' },
       ],
       placeholderNote: `${PLACEHOLDER} cena konsaltinga`,
       _status: 'published',
@@ -680,7 +662,7 @@ async function seedCalculators(payload: Payload): Promise<void> {
       description:
         'Procena mesečne obaveze paušalca po delatnosti. Rešenje Poreske uprave je ono što važi, ovo je procena.',
       assumptions: [
-        'Osnovica se računa po polaznoj osnovici za delatnost i koeficijentima koji su upisani u adminu.',
+        'Osnovica se računa po polaznoj osnovici za delatnost i propisanim koeficijentima.',
         'Uredba osnovicu izvodi iz podataka opštine, pa procena odstupa od rešenja.',
       ],
     },
@@ -694,7 +676,10 @@ async function seedCalculators(payload: Payload): Promise<void> {
       kind: 'troskovi-prve-godine',
       description:
         'Šta zaista odlazi u prvoj godini: osnivanje, poreske obaveze, knjigovodstvo i obavezni troškovi.',
-      assumptions: ['Firma radi celih dvanaest meseci.', 'Nema zaposlenih osim vlasnika.'],
+      assumptions: [
+        'Firma radi bez prekida od izabranog meseca osnivanja do kraja godine.',
+        'Nema zaposlenih osim vlasnika.',
+      ],
     },
     {
       slug: 'pdv-prag',
@@ -958,7 +943,7 @@ const POSTS: SeedPost[] = [
     body: [
       {
         paragraphs: [
-          'Prihod se priznaje kada je usluga izvršena, a ne kada je novac naplaćen. Razlika između tih dva trenutka se zove potraživanje, i ona troši gotovinu.',
+          'Prihod se priznaje kada je usluga izvršena, a ne kada je novac naplaćen. Razlika između ta dva trenutka se zove potraživanje, i ona troši gotovinu.',
         ],
       },
     ],

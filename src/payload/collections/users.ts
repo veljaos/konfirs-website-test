@@ -121,7 +121,7 @@ export const Users: CollectionConfig = {
           ],
           admin: {
             description:
-              'Koja jezička verzija se šalje na e-adresu. Druge dve stoje na strani za proveru.',
+              'Koja jezička verzija se šalje na imejl adresu. Druge dve stoje na strani za proveru.',
           },
         },
       ],

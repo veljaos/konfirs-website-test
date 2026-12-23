@@ -184,7 +184,13 @@ function unfinished(html: string): string[] {
   const seen = html.replace(/<script\b[\s\S]*?<\/script>/g, '');
   const marks = seen.match(/\[(?:PLACEHOLDER|PROVERITI|DEMO|CENA|ПЛА|ПРОВ|ДЕМО|ЦЕНА)[^<]{0,40}/g);
   const frames = seen.match(/data-placeholder="[A-Z]+-[A-Z]?\d+"/g);
-  return [...(marks ?? []), ...(frames ?? [])];
+  // And no note to ourselves: who types what, or where in the admin.
+  const notes = seen
+    .replace(/<[^>]*>/g, ' ')
+    .match(
+      /[^.]{0,40}(?:\badminu\b|у админу|Veljko (?:ih |ga |je )?(?:piše|upisuje|unosi|potvrđuje)|Вељко (?:их |га |је )?(?:пише|уписује|уноси|потврђује))[^.]{0,40}/g,
+    );
+  return [...(marks ?? []), ...(frames ?? []), ...(notes ?? [])];
 }
 
 test('nothing the sitemap offers redirects or fails', async ({ request }) => {

@@ -267,7 +267,7 @@ async function viaSef(payload: Payload, invoice: Row, order: Row): Promise<Deliv
 
 async function viaEmail(payload: Payload, invoice: Row, order: Row): Promise<DeliverOutcome> {
   const to = await addressFor(payload, order);
-  if (!to) return { ok: false, how: 'email', reason: 'Nemamo e-adresu kupca.' };
+  if (!to) return { ok: false, how: 'email', reason: 'Nemamo imejl adresu kupca.' };
 
   const file = await fileOf(payload, invoice);
   if (!file) return { ok: false, how: 'email', reason: 'Fajl fakture nije nacrtan.' };
@@ -305,7 +305,7 @@ async function viaEmail(payload: Payload, invoice: Row, order: Row): Promise<Del
     tag: `faktura-${series.toLowerCase()}`,
     attachments: [{ filename: file.filename, content: file.bytes }],
   });
-  if (!sent.delivered) return { ok: false, how: 'email', reason: 'E-pošta nije prošla.' };
+  if (!sent.delivered) return { ok: false, how: 'email', reason: 'Imejl nije prošao.' };
 
   await payload.update({
     collection: 'invoices',

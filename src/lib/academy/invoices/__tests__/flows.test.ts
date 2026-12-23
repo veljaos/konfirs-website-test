@@ -49,7 +49,7 @@ vi.mock('../../settings', () => ({
       place: 'Beograd',
       lecturer: 'Veljko Stanojević',
       senderEmail: null,
-      fiscalLine: 'Fiskalni račun šaljemo na ovu e-adresu.',
+      fiscalLine: 'Fiskalni račun šaljemo na ovu imejl adresu.',
     }),
 }));
 

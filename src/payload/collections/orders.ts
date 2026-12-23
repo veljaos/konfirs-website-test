@@ -226,7 +226,7 @@ export const Orders: CollectionConfig = {
           name: 'fiscalReceiptFile',
           type: 'upload',
           relationTo: 'privateUploads',
-          admin: { description: 'Prikačite račun ovde i šalje se kupcu na e-adresu.' },
+          admin: { description: 'Prikačite račun ovde i šalje se kupcu na imejl adresu.' },
         },
         { name: 'fiscalReceiptSentAt', type: 'date', admin: { readOnly: true } },
       ],

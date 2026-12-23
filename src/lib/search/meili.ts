@@ -339,6 +339,8 @@ export const SETTINGS = {
 export const ONE_WAY_SYNONYMS = new Set(['ppp-pd', 'ponuda', 'cena knjigovodstva']);
 
 export const SEEDED_SYNONYMS: Record<string, string[]> = {
+  // The site writes "imejl" and nothing else; people type all of these.
+  imejl: ['email', 'e-mail', 'mejl', 'mail', 'e-pošta', 'e-adresa'],
   adresa: ['kontakt', 'kancelarija', 'javite se'],
   'agencija za privredne registre': ['apr'],
   'aktiva i pasiva': ['bilans stanja'],

@@ -13,6 +13,17 @@
  * the only signatory, which is what this module is about: who signs a text
  * and under which title.
  */
+/**
+ * The numbers are the seed's. On the site they are read from the person's
+ * row under Ljudi → Autori (`src/lib/memberships.ts`), so a change there
+ * changes every card.
+ */
+export const LJILJANA = {
+  name: 'Ljiljana Odžić',
+  accountant: 'ovlašćeni računovođa',
+  membership: '006442',
+} as const;
+
 export const VELJKO = {
   name: 'Veljko Stanojević',
   /** Signs expert texts: blog, Znanje, the knowledge base. */

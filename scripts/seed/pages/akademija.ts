@@ -161,7 +161,7 @@ export const akademijaPages: PageBuilder = () => [
           {
             question: 'Šta ako obuka koja me zanima još nije objavljena?',
             answer:
-              'Na njenoj strani stoji „Javite mi kada počne”. Ostavite e-adresu i pišemo Vam jednom, kada bude objavljena.',
+              'Na njenoj strani stoji „Javite mi kada počne”. Ostavite imejl adresu i pišemo Vam jednom, kada bude objavljena.',
           },
           {
             question: 'Mogu li da radim obuku na telefonu?',
@@ -173,7 +173,7 @@ export const akademijaPages: PageBuilder = () => [
       form({
         heading: 'Javite mi kada bude novih obuka',
         intro:
-          'Ako na spisku još nema onoga što Vas zanima, ostavite e-adresu i napišite koja tema. Pišemo Vam kada bude objavljena, i ništa drugo.',
+          'Ako na spisku još nema onoga što Vas zanima, ostavite imejl adresu i napišite koja tema. Pišemo Vam kada bude objavljena, i ništa drugo.',
         formKind: 'academy-interest',
         anchor: 'prijava',
         whatHappensNext:

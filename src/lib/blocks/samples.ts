@@ -304,7 +304,7 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
         block: moduleSection({
           label: 'Fakture',
           heading: 'Faktura stigne. Vi je odobrite jednim dodirom.',
-          lead: 'Ulazne fakture sa SEF-a čekaju Vas u aplikaciji, a ne u mejlu.',
+          lead: 'Ulazne fakture sa SEF-a čekaju Vas u aplikaciji, a ne u imejlu.',
           bullets: [
             'Sve fakture na jednom mestu',
             'Odobrenje sa telefona',

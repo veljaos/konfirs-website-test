@@ -30,47 +30,6 @@ export const Services: CollectionConfig = {
     { name: 'summary', type: 'textarea', localized: true, required: true },
     { name: 'body', type: 'richText', localized: true },
     {
-      name: 'pricing',
-      type: 'array',
-      admin: {
-        components: { RowLabel: '@/payload/components/row-label#PriceRow' },
-      },
-      labels: { singular: 'Paket', plural: 'Paketi' },
-      fields: [
-        { name: 'name', type: 'text', localized: true, required: true },
-        {
-          type: 'row',
-          fields: [
-            {
-              name: 'price',
-              type: 'text',
-              localized: true,
-              required: true,
-              admin: { width: '50%' },
-            },
-            { name: 'period', type: 'text', localized: true, admin: { width: '50%' } },
-          ],
-        },
-        {
-          name: 'includes',
-          type: 'array',
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#TextRow' },
-          },
-          fields: [{ name: 'item', type: 'text', localized: true, required: true }],
-        },
-        {
-          name: 'excludes',
-          type: 'array',
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#TextRow' },
-          },
-          fields: [{ name: 'item', type: 'text', localized: true, required: true }],
-        },
-        { name: 'highlighted', type: 'checkbox', defaultValue: false },
-      ],
-    },
-    {
       name: 'process',
       type: 'array',
       admin: {

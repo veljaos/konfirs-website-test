@@ -163,7 +163,7 @@ export function proformaDocument(
   ];
   document.notes = [
     'Predračun nije poreska isprava.',
-    'Po prijemu uplate šaljemo Vam potvrdu e-poštom i izdajemo avansnu fakturu, a mesta na obuci su potvrđena.',
+    'Po prijemu uplate šaljemo Vam potvrdu imejlom i izdajemo avansnu fakturu, a mesta na obuci su potvrđena.',
     `Pri uplati navedite model 97 i poziv na broj ${reference.slice(0, 2)} ${reference.slice(2)}, kako bismo uplatu odmah povezali sa predračunom.`,
   ];
 
@@ -252,7 +252,7 @@ export function advanceDocument(
   ];
   document.notes = [
     'Datum nastanka poreske obaveze je datum prijema avansa.',
-    `PDV je obračunat iz primljenog iznosa (${formatRsd(gross, true)} sa PDV).`,
+    `PDV je obračunat iz primljenog iznosa (${formatRsd(gross, true)} sa PDV-om).`,
     'Po održanoj obuci izdajemo konačnu fakturu, u kojoj se primljeni avans odbija.',
     'Faktura je izdata u elektronskom obliku i punovažna je bez potpisa i pečata.',
   ];

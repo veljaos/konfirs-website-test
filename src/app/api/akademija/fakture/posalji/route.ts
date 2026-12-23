@@ -35,7 +35,7 @@ export async function POST(request: Request): Promise<Response> {
           ? 'Ova faktura je već poslata.'
           : outcome.how === 'sef'
             ? `Poslato u SEF${outcome.detail ? `, oznaka ${outcome.detail}` : ''}.`
-            : `Poslato e-poštom na ${outcome.detail ?? ''}.`
+            : `Poslato imejlom na ${outcome.detail ?? ''}.`
         : `Nije poslato: ${outcome.reason}`,
     });
   }

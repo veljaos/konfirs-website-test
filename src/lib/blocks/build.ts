@@ -554,7 +554,6 @@ export function teamSection(input: {
   people: {
     name: string;
     role?: string;
-    licence?: string;
     bio?: string;
     titleMeans?: string;
   }[];

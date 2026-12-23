@@ -28,7 +28,7 @@ import type { PageBuilder } from './types';
  * no button at all.
  */
 
-const PROMISE = 'Pošaljete bilans, dobijete izveštaj, pisano, radnim danom u roku od 24 sata.';
+const PROMISE = 'Pošaljete bilans, dobijete izveštaj, pisano, u roku od 48 časova.';
 
 export const insightsPages: PageBuilder = () => [
   {
@@ -106,7 +106,7 @@ export const insightsPages: PageBuilder = () => [
         }),
         stepLine({
           eyebrow: 'How the report happens',
-          heading: 'Three steps, no meeting.',
+          heading: 'Three steps to your report.',
           items: [
             {
               title: 'You send the trial balance',
@@ -209,7 +209,7 @@ export const insightsPages: PageBuilder = () => [
             text: 'Bruto bilans ili bilans stanja i uspeha. Klijenti Konfirsa ne šalju ništa, već ga imamo.',
           },
           {
-            title: 'Za 48 sati izveštaj',
+            title: 'Za 48 časova izveštaj',
             text: 'Pet brojeva, svaki sa jednom rečenicom, i jedna stvar za ovaj mesec.',
           },
           {
@@ -246,7 +246,7 @@ export const insightsPages: PageBuilder = () => [
       }),
 
       ctaPanel({
-        heading: 'Pošaljite bilans, za 48 sati znate gde ste.',
+        heading: 'Pošaljite bilans, za 48 časova znate gde ste.',
         lead: 'Prvi izveštaj je besplatan i ne obavezuje ni na šta.',
         cta: { label: 'Probni izveštaj', href: '/probni-izvestaj' },
       }),
@@ -388,7 +388,7 @@ export const insightsPages: PageBuilder = () => [
           lead: 'Free and without obligation. Documents are kept separately and we delete them at your request.',
           primaryCta: { label: 'Send the trial balance', href: '#prijava' },
           reassurance:
-            'You send the balance and get the report. No calls, no presentation and no meeting.',
+            'You send the trial balance and get the report, in writing, within 48 hours.',
         }),
         form({
           heading: 'Your details',
@@ -397,7 +397,7 @@ export const insightsPages: PageBuilder = () => [
           formKind: 'trial-report',
           anchor: 'prijava',
           whatHappensNext:
-            'We confirm that it arrived and write to you when the report is ready. You send the balance and get the report. No calls, no presentation and no meeting.',
+            'We confirm that it arrived and write to you when the report is ready. You send the trial balance and get the report, in writing, within 48 hours.',
         }),
         prose({
           heading: 'Why we hold no presentations',

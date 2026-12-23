@@ -1,6 +1,6 @@
 import type { Payload } from 'payload';
 import { PLACEHOLDER, placeholder, richText, richTextWithHeadings, upsert } from './helpers';
-import { VELJKO } from '@/lib/people';
+import { LJILJANA, VELJKO } from '@/lib/people';
 
 export interface TaxonomyIds {
   categories: Record<string, string | number>;
@@ -374,8 +374,8 @@ const GLOSSARY: {
     oneLiner:
       'Porez na dodatu vrednost: plaća ga krajnji kupac, a firma ga naplaćuje i predaje državi.',
     body: [
-      'PDV je porez koji se dodaje na cenu robe i usluga. Firma koja je u sistemu PDV obračunava ga na svoje račune, a od toga odbija PDV koji je platila dobavljačima i razliku plaća državi, ili je traži nazad.',
-      'Opšta stopa je 20%, a za deo robe i usluga važi posebna stopa od 10%. Ko ulazi u sistem PDV i kada, zavisi od prometa: vidite PDV prag.',
+      'PDV je porez koji se dodaje na cenu robe i usluga. Firma koja je u sistemu PDV-a obračunava ga na svoje račune, a od toga odbija PDV koji je platila dobavljačima i razliku plaća državi, ili je traži nazad.',
+      'Opšta stopa je 20%, a za deo robe i usluga važi posebna stopa od 10%. Ko ulazi u sistem PDV-a i kada, zavisi od prometa: vidite PDV prag.',
     ],
     alsoCalled: ['porez na dodatu vrednost', 'pdv obveznik', 'ulazak u pdv'],
     appearsIn: [{ what: 'Kalkulator praga za PDV', href: '/kalkulatori/pdv-prag' }],
@@ -387,7 +387,7 @@ const GLOSSARY: {
     slug: 'prethodni-porez',
     oneLiner: 'PDV koji je firma platila dobavljačima i koji odbija od svog PDV-a.',
     body: [
-      'Kada firma u sistemu PDV kupi robu ili uslugu, PDV sa ulazne fakture je prethodni porez. Za njega umanjuje PDV koji duguje državi.',
+      'Kada firma u sistemu PDV-a kupi robu ili uslugu, PDV sa ulazne fakture je prethodni porez. Za njega umanjuje PDV koji duguje državi.',
       'Pravo na odbitak postoji samo za nabavke koje služe poslovanju i samo na osnovu ispravne fakture, za domaće nabavke one koja je prihvaćena u SEF-u.',
     ],
     alsoCalled: ['ulazni pdv', 'odbitak pdv', 'pdv na ulazu'],
@@ -455,7 +455,7 @@ const GLOSSARY: {
     slug: 'poreski-punomocnik',
     oneLiner: 'Domaća firma koja za stranu kompaniju obavlja sve poslove oko PDV-a.',
     body: [
-      'Strana kompanija koja u Srbiji prodaje licima koja nisu obveznici PDV, a nema ogranak, registruje se za PDV preko poreskog punomoćnika. On u njeno ime izdaje fakture, predaje prijave i plaća PDV.',
+      'Strana kompanija koja u Srbiji prodaje licima koja nisu obveznici PDV-a, a nema ogranak, registruje se za PDV preko poreskog punomoćnika. On u njeno ime izdaje fakture, predaje prijave i plaća PDV.',
       'Punomoćnika odobrava Poreska uprava rešenjem, a on za te obaveze odgovara zajedno sa stranom kompanijom.',
     ],
     alsoCalled: ['poreski zastupnik', 'tax representative', 'punomoćnik za pdv'],
@@ -512,7 +512,7 @@ const GLOSSARY: {
     slug: 'avansni-racun',
     oneLiner: 'Račun za novac primljen pre nego što je roba isporučena ili usluga pružena.',
     body: [
-      'Kada kupac plati unapred, firma u sistemu PDV izdaje avansni račun i na primljeni iznos obračunava PDV. Kada isporuči robu ili uslugu, izdaje konačni račun i u njemu umanjuje ono što je već obračunato kroz avans.',
+      'Kada kupac plati unapred, firma u sistemu PDV-a izdaje avansni račun i na primljeni iznos obračunava PDV. Kada isporuči robu ili uslugu, izdaje konačni račun i u njemu umanjuje ono što je već obračunato kroz avans.',
       'Avansni račun nije predračun: predračun je samo ponuda za plaćanje i ne stvara poresku obavezu.',
     ],
     alsoCalled: ['avans', 'avansna faktura', 'uplata unapred'],
@@ -598,6 +598,20 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
     },
   );
   ids.authors['veljko'] = veljko.id;
+
+  // Signs nothing yet, and is here for her membership number: this list is
+  // the one place a number is kept, and the team on "O nama" reads it.
+  const ljiljana = await upsert(
+    payload,
+    'authors',
+    { name: { equals: LJILJANA.name } },
+    {
+      name: LJILJANA.name,
+      title: LJILJANA.accountant,
+      licenses: [{ name: 'Ovlašćeni računovođa', number: LJILJANA.membership }],
+    },
+  );
+  ids.authors['ljiljana'] = ljiljana.id;
 
   // The same person, as the one who stands in front of a training. A
   // predavač is not an author: an author signs a text and carries a licence

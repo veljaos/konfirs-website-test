@@ -40,7 +40,7 @@ export const AuthAttempts: CollectionConfig = {
       type: 'text',
       required: true,
       index: true,
-      admin: { description: 'Otisak. Nije adresa i nije e-adresa.' },
+      admin: { description: 'Otisak. Nije adresa i nije imejl adresa.' },
     },
     { name: 'at', type: 'date', required: true, index: true },
   ],
