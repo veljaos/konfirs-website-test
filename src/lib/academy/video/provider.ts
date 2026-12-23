@@ -1,16 +1,14 @@
 /**
  * Video, behind an interface.
  *
- * Video is not served from our server: a single lesson watched by two hundred
- * people would saturate the box the whole platform runs on. Bunny Stream is
- * the provider, chosen because it bills by traffic, has a European network
- * and signs playback URLs; Mux is the one we would move to, so the interface
- * is the part both have and nothing else.
+ * Two providers. `files` keeps the recordings on our own disk, where Caddy
+ * serves them: it asks for no account and no contract, and it is what the
+ * site starts with. `bunny` is Bunny Stream, for the day there are more
+ * viewers than one server's line can carry. Changing over is one setting;
+ * docs/RUNBOOK.md says how.
  *
- * A playback URL is signed and expires, and it is issued only to somebody
- * with an enrolment. That is the whole of the access control: the library
- * itself allows only our own hosts, so a link lifted from the page does not
- * play anywhere else either.
+ * With either, a playback URL is signed and expires, and it is issued only
+ * to somebody with an enrolment. That is the whole of the access control.
  */
 
 export interface VideoAsset {
@@ -23,7 +21,7 @@ export interface VideoAsset {
 }
 
 export interface PlaybackTicket {
-  /** The HLS manifest, signed and with an expiry in it. */
+  /** The file or the HLS manifest, signed and with an expiry in it. */
   url: string;
   /** A poster, if the provider gives one that needs no signature. */
   posterUrl: string | null;
@@ -44,19 +42,23 @@ export interface UploadTicket {
 
 export interface VideoProvider {
   readonly name: string;
-  /** A resumable upload, started from the admin. */
-  createUpload(options: { title: string }): Promise<UploadTicket>;
-  asset(videoId: string): Promise<VideoAsset | null>;
-  /** A signed, expiring playback URL for one viewer. */
-  ticket(options: { videoId: string; seconds?: number }): Promise<PlaybackTicket>;
+  /** A signed, expiring playback URL for one viewer; 0 is a visitor. */
+  ticket(options: { videoId: string; viewer?: number; seconds?: number }): Promise<PlaybackTicket>;
   remove(videoId: string): Promise<void>;
 }
 
-/** Whether the keys are set. Nothing about video is shown when they are not. */
+export type VideoProviderName = 'files' | 'bunny' | 'none';
+
+export function videoProviderName(): VideoProviderName {
+  const name = (process.env.KONFIRS_VIDEO_PROVIDER ?? '').trim();
+  if (name === 'bunny' || name === 'none') return name;
+  return 'files';
+}
+
+/** Whether a video can be played at all. Our own disk needs no keys. */
 export function videoConfigured(): boolean {
-  const name = (process.env.KONFIRS_VIDEO_PROVIDER ?? 'bunny').trim();
-  if (name === 'none' || name === '') return false;
-  if (name === 'mock') return true;
+  const name = videoProviderName();
+  if (name !== 'bunny') return name === 'files';
   return Boolean(
     process.env.BUNNY_STREAM_LIBRARY_ID &&
     process.env.BUNNY_STREAM_API_KEY &&

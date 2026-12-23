@@ -119,10 +119,11 @@ services:
       AKADEMIJA_BADGE_PUBLIC_KEY: ${AKADEMIJA_BADGE_PUBLIC_KEY}
 
       # --- Video ------------------------------------------------------------
-      # Video is not served from this machine. Without these a lesson that
-      # has one cannot be published, so an unwatchable lesson never reaches a
-      # learner; everything else in a lesson works without them.
-      KONFIRS_VIDEO_PROVIDER: ${KONFIRS_VIDEO_PROVIDER}
+      # "files" keeps the recordings on the `video` volume, where the proxy
+      # serves them; the application only checks the link. The Bunny keys are
+      # for "bunny", and are empty until then.
+      KONFIRS_VIDEO_PROVIDER: ${KONFIRS_VIDEO_PROVIDER:-files}
+      KONFIRS_VIDEO_DIR: /data/snimci
       BUNNY_STREAM_LIBRARY_ID: ${BUNNY_STREAM_LIBRARY_ID}
       BUNNY_STREAM_API_KEY: ${BUNNY_STREAM_API_KEY}
       BUNNY_STREAM_TOKEN_KEY: ${BUNNY_STREAM_TOKEN_KEY}
@@ -152,6 +153,9 @@ services:
     volumes:
       # Uploads are the one thing on this box that cannot be rebuilt.
       - uploads:/data/uploads
+      # The recordings of the lessons. A volume of their own, because they
+      # are large and are backed up apart from the rest.
+      - video:/data/snimci
     expose:
       - '3000'
     healthcheck:
@@ -328,12 +332,15 @@ services:
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL for Let's Encrypt}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Read only: the proxy sends the recordings and never touches them.
+      - video:/srv/snimci:ro
       - caddy-data:/data
       - caddy-config:/config
 
 volumes:
   db:
   uploads:
+  video:
   search:
   folio:
   caddy-data:

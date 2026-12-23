@@ -13,6 +13,7 @@ import { Passkeys, WebauthnChallenges } from './passkeys';
 import { SettingsChanges } from './settings-changes';
 import { CourseSeats, Enrolments, LessonProgress, LiveSessions } from './academy/enrolments';
 import { AcademyFiles, CertificateFiles, ProctorRecordings } from './academy/files';
+import { LessonVideos } from './academy/videos';
 import { TestAttempts, Tests } from './academy/tests';
 import { Documents } from './documents';
 import { Events } from './events';
@@ -86,6 +87,7 @@ const all: CollectionConfig[] = [
   WebauthnChallenges,
   SettingsChanges,
   LessonQuestions,
+  LessonVideos,
   AcademyFiles,
   CertificateFiles,
   ProctorRecordings,

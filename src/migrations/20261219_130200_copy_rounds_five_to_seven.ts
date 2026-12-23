@@ -1,4 +1,5 @@
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres';
+import { atTheEnd } from '../../scripts/migrate/at-the-end';
 import { MIGRATIONS } from '../../scripts/migrate';
 
 /**
@@ -43,12 +44,11 @@ const UP_TO_ROUND_SEVEN_B = [
   'round-seven-b-copy',
 ];
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
+export async function up(_args: MigrateUpArgs): Promise<void> {
   for (const name of UP_TO_ROUND_SEVEN_B) {
     const one = MIGRATIONS.find((two) => two.name === name);
     if (!one) continue;
-    payload.logger.info(`Tekst: ${one.name} — ${one.what}`);
-    await one.run(payload);
+    atTheEnd(one.name, one.run);
   }
 }
 

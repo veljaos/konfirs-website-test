@@ -68,7 +68,6 @@ const NOT_TEXT = new Set([
   'quitPassword',
   'joinLink',
   'meetEventId',
-  'videoId',
   'trailerVideoId',
   'numberPrefix',
   'senderEmail',

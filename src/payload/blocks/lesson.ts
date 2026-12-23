@@ -164,28 +164,22 @@ export const LessonVideo: Block = {
   interfaceName: 'LessonVideoBlock',
   fields: [
     {
-      name: 'videoId',
-      type: 'text',
+      name: 'video',
+      type: 'relationship',
+      relationTo: 'lessonVideos',
       required: true,
       admin: {
-        description:
-          'Oznaka u video biblioteci. Otpremanje odavde je upisuje samo, a može i da se nalepi.',
+        description: 'Snimak iz „Snimci lekcija”. Tu se otprema i tu mu se dodaju titlovi.',
       },
     },
     { name: 'title', type: 'text', localized: true },
-    {
-      name: 'durationSeconds',
-      type: 'number',
-      min: 0,
-      admin: { description: 'Koristi se za procenat napretka. Upisuje ga otpremanje.' },
-    },
     {
       name: 'chapters',
       type: 'array',
       admin: {
         components: { RowLabel: '@/payload/components/row-label#CardRow' },
       },
-      labels: { singular: 'Chapter', plural: 'Chapters' },
+      labels: { singular: 'Poglavlje', plural: 'Poglavlja' },
       fields: [
         {
           name: 'at',

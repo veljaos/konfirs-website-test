@@ -348,16 +348,6 @@ lessons, the player, tests, both documents in three languages, the signing
 queue, the verification page, the Open Badge and both levels of proctoring.
 These are the things that are not code.
 
-**BLOCKING for a lesson with video**
-
-- **A Bunny Stream account**, and its keys in `.env`:
-  `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_API_KEY`,
-  `BUNNY_STREAM_TOKEN_KEY`, `BUNNY_STREAM_CDN_HOST`. Until they are there
-  the video block shows a placeholder in the admin and the publish guard
-  refuses the lesson, so an unwatchable lesson cannot go live. Everything
-  else about a lesson works without them, and most lessons are text,
-  drawings, animations and checks rather than video.
-
 **BLOCKING for a watched test**
 
 - **The consent text** a learner reads before a proctored test: what is

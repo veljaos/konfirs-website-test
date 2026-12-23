@@ -1,4 +1,5 @@
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres';
+import { atTheEnd } from '../../scripts/migrate/at-the-end';
 import { roundSevenCCopy } from '../../scripts/migrate/round-seven-c-copy';
 
 /**
@@ -13,9 +14,8 @@ import { roundSevenCCopy } from '../../scripts/migrate/round-seven-c-copy';
  * Rečnik definition into the field of its own that round 7c gave it, and
  * ticks the box on the two pages that must not go live half written.
  */
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  payload.logger.info('Tekst: round-seven-c-copy');
-  await roundSevenCCopy(payload);
+export async function up(_args: MigrateUpArgs): Promise<void> {
+  atTheEnd('round-seven-c-copy', roundSevenCCopy);
 }
 
 export async function down(_args: MigrateDownArgs): Promise<void> {

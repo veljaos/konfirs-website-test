@@ -10,7 +10,8 @@ import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/locales';
 import { resendAdapter } from '@/lib/email/adapter';
 import { collections } from '@/payload/collections';
 import { globals } from '@/payload/globals';
-import { jobs } from '@/payload/jobs';
+import { jobs, shouldRun } from '@/payload/jobs';
+import { resumeEncoding } from '@/lib/academy/video/encode';
 import { warmSearchIndex } from '@/lib/search/warm';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -125,6 +126,7 @@ export default buildConfig({
    */
   onInit: (payload) => {
     void warmSearchIndex(payload);
+    if (shouldRun()) void resumeEncoding(payload);
   },
   secret: process.env.PAYLOAD_SECRET ?? '',
   db: postgresAdapter({

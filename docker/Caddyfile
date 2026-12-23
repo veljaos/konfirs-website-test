@@ -22,11 +22,31 @@
 		-Server
 	}
 
+	# The recordings of the lessons. The application is asked whether the link
+	# is good, for this person and at this hour; when it says no, its 403 is
+	# the answer. When it says yes, the file is sent from the volume, with
+	# range requests, and the application never sees a byte of it. Only these
+	# names exist: the original somebody uploaded is not one of them.
+	@snimak path_regexp snimak ^/api/akademija/snimci/([0-9]+)/(video\.mp4|poster\.jpg|(?:sr|sr-cir|en)\.vtt)$
+	handle @snimak {
+		route {
+			forward_auth web:3000 {
+				uri /api/akademija/snimci/dozvola
+			}
+			rewrite * /{re.snimak.1}/{re.snimak.2}
+			header Cache-Control "private, max-age=14400"
+			root * /srv/snimci
+			file_server
+		}
+	}
+
 	# Private uploads are served only by the application, which checks access
 	# first. Nothing under /data is reachable from here by any path.
-	reverse_proxy web:3000 {
-		header_up Host {host}
-		header_up X-Forwarded-Proto {scheme}
+	handle {
+		reverse_proxy web:3000 {
+			header_up Host {host}
+			header_up X-Forwarded-Proto {scheme}
+		}
 	}
 }
 

@@ -1,3 +1,4 @@
+import { relationId } from '@/lib/payload/ids';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
@@ -244,16 +245,13 @@ export async function LessonBody({
               <LessonVideo
                 key={key}
                 lessonId={lessonId}
-                videoId={String(block.videoId ?? '')}
+                videoId={String(relationId(block.video) ?? '')}
                 title={typeof block.title === 'string' && block.title ? block.title : null}
                 chapters={chapters}
                 transcript={
                   typeof block.transcript === 'string' && block.transcript ? block.transcript : null
                 }
                 startAt={videoStartAt}
-                durationHint={
-                  typeof block.durationSeconds === 'number' ? block.durationSeconds : null
-                }
                 countsForCompletion={block.countsForCompletion !== false}
                 labels={{
                   missing: t('videoMissing'),

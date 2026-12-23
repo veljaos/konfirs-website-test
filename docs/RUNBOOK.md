@@ -135,6 +135,49 @@ Drop `konfirs_old` by hand once you believe the restore.
 **Restore one on purpose, twice a year, into a scratch database.** The first
 time you restore should never be the time you need to.
 
+## Video
+
+The recordings of the lessons are uploaded in the admin (**Akademija, Snimci
+lekcija**) and live on a Docker volume of their own, `konfirs_video`. The web
+container has it at `/data/snimci`, and the proxy reads it at `/srv/snimci`.
+The proxy sends the files; the application only says whether a link is good.
+
+**How much space it takes.** Measured on two minutes of each, at 720p:
+
+| What is on the screen                          | An hour takes |
+| ---------------------------------------------- | ------------- |
+| Slides and a voice                             | about 0,1 GB  |
+| A moving picture everywhere (an animated film) | about 1,2 GB  |
+
+A person talking next to slides falls between the two. 1,2 GB is also the
+ceiling the encoder keeps to, so ten hours need at most 12 GB. An upload is
+refused when it would leave less than 15 % of the disk free.
+
+An upload waits its turn, is made into one 720p file at the lowest priority,
+and the original is deleted after that. An hour of slides takes about ten
+minutes on four cores, an hour of film about an hour. If the server is
+restarted in the middle, the work starts again by itself.
+
+**Backup.** The volume is not in `scripts/backup.sh`, on purpose: it is large
+and it hardly ever changes. Copy it apart, after something was uploaded:
+
+```bash
+docker run --rm -v konfirs_video:/v:ro -v /var/backups/konfirs:/b debian:bookworm-slim tar -C /v -cf /b/snimci.tar .
+```
+
+**Moving to Bunny Stream**, when there are more viewers than one server's
+line carries (720p is about 1 to 2,5 Mbit/s for each of them):
+
+1. Open the library, allow only our hosts in it, turn on token
+   authentication, and put its four keys in `.env`.
+2. Set `KONFIRS_VIDEO_PROVIDER=bunny` and restart `web`.
+3. Upload each recording to the library, and paste its id into **Oznaka u
+   Bunny biblioteci** on the same row in the admin. The lessons do not change:
+   they point at the row. Until a row has an id, its lesson says that the
+   video cannot be shown.
+
+Going back is the same setting; our own files stay where they are.
+
 ## Search is down
 
 Search falls back to a database query on its own, so this is not urgent.

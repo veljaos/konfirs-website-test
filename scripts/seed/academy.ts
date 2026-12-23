@@ -1,8 +1,11 @@
 import { VELJKO } from '@/lib/people';
+import fs from 'node:fs/promises';
 import path from 'node:path';
+import { cyrillicVtt } from '@/lib/academy/video/captions';
+import { CAPTION_FILES, exists, videoFolder } from '@/lib/academy/video/files';
 import type { Payload } from 'payload';
 import { richText, richTextWithHeadings } from '../../src/lib/payload/rich-text';
-import { PLACEHOLDER, placeholder, upsert } from './helpers';
+import { PLACEHOLDER, upsert } from './helpers';
 
 /**
  * Two sample trainings, so that the whole of Akademija can be walked through
@@ -100,6 +103,8 @@ export async function seedAcademy(payload: Payload): Promise<void> {
   await seedFreeCourse(payload, uploads, instructor);
   await seedPaidCourse(payload, uploads, instructor);
 }
+
+const SAMPLE_VIDEO = path.join(process.cwd(), 'scripts/seed/files/snimak');
 
 /* ------------------------------------------------------------------- uploads */
 
@@ -498,43 +503,85 @@ async function seedFreeCourse(
     },
   );
 
-  // The video lesson stays a draft while the video service has no keys. The
-  // publish guard refuses a lesson whose video could not play, so the seed
-  // leaves it unpublished rather than put an empty player in front of a
-  // learner. It publishes itself the moment the Bunny Stream keys are set.
+  // A sample of a lesson with a recording: twenty-two seconds of moving
+  // columns, made for this and showing invented figures. It is a draft on
+  // purpose. An editor sees it, a learner does not.
+  const video = await seedSampleVideo(payload);
   await upsert(
     payload,
     'lessons',
     { and: [{ site: { equals: SITE } }, { slug: { equals: `${slug}-video` } }] },
     {
       site: SITE,
-      title: 'Video: kako se čita tok gotovine',
+      title: 'Primer video lekcije: kako se čita tok gotovine',
       slug: `${slug}-video`,
       course: courseId,
       module: brojevi.id,
       order: 4,
-      summary: 'Pet minuta snimka, uz poglavlja i transkript.',
-      durationMinutes: 5,
+      summary: 'Kratak snimak uz poglavlja, titl i transkript.',
+      durationMinutes: 1,
       access: 'email',
-      placeholderNote: `${PLACEHOLDER} video čeka nalog na video servisu`,
+      placeholderNote: `${PLACEHOLDER} primer snimka, zameniti pravim pre objave`,
       body: [
         {
           blockType: 'lessonVideo',
-          videoId: placeholder('id videa u biblioteci, dodati kada nalog bude otvoren'),
+          video,
           title: 'Kako se čita tok gotovine',
-          durationSeconds: 300,
           chapters: [
-            { at: 0, title: 'Zašto dobitak nije novac' },
-            { at: 120, title: 'Potraživanja' },
-            { at: 240, title: 'Šta vlasnik može da uradi' },
+            { at: 0, title: 'Dobitak nije novac' },
+            { at: 6, title: 'Šta kupci još nisu platili' },
+            { at: 11, title: 'Šta je otišlo banci' },
+            { at: 16, title: 'Šta je zaista ostalo' },
           ],
-          transcript: placeholder('transkript videa'),
+          transcript:
+            'Firma je zaradila 800.000 dinara. Kupci još nisu platili 500.000, a rata kredita je odnela 200.000. Na računu je ostalo 100.000. Primer sa izmišljenim brojevima.',
           countsForCompletion: true,
         },
       ],
       _status: 'draft',
     },
   );
+}
+
+/**
+ * The sample recording, ready to play.
+ *
+ * The files are put where the encoder would have put them, so the seed needs
+ * no ffmpeg and takes no time.
+ */
+async function seedSampleVideo(payload: Payload): Promise<number> {
+  const title = 'Primer snimka: tok gotovine';
+  const found = await payload.find({
+    collection: 'lessonVideos',
+    where: { title: { equals: title } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const row =
+    found.docs[0] ??
+    (await payload.create({
+      collection: 'lessonVideos',
+      data: {
+        title,
+        state: 'ready',
+        percent: 100,
+        durationSeconds: 22,
+        dimensions: '1280 × 720',
+        bytes: (await fs.stat(path.join(SAMPLE_VIDEO, 'video.mp4'))).size,
+      },
+      overrideAccess: true,
+    }));
+  const folder = videoFolder(row.id);
+  if (!(await exists(path.join(folder, 'video.mp4')))) {
+    await fs.mkdir(folder, { recursive: true });
+    for (const file of await fs.readdir(SAMPLE_VIDEO)) {
+      await fs.copyFile(path.join(SAMPLE_VIDEO, file), path.join(folder, file));
+    }
+    const spoken = await fs.readFile(path.join(folder, CAPTION_FILES.sr), 'utf8');
+    await fs.writeFile(path.join(folder, CAPTION_FILES['sr-cir']), cyrillicVtt(spoken));
+  }
+  return row.id;
 }
 
 /* ---------------------------------------------------------------- paid course */

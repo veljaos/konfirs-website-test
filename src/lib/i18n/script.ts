@@ -107,7 +107,7 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'method',
   'paymentStatus',
   'builtIn',
-  'videoId',
+  'video',
   // A learner's gender and the language a document is printed in: both are
   // read back by the document worker, which agrees the verb and picks the
   // alphabet from them.

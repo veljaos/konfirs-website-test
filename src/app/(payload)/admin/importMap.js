@@ -34,6 +34,7 @@ import { EnrolmentActions as EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97 }
 import { CertificateActions as CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b } from '@/payload/components/certificate-actions'
 import { InvoiceActions as InvoiceActions_1ca0d1c2e86d99c5b16211e63089a6ff } from '@/payload/components/invoice-actions'
 import { PaymentActions as PaymentActions_c30ea0bfe57ce88290fd314545e5d242 } from '@/payload/components/payment-actions'
+import { VideoUpload as VideoUpload_f812649ca3cde18d4adaa8ae2276bad4 } from '@/payload/components/video-upload'
 import { OrderActions as OrderActions_e023683c615120fc922b918f66efe13e } from '@/payload/components/order-actions'
 import { SiteRow as SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { ValueRow as ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
@@ -97,6 +98,7 @@ export const importMap = {
   "@/payload/components/certificate-actions#CertificateActions": CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b,
   "@/payload/components/invoice-actions#InvoiceActions": InvoiceActions_1ca0d1c2e86d99c5b16211e63089a6ff,
   "@/payload/components/payment-actions#PaymentActions": PaymentActions_c30ea0bfe57ce88290fd314545e5d242,
+  "@/payload/components/video-upload#VideoUpload": VideoUpload_f812649ca3cde18d4adaa8ae2276bad4,
   "@/payload/components/order-actions#OrderActions": OrderActions_e023683c615120fc922b918f66efe13e,
   "@/payload/components/row-label#SiteRow": SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#ValueRow": ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,

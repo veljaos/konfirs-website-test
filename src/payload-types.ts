@@ -105,6 +105,7 @@ export interface Config {
     webauthnChallenges: WebauthnChallenge;
     settingsChanges: SettingsChange;
     lessonQuestions: LessonQuestion;
+    lessonVideos: LessonVideo;
     academyFiles: AcademyFile;
     certificateFiles: CertificateFile;
     proctorRecordings: ProctorRecording;
@@ -174,6 +175,7 @@ export interface Config {
     webauthnChallenges: WebauthnChallengesSelect<false> | WebauthnChallengesSelect<true>;
     settingsChanges: SettingsChangesSelect<false> | SettingsChangesSelect<true>;
     lessonQuestions: LessonQuestionsSelect<false> | LessonQuestionsSelect<true>;
+    lessonVideos: LessonVideosSelect<false> | LessonVideosSelect<true>;
     academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
     certificateFiles: CertificateFilesSelect<false> | CertificateFilesSelect<true>;
     proctorRecordings: ProctorRecordingsSelect<false> | ProctorRecordingsSelect<true>;
@@ -239,6 +241,7 @@ export interface Config {
       'final-invoices': TaskFinalInvoices;
       'pending-invoices': TaskPendingInvoices;
       'search-retention': TaskSearchRetention;
+      'video-encode': TaskVideoEncode;
       inline: {
         input: unknown;
         output: unknown;
@@ -3586,14 +3589,10 @@ export interface LessonEmbedBlock {
  */
 export interface LessonVideoBlock {
   /**
-   * Oznaka u video biblioteci. Otpremanje odavde je upisuje samo, a može i da se nalepi.
+   * Snimak iz „Snimci lekcija”. Tu se otprema i tu mu se dodaju titlovi.
    */
-  videoId: string;
+  video: number | LessonVideo;
   title?: string | null;
-  /**
-   * Koristi se za procenat napretka. Upisuje ga otpremanje.
-   */
-  durationSeconds?: number | null;
   chapters?:
     | {
         /**
@@ -3615,6 +3614,32 @@ export interface LessonVideoBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'lessonVideo';
+}
+/**
+ * Prvo upišite naziv i sačuvajte, pa otpremite MP4. Snimak se zatim izabere u lekciji, u bloku Video.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessonVideos".
+ */
+export interface LessonVideo {
+  id: number;
+  /**
+   * Za Vaš spisak. Polaznik vidi naslov iz lekcije.
+   */
+  title: string;
+  state: 'empty' | 'waiting' | 'working' | 'ready' | 'failed';
+  percent?: number | null;
+  problem?: string | null;
+  original?: string | null;
+  durationSeconds?: number | null;
+  dimensions?: string | null;
+  bytes?: number | null;
+  /**
+   * Oznaka istog snimka u Bunny biblioteci. Pušta se odatle.
+   */
+  bunnyId?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5633,7 +5658,8 @@ export interface PayloadJob {
           | 'exam-sweep'
           | 'final-invoices'
           | 'pending-invoices'
-          | 'search-retention';
+          | 'search-retention'
+          | 'video-encode';
         taskID: string;
         input?:
           | {
@@ -5676,6 +5702,7 @@ export interface PayloadJob {
         | 'final-invoices'
         | 'pending-invoices'
         | 'search-retention'
+        | 'video-encode'
       )
     | null;
   queue?: string | null;
@@ -5851,6 +5878,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lessonQuestions';
         value: number | LessonQuestion;
+      } | null)
+    | ({
+        relationTo: 'lessonVideos';
+        value: number | LessonVideo;
       } | null)
     | ({
         relationTo: 'academyFiles';
@@ -7769,9 +7800,8 @@ export interface LessonEmbedBlockSelect<T extends boolean = true> {
  * via the `definition` "LessonVideoBlock_select".
  */
 export interface LessonVideoBlockSelect<T extends boolean = true> {
-  videoId?: T;
+  video?: T;
   title?: T;
-  durationSeconds?: T;
   chapters?:
     | T
     | {
@@ -8193,6 +8223,23 @@ export interface LessonQuestionsSelect<T extends boolean = true> {
   answeredAt?: T;
   published?: T;
   notified?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessonVideos_select".
+ */
+export interface LessonVideosSelect<T extends boolean = true> {
+  title?: T;
+  state?: T;
+  percent?: T;
+  problem?: T;
+  original?: T;
+  durationSeconds?: T;
+  dimensions?: T;
+  bytes?: T;
+  bunnyId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -9550,6 +9597,17 @@ export interface TaskSearchRetention {
   input?: unknown;
   output: {
     deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskVideo-encode".
+ */
+export interface TaskVideoEncode {
+  input?: unknown;
+  output: {
+    done?: number | null;
+    failed?: number | null;
   };
 }
 /**

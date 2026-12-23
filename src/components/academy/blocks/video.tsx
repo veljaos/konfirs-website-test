@@ -10,14 +10,30 @@ export interface Chapter {
   title: string;
 }
 
+interface Ticket {
+  url: string;
+  posterUrl: string | null;
+  expiresAt: string;
+  captions: { language: string; url: string }[];
+  durationSeconds: number | null;
+}
+
+/** Each language by its own name, which is how somebody looks for it. */
+const CAPTIONS: Record<string, { code: string; label: string }> = {
+  sr: { code: 'sr-Latn', label: 'Srpski (latinica)' },
+  'sr-cir': { code: 'sr-Cyrl', label: 'Српски (ћирилица)' },
+  en: { code: 'en', label: 'English' },
+};
+
 /**
  * The video player.
  *
  * It is the browser's own `<video>` with native controls, because those are
  * the controls a person already knows, they work by keyboard, and a screen
- * reader announces them correctly without a line of our code. HLS comes from
- * Safari and the newer browsers natively; where it does not, hls.js is loaded
- * on demand, which is the one case that needs a library.
+ * reader announces them correctly without a line of our code. Our own
+ * recordings are one MP4 each, which every browser plays by itself. A video
+ * service sends HLS instead, and hls.js is loaded only then, and only where
+ * the browser cannot read it.
  *
  * Two things are ours. It resumes at the second it was left at, which is read
  * from the server once and written back no more than every fifteen seconds.
@@ -32,7 +48,6 @@ export function LessonVideo({
   chapters,
   transcript,
   startAt,
-  durationHint,
   countsForCompletion,
   labels,
   onDone,
@@ -43,7 +58,6 @@ export function LessonVideo({
   chapters: Chapter[];
   transcript: string | null;
   startAt: number;
-  durationHint: number | null;
   countsForCompletion: boolean;
   labels: {
     missing: string;
@@ -55,8 +69,9 @@ export function LessonVideo({
   onDone?: () => void;
 }) {
   const video = React.useRef<HTMLVideoElement | null>(null);
-  const [ticket, setTicket] = React.useState<{ url: string; poster: string | null } | null>(null);
+  const [ticket, setTicket] = React.useState<Ticket | null>(null);
   const [failed, setFailed] = React.useState(false);
+  const [asked, setAsked] = React.useState(0);
 
   // Seconds actually played, and the last position we saw, so a seek can be
   // told apart from playback.
@@ -64,6 +79,7 @@ export function LessonVideo({
   const lastTime = React.useRef(startAt);
   const sentRatio = React.useRef(0);
   const marked = React.useRef(false);
+  const resumeAt = React.useRef(startAt);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -74,8 +90,8 @@ export function LessonVideo({
           { cache: 'no-store' },
         );
         if (!response.ok) throw new Error(String(response.status));
-        const body = (await response.json()) as { url: string; posterUrl: string | null };
-        if (!cancelled) setTicket({ url: body.url, poster: body.posterUrl });
+        const body = (await response.json()) as Ticket;
+        if (!cancelled) setTicket(body);
       } catch {
         if (!cancelled) setFailed(true);
       }
@@ -83,14 +99,14 @@ export function LessonVideo({
     return () => {
       cancelled = true;
     };
-  }, [videoId, lessonId]);
+  }, [videoId, lessonId, asked]);
 
-  // HLS, natively where the browser can and through hls.js where it cannot.
+  // The file itself, or HLS natively where the browser can and through hls.js where it cannot.
   React.useEffect(() => {
     const node = video.current;
     if (!node || !ticket) return;
-    const native = node.canPlayType('application/vnd.apple.mpegurl');
-    if (native) {
+    const hlsFile = /\.m3u8(?:\?|$)/.test(ticket.url);
+    if (!hlsFile || node.canPlayType('application/vnd.apple.mpegurl')) {
       node.src = ticket.url;
       return;
     }
@@ -142,7 +158,7 @@ export function LessonVideo({
     lastTime.current = now;
 
     const duration =
-      Number.isFinite(node.duration) && node.duration > 0 ? node.duration : durationHint;
+      Number.isFinite(node.duration) && node.duration > 0 ? node.duration : ticket?.durationSeconds;
     if (!duration) return;
     const ratio = watchedRatio(played.current, duration);
 
@@ -167,6 +183,22 @@ export function LessonVideo({
     send({ seconds: Math.round(node.currentTime), watched: Math.round(played.current) });
   };
 
+  /**
+   * A link lives four hours, and a lecture paused before lunch is played
+   * after it. When the browser is refused, one new link is asked for and the
+   * lecture goes on from the same second. A second refusal is a real one.
+   */
+  const onError = () => {
+    const node = video.current;
+    if (!node?.currentSrc) return;
+    if (ticket && Date.parse(ticket.expiresAt) <= Date.now()) {
+      resumeAt.current = lastTime.current;
+      setAsked((count) => count + 1);
+    } else {
+      setFailed(true);
+    }
+  };
+
   if (!videoId) {
     return (
       <Alert tone="info" className="my-6">
@@ -187,17 +219,31 @@ export function LessonVideo({
           controls
           playsInline
           preload="metadata"
-          poster={ticket?.poster ?? undefined}
+          poster={ticket?.posterUrl ?? undefined}
           aria-label={title ?? undefined}
           className="border-border bg-ink block aspect-video w-full rounded-lg border"
           onLoadedMetadata={() => {
             const node = video.current;
-            if (node && startAt > 0 && startAt < node.duration - 5) node.currentTime = startAt;
+            const at = resumeAt.current;
+            if (node && at > 0 && at < node.duration - 5) node.currentTime = at;
           }}
           onTimeUpdate={onTimeUpdate}
           onPause={onPause}
+          onError={onError}
         >
-          <track kind="captions" />
+          {ticket?.captions.length ? (
+            ticket.captions.map((caption) => (
+              <track
+                key={caption.language}
+                kind="captions"
+                src={caption.url}
+                srcLang={CAPTIONS[caption.language]?.code ?? caption.language}
+                label={CAPTIONS[caption.language]?.label ?? caption.language}
+              />
+            ))
+          ) : (
+            <track kind="captions" />
+          )}
         </video>
       )}
 

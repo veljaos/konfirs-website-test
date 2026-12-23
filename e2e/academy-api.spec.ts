@@ -62,6 +62,7 @@ test('every other Akademija collection answers a visitor with nothing', async ({
     ['testAttempts', 'none'],
     ['certificates', 'none'],
     ['certificateFiles', 'none'],
+    ['lessonVideos', 'none'],
     ['academyFiles', 'none'],
     ['proctorRecordings', 'none'],
     ['lessonQuestions', 'none'],

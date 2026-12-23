@@ -53,8 +53,19 @@ export async function GET(request: Request): Promise<Response> {
     return new Response('Not allowed', { status: 401 });
   }
 
-  const site: SiteKey = isSiteKey(askedSite) ? askedSite : 'www';
+  const academy = collection === 'lessons' || collection === 'courses';
+  const site: SiteKey = academy ? 'akademija' : isSiteKey(askedSite) ? askedSite : 'www';
   const locale: Locale = isLocale(askedLocale) ? askedLocale : DEFAULT_LOCALE;
+
+  // Draft mode is a cookie for one host. The admin is open on one address and
+  // the page may be on another, so the same question is asked again there.
+  // The session is good on every host, so nothing else has to travel.
+  const home = new URL(siteOrigin(site));
+  const asked = headerList.get('x-forwarded-host') ?? headerList.get('host');
+  if (asked && asked !== home.host && !query.has('tu')) {
+    query.set('tu', '1');
+    return Response.redirect(`${home.origin}/api/preview?${query.toString()}`, 307);
+  }
 
   (await draftMode()).enable();
 

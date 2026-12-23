@@ -35,12 +35,15 @@ ENV NODE_ENV=production \
     PORT=3000 \
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
+# ffmpeg makes the one file a learner plays out of an uploaded recording.
+#
 # No browser in the runtime image. The pro forma is a page the reader prints,
 # not a PDF this server renders, so there is nothing here that needs one, and
 # a headless Chromium is a third of a gigabyte and a monthly security update.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
        ca-certificates \
+       ffmpeg \
        tini \
   && rm -rf /var/lib/apt/lists/*
 
@@ -49,12 +52,16 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.mjs ./next.config.mjs
 COPY --from=builder /app/messages ./messages
+# The pictures, the fonts and the icons, which Next serves from here.
+COPY --from=builder /app/public ./public
+# What the seed and the data migrations read.
+COPY --from=builder /app/fixtures ./fixtures
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
 # Uploads are a volume, not part of the image.
-RUN mkdir -p /data/uploads && chown -R node:node /data/uploads
+RUN mkdir -p /data/uploads /data/snimci && chown -R node:node /data/uploads /data/snimci
 USER node
 
 EXPOSE 3000

@@ -1481,17 +1481,11 @@ link anybody can forward.
 
 ## Video is a provider, and a lesson that cannot be watched cannot be published
 
-Video is not served from our server: the first long recording would fill the
-disk and the second would saturate the line. It goes to Bunny Stream, behind
-a `VideoProvider` interface with a mock beside it, so the day Mux is cheaper
-or Bunny is wrong the change is one file and a key.
-
-Playback URLs are signed and expire, and they are issued to an enrolled
-learner, never to a page. Without the keys the video block shows a plain
-placeholder in the admin preview and the publish guard refuses the lesson:
-an unwatchable lesson must not reach a learner, and the way to make that
-certain is to stop it being published rather than to apologise for it
-afterwards.
+Video sits behind a `VideoProvider` interface. It began with Bunny Stream; in
+round 11 our own disk became the default, and Bunny stays behind its keys.
+What is true of both: a playback URL is signed, expires, and is issued to an
+enrolled learner, never to a page; and the publish guard refuses a lesson
+whose recording could not play.
 
 ## What finishes a training is a rule, counted on the server
 
@@ -2272,3 +2266,33 @@ content spreadsheet leaves it out, and no page prints it. The questionnaire
 stays the main action: the link is a quieter button beside "Pošaljite" on the
 contact form and on the Liro Business Apps enquiry, and a line in the footer,
 after a form has been sent and in the confirmation.
+
+### Video from our own disk
+
+- **The link names its viewer.** The brief asks for a signed link that
+  expires, and for 403 to somebody without an enrolment. A signature alone
+  would let a learner forward the link for four hours, so the check also asks
+  who is signed in. The price is that a television which fetches the address
+  by itself (AirPlay, Chromecast) gets 403. A preview lesson is for everybody.
+- **Caddy asks, then sends.** `forward_auth` puts the question to
+  `/api/akademija/snimci/dozvola` and the bytes go from the volume. The route
+  that serves the same address from Node exists for a developer's machine and
+  for the end-to-end run, where there is no Caddy; behind Caddy it is never
+  reached.
+- **A lesson points at a row, not at a file.** `Snimci lekcija` holds one row
+  per recording, and `lessonVideo.video` replaces the pasted `videoId`. That
+  is what makes the move to Bunny a setting and a re-upload, with no lesson
+  touched.
+- **Serbian captions are uploaded once.** The Cyrillic file is made from the
+  Latin one, times and markup untouched.
+- **MOV is accepted beside MP4**, because that is what a camera and an iPhone
+  record; what comes out is MP4 either way.
+
+### Data migrations run last
+
+`src/migrations` mixes changes of shape and changes of text, and a change of
+text reads content through Payload, which asks for every column the code
+knows today. Adding a column to the site settings therefore broke every
+fresh database, because a data migration from round seven ran before it. Now
+a data migration only registers its work (`atTheEnd`), and the last file does
+all of it. `migrations-order.test.ts` keeps it that way.
