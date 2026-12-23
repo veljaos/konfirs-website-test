@@ -1,5 +1,5 @@
 import type { Block } from 'payload';
-import { anchorField, headingFields, spacingField } from './shared';
+import { anchorField, assetField, headingFields, spacingField } from './shared';
 
 /**
  * A history: a year, what happened, and two sentences about it.
@@ -8,6 +8,9 @@ import { anchorField, headingFields, spacingField } from './shared';
  * which is the one animation a history earns: the line is the time. It
  * respects `prefers-reduced-motion`, so a reader who has asked for less
  * movement is given the finished line.
+ *
+ * An entry is shown when its year and its title are written. The sentences
+ * and the picture may come later.
  */
 export const HistoryLineBlock: Block = {
   slug: 'historyLine',
@@ -37,8 +40,13 @@ export const HistoryLineBlock: Block = {
           label: 'Slika',
           type: 'upload',
           relationTo: 'media',
-          admin: { description: 'Nije obavezna.' },
+          admin: {
+            description:
+              'Nije obavezna. Stoji uz tekst, naizmenično levo i desno, najviše 480 px široka.',
+          },
         },
+        // The code from the design package, for the drawings delivered in it.
+        ...assetField().slice(1),
       ],
     },
     spacingField,

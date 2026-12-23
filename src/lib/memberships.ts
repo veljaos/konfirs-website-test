@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { byName } from '@/lib/people';
 import { payloadClient } from '@/lib/payload/client';
 
 /**
@@ -21,7 +22,7 @@ export const memberships = cache(async (): Promise<ReadonlyMap<string, string>> 
   return new Map(
     docs.flatMap((one) => {
       const number = one.licenses?.find((licence) => licence.number?.trim())?.number?.trim();
-      return number ? [[one.name.trim(), number] as const] : [];
+      return number ? [[byName(one.name), number] as const] : [];
     }),
   );
 });

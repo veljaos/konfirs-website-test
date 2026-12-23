@@ -61,6 +61,36 @@ const REVIEW_PROCESS =
 /** The Liro site, so a link out of konfirs.com works in development too. */
 const LIRO = siteOrigin('liro');
 
+/**
+ * The history on O nama: the four drawings, in the order it happened. The
+ * years, the titles and the sentences are Veljko's, and an entry is not
+ * shown until its year and title are written.
+ */
+export const ABOUT_HISTORY = {
+  sr: historyLine({
+    eyebrow: 'Otkad',
+    heading: 'Kako smo stigli dovde.',
+    intro: 'Godine i ono što se u njima desilo.',
+    entries: ['SLIKA-O02', 'SLIKA-O03', 'SLIKA-O04', 'SLIKA-O05'].map((asset) => ({
+      when: placeholder('godina'),
+      title: placeholder('šta se te godine desilo'),
+      text: placeholder('dve rečenice o tome'),
+      asset,
+    })),
+  }),
+  en: historyLine({
+    eyebrow: 'Since when',
+    heading: 'How we got here.',
+    intro: 'The years, and what happened in them.',
+    entries: ['SLIKA-O02', 'SLIKA-O03', 'SLIKA-O04', 'SLIKA-O05'].map((asset) => ({
+      when: placeholder('the year'),
+      title: placeholder('what happened that year'),
+      text: placeholder('two sentences about it'),
+      asset,
+    })),
+  }),
+};
+
 export const wwwPages: PageBuilder = (refs) => [
   {
     site: 'www',
@@ -1760,6 +1790,7 @@ export const wwwPages: PageBuilder = (refs) => [
           primaryCta: { label: 'Send an enquiry', href: '/en/kontakt' },
           asset: 'SLIKA-O01',
         }),
+        ABOUT_HISTORY.en,
         teamSection({
           eyebrow: 'The people',
           heading: 'Who does the work.',
@@ -1805,23 +1836,7 @@ export const wwwPages: PageBuilder = (refs) => [
         reassurance: ANSWER_PROMISE,
         asset: 'SLIKA-O01',
       }),
-      historyLine({
-        eyebrow: 'Otkad',
-        heading: 'Kako smo stigli dovde.',
-        intro: 'Godine i ono što se u njima desilo.',
-        entries: [
-          {
-            when: placeholder('godina'),
-            title: placeholder('šta se te godine desilo'),
-            text: placeholder('dve rečenice o tome'),
-          },
-          {
-            when: placeholder('godina'),
-            title: placeholder('šta se te godine desilo'),
-            text: placeholder('dve rečenice o tome'),
-          },
-        ],
-      }),
+      ABOUT_HISTORY.sr,
       teamSection({
         eyebrow: 'Ljudi',
         heading: 'Ko radi posao.',

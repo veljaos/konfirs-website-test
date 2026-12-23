@@ -1,3 +1,5 @@
+import { cyrillicToLatin } from '@/lib/i18n/transliterate';
+
 /**
  * Who is named on this platform.
  *
@@ -54,3 +56,12 @@ export const PORTRAITS: Readonly<Record<string, string>> = {
   'Ljiljana Odžić': 'TIM-02',
   'Smilja Orlović': 'TIM-03',
 };
+
+/**
+ * A name as it is looked up: in Latin, whichever script the page is in. The
+ * team had no portraits and no numbers in Cyrillic, because the page turns
+ * its own text into Cyrillic before anybody asks who is on it.
+ */
+export function byName(name: string): string {
+  return cyrillicToLatin(name).trim();
+}

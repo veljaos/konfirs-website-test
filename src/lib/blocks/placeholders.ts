@@ -81,6 +81,20 @@ function isRichText(value: unknown): value is SerializedEditorState {
 }
 
 /**
+ * The fields of a row that may still be unwritten without taking the row
+ * with them. A year and what happened in it is an entry of the history; the
+ * sentences about it can follow.
+ */
+const MAY_WAIT: Record<string, readonly string[]> = { historyLine: ['text'] };
+
+function withoutUnwritten(row: unknown, fields: readonly string[]): unknown {
+  if (!row || typeof row !== 'object') return row;
+  return Object.fromEntries(
+    Object.entries(row).filter(([key, value]) => !(fields.includes(key) && hasPlaceholder(value))),
+  );
+}
+
+/**
  * One section of a page, as a visitor may read it.
  *
  * A field that is still a placeholder is left out, a row that is still a
@@ -95,6 +109,7 @@ export function publicBlock<T extends Record<string, unknown>>(
 ): T | null {
   if (preview) return block;
 
+  const mayWait = MAY_WAIT[String(block.blockType)] ?? [];
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(block)) {
     if (typeof value === 'string') {
@@ -102,7 +117,9 @@ export function publicBlock<T extends Record<string, unknown>>(
       continue;
     }
     if (Array.isArray(value)) {
-      const rows = value.filter((row) => !hasPlaceholder(row));
+      const rows = (value as unknown[])
+        .map((row) => (mayWait.length > 0 ? withoutUnwritten(row, mayWait) : row))
+        .filter((row) => !hasPlaceholder(row));
       if (value.length > 0 && rows.length === 0) return null;
       out[key] = rows;
       continue;

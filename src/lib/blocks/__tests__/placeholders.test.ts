@@ -90,6 +90,15 @@ describe('publicBlock', () => {
     expect((out?.items as unknown[]).length).toBe(1);
   });
 
+  it('shows a year of the history before its sentences are written', () => {
+    const entry = { when: '2019.', title: 'Prva kancelarija', text: mark('dve rečenice') };
+    const out = publicBlock(
+      { blockType: 'historyLine', entries: [entry, { ...entry, when: mark('godina') }] },
+      false,
+    );
+    expect(out?.entries).toEqual([{ when: '2019.', title: 'Prva kancelarija' }]);
+  });
+
   it('drops a section whose article was nothing but placeholders', () => {
     expect(publicBlock({ blockType: 'prose', content: doc(mark('tekst')) }, false)).toBeNull();
   });

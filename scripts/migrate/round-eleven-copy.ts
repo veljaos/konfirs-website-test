@@ -2,12 +2,13 @@ import type { Payload } from 'payload';
 import { importWishes } from '../../src/lib/content-sheet/apply';
 import { gatherRows, type SheetRow } from '../../src/lib/content-sheet/rows';
 import { tidy, type Wish } from '../../src/lib/content-sheet/workbook';
-import { DEFAULT_LOCALE, type Locale } from '../../src/lib/i18n/locales';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '../../src/lib/i18n/locales';
 import { isUnread } from '../../src/lib/blocks/placeholders';
 import type { SiteKey } from '../../src/lib/site';
 import { LJILJANA } from '../../src/lib/people';
+import { ABOUT_HISTORY } from '../seed/pages/www';
 import { ENGLISH_CHROME, englishWords } from '../seed/chrome-en';
-import { SEEDED_SYNONYMS } from '../../src/lib/search/meili';
+import { SEEDED_SYNONYMS } from '../../src/lib/search/words';
 import list from './round-eleven-copy.json';
 
 /**
@@ -77,6 +78,7 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   await imejl(payload);
   await englishLabels(payload);
   await kpdv(payload);
+  await aboutUs(payload);
 
   const wishes: Wish[] = [];
   let same = 0;
@@ -170,6 +172,76 @@ async function englishLabels(payload: Payload): Promise<void> {
     overrideAccess: true,
   });
   console.log(`  engleski nazivi u meniju i podnožju: ${String(moved)} na svojim vezama`);
+}
+
+/**
+ * O nama: the drawing in the hero and the four of the history.
+ *
+ * Only where nothing was put yet. A history somebody has begun to write
+ * keeps its entries, and gets a drawing only where the number of entries is
+ * still the four they were drawn for.
+ */
+async function aboutUs(payload: Payload): Promise<void> {
+  type Row = Record<string, unknown>;
+  const { docs } = await payload.find({
+    collection: 'pages',
+    where: { and: [{ site: { equals: 'www' } }, { slug: { equals: 'o-nama' } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  if (!docs[0]) return;
+
+  for (const locale of LOCALES) {
+    const page = (await payload.findByID({
+      collection: 'pages',
+      id: docs[0].id,
+      locale,
+      fallbackLocale: false,
+      depth: 0,
+      overrideAccess: true,
+    })) as unknown as { blocks?: Row[] | null };
+    const blocks = page.blocks ?? [];
+    if (blocks.length === 0) continue;
+
+    const ours: Row = ABOUT_HISTORY[locale];
+    let changed = false;
+
+    const hero = blocks.find((block) => block.blockType === 'heroBand');
+    if (hero && !hero.asset && !hero.assetMedia) {
+      hero.asset = 'SLIKA-O01';
+      changed = true;
+    }
+    const history = blocks.find((block) => block.blockType === 'historyLine');
+    if (!history) {
+      blocks.splice(hero ? 1 : 0, 0, ours);
+      changed = true;
+    } else {
+      const entries = (history.entries ?? []) as Row[];
+      const drawings = (ours.entries as Row[]).map((entry) => entry.asset);
+      if (entries.every((entry) => isUnread(String(entry.when)) && isUnread(String(entry.title)))) {
+        if (entries.length !== drawings.length || entries.some((entry) => !entry.asset)) {
+          history.entries = ours.entries;
+          changed = true;
+        }
+      } else if (
+        entries.length === drawings.length &&
+        entries.every((entry) => !entry.asset && !entry.picture)
+      ) {
+        entries.forEach((entry, at) => (entry.asset = drawings[at]));
+        changed = true;
+      }
+    }
+    if (!changed) continue;
+    await payload.update({
+      collection: 'pages',
+      id: docs[0].id,
+      locale,
+      data: { blocks } as never,
+      overrideAccess: true,
+    });
+    console.log(`  O nama: slike u uvodu i istorijatu [${locale}]`);
+  }
 }
 
 /** kPDV was a draft, because there was no way to say it is being made. */

@@ -84,6 +84,8 @@ export async function Asset({
    * a tall one would otherwise run out of it and over the text below.
    */
   fit = false,
+  /** How wide it is shown, where that is not its full width. */
+  sizes,
 }: {
   code: string;
   /** A picture chosen from the library, which wins over the code. */
@@ -92,6 +94,7 @@ export async function Asset({
   priority?: boolean;
   alt?: string;
   fit?: boolean;
+  sizes?: string;
 }) {
   // What an editor chose comes first. The manifest code is what the design
   // package delivered, and it stays as the fallback and as the advanced way
@@ -106,7 +109,7 @@ export async function Asset({
         alt={alt ?? chosen.alt ?? ''}
         width={width}
         height={height}
-        sizes={`(max-width: ${String(width)}px) 100vw, ${String(width)}px`}
+        sizes={sizes ?? `(max-width: ${String(width)}px) 100vw, ${String(width)}px`}
         {...(priority ? { priority: true } : { loading: 'lazy' as const })}
         className={cn(fit ? 'h-full w-full object-contain' : 'block h-auto w-full', className)}
         style={fit ? undefined : { maxWidth: width }}
@@ -190,7 +193,7 @@ export async function Asset({
       width={entry.width}
       height={entry.height}
       priority={priority}
-      sizes={`(max-width: ${entry.width}px) 100vw, ${entry.width}px`}
+      sizes={sizes ?? `(max-width: ${entry.width}px) 100vw, ${entry.width}px`}
       className={cn(
         fit ? 'h-auto max-h-full w-auto' : 'h-auto w-full',
         entry.shortOnPhone && 'max-md:mx-auto max-md:h-80 max-md:w-auto',

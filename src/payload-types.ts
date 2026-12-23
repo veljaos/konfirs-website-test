@@ -917,9 +917,13 @@ export interface Page {
                   title: string;
                   text?: string | null;
                   /**
-                   * Nije obavezna.
+                   * Nije obavezna. Stoji uz tekst, naizmenično levo i desno, najviše 480 px široka.
                    */
                   picture?: (number | null) | Media;
+                  /**
+                   * Oznaka iz spiska priloga, na primer EKRAN-W01 ili LINIJA-W01. Koristi se samo kada gore nije izabrana slika. Prazno znači bez slike.
+                   */
+                  asset?: string | null;
                   id?: string | null;
                 }[]
               | null;
@@ -5547,6 +5551,10 @@ export interface SearchQuery {
    */
   normalized?: string | null;
   results: number;
+  /**
+   * Nijedna strana ne odgovara na dovoljno od onoga što je pitano, pa je posetilac to i pročitao. Ovo je spisak tekstova koje treba napisati.
+   */
+  noAnswer?: boolean | null;
   site?: string | null;
   locale?: string | null;
   /**
@@ -6454,6 +6462,7 @@ export interface PagesSelect<T extends boolean = true> {
                     title?: T;
                     text?: T;
                     picture?: T;
+                    asset?: T;
                     id?: T;
                   };
               spacing?: T;
@@ -8705,6 +8714,7 @@ export interface SearchQueriesSelect<T extends boolean = true> {
   query?: T;
   normalized?: T;
   results?: T;
+  noAnswer?: T;
   site?: T;
   locale?: T;
   clickedPath?: T;
@@ -8889,7 +8899,7 @@ export interface SiteSetting {
           until?: string | null;
         };
         /**
-         * Dodaje lupu u zaglavlje i otvara polje preko strane na Ctrl+K. Podrazumevano je isključeno: pretraga u sedmoj rundi pogađa 64 % umesto ciljanih 90 %, a ovo obećava da kutijica zna ceo sajt. Uključite ga kada merenje pređe cilj.
+         * Dodaje lupu u zaglavlje i otvara polje preko strane na Ctrl+K. Podrazumevano je isključeno, jer obećava da kutijica zna ceo sajt. Uključite ga kad pretraga pređe 90 % na radnom skupu i 85 % na kontrolnim pitanjima.
          */
         commandPalette?: boolean | null;
         primaryCta?: {

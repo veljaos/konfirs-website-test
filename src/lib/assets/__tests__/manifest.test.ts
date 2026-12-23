@@ -1,7 +1,8 @@
+import { latinToCyrillic } from '@/lib/i18n/transliterate';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PORTRAITS } from '@/lib/people';
+import { PORTRAITS, byName } from '@/lib/people';
 import { ASSETS, inVersion, versioned } from '../manifest';
 
 /**
@@ -107,6 +108,14 @@ describe('the asset manifest', () => {
   it('has a portrait for everybody the site names as staff', () => {
     for (const code of Object.values(PORTRAITS)) {
       expect(ASSETS[code]).toMatchObject({ status: 'delivered', width: 600, height: 800 });
+    }
+  });
+});
+
+describe('the team in Cyrillic', () => {
+  it('is the same people, with the same portraits', () => {
+    for (const name of Object.keys(PORTRAITS)) {
+      expect(PORTRAITS[byName(latinToCyrillic(name))], name).toBe(PORTRAITS[name]);
     }
   });
 });

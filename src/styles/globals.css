@@ -1071,31 +1071,24 @@
  * reflows while it runs, and the whole thing is off for a reader who has
  * asked for less movement: they get the finished line.
  */
-.motion-timeline [data-timeline-line] {
-  transform: scaleY(0);
-  transition: transform 900ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
-}
-.motion-timeline.in-view [data-timeline-line] {
-  transform: scaleY(1);
-}
-.motion-timeline .motion-step {
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 200ms ease-out,
-    transform 200ms ease-out;
-  transition-delay: calc(150ms + var(--step, 0) * 90ms);
-}
-.motion-timeline.in-view .motion-step {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .motion-timeline [data-timeline-line],
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .motion-timeline [data-timeline-line] {
+    transform: scaleY(0);
+    transition: transform 900ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .motion-timeline.in-view [data-timeline-line] {
+    transform: scaleY(1);
+  }
   .motion-timeline .motion-step {
-    transition: none;
-    transform: none;
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 200ms ease-out,
+      translate 200ms ease-out;
+    transition-delay: calc(150ms + var(--step, 0) * 90ms);
+  }
+  .motion-timeline.in-view .motion-step {
     opacity: 1;
+    translate: none;
   }
 }

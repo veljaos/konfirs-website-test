@@ -4,7 +4,7 @@ import { Section, SectionHeading } from './section';
 import { InView } from '@/components/motion/in-view';
 import { Card } from '@/components/ui/card';
 import { Asset } from '@/components/media/asset';
-import { PORTRAITS } from '@/lib/people';
+import { PORTRAITS, byName } from '@/lib/people';
 import { cn } from '@/lib/cn';
 import type { MediaLike } from './types';
 
@@ -76,8 +76,8 @@ export function TeamSection({
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="h-full w-full object-cover"
                 />
-              ) : PORTRAITS[person.name] ? (
-                <Asset code={PORTRAITS[person.name]!} className="h-full object-cover" />
+              ) : PORTRAITS[byName(person.name)] ? (
+                <Asset code={PORTRAITS[byName(person.name)]!} className="h-full object-cover" />
               ) : (
                 <Initials name={person.name} />
               )}

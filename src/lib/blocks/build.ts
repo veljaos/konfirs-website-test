@@ -567,7 +567,7 @@ export function historyLine(input: {
   eyebrow?: string;
   heading: string;
   intro?: string;
-  entries: { when: string; title: string; text?: string }[];
+  entries: { when: string; title: string; text?: string; asset?: string }[];
   spacing?: 'normal' | 'tight' | 'loose';
   anchor?: string;
 }): Block {

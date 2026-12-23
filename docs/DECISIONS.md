@@ -2339,3 +2339,13 @@ all of it. `migrations-order.test.ts` keeps it that way.
   findable until the next reindex, and the semantic half kept it after an ordinary unpublish as
   well. Both are closed and `pnpm search:drafts` walks them in CI.
 - **Locked text is found and not shown.** A result for a subscriber's article prints its summary.
+
+### O nama (section 9)
+
+- An entry of the history shows when its year and title are written; the sentences may follow.
+- Every entry draws its own piece of the line. One line for the whole section had finished before
+  the reader saw the second picture.
+- The pictures are asked for a little smaller on a phone (2.5 dots to a point): 504 KB for the
+  whole page instead of 629.
+- The team in Cyrillic had no portraits and no membership numbers, since round ten: people were
+  looked up by a name that had already been turned into Cyrillic.
