@@ -1,5 +1,6 @@
 import { LEAD_KIND_META, type LeadKind } from '@/lib/forms/kinds';
 import { formatDateTime } from '@/lib/i18n/format';
+import type { Locale } from '@/lib/i18n/locales';
 
 /**
  * Plain e-mail. One column, system fonts, no images and no tracking pixel.
@@ -694,5 +695,85 @@ export function fiscalReceiptEmail(options: {
     text: [...lines.slice(0, 2), ...(options.url ? ['', options.url] : []), '', lines[2]].join(
       '\n',
     ),
+  };
+}
+
+/** Confirms the address of somebody who wants to be told about a program. */
+export function programWaitlistOptInEmail(options: {
+  program: string;
+  url: string;
+  locale: Locale;
+}): { subject: string; html: string; text: string } {
+  return options.locale === 'en'
+    ? oneButton({
+        subject: `Confirm your address: ${options.program}`,
+        lines: [
+          'Hello,',
+          `you asked to be told when ${options.program} is ready. Confirm that this address is yours and that is all.`,
+        ],
+        button: 'Confirm the address',
+        url: options.url,
+        after: [
+          'You will get one message, when the program is ready. Then we delete the address.',
+          'If it was not you, do nothing. An address nobody confirms is deleted after thirty days.',
+        ],
+      })
+    : oneButton({
+        subject: `Potvrdite imejl adresu: ${options.program}`,
+        lines: [
+          'Dobar dan,',
+          `tražili ste da Vam javimo kada ${options.program} bude gotov. Ostalo je samo da potvrdite da je ova adresa Vaša.`,
+        ],
+        button: 'Potvrdite adresu',
+        url: options.url,
+        after: [
+          'Dobićete jednu poruku, kada program bude gotov. Posle nje adresu brišemo.',
+          'Ako to niste bili Vi, nemojte ništa raditi. Adresu koju niko ne potvrdi brišemo posle trideset dana.',
+        ],
+      });
+}
+
+/** The one message they asked for. */
+export function programReadyEmail(options: { program: string; url: string; locale: Locale }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  return options.locale === 'en'
+    ? oneButton({
+        subject: `${options.program} is ready`,
+        lines: ['Hello,', `${options.program} can now be downloaded.`],
+        button: 'Open the page',
+        url: options.url,
+        after: ['This was the only message you asked for. We have deleted your address.'],
+      })
+    : oneButton({
+        subject: `${options.program} je gotov`,
+        lines: ['Dobar dan,', `${options.program} od sada može da se preuzme.`],
+        button: 'Otvorite stranu',
+        url: options.url,
+        after: ['Ovo je jedina poruka koju ste tražili. Vašu adresu smo obrisali.'],
+      });
+}
+
+function oneButton(parts: {
+  subject: string;
+  lines: string[];
+  button: string;
+  url: string;
+  after: string[];
+}): { subject: string; html: string; text: string } {
+  const html = layout(
+    parts.subject,
+    [
+      paragraphs(parts.lines),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(parts.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">${escapeHtml(parts.button)}</a></p>`,
+      paragraphs(parts.after),
+    ].join('\n'),
+  );
+  return {
+    subject: parts.subject,
+    html,
+    text: [...parts.lines, '', parts.url, '', ...parts.after].join('\n'),
   };
 }

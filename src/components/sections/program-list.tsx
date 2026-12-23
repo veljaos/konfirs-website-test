@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Section, SectionHeading } from './section';
-import { listPrograms } from '@/lib/programs-data';
+import { isPreparing, listPrograms } from '@/lib/programs-data';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 
@@ -49,6 +49,7 @@ export async function ProgramList({
                   className="group border-border bg-surface hover:border-accent flex h-full flex-col depth-rest depth-hover rounded-[var(--radius-lg)] border p-6 transition-colors"
                 >
                   <p className="flex flex-wrap items-center gap-2">
+                    {isPreparing(program) ? <Badge tone="accent">{t('preparing')}</Badge> : null}
                     <Badge>
                       {licence === 'open-source'
                         ? t('licenceOpenSource')

@@ -1,3 +1,5 @@
+import { siteOrigin } from '@/lib/site';
+import { preparingPrograms } from '@/lib/programs-data';
 import { draftMode } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
@@ -339,14 +341,19 @@ async function RenderBlock({
         />
       );
 
-    case 'moduleSection':
+    case 'moduleSection': {
+      // A module that is a program of its own says when it is not finished,
+      // by the program's own field, so nobody has to remember this page.
+      const waiting = (await preparingPrograms(locale)).get(asText(block.label) ?? '');
       return (
         <ModuleSection
           label={asText(block.label)}
           heading={asText(block.heading) ?? ''}
           lead={asText(block.lead)}
-          badge={asText(block.badge)}
+          badge={waiting ? t('programs.preparing') : asText(block.badge)}
           bullets={asTexts(block.bullets)}
+          waitHref={waiting ? `${siteOrigin('www')}${localePath(waiting, locale)}#javite-mi` : null}
+          waitLabel={t('programs.waitTitle')}
           assets={[block.asset, block.secondAsset, block.thirdAsset]
             .map((entry) => asText(entry))
             .filter((entry): entry is string => Boolean(entry))}
@@ -357,6 +364,7 @@ async function RenderBlock({
           anchor={anchor}
         />
       );
+    }
 
     case 'priceList':
       return (

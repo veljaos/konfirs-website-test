@@ -76,6 +76,7 @@ export interface Config {
     servicePrices: ServicePrice;
     releases: Release;
     programFiles: ProgramFile;
+    programWaitlist: ProgramWaitlist;
     services: Service;
     industries: Industry;
     glossary: Glossary;
@@ -146,6 +147,7 @@ export interface Config {
     servicePrices: ServicePricesSelect<false> | ServicePricesSelect<true>;
     releases: ReleasesSelect<false> | ReleasesSelect<true>;
     programFiles: ProgramFilesSelect<false> | ProgramFilesSelect<true>;
+    programWaitlist: ProgramWaitlistSelect<false> | ProgramWaitlistSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     industries: IndustriesSelect<false> | IndustriesSelect<true>;
     glossary: GlossarySelect<false> | GlossarySelect<true>;
@@ -241,6 +243,7 @@ export interface Config {
       'final-invoices': TaskFinalInvoices;
       'pending-invoices': TaskPendingInvoices;
       'search-retention': TaskSearchRetention;
+      'program-waitlist': TaskProgramWaitlist;
       'video-encode': TaskVideoEncode;
       inline: {
         input: unknown;
@@ -4110,6 +4113,10 @@ export interface Service {
  */
 export interface Program {
   id: number;
+  /**
+   * „U pripremi”: na sajtu stoji oznaka, bez preuzimanja, verzije i datuma, a posetilac može da ostavi imejl. „Dostupno”: prikazuje se preuzimanje i svima koji su potvrdili imejl odlazi jedna poruka. To se posle ne može povući.
+   */
+  state: 'preparing' | 'available';
   name: string;
   slug: string;
   brand: 'konfirs' | 'liro';
@@ -4380,6 +4387,22 @@ export interface ProgramFile {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * Ko čeka da program bude gotov. Poruku dobija samo ko je potvrdio imejl, i red se tada briše.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programWaitlist".
+ */
+export interface ProgramWaitlist {
+  id: number;
+  email: string;
+  program: number | Program;
+  locale: 'sr' | 'en';
+  token: string;
+  confirmedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5659,6 +5682,7 @@ export interface PayloadJob {
           | 'final-invoices'
           | 'pending-invoices'
           | 'search-retention'
+          | 'program-waitlist'
           | 'video-encode';
         taskID: string;
         input?:
@@ -5702,6 +5726,7 @@ export interface PayloadJob {
         | 'final-invoices'
         | 'pending-invoices'
         | 'search-retention'
+        | 'program-waitlist'
         | 'video-encode'
       )
     | null;
@@ -5762,6 +5787,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'programFiles';
         value: number | ProgramFile;
+      } | null)
+    | ({
+        relationTo: 'programWaitlist';
+        value: number | ProgramWaitlist;
       } | null)
     | ({
         relationTo: 'services';
@@ -6902,6 +6931,7 @@ export interface SeriesSelect<T extends boolean = true> {
  * via the `definition` "programs_select".
  */
 export interface ProgramsSelect<T extends boolean = true> {
+  state?: T;
   name?: T;
   slug?: T;
   brand?: T;
@@ -7011,6 +7041,19 @@ export interface ProgramFilesSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programWaitlist_select".
+ */
+export interface ProgramWaitlistSelect<T extends boolean = true> {
+  email?: T;
+  program?: T;
+  locale?: T;
+  token?: T;
+  confirmedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -9596,6 +9639,17 @@ export interface TaskPendingInvoices {
 export interface TaskSearchRetention {
   input?: unknown;
   output: {
+    deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProgram-waitlist".
+ */
+export interface TaskProgramWaitlist {
+  input?: unknown;
+  output: {
+    told?: number | null;
     deleted?: number | null;
   };
 }

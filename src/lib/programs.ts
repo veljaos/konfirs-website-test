@@ -31,6 +31,8 @@ export interface BuildFile {
   codeSigned: boolean;
   /** Where the bytes come from: our own route, or somebody else's address. */
   href: string;
+  /** What the file is called once downloaded, for the line that checks it. */
+  name: string;
   downloads: number;
 }
 
@@ -129,4 +131,11 @@ export function readRange(
   const end = to === '' ? size - 1 : Math.min(Number(to), size - 1);
   if (!Number.isFinite(end) || end < start) return 'bad';
   return { start, end };
+}
+
+/** What to type to see a downloaded file's SHA-256, on the machine it is for. */
+export function checksumCommand(platform: Platform, name: string): string {
+  if (platform === 'windows') return `certutil -hashfile "${name}" SHA256`;
+  if (platform === 'macos') return `shasum -a 256 "${name}"`;
+  return `sha256sum "${name}"`;
 }

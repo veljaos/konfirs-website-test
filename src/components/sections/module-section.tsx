@@ -18,6 +18,8 @@ export function ModuleSection({
   lead,
   badge,
   bullets,
+  waitHref,
+  waitLabel,
   assets,
   pictures = [],
   side = 'right',
@@ -28,6 +30,9 @@ export function ModuleSection({
   lead?: string | null;
   badge?: string | null;
   bullets?: string[];
+  /** Where to leave an address while the program is still being made. */
+  waitHref?: string | null;
+  waitLabel?: string;
   assets: string[];
   /** Pictures chosen in the admin, drawn before the manifest's own. */
   pictures?: Picture[];
@@ -69,6 +74,14 @@ export function ModuleSection({
                 </li>
               ))}
             </ul>
+          ) : null}
+          {waitHref ? (
+            <a
+              href={waitHref}
+              className="text-accent-text self-start font-medium underline underline-offset-4"
+            >
+              {waitLabel}
+            </a>
           ) : null}
         </InView>
         {assets.length || pictures.length ? (

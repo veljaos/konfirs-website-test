@@ -1,4 +1,6 @@
+import { cache } from 'react';
 import { payloadClient } from '@/lib/payload/client';
+import { calendarDay } from '@/lib/time/day';
 import type { Locale } from '@/lib/i18n/locales';
 import type { BuildFile, ReleaseView } from '@/lib/programs';
 import type { Platform } from '@/payload/collections/programs';
@@ -19,6 +21,19 @@ export async function listPrograms(locale: Locale): Promise<Row[]> {
   });
   return found.docs as unknown as Row[];
 }
+
+export const isPreparing = (program: Row) => program.state !== 'available';
+
+/**
+ * The programs still being made, by name, with their addresses: a page that
+ * names one of them says so.
+ */
+export const preparingPrograms = cache(async (locale: Locale): Promise<Map<string, string>> => {
+  const programs = await listPrograms(locale);
+  return new Map(
+    programs.filter(isPreparing).map((one) => [String(one.name), `/programi/${String(one.slug)}`]),
+  );
+});
 
 export async function programBySlug(slug: string, locale: Locale): Promise<Row | null> {
   const payload = await payloadClient();
@@ -49,18 +64,19 @@ export async function releasesOf(
     where: { program: { equals: programId } },
     sort: '-releasedOn',
     limit: 50,
-    depth: 0,
+    depth: 1,
     locale,
     overrideAccess: true,
   });
 
   return (found.docs as unknown as Row[]).map((release) => ({
     version: String(release.version ?? ''),
-    releasedOn: String(release.releasedOn ?? '').slice(0, 10),
+    releasedOn: calendarDay(release.releasedOn as string | null),
     channel: String(release.channel ?? 'stable'),
     files: (Array.isArray(release.files) ? (release.files as Row[]) : [])
       .map((entry): BuildFile | null => {
-        const fileId = entry.file;
+        const stored = entry.file as Row | string | number | null | undefined;
+        const fileId = stored && typeof stored === 'object' ? stored.id : stored;
         const url = typeof entry.url === 'string' ? entry.url.trim() : '';
         const href =
           fileId !== null && fileId !== undefined && fileId !== ''
@@ -75,6 +91,10 @@ export async function releasesOf(
           bytes: typeof entry.bytes === 'number' ? entry.bytes : null,
           codeSigned: entry.codeSigned === true,
           href,
+          name:
+            stored && typeof stored === 'object'
+              ? String(stored.filename ?? '')
+              : decodeURIComponent(url.split(/[?#]/)[0]!.split('/').at(-1) ?? ''),
           downloads: Number(entry.downloads ?? 0),
         };
       })

@@ -36,7 +36,7 @@ import { SearchQuestions } from './search-questions';
 import { FormAliases } from './form-aliases';
 import { SearchPins, SearchQueries, SearchSynonyms } from './search-synonyms';
 import { DocumentUses } from './document-uses';
-import { ProgramFiles, Programs, Releases } from './programs';
+import { ProgramFiles, Programs, Releases, ProgramWaitlist } from './programs';
 import { ServicePriceGroups, ServicePrices } from './service-prices';
 import { Series } from './series';
 import { Services } from './services';
@@ -57,6 +57,7 @@ const all: CollectionConfig[] = [
   ServicePrices,
   Releases,
   ProgramFiles,
+  ProgramWaitlist,
   Services,
   Industries,
   Glossary,

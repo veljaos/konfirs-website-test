@@ -3,6 +3,7 @@ import { draftMode } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { whatsApp } from '@/lib/payload/queries';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -163,6 +164,7 @@ export default async function TrainingPage({
           whatHappensNext={t('waitlistNext')}
           sourceUrl={`/kursevi/${slug}`}
           privacyHref={privacyUrl('akademija', locale)}
+          whatsapp={await whatsApp()}
         />
       </div>
     ) : enrolment ? (

@@ -9,12 +9,21 @@ import { Button } from '@/components/ui/button';
 import { Prose } from '@/components/content/prose';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { CopyHash } from '@/components/programs/copy-hash';
-import { programBySlug, releasesOf } from '@/lib/programs-data';
-import { newestStable, orderedFor, platformOf, readableSize } from '@/lib/programs';
+import { ProgramWaitlistForm } from '@/components/programs/waitlist-form';
+import { publicText } from '@/lib/blocks/placeholders';
+import { previewing } from '@/lib/payload/queries';
+import { isPreparing, programBySlug, releasesOf } from '@/lib/programs-data';
+import {
+  checksumCommand,
+  newestStable,
+  orderedFor,
+  platformOf,
+  readableSize,
+} from '@/lib/programs';
 import { PLATFORM_LABELS, type Platform } from '@/payload/collections/programs';
 import { formatDate } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
-import { localePath } from '@/lib/i18n/paths';
+import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { requireRoute } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, type SiteKey } from '@/lib/site';
@@ -34,8 +43,10 @@ export const dynamic = 'force-dynamic';
  */
 export default async function ProgramPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ site: string; locale: string; slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { site, locale, slug } = await params;
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
@@ -45,13 +56,16 @@ export default async function ProgramPage({
   if (!program) notFound();
 
   const t = await getTranslations('programs');
-  const releases = await releasesOf(program.id as string | number, locale);
+  const preparing = isPreparing(program);
+  const answer = (await searchParams).prijava;
+  const releases = preparing ? [] : await releasesOf(program.id as string | number, locale);
   const latest = newestStable(releases);
   const platform = platformOf((await headers()).get('user-agent'));
   const { first, rest } = orderedFor(latest, platform);
 
   const licence = String(program.licenceKind ?? 'free');
   const commercial = licence === 'commercial';
+  const requirements = publicText(program.requirements as string | null, await previewing());
 
   return (
     <>
@@ -71,6 +85,7 @@ export default async function ProgramPage({
           className="mt-3"
         />
         <p className="mt-4 flex flex-wrap items-center gap-2">
+          {preparing ? <Badge tone="accent">{t('preparing')}</Badge> : null}
           <Badge>{licenceLabel(licence, t)}</Badge>
           {typeof program.spdx === 'string' && program.spdx ? <Badge>{program.spdx}</Badge> : null}
           {latest ? (
@@ -80,7 +95,34 @@ export default async function ProgramPage({
       </Section>
 
       <Section spacing="tight">
-        {commercial ? (
+        {preparing ? (
+          <div className="flex max-w-[45rem] flex-col gap-6">
+            {answer === 'potvrdjena' ? (
+              <Alert tone="success" title={t('waitConfirmedTitle')} role="status">
+                <p>{t('waitConfirmedBody')}</p>
+              </Alert>
+            ) : null}
+            {answer === 'nije-uspela' ? (
+              <Alert tone="warning" title={t('waitFailedTitle')} role="status">
+                <p>{t('waitFailedBody')}</p>
+              </Alert>
+            ) : null}
+            <p className="text-ink-body">{t('preparingLead')}</p>
+            {answer === 'potvrdjena' ? null : (
+              <div
+                id="javite-mi"
+                className="border-border bg-surface scroll-mt-24 rounded-[var(--radius-lg)] border p-6"
+              >
+                <h2 className="font-heading mb-4 text-xl">{t('waitTitle')}</h2>
+                <ProgramWaitlistForm
+                  program={slug}
+                  locale={locale}
+                  privacyHref={privacyUrl('www', locale)}
+                />
+              </div>
+            )}
+          </div>
+        ) : commercial ? (
           <div className="border-border bg-surface max-w-[45rem] rounded-[var(--radius-lg)] border p-6">
             <h2 className="font-heading text-xl">{t('licenceTitle')}</h2>
             <p className="text-ink-body mt-2">{t('licenceLead')}</p>
@@ -113,11 +155,23 @@ export default async function ProgramPage({
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
-                {first.sha256 ? <CopyHash hash={first.sha256} label={t('copyHash')} /> : null}
-                {!first.codeSigned ? (
-                  <Alert tone="info" className="mt-4">
-                    <p>{t('unsignedNote')}</p>
-                  </Alert>
+                {first.sha256 ? (
+                  <div className="mt-5">
+                    <h2 className="text-sm font-medium">{t('checksum')}</h2>
+                    <CopyHash hash={first.sha256} label={t('copyHash')} />
+                    <details className="mt-3">
+                      <summary className="text-accent-text cursor-pointer text-sm font-medium">
+                        {t('checkTitle')}
+                      </summary>
+                      <p className="text-ink-body mt-2 text-sm">{t('checkLead')}</p>
+                      <code className="bg-surface-sunken mt-2 block rounded-sm p-3 text-xs break-all">
+                        {checksumCommand(first.platform, first.name)}
+                      </code>
+                    </details>
+                  </div>
+                ) : null}
+                {!first.codeSigned && first.platform === 'windows' ? (
+                  <p className="text-ink-body mt-4 text-sm">{t('unsignedNote')}</p>
                 ) : null}
               </div>
             ) : (
@@ -177,10 +231,10 @@ export default async function ProgramPage({
         </Section>
       ) : null}
 
-      {typeof program.requirements === 'string' && program.requirements ? (
+      {requirements ? (
         <Section spacing="tight">
           <h2 className="font-heading text-xl">{t('requirements')}</h2>
-          <p className="text-ink-body measure mt-2 whitespace-pre-line">{program.requirements}</p>
+          <p className="text-ink-body measure mt-2 whitespace-pre-line">{requirements}</p>
         </Section>
       ) : null}
 

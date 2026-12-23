@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { programBySlug, releasesOf } from '@/lib/programs-data';
+import { isPreparing, programBySlug, releasesOf } from '@/lib/programs-data';
 import { latestJson, newestStable } from '@/lib/programs';
 import { isLocale } from '@/lib/i18n/locales';
 import { serves } from '@/lib/routes';
@@ -27,7 +27,10 @@ export async function GET(
   const program = await programBySlug(slug, locale);
   if (!program) notFound();
 
-  const releases = await releasesOf(program.id as string | number, locale);
+  // A program still being made has no current build, whatever is stored.
+  const releases = isPreparing(program)
+    ? []
+    : await releasesOf(program.id as string | number, locale);
   const body = latestJson(
     { slug: String(program.slug ?? slug), name: String(program.name ?? '') },
     newestStable(releases),

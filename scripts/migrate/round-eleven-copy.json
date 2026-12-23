@@ -754,5 +754,50 @@
     "locale": null,
     "old": "PPPDV",
     "new": "PP PDV"
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Liro Business Apps  /pocetna",
+    "field": "blocks[5:moduleSection].bullets[2].text",
+    "locale": "sr",
+    "old": "Radi i na Windowsu i na Linuxu",
+    "new": "Za Windows i za Linux"
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Liro Business Apps  /pocetna",
+    "field": "blocks[5:moduleSection].bullets[2].text",
+    "locale": "en",
+    "old": "Works on Windows and on Linux",
+    "new": "For Windows and for Linux"
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Moduli  /moduli",
+    "field": "blocks[2:valueCards].note",
+    "locale": "sr",
+    "old": "Svaki modul radi i odvojeno. Potpis karticom kroz Liro Bridge je gotov i radi na Windowsu i na Linuxu.",
+    "new": "Svaki modul radi i odvojeno."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Pošaljite upit  /upit",
+    "field": "blocks[2:faq].items[2].answer",
+    "locale": "sr",
+    "old": "Ne mora. Liro Bridge predaje dokumente u obliku u kom Vaš knjigovođa već radi, ko god to bio.",
+    "new": "Ne mora. Liro Business Apps predaje dokumente u obliku u kom Vaš knjigovođa već radi, ko god to bio."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Pošaljite upit  /upit",
+    "field": "blocks[2:faq].items[2].answer",
+    "locale": "en",
+    "old": "No. Liro Bridge hands the documents over in the format your accountant already works with, whoever that is.",
+    "new": "No. Liro Business Apps hands the documents over in the format your accountant already works with, whoever that is."
   }
 ]

@@ -6,6 +6,7 @@ import { issueDueFinals } from '@/lib/academy/invoices/finals';
 import { deliverPending } from '@/lib/academy/invoices/deliver';
 import { deleteExpiredRecordings } from '@/lib/academy/proctor/retention';
 import { encodeWaiting } from '@/lib/academy/video/encode';
+import { tidyWaitlist } from '@/lib/programs-waitlist';
 import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
 
 /**
@@ -223,6 +224,23 @@ const searchRetention: TaskConfig<'search-retention'> = {
 };
 
 /**
+ * Those who wait for a program: the messages that did not leave the first
+ * time, and the addresses nobody confirmed in thirty days, deleted.
+ */
+const programWaitlist: TaskConfig<'program-waitlist'> = {
+  slug: 'program-waitlist',
+  label: 'Tell those waiting for a program, and delete old requests',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'told', type: 'number' },
+    { name: 'deleted', type: 'number' },
+  ],
+  retries: { attempts: 1 },
+  schedule: [{ cron: '* 40 3 * * *', queue: 'cleanup' }],
+  handler: async ({ req }) => ({ output: await tidyWaitlist(req.payload) }),
+};
+
+/**
  * A lesson's recording, made into the one file a learner plays.
  *
  * Queued by the upload and started at once; it has no schedule of its own.
@@ -260,6 +278,7 @@ export const jobs: JobsConfig = {
     finalInvoices,
     pendingInvoices,
     searchRetention,
+    programWaitlist,
     videoEncode,
   ],
   autoRun: shouldRun() ? [{ cron: '* 0/5 * * * *', allQueues: true }] : [],

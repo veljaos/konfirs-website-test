@@ -3,6 +3,7 @@ import { importWishes } from '../../src/lib/content-sheet/apply';
 import { gatherRows, type SheetRow } from '../../src/lib/content-sheet/rows';
 import { tidy, type Wish } from '../../src/lib/content-sheet/workbook';
 import { DEFAULT_LOCALE, type Locale } from '../../src/lib/i18n/locales';
+import { isUnread } from '../../src/lib/blocks/placeholders';
 import type { SiteKey } from '../../src/lib/site';
 import { LJILJANA } from '../../src/lib/people';
 import { ENGLISH_CHROME, englishWords } from '../seed/chrome-en';
@@ -75,6 +76,7 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   await membership(payload);
   await imejl(payload);
   await englishLabels(payload);
+  await kpdv(payload);
 
   const wishes: Wish[] = [];
   let same = 0;
@@ -168,6 +170,26 @@ async function englishLabels(payload: Payload): Promise<void> {
     overrideAccess: true,
   });
   console.log(`  engleski nazivi u meniju i podnožju: ${String(moved)} na svojim vezama`);
+}
+
+/** kPDV was a draft, because there was no way to say it is being made. */
+async function kpdv(payload: Payload): Promise<void> {
+  const { docs } = await payload.find({
+    collection: 'programs',
+    where: { and: [{ slug: { equals: 'kpdv' } }, { _status: { equals: 'draft' } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  // A summary somebody marked as unread stays where it is.
+  if (!docs[0] || !docs[0].summary || isUnread(docs[0].summary)) return;
+  await payload.update({
+    collection: 'programs',
+    id: docs[0].id,
+    data: { _status: 'published' },
+    overrideAccess: true,
+  });
+  console.log('  kPDV: objavljen, sa oznakom „U pripremi”');
 }
 
 /** One word on the site, and every other spelling of it in the search. */

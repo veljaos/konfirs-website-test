@@ -2296,3 +2296,20 @@ knows today. Adding a column to the site settings therefore broke every
 fresh database, because a data migration from round seven ran before it. Now
 a data migration only registers its work (`atTheEnd`), and the last file does
 all of it. `migrations-order.test.ts` keeps it that way.
+
+### Programs with a state (section 7)
+
+- `programs.state` is "U pripremi" or "Dostupno"; a new program starts as the first. kPDV and Liro
+  Bridge are being made. Liro Folio stays "Dostupno", because its page asks for a licence and
+  offers no download.
+- The Liro home reads the state by the module's label, so a module named after a program carries
+  the badge and a link to the form for as long as the program is being made, and loses both on
+  its own. The two sentences that called Liro Bridge finished are gone.
+- The waiting list has its own collection and not `leads`: an address given for one message is
+  not an enquiry. It counts after the link in the first message is opened, it is deleted as the
+  message goes out, and an address nobody confirms is deleted after thirty days. A message that
+  did not leave is tried again by a daily job.
+- No code-signing certificate: the page has the SHA-256, the line that prints it for the
+  platform of the file, and one sentence about the Windows warning.
+- Payload refuses an `.exe` by default, so no installer could have been uploaded before this
+  round. `programFiles` now allows it; only an editor can upload there.

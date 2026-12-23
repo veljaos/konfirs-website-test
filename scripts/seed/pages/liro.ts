@@ -352,7 +352,7 @@ export const liroPages: PageBuilder = (refs) => [
           bullets: [
             'The card stays with you',
             'A signature under Serbian law',
-            'Works on Windows and on Linux',
+            'For Windows and for Linux',
           ],
           asset: 'EKRAN-L11',
           side: 'right',
@@ -459,11 +459,7 @@ export const liroPages: PageBuilder = (refs) => [
         label: 'Liro Bridge',
         heading: 'Kvalifikovani potpis sa Vaše kartice.',
         lead: 'Liro Bridge je mali program na Vašem računaru koji potpisuje dokument sertifikatom sa kartice, bez slanja ključa bilo kome.',
-        bullets: [
-          'Kartica ostaje kod Vas',
-          'Potpis po srpskom propisu',
-          'Radi i na Windowsu i na Linuxu',
-        ],
+        bullets: ['Kartica ostaje kod Vas', 'Potpis po srpskom propisu', 'Za Windows i za Linux'],
         asset: 'EKRAN-L11',
         side: 'right',
         anchor: 'potpis',
@@ -579,7 +575,7 @@ export const liroPages: PageBuilder = (refs) => [
             text: 'Pet brojeva mesečno, sa objašnjenjem i jednom preporukom.',
           },
         ],
-        note: 'Svaki modul radi i odvojeno. Potpis karticom kroz Liro Bridge je gotov i radi na Windowsu i na Linuxu.',
+        note: 'Svaki modul radi i odvojeno.',
       }),
       faq({
         heading: 'Česta pitanja',
@@ -1135,7 +1131,7 @@ export const liroPages: PageBuilder = (refs) => [
             {
               question: 'Does my accountant have to use it too?',
               answer:
-                'No. Liro Bridge hands the documents over in the format your accountant already works with, whoever that is.',
+                'No. Liro Business Apps hands the documents over in the format your accountant already works with, whoever that is.',
             },
           ],
         }),
@@ -1173,7 +1169,7 @@ export const liroPages: PageBuilder = (refs) => [
           {
             question: 'Mora li i moj knjigovođa da ga koristi?',
             answer:
-              'Ne mora. Liro Bridge predaje dokumente u obliku u kom Vaš knjigovođa već radi, ko god to bio.',
+              'Ne mora. Liro Business Apps predaje dokumente u obliku u kom Vaš knjigovođa već radi, ko god to bio.',
           },
         ],
       }),

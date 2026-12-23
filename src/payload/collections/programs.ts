@@ -1,8 +1,10 @@
 import type { CollectionConfig } from 'payload';
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/locales';
 import { createHash } from 'node:crypto';
-import { adminOnly, anyone, editorOrAdmin } from '../access';
+import { adminOnly, anyone, editorOrAdmin, noOne } from '../access';
 import { PROGRAM_DIR } from '../upload-dirs';
 import { searchFields } from '../fields/search';
+import { tellThoseWaiting } from '../hooks/program-waitlist';
 
 /**
  * The programs Konfirs and Liro publish, and the builds of each one.
@@ -25,6 +27,10 @@ export const PLATFORMS = ['windows', 'macos', 'linux'] as const;
 export const ARCHITECTURES = ['x64', 'arm64', 'universal'] as const;
 export const FORMATS = ['exe', 'msi', 'dmg', 'appimage', 'deb', 'rpm', 'zip'] as const;
 
+/** Being made, or there to be downloaded. A new program is being made. */
+export const PROGRAM_STATES = ['preparing', 'available'] as const;
+export type ProgramState = (typeof PROGRAM_STATES)[number];
+
 export type Platform = (typeof PLATFORMS)[number];
 
 export const PLATFORM_LABELS: Record<Platform, string> = {
@@ -39,13 +45,30 @@ export const Programs: CollectionConfig = {
   admin: {
     group: 'Programi',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'brand', 'licenceKind', '_status'],
+    defaultColumns: ['name', 'state', 'brand', 'licenceKind', '_status'],
     description:
       'Programi koje objavljujemo: Liro Bridge, Liro Folio i ono što dođe posle njih. Strana /programi se pravi od ovoga.',
   },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: adminOnly },
   versions: { drafts: true },
+  hooks: { afterChange: [tellThoseWaiting] },
   fields: [
+    {
+      name: 'state',
+      type: 'select',
+      label: 'Da li je program gotov',
+      required: true,
+      defaultValue: 'preparing',
+      options: [
+        { label: 'U pripremi', value: 'preparing' },
+        { label: 'Dostupno', value: 'available' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          '„U pripremi”: na sajtu stoji oznaka, bez preuzimanja, verzije i datuma, a posetilac može da ostavi imejl. „Dostupno”: prikazuje se preuzimanje i svima koji su potvrdili imejl odlazi jedna poruka. To se posle ne može povući.',
+      },
+    },
     { name: 'name', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true },
     {
@@ -259,6 +282,47 @@ export const ProgramFiles: CollectionConfig = {
     description: 'Instalacije. Služe se preko /api/programi, sa podrškom za nastavak preuzimanja.',
   },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: adminOnly },
-  upload: { staticDir: PROGRAM_DIR, disableLocalStorage: false },
+  // An installer is an .exe or an .msi, which Payload refuses unless told
+  // otherwise. Only an editor can upload here, and the file is always sent
+  // as an attachment.
+  upload: {
+    staticDir: PROGRAM_DIR,
+    disableLocalStorage: false,
+    allowRestrictedFileTypes: true,
+  },
   fields: [{ name: 'note', type: 'text' }],
+};
+
+/**
+ * Who asked to be told when a program is ready.
+ *
+ * A row holds an address for one message and nothing else. It counts only
+ * after the link in the first message is opened, it is deleted as the
+ * message goes out, and one nobody confirmed is deleted after thirty days.
+ */
+export const ProgramWaitlist: CollectionConfig = {
+  slug: 'programWaitlist',
+  labels: { singular: 'Prijava za program', plural: 'Prijave za programe' },
+  admin: {
+    group: 'Programi',
+    useAsTitle: 'email',
+    defaultColumns: ['email', 'program', 'confirmedAt', 'createdAt'],
+    description:
+      'Ko čeka da program bude gotov. Poruku dobija samo ko je potvrdio imejl, i red se tada briše.',
+  },
+  access: { read: editorOrAdmin, create: noOne, update: noOne, delete: adminOnly },
+  fields: [
+    { name: 'email', type: 'email', required: true, index: true },
+    { name: 'program', type: 'relationship', relationTo: 'programs', required: true, index: true },
+    {
+      name: 'locale',
+      type: 'select',
+      label: 'Jezik',
+      required: true,
+      defaultValue: DEFAULT_LOCALE,
+      options: LOCALES.map((value) => ({ label: value, value })),
+    },
+    { name: 'token', type: 'text', required: true, hidden: true },
+    { name: 'confirmedAt', type: 'date', label: 'Potvrđeno', index: true },
+  ],
 };

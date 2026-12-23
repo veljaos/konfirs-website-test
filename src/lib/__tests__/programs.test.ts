@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  checksumCommand,
   latestJson,
   newestStable,
   orderedFor,
@@ -8,6 +9,7 @@ import {
   readableSize,
 } from '@/lib/programs';
 import type { ReleaseView } from '@/lib/programs';
+import { ProgramFiles } from '@/payload/collections/programs';
 
 /**
  * The downloads page, as rules rather than as a layout.
@@ -31,6 +33,7 @@ const release = (version: string, releasedOn: string, channel = 'stable'): Relea
       bytes: 90_000_000,
       codeSigned: false,
       href: '/api/programi/3',
+      name: 'program-3',
       downloads: 0,
     },
     {
@@ -41,6 +44,7 @@ const release = (version: string, releasedOn: string, channel = 'stable'): Relea
       bytes: 120_000_000,
       codeSigned: false,
       href: '/api/programi/1',
+      name: 'program-1',
       downloads: 0,
     },
   ],
@@ -149,5 +153,21 @@ describe('resuming a download', () => {
 
   it('clips an end past the last byte rather than refusing', () => {
     expect(readRange('bytes=900-5000', 1000)).toEqual({ start: 900, end: 999 });
+  });
+});
+
+describe('checking a downloaded file', () => {
+  it('gives the line for the machine the file is for', () => {
+    expect(checksumCommand('windows', 'Liro Bridge.exe')).toBe(
+      'certutil -hashfile "Liro Bridge.exe" SHA256',
+    );
+    expect(checksumCommand('macos', 'a.dmg')).toBe('shasum -a 256 "a.dmg"');
+    expect(checksumCommand('linux', 'a.deb')).toBe('sha256sum "a.deb"');
+  });
+});
+
+describe('uploading a build', () => {
+  it('takes an .exe, which Payload refuses on its own', () => {
+    expect(ProgramFiles.upload).toMatchObject({ allowRestrictedFileTypes: true });
   });
 });

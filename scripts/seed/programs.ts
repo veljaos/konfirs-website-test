@@ -18,6 +18,7 @@ export async function seedPrograms(payload: Payload): Promise<void> {
     { slug: { equals: 'liro-bridge' } },
     {
       name: 'Liro Bridge',
+      state: 'preparing',
       slug: 'liro-bridge',
       brand: 'liro',
       summary:
@@ -36,6 +37,7 @@ export async function seedPrograms(payload: Payload): Promise<void> {
     { slug: { equals: 'liro-folio' } },
     {
       name: 'Liro Folio',
+      state: 'available',
       slug: 'liro-folio',
       brand: 'liro',
       summary:
@@ -47,24 +49,20 @@ export async function seedPrograms(payload: Payload): Promise<void> {
     },
   );
 
-  /*
-   * kPDV is a program Veljko has decided on and not yet described. It is
-   * written down so it is not forgotten, and it stays unpublished: the
-   * summary is a note to himself, and a visitor would have nothing to
-   * download. The name is spelled kPDV, as he writes it.
-   */
+  // Spelled kPDV, as Veljko writes it. Still being made, as is Liro Bridge.
   await upsert(
     payload,
     'programs',
     { slug: { equals: 'kpdv' } },
     {
       name: 'kPDV',
+      state: 'preparing',
       slug: 'kpdv',
       brand: 'konfirs',
       summary: KPDV_SUMMARY,
       licenceKind: 'free',
       requirements: '[PLACEHOLDER] Veljko upisuje šta je potrebno za pokretanje.',
-      _status: 'draft',
+      _status: 'published',
       order: 3,
     },
   );
