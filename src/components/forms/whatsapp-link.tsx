@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 export function WhatsAppLink({ href, label }: { href: string | null | undefined; label: string }) {
   if (!href) return null;
   return (
-    <Button asChild variant="ghost" size="hero" className="h-auto whitespace-normal">
+    <Button asChild variant="secondary" size="hero" className="h-auto py-3 whitespace-normal">
       <a href={href} target="_blank" rel="noopener noreferrer nofollow">
         {label}
       </a>

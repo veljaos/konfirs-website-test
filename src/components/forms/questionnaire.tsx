@@ -264,7 +264,9 @@ export function Questionnaire({
               link: q('doneLink'),
             }}
           />
-          <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
+          <div className="mt-6 empty:hidden">
+            <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
+          </div>
         </div>
       </div>
     );

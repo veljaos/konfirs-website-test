@@ -9,6 +9,7 @@ import { LJILJANA } from '../../src/lib/people';
 import { ABOUT_HISTORY } from '../seed/pages/www';
 import { ENGLISH_CHROME, englishWords } from '../seed/chrome-en';
 import { linkEmploymentDocuments, seedCalculators, seedDocuments } from '../seed/content';
+import { englishSummaries } from '../seed/programs';
 import { EMPLOYMENT_DOCUMENTS } from '../seed/employment-documents';
 import { seedStatutoryFigures } from '../seed/settings';
 import { SEEDED_SYNONYMS } from '../../src/lib/search/words';
@@ -91,6 +92,7 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   await linkEmploymentDocuments(payload);
   await calculatorLinks(payload);
   await emptyPages(payload);
+  await englishSummaries(payload);
 
   const wishes: Wish[] = [];
   let same = 0;

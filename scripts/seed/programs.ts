@@ -66,4 +66,39 @@ export async function seedPrograms(payload: Payload): Promise<void> {
       order: 3,
     },
   );
+
+  await englishSummaries(payload);
+}
+
+const IN_ENGLISH: Record<string, string> = {
+  'liro-bridge':
+    'A program for your computer that connects Liro Business Apps to your card reader, so a document is signed with a qualified electronic signature without copying files around.',
+  'liro-folio':
+    'The program that draws documents: pro formas, invoices, certificates and statements, from a description of the document to a PDF that carries legal weight.',
+  kpdv: 'kPDV checks your VAT and withholding tax from SEF data before you file the return. It runs on your own computer, so the data does not leave your company.',
+};
+
+/** The English summary, where nobody has written one. */
+export async function englishSummaries(payload: Payload): Promise<void> {
+  for (const [slug, summary] of Object.entries(IN_ENGLISH)) {
+    const { docs } = await payload.find({
+      collection: 'programs',
+      where: { slug: { equals: slug } },
+      locale: 'en',
+      fallbackLocale: false as never,
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    });
+    const found = docs[0] as { id: number; summary?: string | null } | undefined;
+    if (!found || found.summary) continue;
+    await payload.update({
+      collection: 'programs',
+      id: found.id,
+      locale: 'en',
+      data: { summary },
+      overrideAccess: true,
+      context: { skipRevalidate: true },
+    });
+  }
 }

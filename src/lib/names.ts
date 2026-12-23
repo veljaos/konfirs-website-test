@@ -156,6 +156,15 @@ export const TECHNICAL_TOKENS = [
  */
 
 /**
+ * The invented firms of the examples. The Cyrillic screens show them in
+ * Latin, the way a firm writes its own name, so the pages do too.
+ */
+const DEMO_FIRMS: readonly string[] = ['Dunavik Solutions', 'Lipa Logistika'].flatMap((name) => [
+  `${name} d.o.o.`,
+  name,
+]);
+
+/**
  * Everything that must survive a Serbian page being switched to Cyrillic,
  * longest first.
  *
@@ -169,5 +178,8 @@ export const LATIN_IN_SERBIAN: readonly string[] = [
   ...COMPONENT_NAMES,
   ...FOREIGN_NAMES,
   ...TECHNICAL_TOKENS,
+  ...DEMO_FIRMS,
+  // `СХА-256` is not what anybody looks for beside a file.
+  'SHA-256',
   'Liro',
 ].sort((a, b) => b.length - a.length);

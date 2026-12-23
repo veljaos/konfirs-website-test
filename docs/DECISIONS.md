@@ -2420,3 +2420,8 @@ objave` and somebody who knows the law has to read it before it is published.
   along, and the table of contents reads the same text.
 - **An entry of the Baza znanja without a confirmed act shows neither source nor date.** The date
   was the act's own. The entry stays public, because the search questions count on it.
+- **The footer is a menu.** An entry whose page is not published is left out of it, and comes back
+  when the page is published. Until now the word stayed, greyed out. In a sentence the word still
+  stays and only the link goes.
+- **Invented firms and `SHA-256` keep their Latin spelling in Cyrillic**, as they do on the screens.
+- **The three programs have English summaries**, written where nobody had written one.

@@ -84,7 +84,9 @@ export function LeadForm({
     return (
       <Alert tone="success" title={t('successTitle')} role="status">
         <p>{t(kind === 'trial-report' ? 'trialReportSuccess' : 'successBody')}</p>
-        <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
+        <div className="mt-4 empty:hidden">
+          <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
+        </div>
       </Alert>
     );
   }

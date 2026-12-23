@@ -136,3 +136,12 @@ describe('what a Cyrillic page must not convert', () => {
     expect(latinToCyrillic('Pišite nam na WhatsApp.')).toBe('Пишите нам на WhatsApp.');
   });
 });
+
+describe('what a firm and a file call themselves', () => {
+  it('stays Latin', () => {
+    expect(latinToCyrillic('SHA-256 otisak')).toBe('SHA-256 отисак');
+    expect(latinToCyrillic('Dobavljač: Dunavik Solutions d.o.o.')).toBe(
+      'Добављач: Dunavik Solutions d.o.o.',
+    );
+  });
+});

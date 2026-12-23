@@ -76,7 +76,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
    * strangers on every page of every host, and both are deliberately
    * unpublished until Veljko writes them. A reader who clicked either one
    * got a 404, which says the site is broken rather than that the page is
-   * coming. The word stays; the link waits for the page.
+   * coming. The entry comes back by itself when the page is published.
    */
   const live = async (href: string): Promise<string | null> =>
     await liveHref(inThisLanguage(href), site, locale);
@@ -107,17 +107,23 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     covers: item.covers,
   }));
 
-  const columns: FooterColumn[] = await Promise.all(
-    (settings?.footerColumns ?? []).map(async (column) => ({
-      heading: column.heading,
-      links: await Promise.all(
-        (column.links ?? []).map(async (link) => ({
-          label: link.label,
-          href: await live(link.href),
-        })),
-      ),
-    })),
-  );
+  // The footer is a menu as well, so the same goes for it: a page that waits
+  // is not announced by a grey word, and a column with none left is not there.
+  const columns: FooterColumn[] = (
+    await Promise.all(
+      (settings?.footerColumns ?? []).map(async (column) => ({
+        heading: column.heading,
+        links: (
+          await Promise.all(
+            (column.links ?? []).map(async (link) => ({
+              label: link.label,
+              href: await live(link.href),
+            })),
+          )
+        ).filter((link) => link.href !== null),
+      })),
+    )
+  ).filter((column) => column.links.length > 0);
 
   const about = await liveHref(legalUrl('/o-nama', site, locale), site, locale);
   const legal = await Promise.all(
