@@ -132,6 +132,11 @@ Nothing of this shows on the site while it is empty.
   or every passkey is refused.
 - **A token that may read `veljaos/liro-folio`**, as a secret of the public
   repository. Without it the money journeys stand aside in CI and say so.
+- **Google and Bing.** Search Console for the whole domain wants one TXT
+  record in the DNS, and Bing Webmaster Tools a sign-in. Both are Veljko's.
+  The steps are in `docs/RUNBOOK.md`, "Dan puštanja".
+- **The firm's official profiles** (LinkedIn and the rest), as full addresses,
+  for Admin → Google i drugi pretraživači → Profili. Empty sends nothing.
 
 ## 7. Akademija
 

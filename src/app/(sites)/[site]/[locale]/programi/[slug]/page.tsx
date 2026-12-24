@@ -28,6 +28,8 @@ import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey, type SiteKey } from '@/lib/site';
 import { Related } from '@/components/content/related-pages';
 
@@ -56,7 +58,7 @@ export default async function ProgramPage({
   await keepToLanguage(site, locale, `/programi/${slug}`);
 
   const program = await forReader(await programBySlug(slug, locale), locale);
-  if (!program) notFound();
+  if (!program) return movedOrNotFound(site, locale, `/programi/${slug}`);
 
   const t = await getTranslations('programs');
   const preparing = isPreparing(program);
@@ -72,20 +74,17 @@ export default async function ProgramPage({
 
   return (
     <>
+      <Trail
+        site={site}
+        locale={locale}
+        path={`/programi/${slug}`}
+        title={String(program.name ?? '')}
+      />
       <Section spacing="tight">
-        <p className="text-small">
-          <Link
-            href={localePath('/programi', locale)}
-            className="underline-offset-4 hover:underline"
-          >
-            {t('allPrograms')}
-          </Link>
-        </p>
         <SectionHeading
           heading={String(program.name ?? '')}
           intro={String(program.summary ?? '')}
           level={1}
-          className="mt-3"
         />
         <p className="mt-4 flex flex-wrap items-center gap-2">
           {preparing ? <Badge tone="accent">{t('preparing')}</Badge> : null}
@@ -297,6 +296,7 @@ export async function generateMetadata({
     path: `/programi/${slug}`,
     title: String(program.name ?? ''),
     description: String(program.summary ?? ''),
+    seo: program.seo as Record<string, unknown> | undefined,
   });
 }
 

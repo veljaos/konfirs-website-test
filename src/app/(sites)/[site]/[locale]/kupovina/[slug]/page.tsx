@@ -36,6 +36,8 @@ export default async function CheckoutPage({
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'kupovina');
 
+  const found = await trainingBySlug(slug, locale, site);
+  if (!found) notFound();
   const viewer = await currentViewer();
   if (!viewer) {
     redirect(
@@ -43,8 +45,6 @@ export default async function CheckoutPage({
     );
   }
 
-  const found = await trainingBySlug(slug, locale, site);
-  if (!found) notFound();
   const course = found as Record<string, unknown>;
   const t = await getTranslations('academy');
 

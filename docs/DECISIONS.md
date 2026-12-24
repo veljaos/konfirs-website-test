@@ -2550,3 +2550,40 @@ objave` and somebody who knows the law has to read it before it is published.
 - **Legal links in English** go to the Serbian text and say "(in Serbian)":
   nobody should agree to a translation that nobody answers for.
 - **Search in English** holds only what is written in English.
+
+### Found by Google (8)
+
+- **One rule for the versions of a page**, `versionsOf` in
+  `src/lib/seo/metadata.ts`, read by the head and by the sitemap. Latin,
+  Cyrillic and English each have an entry of their own in the sitemap, each
+  is its own canonical, and each lists the same set.
+- **Titles and descriptions** are in `scripts/seed/search-words.json`, by
+  page, in both languages, and are written into `seo.title` and
+  `seo.description`, so they are in the table Veljko works in. A line somebody
+  wrote is left. A page that code draws has its own in Podešavanja sajta. The
+  year is written `{godina}` and comes from the figures, from the dates of a
+  text, or from its own note ("Važi za 2027."). Drafts have none yet: they get
+  them when they are published, and the advice beside a post asks for them.
+- **`/mesto/…` stays a redirect to the sign-in** for any address: whether a
+  seat exists is not told to somebody who is not signed in.
+- **The day of a change** is the day the words changed, not the day a row was
+  saved. Search fields, order and settings do not move it. The sitemap,
+  "Ažurirano" and `dateModified` read that one field.
+- **A changed address** leaves a permanent redirect in Preusmerenja, and an
+  older one is turned to point straight at the new address.
+- **"Objavite kasnije"** is Payload's own scheduling, in Belgrade time. The
+  queue is looked at once a minute. Its clock now starts with the first page
+  a server gives, which the health check opens: before this it started when
+  somebody opened the admin, so after a restart no rate was fetched and no
+  invoice sent until then.
+- **"Povezano"** stands under every text: the service first, then what the
+  editor chose, or the nearest by meaning, or the same kind and topic. Under
+  services and tools it is a list kept by hand, `src/lib/links/beside.ts`.
+  `scripts/links-report.mjs` counts the links to every page. What it still
+  lists is the newsletter form, two legal pages, and the English home pages,
+  which the header leads to.
+- **Structured data** has no telephone, no price range, and no empty list of
+  profiles. The three people and the firm have one `@id` each everywhere.
+- **`X-Robots-Tag`** is on everything the site gives, uploads included, and
+  not on the data routes under `/api`, which are not pages.
+- **The feed** is `/feed.xml` on each host. `/blog/rss.xml` leads there.

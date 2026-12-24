@@ -141,6 +141,24 @@ export const SiteSettings: GlobalConfig = {
         },
         { name: 'defaultOgImage', type: 'upload', relationTo: 'media' },
         {
+          // The blog, the calendar and the other pages that code draws have
+          // no row of their own, so their words for Google live here.
+          name: 'routeWords',
+          type: 'array',
+          labels: { singular: 'Strana', plural: 'Strane' },
+          admin: {
+            initCollapsed: true,
+            components: { RowLabel: '@/payload/components/row-label#PathRow' },
+            description:
+              'Blog, kalendar rokova, šifarnici i slične strane. Umesto {godina} upisuje se godina na koju se strana odnosi.',
+          },
+          fields: [
+            { name: 'path', type: 'text', required: true },
+            { name: 'title', type: 'text', localized: true, maxLength: 70 },
+            { name: 'description', type: 'textarea', localized: true, maxLength: 180 },
+          ],
+        },
+        {
           name: 'announcement',
           type: 'group',
           label: 'Traka sa obaveštenjem',

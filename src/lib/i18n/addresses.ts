@@ -1,57 +1,27 @@
 import { cache } from 'react';
 import type { Payload } from 'payload';
-import { DEFAULT_LOCALE, LOCALES, type Locale } from './locales';
-import { serbianOnly } from './serbian-only';
-import { serves, type CodeRoute } from '@/lib/routes';
+import {
+  COLLECTION_PATHS,
+  namesOfRow,
+  pagePath,
+  pathsOfRow,
+  type PathByLocale,
+  type Row,
+} from './addresses-of';
+import { changedAt } from '@/lib/seo/changed';
+import { serves } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
 
-/**
- * Every published page of a host, with its address in each language it is
- * really written in.
- *
- * The language menu, the links, the sitemap, hreflang and the search all
- * read this, so a page is offered in English everywhere or nowhere. A
- * language counts when the page has both an address and a name in it, and
- * when `serbian-only.ts` does not keep it in Serbian. Asked with
- * `locale: 'all'`: with a single locale Payload falls back to Serbian and
- * answers in English with Serbian words.
- */
-export type PathByLocale = Partial<Record<Locale, string>>;
-
-/**
- * Collections whose rows are a page, and the address they live at. `site`
- * is for the collections with no `site` field of their own.
- *
- * `services` is not here, and that is the point: it has no route. A service
- * is rendered as an editor's page of the same slug, and listing it sent
- * crawlers and search results to `/usluge/knjigovodstvo`, which answers 404.
- * A collection belongs in this list only when code answers under its prefix,
- * which the sitemap's test checks.
- */
-export const COLLECTION_PATHS: {
-  collection: string;
-  prefix: string;
-  route?: CodeRoute;
-  site?: SiteKey;
-}[] = [
-  { collection: 'posts', prefix: '/blog', route: 'blog' },
-  { collection: 'documents', prefix: '/dokumenti', route: 'dokumenti' },
-  { collection: 'knowledgeBase', prefix: '/baza-znanja', route: 'baza-znanja' },
-  { collection: 'glossary', prefix: '/recnik', route: 'recnik' },
-  { collection: 'caseStudies', prefix: '/studije', route: 'studije' },
-  { collection: 'courses', prefix: '/kursevi', route: 'kursevi' },
-  { collection: 'industries', prefix: '/knjigovodstvo-za', route: 'knjigovodstvo-za', site: 'www' },
-  { collection: 'calculators', prefix: '/kalkulatori', route: 'kalkulatori' },
-  { collection: 'code-lists', prefix: '/sifarnici', route: 'sifarnici' },
-  { collection: 'programs', prefix: '/programi', route: 'programi', site: 'www' },
-  { collection: 'series', prefix: '/blog/serija', route: 'blog' },
-];
+export { COLLECTION_PATHS, pathsOfRow, rowPaths, type PathByLocale } from './addresses-of';
 
 export interface Address {
   collection: string;
   id: string | number;
   paths: PathByLocale;
-  updatedAt?: string;
+  /** Its title, in each language. */
+  names: PathByLocale;
+  /** When the text last changed, which is not when the row was last saved. */
+  changedAt: string | null;
   noindex: boolean;
 }
 
@@ -61,39 +31,6 @@ function keepsDrafts(payload: Payload, collection: string): boolean {
   const versions = all?.[collection]?.config.versions as { drafts?: unknown } | false | undefined;
   return typeof versions === 'object' && versions !== null && Boolean(versions.drafts);
 }
-
-type Row = Record<string, unknown>;
-
-/** One localized field's words in one language; a field in one language has them in all. */
-function wordsIn(value: unknown, locale: Locale): string {
-  const one = value && typeof value === 'object' ? (value as Row)[locale] : value;
-  return typeof one === 'string' ? one.trim() : '';
-}
-
-/** The languages a row is written in, and its address in each. */
-export function pathsOfRow(
-  row: Row,
-  site: SiteKey,
-  toPath: (slug: string) => string,
-): PathByLocale {
-  const names = [row.title, row.name, row.term].filter((value) => value != null);
-  // A program is called the same in every language, so what says whether it
-  // is translated is the sentence under its name.
-  const named = names.find((value) => typeof value === 'object') ?? row.summary ?? names[0];
-  const out: PathByLocale = {};
-  for (const locale of LOCALES) {
-    const slug = wordsIn(row.slug, locale);
-    if (!slug || !wordsIn(named, locale)) continue;
-    const path = toPath(slug);
-    const serbian = toPath(wordsIn(row.slug, DEFAULT_LOCALE) || slug);
-    if (locale !== DEFAULT_LOCALE && serbianOnly(site, serbian)) continue;
-    out[locale] = path;
-  }
-  return out;
-}
-
-const pagePath = (slug: string): string =>
-  slug === 'pocetna' || slug === 'home' ? '/' : `/${slug}`;
 
 export async function readAddresses(payload: Payload, site: SiteKey): Promise<Address[]> {
   const read = async (
@@ -108,6 +45,11 @@ export async function readAddresses(payload: Payload, site: SiteKey): Promise<Ad
       ...(collection === 'pages' || keepsDrafts(payload, collection)
         ? [{ _status: { equals: 'published' } }]
         : []),
+      // Dated ahead, a post waits for its day everywhere: in the lists, the
+      // feed and here.
+      ...(collection === 'posts'
+        ? [{ publishedAt: { less_than_equal: new Date().toISOString() } }]
+        : []),
     ];
     const found = await payload
       .find({
@@ -121,7 +63,9 @@ export async function readAddresses(payload: Payload, site: SiteKey): Promise<Ad
           term: true,
           summary: true,
           seo: true,
-          updatedAt: true,
+          textChangedAt: true,
+          publishedAt: true,
+          createdAt: true,
         } as never,
         sort: 'id',
         depth: 0,
@@ -142,7 +86,8 @@ export async function readAddresses(payload: Payload, site: SiteKey): Promise<Ad
           collection,
           id: row.id as string | number,
           paths,
-          updatedAt: row.updatedAt as string | undefined,
+          names: namesOfRow(row),
+          changedAt: changedAt(row),
           noindex: (row.seo as { noindex?: boolean } | null | undefined)?.noindex === true,
         },
       ];

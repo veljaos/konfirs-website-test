@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Beside } from '@/components/content/related-pages';
 import { FeedDocs } from '@/components/rates/feed-docs';
 import { RateTable } from '@/components/rates/rate-table';
 import { Section, SectionHeading } from '@/components/sections/section';
@@ -169,6 +170,7 @@ export default async function MiddleRatePage({
           <p className="text-small text-ink-muted measure mt-10">{t('legalNote')}</p>
         ) : null}
       </Section>
+      <Beside site={site} locale={locale} path="/srednji-kurs" />
     </>
   );
 }

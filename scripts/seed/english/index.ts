@@ -8,6 +8,7 @@ import { ENGLISH_COLLECTIONS, ENGLISH_GLOBALS } from '../../../src/payload/engli
 import addresses from './addresses.json';
 import earlier from './earlier.json';
 import table from './table.json';
+import { SEARCH_WORDS } from '../search-words';
 
 /**
  * The English of the site, out of one table: a Serbian sentence and the
@@ -19,7 +20,19 @@ import table from './table.json';
  * those. An English text somebody typed in the admin is never touched:
  * `earlier.json` holds the fingerprints of every draft we wrote before.
  */
-const TABLE = table as Table;
+const TABLE: Table = {
+  ...(table as Table),
+  ...Object.fromEntries(
+    SEARCH_WORDS.flatMap((one) =>
+      one.en
+        ? [
+            [one.title, one.en.title],
+            [one.description, one.en.description],
+          ]
+        : [],
+    ),
+  ),
+};
 const OURS = new Set([...earlier, ...Object.values(TABLE).map(markOf)]);
 const mine = (text: string): boolean => OURS.has(markOf(text));
 

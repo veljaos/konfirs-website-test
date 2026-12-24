@@ -583,6 +583,8 @@
     "contents": "Contents",
     "author": "Author",
     "reviewedBy": "Reviewed by",
+    "service": "The service this is about",
+    "updatedOn": "Updated {date}",
     "publishedOn": "Published {date}",
     "updatedOn": "Updated {date}",
     "validFor": "Valid for {year}.",
@@ -959,6 +961,8 @@
     "validFromShort": "In force from"
   },
   "common": {
+    "trail": "Where this page stands",
+    "trainings": "Trainings",
     "skipToContent": "Skip to content",
     "menu": "Menu",
     "closeMenu": "Close menu",

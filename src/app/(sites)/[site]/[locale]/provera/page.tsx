@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Beside } from '@/components/content/related-pages';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -8,12 +9,25 @@ import { PageHeading } from '@/components/content/page-heading';
 import { VerifyUpload } from '@/components/academy/verify-upload';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
-import { requireRoute } from '@/lib/routes';
+import { requireRoute, serves } from '@/lib/routes';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('academy');
-  return { title: t('verifyTitle') };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string }>;
+}): Promise<Metadata> {
+  const { site, locale } = await params;
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'provera')) return {};
+  const t = await getTranslations({ locale, namespace: 'academy' });
+  return pageMetadata({
+    site,
+    locale,
+    path: '/provera',
+    title: t('verifyTitle'),
+    description: t('verifyLead'),
+  });
 }
 
 /**
@@ -45,28 +59,33 @@ export default async function VerifyIndex({
   }
 
   return (
-    <div className="section">
-      <div className="container-site measure">
-        <PageHeading>{t('verifyTitle')}</PageHeading>
-        <p className="text-ink-body mt-3">{t('verifyLead')}</p>
+    <>
+      <div className="section">
+        <div className="container-site measure">
+          <PageHeading>{t('verifyTitle')}</PageHeading>
+          <p className="text-ink-body mt-3">{t('verifyLead')}</p>
 
-        <form action={go} className="mt-8 flex flex-col gap-4">
-          <Field id="number" label={t('verifyNumber')} hint="KA-C86A-K842-06FX-4VTR">
-            {(props) => <Input {...props} name="number" autoComplete="off" className="max-w-sm" />}
-          </Field>
-          <Button type="submit" size="hero" className="self-start">
-            {t('verifyCheck')}
-          </Button>
-        </form>
+          <form action={go} className="mt-8 flex flex-col gap-4">
+            <Field id="number" label={t('verifyNumber')} hint="KA-C86A-K842-06FX-4VTR">
+              {(props) => (
+                <Input {...props} name="number" autoComplete="off" className="max-w-sm" />
+              )}
+            </Field>
+            <Button type="submit" size="hero" className="self-start">
+              {t('verifyCheck')}
+            </Button>
+          </form>
 
-        <section className="mt-12">
-          <h2 className="text-xl">{t('verifyUpload')}</h2>
-          <p className="text-ink-body mt-2">{t('verifyUploadHint')}</p>
-          <div className="mt-4">
-            <VerifyUpload />
-          </div>
-        </section>
+          <section className="mt-12">
+            <h2 className="text-xl">{t('verifyUpload')}</h2>
+            <p className="text-ink-body mt-2">{t('verifyUploadHint')}</p>
+            <div className="mt-4">
+              <VerifyUpload />
+            </div>
+          </section>
+        </div>
       </div>
-    </div>
+      <Beside site={site} locale={locale} path="/provera" />
+    </>
   );
 }

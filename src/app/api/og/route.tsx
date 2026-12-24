@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { brandFonts, logoOf } from '@/lib/og/brand';
 import { ogPalette } from '@/lib/og/palette';
 import { isSiteKey, SITES, type SiteKey } from '@/lib/site';
 
@@ -7,11 +8,10 @@ import { isSiteKey, SITES, type SiteKey } from '@/lib/site';
  * author when there is one.
  *
  * Everything is in the address, so the image is a pure function of its query
- * and can be cached hard. It is drawn with the layout engine's own font: the
- * brand faces are web fonts loaded by next/font and are not readable from
- * here, and the alternative, fetching a font file at render time, would put a
- * third party in the path of every preview. The face changes in one place
- * once Veljko supplies the files; see docs/DECISIONS.md.
+ * and can be cached hard. The logo and the two faces are read from disk once:
+ * the drawing engine takes neither WOFF2 nor a variable font, so
+ * `src/lib/og/fonts` holds the two weights it needs of Outfit and, for a
+ * Cyrillic title, of Onest.
  */
 export const runtime = 'nodejs';
 
@@ -33,6 +33,8 @@ export async function GET(request: Request): Promise<Response> {
   const author = clamp(query.get('author') ?? '', MAX_LINE);
   const kicker = clamp(query.get('kicker') ?? '', MAX_LINE);
 
+  const [logo, fonts] = await Promise.all([logoOf(site), brandFonts()]);
+
   return new ImageResponse(
     <div
       style={{
@@ -43,6 +45,7 @@ export async function GET(request: Request): Promise<Response> {
         justifyContent: 'space-between',
         background: palette.ground,
         color: palette.ink,
+        fontFamily: 'Outfit, Onest',
         padding: '72px 80px',
         // A single rule of accent along the top edge, which is the whole of
         // the brand's colour on an otherwise monochrome page.
@@ -78,7 +81,8 @@ export async function GET(request: Request): Promise<Response> {
 
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 32, fontWeight: 600 }}>{SITES[site].name}</div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- allow-bare-img: drawn into a picture, not served */}
+          <img src={logo.src} alt="" width={logo.width} height={logo.height} />
           <div style={{ fontSize: 24, color: palette.muted }}>{SITES[site].host}</div>
         </div>
         {author ? (
@@ -89,6 +93,7 @@ export async function GET(request: Request): Promise<Response> {
     {
       width: WIDTH,
       height: HEIGHT,
+      fonts,
       headers: {
         // The image depends on nothing but its query, so it may be kept for a
         // long time by anything that caches it.

@@ -14,8 +14,8 @@ export const SITES = ['www', 'liro', 'insights', 'intelligence', 'akademija'] as
 /** Files and services, and the pages that want a sign-in or a one-time link. */
 const SKIP = [
   /^\/(api|admin|_next)(\/|$)/,
-  /^\/nalog\/(?!prijava|registracija|lozinka)/,
-  /^\/nalog$/,
+  /^(\/en)?\/nalog\/(?!prijava|registracija|lozinka)/,
+  /^(\/en)?\/nalog$/,
   /\.\w{2,5}$/,
 ];
 

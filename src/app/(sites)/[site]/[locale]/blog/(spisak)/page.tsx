@@ -11,7 +11,7 @@ import { pageMetadata } from '@/lib/seo/metadata';
 import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { isSiteKey } from '@/lib/site';
 import { applyScript } from '@/lib/i18n/script';
-import { blogContext, toCards } from './_lib';
+import { blogContext, toCards } from '../_lib';
 
 const PER_PAGE = 12;
 

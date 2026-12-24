@@ -71,6 +71,14 @@ export function pair(
   return out;
 }
 
+/**
+ * Serbian that has no English on purpose: the words people type and the ways
+ * they ask, which only the search reads, and what a search engine is told of
+ * a training, whose page is in Serbian.
+ */
+const serbianOnly = (collection: string, path: string): boolean =>
+  /^(?:keywords|questions)\[/.test(path) || (collection === 'courses' && path.startsWith('seo.'));
+
 export interface EnglishState {
   /** English made from a Serbian sentence that is not on the page any more. */
   stale: Leaf[];
@@ -99,7 +107,11 @@ export function englishState(
   const places = new Set(theirs.map((leaf) => leaf.path));
   const missing = covered.size
     ? ours.filter(
-        (leaf) => !covered.has(markOf(leaf.text)) && !isUnread(leaf.text) && !places.has(leaf.path),
+        (leaf) =>
+          !covered.has(markOf(leaf.text)) &&
+          !isUnread(leaf.text) &&
+          !places.has(leaf.path) &&
+          !serbianOnly(collection, leaf.path),
       )
     : [];
   return { stale, missing };

@@ -583,6 +583,8 @@
     "contents": "Sadržaj",
     "author": "Autor",
     "reviewedBy": "Pregledao",
+    "service": "Usluga o kojoj je reč",
+    "updatedOn": "Ažurirano {date}",
     "publishedOn": "Objavljeno {date}",
     "updatedOn": "Dopunjeno {date}",
     "validFor": "Važi za {year}.",
@@ -959,6 +961,8 @@
     "validFromShort": "Važi od"
   },
   "common": {
+    "trail": "Putanja do ove strane",
+    "trainings": "Obuke",
     "skipToContent": "Preskoči na sadržaj",
     "menu": "Meni",
     "closeMenu": "Zatvori meni",

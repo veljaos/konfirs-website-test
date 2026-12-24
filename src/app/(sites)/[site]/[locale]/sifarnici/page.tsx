@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Beside } from '@/components/content/related-pages';
 import { LibraryCard } from '@/components/library/library-card';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { Alert } from '@/components/ui/alert';
@@ -81,6 +82,7 @@ export default async function CodeListsPage({
           </ul>
         )}
       </Section>
+      <Beside site={site} locale={locale} path="/sifarnici" />
     </>
   );
 }

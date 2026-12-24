@@ -45,141 +45,138 @@ export default async function VerifyPage({
 
   const t = await getTranslations('academy');
   const found = await verifyNumber(number);
+  // A number that is not ours is not a page. The words are the same, on
+  // not-found.tsx beside this file, and the answer is a true 404.
+  if (!found) notFound();
 
   return (
     <div className="section">
       <div className="container-site measure">
         <PageHeading>{t('verifyTitle')}</PageHeading>
 
-        {!found ? (
-          <Alert tone="warning" className="mt-6" role="status">
-            <p>{t('verifyUnknown')}</p>
+        <>
+          <Alert
+            tone={found.status === 'valid' ? 'success' : 'warning'}
+            className="mt-6"
+            role="status"
+          >
+            <p>
+              {found.status === 'valid'
+                ? t('verifyValid')
+                : found.status === 'revoked'
+                  ? t('verifyRevoked', {
+                      date: found.revokedOn
+                        ? formatDate(`${found.revokedOn}T00:00:00.000Z`, locale)
+                        : '',
+                    })
+                  : t('verifyUnknown')}
+            </p>
           </Alert>
-        ) : (
-          <>
-            <Alert
-              tone={found.status === 'valid' ? 'success' : 'warning'}
-              className="mt-6"
-              role="status"
-            >
-              <p>
-                {found.status === 'valid'
-                  ? t('verifyValid')
-                  : found.status === 'revoked'
-                    ? t('verifyRevoked', {
-                        date: found.revokedOn
-                          ? formatDate(`${found.revokedOn}T00:00:00.000Z`, locale)
-                          : '',
-                      })
-                    : t('verifyUnknown')}
-              </p>
-            </Alert>
 
-            <dl className="mt-8 flex flex-col gap-4">
-              <Pair label={t('verifyNumber')} value={found.number} />
-              <Pair label={t('verifyHolder')} value={found.holderName} />
-              <Pair label={t('verifyTraining')} value={found.trainingTitle} />
-              <Pair
-                label={t('verifyKind')}
-                value={found.kind === 'potvrda' ? t('documentPotvrda') : t('documentSertifikat')}
-              />
-              <Pair
-                label={t('verifyIssued')}
-                value={found.issuedOn ? formatDate(`${found.issuedOn}T00:00:00.000Z`, locale) : ''}
-              />
-              <Pair label={t('verifyFingerprint')} value={found.files[0]?.fingerprint ?? ''} />
-            </dl>
+          <dl className="mt-8 flex flex-col gap-4">
+            <Pair label={t('verifyNumber')} value={found.number} />
+            <Pair label={t('verifyHolder')} value={found.holderName} />
+            <Pair label={t('verifyTraining')} value={found.trainingTitle} />
+            <Pair
+              label={t('verifyKind')}
+              value={found.kind === 'potvrda' ? t('documentPotvrda') : t('documentSertifikat')}
+            />
+            <Pair
+              label={t('verifyIssued')}
+              value={found.issuedOn ? formatDate(`${found.issuedOn}T00:00:00.000Z`, locale) : ''}
+            />
+            <Pair label={t('verifyFingerprint')} value={found.files[0]?.fingerprint ?? ''} />
+          </dl>
 
-            {/*
+          {/*
               Who stood behind it. By name, never by personal number: a
               Serbian qualified certificate carries the signer's JMBG, and it
               is masked twice before it could reach this page.
             */}
-            {found.signature ? (
-              <section className="mt-10">
-                <h2 className="text-xl">{t('verifySignature')}</h2>
-                <dl className="mt-3 flex flex-col gap-4">
-                  {found.signature.signerName ? (
-                    <Pair label={t('verifySigner')} value={found.signature.signerName} />
-                  ) : null}
-                  {found.signature.signedAt ? (
-                    <Pair
-                      label={t('verifySignedAt')}
-                      value={formatDateTime(found.signature.signedAt, locale)}
-                    />
-                  ) : null}
-                  {found.signature.issuer ? (
-                    <Pair label={t('verifyIssuer')} value={found.signature.issuer} />
-                  ) : null}
+          {found.signature ? (
+            <section className="mt-10">
+              <h2 className="text-xl">{t('verifySignature')}</h2>
+              <dl className="mt-3 flex flex-col gap-4">
+                {found.signature.signerName ? (
+                  <Pair label={t('verifySigner')} value={found.signature.signerName} />
+                ) : null}
+                {found.signature.signedAt ? (
                   <Pair
-                    label={t('verifyTimestamp')}
-                    value={
-                      found.signature.timestampTrusted
-                        ? t('verifyTimestampTrusted')
-                        : found.signature.timestamped
-                          ? t('verifyTimestampUntrusted')
-                          : t('verifyTimestampNone')
-                    }
+                    label={t('verifySignedAt')}
+                    value={formatDateTime(found.signature.signedAt, locale)}
                   />
-                </dl>
-              </section>
-            ) : null}
+                ) : null}
+                {found.signature.issuer ? (
+                  <Pair label={t('verifyIssuer')} value={found.signature.issuer} />
+                ) : null}
+                <Pair
+                  label={t('verifyTimestamp')}
+                  value={
+                    found.signature.timestampTrusted
+                      ? t('verifyTimestampTrusted')
+                      : found.signature.timestamped
+                        ? t('verifyTimestampUntrusted')
+                        : t('verifyTimestampNone')
+                  }
+                />
+              </dl>
+            </section>
+          ) : null}
 
-            {/*
+          {/*
               One document, one number, a file per language. Which language a
               person wants is their business: an employer abroad wants the
               English one, and the number on all three is the same.
             */}
-            {found.files.some((file) => file.fileId !== null) ? (
-              <section className="mt-10">
-                <h2 className="text-xl">{t('verifyDownloads')}</h2>
-                <ul className="mt-3 flex flex-wrap gap-3">
-                  {found.files
-                    .filter((file) => file.fileId !== null)
-                    .map((file) => (
-                      <li key={file.lang}>
-                        <a
-                          className="text-accent-text underline underline-offset-4"
-                          href={`/api/akademija/dokument/${found.number}/${file.lang}`}
-                        >
-                          {LANGUAGE_LABELS[file.lang]}
-                        </a>
-                      </li>
-                    ))}
-                </ul>
-              </section>
-            ) : null}
+          {found.files.some((file) => file.fileId !== null) ? (
+            <section className="mt-10">
+              <h2 className="text-xl">{t('verifyDownloads')}</h2>
+              <ul className="mt-3 flex flex-wrap gap-3">
+                {found.files
+                  .filter((file) => file.fileId !== null)
+                  .map((file) => (
+                    <li key={file.lang}>
+                      <a
+                        className="text-accent-text underline underline-offset-4"
+                        href={`/api/akademija/dokument/${found.number}/${file.lang}`}
+                      >
+                        {LANGUAGE_LABELS[file.lang]}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ) : null}
 
-            {found.kind === 'sertifikat' && found.badge ? (
-              <section className="mt-10">
-                <h2 className="text-xl">{t('verifyBadge')}</h2>
-                <p className="text-ink-body mt-2">{t('verifyBadgeHint')}</p>
-                <ul className="mt-3 flex flex-wrap gap-4">
+          {found.kind === 'sertifikat' && found.badge ? (
+            <section className="mt-10">
+              <h2 className="text-xl">{t('verifyBadge')}</h2>
+              <p className="text-ink-body mt-2">{t('verifyBadgeHint')}</p>
+              <ul className="mt-3 flex flex-wrap gap-4">
+                <li>
+                  <a
+                    className="text-accent-text underline underline-offset-4"
+                    href={`/api/akademija/bedz/${found.number}`}
+                  >
+                    {t('verifyBadgeDownload')}
+                  </a>
+                </li>
+                {found.linkedinUrl ? (
                   <li>
                     <a
                       className="text-accent-text underline underline-offset-4"
-                      href={`/api/akademija/bedz/${found.number}`}
+                      href={found.linkedinUrl}
+                      rel="noreferrer"
+                      target="_blank"
                     >
-                      {t('verifyBadgeDownload')}
+                      {t('verifyLinkedin')}
                     </a>
                   </li>
-                  {found.linkedinUrl ? (
-                    <li>
-                      <a
-                        className="text-accent-text underline underline-offset-4"
-                        href={found.linkedinUrl}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        {t('verifyLinkedin')}
-                      </a>
-                    </li>
-                  ) : null}
-                </ul>
-              </section>
-            ) : null}
-          </>
-        )}
+                ) : null}
+              </ul>
+            </section>
+          ) : null}
+        </>
 
         <section className="mt-12">
           <h2 className="text-xl">{t('verifyUpload')}</h2>

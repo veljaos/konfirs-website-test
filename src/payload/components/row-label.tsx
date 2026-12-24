@@ -128,3 +128,6 @@ export const WageRow = make(['month'], 'Mesec', (row, text) =>
 
 /** `Poslednji dan je pre prvog dana.`: a warning by what it says. */
 export const CheckRow = make(['message', 'field'], 'Upozorenje');
+
+/** `/blog`: a page known by its address. */
+export const PathRow = make(['path'], 'Strana');

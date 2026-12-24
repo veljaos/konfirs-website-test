@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload';
+import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload';
 import { SITE_KEYS, SITES } from '@/lib/site';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField, validityFields } from '../fields/common';
@@ -7,6 +7,13 @@ import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate';
 import { noPlaceholderWhenPublished } from '../hooks/publish-guards';
 import { searchFields } from '../fields/search';
+
+/** The day a post goes out is its date, unless somebody wrote another. */
+const datePublished: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
+  if (data?._status !== 'published') return data;
+  const dated = 'publishedAt' in data ? data.publishedAt : originalDoc?.publishedAt;
+  return dated ? data : { ...data, publishedAt: new Date().toISOString() };
+};
 
 /**
  * An article. Rule 5 of the acceptance list applies here above all: author,
@@ -34,7 +41,11 @@ export const Posts: CollectionConfig = {
     readVersions: editorForTheirSites,
   },
   hooks: {
-    beforeValidate: [uniqueSlugPerSiteAndLocale('posts'), noPlaceholderWhenPublished],
+    beforeValidate: [
+      datePublished,
+      uniqueSlugPerSiteAndLocale('posts'),
+      noPlaceholderWhenPublished,
+    ],
     afterChange: [revalidateAfterChange('posts'), indexOnChange],
     afterDelete: [revalidateAfterDelete('posts'), dropFromIndex],
   },
@@ -124,6 +135,14 @@ export const Posts: CollectionConfig = {
       ],
     },
     {
+      name: 'advice',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '@/payload/components/post-advice#PostAdvice' },
+      },
+    },
+    {
       // Which capacity the author signed in. An expert text carries the
       // licence number, which is the part a reader can check; an answer to a
       // business question is not an accountant's opinion and does not.
@@ -171,12 +190,11 @@ export const Posts: CollectionConfig = {
     {
       name: 'publishedAt',
       type: 'date',
-      required: true,
-      defaultValue: () => new Date().toISOString(),
       admin: {
         position: 'sidebar',
         date: { pickerAppearance: 'dayAndTime' },
-        description: 'Datum u budućnosti drži tekst van spiskova do tog dana.',
+        description:
+          'Prazno, upisuje se kada tekst objavite. Datum u budućnosti drži objavljen tekst van spiskova, mape sajta i prijemnika vesti do tog dana.',
       },
     },
     seoField(),

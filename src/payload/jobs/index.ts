@@ -7,6 +7,8 @@ import { deliverPending } from '@/lib/academy/invoices/deliver';
 import { deleteExpiredRecordings } from '@/lib/academy/proctor/retention';
 import { encodeWaiting } from '@/lib/academy/video/encode';
 import { tidyWaitlist } from '@/lib/programs-waitlist';
+import { indexNowKey, sendIndexNow } from '@/lib/seo/index-now';
+import { shouldRun } from './should-run';
 import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
 
 /**
@@ -35,7 +37,7 @@ import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
  * date it was true.
  *
  * `schedule` only puts a job in the queue. What runs the queue is `autoRun`
- * below, which ticks every five minutes in the long-lived server process.
+ * below, which ticks once a minute in the long-lived server process.
  */
 
 const exchangeRates: TaskConfig<'exchange-rates'> = {
@@ -257,17 +259,30 @@ const videoEncode: TaskConfig<'video-encode'> = {
   handler: async ({ req }) => ({ output: await encodeWaiting(req.payload) }),
 };
 
-/**
- * Off during a build and in tests: both start Payload, and neither should
- * open a connection to the bank or download sixty megabytes from APR.
- * `RUN_JOBS=false` also turns them off on a machine that is only a copy.
- */
-export function shouldRun(): boolean {
-  if (process.env.RUN_JOBS === 'false') return false;
-  if (process.env.NEXT_PHASE === 'phase-production-build') return false;
-  if (process.env.NODE_ENV === 'test') return false;
-  return true;
-}
+/** One page that was published, changed or taken away, told to Bing and others. */
+const indexNow: TaskConfig<'index-now'> = {
+  slug: 'index-now',
+  label: 'Tell the search engines that take part about a page',
+  inputSchema: [
+    { name: 'site', type: 'text', required: true },
+    { name: 'paths', type: 'json', required: true },
+  ],
+  outputSchema: [{ name: 'status', type: 'number' }],
+  retries: { attempts: 3, backoff: { type: 'exponential', delay: 60_000 } },
+  handler: async ({ input, req }) => {
+    // Asked again: the setting may have been turned off while it waited.
+    const key = await indexNowKey(req.payload);
+    const paths = Array.isArray(input.paths) ? input.paths.map(String) : [];
+    if (!key) return { output: { status: 0 } };
+    const status = await sendIndexNow(input.site, key, paths);
+    // 429 and 5xx are worth another try, a refusal of the address is not.
+    if (status === 429 || status >= 500) throw new Error(`IndexNow answered ${String(status)}`);
+    req.payload.logger.info(`IndexNow: ${input.site} ${paths.join(', ')} (${String(status)})`);
+    return { output: { status } };
+  },
+};
+
+export { shouldRun };
 
 export const jobs: JobsConfig = {
   tasks: [
@@ -280,8 +295,9 @@ export const jobs: JobsConfig = {
     searchRetention,
     programWaitlist,
     videoEncode,
+    indexNow,
   ],
-  autoRun: shouldRun() ? [{ cron: '* 0/5 * * * *', allQueues: true }] : [],
+  autoRun: shouldRun() ? [{ cron: '0 * * * * *', allQueues: true }] : [],
   shouldAutoRun: () => shouldRun(),
   deleteJobOnComplete: false,
 };

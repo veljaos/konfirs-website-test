@@ -11,10 +11,12 @@ import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
-import { breadcrumbJsonLd, serviceJsonLd } from '@/lib/seo/json-ld';
+import { serviceJsonLd } from '@/lib/seo/json-ld';
 import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute, serves } from '@/lib/routes';
-import { pageMetadata } from '@/lib/seo/metadata';
+import { pageMetadata, pageUrl } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { Related } from '@/components/content/related-pages';
 
@@ -40,10 +42,11 @@ export default async function IndustryPage({
   const { script } = await requestContext();
 
   const found = await docBySlug('industries', slug, locale);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(site, locale, `/knjigovodstvo-za/${slug}`);
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const t = await getTranslations('industry');
+  const all = await getTranslations('industries');
   const cta = await getTranslations('postCta');
   const name = String(row.name ?? '');
 
@@ -52,21 +55,13 @@ export default async function IndustryPage({
   return (
     <>
       <JsonLdScript
-        data={[
-          serviceJsonLd(site, {
-            name: `${t('specificsHeading')}: ${name}`,
-            description: String(row.summary ?? ''),
-          }),
-          breadcrumbJsonLd(
-            [
-              { label: t('allIndustries'), path: '/knjigovodstvo' },
-              { label: name, path: `/knjigovodstvo-za/${slug}` },
-            ],
-            site,
-            locale,
-          ),
-        ]}
+        data={serviceJsonLd({
+          name: `${all('title')}: ${name}`,
+          description: String(row.summary ?? ''),
+          url: pageUrl(`/knjigovodstvo-za/${slug}`, site, locale, script),
+        })}
       />
+      <Trail site={site} locale={locale} path={`/knjigovodstvo-za/${slug}`} title={name} />
 
       <Section spacing="tight">
         <SectionHeading

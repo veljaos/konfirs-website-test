@@ -13,7 +13,7 @@ import {
   resolveParameters,
   resolveStatutory,
 } from '@/lib/calculators/resolve';
-import { isLocale } from '@/lib/i18n/locales';
+import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { latestList } from '@/lib/nbs/store';
@@ -22,7 +22,11 @@ import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute, serves } from '@/lib/routes';
-import { pageMetadata } from '@/lib/seo/metadata';
+import { languageTag, pageMetadata, pageUrl } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { JsonLdScript } from '@/components/seo/json-ld';
+import { calculatorJsonLd } from '@/lib/seo/json-ld';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { today } from '@/lib/time/day';
 import { Related } from '@/components/content/related-pages';
@@ -51,7 +55,7 @@ export default async function CalculatorPage({
   const { isEnabled: preview } = await draftMode();
 
   const found = await docBySlug('calculators', slug, locale, site);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(site, locale, `/kalkulatori/${slug}`);
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const kind = String(row.kind ?? '');
@@ -84,6 +88,15 @@ export default async function CalculatorPage({
 
   return (
     <>
+      <JsonLdScript
+        data={calculatorJsonLd({
+          name,
+          description: String(row.description ?? ''),
+          url: pageUrl(`/kalkulatori/${slug}`, site, locale, script),
+          inLanguage: languageTag(locale, script),
+        })}
+      />
+      <Trail site={site} locale={locale} path={`/kalkulatori/${slug}`} title={name} />
       <Section spacing="tight">
         <SectionHeading
           heading={name}
@@ -203,8 +216,18 @@ export async function generateMetadata({
     site,
     locale,
     path: `/kalkulatori/${slug}`,
+    year: await figuresYear(String(row.kind ?? ''), locale),
     title: String(row.name ?? ''),
     description: typeof row.description === 'string' ? row.description : null,
     seo: row.seo as Record<string, unknown> | undefined,
   });
+}
+
+/** The year whose figures the calculator opens with, or null if it has none. */
+async function figuresYear(kind: string, locale: Locale): Promise<number | null> {
+  if (!isCalculatorKind(kind)) return null;
+  // Rates that change on days of their own: they are as of today.
+  if (kind === 'zatezna-kamata' || kind === 'otpremnina') return currentYear();
+  if (!PARAMETERS_USED[kind].length) return null;
+  return (await resolveDefaultParameters(locale)).parameters.year;
 }

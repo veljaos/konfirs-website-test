@@ -6,16 +6,16 @@ import { Prose } from '@/components/content/prose';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { StatsRow } from '@/components/sections/stats-row';
 import { Badge } from '@/components/ui/badge';
-import { JsonLdScript } from '@/components/seo/json-ld';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
-import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { Related } from '@/components/content/related-pages';
 
@@ -41,7 +41,7 @@ export default async function CaseStudyPage({
   const { script } = await requestContext();
 
   const found = await docBySlug('caseStudies', slug, locale, site);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(site, locale, `/studije/${slug}`);
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const t = await getTranslations('caseStudies');
@@ -61,15 +61,11 @@ export default async function CaseStudyPage({
 
   return (
     <>
-      <JsonLdScript
-        data={breadcrumbJsonLd(
-          [
-            { label: t('title'), path: '/studije' },
-            { label: title, path: `/studije/${slug}` },
-          ],
-          site,
-          locale,
-        )}
+      <Trail
+        site={site}
+        locale={locale}
+        path={`/studije/${slug}`}
+        title={String(row.title ?? '')}
       />
 
       <Section spacing="tight">

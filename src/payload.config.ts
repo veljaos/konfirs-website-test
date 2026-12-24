@@ -28,6 +28,11 @@ export default buildConfig({
     // Dates as they are written in Serbia, and seconds left off: an editor
     // reads 14.12.2026. 18:42, not 12/14/2026 6:42 PM.
     dateFormat: 'dd.MM.yyyy. HH:mm',
+    // "Objavite kasnije" is a time in Belgrade, wherever the editor sits.
+    timezones: {
+      defaultTimezone: 'Europe/Belgrade',
+      supportedTimezones: [{ label: 'Beograd', value: 'Europe/Belgrade' }],
+    },
     // No gravatar: the admin would otherwise send a hash of each editor's
     // e-mail address to a third party, and draw a broken image wherever that
     // host is blocked.
@@ -88,6 +93,7 @@ export default buildConfig({
         },
       },
       beforeDashboard: [
+        '@/payload/components/index-state#IndexState',
         '@/payload/components/rate-reminder#RateReminder',
         '@/payload/components/unread-count#UnreadCount',
         '@/payload/components/english-count#EnglishCount',

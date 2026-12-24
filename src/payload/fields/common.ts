@@ -55,17 +55,51 @@ export function seoField(): Field {
     name: 'seo',
     type: 'group',
     label: 'Pretraživači',
-    admin: { description: 'Prazno, uzimaju se naslov i prvi pasus.' },
+    admin: {
+      description:
+        'Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.',
+    },
     fields: [
-      { name: 'title', type: 'text', localized: true, maxLength: 70 },
-      { name: 'description', type: 'textarea', localized: true, maxLength: 180 },
+      {
+        name: 'title',
+        type: 'text',
+        localized: true,
+        maxLength: 70,
+        admin: {
+          description:
+            'Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.',
+        },
+      },
+      {
+        name: 'description',
+        type: 'textarea',
+        localized: true,
+        maxLength: 180,
+        admin: { description: 'Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.' },
+      },
+      {
+        name: 'preview',
+        type: 'ui',
+        admin: {
+          components: { Field: '@/payload/components/google-preview#GooglePreview' },
+        },
+      },
       {
         name: 'noindex',
         type: 'checkbox',
         defaultValue: false,
         label: 'Ne nudi ovu stranu pretraživačima',
       },
-      { name: 'ogImage', type: 'upload', relationTo: 'media' },
+      {
+        name: 'ogImage',
+        label: 'Slika za deljenje',
+        type: 'upload',
+        relationTo: 'media',
+        admin: {
+          description:
+            'Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.',
+        },
+      },
     ],
   };
 }

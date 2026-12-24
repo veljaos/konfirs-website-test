@@ -1,3 +1,4 @@
+import { withPublicPage } from '../public-page';
 import { withEnglish } from '../english';
 import { withHistory } from '../history';
 import type { CollectionConfig } from 'payload';
@@ -117,4 +118,4 @@ const all: CollectionConfig[] = [
   DocumentUses,
 ];
 
-export const collections = all.map(withEnglish).map(withHistory);
+export const collections = all.map(withPublicPage).map(withEnglish).map(withHistory);

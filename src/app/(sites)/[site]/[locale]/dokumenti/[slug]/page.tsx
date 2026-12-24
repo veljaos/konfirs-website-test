@@ -29,7 +29,10 @@ import { docBySlug, holidayList, listByCollection } from '@/lib/payload/queries'
 import { currentYear } from '@/lib/time/day';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
+import { yearOf } from '@/lib/seo/words';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { Related } from '@/components/content/related-pages';
 
@@ -52,7 +55,7 @@ export default async function DocumentPage({
   const { script } = await requestContext();
 
   const found = await docBySlug('documents', slug, locale, site);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(site, locale, `/dokumenti/${slug}`);
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const viewer = await currentViewer();
@@ -122,6 +125,12 @@ export default async function DocumentPage({
 
   return (
     <>
+      <Trail
+        site={site}
+        locale={locale}
+        path={`/dokumenti/${slug}`}
+        title={String(row.title ?? '')}
+      />
       <Section spacing="tight">
         <div className={cn('mx-auto w-full', filling ? 'max-w-[72rem]' : 'max-w-[72ch]')}>
           <p className="flex flex-wrap items-center gap-2 text-sm text-ink-body">
@@ -297,5 +306,7 @@ export async function generateMetadata({
     path: `/dokumenti/${slug}`,
     title: String(row.title ?? ''),
     description: typeof row.description === 'string' ? row.description : null,
+    year: yearOf(row),
+    seo: row.seo as Record<string, unknown> | undefined,
   });
 }

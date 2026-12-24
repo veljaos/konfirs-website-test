@@ -15,7 +15,9 @@ export async function GET(
   { params }: { params: Promise<{ site: string; locale: string; list: string }> },
 ): Promise<Response> {
   const { site, list } = await params;
-  if (site !== 'akademija') return new Response('Not found', { status: 404 });
+  // There is one list so far, and a badge names it by its number.
+  if (site !== 'akademija' || !/^[1-9]\d{0,3}$/.test(list))
+    return new Response('Not found', { status: 404 });
 
   const origin = siteOrigin('akademija');
   const credential = statusListCredential({

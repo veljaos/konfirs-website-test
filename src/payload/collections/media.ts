@@ -1,3 +1,4 @@
+import { CLOSED_HEADER, indexable } from '@/lib/seo/indexable';
 import type { CollectionConfig } from 'payload';
 import { anyone, editorOrAdmin } from '../access';
 import { MEDIA_DIR } from '../upload-dirs';
@@ -9,6 +10,11 @@ export const Media: CollectionConfig = {
   admin: { group: 'Sadržaj', useAsTitle: 'alt' },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: editorOrAdmin },
   upload: {
+    // Pictures come from under /api, where the proxy does not stand.
+    modifyResponseHeaders: ({ headers }) => {
+      if (!indexable()) headers.set(...CLOSED_HEADER);
+      return headers;
+    },
     staticDir: MEDIA_DIR,
     focalPoint: true,
     mimeTypes: ['image/*'],

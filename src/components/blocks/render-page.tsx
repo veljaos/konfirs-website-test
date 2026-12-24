@@ -1,22 +1,66 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect, redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { PageTitle } from '@/components/sections/page-title';
 import { Section } from '@/components/sections/section';
 import { RenderBlocks } from './render-blocks';
-import { redirectFor } from '@/lib/redirects';
+import { movedOrNotFound } from '@/lib/redirects';
 import { applyScript } from '@/lib/i18n/script';
-import { keepToLanguage } from '@/lib/i18n/available';
+import { keepToLanguage, localePaths } from '@/lib/i18n/available';
 import { isLocale, type Locale } from '@/lib/i18n/locales';
-import { pageBySlug, siteSettings, whatsApp } from '@/lib/payload/queries';
+import { pageBySlug, whatsApp } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
-import { faqJsonLd, hostJsonLd } from '@/lib/seo/json-ld';
+import {
+  aboutJsonLd,
+  faqJsonLd,
+  firmJsonLd,
+  serviceJsonLd,
+  softwareJsonLd,
+  websiteJsonLd,
+  type JsonLd,
+} from '@/lib/seo/json-ld';
+import { firmData, firmWords } from '@/lib/seo/firm';
+import { memberships } from '@/lib/memberships';
+import { byName } from '@/lib/people';
+import { Beside } from '@/components/content/related-pages';
+import { Trail } from '@/components/content/trail';
 import { isSiteKey, siteConfig, type SiteKey } from '@/lib/site';
-import { pageMetadata } from '@/lib/seo/metadata';
+import { languageTag, pageMetadata, pageUrl } from '@/lib/seo/metadata';
 import { demoPageRedirects, enquiryPath } from '@/lib/liro';
 import { getTranslations } from 'next-intl/server';
 import { draftMode } from 'next/headers';
 import { publicRows } from '@/lib/blocks/placeholders';
+
+/** The pages that offer a service somebody can ask for. */
+const SERVICE_PAGES: Partial<Record<SiteKey, string[]>> = {
+  www: [
+    '/racunovodstvo',
+    '/racunovodstvo-za-it',
+    '/za-preduzetnike',
+    '/administracija',
+    '/osnivanje-firme',
+    '/prelazak',
+    '/predaja-kancelarije',
+    '/konsalting',
+    '/konsalting/dijagnostika',
+    '/konsalting/jedno-pitanje',
+    '/likvidacija',
+  ],
+  intelligence: ['/finansijski-direktor', '/jedno-pitanje'],
+  insights: ['/probni-izvestaj'],
+};
+
+const rowsHero = (page: unknown): unknown =>
+  (page as { blocks?: Record<string, unknown>[] }).blocks?.find(
+    (one) => typeof one.lead === 'string' && one.lead,
+  )?.lead;
+
+/** The rows of a list inside the first section of one kind. */
+function rowsOf(page: unknown, blockType: string, list: string): Record<string, unknown>[] {
+  const blocks = (page as { blocks?: Record<string, unknown>[] }).blocks ?? [];
+  const rows = blocks.find((one) => one.blockType === blockType)?.[list];
+  return Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [];
+}
 
 const PRIVACY_SLUG = 'pravno/obrada-podataka-o-licnosti';
 
@@ -54,9 +98,7 @@ export async function renderPage({
     // method-preserving twin of 301) is what Next issues, and for a page
     // somebody opens it is read the same way by a browser and by a search
     // engine.
-    const moved = await redirectFor(site, `/${slug}`);
-    if (moved) permanentRedirect(moved);
-    notFound();
+    return movedOrNotFound(site, locale, `/${slug}`);
   }
 
   await keepToLanguage(site, locale, slug && slug !== 'pocetna' ? `/${slug}` : '/');
@@ -81,10 +123,6 @@ export async function renderPage({
     preview,
   );
 
-  const settings = (await siteSettings(site, locale)) as {
-    contact?: { email?: string } | null;
-  } | null;
-  const config = siteConfig(site);
   const blurb = await getTranslations({ locale, namespace: 'siteBlurb' });
 
   const legal = await getTranslations({ locale, namespace: 'legal' });
@@ -101,21 +139,62 @@ export async function renderPage({
     blocks.some((block) => block.blockType === 'heroBand') ||
     blocks[0]?.blockType === 'reportExample';
 
+  const path = isHome ? '/' : `/${slug}`;
+  const title = String(page.title ?? '');
+  const url = pageUrl(path, site, locale, script);
+  // Its Serbian address: what kind of page it is does not change with the
+  // language it is read in.
+  const serbian = (await localePaths(site, locale, path)).sr ?? path;
+
+  /** What this page is, for a search engine: the firm, a service, the people. */
+  const aboutThePage = async (): Promise<JsonLd[]> => {
+    const about = String(
+      (page.seo as { description?: string } | null | undefined)?.description ?? blurb(site),
+    );
+    const firm = async () =>
+      firmData(applyScript((await firmWords(locale)) ?? blurb('www'), locale, script));
+    if (isHome) {
+      return [
+        websiteJsonLd(site, { description: blurb(site) }),
+        firmJsonLd(await firm()),
+        ...(site === 'liro' ? [softwareJsonLd({ description: about, url })] : []),
+        ...(site === 'insights' || site === 'intelligence'
+          ? [serviceJsonLd({ name: siteConfig(site).name, description: about, url })]
+          : []),
+      ];
+    }
+    if (site === 'www' && serbian === '/kontakt') return [firmJsonLd(await firm())];
+    if (site === 'www' && serbian === '/o-nama') {
+      const numbers = await memberships();
+      // The keys come from the page as it is stored, the words as it is read.
+      const stored = rowsOf(document, 'teamSection', 'people');
+      const people = rowsOf(page, 'teamSection', 'people').map((one, index) => ({
+        name: String(stored[index]?.name ?? one.name),
+        shown: String(one.name),
+        title: one.role ? String(one.role) : null,
+        number: numbers.get(byName(String(stored[index]?.name ?? one.name))) ?? null,
+      }));
+      return [
+        firmJsonLd(await firm()),
+        aboutJsonLd({
+          name: title,
+          description: about,
+          url,
+          inLanguage: languageTag(locale, script),
+          people,
+        }),
+      ];
+    }
+    return SERVICE_PAGES[site]?.includes(serbian)
+      ? [serviceJsonLd({ name: title, description: about, url })]
+      : [];
+  };
+
   return (
     <>
-      <JsonLdScript
-        data={[
-          ...(isHome
-            ? hostJsonLd(site, {
-                contactEmail: settings?.contact?.email ?? 'office@konfirs.com',
-                name: config.name,
-                description: blurb(site),
-              })
-            : []),
-          faqJsonLd(faqItems),
-        ]}
-      />
-      {ownsTitle ? null : <PageTitle title={String(page.title ?? '')} />}
+      <JsonLdScript data={[...(await aboutThePage()), faqJsonLd(faqItems)]} />
+      <Trail site={site} locale={locale} path={path} title={title} />
+      {ownsTitle ? null : <PageTitle title={title} />}
       <RenderBlocks blocks={blocks} context={{ site, locale, query }} />
       {/* The privacy page says what WhatsApp gets, on the day it is offered. */}
       {slug === PRIVACY_SLUG && (await whatsApp()) ? (
@@ -126,6 +205,9 @@ export async function renderPage({
           </div>
         </Section>
       ) : null}
+      {isHome ? null : (
+        <Beside row={page as Record<string, unknown>} site={site} locale={locale} path={serbian} />
+      )}
     </>
   );
 }
@@ -148,6 +230,8 @@ export async function generatePageMetadata({
     locale: locale as Locale,
     path: here,
     title: String(document.title ?? ''),
+    // Its own first sentence rather than one line said of the whole site.
+    description: String(rowsHero(document) ?? '') || null,
     seo: document.seo as Record<string, unknown> | undefined,
   });
 }

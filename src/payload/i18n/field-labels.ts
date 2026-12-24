@@ -18,6 +18,12 @@ import type { CollectionConfig, Field, GlobalConfig } from 'payload';
  */
 
 export const FIELD_LABELS: Record<string, string> = {
+  advice: 'Pre objave',
+  bingCode: 'Kod za Bing Webmaster Tools',
+  googleCode: 'Kod za Google Search Console',
+  indexNow: 'Javi pretraživačima čim se nešto objavi',
+  indexNowKey: 'Ključ za javljanje',
+  routeWords: 'Naslovi za Google na stranama bez svog zapisa',
   // Who and what, everywhere
   name: 'Ime',
   title: 'Naslov',

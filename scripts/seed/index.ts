@@ -10,6 +10,7 @@ import { seedCommerce } from './commerce';
 import { linkEmploymentDocuments, seedContent } from './content';
 import { collectRefs } from './refs';
 import { seedPages } from './pages';
+import { seedSearchWords } from './search-words';
 import { seedEnglish } from './english';
 import { seedEnglishChrome } from './chrome-en';
 import { seedSettings } from './settings';
@@ -125,6 +126,8 @@ async function main(): Promise<void> {
   await seedPages(payload, refs);
   await linkEmploymentDocuments(payload);
   console.log('  pages, for all five hosts');
+
+  console.log(`  titles for Google, ${String(await seedSearchWords(payload))} pages`);
 
   // After every Serbian text there is: the English is made from it.
   const english = await seedEnglish(payload);

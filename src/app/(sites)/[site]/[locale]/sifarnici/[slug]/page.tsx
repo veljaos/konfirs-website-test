@@ -15,6 +15,8 @@ import { docBySlug } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey, siteOrigin } from '@/lib/site';
 import { Related } from '@/components/content/related-pages';
 
@@ -41,7 +43,7 @@ export default async function CodeListPage({
   requireRoute(site, 'sifarnici');
 
   const found = await docBySlug('code-lists', slug, locale, site);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(site, locale, `/sifarnici/${slug}`);
 
   const { script } = await requestContext();
   const row = applyScript(found, locale, script) as Record<string, unknown>;
@@ -68,12 +70,8 @@ export default async function CodeListPage({
 
   return (
     <>
+      <Trail site={site} locale={locale} path={`/sifarnici/${slug}`} title={name} />
       <Section spacing="tight">
-        <p className="text-small mb-3">
-          <a href={localePath('/sifarnici', locale)} className="text-accent-text">
-            {t('backToIndex')}
-          </a>
-        </p>
         <SectionHeading
           heading={name}
           intro={typeof row.intro === 'string' ? row.intro : null}

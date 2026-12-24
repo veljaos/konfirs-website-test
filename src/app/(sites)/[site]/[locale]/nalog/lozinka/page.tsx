@@ -6,7 +6,11 @@ import { getTranslations } from 'next-intl/server';
 import { ForgotForm } from '@/components/auth/forgot-form';
 import { ResetForm } from '@/components/auth/reset-form';
 import { currentViewer } from '@/lib/auth/viewer';
+import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
+import { serves } from '@/lib/routes';
+import { pageMetadata } from '@/lib/seo/metadata';
+import { isSiteKey } from '@/lib/site';
 import { accountContext } from '../_lib';
 
 export const dynamic = 'force-dynamic';
@@ -63,4 +67,16 @@ export default async function PasswordPage({
   );
 }
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ site: string; locale: string }>;
+}): Promise<Metadata> {
+  const { site, locale } = await params;
+  if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'nalog')) return {};
+  const t = await getTranslations({ locale, namespace: 'auth' });
+  return {
+    ...(await pageMetadata({ site, locale, path: '/nalog/lozinka', title: t('forgotTitle') })),
+    robots: { index: false, follow: false },
+  };
+}

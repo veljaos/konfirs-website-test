@@ -13,6 +13,7 @@ import {
   SITE_HEADER,
   normaliseScript,
 } from '@/lib/i18n/script';
+import { CLOSED_HEADER, indexable } from '@/lib/seo/indexable';
 import { serbianOnly } from '@/lib/i18n/serbian-only';
 import { retiredTo } from '@/lib/retired-paths';
 import { REDIRECT_HOSTS, siteFromHost } from '@/lib/site';
@@ -33,22 +34,48 @@ import { REDIRECT_HOSTS, siteFromHost } from '@/lib/site';
  * the route tree. The host never appears in a URL a reader sees.
  */
 
-const PASS_THROUGH = [
-  '/_next',
-  '/admin',
-  '/api',
-  '/favicon.ico',
-  '/robots.txt',
-  '/sitemap.xml',
-  '/_vercel',
-];
+const PASS_THROUGH = ['/_next', '/admin', '/api', '/robots.txt', '/sitemap.xml', '/_vercel'];
 
+/**
+ * Every answer of every host says noindex until the site is opened, pages and
+ * files alike. It is said here, once, and not in robots.txt: a crawler that
+ * is kept out never reads the header, and an address it knows from somebody's
+ * link can then still turn up in results.
+ */
 export default function proxy(request: NextRequest): NextResponse {
+  const response = route(request);
+  if (!indexable()) response.headers.set(...CLOSED_HEADER);
+  return response;
+}
+
+/** The file IndexNow asks for, to see that the host is ours: `/<key>.txt`. */
+const INDEX_NOW_FILE = /^\/([0-9a-f]{32})\.txt$/;
+
+/** What browsers, phones and search engines ask for by name. */
+const HOST_FILES = new Set([
+  '/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/manifest.webmanifest',
+]);
+
+function route(request: NextRequest): NextResponse {
   const { nextUrl } = request;
   const pathname = nextUrl.pathname;
 
   if (PASS_THROUGH.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
     return NextResponse.next();
+  }
+
+  const keyFile = INDEX_NOW_FILE.exec(pathname);
+  if (keyFile) {
+    return NextResponse.rewrite(new URL(`/api/indexnow/${String(keyFile[1])}`, nextUrl));
+  }
+
+  // The same address on every host, and each host its own picture.
+  if (HOST_FILES.has(pathname)) {
+    const own = siteFromHost(request.headers.get('host'));
+    return NextResponse.rewrite(new URL(`/brand/icons/${own}${pathname}`, nextUrl));
   }
 
   /*
@@ -136,5 +163,5 @@ export default function proxy(request: NextRequest): NextResponse {
  * is an ordinary page, and must reach the rewrite.
  */
 export const config = {
-  matcher: ['/((?!_next/|admin(?:/|$)|api(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)'],
+  matcher: ['/((?!_next/|admin(?:/|$)|api(?:/|$)).*)'],
 };

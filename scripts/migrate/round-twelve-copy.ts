@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import { seedSearchWords } from '../seed/search-words';
 import { seedEnglish } from '../seed/english';
 import { LEAVE_FITS } from '../seed/employment-documents';
 import { PLACEHOLDER_MARK } from '../../src/lib/blocks/placeholders';
@@ -19,6 +20,8 @@ export async function roundTwelveCopy(payload: Payload): Promise<void> {
   await sampleStudies(payload);
   await leaveForm(payload);
   await applyCorrections(payload, rows, corrections, 'round-twelve-copy');
+
+  console.log(`  naslovi za Google: ${String(await seedSearchWords(payload))} strana`);
 
   // After the Serbian is right: the English is made from it.
   const english = await seedEnglish(payload);

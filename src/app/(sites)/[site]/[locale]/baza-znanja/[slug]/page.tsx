@@ -9,7 +9,6 @@ import { Prose } from '@/components/content/prose';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { JsonLdScript } from '@/components/seo/json-ld';
 import { accessVerdict } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
 import { publicRichText, publicText } from '@/lib/blocks/placeholders';
@@ -20,9 +19,12 @@ import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listByCollection, previewing } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
-import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { requireRoute, serves } from '@/lib/routes';
+import { changedAt } from '@/lib/seo/changed';
+import { yearOf } from '@/lib/seo/words';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { Related } from '@/components/content/related-pages';
 
@@ -47,7 +49,7 @@ export default async function KnowledgeBaseEntry({
   const { script } = await requestContext();
 
   const found = await docBySlug('knowledgeBase', slug, locale, site);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(site, locale, `/baza-znanja/${slug}`);
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const viewer = await currentViewer();
@@ -94,15 +96,11 @@ export default async function KnowledgeBaseEntry({
 
   return (
     <>
-      <JsonLdScript
-        data={breadcrumbJsonLd(
-          [
-            { label: t('title'), path: '/baza-znanja' },
-            { label: String(row.title ?? ''), path: `/baza-znanja/${slug}` },
-          ],
-          site,
-          locale,
-        )}
+      <Trail
+        site={site}
+        locale={locale}
+        path={`/baza-znanja/${slug}`}
+        title={String(row.title ?? '')}
       />
 
       <Section spacing="tight">
@@ -240,5 +238,8 @@ export async function generateMetadata({
     description: typeof row.summary === 'string' ? row.summary : null,
     type: 'article',
     publishedAt: typeof row.date === 'string' ? row.date : null,
+    updatedAt: changedAt(row),
+    year: yearOf(row),
+    seo: row.seo as Record<string, unknown> | undefined,
   });
 }

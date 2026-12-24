@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Calculator, FileText } from 'lucide-react';
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical';
@@ -26,13 +25,18 @@ import { payloadClient } from '@/lib/payload/client';
 import { publicRichText } from '@/lib/blocks/placeholders';
 import { docBySlug, listPosts, postBySlug, previewing } from '@/lib/payload/queries';
 import { needsTableOfContents, readingMinutes } from '@/lib/reading-time';
-import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/json-ld';
+import { articleJsonLd, faqJsonLd, type PersonLike } from '@/lib/seo/json-ld';
 import { serves } from '@/lib/routes';
-import { pageMetadata } from '@/lib/seo/metadata';
-import { absoluteUrl } from '@/lib/i18n/paths';
-import { isSiteKey, type SiteKey } from '@/lib/site';
+import { languageTag, pageMetadata, pageUrl, shareImage } from '@/lib/seo/metadata';
+import { changedAt } from '@/lib/seo/changed';
+import { yearOf } from '@/lib/seo/words';
+import { calendarDay } from '@/lib/time/day';
+import { servicePage } from '@/lib/links/neighbours';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
+import { isSiteKey, siteOrigin, type SiteKey } from '@/lib/site';
 import { blogContext, toCards } from '../_lib';
-import { RelatedPages } from '@/components/content/related-pages';
+import { Related } from '@/components/content/related-pages';
 import { chosenRelated } from '@/lib/search/related';
 
 export const revalidate = 300;
@@ -77,6 +81,12 @@ export default async function PostOrCategory({
 
     return (
       <>
+        <Trail
+          site={key}
+          locale={loc}
+          path={`/blog/${slug}`}
+          title={index('categoryTitle', { name: String(topic.name ?? '') })}
+        />
         <Section spacing="tight">
           <SectionHeading
             heading={index('categoryTitle', { name: String(topic.name ?? '') })}
@@ -99,10 +109,11 @@ export default async function PostOrCategory({
   }
 
   const found = await postBySlug(key, slug, loc);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(key, loc, `/blog/${slug}`);
 
   const post = applyScript(found, loc, script) as Row;
-  const picked = chosenRelated(post as unknown as Record<string, unknown>, key);
+  const picked = chosenRelated(post as unknown as Record<string, unknown>, key).length > 0;
+  const subject = `${String(post.title ?? '')} ${String(post.excerpt ?? '')}`;
   const t = await getTranslations('blog');
   const cta = await getTranslations('postCta');
   const common = await getTranslations('common');
@@ -136,8 +147,9 @@ export default async function PostOrCategory({
   // documents it links to, read out of its own text.
   const mentions = await mentionedIn(await payloadClient(), body, { site: key, locale: loc });
 
-  const [related, seriesPosts] = await Promise.all([
+  const [related, service, seriesPosts] = await Promise.all([
     relatedPosts(post, key, loc, script),
+    servicePage({ site: key, locale: loc, text: subject }),
     series?.id
       ? listPosts({ site: key, locale: loc, seriesId: series.id as string | number, limit: 50 })
       : null,
@@ -149,40 +161,52 @@ export default async function PostOrCategory({
   const next = position >= 0 && position < order.length - 1 ? order[position + 1] : undefined;
 
   const path = `/blog/${slug}`;
-  const url = absoluteUrl(path, key, loc);
+  const url = pageUrl(path, key, loc, script);
+  const changed = changedAt(found);
+  // Said only when it is news: a post corrected on the day it came out has
+  // one date.
+  const updated =
+    changed && calendarDay(changed) > calendarDay(String(post.publishedAt ?? changed))
+      ? changed
+      : null;
 
   return (
     <>
       <JsonLdScript
         data={[
           articleJsonLd({
+            site: key,
             title: String(post.title ?? ''),
             description: typeof post.excerpt === 'string' ? post.excerpt : null,
             url,
-            publishedAt: isoDate(String(post.publishedAt ?? '')) || null,
-            updatedAt: isoDate(String(post.updatedAt ?? '')) || null,
-            authorName: author?.name ?? null,
-            reviewerName: reviewer?.name ?? null,
-            imageUrl: cover?.url ? String(cover.url) : null,
+            inLanguage: languageTag(loc, script),
+            publishedAt: iso(post.publishedAt),
+            updatedAt: iso(changed),
+            author: signs(found.author, author),
+            reviewer: signs(found.reviewer, reviewer),
+            section: categoryRow ? String(categoryRow.name ?? '') : null,
+            image: cover?.url
+              ? `${siteOrigin(key)}${String(cover.url)}`
+              : shareImage(key, String(post.title ?? ''), author?.name),
           }),
           faqJsonLd(faq),
-          breadcrumbJsonLd(
-            [
-              { label: index('title'), path: '/blog' },
-              ...(categoryRow
-                ? [
-                    {
-                      label: String(categoryRow.name ?? ''),
-                      path: `/blog/${String(categoryRow.slug ?? '')}`,
-                    },
-                  ]
-                : []),
-              { label: String(post.title ?? ''), path },
-            ],
-            key,
-            loc,
-          ),
         ]}
+      />
+      <Trail
+        site={key}
+        locale={loc}
+        path={path}
+        title={String(post.title ?? '')}
+        between={
+          categoryRow
+            ? [
+                {
+                  label: String(categoryRow.name ?? ''),
+                  path: `/blog/${String(categoryRow.slug ?? '')}`,
+                },
+              ]
+            : []
+        }
       />
 
       <Section spacing="tight">
@@ -200,6 +224,11 @@ export default async function PostOrCategory({
               {post.publishedAt ? (
                 <time dateTime={isoDate(String(post.publishedAt))}>
                   {t('publishedOn', { date: formatDate(String(post.publishedAt), loc) })}
+                </time>
+              ) : null}
+              {updated ? (
+                <time dateTime={isoDate(updated)}>
+                  {t('updatedOn', { date: formatDate(updated, loc) })}
                 </time>
               ) : null}
               {minutes ? <span>{t('readingTime', { minutes })}</span> : null}
@@ -348,15 +377,51 @@ export default async function PostOrCategory({
        * one post is one list too many. With nothing chosen, the automatic
        * one stays, which is the series and the category.
        */}
-      {picked.length ? (
-        <RelatedPages items={picked} site={key} locale={loc} />
-      ) : related.length ? (
-        <PostList heading={t('related')} posts={related} locale={loc} labels={labels} />
-      ) : null}
+      {picked || related.length < 2 ? (
+        <Related
+          row={post as unknown as Record<string, unknown>}
+          site={key}
+          locale={loc}
+          path={path}
+          text={subject}
+        />
+      ) : (
+        <>
+          <PostList heading={t('related')} posts={related} locale={loc} labels={labels} />
+          {service ? (
+            <Section spacing="tight">
+              <p className="text-ink-body">
+                {t('service')}:{' '}
+                <a
+                  href={localePath(service.path, loc)}
+                  className="text-accent-text underline underline-offset-4"
+                >
+                  {applyScript(service.title, loc, script)}
+                </a>
+              </p>
+            </Section>
+          ) : null}
+        </>
+      )}
 
       {isPostCtaKind(post.cta) ? <PostCta kind={post.cta} site={key} locale={loc} t={cta} /> : null}
     </>
   );
+}
+
+const iso = (value: unknown): string | null =>
+  typeof value === 'string' && value ? new Date(value).toISOString() : null;
+
+/** Who signed, for the search engines: known by the Latin name, shown as it is on the page. */
+function signs(row: unknown, shown: AuthorLike | null): PersonLike | null {
+  const name = asRow(row)?.name;
+  if (!shown || typeof name !== 'string') return null;
+  return {
+    name,
+    shown: shown.name,
+    title: shown.title ?? null,
+    number: shown.licenses?.find((one) => one.number)?.number ?? null,
+  };
 }
 
 function asRow(value: unknown): Row | null {
@@ -437,6 +502,7 @@ export async function generateMetadata({
       path: `/blog/${slug}`,
       title: index('categoryTitle', { name: String(category.name ?? '') }),
       description: typeof category.description === 'string' ? category.description : null,
+      seo: category.seo as Record<string, unknown> | undefined,
     });
   }
 
@@ -453,7 +519,9 @@ export async function generateMetadata({
     seo: post.seo as Record<string, unknown> | undefined,
     imageUrl: cover?.url ? String(cover.url) : null,
     type: 'article',
-    publishedAt: typeof post.publishedAt === 'string' ? post.publishedAt : null,
-    updatedAt: typeof post.updatedAt === 'string' ? post.updatedAt : null,
+    publishedAt: iso(post.publishedAt),
+    updatedAt: iso(changedAt(post)),
+    year: yearOf(post),
+    author: String(asRow(post.author)?.name ?? '') || null,
   });
 }

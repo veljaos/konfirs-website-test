@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { PostList } from '@/components/sections/post-list';
 import { Section, SectionHeading } from '@/components/sections/section';
@@ -8,6 +7,8 @@ import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listPosts } from '@/lib/payload/queries';
 import { serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { blogContext, toCards } from '../../_lib';
 
@@ -26,7 +27,7 @@ export default async function SeriesPage({
   const { locale: loc, script, site: key, index, labels } = await blogContext(site, locale);
 
   const found = await docBySlug('series', slug, loc, key);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(key, loc, `/blog/serija/${slug}`);
 
   const series = applyScript(found, loc, script) as Record<string, unknown>;
   const posts = await listPosts({ site: key, locale: loc, seriesId: found.id, limit: 50 });
@@ -34,6 +35,12 @@ export default async function SeriesPage({
 
   return (
     <>
+      <Trail
+        site={key}
+        locale={loc}
+        path={`/blog/serija/${slug}`}
+        title={index('seriesTitle', { name: String(series.name ?? '') })}
+      />
       <Section spacing="tight">
         <SectionHeading
           heading={index('seriesTitle', { name: String(series.name ?? '') })}
@@ -72,5 +79,7 @@ export async function generateMetadata({
     locale,
     path: `/blog/serija/${slug}`,
     title: index('seriesTitle', { name: String(series.name ?? '') }),
+    description: typeof series.description === 'string' ? series.description : null,
+    seo: series.seo as Record<string, unknown> | undefined,
   });
 }

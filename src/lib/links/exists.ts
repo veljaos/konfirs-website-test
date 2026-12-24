@@ -8,6 +8,8 @@ import { bare } from './address';
 export { bare };
 import { retiredTo } from '@/lib/retired-paths';
 import { CODE_ROUTES, isCodeRendered, serves, type CodeRoute } from '@/lib/routes';
+import { redirectRows } from '@/lib/redirects';
+import { follow } from '@/lib/seo/moves';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 
 /**
@@ -51,6 +53,12 @@ export const pathsOn = cache(
       if (here === undefined) continue;
       for (const path of Object.values(paths)) if (!out.has(path)) out.set(path, here);
       out.set(here, here);
+    }
+    // An address that has moved still leads to its page, and straight to it.
+    for (const row of await redirectRows(site)) {
+      const end = follow([row], row.from)?.to;
+      const here = end === undefined ? undefined : out.get(bare(end));
+      if (here !== undefined && !out.has(bare(row.from))) out.set(bare(row.from), here);
     }
     return out;
   },

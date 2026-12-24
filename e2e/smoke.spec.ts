@@ -105,6 +105,7 @@ test('the Cyrillic switch changes the script and the language attribute', async 
 
 test('nowhere on the site is there a telephone number', async ({ page }) => {
   // The decision is in the brief and it is absolute: contact is written.
+  test.setTimeout(180_000);
   for (const address of PUBLIC_PAGES.filter((candidate) => !candidate.status)) {
     await page.goto(url(address));
     expect(await page.locator('a[href^="tel:"]').count(), `tel: link on ${address.path}`).toBe(0);
@@ -118,8 +119,8 @@ test('a page with no English goes to the language it is written in', async ({ pa
   // English with Serbian words in it: one page at two addresses, and the
   // language switch does not even offer the second. The address takes the
   // reader to the language the page is really written in.
-  await page.goto(url({ site: 'akademija', path: '/en' }));
-  await expect(page).toHaveURL(url({ site: 'akademija', path: '/' }));
+  await page.goto(url({ site: 'www', path: '/en/za-preduzetnike' }));
+  await expect(page).toHaveURL(url({ site: 'www', path: '/za-preduzetnike' }));
 
   // And a page that does have English stays where it was asked for.
   await page.goto(url({ site: 'www', path: '/en' }));

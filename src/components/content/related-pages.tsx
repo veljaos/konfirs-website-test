@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { payloadClient } from '@/lib/payload/client';
-import { relatedFor } from '@/lib/search/related';
+import { applyScript } from '@/lib/i18n/script';
+import { requestContext } from '@/lib/request-context';
+import { placedBeside } from '@/lib/links/neighbours';
+import { chosenRelated, relatedFor } from '@/lib/search/related';
 import { localePath, absoluteUrl } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import type { RelatedPage } from '@/lib/search/related';
@@ -27,6 +30,7 @@ export async function RelatedPages({
 }) {
   if (!items.length) return null;
   const t = await getTranslations('search');
+  const { script } = await requestContext();
 
   return (
     <section className="border-border mt-12 border-t pt-6 first:mt-0">
@@ -42,7 +46,7 @@ export async function RelatedPages({
               }
               className="text-accent-text underline underline-offset-4"
             >
-              {one.title}
+              {applyScript(one.title, locale, script)}
             </Link>
           </li>
         ))}
@@ -76,6 +80,29 @@ export async function Related({
   const items = await relatedFor(payload, row, { site, locale, path, text });
   if (!items.length) return null;
   // It stands after the last band of the page, so it brings a band with it.
+  return (
+    <Section spacing="tight">
+      <RelatedPages items={items} site={site} locale={locale} />
+    </Section>
+  );
+}
+
+/** "Povezano" on a page that belongs to no list: what an editor chose, or what we put beside it. */
+export async function Beside({
+  row = {},
+  site,
+  locale,
+  path,
+}: {
+  row?: Record<string, unknown>;
+  site: SiteKey;
+  locale: Locale;
+  /** Its Serbian address, whichever language it is read in. */
+  path: string;
+}) {
+  const chosen = chosenRelated(row, site);
+  const items = chosen.length ? chosen : await placedBeside(site, locale, path);
+  if (!items.length) return null;
   return (
     <Section spacing="tight">
       <RelatedPages items={items} site={site} locale={locale} />

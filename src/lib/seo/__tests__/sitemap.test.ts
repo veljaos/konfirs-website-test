@@ -161,7 +161,10 @@ describe('the XML', () => {
 
     expect(xml).toContain(`<loc>${WWW}/blog/nesto</loc>`);
     expect(xml).toContain('<lastmod>2027-01-15</lastmod>');
-    expect(xml).toContain(`hreflang="sr" href="${WWW}/blog/nesto"`);
+    expect(xml).toContain(`hreflang="sr-Latn-RS" href="${WWW}/blog/nesto"`);
+    expect(xml).toContain(`<loc>${WWW}/blog/nesto?pismo=cir</loc>`);
+    expect(xml).toContain(`hreflang="sr-Cyrl-RS" href="${WWW}/blog/nesto?pismo=cir"`);
+    expect(xml).toContain(`<loc>${WWW}/en/blog/nesto</loc>`);
     expect(xml).toContain(`hreflang="en" href="${WWW}/en/blog/nesto"`);
   });
 

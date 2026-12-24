@@ -27,6 +27,7 @@ import { applyScript } from '@/lib/i18n/script';
 import { payloadClient } from '@/lib/payload/client';
 import { forReader, requestContext } from '@/lib/request-context';
 import { requireRoute } from '@/lib/routes';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
 import { currentInstant } from '@/lib/time/day';
 
@@ -303,9 +304,12 @@ export async function generateMetadata({
   // A lesson is behind an enrolment, so it is not indexed; a preview lesson
   // is, because it is the one page that shows what a lesson is like.
   const preview = lesson.preview === true;
-  return {
-    title: String(lesson.title ?? ''),
-    description: typeof lesson.summary === 'string' ? lesson.summary : undefined,
-    robots: preview ? undefined : { index: false, follow: false },
-  };
+  return pageMetadata({
+    site,
+    locale,
+    path: `/kursevi/${slug}/${lekcija}`,
+    title: `${String(lesson.title ?? '')}, ${String(course.title ?? '')}`,
+    description: typeof lesson.summary === 'string' ? lesson.summary : null,
+    seo: { noindex: !preview },
+  });
 }

@@ -11,13 +11,16 @@ import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { docBySlug } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
-import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
+import { termJsonLd } from '@/lib/seo/json-ld';
 import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute, serves } from '@/lib/routes';
-import { pageMetadata } from '@/lib/seo/metadata';
+import { pageMetadata, pageUrl } from '@/lib/seo/metadata';
+import { Trail } from '@/components/content/trail';
+import { payloadClient } from '@/lib/payload/client';
+import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { RelatedPages } from '@/components/content/related-pages';
-import { chosenRelated } from '@/lib/search/related';
+import { relatedFor } from '@/lib/search/related';
 
 export const revalidate = 3600;
 
@@ -37,7 +40,7 @@ export default async function GlossaryTerm({
   const { script } = await requestContext();
 
   const found = await docBySlug('glossary', term, locale, site);
-  if (!found) notFound();
+  if (!found) return movedOrNotFound(site, locale, `/recnik/${term}`);
 
   const row = applyScript(found, locale, script) as Record<string, unknown>;
   const t = await getTranslations('glossary');
@@ -81,33 +84,27 @@ export default async function GlossaryTerm({
 
   const definition = String(row.definition ?? '').trim();
   const legalBasis = String(row.legalBasis ?? '').trim();
-  const picked = chosenRelated(row, site);
+  const near = await relatedFor(await payloadClient(), row, {
+    site,
+    locale,
+    path: `/recnik/${term}`,
+    text: `${String(row.term ?? '')} ${String(row.oneLiner ?? '')}`,
+  });
   const validFrom = typeof row.validFrom === 'string' ? row.validFrom : null;
+
+  const url = pageUrl(`/recnik/${term}`, site, locale, script);
 
   return (
     <>
       <JsonLdScript
-        data={[
-          {
-            '@context': 'https://schema.org',
-            '@type': 'DefinedTerm',
-            name,
-            description: String(row.oneLiner ?? ''),
-            inDefinedTermSet: {
-              '@type': 'DefinedTermSet',
-              name: t('title'),
-            },
-          },
-          breadcrumbJsonLd(
-            [
-              { label: t('title'), path: '/recnik' },
-              { label: name, path: `/recnik/${term}` },
-            ],
-            site,
-            locale,
-          ),
-        ]}
+        data={termJsonLd({
+          name,
+          description: String(row.oneLiner ?? ''),
+          url,
+          set: { name: t('title'), url: pageUrl('/recnik', site, locale, script) },
+        })}
       />
+      <Trail site={site} locale={locale} path={`/recnik/${term}`} title={name} />
 
       <Section spacing="tight">
         <div className="mx-auto w-full max-w-[72ch]">
@@ -244,7 +241,7 @@ export default async function GlossaryTerm({
             </section>
           ) : null}
 
-          {picked.length ? <RelatedPages items={picked} site={site} locale={locale} /> : null}
+          {near.length ? <RelatedPages items={near} site={site} locale={locale} /> : null}
 
           <p className="mt-10">
             <a

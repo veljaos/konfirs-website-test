@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { LOCALE_META } from '@/lib/i18n/locales';
 import { requestContext } from '@/lib/request-context';
+import { verificationCodes } from '@/lib/seo/firm';
 import { siteConfig } from '@/lib/site';
 import '@/styles/globals.css';
 
@@ -29,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // chrome around the tab is.
     icons: {
       icon: [
+        { url: '/favicon.ico', sizes: '48x48' },
         {
           url:
             site === 'liro'
@@ -39,7 +41,10 @@ export async function generateMetadata(): Promise<Metadata> {
           type: 'image/svg+xml',
         },
       ],
+      apple: '/apple-touch-icon.png',
     },
+    manifest: '/manifest.webmanifest',
+    verification: await verificationCodes(),
     other: { 'x-locale': locale },
   };
 }

@@ -12,54 +12,7 @@
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "supportedTimezones".
  */
-export type SupportedTimezones =
-  | 'Pacific/Midway'
-  | 'Pacific/Niue'
-  | 'Pacific/Honolulu'
-  | 'Pacific/Rarotonga'
-  | 'America/Anchorage'
-  | 'Pacific/Gambier'
-  | 'America/Los_Angeles'
-  | 'America/Tijuana'
-  | 'America/Denver'
-  | 'America/Phoenix'
-  | 'America/Chicago'
-  | 'America/Guatemala'
-  | 'America/New_York'
-  | 'America/Bogota'
-  | 'America/Caracas'
-  | 'America/Santiago'
-  | 'America/Buenos_Aires'
-  | 'America/Sao_Paulo'
-  | 'Atlantic/South_Georgia'
-  | 'Atlantic/Azores'
-  | 'Atlantic/Cape_Verde'
-  | 'Europe/London'
-  | 'Europe/Berlin'
-  | 'Africa/Lagos'
-  | 'Europe/Athens'
-  | 'Africa/Cairo'
-  | 'Europe/Moscow'
-  | 'Asia/Riyadh'
-  | 'Asia/Dubai'
-  | 'Asia/Baku'
-  | 'Asia/Karachi'
-  | 'Asia/Tashkent'
-  | 'Asia/Calcutta'
-  | 'Asia/Dhaka'
-  | 'Asia/Almaty'
-  | 'Asia/Jakarta'
-  | 'Asia/Bangkok'
-  | 'Asia/Shanghai'
-  | 'Asia/Singapore'
-  | 'Asia/Tokyo'
-  | 'Asia/Seoul'
-  | 'Australia/Brisbane'
-  | 'Australia/Sydney'
-  | 'Pacific/Guam'
-  | 'Pacific/Noumea'
-  | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+export type SupportedTimezones = 'Europe/Belgrade';
 
 export interface Config {
   auth: {
@@ -212,6 +165,7 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('sr' | 'en') | ('sr' | 'en')[];
   globals: {
+    searchEngines: SearchEngine;
     siteSettings: SiteSetting;
     calculatorParameters: CalculatorParameter;
     statutoryFigures: StatutoryFigure;
@@ -222,6 +176,7 @@ export interface Config {
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
+    searchEngines: SearchEnginesSelect<false> | SearchEnginesSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     calculatorParameters: CalculatorParametersSelect<false> | CalculatorParametersSelect<true>;
     statutoryFigures: StatutoryFiguresSelect<false> | StatutoryFiguresSelect<true>;
@@ -247,6 +202,8 @@ export interface Config {
       'search-retention': TaskSearchRetention;
       'program-waitlist': TaskProgramWaitlist;
       'video-encode': TaskVideoEncode;
+      'index-now': TaskIndexNow;
+      schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
         output: unknown;
@@ -1479,12 +1436,21 @@ export interface Page {
       )[]
     | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -1564,6 +1530,10 @@ export interface Page {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -1789,12 +1759,21 @@ export interface Calculator {
     | boolean
     | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -1874,6 +1853,10 @@ export interface Calculator {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -1977,16 +1960,25 @@ export interface Post {
       }[]
     | null;
   /**
-   * Datum u budućnosti drži tekst van spiskova do tog dana.
+   * Prazno, upisuje se kada tekst objavite. Datum u budućnosti drži objavljen tekst van spiskova, mape sajta i prijemnika vesti do tog dana.
    */
-  publishedAt: string;
+  publishedAt?: string | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -2066,6 +2058,10 @@ export interface Post {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2126,6 +2122,28 @@ export interface Category {
    */
   slug: string;
   description?: string | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -2158,6 +2176,28 @@ export interface Series {
    */
   slug: string;
   description?: string | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2294,6 +2334,28 @@ export interface KnowledgeBase {
           }
       )[]
     | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2521,6 +2583,28 @@ export interface Document {
           }
       )[]
     | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2583,12 +2667,21 @@ export interface CaseStudy {
     [k: string]: unknown;
   } | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -2668,6 +2761,10 @@ export interface CaseStudy {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2758,12 +2855,21 @@ export interface Glossary {
     [k: string]: unknown;
   } | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -2843,6 +2949,10 @@ export interface Glossary {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -2904,12 +3014,21 @@ export interface CodeList {
    */
   note?: string | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -2989,6 +3108,10 @@ export interface CodeList {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -3127,12 +3250,21 @@ export interface Course {
    */
   documentKind: 'none' | 'sertifikat';
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -3212,6 +3344,10 @@ export interface Course {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -4009,12 +4145,21 @@ export interface Industry {
     [k: string]: unknown;
   } | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -4094,6 +4239,10 @@ export interface Industry {
           }
       )[]
     | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -4162,12 +4311,21 @@ export interface Service {
     | null;
   proof?: (number | Testimonial)[] | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   /**
@@ -4396,6 +4554,28 @@ export interface Program {
           }
       )[]
     | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -4647,12 +4827,21 @@ export interface Event {
     [k: string]: unknown;
   } | null;
   /**
-   * Prazno, uzimaju se naslov i prvi pasus.
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
   seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
     title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
     description?: string | null;
     noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
     ogImage?: (number | null) | Media;
   };
   updatedAt: string;
@@ -5609,7 +5798,7 @@ export interface Holiday {
   createdAt: string;
 }
 /**
- * Stare adrese koje moraju da nastave da rade.
+ * Stare adrese koje moraju da nastave da rade. Kada objavljenoj strani ili tekstu promenite adresu, red se ovde upisuje sam.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
@@ -5625,7 +5814,11 @@ export interface Redirect {
    */
   from: string;
   to: string;
+  /**
+   * Trajno: pretraživač staru adresu zamenjuje novom.
+   */
   permanent?: boolean | null;
+  source?: ('typed' | 'moved') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -5898,7 +6091,9 @@ export interface PayloadJob {
           | 'pending-invoices'
           | 'search-retention'
           | 'program-waitlist'
-          | 'video-encode';
+          | 'video-encode'
+          | 'index-now'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -5943,6 +6138,8 @@ export interface PayloadJob {
         | 'search-retention'
         | 'program-waitlist'
         | 'video-encode'
+        | 'index-now'
+        | 'schedulePublish'
       )
     | null;
   queue?: string | null;
@@ -7043,6 +7240,7 @@ export interface PagesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
   updatedAt?: T;
@@ -7116,6 +7314,7 @@ export interface PostsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7129,6 +7328,15 @@ export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   description?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        noindex?: T;
+        ogImage?: T;
+      };
+  textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
   updatedAt?: T;
@@ -7143,6 +7351,15 @@ export interface SeriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   description?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        noindex?: T;
+        ogImage?: T;
+      };
+  textChangedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7185,6 +7402,15 @@ export interface ProgramsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        noindex?: T;
+        ogImage?: T;
+      };
+  textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
   updatedAt?: T;
@@ -7370,6 +7596,7 @@ export interface IndustriesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
   updatedAt?: T;
@@ -7428,6 +7655,7 @@ export interface GlossarySelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
   updatedAt?: T;
@@ -7476,6 +7704,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7571,6 +7800,15 @@ export interface DocumentsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        noindex?: T;
+        ogImage?: T;
+      };
+  textChangedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7620,6 +7858,15 @@ export interface KnowledgeBaseSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        noindex?: T;
+        ogImage?: T;
+      };
+  textChangedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7685,6 +7932,7 @@ export interface CalculatorsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
   updatedAt?: T;
@@ -7726,6 +7974,7 @@ export interface CodeListsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7914,6 +8163,7 @@ export interface CoursesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
   updatedAt?: T;
@@ -8883,6 +9133,7 @@ export interface RedirectsSelect<T extends boolean = true> {
   from?: T;
   to?: T;
   permanent?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -9066,6 +9317,42 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Podaci koji važe za svih pet sajtova. Naslov i opis jedne strane menjaju se na toj strani, u delu „Pretraživači”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchEngines".
+ */
+export interface SearchEngine {
+  id: number;
+  /**
+   * Zvanične strane firme na drugim mestima, na primer LinkedIn. Google po njima zna da je to ista firma. Prazan spisak ne šalje ništa.
+   */
+  profiles?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Samo ako domen nije potvrđen preko DNS zapisa. Može i cela oznaka koju Google ponudi.
+   */
+  googleCode?: string | null;
+  /**
+   * Isto pravilo kao za Google.
+   */
+  bingCode?: string | null;
+  /**
+   * Bing i još nekoliko pretraživača tada odmah dobiju adresu objavljene, izmenjene ili povučene strane. Google ovo ne koristi i čita mapu sajta. Uključite tek posle otvaranja sajta: dok je sajt zatvoren za pretraživače, ne šalje se ništa.
+   */
+  indexNow?: boolean | null;
+  /**
+   * Pravi se sam. Nije tajna: stoji i na sajtu.
+   */
+  indexNowKey?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
@@ -9134,6 +9421,17 @@ export interface SiteSetting {
             }[]
           | null;
         defaultOgImage?: (number | null) | Media;
+        /**
+         * Blog, kalendar rokova, šifarnici i slične strane. Umesto {godina} upisuje se godina na koju se strana odnosi.
+         */
+        routeWords?:
+          | {
+              path: string;
+              title?: string | null;
+              description?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         announcement?: {
           enabled?: boolean | null;
           text?: string | null;
@@ -9669,6 +9967,25 @@ export interface PayloadJobsStat {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "searchEngines_select".
+ */
+export interface SearchEnginesSelect<T extends boolean = true> {
+  profiles?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
+  googleCode?: T;
+  bingCode?: T;
+  indexNow?: T;
+  indexNowKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -9720,6 +10037,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               id?: T;
             };
         defaultOgImage?: T;
+        routeWords?:
+          | T
+          | {
+              path?: T;
+              title?: T;
+              description?: T;
+              id?: T;
+            };
         announcement?:
           | T
           | {
@@ -10077,6 +10402,84 @@ export interface TaskVideoEncode {
     done?: number | null;
     failed?: number | null;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskIndex-now".
+ */
+export interface TaskIndexNow {
+  input: {
+    site: string;
+    paths:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output: {
+    status?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'programs';
+          value: number | Program;
+        } | null)
+      | ({
+          relationTo: 'industries';
+          value: number | Industry;
+        } | null)
+      | ({
+          relationTo: 'glossary';
+          value: number | Glossary;
+        } | null)
+      | ({
+          relationTo: 'caseStudies';
+          value: number | CaseStudy;
+        } | null)
+      | ({
+          relationTo: 'documents';
+          value: number | Document;
+        } | null)
+      | ({
+          relationTo: 'knowledgeBase';
+          value: number | KnowledgeBase;
+        } | null)
+      | ({
+          relationTo: 'code-lists';
+          value: number | CodeList;
+        } | null)
+      | ({
+          relationTo: 'courses';
+          value: number | Course;
+        } | null);
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

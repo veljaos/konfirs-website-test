@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Beside } from '@/components/content/related-pages';
 import { DeadlineCalendar } from '@/components/deadlines/calendar';
 import { CopyLink } from '@/components/ui/copy-link';
 import {
@@ -107,80 +108,83 @@ export default async function DeadlineCalendarPage({
   }));
 
   return (
-    <DeadlineCalendar
-      occurrences={forThisProfile}
-      soon={soon}
-      profile={profile}
-      locale={locale}
-      year={year}
-      years={years}
-      day={day}
-      view={view}
-      hrefFor={(next) => {
-        const search = new URLSearchParams();
-        const nextProfile = next.profile === undefined ? profile : next.profile;
-        const nextYear = next.year ?? year;
-        const nextDay = next.day === undefined ? day : next.day;
-        const nextView = next.view ?? view;
-        // "Svi" carries a value of its own rather than no parameter at
-        // all: without it the remembered profile would put itself back the
-        // moment a reader asked for every profile.
-        search.set('profil', nextProfile ?? 'svi');
-        if (nextYear !== opening) search.set('godina', String(nextYear));
-        if (nextDay) search.set('dan', nextDay);
-        if (nextView === 'list') search.set('prikaz', 'spisak');
-        const rest = search.toString();
-        return `${localePath('/kalendar-rokova', locale)}${rest ? `?${rest}` : ''}`;
-      }}
-      labels={{
-        title: t('title'),
-        lead: t('lead'),
-        holidayNote: holidaysKnown(year, holidays)
-          ? year === currentYear()
-            ? t('holidayNoteChecked', { year })
-            : t('holidayNoteOtherYear', { year, now: currentYear() })
-          : t('holidayNote', { year }),
-        profileLabel: t('profileLabel'),
-        profileAll: t('profileAll'),
-        profileName: (option) => t(profileKey(option)),
-        yearLabel: t('yearLabel'),
-        movedNote: (from) => t('movedNote', { from }),
-        movedFrom: t('movedFrom'),
-        authority: t('authority'),
-        form: t('form'),
-        forWhom: t('forWhom'),
-        empty: t('empty'),
-        months: common('months'),
-        weekdaysShort: t('weekdaysShort'),
-        next14: t('next14'),
-        next14Lead: t('next14Lead'),
-        // Zero is not a plural form in either language: "još 0 dana"
-        // and "0 days left" are both the wrong sentence for today.
-        daysLeft: (days) => (days <= 0 ? t('dueToday') : t('daysLeft', { days })),
-        overdue: t('overdue'),
-        viewCalendar: t('viewCalendar'),
-        viewList: t('viewList'),
-        monthGrid: t('monthGrid'),
-        chosenDay: (one) => t('chosenDay', { day: one }),
-        noneThatDay: t('noneThatDay'),
-        allDays: t('allDays'),
-        nothingSoon: t('nothingSoon'),
-      }}
-      subscribe={
-        <div className="measure">
-          <h2 className="text-lg">{t('subscribe')}</h2>
-          <p className="mt-2 text-sm text-ink-body">{t('subscribeNote')}</p>
-          <div className="mt-4">
-            <CopyLink
-              value={feedUrl}
-              label={t('copyLink')}
-              copiedLabel={common('copied')}
-              openLabel={t('subscribe')}
-            />
+    <>
+      <DeadlineCalendar
+        occurrences={forThisProfile}
+        soon={soon}
+        profile={profile}
+        locale={locale}
+        year={year}
+        years={years}
+        day={day}
+        view={view}
+        hrefFor={(next) => {
+          const search = new URLSearchParams();
+          const nextProfile = next.profile === undefined ? profile : next.profile;
+          const nextYear = next.year ?? year;
+          const nextDay = next.day === undefined ? day : next.day;
+          const nextView = next.view ?? view;
+          // "Svi" carries a value of its own rather than no parameter at
+          // all: without it the remembered profile would put itself back the
+          // moment a reader asked for every profile.
+          search.set('profil', nextProfile ?? 'svi');
+          if (nextYear !== opening) search.set('godina', String(nextYear));
+          if (nextDay) search.set('dan', nextDay);
+          if (nextView === 'list') search.set('prikaz', 'spisak');
+          const rest = search.toString();
+          return `${localePath('/kalendar-rokova', locale)}${rest ? `?${rest}` : ''}`;
+        }}
+        labels={{
+          title: t('title'),
+          lead: t('lead'),
+          holidayNote: holidaysKnown(year, holidays)
+            ? year === currentYear()
+              ? t('holidayNoteChecked', { year })
+              : t('holidayNoteOtherYear', { year, now: currentYear() })
+            : t('holidayNote', { year }),
+          profileLabel: t('profileLabel'),
+          profileAll: t('profileAll'),
+          profileName: (option) => t(profileKey(option)),
+          yearLabel: t('yearLabel'),
+          movedNote: (from) => t('movedNote', { from }),
+          movedFrom: t('movedFrom'),
+          authority: t('authority'),
+          form: t('form'),
+          forWhom: t('forWhom'),
+          empty: t('empty'),
+          months: common('months'),
+          weekdaysShort: t('weekdaysShort'),
+          next14: t('next14'),
+          next14Lead: t('next14Lead'),
+          // Zero is not a plural form in either language: "još 0 dana"
+          // and "0 days left" are both the wrong sentence for today.
+          daysLeft: (days) => (days <= 0 ? t('dueToday') : t('daysLeft', { days })),
+          overdue: t('overdue'),
+          viewCalendar: t('viewCalendar'),
+          viewList: t('viewList'),
+          monthGrid: t('monthGrid'),
+          chosenDay: (one) => t('chosenDay', { day: one }),
+          noneThatDay: t('noneThatDay'),
+          allDays: t('allDays'),
+          nothingSoon: t('nothingSoon'),
+        }}
+        subscribe={
+          <div className="measure">
+            <h2 className="text-lg">{t('subscribe')}</h2>
+            <p className="mt-2 text-sm text-ink-body">{t('subscribeNote')}</p>
+            <div className="mt-4">
+              <CopyLink
+                value={feedUrl}
+                label={t('copyLink')}
+                copiedLabel={common('copied')}
+                openLabel={t('subscribe')}
+              />
+            </div>
           </div>
-        </div>
-      }
-    />
+        }
+      />
+      <Beside site={site} locale={locale} path="/kalendar-rokova" />
+    </>
   );
 }
 
@@ -209,6 +213,7 @@ export async function generateMetadata({
     site,
     locale,
     path: '/kalendar-rokova',
+    year: openingYear((await holidayList(locale)).years),
     title: t('title'),
     description: t('lead'),
   });

@@ -1,3 +1,4 @@
+import { Beside } from '@/components/content/related-pages';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -21,7 +22,12 @@ export default async function CataloguePage({
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'kursevi');
 
-  return <Catalogue site={site} locale={locale} query={await searchParams} />;
+  return (
+    <>
+      <Catalogue site={site} locale={locale} query={await searchParams} />
+      <Beside site={site} locale={locale} path="/kursevi" />
+    </>
+  );
 }
 
 export async function generateMetadata({

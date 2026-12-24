@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Beside } from '@/components/content/related-pages';
 import { PostCta } from '@/components/blog/post-cta';
 import { PageHeading } from '@/components/content/page-heading';
 import {
@@ -56,70 +57,73 @@ export default async function BalanceGuidePage({
   const series = await docBySlug('series', SERIES_SLUG, locale, site);
 
   return (
-    <div className="section">
-      <div className="container-site">
-        <div className="measure">
-          <PageHeading>{t('title')}</PageHeading>
-          <p className="mt-4 text-lg text-ink-body">{t('lead')}</p>
-          <p className="mt-6 text-sm text-ink-body">{t('exampleNote')}</p>
-          <p className="mt-1 text-sm text-ink-body">{t('currencyNote')}</p>
-          <p className="mt-1 text-sm text-ink-body">{t('openHint')}</p>
-        </div>
+    <>
+      <div className="section">
+        <div className="container-site">
+          <div className="measure">
+            <PageHeading>{t('title')}</PageHeading>
+            <p className="mt-4 text-lg text-ink-body">{t('lead')}</p>
+            <p className="mt-6 text-sm text-ink-body">{t('exampleNote')}</p>
+            <p className="mt-1 text-sm text-ink-body">{t('currencyNote')}</p>
+            <p className="mt-1 text-sm text-ink-body">{t('openHint')}</p>
+          </div>
 
-        {STATEMENTS.map((statement) => (
-          <Sheet key={statement.id} statement={statement} locale={locale} t={t} />
-        ))}
+          {STATEMENTS.map((statement) => (
+            <Sheet key={statement.id} statement={statement} locale={locale} t={t} />
+          ))}
 
-        <section className="mt-16 measure">
-          <h2 className="text-2xl">{t('readings.title')}</h2>
-          <p className="mt-3 text-ink-body">{t('readings.lead')}</p>
-          <dl className="mt-6 flex flex-col gap-5">
-            {readings().map((reading) => (
-              <div key={reading.id}>
-                <dt className="flex flex-wrap items-baseline justify-between gap-x-4">
-                  <span className="font-medium">{t(`readings.${reading.id}.label`)}</span>
-                  <span className="text-xl font-semibold tabular-nums">
-                    {readingValue(reading, locale, t('readings.daysUnit'))}
-                  </span>
-                </dt>
-                <dd className="mt-1 text-sm text-ink-body">
-                  {t(`readings.${reading.id}.meaning`)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+          <section className="mt-16 measure">
+            <h2 className="text-2xl">{t('readings.title')}</h2>
+            <p className="mt-3 text-ink-body">{t('readings.lead')}</p>
+            <dl className="mt-6 flex flex-col gap-5">
+              {readings().map((reading) => (
+                <div key={reading.id}>
+                  <dt className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <span className="font-medium">{t(`readings.${reading.id}.label`)}</span>
+                    <span className="text-xl font-semibold tabular-nums">
+                      {readingValue(reading, locale, t('readings.daysUnit'))}
+                    </span>
+                  </dt>
+                  <dd className="mt-1 text-sm text-ink-body">
+                    {t(`readings.${reading.id}.meaning`)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-        <section className="mt-16 measure">
-          <h2 className="text-2xl">{t('next.title')}</h2>
-          <p className="mt-3 text-ink-body">{t('next.glossaryNote')}</p>
-          <ul className="mt-3 flex flex-col gap-2">
-            <li>
-              <Link
-                href={localePath('/recnik', locale)}
-                className="text-accent-text underline underline-offset-4"
-              >
-                {t('next.glossary')}
-              </Link>
-            </li>
-            {series ? (
+          <section className="mt-16 measure">
+            <h2 className="text-2xl">{t('next.title')}</h2>
+            <p className="mt-3 text-ink-body">{t('next.glossaryNote')}</p>
+            <ul className="mt-3 flex flex-col gap-2">
               <li>
                 <Link
-                  href={localePath(`/blog/serija/${SERIES_SLUG}`, locale)}
+                  href={localePath('/recnik', locale)}
                   className="text-accent-text underline underline-offset-4"
                 >
-                  {t('next.series')}
+                  {t('next.glossary')}
                 </Link>
               </li>
-            ) : null}
-          </ul>
-        </section>
+              {series ? (
+                <li>
+                  <Link
+                    href={localePath(`/blog/serija/${SERIES_SLUG}`, locale)}
+                    className="text-accent-text underline underline-offset-4"
+                  >
+                    {t('next.series')}
+                  </Link>
+                </li>
+              ) : null}
+            </ul>
+          </section>
 
-        <div className="mt-16">
-          <PostCta kind="trial-report" site={site} locale={locale} t={cta} />
+          <div className="mt-16">
+            <PostCta kind="trial-report" site={site} locale={locale} t={cta} />
+          </div>
         </div>
       </div>
-    </div>
+      <Beside site={site} locale={locale} path="/kako-citati-bilans" />
+    </>
   );
 }
 

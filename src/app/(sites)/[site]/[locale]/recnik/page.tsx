@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Beside } from '@/components/content/related-pages';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
@@ -79,6 +80,7 @@ export default async function GlossaryIndex({
           <p className="text-ink-body">{t('empty')}</p>
         </Section>
       )}
+      <Beside site={site} locale={locale} path="/recnik" />
     </>
   );
 }

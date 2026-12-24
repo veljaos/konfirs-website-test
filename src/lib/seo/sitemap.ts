@@ -1,12 +1,13 @@
 import type { Payload } from 'payload';
 import { readAddresses } from '@/lib/i18n/addresses';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
-import { absoluteUrl } from '@/lib/i18n/paths';
 import { serbianOnly } from '@/lib/i18n/serbian-only';
 import { demoPageRedirects } from '@/lib/liro';
 import { retiredTo } from '@/lib/retired-paths';
 import { serves, type CodeRoute } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
+import { calendarDay } from '@/lib/time/day';
+import { versionsOf } from './metadata';
 
 /**
  * What one host offers a search engine.
@@ -79,13 +80,13 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
     // sitemap on the day the demo opens.
     if (address.collection === 'pages' && demoPageRedirects(site, path.slice(1))) continue;
     if (path === '/') {
-      entries[0]!.lastModified = address.updatedAt;
+      entries[0]!.lastModified = address.changedAt;
       entries[0]!.locales = Object.keys(address.paths) as Locale[];
       continue;
     }
     entries.push({
       path,
-      lastModified: address.updatedAt,
+      lastModified: address.changedAt,
       locales: Object.keys(address.paths) as Locale[],
       pathByLocale: address.paths,
     });
@@ -118,26 +119,29 @@ async function seriesWithPosts(payload: Payload, site: SiteKey): Promise<Set<str
   return new Set((docs as { series?: unknown }[]).map((post) => String(post.series)));
 }
 
-/** The XML itself, with an alternate for every locale a page exists in. */
+/**
+ * The XML itself. Every version of a page is an entry of its own, Latin,
+ * Cyrillic and English, and each of them carries the whole list.
+ */
 export function sitemapXml(entries: SitemapEntry[], site: SiteKey): string {
   const urls = entries
-    .map((entry) => {
-      const alternates = entry.locales
-        .map((locale) => {
-          const path = entry.pathByLocale?.[locale] ?? entry.path;
-          return `    <xhtml:link rel="alternate" hreflang="${locale}" href="${escapeXml(absoluteUrl(path, site, locale))}"/>`;
-        })
+    .flatMap((entry) => {
+      const paths = Object.fromEntries(
+        entry.locales.map((locale) => [locale, entry.pathByLocale?.[locale] ?? entry.path]),
+      );
+      const versions = versionsOf(site, paths, { locale: DEFAULT_LOCALE, path: entry.path });
+      const alternates = Object.entries(versions)
+        .map(
+          ([tag, href]) =>
+            `    <xhtml:link rel="alternate" hreflang="${tag}" href="${escapeXml(href)}"/>`,
+        )
         .join('\n');
-
-      return [
-        '  <url>',
-        `    <loc>${escapeXml(absoluteUrl(entry.path, site))}</loc>`,
-        entry.lastModified ? `    <lastmod>${isoDay(entry.lastModified)}</lastmod>` : null,
-        alternates,
-        '  </url>',
-      ]
-        .filter(Boolean)
-        .join('\n');
+      const lastmod = entry.lastModified
+        ? `    <lastmod>${calendarDay(entry.lastModified)}</lastmod>\n`
+        : '';
+      return [...new Set(Object.values(versions))].map(
+        (href) => `  <url>\n    <loc>${escapeXml(href)}</loc>\n${lastmod}${alternates}\n  </url>`,
+      );
     })
     .join('\n');
 
@@ -146,13 +150,6 @@ export function sitemapXml(entries: SitemapEntry[], site: SiteKey): string {
 ${urls}
 </urlset>
 `;
-}
-
-function isoDay(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? new Date().toISOString().slice(0, 10)
-    : date.toISOString().slice(0, 10);
 }
 
 export function escapeXml(value: string): string {

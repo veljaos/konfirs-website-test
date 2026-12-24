@@ -284,6 +284,47 @@ page's **Versions** in the admin and restore the one before.
 
 The file is not committed; `.gitignore` keeps it out.
 
+## Dan puštanja
+
+Until this day every answer of all five hosts says `noindex, nofollow`, and
+the admin says so in red on its first screen. The pages open normally and
+robots.txt allows reading them, because a crawler that may not read a page
+never sees that it should not list it.
+
+1. Go through `docs/DATA-NEEDED.md`. Nothing under "Must be there before the
+   first visitor" may be left.
+2. In `.env` on the server write `KONFIRS_INDEXABLE=true`, then
+   `dc up -d web`. The first screen of the admin turns green.
+3. Check it from outside. No line may come back:
+   ```bash
+   for h in "" liro. insights. intelligence. akademija.; do curl -sI "https://${h}konfirs.com/" | grep -i x-robots-tag; done
+   ```
+4. **Google Search Console** (Veljko): add a property of the type _Domain_,
+   `konfirs.com`. Google gives one TXT record; put it in the DNS of the
+   domain. That one property covers all five hosts.
+5. In the same place, under Sitemaps, send all five:
+   `https://konfirs.com/sitemap.xml`, and the same on `liro.`, `insights.`,
+   `intelligence.` and `akademija.konfirs.com`.
+6. **Bing Webmaster Tools** (Veljko): it can take everything over from
+   Search Console with one button. If either of them wants a code in the
+   page instead of a DNS record, it goes into Admin → Google i drugi
+   pretraživači.
+7. In the same place in the admin tick "Javi pretraživačima čim se nešto
+   objavi". From then on Bing and the others that read IndexNow hear of every
+   published, changed and withdrawn page. Google does not use it and reads
+   the sitemap.
+8. A week later look at Pages in Search Console. "Crawled, not indexed" is
+   normal at first; "Not found (404)" and "Duplicate" are not.
+
+To close the site again, empty the setting and start the container again.
+Pages already in the results leave them over days, not at once.
+
+To see which pages the rest of the site hardly mentions:
+
+```bash
+node scripts/links-report.mjs https://konfirs.com
+```
+
 ## Adding a host
 
 1. `src/lib/site.ts`: one entry.

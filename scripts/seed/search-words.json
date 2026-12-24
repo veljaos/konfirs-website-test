@@ -1,0 +1,1008 @@
+[
+  {
+    "site": "www",
+    "path": "/",
+    "title": "Računovodstvo i administracija za firme u Beogradu · Konfirs",
+    "description": "Knjigovodstvo, PDV, zarade i prijave za firme i preduzetnike u Srbiji. Uz uslugu ide aplikacija Liro Business Apps. Odgovaramo pisano, za 24 sata.",
+    "en": {
+      "title": "Accounting and administration in Belgrade · Konfirs",
+      "description": "Accounting, VAT, payroll and filings for companies and sole traders in Serbia. The Liro Business Apps come with the service. Written answers in 24 hours."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/racunovodstvo",
+    "title": "Računovodstvo za d.o.o. u Beogradu · Konfirs",
+    "description": "Vodimo knjige, PDV, zarade i završni račun za privredna društva u Srbiji. Fakture odobravate u aplikaciji, a ponudu dobijate pisano, po obimu posla.",
+    "en": {
+      "title": "Accounting for companies in Belgrade, Serbia · Konfirs",
+      "description": "We keep the books, VAT, payroll and annual accounts for companies in Serbia. You approve invoices in an app, and the offer is written and fits the work."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/za-preduzetnike",
+    "title": "Knjigovođa za preduzetnike i paušalce u Beogradu · Konfirs",
+    "description": "Prijave, rokovi, praćenje limita i papiri za paušalce i preduzetnike sa knjigama. Radimo sve umesto Vas, a Vi samo odobrite u Liro Business Apps."
+  },
+  {
+    "site": "www",
+    "path": "/administracija",
+    "title": "Administracija za firme: APR, prijave, kadrovska · Konfirs",
+    "description": "Promene u APR-u, prijave i odjave zaposlenih, ugovori, odluke i kadrovska evidencija. Papire pripremamo mi, Vi potpisujete. Sve pisano i sa rokom.",
+    "en": {
+      "title": "Company administration in Serbia · Konfirs",
+      "description": "Changes in the business register, employee registrations, contracts, decisions and staff records. We prepare the papers, you sign them. All in writing."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/osnivanje-firme",
+    "title": "Osnivanje firme u Srbiji, d.o.o. ili preduzetnik · Konfirs",
+    "description": "Od odluke o obliku do PIB-a i prvog računa: šta Vam treba, koji su rokovi i kojim redom se ide. Ponudu za osnivanje dobijate pisano, pre početka.",
+    "en": {
+      "title": "Starting a company in Serbia, step by step · Konfirs",
+      "description": "From the choice between a company and a sole trader to the tax number and the first invoice: what you need, the deadlines, and a written offer first."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/prelazak",
+    "title": "Promena knjigovođe, prelazak korak po korak · Konfirs",
+    "description": "Kako da promenite knjigovođu bez prekida u radu firme. Knjige pregledamo besplatno, a preuzimanje dokumentacije od prethodnog knjigovođe vodimo mi.",
+    "en": {
+      "title": "Changing your accountant in Serbia · Konfirs",
+      "description": "How to change accountants without a break in your work. We review the books free of charge and handle the takeover of documents from the previous office."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/predaja-kancelarije",
+    "title": "Predaja knjigovodstvene kancelarije u Srbiji · Konfirs",
+    "description": "Za knjigovođe koji se povlače iz posla: preuzimamo klijente, knjige i dokumentaciju, uz prelazni period, Vaše uslove i pisani dogovor.",
+    "en": {
+      "title": "Handing over an accounting practice in Serbia · Konfirs",
+      "description": "For accountants who are retiring: we take over the clients, the books and the documents, with a transition period, on your terms and in writing."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/racunovodstvo-za-it",
+    "title": "Računovodstvo za IT firme i frilensere u Srbiji · Konfirs",
+    "description": "Paušal ili knjige, test samostalnosti, PDV na usluge stranom klijentu i kurs na dan naplate. Računovodstvo za IT firme i frilensere koji rade za strance.",
+    "en": {
+      "title": "Accounting for IT firms and freelancers · Konfirs",
+      "description": "Flat rate or full books, the independence test, VAT on services to foreign clients and the exchange rate on the day of payment, for IT in Serbia."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/konsalting",
+    "title": "Poslovni i poreski konsalting u Beogradu · Konfirs",
+    "description": "Konsalting za srednje i velike firme u Srbiji: dijagnostika, pisana mišljenja i odgovori na jedno pitanje. Obim i cenu dobijate pre početka posla.",
+    "en": {
+      "title": "Business and tax consulting in Belgrade · Konfirs",
+      "description": "Consulting for medium and large companies in Serbia: diagnostics, written opinions and answers to a single question. Scope and price before work begins."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/konsalting/dijagnostika",
+    "title": "Dijagnostika poslovanja firme, pisani nalaz · Konfirs",
+    "description": "Pregled knjiga, ugovora i prijava za firmu koja radi, ali ne zna gde stoji. Dobijate pisani nalaz po prioritetu i plan šta se radi prvo, a šta posle.",
+    "en": {
+      "title": "Company diagnostics with written findings · Konfirs",
+      "description": "A review of the books, contracts and filings of a company in Serbia. You get written findings by priority and a plan of what to do first and what next."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/konsalting/jedno-pitanje",
+    "title": "Pisani odgovor na jedno poresko pitanje · Konfirs",
+    "description": "Postavite jedno poslovno ili poresko pitanje i priložite podatke. Dobijate pisan i potpisan odgovor sa metodom, izvorima i onim što bi ga oborilo.",
+    "en": {
+      "title": "One tax question, a full written answer · Konfirs",
+      "description": "Ask one business or tax question about Serbia and attach your data. You get a written, signed answer with the method, the sources and what would refute it."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/konsalting/misljenja",
+    "title": "Poreska mišljenja iz prakse u Srbiji · Konfirs",
+    "description": "Mišljenja iz prakse bez imena klijenata: šta je bilo pitanje, na čemu se zasniva odgovor i šta on menja u radu firme koja posluje u Srbiji.",
+    "en": {
+      "title": "Tax opinions from practice in Serbia · Konfirs",
+      "description": "Opinions from practice, without client names: what the question was, what the answer rests on and what it changes for a company working in Serbia."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/cenovnik",
+    "title": "Cenovnik administrativnih usluga za firme · Konfirs",
+    "description": "Cene registracija, prijava, uverenja i drugih poslova izvan redovnog knjigovodstva. Za mesečno knjigovodstvo ponudu dobijate posle kratkog upitnika.",
+    "en": {
+      "title": "Prices of administrative services in Serbia · Konfirs",
+      "description": "Prices of registrations, filings, certificates and other work outside regular bookkeeping. For monthly bookkeeping you get an offer after a short form."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/upitnik",
+    "title": "Ponuda za knjigovodstvo za 24 sata, pisano · Konfirs",
+    "description": "Upišite PIB ili matični broj, označite šta Vam treba i priložite bilans ako ga imate. Ponudu za knjigovodstvo šaljemo na imejl, radnim danom za 24 sata.",
+    "en": {
+      "title": "Get a bookkeeping offer within 24 hours · Konfirs",
+      "description": "Enter the tax or registration number, mark what you need and attach a balance sheet if you have one. The offer comes by email within 24 hours on workdays."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kontakt",
+    "title": "Kontakt, knjigovodstvo na Vračaru u Beogradu · Konfirs",
+    "description": "Timočka 22, 11118 Beograd, office@konfirs.com. Pišite nam o firmi ili pitanju koje imate, a odgovaramo pisano, radnim danom u roku od 24 sata.",
+    "en": {
+      "title": "Contact an accountant in Belgrade, Vračar · Konfirs",
+      "description": "Timočka 22, 11118 Belgrade, office@konfirs.com. Write to us about your company or your question, and we answer in writing within 24 hours on workdays."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/o-nama",
+    "title": "O nama: ko vodi knjige Vaše firme · Konfirs",
+    "description": "Konfirs d.o.o. Beograd: ko radi Vaše knjige, sa imenom, zvanjem i brojem u registru, podaci o firmi koje možete da proverite i pravila po kojima radimo.",
+    "en": {
+      "title": "About us: the people who keep your books · Konfirs",
+      "description": "Konfirs d.o.o. Belgrade: who does the work, with names, titles and register numbers, company details you can check, and the rules we work by."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/znanje",
+    "title": "Znanje: vodiči, kalkulatori i obrasci za firme · Konfirs",
+    "description": "Tekstovi o porezima i knjigovodstvu, kalkulatori, gotovi dokumenti, šifarnici i kalendar rokova za firme i preduzetnike u Srbiji. Bez ostavljanja imejla.",
+    "en": {
+      "title": "Guides and calculators for firms in Serbia · Konfirs",
+      "description": "Calculators, code lists, a calendar of deadlines and guides to tax and accounting for companies and sole traders in Serbia. No email address needed."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/blog",
+    "title": "Blog o porezima i knjigovodstvu u Srbiji · Konfirs",
+    "description": "Paušal, PDV, osnivanje i troškovi firme, objašnjeni običnim rečima. Uz svaki tekst stoje autor, datum objave i godina za koju važi ono što piše."
+  },
+  {
+    "site": "www",
+    "path": "/blog/serija/prva-godina-firme",
+    "title": "Prva godina firme, serija tekstova · Konfirs",
+    "description": "Prvih dvanaest meseci posle osnivanja, tekst po tekst: troškovi, prijave i obaveze koje stižu prve godine. Za vlasnike novih firmi u Srbiji."
+  },
+  {
+    "site": "www",
+    "path": "/blog/pausal-ili-knjige-sta-se-isplati",
+    "title": "Paušal ili knjige, šta se više isplati {godina} · Konfirs",
+    "description": "Paušal nije uvek jeftiniji od vođenja knjiga. Kada preduzetnik u Srbiji manje plaća na paušalu, a kada sa knjigama, i zašto se granica računa."
+  },
+  {
+    "site": "www",
+    "path": "/blog/kada-ulazim-u-pdv",
+    "title": "Kada firma ulazi u PDV, prag i rokovi {godina} · Konfirs",
+    "description": "Prag za PDV se gleda na poslednjih dvanaest meseci, a ne na kalendarsku godinu. Šta ulazi u prag i šta se u firmi u Srbiji menja posle prijave."
+  },
+  {
+    "site": "www",
+    "path": "/blog/prva-godina-firme-sta-stvarno-kosta",
+    "title": "Koliko košta prva godina firme u Srbiji · Konfirs",
+    "description": "Spisak troškova prve godine, od registracije u APR-u do opreme, poreza i knjigovodstva, sa stavkama koje vlasnici novih firmi najčešće ne predvide."
+  },
+  {
+    "site": "www",
+    "path": "/knjigovodstvo-za",
+    "title": "Knjigovodstvo po delatnostima u Srbiji · Konfirs",
+    "description": "Ugostiteljstvo, trgovina na internetu, građevinarstvo, frizerski saloni i konsalting. Pravila, rokovi i greške koji su posebni za svaku delatnost.",
+    "en": {
+      "title": "Bookkeeping by industry in Serbia · Konfirs",
+      "description": "Restaurants, online shops, construction, hair and beauty salons and consulting. The rules, deadlines and usual mistakes of each industry in Serbia."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/knjigovodstvo-za/ugostiteljstvo",
+    "title": "Knjigovodstvo za ugostiteljstvo i restorane · Konfirs",
+    "description": "Fiskalni računi, dnevni izveštaji, normativi i zalihe u kafiću i restoranu u Srbiji. Koje se greške ponavljaju i gde se novac najviše gubi.",
+    "en": {
+      "title": "Bookkeeping for restaurants and cafés · Konfirs",
+      "description": "Fiscal receipts, daily reports, recipes and stock in a café or restaurant in Serbia. Which mistakes keep coming back and where most of the money is lost."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/knjigovodstvo-za/trgovina-na-internetu",
+    "title": "Knjigovodstvo za internet prodavnice · Konfirs",
+    "description": "Zalihe, povraćaji, provizije i više kanala prodaje. Kako se usaglašava platni promet internet prodavnice u Srbiji i koje se greške ponavljaju.",
+    "en": {
+      "title": "Bookkeeping for online shops in Serbia · Konfirs",
+      "description": "Stock, returns, commissions and several sales channels. How the payments of an online shop are reconciled in Serbia and which mistakes keep coming back."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/knjigovodstvo-za/gradjevinarstvo",
+    "title": "Knjigovodstvo za građevinske firme · Konfirs",
+    "description": "Privremene situacije, podizvođači i dug ciklus naplate. Kako se priznaje prihod građevinske firme u Srbiji i kada PDV obračunava primalac.",
+    "en": {
+      "title": "Bookkeeping for construction companies · Konfirs",
+      "description": "Interim certificates, subcontractors and a long payment cycle. How a construction company in Serbia recognises revenue and when the buyer accounts for VAT."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/knjigovodstvo-za/frizerske-i-kozmeticke-usluge",
+    "title": "Knjigovodstvo za frizerske i kozmetičke salone · Konfirs",
+    "description": "Paušal, fiskalni računi, zakup i oprema u frizerskom ili kozmetičkom salonu. Šta je posebno za ovu delatnost u Srbiji i koje se greške ponavljaju.",
+    "en": {
+      "title": "Bookkeeping for hair and beauty salons · Konfirs",
+      "description": "Flat rate, fiscal receipts, rent and equipment in a hair or beauty salon. What is special about them in Serbia and which mistakes keep coming back."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/knjigovodstvo-za/konsalting-i-usluge",
+    "title": "Knjigovodstvo za konsultante i uslužne firme · Konfirs",
+    "description": "Firme bez zaliha, sa jasnim prihodom i troškom. Da li je bolje paušal ili knjige, kako se priznaju putni troškovi i kada se u Srbiji stiže do PDV-a.",
+    "en": {
+      "title": "Bookkeeping for consultants and services · Konfirs",
+      "description": "Firms with no stock, clear revenue and clear costs. Flat rate or full books, how travel costs are recognised and when a firm in Serbia reaches VAT."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori",
+    "title": "Kalkulatori za zarade, porez i PDV {godina} · Konfirs",
+    "description": "Neto u bruto, paušalni porez, prag za PDV, zatezna kamata, otpremnina i troškovi osnivanja. Računate odmah, bez prijave i bez ostavljanja imejla.",
+    "en": {
+      "title": "Salary, tax and VAT calculators for Serbia {godina} · Konfirs",
+      "description": "Net to gross pay, flat-rate tax, the VAT threshold, statutory interest, severance and start-up costs in Serbia. Free, with no sign-up and no email address."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/neto-bruto",
+    "title": "Kalkulator zarada neto u bruto {godina} · Konfirs",
+    "description": "Upišite neto ili bruto zaradu i vidite koliko zaposleni prima na račun, koliki su porez i doprinosi i koliko poslodavca u Srbiji plata ukupno košta.",
+    "en": {
+      "title": "Net to gross salary calculator, Serbia {godina} · Konfirs",
+      "description": "Enter a net or a gross salary and see what the employee receives, how much goes to tax and contributions, and what the salary costs an employer in Serbia."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/pausalni-porez",
+    "title": "Kalkulator paušalnog poreza {godina} · Konfirs",
+    "description": "Izaberite delatnost i vidite procenu mesečnog poreza i doprinosa za paušalca u Srbiji, sa limitom prihoda. Konačan iznos određuje rešenje Poreske uprave.",
+    "en": {
+      "title": "Flat-rate tax calculator for Serbia {godina} · Konfirs",
+      "description": "Choose an activity and see an estimate of the monthly tax and contributions of a flat-rate sole trader in Serbia. The Tax Administration sets the amount."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/troskovi-prve-godine",
+    "title": "Troškovi otvaranja firme, kalkulator {godina} · Konfirs",
+    "description": "Saberite osnivanje, takse, poreze i obavezne troškove prve godine za d.o.o. ili preduzetnika u Srbiji, pre nego što donesete odluku o otvaranju firme.",
+    "en": {
+      "title": "Cost of starting a company in Serbia {godina} · Konfirs",
+      "description": "Add up formation, fees, taxes and the compulsory costs of the first year for a company or a sole trader in Serbia, before you decide to open one."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/pdv-prag",
+    "title": "Prag za PDV, kalkulator za {godina} · Konfirs",
+    "description": "Upišite promet po mesecima i vidite kada Vaša firma prelazi prag za PDV po trenutnom tempu. Prag se u Srbiji gleda na poslednjih dvanaest meseci.",
+    "en": {
+      "title": "VAT threshold calculator for Serbia {godina} · Konfirs",
+      "description": "Enter your turnover so far and see when your company reaches the VAT threshold at the present pace. Serbia looks at the last twelve months."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/isplati-li-se",
+    "title": "Isplati li se dopunski rad, kalkulator {godina} · Konfirs",
+    "description": "Radite u firmi, a imate i posao sa strane? Uporedite šta Vam ostaje kao preduzetniku uz zaposlenje i bez firme, kada se plate porez i doprinosi.",
+    "en": {
+      "title": "Is a side job worth it in Serbia {godina} · Konfirs",
+      "description": "Employed, with work on the side? Compare what is left as a sole trader alongside a job in Serbia and without one, after tax and contributions."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/kursna-lista",
+    "title": "Kursna lista NBS i konverzija u dinare · Konfirs",
+    "description": "Preračunajte evre, dolare i druge valute u dinare po srednjem kursu Narodne banke Srbije. Uz svaki iznos stoji datum na koji kursna lista važi.",
+    "en": {
+      "title": "Serbian dinar exchange rate converter, NBS · Konfirs",
+      "description": "Convert euros, dollars and other currencies into dinars at the middle rate of the National Bank of Serbia. Every amount shows the date of its rate list."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/zatezna-kamata",
+    "title": "Kalkulator zatezne kamate {godina} · Konfirs",
+    "description": "Zakonska zatezna kamata na dug firmi ili osobi i na porez i doprinose u Srbiji. Upišite iznos i datume, a dobijate i tabelu perioda sa stopama.",
+    "en": {
+      "title": "Late payment interest calculator, Serbia {godina} · Konfirs",
+      "description": "Statutory interest in Serbia on a debt to a company or a person, and on taxes. Enter the amount and the dates and get a table of periods with the rates."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/otpremnina",
+    "title": "Kalkulator otpremnine {godina} · Konfirs",
+    "description": "Zakonski minimum otpremnine za tehnološki višak i za odlazak u penziju u Srbiji. Upišite zaradu i godine staža i vidite iznos i kako se do njega došlo.",
+    "en": {
+      "title": "Severance pay calculator for Serbia {godina} · Konfirs",
+      "description": "The legal minimum of severance pay in Serbia for redundancy and for retirement. Enter the salary and the years of service and see how it was worked out."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalkulatori/test-samostalnosti",
+    "title": "Test samostalnosti za preduzetnike · Konfirs",
+    "description": "Označite kriterijume koji važe za Vaš posao sa klijentom i odmah vidite da li prolazite test samostalnosti, za preduzetnike i frilensere u Srbiji.",
+    "en": {
+      "title": "Independence test for sole traders, Serbia · Konfirs",
+      "description": "Tick the criteria that apply to your work with a client and see at once on which side of the line you are, for sole traders and freelancers in Serbia."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/kalendar-rokova",
+    "title": "Poreski kalendar za {godina}. godinu · Konfirs",
+    "description": "Rokovi za PDV, zarade, porez i završni račun u Srbiji, po profilu firme. Rok koji pada u neradni dan pomeren je na prvi radni. Dodajte ga u svoj kalendar.",
+    "en": {
+      "title": "Serbian tax calendar for {godina} · Konfirs",
+      "description": "Deadlines for VAT, payroll, tax and annual accounts in Serbia, by type of company. Dates that fall on a holiday are moved to the next working day."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/srednji-kurs",
+    "title": "Srednji kurs evra, zvanična lista NBS · Konfirs",
+    "description": "Srednji kurs Narodne banke Srbije za evro, dolar i ostale valute, sa datumom na koji važi. Pogledajte listu ovde ili je povucite u svoj program.",
+    "en": {
+      "title": "Euro middle rate, National Bank of Serbia · Konfirs",
+      "description": "The middle rate of the National Bank of Serbia for the euro, the dollar and other currencies, with the date it applies to. Read it here or in your program."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/sifarnici",
+    "title": "Šifarnici za firme u Srbiji · Konfirs",
+    "description": "Šifre koje se stalno traže pri fakturisanju i plaćanju, na jednom mestu. Svaki šifarnik možete da pretražite na strani ili da ga povučete u svoj program."
+  },
+  {
+    "site": "www",
+    "path": "/sifarnici/sifre-valuta",
+    "title": "Šifre valuta po ISO 4217: EUR, USD, RSD · Konfirs",
+    "description": "Valute koje se u Srbiji najčešće javljaju, sa slovnom i brojčanom oznakom po standardu ISO 4217. Pretražite spisak ili ga povucite u svoj program."
+  },
+  {
+    "site": "www",
+    "path": "/pausal-ili-doo",
+    "title": "Paušal ili d.o.o., test od pet pitanja · Konfirs",
+    "description": "Odgovorite na pet pitanja o prometu, klijentima i riziku i dobijate preporuku da li da otvorite paušal ili d.o.o. u Srbiji, sa obrazloženjem."
+  },
+  {
+    "site": "www",
+    "path": "/dokumenti",
+    "title": "Obrasci i ugovori za firme u Srbiji · Konfirs",
+    "description": "Ugovor o delu, odluka o popisu, kontrolne liste i drugi obrasci za firme i preduzetnike. Deo je otvoren za sve, a deo je za registrovane korisnike."
+  },
+  {
+    "site": "www",
+    "path": "/dokumenti/odluka-o-popisu",
+    "title": "Odluka o popisu imovine, obrazac · Konfirs",
+    "description": "Obrazac odluke kojom firma u Srbiji određuje popisnu komisiju i rok za popis na kraju godine. Donosi se pre nego što popis imovine i obaveza počne."
+  },
+  {
+    "site": "www",
+    "path": "/dokumenti/ugovor-o-delu",
+    "title": "Ugovor o delu, obrazac za firme · Konfirs",
+    "description": "Obrazac ugovora o delu za firme u Srbiji, sa mestom za predmet posla, rok i naknadu. Uz ugovor ide i prijava poreza po odbitku. Uz besplatan nalog."
+  },
+  {
+    "site": "www",
+    "path": "/dokumenti/kontrolna-lista-za-poresku-kontrolu",
+    "title": "Poreska kontrola, kontrolna lista za firme · Konfirs",
+    "description": "Dobili ste obaveštenje o poreskoj kontroli? Koja se dokumentacija traži, kojim redom i gde se najčešće zapinje, u listi koju možete da štiklirate."
+  },
+  {
+    "site": "www",
+    "path": "/baza-znanja",
+    "title": "Baza poreskih mišljenja za firme u Srbiji · Konfirs",
+    "description": "Mišljenja, rešenja i praksa, svako sa objašnjenjem šta menja u radu firme. Sažetak svakog unosa je otvoren za sve i čita se bez ostavljanja imejla."
+  },
+  {
+    "site": "www",
+    "path": "/baza-znanja/pdv-na-usluge-stranom-licu",
+    "title": "PDV na usluge stranom licu i mesto prometa · Konfirs",
+    "description": "Kada se na uslugu stranom klijentu obračunava PDV u Srbiji, a kada ne. Mesto prometa, za firme koje rade za inostranstvo i približavaju se pragu."
+  },
+  {
+    "site": "www",
+    "path": "/petak-pitanja",
+    "title": "Petak pitanja, odgovori o porezima i firmi · Konfirs",
+    "description": "Pošaljite pitanje do četvrtka u podne, a u petak izlazi odgovor sa osnovom na koji se poziva. Bez imena i bez detalja po kojima bi se firma prepoznala.",
+    "en": {
+      "title": "Friday questions on tax and business · Konfirs",
+      "description": "Send your question by Thursday noon and the answer is published on Friday, with the basis it rests on. No names and no details that would give a firm away."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/open-source",
+    "title": "Besplatni programi za firme, pisana preporuka · Konfirs",
+    "description": "Koji otvoreni i besplatni alat odgovara Vašoj firmi, gde mu je granica i šta Vas čeka kada firma poraste. Preporuku dobijate pisano, za Vaš slučaj.",
+    "en": {
+      "title": "Free software for companies, written advice · Konfirs",
+      "description": "Which open source or free tool fits your company, where its limits are and what to expect when the company grows. The advice is written for your case."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/bilten",
+    "title": "Bilten o rokovima i izmenama propisa · Konfirs",
+    "description": "Jedna poruka mesečno za vlasnike firmi u Srbiji: koji rokovi dolaze i šta se u propisima promenilo. Adresu ne dajemo nikome, a odjava je jedan klik.",
+    "en": {
+      "title": "Newsletter on Serbian deadlines and rules · Konfirs",
+      "description": "One message a month for company owners in Serbia: which deadlines are coming and what has changed in the regulations. One click and you are off the list."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/programi",
+    "title": "Programi za e-potpis, PDV i dokumenta · Konfirs",
+    "description": "Liro Bridge za potpisivanje karticom, Liro Folio za dokumente i kPDV za proveru PDV-a. Uz svaki fajl je otisak SHA-256, da proverite šta ste preuzeli.",
+    "en": {
+      "title": "Programs for e-signing, VAT and documents · Konfirs",
+      "description": "Liro Bridge for signing with a card, Liro Folio for documents and kPDV for checking VAT. Each file has its SHA-256 print, so you can check what you got."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/programi/liro-bridge",
+    "title": "Liro Bridge, potpis karticom na računaru · Konfirs",
+    "description": "Program koji povezuje čitač kartice i Liro Business Apps, pa dokument potpisujete kvalifikovanim elektronskim potpisom, bez prebacivanja fajlova.",
+    "en": {
+      "title": "Liro Bridge, signing with a smart card · Konfirs",
+      "description": "A program that connects your card reader with Liro Business Apps, so you sign a document with a qualified electronic signature without moving files."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/programi/liro-folio",
+    "title": "Liro Folio, predračuni i računi u PDF-u · Konfirs",
+    "description": "Program koji od opisa dokumenta pravi PDF: predračune, račune, potvrde i izjave, na srpskom i sa svim elementima koje takav dokument treba da ima.",
+    "en": {
+      "title": "Liro Folio, invoices and documents in PDF · Konfirs",
+      "description": "A program that turns the description of a document into a PDF: pro formas, invoices, certificates and statements, in Serbian and with all they must have."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/programi/kpdv",
+    "title": "kPDV, provera PDV prijave pre predaje · Konfirs",
+    "description": "Program koji iz podataka sa SEF-a proverava PDV i porez po odbitku pre nego što predate prijavu. Radi na Vašem računaru, pa podaci ostaju u firmi.",
+    "en": {
+      "title": "kPDV, checks a VAT return before filing · Konfirs",
+      "description": "A program that checks VAT and withholding tax from Serbian e-invoicing data before you file. It runs on your computer, so the data stays in your company."
+    }
+  },
+  {
+    "site": "www",
+    "path": "/pravno/obrada-podataka-o-licnosti",
+    "title": "Obrada podataka o ličnosti · Konfirs",
+    "description": "Koje podatke Konfirs d.o.o. Beograd prikuplja preko sajta i usluga, zašto ih obrađuje, koliko ih čuva i kako da ostvarite svoja prava u vezi sa njima."
+  },
+  {
+    "site": "www",
+    "path": "/pravno/uslovi",
+    "title": "Uslovi korišćenja sajta i usluga · Konfirs",
+    "description": "Šta sajt jeste, a šta nije, kada nastaju obaveze iz pisane ponude, koliko traju pretplate i koliki je otkazni rok za knjigovodstvo kod Konfirsa."
+  },
+  {
+    "site": "www",
+    "path": "/pravno/kolacici",
+    "title": "Kolačići: šta koristimo i zašto · Konfirs",
+    "description": "Sajt nema kolačiće za praćenje ni za oglašavanje. Koriste se samo oni za izbor pisma i za prijavu na nalog, a posete se mere bez ličnih podataka."
+  },
+  {
+    "site": "liro",
+    "path": "/",
+    "title": "Program za fakture, zarade i kasu · Liro Business Apps",
+    "description": "Fakture, plaćanja, zarade, dokumenti i kasa na telefonu i računaru. Aplikacije za firme u Srbiji, povezane sa bankom i sa Vašim knjigovođom.",
+    "en": {
+      "title": "Invoicing, payroll and till apps · Liro Business Apps",
+      "description": "Invoices, payments, payroll, documents and a till on your phone and computer. Apps for companies in Serbia, connected to the bank and your accountant."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/moduli",
+    "title": "Moduli: fakture, zarade, kasa · Liro Business Apps",
+    "description": "Fakture, plaćanja, zarade, dokumenti, kasa i izveštaji u jednoj aplikaciji. Uključujete module koji Vašoj firmi trebaju, a ostale dodajete kasnije.",
+    "en": {
+      "title": "Modules: invoices, payroll, till · Liro Business Apps",
+      "description": "Invoices, payments, payroll, documents, a till and reports in one application. Switch on the modules your company needs and add the others later."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/cenovnik",
+    "title": "Cena programa za fakture · Liro Business Apps",
+    "description": "Tri plana, Regular, Pro i Enterprise: jedna cena po firmi, dva korisnika su uključena, a Vaš knjigovođa ulazi besplatno. Ponudu šaljemo pisano.",
+    "en": {
+      "title": "Pricing for company apps · Liro Business Apps",
+      "description": "Three plans, Regular, Pro and Enterprise: one price per company, two users included, and your accountant joins free of charge. The offer is written."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/radi-sa-vasim-knjigovodjom",
+    "title": "Aplikacija i Vaš knjigovođa · Liro Business Apps",
+    "description": "Knjigovođa vidi iste podatke kao i Vi, sa svojim pravima, i ne mora da menja program u kome vodi knjige. Kako fakture i izvodi stižu do njega.",
+    "en": {
+      "title": "Apps your accountant can use · Liro Business Apps",
+      "description": "Your accountant sees the same data as you, with rights of their own, and keeps the program they use for the books. How invoices and statements reach them."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/za-knjigovodje",
+    "title": "Program za knjigovođe, partneri · Liro Business Apps",
+    "description": "Uvedite aplikaciju svojim klijentima i umesto tabela dobijate uređene podatke, sa pregledom svih firmi koje vodite. Vaš klijent ostaje Vaš, pisano.",
+    "en": {
+      "title": "For accountants, partner programme · Liro Business Apps",
+      "description": "Bring your clients to the apps and get tidy data in place of spreadsheets, with a view of every company you keep. Your client stays yours, in writing."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/za-knjigovodje/vas-klijent-je-vas",
+    "title": "Vaš klijent je Vaš, pravila · Liro Business Apps",
+    "description": "Pravila prema knjigovodstvenim kancelarijama: klijenta koga dovedete ne kontaktiramo i ne nudimo mu knjigovodstvo, a njegovi podaci ostaju njegovi."
+  },
+  {
+    "site": "liro",
+    "path": "/nadji-knjigovodju",
+    "title": "Nađite knjigovođu u Srbiji · Liro Business Apps",
+    "description": "Spisak knjigovodstvenih kancelarija koje rade sa ovim aplikacijama, kada prođu partnerski program. Ako Vam knjigovođa treba sada, pišite nam.",
+    "en": {
+      "title": "Find an accountant in Serbia · Liro Business Apps",
+      "description": "Accounting offices in Serbia that work with these apps, listed once they have gone through the partner programme. If you need one now, write to us."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/uvoz-iz-excela",
+    "title": "Uvoz faktura iz Excela · Liro Business Apps",
+    "description": "Prebacite fakture iz Excela u tri koraka: povežete kolone, pregledate greške i duplikate, pa potvrdite. Ceo upis možete i da poništite odjednom.",
+    "en": {
+      "title": "Import invoices from Excel · Liro Business Apps",
+      "description": "Move invoices from Excel in three steps: match the columns, look over errors and duplicates, then confirm. The whole import can be undone in one go."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/poredjenje/excel",
+    "title": "Fakture u Excelu ili programu · Liro Business Apps",
+    "description": "Kada Excel firmi i dalje završava posao, a kada više nije dovoljan. Poređenje po stavkama: rad više ljudi, istorija promena, numeracija i cena.",
+    "en": {
+      "title": "Invoicing in Excel or in an app · Liro Business Apps",
+      "description": "When Excel still does the job and when it no longer does. A comparison line by line: several people, history of changes, numbering, price and export."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/changelog",
+    "title": "Šta je novo u aplikacijama · Liro Business Apps",
+    "description": "Spisak izmena u aplikacijama za fakture, plaćanja, zarade i kasu. Svaka ima datum i jednu rečenicu o tome šta znači za Vaš svakodnevni rad.",
+    "en": {
+      "title": "What is new in the apps · Liro Business Apps",
+      "description": "A list of changes in the apps for invoices, payments, payroll and the till. Each has a date and one sentence on what it means for your daily work."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/dokumentacija",
+    "title": "Uputstva za rad po modulima · Liro Business Apps",
+    "description": "Uputstva za svaki modul, sa primerima iz rada firme, objavljena kada i sam modul. Ako odgovora nema, pišite nam i dobijate ga pisano, za 24 sata.",
+    "en": {
+      "title": "User guides for every module · Liro Business Apps",
+      "description": "A guide for each module, with examples, published together with the module. If the answer is not there, write to us and get it in writing within 24 hours."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/upit",
+    "title": "Pošaljite upit za Vašu firmu · Liro Business Apps",
+    "description": "Napišite čime se firma bavi i šta radite ručno. Odgovaramo pisano, radnim danom za 24 sata, sa predlogom modula koje bi trebalo da uključite.",
+    "en": {
+      "title": "Send an enquiry for your company · Liro Business Apps",
+      "description": "Tell us what your company does and what you still do by hand. We answer in writing within 24 hours on workdays, with the modules we would switch on."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/partner",
+    "title": "Prijava za knjigovođe, partneri · Liro Business Apps",
+    "description": "Vodite knjigovodstvenu kancelariju u Srbiji? Prijavite se za partnerski program. Uslovi se dogovaraju pisano, pre nego što uvedete prvog klijenta.",
+    "en": {
+      "title": "Partner application for accountants · Liro Business Apps",
+      "description": "Do you run an accounting office in Serbia? Apply for the partner programme. The terms are agreed in writing, before you bring in the first client."
+    }
+  },
+  {
+    "site": "liro",
+    "path": "/blog",
+    "title": "Blog o vođenju firme i fakturama · Liro Business Apps",
+    "description": "Tekstovi o fakturisanju, prelasku sa tabela i saradnji sa knjigovođom, za vlasnike firmi u Srbiji. Svaki ima autora, datum i godinu za koju važi."
+  },
+  {
+    "site": "liro",
+    "path": "/blog/zasto-liro-ne-zamenjuje-knjigovodju",
+    "title": "Program i knjigovođa, ko šta radi · Liro Business Apps",
+    "description": "Zašto aplikacija ne zamenjuje knjigovođu: šta u firmi radi softver, šta radi kancelarija i zašto je dobro da ta granica između njih postoji."
+  },
+  {
+    "site": "liro",
+    "path": "/blog/uvoz-iz-excela-bez-gubljenja-podataka",
+    "title": "Sa Excela na program, bez gubitaka · Liro Business Apps",
+    "description": "Kako firma prelazi sa tabela u Excelu na aplikaciju: kolone se povežu sa poljima, vidi se šta je prepoznato, a upis ide tek na Vašu potvrdu."
+  },
+  {
+    "site": "liro",
+    "path": "/bilten",
+    "title": "Bilten za vlasnike firmi · Liro Business Apps",
+    "description": "Jedna poruka mesečno: koji rokovi stižu firmama u Srbiji i šta su izmene propisa promenile. Adresu ne dajemo nikome, a odjava je u svakoj poruci.",
+    "en": {
+      "title": "Newsletter for company owners · Liro Business Apps",
+      "description": "One message a month: which deadlines are coming up for companies in Serbia and what the new regulations change. Every message has a way to unsubscribe."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/",
+    "title": "Mesečni izveštaji za vlasnike firmi · Konfirs Insights",
+    "description": "Pet brojeva, objašnjenje i jedna preporuka svakog meseca, iz knjiga Vaše firme. Izveštaj gledate u Liro Business Apps ili u Metabaseu.",
+    "en": {
+      "title": "Monthly reports for company owners · Konfirs Insights",
+      "description": "Five figures, an explanation and one recommendation every month, from the books of your company. Read the report in Liro Business Apps or in Metabase."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/probni-izvestaj",
+    "title": "Besplatan probni izveštaj o firmi · Konfirs Insights",
+    "description": "Pošaljite bruto bilans i u roku od 48 časova dobijate pisan izveštaj o stanju firme. Besplatno i bez obaveze, a dokumente brišemo kada to zatražite.",
+    "en": {
+      "title": "Free trial report on your company · Konfirs Insights",
+      "description": "Send a trial balance and within 48 hours you get a written report on how your company stands. Free, with no obligation, and we delete files when you ask."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/cenovnik",
+    "title": "Cena mesečnog izveštaja za firmu · Konfirs Insights",
+    "description": "Probni izveštaj je besplatan i bez obaveze. Mesečnu cenu za Vašu firmu pišemo u ponudi tek posle njega, kada vidite šta u izveštaju dobijate.",
+    "en": {
+      "title": "Price of the monthly report · Konfirs Insights",
+      "description": "The trial report is free and without obligation. The monthly price for your company is written in the offer after it, once you have seen what you get."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/kako-citati-bilans",
+    "title": "Kako se čita bilans stanja i uspeha · Konfirs Insights",
+    "description": "Bilans jedne firme, red po red. Otvorite red i piše šta je u njemu, odakle dolazi i šta na njemu vredi pogledati, objašnjeno vlasniku bez žargona.",
+    "en": {
+      "title": "How to read a balance sheet · Konfirs Insights",
+      "description": "The accounts of one company, line by line. Open a line and read what is in it, where it comes from and what an owner should look at, without jargon."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/blog",
+    "title": "Blog o čitanju brojeva firme · Konfirs Insights",
+    "description": "Bilans, profit, novac na računu i potraživanja, objašnjeni vlasnicima firmi u Srbiji. Uz svaki tekst stoje autor, datum i godina za koju važi."
+  },
+  {
+    "site": "insights",
+    "path": "/blog/profit-nije-novac-na-racunu",
+    "title": "Zašto profit nije novac na računu · Konfirs Insights",
+    "description": "Firma ima dobit u bilansu uspeha, a nema čime da plati račune. Kako prihod koji još nije naplaćen troši gotovinu i gde se to vidi u brojevima."
+  },
+  {
+    "site": "insights",
+    "path": "/blog/serija/citanje-bilansa",
+    "title": "Čitanje bilansa, serija tekstova · Konfirs Insights",
+    "description": "Bilans, red po red i bez žargona, u nizu tekstova za vlasnike firmi. Čitaju se po redu, a svaki objašnjava po jedan broj i šta o njemu da pitate."
+  },
+  {
+    "site": "insights",
+    "path": "/bilten",
+    "title": "Bilten o brojevima firme · Konfirs Insights",
+    "description": "Jedna poruka mesečno, o tome kako se čitaju brojevi firme i šta se u propisima u Srbiji promenilo. Adresu ne dajemo nikome, a odjava je jedan klik.",
+    "en": {
+      "title": "Newsletter on company figures · Konfirs Insights",
+      "description": "One message a month on how to read the figures of a company and what has changed in Serbian regulations. We never pass your address on to anybody else."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik",
+    "title": "Rečnik računovodstvenih pojmova · Konfirs Insights",
+    "description": "Bruto bilans, amortizacija, likvidnost, prag za PDV i drugi pojmovi iz knjigovodstva u Srbiji. Svaki je objašnjen jednom rečenicom, bez žargona.",
+    "en": {
+      "title": "Glossary of accounting terms · Konfirs Insights",
+      "description": "Trial balance, depreciation, liquidity, the VAT threshold and other accounting terms used in Serbia, each explained in one sentence without jargon."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/bruto-bilans",
+    "title": "Bruto bilans, šta je i čemu služi · Konfirs Insights",
+    "description": "Bruto bilans je tabela svih konta sa početnim stanjem, prometom i završnim stanjem. Iz njega se izvode i bilans stanja i bilans uspeha firme.",
+    "en": {
+      "title": "Trial balance, what it is for · Konfirs Insights",
+      "description": "A trial balance lists every account with its opening balance, turnover and closing balance. The balance sheet and the income statement come out of it."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/pausalno-oporezivanje",
+    "title": "Paušalno oporezivanje, šta znači · Konfirs Insights",
+    "description": "Kod paušala preduzetnik u Srbiji porez i doprinose plaća po rešenju, u istom iznosu svakog meseca. Kako se određuje osnovica i šta je limit.",
+    "en": {
+      "title": "Flat-rate taxation in Serbia · Konfirs Insights",
+      "description": "A flat-rate sole trader in Serbia pays tax and contributions by decision, the same amount every month. How the base is set and what the limit is."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/pdv-prag",
+    "title": "Prag za PDV, šta je i kako se gleda · Konfirs Insights",
+    "description": "Prag za PDV je promet u poslednjih dvanaest meseci posle kog se firma u Srbiji mora prijaviti. Zašto do njega stiže i firma koja radi za strance.",
+    "en": {
+      "title": "VAT threshold in Serbia, what it is · Konfirs Insights",
+      "description": "The turnover of the last twelve months after which a company in Serbia must register for VAT, and why a firm that works only for clients abroad can too."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/amortizacija",
+    "title": "Amortizacija opreme, šta je · Konfirs Insights",
+    "description": "Amortizacija raspoređuje trošak opreme na godine u kojima se ona koristi. Zašto laptop kupljen u januaru nije ceo trošak januara i šta važi za porez.",
+    "en": {
+      "title": "Depreciation, what it means · Konfirs Insights",
+      "description": "Depreciation spreads the cost of equipment over the years it is used. Why a laptop bought in January is not a cost of January alone, and the tax side."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/porez-po-odbitku",
+    "title": "Porez po odbitku, ko ga plaća · Konfirs Insights",
+    "description": "Porez po odbitku obračunava i plaća onaj ko isplaćuje, umesto primaoca i pre isplate. Najčešći je kod zakupa, ugovora o delu i autorskog ugovora.",
+    "en": {
+      "title": "Withholding tax, who pays it · Konfirs Insights",
+      "description": "Withholding tax in Serbia is calculated and paid by whoever makes the payment, before it is made. Most common with rent, service and authorship contracts."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/test-samostalnosti",
+    "title": "Test samostalnosti, devet kriterijuma · Konfirs Insights",
+    "description": "Devet kriterijuma po kojima se u Srbiji proverava da li je preduzetnik samostalan ili radi kao zaposleni, i šta znači kada je ispunjeno pet ili više.",
+    "en": {
+      "title": "Independence test, nine criteria · Konfirs Insights",
+      "description": "Nine criteria that show whether a sole trader in Serbia is really independent or works as an employee, and what it means when five or more are met."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/likvidnost",
+    "title": "Likvidnost firme, šta znači · Konfirs Insights",
+    "description": "Likvidnost kaže da li firma danas ima čime da plati ono što je dospelo. Zašto firma može da ima profit i da u isto vreme bude nelikvidna.",
+    "en": {
+      "title": "Liquidity of a company, explained · Konfirs Insights",
+      "description": "Liquidity tells whether a company can pay today what is due today. Why a company can make a profit and be short of money at the very same time."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/potrazivanja",
+    "title": "Potraživanja od kupaca, šta su · Konfirs Insights",
+    "description": "Potraživanja su novac koji je firma zaradila i fakturisala, a još ga nije naplatila. Zašto je njihova starost prvi broj koji se gleda u izveštaju.",
+    "en": {
+      "title": "Receivables, what they are · Konfirs Insights",
+      "description": "Receivables are money a company has earned and invoiced but not yet collected. Why their age is the first figure to look at in a monthly report."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/bilans-uspeha",
+    "title": "Bilans uspeha, šta pokazuje · Konfirs Insights",
+    "description": "Bilans uspeha prikazuje prihode i troškove firme za jedan period, a razlika je dobit ili gubitak. Po čemu se razlikuje od bilansa stanja.",
+    "en": {
+      "title": "Income statement, what it shows · Konfirs Insights",
+      "description": "An income statement shows the revenue and the costs of a company for a period, and the difference is profit or loss. How it differs from a balance sheet."
+    }
+  },
+  {
+    "site": "insights",
+    "path": "/recnik/fiskalizacija",
+    "title": "Fiskalizacija, ko izdaje fiskalni račun · Konfirs Insights",
+    "description": "Fiskalizacija je obaveza da se prodaja fizičkom licu zabeleži fiskalnim računom u trenutku prodaje. Na koga se u Srbiji odnosi, i važi li za paušalce.",
+    "en": {
+      "title": "Fiscal receipts in Serbia, who issues · Konfirs Insights",
+      "description": "Every sale to a private person in Serbia is recorded with a fiscal receipt at the moment of sale. Whom the duty applies to, flat-rate traders included."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/",
+    "title": "Poslovne odluke iz podataka · Konfirs Intelligence",
+    "description": "Operaciona istraživanja, statistika i simulacija na podacima Vaše firme. Dobijate model odluke, pisani odgovor i granice u kojima taj odgovor važi.",
+    "en": {
+      "title": "Business decisions from data · Konfirs Intelligence",
+      "description": "Operations research, statistics and simulation on the data of your company. You get a model, a written answer and the limits within which it holds."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/finansijski-direktor",
+    "title": "Finansijski direktor po potrebi · Konfirs Intelligence",
+    "description": "Plan i budžet, novčani tok, cene i marže, ulaganja i razgovor sa bankom, svakog meseca i pisano. Za firme u Srbiji kojima direktor ne treba stalno.",
+    "en": {
+      "title": "Finance director as a service · Konfirs Intelligence",
+      "description": "Plan and budget, cash flow, prices and margins, investments and talks with the bank, every month and in writing, for companies without one of their own."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/metode",
+    "title": "Metode: optimizacija, prognoze · Konfirs Intelligence",
+    "description": "Linearno programiranje, redovi čekanja, vremenske serije, Monte Karlo i stabla odluke. Koje poslovno pitanje svaka metoda rešava i šta joj treba.",
+    "en": {
+      "title": "Methods: optimisation, forecasts · Konfirs Intelligence",
+      "description": "Linear programming, queueing, time series, Monte Carlo and decision trees. Which business question each method answers and what it needs from you."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/kako-radimo",
+    "title": "Od pitanja do modela i odgovora · Konfirs Intelligence",
+    "description": "Pitanje se precizira, podaci se provere, model se ispiše i tek onda se računa. Kako nastaje pisani odgovor čiji put možete sami da ponovite.",
+    "en": {
+      "title": "From a question to a model · Konfirs Intelligence",
+      "description": "The question is made precise, the data is checked, the model is written down and only then calculated. How an answer you can repeat yourself comes about."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/cena",
+    "title": "Cena analize poslovnog pitanja · Konfirs Intelligence",
+    "description": "Cenu za svako pitanje dobijate pisano, pre nego što posao počne. Ako Vaši podaci ne mogu da nose odgovor, to kažemo odmah i ništa ne naplaćujemo.",
+    "en": {
+      "title": "Price of a business analysis · Konfirs Intelligence",
+      "description": "The price of each question is written down before the work begins. If your data cannot carry an answer, we say so at once and charge nothing for it."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/jedno-pitanje",
+    "title": "Postavite jedno poslovno pitanje · Konfirs Intelligence",
+    "description": "Napišite pitanje i priložite bruto bilans, izvode ili tabelu prodaje. Dobijate pisan odgovor sa podacima, metodom i izvorima na koje se oslanja.",
+    "en": {
+      "title": "Ask one business question · Konfirs Intelligence",
+      "description": "Write the question and attach a trial balance, bank statements or a table of sales. You get a written answer with the data, the method and the sources."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/arhiva-pitanja",
+    "title": "Primeri poslovnih pitanja · Konfirs Intelligence",
+    "description": "Pitanja firmi i skraćeni odgovori, objavljeni uz pristanak i bez podataka po kojima bi se klijent prepoznao. Vidite kakva se pitanja isplati postaviti.",
+    "en": {
+      "title": "Examples of business questions · Konfirs Intelligence",
+      "description": "Questions from companies with short answers, published with consent and without details that would identify the client. See what is worth asking."
+    }
+  },
+  {
+    "site": "intelligence",
+    "path": "/blog",
+    "title": "Blog o odlukama i podacima · Konfirs Intelligence",
+    "description": "Kako se postavlja poslovno pitanje, koji podaci trebaju i šta odgovor mora da sadrži. Tekstovi sa autorom i datumom, za vlasnike i upravu firme."
+  },
+  {
+    "site": "intelligence",
+    "path": "/blog/jedno-pitanje-i-zasto-samo-jedno",
+    "title": "Zašto samo jedno poslovno pitanje · Konfirs Intelligence",
+    "description": "Jedno pitanje dobija ceo odgovor: podatke, metod, rezultat i ono što bi ga oborilo. Zašto usluga nema oblik spiska i kako se pitanje postavlja."
+  },
+  {
+    "site": "intelligence",
+    "path": "/bilten",
+    "title": "Bilten za one koji donose odluke · Konfirs Intelligence",
+    "description": "Jedna poruka mesečno za vlasnike i direktore firmi u Srbiji: rokovi i izmene propisa koje utiču na planove. Adresu ne dajemo, a odjava je jedan klik.",
+    "en": {
+      "title": "Newsletter for decision makers · Konfirs Intelligence",
+      "description": "One message a month for owners and directors of companies in Serbia: deadlines and new regulations that affect your plans. One click to unsubscribe."
+    }
+  },
+  {
+    "site": "akademija",
+    "path": "/",
+    "title": "Kursevi za vlasnike i knjigovođe · Konfirs Akademija",
+    "description": "Obuke, seminari i kursevi iz računovodstva i poreza u Srbiji. Lekcije čitate svojim tempom, a sertifikat ima broj koji svako može da proveri.",
+    "en": {
+      "title": "Courses for owners and accountants · Konfirs Akademija",
+      "description": "Trainings, seminars and courses in Serbian accounting and tax. Read the lessons at your own pace, and get a certificate whose number anyone can check."
+    }
+  },
+  {
+    "site": "akademija",
+    "path": "/kursevi",
+    "title": "Obuke iz računovodstva i poreza · Konfirs Akademija",
+    "description": "Spisak obuka, seminara i kurseva, sa cenom, trajanjem i onim što posle umete. Birate po tome da li ste vlasnik firme, knjigovođa ili tek počinjete.",
+    "en": {
+      "title": "Accounting and tax trainings, Serbia · Konfirs Akademija",
+      "description": "A list of trainings, seminars and courses with the price, the length and what you will be able to do. Choose as a company owner or as an accountant."
+    }
+  },
+  {
+    "site": "akademija",
+    "path": "/kursevi/citanje-bilansa-za-vlasnike",
+    "title": "Kurs čitanja bilansa za vlasnike · Konfirs Akademija",
+    "description": "Pet brojeva koje vlasnik firme treba da ume da pročita i pitanja koja posle toga postavlja knjigovođi. Kurs radite svojim tempom, bez roka."
+  },
+  {
+    "site": "akademija",
+    "path": "/kursevi/poreski-postupak-u-praksi",
+    "title": "Seminar: poreski postupak u praksi · Konfirs Akademija",
+    "description": "Rokovi, prijave i postupak po poreskoj kontroli u Srbiji, na primerima iz prakse. Grupa radi zajedno, sa jednom živom sesijom i završnim ispitom."
+  },
+  {
+    "site": "akademija",
+    "path": "/provera",
+    "title": "Provera sertifikata i potvrde · Konfirs Akademija",
+    "description": "Upišite broj sa sertifikata ili dodajte PDF i odmah vidite da li je dokument Konfirs Akademije važeći, na koga glasi i za koju obuku je izdat.",
+    "en": {
+      "title": "Verify a certificate · Konfirs Akademija",
+      "description": "Enter the number on a certificate or add its PDF and see at once whether a document of the academy is valid, whose it is and for which training."
+    }
+  },
+  {
+    "site": "akademija",
+    "path": "/blog",
+    "title": "Blog o učenju računovodstva · Konfirs Akademija",
+    "description": "Šta vlasnik firme u Srbiji treba da zna o svojim knjigama i šta da pita knjigovođu. Kratki tekstovi uz obuke, sa autorom, datumom i godinom važenja."
+  },
+  {
+    "site": "akademija",
+    "path": "/blog/sta-vlasnik-treba-da-zna-o-svojim-knjigama",
+    "title": "Šta vlasnik treba da zna o knjigama · Konfirs Akademija",
+    "description": "Pet brojeva je dovoljno: prihod, trošak, rezultat, potraživanja i gotovina. Šta svaki od njih govori vlasniku i šta posle toga da pita knjigovođu."
+  },
+  {
+    "site": "akademija",
+    "path": "/bilten",
+    "title": "Bilten za one koji uče računovodstvo · Konfirs Akademija",
+    "description": "Jedna poruka mesečno, o rokovima i izmenama poreskih propisa u Srbiji koje treba da znaju vlasnici firmi i knjigovođe. Odjava je u svakoj poruci.",
+    "en": {
+      "title": "Newsletter for learners · Konfirs Akademija",
+      "description": "One message a month on deadlines and new tax regulations in Serbia that owners and accountants should know about. Every message can be the last one."
+    }
+  }
+]

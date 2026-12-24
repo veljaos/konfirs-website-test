@@ -34,6 +34,24 @@ const mine = (text: string) => ours.has(markOf(text));
 const run = (english: Row, from: Row = serbian) =>
   translate('pages', fields, from, english, table, mine);
 
+describe('Serbian that is never translated', () => {
+  const own = [
+    { name: 'title', type: 'text', localized: true },
+    {
+      name: 'keywords',
+      type: 'array',
+      localized: true,
+      fields: [{ name: 'text', type: 'text' }],
+    },
+  ] as unknown as FieldLike[];
+
+  it('is not counted as English that is missing', () => {
+    const from: Row = { title: 'Cenovnik', keywords: [{ text: 'koliko košta' }] };
+    const marks = { [markOf('Prices')]: [markOf('Cenovnik')] };
+    expect(englishState('pages', own, from, { title: 'Prices' }, marks).missing).toEqual([]);
+  });
+});
+
 describe('English out of the table', () => {
   it('writes every sentence and remembers what it was made from', () => {
     const { doc, marks, missing } = run({});
