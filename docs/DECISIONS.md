@@ -2445,3 +2445,25 @@ objave` and somebody who knows the law has to read it before it is published.
   is not, even when its document is still published.
 - **`NEXT_PUBLIC_SITE_SCHEME` is gone.** A `.env` copied from the example made a production site call
   itself http. The real hosts are https and development hosts are http.
+
+### The search page (2)
+
+- **The numbers.** By words, hit@1 / hit@3: working set 82.0 / 94.7 before and 81.9 / 94.6 after,
+  strangers 68.3 / 88.7 before and 65.1 / 88.7 after. The three points on the strangers' set are one
+  question in its six forms, "kolko je pausal": "kolko" used to match an unrelated word that
+  happened to lift the right page. By words and meaning together hit@3 did not move, and the list
+  went from 35 pages to 5 on the working set and from 40 to 11 on the strangers'.
+- **The tail.** A page is shown from 25 % of the best score by words, and from 35 % of the votes when
+  meaning is added. Both are the highest value that loses no good answer on the working set. Ten are
+  shown, and "Prikažite još" is a link, so it works without JavaScript.
+- **Bilten, the legal texts and the contact page** are shown only when one line of theirs says at
+  least 35 % of the query. At 40 % a mistyped "uslovi korišćenja" was already lost.
+- **A typo in a word under six letters** counts only with the same first letter and the same number
+  of letters, and it is judged on the word as typed: on the stem, "porze" would no longer be "porez".
+- **An unknown word weighs as much as a word that is on one page.** The year is the exception: it
+  is a filter, and a page that names no year can be the answer.
+- **"Možda pomaže"** stands between 0.30 and 0.45 of the question covered. Under 0.45 are "godišnji
+  odmor", "putno osiguranje" and "storniranje e fakture rok", and 7 % of the good answers of the
+  working set, which are still shown, under a softer heading.
+- **The table on a development database** is made and filled by `pnpm seed`. Where it is missing the
+  server says so once, as an error.

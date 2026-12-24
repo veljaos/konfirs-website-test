@@ -1697,7 +1697,9 @@
     "noAnswer": "We have not written about that yet.",
     "noAnswerHint": "Ask us. We answer in writing, on a working day, within 24 hours.",
     "noAnswerAsk": "Send your question",
-    "mayHelp": "This may help"
+    "mayHelp": "This may help",
+    "more": "Show more ({count})",
+    "notWhatYouAsked": "Not what you were looking for?"
   },
   "siteBlurb": {
     "www": "Accounting and administration for small companies",

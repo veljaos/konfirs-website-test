@@ -56,8 +56,12 @@ export function SearchTypeahead({
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState(-1);
   const box = React.useRef<HTMLDivElement>(null);
+  // Until something is typed there is nothing to suggest: a page that opens
+  // with its results already has them, and the list would cover the first.
+  const typed = React.useRef(false);
 
   React.useEffect(() => {
+    if (!typed.current) return;
     const text = value.trim();
     const abort = new AbortController();
     const timer = setTimeout(() => {
@@ -116,6 +120,7 @@ export function SearchTypeahead({
             type="search"
             value={value}
             onChange={(event) => {
+              typed.current = true;
               setValue(event.currentTarget.value);
             }}
             onFocus={() => {

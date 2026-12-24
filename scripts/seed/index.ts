@@ -4,6 +4,7 @@ import { counts, setSeedMode } from './helpers';
 import { seedAcademy } from './academy';
 import { seedCodeLists } from './code-lists';
 import { seedSearch } from './search';
+import { makePagesTable, rebuild } from '../../src/lib/search/store';
 import { seedSearchFields } from './search-fields';
 import { seedCommerce } from './commerce';
 import { linkEmploymentDocuments, seedContent } from './content';
@@ -126,6 +127,12 @@ async function main(): Promise<void> {
 
   // Last, because it reads every document that the run has just written.
   await seedSearchFields(payload);
+
+  // And after it the table the search answers from, which on a database
+  // made by `pnpm dev` no migration has made.
+  await makePagesTable(payload);
+  const found = await rebuild(payload);
+  console.log(`  search, ${String(found ?? 0)} pages and sections`);
 
   console.log('\nWhat this run did:');
   const names = Object.keys(counts).sort();

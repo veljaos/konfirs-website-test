@@ -54,7 +54,11 @@ export function SearchResults({
         const href = addressOf(hit, locale, site);
         const locked = labels.locked(hit);
         return (
-          <li key={hit.id} className="border-border border-b">
+          <li
+            key={hit.id}
+            id={`rezultat-${String(index + 1)}`}
+            className="border-border scroll-mt-24 border-b"
+          >
             <ClickedResult
               searchId={searchId ?? null}
               path={hit.path}

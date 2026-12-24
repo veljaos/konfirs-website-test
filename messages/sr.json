@@ -1697,7 +1697,9 @@
     "noAnswer": "Nemamo tekst baš o tome.",
     "noAnswerHint": "Pitajte nas. Odgovaramo pisano, radnim danom u roku od 24 sata.",
     "noAnswerAsk": "Pošaljite pitanje",
-    "mayHelp": "Možda pomaže"
+    "mayHelp": "Možda pomaže",
+    "more": "Prikažite još ({count})",
+    "notWhatYouAsked": "Niste našli ono što tražite?"
   },
   "siteBlurb": {
     "www": "Računovodstvo i administracija za male firme",

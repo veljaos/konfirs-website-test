@@ -65,12 +65,31 @@ const SAME_START = 0.4;
 /** The word with one letter wrong, and with two. */
 const ONE_OFF = 0.6;
 const TWO_OFF = 0.45;
+/** One line of the page, its title or a question on it, says the whole query. */
+const WHOLE = 0.8;
+/** What the year in the question weighs against its other words. */
+const YEAR = 0.1;
 /** The most forms of one word that are followed. */
 const FORMS = 8;
 /** The same for a word still being typed, which can go many ways. */
 const FORMS_WHILE_TYPING = 24;
+/** Under this many letters a word is short, and a typo in it is judged strictly. */
+const SHORT = 6;
 /** A page this far below the best one is noise, and is not counted. */
-const TAIL = 0.1;
+const TAIL = 0.25;
+
+/**
+ * Pages that are never the answer unless they are what was asked for: the
+ * newsletter, the legal texts and the contact page. They say a little about
+ * everything, and so they used to close nearly every list.
+ */
+const SIDE_PAGES = /^\/(bilten|kontakt|pravno)(\/|#|$)/;
+/** How much of the query one line of such a page has to say. */
+const ASKED_FOR = 0.35;
+
+export function onTheSide(path: string): boolean {
+  return SIDE_PAGES.test(path.replace(/^\/en(?=\/|$)/, ''));
+}
 
 /**
  * The names a visitor would type when they actually want a home page.
@@ -102,6 +121,15 @@ export function terms(text: string, locale: Locale): string[] {
 
 function stemOf(word: string, locale: Locale): string {
   return locale === 'en' ? englishStem(word) : stemWord(word);
+}
+
+/** The words of a query that say something, each with how it was typed. */
+function asTyped(query: string, locale: Locale): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const word of tokens(query)) {
+    for (const stem of terms(word, locale)) if (!out.has(stem)) out.set(stem, word);
+  }
+  return out;
 }
 
 /** One document, cut into words once and kept, because that is the slow part. */
@@ -318,9 +346,15 @@ export function buildIndex(documents: CutDocument[], synonyms: Synonym[], locale
 
 /** How much a word tells pages apart: high for a rare one, near zero for a common one. */
 function rarity(index: Index, word: string): number {
-  const pages = index.postings.get(word)?.length ?? 0;
+  return rarityOf(index, index.postings.get(word)?.length ?? 0);
+}
+
+function rarityOf(index: Index, pages: number): number {
   return Math.log(1 + (index.pages.length - pages + 0.5) / (pages + 0.5));
 }
+
+/** The worth of a word that is on one page alone. */
+const rarest = (index: Index): number => rarityOf(index, 1);
 
 /**
  * The forms of a word that the site has, and how close each one is.
@@ -330,8 +364,10 @@ function rarity(index: Index, word: string): number {
  * right is never corrected into another one, and a word with a digit in it
  * never is: one wrong character in a code is a different code.
  */
-function formsOf(index: Index, word: string): [string, number][] {
-  const known = index.near.get(word);
+function formsOf(index: Index, word: string, typed: string): [string, number][] {
+  const short = typed.length < SHORT;
+  const key = short ? `${word} ${typed}` : word;
+  const known = index.near.get(key);
   if (known) return known;
 
   const spelled = index.postings.has(word);
@@ -352,7 +388,9 @@ function formsOf(index: Index, word: string): [string, number][] {
       if (!spelled && score !== SAME_ROOT && word.length >= 4 && same >= 1) {
         const allowed = word.length >= 8 ? 2 : 1;
         const away = distance(word, other, allowed);
-        if (away <= allowed) score = Math.max(score, away === 1 ? ONE_OFF : TWO_OFF);
+        if (away <= allowed && (!short || couldBe(index, typed, other))) {
+          score = Math.max(score, away === 1 ? ONE_OFF : TWO_OFF);
+        }
       }
       if (score) out.push([other, score]);
     }
@@ -360,8 +398,22 @@ function formsOf(index: Index, word: string): [string, number][] {
   out.sort((one, two) => two[1] - one[1]);
   const kept = out.slice(0, FORMS);
   if (index.near.size > 5000) index.near.clear();
-  index.near.set(word, kept);
+  index.near.set(key, kept);
   return kept;
+}
+
+/**
+ * Whether a short word can be a slip of the finger for this one.
+ *
+ * Under six letters one letter more or less makes another word: "sarmu" is
+ * not a mistyped "same". So a short word has to begin the same and be as
+ * long, which a wrong letter and a swapped pair both are.
+ */
+function couldBe(index: Index, typed: string, other: string): boolean {
+  const written = tokens(index.written.get(other) ?? other).join('');
+  return (
+    typed[0] === written[0] && typed.length === written.length && distance(typed, written, 1) === 1
+  );
 }
 
 /** Every word that begins with these letters, the most used first. */
@@ -425,10 +477,11 @@ export interface Ranking {
 
 /** The pages that answer a query, the best first. */
 export function rank(index: Index, query: string, filter: RankFilter = {}): Ranking {
-  const asked = [...new Set(terms(query, index.locale))];
+  const typed = asTyped(query, index.locale);
+  const asked = [...typed.keys()];
   if (asked.length === 0 || index.pages.length === 0) return { results: [], counts: {} };
 
-  const units = asked.map((word) => new Map(formsOf(index, word)));
+  const units = asked.map((word) => new Map(formsOf(index, word, typed.get(word)!)));
   if (filter.typing) {
     // The letters as typed, not their stem: half a word has no ending yet.
     const letters = tokens(query).at(-1) ?? '';
@@ -451,12 +504,16 @@ export function rank(index: Index, query: string, filter: RankFilter = {}): Rank
     }
   }
 
-  // What each word of the query is worth. One the site does not know still
-  // counts for half, so a page cannot cover a question it only half answers.
+  // What each word of the query is worth. One the site does not know weighs
+  // as much as the rarest one it does: it is most likely what the question
+  // is about, and no page here says it.
+  // The year is what the filter is for: a page that names none can still be
+  // the answer, so not saying it costs a page little.
+  const weightOf = asked.map((word) => (word === String(filter.year) ? YEAR : 1));
   const worth = units.map((unit, at) => {
     let best = 0;
     for (const [word, score] of unit) best = Math.max(best, rarity(index, word) * score);
-    return best || rarity(index, asked[at]!) * 0.5;
+    return (best || rarest(index)) * weightOf[at]!;
   });
   const total = worth.reduce((sum, one) => sum + one, 0) || 1;
 
@@ -464,7 +521,7 @@ export function rank(index: Index, query: string, filter: RankFilter = {}): Rank
   units.forEach((unit, at) => {
     const best = new Map<number, number>();
     for (const [word, score] of unit) {
-      const value = score * rarity(index, word);
+      const value = score * rarity(index, word) * weightOf[at]!;
       for (const { page, weight } of index.postings.get(word) ?? []) {
         const here = (value * weight) / (weight + SATURATION);
         if (here > (best.get(page) ?? 0)) best.set(page, here);
@@ -487,7 +544,10 @@ export function rank(index: Index, query: string, filter: RankFilter = {}): Rank
     if (filter.sites && !filter.sites.includes(page.document.site)) continue;
     if (filter.year && page.years.size > 0 && !page.years.has(filter.year)) continue;
     const coverage = row.covered / total;
-    const line = 1 + 1.2 * (lines.get(at) ?? 0);
+    const said = lines.get(at);
+    const whole = asked.length > 1 && (said?.recall ?? 0) > 0.95;
+    if (onTheSide(page.document.path) && (said?.recall ?? 0) < ASKED_FOR) continue;
+    const line = 1 + 1.2 * (said?.close ?? 0) + (whole ? WHOLE : 0);
     const home = page.home && !wantsHome ? HOME_PAGE : 1;
     found.push({ page, coverage, score: row.score * (0.4 + 0.6 * coverage) * line * home });
   }
@@ -525,7 +585,7 @@ function bestLines(
   units: Map<string, number>[],
   worth: number[],
   total: number,
-): Map<number, number> {
+): Map<number, { close: number; recall: number }> {
   const said = new Map<number, number>();
   units.forEach((unit, at) => {
     const best = new Map<number, number>();
@@ -549,13 +609,16 @@ function bestLines(
     }
   }
 
-  const out = new Map<number, number>();
+  const out = new Map<number, { close: number; recall: number }>();
   for (const [line, value] of said) {
     const { page, total: size } = index.lines[line]!;
     const recall = value / total;
     const precision = (held.get(line) ?? 0) / (size || 1);
     const both = recall + precision > 0 ? (2 * recall * precision) / (recall + precision) : 0;
-    if (both > (out.get(page) ?? 0)) out.set(page, both);
+    const row = out.get(page) ?? { close: 0, recall: 0 };
+    row.close = Math.max(row.close, both);
+    row.recall = Math.max(row.recall, recall);
+    out.set(page, row);
   }
   return out;
 }
@@ -608,10 +671,13 @@ export function correction(index: Index, query: string): string | null {
   const words = tokens(query).map((word) => {
     const stem = terms(word, index.locale)[0];
     if (!stem || stem.length < 4 || /\d/.test(stem)) return word;
-    const [best] = formsOf(index, stem);
+    const [best] = formsOf(index, stem, word);
     if (!best || (best[1] !== ONE_OFF && best[1] !== TWO_OFF)) return word;
     const right = index.written.get(best[0]);
     if (!right) return word;
+    // Apart only at the end it is another ending, and not a mistake.
+    const plain = tokens(right).join('');
+    if (word.startsWith(plain.slice(0, -1))) return word;
     changed = true;
     return right;
   });

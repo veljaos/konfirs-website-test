@@ -52,6 +52,10 @@ export const STOP_WORDS = [
   'koji',
   'kojim',
   'koliko',
+  // As they are said, and so as they are typed.
+  'kolko',
+  'jel',
+  'dal',
   'li',
   'me',
   'mene',

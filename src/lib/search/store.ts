@@ -70,7 +70,34 @@ const kept: Kept = (holder[HOLDER] ??= {
   loading: null,
 });
 
-/** Whether the table is there. A migration makes it, not this code. */
+/**
+ * The table on a database that never saw a migration.
+ *
+ * In development Payload shapes the database itself and runs none, and the
+ * site would then answer every search from the plain tables, much worse.
+ * The seed calls this, so the quick start ends with a search that works.
+ * The same statement as in the migration, and nothing where it has run.
+ */
+export async function makePagesTable(payload: Payload): Promise<void> {
+  const db = await runner(payload);
+  if (!db) return;
+  await db.execute(
+    sql.raw(`
+      CREATE SCHEMA IF NOT EXISTS "search";
+      CREATE SEQUENCE IF NOT EXISTS "search"."pages_stamp_seq";
+      CREATE TABLE IF NOT EXISTS "search"."pages" (
+        "page" varchar PRIMARY KEY,
+        "collection" varchar NOT NULL,
+        "locale" varchar NOT NULL,
+        "documents" jsonb NOT NULL,
+        "stamp" bigint NOT NULL DEFAULT nextval('"search"."pages_stamp_seq"')
+      );
+      CREATE INDEX IF NOT EXISTS "pages_stamp_idx" ON "search"."pages" ("stamp");
+      CREATE INDEX IF NOT EXISTS "pages_collection_idx" ON "search"."pages" ("collection");`),
+  );
+}
+
+/** Whether the table is there. A migration makes it, or the seed. */
 export async function pagesReady(payload: Payload, req?: PayloadRequest): Promise<boolean> {
   if (kept.ready) return true;
   const db = await runner(payload, req);

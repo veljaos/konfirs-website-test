@@ -5,7 +5,7 @@ import type { SiteKey } from '@/lib/site';
 import { KINDS } from './documents';
 import { embedQuery, embeddingsConfigured } from './embed';
 import { search as lexical, sitesOf, type SearchHit } from './query';
-import { pageKey } from './ranker';
+import { onTheSide, pageKey } from './ranker';
 import { currentIndex } from './store';
 import { nearestPassages, vectorsReady } from './vectors';
 
@@ -79,6 +79,13 @@ const NEAREST_MUST_BE = 0.45;
  */
 const WINDOW = 0.25;
 
+/**
+ * And how little of the first page's votes a page may have and still be
+ * shown. On the working questions no good answer in the first three has
+ * less, and without it every search ended in thirty pages about nothing.
+ */
+const LEAST_VOTES = 0.35;
+
 export interface HybridHit extends SearchHit {
   /** The passage that matched, when the semantic half found it. */
   passage?: string;
@@ -132,9 +139,11 @@ export async function hybridSearch(
 
   // Neither half waits for the other: one is a millisecond, the other is a
   // model working out a vector.
+  // Both look at every kind, so that the pills count what is really there.
+  const { kind, ...every } = options;
   const [words, passages] = await Promise.all([
-    lexical(payload, query, { ...options, limit: limit * 2 }),
-    semantic(payload, query, options, limit * 2),
+    lexical(payload, query, { ...every, limit: limit * 2 }),
+    semantic(payload, query, every, limit * 2),
   ]);
 
   // By page and not by section: the two halves often find the same page at
@@ -155,9 +164,11 @@ export async function hybridSearch(
   passages.forEach((hit) => {
     const page = pageKey(hit.site, hit.path);
     if (voted.has(page)) return;
+    const found = scores.get(page);
+    // The words decide whether the contact page is what was asked for.
+    if (!found && onTheSide(hit.path)) return;
     voted.add(page);
 
-    const found = scores.get(page);
     const add = 1 / (K + voted.size);
     if (found) {
       found.score += add;
@@ -182,19 +193,17 @@ export async function hybridSearch(
     });
   });
 
-  const hits = [...scores.values()].sort((one, two) => two.score - one.score).slice(0, limit);
+  const ranked = [...scores.values()].sort((one, two) => two.score - one.score);
+  const least = (ranked[0]?.score ?? 0) * LEAST_VOTES;
+  const shown = ranked.filter((hit) => hit.score >= least).slice(0, limit);
+  const hits = kind ? shown.filter((hit) => hit.kind === kind) : shown;
 
-  // The counts are the lexical half's facets where there are any, and the
-  // merged list's own otherwise: the semantic half can add a kind the
-  // lexical half never saw, and a pill with no count is worse than none.
-  const counts: Record<string, number> = { ...words.counts };
-  for (const hit of hits) {
-    if (counts[hit.kind] === undefined) counts[hit.kind] = 0;
-  }
+  const counts: Record<string, number> = {};
+  for (const hit of shown) counts[hit.kind] = (counts[hit.kind] ?? 0) + 1;
 
   return {
     hits,
-    total: scores.size,
+    total: hits.length,
     engines: { lexical: words.hits.length > 0, semantic: passages.length > 0 },
     coverage: words.coverage,
     counts,

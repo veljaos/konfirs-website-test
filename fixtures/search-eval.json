@@ -1287,6 +1287,11 @@
       "ask": "opsta pravila poslovanja",
       "expect": ["www:/pravno/opsta-pravila-poslovanja"],
       "from": "veljko-2026-12-19"
+    },
+    {
+      "ask": "kako da otvorim firmu",
+      "expect": ["www:/osnivanje-firme"],
+      "from": "reviewer-2026-12-24"
     }
   ],
   "gaps": [

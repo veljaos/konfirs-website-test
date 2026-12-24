@@ -13,11 +13,14 @@ import { payloadClient } from '@/lib/payload/client';
 import { requireRoute } from '@/lib/routes';
 import { hybridSearch, type HybridHit } from '@/lib/search/hybrid';
 import { logSearch } from '@/lib/search/log';
-import { hasNoAnswer } from '@/lib/search/query';
+import { hasNoAnswer, mayHelp } from '@/lib/search/query';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, SITE_KEYS, siteOrigin } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
+
+/** How many results are shown before "Prikažite još". */
+const FIRST = 10;
 
 /**
  * One search over everything, in the words a person would say it.
@@ -61,6 +64,7 @@ export default async function SearchPage({
   // Said plainly rather than hidden behind ten pages about something else.
   // Not when a filter is on: then it is the filter that finds little.
   const noAnswer = answer !== null && !kind && hasNoAnswer(answer);
+  const perhaps = answer !== null && !kind && mayHelp(answer);
 
   // What was asked and how many answers came back, with nothing at all
   // about who asked. See lib/search/log.ts.
@@ -74,15 +78,36 @@ export default async function SearchPage({
       })
     : null;
 
+  const all = query.sve === '1';
   const base = localePath('/pretraga', locale);
-  const filterHref = (value?: string) => {
+  const addressOf = (value?: string, everything = false) => {
     const params = new URLSearchParams({ q: term });
     if (value) params.set('vrsta', value);
+    if (everything) params.set('sve', '1');
     return `${base}?${params.toString()}`;
   };
 
   const kindLabel = (one: string) => (t.has(`kinds.${one}`) ? t(`kinds.${one}`) : one);
   const origins = Object.fromEntries(SITE_KEYS.map((one) => [one, siteOrigin(one)]));
+
+  // Never a dead end: the question goes straight into the questionnaire, so
+  // a reader who found nothing has somewhere to go that is not the back
+  // button.
+  const askUs = (
+    <p className="mt-6">
+      <a
+        href={`${origins.www}${localePath('/upitnik', locale)}?pitanje=${encodeURIComponent(term.slice(0, 400))}`}
+        className="bg-accent text-accent-ink inline-flex min-h-12 items-center rounded-[var(--radius)] px-6 font-medium"
+      >
+        {t('noAnswerAsk')}
+      </a>
+    </p>
+  );
+  const labels = {
+    kind: kindLabel,
+    locked: (hit: HybridHit) => lockedLabel(t, hit, viewer),
+    bySense: t('bySense'),
+  };
 
   return (
     <div className="section">
@@ -101,7 +126,7 @@ export default async function SearchPage({
             Object.keys(answer?.counts ?? {}).map((one) => [one, kindLabel(one)]),
           )}
           originOf={origins}
-          autoFocus
+          autoFocus={!term.trim()}
           className="mt-6"
         />
 
@@ -125,17 +150,7 @@ export default async function SearchPage({
                 <div className="measure">
                   <p className="font-heading text-ink text-xl font-semibold">{t('noAnswer')}</p>
                   <p className="text-ink-body mt-2">{t('noAnswerHint')}</p>
-                  {/* Never a dead end: the question goes straight into the
-                      questionnaire, so a reader who found nothing has
-                      somewhere to go that is not the back button. */}
-                  <p className="mt-6">
-                    <a
-                      href={`${origins.www}${localePath('/upitnik', locale)}?pitanje=${encodeURIComponent(term.slice(0, 400))}`}
-                      className="bg-accent text-accent-ink inline-flex min-h-12 items-center rounded-[var(--radius)] px-6 font-medium"
-                    >
-                      {t('noAnswerAsk')}
-                    </a>
-                  </p>
+                  {askUs}
                 </div>
                 {answer.hits.length > 0 ? (
                   <>
@@ -146,11 +161,7 @@ export default async function SearchPage({
                       locale={locale}
                       site={site}
                       searchId={searchId}
-                      labels={{
-                        kind: kindLabel,
-                        locked: (hit) => lockedLabel(t, hit, viewer),
-                        bySense: t('bySense'),
-                      }}
+                      labels={labels}
                     />
                   </>
                 ) : null}
@@ -159,10 +170,15 @@ export default async function SearchPage({
               <p className="mt-8">{t('noResults', { query: term })}</p>
             ) : (
               <>
+                {perhaps ? (
+                  <h2 className="font-heading text-ink mt-8 text-xl font-semibold">
+                    {t('mayHelp')}
+                  </h2>
+                ) : null}
                 <SearchFilters
                   counts={answer.counts}
                   current={kind}
-                  href={filterHref}
+                  href={(value) => addressOf(value)}
                   labels={kindLabel}
                   allLabel={t('all')}
                   total={Object.values(answer.counts).reduce((sum, one) => sum + one, 0)}
@@ -171,17 +187,32 @@ export default async function SearchPage({
                   {t('resultCount', { count: answer.total })}
                 </p>
                 <SearchResults
-                  hits={answer.hits}
+                  hits={all ? answer.hits : answer.hits.slice(0, FIRST)}
                   term={term}
                   locale={locale}
                   site={site}
                   searchId={searchId}
-                  labels={{
-                    kind: kindLabel,
-                    locked: (hit) => lockedLabel(t, hit, viewer),
-                    bySense: t('bySense'),
-                  }}
+                  labels={labels}
                 />
+                {!all && answer.hits.length > FIRST ? (
+                  <p className="mt-6">
+                    <a
+                      href={`${addressOf(kind, true)}#rezultat-${String(FIRST + 1)}`}
+                      className="text-accent-text font-medium underline underline-offset-4"
+                    >
+                      {t('more', { count: answer.hits.length - FIRST })}
+                    </a>
+                  </p>
+                ) : null}
+                {perhaps ? (
+                  <div className="measure mt-12">
+                    <p className="font-heading text-ink text-lg font-semibold">
+                      {t('notWhatYouAsked')}
+                    </p>
+                    <p className="text-ink-body mt-2">{t('noAnswerHint')}</p>
+                    {askUs}
+                  </div>
+                ) : null}
                 <p className="text-ink-muted measure mt-10 text-sm">{t('noAnswers')}</p>
               </>
             )}

@@ -4,7 +4,7 @@ import type { Locale } from '@/lib/i18n/locales';
 import { serves } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { KINDS, SOURCES, documentId, pathOf } from './documents';
-import { correction, pageKey, rank, type Ranked } from './ranker';
+import { correction, pageKey, rank, type Ranked, type RankFilter } from './ranker';
 import { fold, tokens, yearIn } from './serbian';
 import { currentIndex } from './store';
 
@@ -77,9 +77,24 @@ export interface SearchOptions {
  */
 export const ANSWERS_FROM = 0.3;
 
+/**
+ * From here on the first page is a good answer. Between the two there is
+ * something near the question, and it is offered as that: "Možda pomaže".
+ *
+ * Chosen on the working questions in the same way. Under it are the topics
+ * nobody here writes about ("kupovina stana na kredit", "putno osiguranje",
+ * "godišnji odmor") and one good answer in fourteen.
+ */
+export const SURE_FROM = 0.45;
+
 /** Whether to say plainly that there is no text about this. */
 export function hasNoAnswer(answer: { hits: readonly unknown[]; coverage: number }): boolean {
   return answer.hits.length === 0 || answer.coverage < ANSWERS_FROM;
+}
+
+/** Whether what was found is near the question and not an answer to it. */
+export function mayHelp(answer: { hits: readonly unknown[]; coverage: number }): boolean {
+  return !hasNoAnswer(answer) && answer.coverage < SURE_FROM;
 }
 
 /** Every host, unless the caller named some. */
@@ -119,8 +134,15 @@ export async function search(
     answer.coverage = 1;
   }
 
-  answer.hits = atMostTwoPerPage(answer.hits);
+  answer.hits = atMostTwoPerPage(oneBulletin(answer.hits, options.site));
   return answer;
+}
+
+/** Every host has its own Bilten, and a reader needs one of them. */
+function oneBulletin(hits: SearchHit[], here: SiteKey): SearchHit[] {
+  const all = hits.filter((hit) => hit.path === '/bilten');
+  const kept = all.find((hit) => hit.site === here) ?? all[0];
+  return all.length < 2 ? hits : hits.filter((hit) => hit === kept || !all.includes(hit));
 }
 
 /** The page named as the answer to this question, if there is one. */
@@ -249,6 +271,21 @@ async function formFor(
   return null;
 }
 
+let said = false;
+
+/**
+ * Once, and loudly: the database answers worse than the index does, and on
+ * the screen the difference looks like a bad search and not like a fault.
+ */
+function sayNoIndex(payload: Payload): void {
+  if (said) return;
+  said = true;
+  payload.logger.error(
+    'Pretraga radi bez svoje tabele "search.pages", pa nalazi mnogo manje nego što treba. ' +
+      'Pokrenite `pnpm migrate`, pa `pnpm reindex`.',
+  );
+}
+
 async function fromIndex(
   payload: Payload,
   query: string,
@@ -256,22 +293,33 @@ async function fromIndex(
   limit: number,
 ): Promise<SearchAnswer | null> {
   const index = await currentIndex(payload, options.locale);
-  if (!index) return null;
+  if (!index) {
+    sayNoIndex(payload);
+    return null;
+  }
 
   const year = options.year ?? yearIn(query) ?? undefined;
-  const { results, counts } = rank(index, query, {
+  const filter: RankFilter = {
     sites: sitesOf(options),
     ...(options.kind ? { kind: options.kind } : {}),
     ...(year ? { year } : {}),
     ...(options.typing ? { typing: true } : {}),
-  });
+  };
+  const { results, counts } = rank(index, query, filter);
 
-  const better = options.suggest === false ? null : correction(index, query);
+  // A spelling is offered only when it leads somewhere: to a page that
+  // answers the corrected question at least as well as this one was.
+  const found = results[0]?.coverage ?? 0;
+  let better = options.suggest === false ? null : correction(index, query);
+  if (better) {
+    const then = rank(index, better, filter).results[0]?.coverage ?? 0;
+    if (then < SURE_FROM || then < found) better = null;
+  }
   return {
     hits: namedFirst(results.map(toHit), query).slice(0, limit),
     total: results.length,
     engine: 'index',
-    coverage: results[0]?.coverage ?? 0,
+    coverage: found,
     counts,
     ...(better ? { didYouMean: better } : {}),
   };

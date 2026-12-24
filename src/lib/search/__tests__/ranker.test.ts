@@ -70,6 +70,47 @@ describe('the page that is the answer goes first', () => {
     expect(correction(site, 'amortizacijom')).toBeNull();
   });
 
+  it('never takes a short word for another one', () => {
+    const shop = index([
+      page('/isto', 'Iste cene', { body: 'Cene su same po sebi iste.' }),
+      page('/porez', 'Porez', { body: 'Porez se plaća.' }),
+    ]);
+    // "sarmu" is not "same", and "porze" is "porez" with two letters swapped.
+    expect(correction(shop, 'recept za sarmu')).toBeNull();
+    expect(rank(shop, 'recept za sarmu').results).toEqual([]);
+    expect(rank(shop, 'porze').results[0]?.page.path).toBe('/porez');
+  });
+
+  it('counts a word it does not know against every page', () => {
+    const [half] = rank(site, 'likvidacija kupatila').results;
+    expect(half?.page.path).toBe('/likvidacija');
+    expect(half?.coverage).toBeLessThan(0.5);
+  });
+
+  it('a line that says the whole question beats a page that shares a word', () => {
+    const two = index([
+      page('/open-source', 'Open source', { keywords: 'otvoreni kod · besplatni programi' }),
+      page('/osnivanje-firme', 'Osnivanje firme', {
+        questions: 'Hoću da otvorim firmu, odakle da počnem?',
+      }),
+      ...SITE,
+    ]);
+    expect(rank(two, 'kako da otvorim firmu').results[0]?.page.path).toBe('/osnivanje-firme');
+    expect(rank(two, 'kako da otvorim firmu', { typing: true }).results[0]?.page.path).toBe(
+      '/osnivanje-firme',
+    );
+  });
+
+  it('shows the contact page and the legal texts only when they are asked for', () => {
+    const with_contact = index([
+      ...SITE,
+      page('/kontakt', 'Kontakt', { body: 'Pišite nam o porezu i firmi.', excerpt: 'Porez.' }),
+    ]);
+    const paths = (query: string) => rank(with_contact, query).results.map((one) => one.page.path);
+    expect(paths('porez firma')).not.toContain('/kontakt');
+    expect(paths('kontakt')[0]).toBe('/kontakt');
+  });
+
   it('while the last word is still being typed', () => {
     expect(first('amor')).toBeUndefined();
     expect(first('amor', { typing: true })).toBe('/recnik/amortizacija');
