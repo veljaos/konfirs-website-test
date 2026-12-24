@@ -20,6 +20,7 @@ import { latestList } from '@/lib/nbs/store';
 import { payloadClient } from '@/lib/payload/client';
 import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
+import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
@@ -45,6 +46,7 @@ export default async function CalculatorPage({
   const query = await searchParams;
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'kalkulatori');
+  await keepToLanguage(site, locale, `/kalkulatori/${slug}`);
   const { script } = await requestContext();
   const { isEnabled: preview } = await draftMode();
 
@@ -78,7 +80,7 @@ export default async function CalculatorPage({
   const library = await getTranslations('library');
   const others = await listByCollection('calculators', { site, locale, limit: 12 });
   const name = String(row.name ?? '');
-  const privacyHref = privacyUrl(site, locale);
+  const privacyHref = privacyUrl(site);
 
   return (
     <>

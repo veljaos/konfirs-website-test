@@ -23,7 +23,6 @@ interface Topic {
   /** Shorter than the title where the title is over seventy characters. */
   seoTitle?: string;
   lead: string;
-  en: { slug: string; title: string; lead: string };
   /** What the page says: a draft until Veljko has read it. */
   open: string;
   openEn: string;
@@ -35,11 +34,6 @@ const TOPICS: Topic[] = [
     title: 'Osnivanje d.o.o. za strane osnivače',
     lead: 'Šta je potrebno kada osnivač nije iz Srbije, od dokumenata do prvog računa u banci.',
     open: TOPIC_DRAFTS['osnivanje-doo-za-strane-osnivace'].sr,
-    en: {
-      slug: 'setting-up-a-company-as-a-foreign-founder',
-      title: 'Setting up a company as a foreign founder',
-      lead: 'What a founder from outside Serbia needs, from documents to the first bank account.',
-    },
     openEn: TOPIC_DRAFTS['osnivanje-doo-za-strane-osnivace'].en,
   },
   {
@@ -47,11 +41,6 @@ const TOPICS: Topic[] = [
     title: 'Poreski punomoćnik za strane kompanije',
     lead: 'Za stranu kompaniju koja u Srbiji nema ogranak, a ima obavezu da se prijavi za PDV.',
     open: TOPIC_DRAFTS['poreski-punomocnik'].sr,
-    en: {
-      slug: 'tax-representative',
-      title: 'Tax representative for foreign companies',
-      lead: 'For a foreign company with no branch in Serbia that has to register for VAT.',
-    },
     openEn: TOPIC_DRAFTS['poreski-punomocnik'].en,
   },
   {
@@ -59,11 +48,6 @@ const TOPICS: Topic[] = [
     title: 'Knjigovodstvo i zarade za firme u stranom vlasništvu',
     lead: 'Knjige, prijave i zarade, sa mesečnim izveštajem na engleskom.',
     open: TOPIC_DRAFTS['knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu'].sr,
-    en: {
-      slug: 'accounting-and-payroll-for-foreign-owned-companies',
-      title: 'Accounting and payroll for foreign-owned companies',
-      lead: 'Books, filings and payroll, with a monthly report in English.',
-    },
     openEn: TOPIC_DRAFTS['knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu'].en,
   },
   {
@@ -71,11 +55,6 @@ const TOPICS: Topic[] = [
     title: 'Transferne cene sa povezanim licima',
     lead: 'Kada firma posluje sa povezanim licem u inostranstvu, i šta se o tome podnosi.',
     open: TOPIC_DRAFTS['transferne-cene'].sr,
-    en: {
-      slug: 'transfer-pricing',
-      title: 'Transfer pricing with related parties abroad',
-      lead: 'When a company trades with a related party abroad, and what has to be filed about it.',
-    },
     openEn: TOPIC_DRAFTS['transferne-cene'].en,
   },
   {
@@ -84,11 +63,6 @@ const TOPICS: Topic[] = [
     seoTitle: 'Dividende i porez po odbitku za vlasnike u inostranstvu',
     lead: 'Kada dobit ide vlasniku u inostranstvu, i koliko od nje ostaje.',
     open: TOPIC_DRAFTS['dividende-i-porez-po-odbitku'].sr,
-    en: {
-      slug: 'dividends-and-withholding-tax',
-      title: 'Dividends, withholding tax and double tax treaties',
-      lead: 'When profit goes to an owner abroad, and how much of it stays there.',
-    },
     openEn: TOPIC_DRAFTS['dividende-i-porez-po-odbitku'].en,
   },
 ];
@@ -99,11 +73,6 @@ const LINKED = [
     title: 'Zatvaranje firme',
     text: 'Likvidacija privrednog društva, od odluke do brisanja iz registra.',
     href: '/likvidacija',
-    en: {
-      title: 'Closing a company',
-      text: 'Liquidation of a company, from the decision to removal from the registry.',
-      href: '/en/likvidacija',
-    },
   },
 ];
 
@@ -177,73 +146,6 @@ export function strancePages(): PageSeed[] {
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
-    en: {
-      slug: 'doing-business-in-serbia',
-      title: 'Doing business in Serbia',
-      seo: {
-        title: 'Doing business in Serbia: a guide for foreign founders and companies',
-        description:
-          'Company formation, tax representation, accounting and payroll, transfer pricing, dividends and closing a company. In writing, in English, within 24 hours.',
-      },
-      blocks: [
-        heroBand({
-          label: 'For foreign founders and companies',
-          heading: 'Doing business in Serbia, explained and run for you.',
-          lead: 'Company formation, books, filings and reports for foreign-owned companies and for foreign companies trading with Serbia. Everything is in writing and in English, so you always have the answer on record.',
-          primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
-          secondaryCta: { label: 'How we work', href: '#kako' },
-          reassurance: 'We answer in writing, within 24 hours on a working day.',
-        }),
-        valueCards({
-          eyebrow: 'Topics',
-          heading: 'What people ask about most.',
-          columns: '3',
-          items: [
-            ...TOPICS.map((topic) => ({
-              title: topic.en.title,
-              text: topic.en.lead,
-              link: { label: 'Read on', href: `/en/${topic.en.slug}` },
-            })),
-            ...LINKED.map((card) => ({
-              title: card.en.title,
-              text: card.en.text,
-              link: { label: 'Read on', href: card.en.href },
-            })),
-          ],
-        }),
-        prose({
-          heading: 'How we work with you',
-          paragraphs: [
-            'We write in English and answer within 24 hours on a working day. Once a month you get a report in English, with the figures and with what follows from them.',
-            'Nothing is agreed by word of mouth: every obligation, every deadline and every price is written down, so you can forward it to your parent company or your auditor without retelling it.',
-          ],
-        }),
-        faq({
-          heading: 'Frequently asked questions',
-          spacing: 'tight',
-          items: [
-            {
-              question: 'Does the founder have to come to Serbia?',
-              answer: HUB_ANSWERS.founder.en,
-            },
-            {
-              question: 'What language are the reports in?',
-              answer:
-                'English, if you ask for it. Documents filed with the state are in Serbian, because they have to be, and you get an explanation in English alongside them.',
-            },
-            {
-              question: 'Can you work with our auditor abroad?',
-              answer: HUB_ANSWERS.auditor.en,
-            },
-          ],
-        }),
-        ctaPanel({
-          heading: 'Tell us what the company does and what you need.',
-          lead: 'We answer in writing, in English, within 24 hours on a working day.',
-          cta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
-        }),
-      ],
-    },
     reviewNote:
       'Kada vodič na /za-strance bude napisan i objavljen, ovde ide i veza ka njemu. Dok je vodič nacrt, veza bi vodila u prazno, pa je nema.',
   };
@@ -271,27 +173,6 @@ export function strancePages(): PageSeed[] {
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
-    en: {
-      slug: topic.en.slug,
-      title: topic.en.title,
-      seo: { title: topic.en.title, description: topic.en.lead },
-      blocks: [
-        heroBand({
-          label: 'Doing business in Serbia',
-          heading: `${topic.en.title}.`,
-          lead: topic.en.lead,
-          primaryCta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
-          secondaryCta: { label: 'All topics', href: '/en/doing-business-in-serbia' },
-          reassurance: 'We answer in writing, within 24 hours on a working day.',
-        }),
-        prose({ paragraphs: [topic.openEn] }),
-        ctaPanel({
-          heading: 'Tell us about the company.',
-          lead: 'We answer in writing, in English, within 24 hours on a working day.',
-          cta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
-        }),
-      ],
-    },
   }));
 
   return [hub, ...topics];

@@ -69,6 +69,8 @@ const GUIDE = [
   'Naslov u tekstu počinje sa „## ”, a stavka liste sa „- ” ili „1. ”. Veza i podebljana reč ostaju ako iste reči ostanu u pasusu.',
   'Siv red se ne menja ovde: razlog je u poslednjoj koloni.',
   '',
+  'Kada promenite srpski tekst, engleski ne morate Vi da menjate: u napomeni kod njega piše „Engleski je zastareo” i prevodi se posebno.',
+  '',
   'List „Cene” ima sve cene i iznose sa svih sajtova. Duži tekst u kome se pominje iznos stoji i tu i na listu svog sajta; upišite novi na jednom mestu.',
   'Broj pišite kao i inače: 5.900 ili 0,701.',
   'Prazno polje unutar sekcije nije u tabeli. Tekst koji želite sasvim da obrišete obrišite u adminu.',
@@ -107,7 +109,9 @@ export async function writeWorkbook(rows: SheetRow[], file: string): Promise<Map
         placeholder: row.leaf.placeholder ? 'da' : 'ne',
         current: long ? row.leaf.text.slice(0, CELL) : row.leaf.text,
         next: '',
-        note: locked ? `Samo za čitanje: ${locked}` : '',
+        note: [locked ? `Samo za čitanje: ${locked}` : '', row.note ?? '']
+          .filter(Boolean)
+          .join('. '),
       });
       added.alignment = { vertical: 'top', wrapText: true };
       for (const cell of ['current', 'next']) added.getCell(cell).numFmt = '@';

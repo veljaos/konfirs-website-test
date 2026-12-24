@@ -1,4 +1,6 @@
-import type { Payload } from 'payload';
+import { englishState, marksOf } from '@/lib/english/marks';
+import { NONE, STALE } from '@/lib/english/words';
+import type { Payload, PayloadRequest } from 'payload';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { leavesOf, type FieldLike, type Leaf } from './fields';
@@ -16,6 +18,8 @@ export interface SheetRow {
   locale: Locale | null;
   status: 'published' | 'draft' | 'published+draft';
   leaf: Leaf;
+  /** Whether the English still says what the Serbian says. */
+  note?: string;
 }
 
 export type Doc = Record<string, unknown>;
@@ -78,8 +82,12 @@ export async function readDoc(
   slug: string,
   id: number | null,
   locale: Locale,
+  req?: PayloadRequest,
 ): Promise<Doc | null> {
-  const how = { locale, fallbackLocale: false, depth: 0, overrideAccess: true } as const;
+  // The same transaction, and not the same request: the local API writes the
+  // language it is asked for into the request it is given.
+  const own = req ? { req: { transactionID: req.transactionID } } : {};
+  const how = { locale, fallbackLocale: false, depth: 0, overrideAccess: true, ...own } as const;
   if (id === null) {
     return (await payload.findGlobal({ slug: slug as never, ...how })) as unknown as Doc;
   }
@@ -112,6 +120,10 @@ export async function gatherRows(payload: Payload): Promise<SheetRow[]> {
   ) => {
     const main = byLocale.get(DEFAULT_LOCALE);
     if (!main) return;
+    const other = byLocale.get('en');
+    const state = other ? englishState(slug, fields, main, other, marksOf(main)) : null;
+    const stale = new Set(state?.stale.map((leaf) => leaf.path));
+    const missing = new Set(state?.missing.map((leaf) => leaf.path));
     const title = titleOf(main, id === null ? slug : `${slug} ${String(id)}`);
     for (const [locale, doc] of byLocale) {
       let leaves = leavesOf(slug, fields, doc);
@@ -137,6 +149,8 @@ export async function gatherRows(payload: Payload): Promise<SheetRow[]> {
           locale: leaf.localized ? locale : null,
           status,
           leaf,
+          ...(locale === 'en' && stale.has(leaf.path) ? { note: STALE } : {}),
+          ...(locale === DEFAULT_LOCALE && missing.has(leaf.path) ? { note: NONE } : {}),
         });
       }
     }

@@ -7,13 +7,14 @@ import { Footer, type FooterColumn } from './footer';
 import { Header } from './header';
 import type { NavLink } from './mobile-nav';
 import { applyScript } from '@/lib/i18n/script';
-import { languageOptions } from '@/lib/i18n/available';
+import { cameFromSerbian, languageOptions } from '@/lib/i18n/available';
 import { siteSettings, whatsApp } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { siteConfig, siteOrigin, SITE_KEYS } from '@/lib/site';
 import { liroAppUrl } from '@/lib/liro-app';
 import { enquiryPath, resolveDemoCta } from '@/lib/liro';
-import { legalUrl, localePath } from '@/lib/i18n/paths';
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
+import { absoluteUrl, legalUrl, localePath } from '@/lib/i18n/paths';
 import { liveHref } from '@/lib/links/exists';
 import { currentViewer } from '@/lib/auth/viewer';
 import { publishedTrainingCount } from '@/lib/academy/data';
@@ -125,15 +126,20 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     )
   ).filter((column) => column.links.length > 0);
 
-  const about = await liveHref(legalUrl('/o-nama', site, locale), site, locale);
+  const about = await liveHref(
+    site === 'www' ? '/o-nama' : absoluteUrl('/o-nama', 'www'),
+    site,
+    locale,
+  );
+  // The three legal texts are in Serbian, and an English reader is told so.
   const legal = await Promise.all(
     [
       { href: '/pravno/opsta-pravila-poslovanja', label: t('legal.terms') },
       { href: '/pravno/kolacici', label: t('legal.cookies') },
       { href: '/pravno/obrada-podataka-o-licnosti', label: t('legal.privacy') },
     ].map(async (entry) => ({
-      label: entry.label,
-      href: await liveHref(legalUrl(entry.href, site, locale), site, locale),
+      label: locale === DEFAULT_LOCALE ? entry.label : `${entry.label} ${t('common.inSerbian')}`,
+      href: await liveHref(legalUrl(entry.href, site), site, DEFAULT_LOCALE),
     })),
   );
 
@@ -249,7 +255,17 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         }}
       />
 
-      <main id="content">{children}</main>
+      <main id="content">
+        {cameFromSerbian(path, locale) ? (
+          <p
+            role="status"
+            className="border-border bg-surface-sunken text-ink-body border-b px-4 py-3 text-center text-sm"
+          >
+            {t('common.nearestEnglish')}
+          </p>
+        ) : null}
+        {children}
+      </main>
 
       <Footer
         site={config}

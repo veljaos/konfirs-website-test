@@ -1,6 +1,8 @@
 import type { Payload } from 'payload';
-import { LOCALES, type Locale } from '@/lib/i18n/locales';
+import { readAddresses } from '@/lib/i18n/addresses';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
 import { absoluteUrl } from '@/lib/i18n/paths';
+import { serbianOnly } from '@/lib/i18n/serbian-only';
 import { demoPageRedirects } from '@/lib/liro';
 import { retiredTo } from '@/lib/retired-paths';
 import { serves, type CodeRoute } from '@/lib/routes';
@@ -21,12 +23,10 @@ import type { SiteKey } from '@/lib/site';
  * sitemap held a tenth of the site and said so to nobody. An unread
  * sentence is kept from a reader where it is drawn, not by hiding the page.
  *
- * A document is offered as English only when somebody has written English
- * into it. Payload falls back to Serbian for a field nobody translated, so
- * every page answers at `/en/...`; telling a search engine that the Serbian
- * text is the English version of itself is not true, and `hreflang` is a
- * claim rather than a link. The code routes are different: their own words
- * come from the message catalogues, which are complete in both.
+ * Which languages a page has is `lib/i18n/addresses.ts`, the same answer the
+ * language menu and the links get. The code routes have their words in the
+ * message catalogues, which are complete in both, and only the ones that
+ * `serbian-only.ts` names stay in Serbian.
  */
 export interface SitemapEntry {
   path: string;
@@ -58,139 +58,37 @@ export const INDEXABLE_ROUTES: CodeRoute[] = [
   'kursevi',
 ];
 
-/**
- * Collections whose rows are a page, and the address they live at. `site`
- * is for the one collection with no `site` field of its own: it belongs to
- * the main host and to no other.
- *
- * `services` is not here, and that is the point: it has no route. A service
- * is rendered as an editor's page of the same slug, and listing it sent
- * crawlers and search results to `/usluge/knjigovodstvo`, which answers 404.
- * A collection belongs in this list only when code answers under its prefix,
- * which the test next to this file now checks.
- */
-export const COLLECTION_PATHS: {
-  collection: string;
-  prefix: string;
-  route?: CodeRoute;
-  site?: SiteKey;
-}[] = [
-  { collection: 'posts', prefix: '/blog', route: 'blog' },
-  { collection: 'documents', prefix: '/dokumenti', route: 'dokumenti' },
-  { collection: 'knowledgeBase', prefix: '/baza-znanja', route: 'baza-znanja' },
-  { collection: 'glossary', prefix: '/recnik', route: 'recnik' },
-  { collection: 'caseStudies', prefix: '/studije', route: 'studije' },
-  { collection: 'courses', prefix: '/kursevi', route: 'kursevi' },
-  { collection: 'industries', prefix: '/knjigovodstvo-za', route: 'knjigovodstvo-za', site: 'www' },
-  { collection: 'calculators', prefix: '/kalkulatori', route: 'kalkulatori' },
-  { collection: 'code-lists', prefix: '/sifarnici', route: 'sifarnici' },
-  { collection: 'programs', prefix: '/programi', route: 'programi', site: 'www' },
-  { collection: 'series', prefix: '/blog/serija', route: 'blog' },
-];
-
-interface Row {
-  id?: string | number;
-  slug?: string;
-  updatedAt?: string;
-  seo?: { noindex?: boolean | null } | null;
-}
-
-/** Whether a collection has drafts to leave out, read from its own config. */
-function keepsDrafts(payload: Payload, collection: string): boolean {
-  const all = payload.collections as Record<string, { config: { versions?: unknown } } | undefined>;
-  const versions = all[collection]?.config.versions as { drafts?: unknown } | false | undefined;
-  return typeof versions === 'object' && versions !== null && Boolean(versions.drafts);
-}
-
 export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = [{ path: '/', locales: [...LOCALES] }];
 
   for (const route of INDEXABLE_ROUTES) {
-    if (serves(site, route)) entries.push({ path: `/${route}`, locales: [...LOCALES] });
+    if (!serves(site, route)) continue;
+    const path = `/${route}`;
+    entries.push({ path, locales: serbianOnly(site, path) ? [DEFAULT_LOCALE] : [...LOCALES] });
   }
 
-  const pages = await payload.find({
-    collection: 'pages',
-    where: { and: [{ site: { equals: site } }, { _status: { equals: 'published' } }] },
-    sort: 'slug',
-    limit: 500,
-    depth: 0,
-    overrideAccess: true,
-  });
-
-  const pageSlugs = await slugsByLocale(payload, 'pages', site);
-
-  for (const page of pages.docs as unknown as Row[]) {
-    if (!page.slug || skip(page)) continue;
-    // The home page is already in the list, as `/`. Its document answers at
-    // `/pocetna` too, and listing both invites a search engine to pick
-    // between two addresses for one page.
-    if (page.slug === 'pocetna') continue;
+  // A series with no post in it is a heading over an empty list.
+  const filled = await seriesWithPosts(payload, site);
+  for (const address of await readAddresses(payload, site)) {
+    if (address.noindex) continue;
+    if (address.collection === 'series' && !filled.has(String(address.id))) continue;
+    const path = address.paths[DEFAULT_LOCALE];
+    if (!path) continue;
     // An address that redirects is not a page to index. `/demo` hands the
     // visitor to the enquiry while there is no demo, and comes back into the
     // sitemap on the day the demo opens.
-    if (demoPageRedirects(site, page.slug)) continue;
-    const byLocale = pageSlugs.get(String(page.id ?? '')) ?? { sr: page.slug };
-    entries.push({
-      path: `/${page.slug}`,
-      lastModified: page.updatedAt,
-      locales: Object.keys(byLocale) as Locale[],
-      pathByLocale: pathsFrom(byLocale, (slug) => `/${slug}`),
-    });
-  }
-
-  for (const { collection, prefix, route, site: fixed } of COLLECTION_PATHS) {
-    if (route && !serves(site, route)) continue;
-    if (fixed && fixed !== site) continue;
-
-    const found = await payload
-      .find({
-        collection: collection as never,
-        /*
-         * Published only, as the pages above already are.
-         *
-         * Round 9's new test found three draft Rečnik terms offered to
-         * crawlers and answering 404. A draft is a page nobody outside the
-         * admin can open. A collection that keeps none has no such column,
-         * and asking for it refused the whole query: every calculator was
-         * missing from the sitemap for two rounds because of it.
-         */
-        where: {
-          and: [
-            ...(fixed ? [] : [{ site: { equals: site } }]),
-            ...(keepsDrafts(payload, collection)
-              ? [{ _status: { equals: 'published' as const } }]
-              : []),
-          ],
-        },
-        sort: 'slug',
-        limit: 1000,
-        depth: 0,
-        overrideAccess: true,
-      })
-      .catch((error: unknown) => {
-        // Silence here means a collection quietly missing from the sitemap,
-        // which is the sort of thing nobody notices for a year.
-        payload.logger.error({ err: error, msg: `Sitemap skipped ${collection}` });
-        return null;
-      });
-    if (!found) continue;
-
-    const slugs = await slugsByLocale(payload, collection, fixed ? null : site);
-    // A series with no post in it is a heading over an empty list.
-    const filled = collection === 'series' ? await seriesWithPosts(payload, site) : null;
-
-    for (const row of found.docs as unknown as Row[]) {
-      if (!row.slug || skip(row)) continue;
-      if (filled && !filled.has(String(row.id))) continue;
-      const byLocale = slugs.get(String(row.id ?? '')) ?? { sr: row.slug };
-      entries.push({
-        path: `${prefix}/${row.slug}`,
-        lastModified: row.updatedAt,
-        locales: Object.keys(byLocale) as Locale[],
-        pathByLocale: pathsFrom(byLocale, (slug) => `${prefix}/${slug}`),
-      });
+    if (address.collection === 'pages' && demoPageRedirects(site, path.slice(1))) continue;
+    if (path === '/') {
+      entries[0]!.lastModified = address.updatedAt;
+      entries[0]!.locales = Object.keys(address.paths) as Locale[];
+      continue;
     }
+    entries.push({
+      path,
+      lastModified: address.updatedAt,
+      locales: Object.keys(address.paths) as Locale[],
+      pathByLocale: address.paths,
+    });
   }
 
   // One address, once, however many lists put it there.
@@ -201,56 +99,6 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
     // An address that hands over to another is not a page to offer.
     return !entry.path.startsWith('/nalog') && retiredTo(entry.path) === null;
   });
-}
-
-/**
- * Every document of one collection, with the slug it has in each locale.
- *
- * Asked for with `locale: 'all'`, which hands back each localized field as a
- * map of locale to value instead of falling back to Serbian. A locale counts
- * only when both the slug and the title are written in it: Payload will
- * happily answer in English with Serbian words, and telling a search engine
- * that the Serbian text is the English version of itself is not true.
- *
- * Keyed by id rather than by slug, because the slug is the thing that
- * differs between locales.
- */
-async function slugsByLocale(
-  payload: Payload,
-  collection: string,
-  site: SiteKey | null,
-): Promise<Map<string, Partial<Record<Locale, string>>>> {
-  const found = await payload
-    .find({
-      collection: collection as never,
-      ...(site ? { where: { site: { equals: site } } } : {}),
-      locale: 'all',
-      limit: 1000,
-      depth: 0,
-      overrideAccess: true,
-    })
-    .catch(() => null);
-
-  const out = new Map<string, Partial<Record<Locale, string>>>();
-  type Localized = Record<string, unknown> | undefined;
-  for (const row of (found?.docs ?? []) as unknown as {
-    id?: string | number;
-    slug?: Localized;
-    title?: Localized;
-    name?: Localized;
-  }[]) {
-    if (row.id === undefined) continue;
-    const byLocale: Partial<Record<Locale, string>> = {};
-    for (const locale of LOCALES) {
-      const slug = row.slug?.[locale];
-      const written = row.title?.[locale] ?? row.name?.[locale];
-      if (typeof slug !== 'string' || slug.trim() === '') continue;
-      if (typeof written !== 'string' || written.trim() === '') continue;
-      byLocale[locale] = slug;
-    }
-    if (Object.keys(byLocale).length > 0) out.set(String(row.id), byLocale);
-  }
-  return out;
 }
 
 async function seriesWithPosts(payload: Payload, site: SiteKey): Promise<Set<string>> {
@@ -268,21 +116,6 @@ async function seriesWithPosts(payload: Payload, site: SiteKey): Promise<Set<str
     overrideAccess: true,
   });
   return new Set((docs as { series?: unknown }[]).map((post) => String(post.series)));
-}
-
-function pathsFrom(
-  byLocale: Partial<Record<Locale, string>>,
-  toPath: (slug: string) => string,
-): Partial<Record<Locale, string>> {
-  const out: Partial<Record<Locale, string>> = {};
-  for (const [locale, slug] of Object.entries(byLocale)) {
-    if (slug) out[locale as Locale] = toPath(slug);
-  }
-  return out;
-}
-
-function skip(row: Row): boolean {
-  return row.seo?.noindex === true;
 }
 
 /** The XML itself, with an alternate for every locale a page exists in. */

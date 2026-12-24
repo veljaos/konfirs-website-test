@@ -5,6 +5,8 @@ import type { BasePayload, Where } from 'payload';
 import { BUNDLED_TABLE, holidayTable, parseHolidays, type Holidays } from '@/lib/deadlines';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import type { SiteKey } from '@/lib/site';
+import { addressesOn } from '@/lib/i18n/addresses';
+import { SERBIAN_COLLECTIONS } from '@/lib/i18n/serbian-only';
 import { payloadClient } from './client';
 
 /**
@@ -253,6 +255,18 @@ export const listByCollection = cache(
       draft: await previewing(),
       overrideAccess: true,
     });
+
+    // A row nobody has translated answers in Serbian words. In English it is
+    // left out of the list, as it is of the menus and the sitemap.
+    if (options.locale !== DEFAULT_LOCALE && options.site) {
+      const rows = (await addressesOn(options.site)).filter((one) => one.collection === collection);
+      const english = new Set(
+        rows.filter((one) => one.paths[options.locale]).map((one) => String(one.id)),
+      );
+      if (rows.length && !SERBIAN_COLLECTIONS.includes(collection)) {
+        found.docs = found.docs.filter((row) => english.has(String((row as { id: unknown }).id)));
+      }
+    }
 
     // The collection is chosen at runtime, so its generated type cannot be
     // known here. The rows are handed on as records and coerced at the single

@@ -3,8 +3,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
-import { localePath } from '@/lib/i18n/paths';
-import type { Locale } from '@/lib/i18n/locales';
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { calendarDay, dayStart } from '@/lib/time/day';
 
 export interface TrainingCardData {
@@ -68,7 +67,8 @@ export function TrainingCard({
 
       <h3 className="mt-3 text-xl">
         <Link
-          href={localePath(`/kursevi/${training.slug}`, locale)}
+          href={`/kursevi/${training.slug}`}
+          hrefLang={locale === DEFAULT_LOCALE ? undefined : 'sr'}
           className="underline-offset-4 hover:underline"
         >
           {training.title}
@@ -117,7 +117,7 @@ export function TrainingCard({
               : labels.priceOpen}
         </p>
         <Link
-          href={localePath(`/kursevi/${training.slug}`, locale)}
+          href={`/kursevi/${training.slug}`}
           className="text-accent inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
           tabIndex={-1}
           aria-hidden

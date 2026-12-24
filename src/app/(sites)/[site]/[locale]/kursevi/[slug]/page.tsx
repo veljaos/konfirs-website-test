@@ -163,7 +163,7 @@ export default async function TrainingPage({
           submitLabel={t('waitlistSubmit')}
           whatHappensNext={t('waitlistNext')}
           sourceUrl={`/kursevi/${slug}`}
-          privacyHref={privacyUrl('akademija', locale)}
+          privacyHref={privacyUrl('akademija')}
           whatsapp={await whatsApp()}
         />
       </div>

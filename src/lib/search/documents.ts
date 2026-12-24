@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 import type { AccessLevel } from '@/lib/access';
-import { LOCALES, type Locale } from '@/lib/i18n/locales';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
+import { serbianOnly } from '@/lib/i18n/serbian-only';
 import { serves, type CodeRoute } from '@/lib/routes';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { isUnread } from '@/lib/blocks/placeholders';
@@ -223,6 +224,7 @@ export async function buildDocuments(
           collection: source.collection as never,
           ...(source.drafts ? { where: { _status: { equals: 'published' } } } : {}),
           locale,
+          fallbackLocale: false,
           limit: 2000,
           depth: 0,
           overrideAccess: true,
@@ -356,6 +358,8 @@ export function toDocuments(
    */
   if (retiredTo(path) !== null) return [];
   if (demoPageRedirects(site, slug)) return [];
+  // And a page that stays in Serbian is not an answer to an English question.
+  if (locale !== DEFAULT_LOCALE && serbianOnly(site, path)) return [];
 
   // Copy nobody has read is not something to find, and the mark says which
   // copy that is. The admin's own note is not the mark: almost every seeded

@@ -2513,3 +2513,40 @@ objave` and somebody who knows the law has to read it before it is published.
   page that end with it: documents, calculators, Baza znanja, programs, industries and studies.
 - **The staff are not counted and do not count.** Their documents are not written down, or the whole
   office would have spent its free one.
+
+### Small things (6)
+
+- **Buttons wrap on a phone.** Every page that moved sideways at 390 px did so
+  because of one long button label. `e2e/overflow.spec.ts` opens every page in
+  the three versions of the site and names what stands past the edge.
+
+### English (7)
+
+- **One rule for what is in English**, `src/lib/i18n/serbian-only.ts`, and one
+  list of addresses, `src/lib/i18n/addresses.ts`. The language menu, the links,
+  the footer, the sitemap, hreflang, the lists and the search read those two.
+  A page is offered in English everywhere or nowhere.
+- **Serbian only:** the blog, Baza znanja, the documents, the code lists, a
+  training itself, `/pausal-ili-doo`, `/za-preduzetnike`, the legal pages and
+  "Vaš klijent je Vaš". The last two bind us, so their English is a decision
+  of Veljko's and not a translation of ours. An address under `/en` of any of
+  these hands over to the Serbian page for good.
+- **The English comes out of one table**, `scripts/seed/english/table.json`:
+  a Serbian sentence and the English for it. A page's English sections are
+  laid out from the Serbian ones, so both have the same sections in the same
+  order. `pnpm content:english` prints every sentence the table lacks, and
+  `--write` puts the English in. What somebody typed in the admin is left.
+- **Fingerprints.** Each document keeps, for every English text, the
+  fingerprint of the Serbian one it was made from (`englishFrom`). When the
+  Serbian changes, the admin's first screen, the document and the export say
+  "Engleski je zastareo". The key is the text and not its place, so moving a
+  section makes nothing out of date. A tick, "Engleski odgovara srpskom",
+  settles it when the change did not touch the meaning.
+- **A draft is not translated** until every sentence of it is in the table.
+  Likvidacija is the one that is not: it is a draft, and legal text.
+- **The language menu always has English.** Where a page has none, the link
+  goes to the nearest page that does, with `?from=sr`, and that page says so
+  in one sentence.
+- **Legal links in English** go to the Serbian text and say "(in Serbian)":
+  nobody should agree to a translation that nobody answers for.
+- **Search in English** holds only what is written in English.

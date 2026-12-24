@@ -90,6 +90,7 @@ export default buildConfig({
       beforeDashboard: [
         '@/payload/components/rate-reminder#RateReminder',
         '@/payload/components/unread-count#UnreadCount',
+        '@/payload/components/english-count#EnglishCount',
       ],
       afterNavLinks: [
         '@/payload/views/reports-link#ReportsLink',

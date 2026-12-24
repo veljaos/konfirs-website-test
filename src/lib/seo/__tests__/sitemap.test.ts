@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CODE_ROUTES, isCodeRendered, sitesServing, type CodeRoute } from '@/lib/routes';
 import { siteOrigin } from '@/lib/site';
-import { COLLECTION_PATHS, sitemapEntries, sitemapXml } from '../sitemap';
+import { COLLECTION_PATHS } from '@/lib/i18n/addresses';
+import { sitemapEntries, sitemapXml } from '../sitemap';
 
 const WWW = siteOrigin('www');
 
@@ -33,7 +34,7 @@ function fakePayload(rows: Record<string, Record<string, unknown>[]>) {
       if (locale !== 'all') return { docs };
       return {
         docs: docs.map((row) => ({
-          id: row.id,
+          ...row,
           slug: { sr: row.slug, ...(row.english ? { en: `${String(row.slug)}-en` } : {}) },
           title: { sr: row.title, ...(row.english ? { en: `Title ${String(row.slug)}` } : {}) },
         })),

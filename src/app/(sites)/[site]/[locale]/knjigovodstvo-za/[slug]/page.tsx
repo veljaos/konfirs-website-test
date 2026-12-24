@@ -12,6 +12,7 @@ import { applyScript } from '@/lib/i18n/script';
 import { docBySlug, listByCollection } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { breadcrumbJsonLd, serviceJsonLd } from '@/lib/seo/json-ld';
+import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
@@ -35,6 +36,7 @@ export default async function IndustryPage({
   const { site, locale, slug } = await params;
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'knjigovodstvo-za');
+  await keepToLanguage(site, locale, `/knjigovodstvo-za/${slug}`);
   const { script } = await requestContext();
 
   const found = await docBySlug('industries', slug, locale);

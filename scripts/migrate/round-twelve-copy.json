@@ -1,5 +1,14 @@
 [
   {
+    "site": "www",
+    "collection": "pages",
+    "document": "O nama  /o-nama",
+    "field": "blocks[0:heroBand].heading",
+    "locale": "sr",
+    "old": "Mala kancelarija koja odgovara pisano.",
+    "new": "Ljudi iza Vaših brojeva."
+  },
+  {
     "site": "akademija",
     "collection": "pages",
     "document": "Konfirs Akademija  /pocetna",
@@ -16,5 +25,86 @@
     "locale": "sr",
     "old": "Prve obuke počinju 1. januara 2027. Spisak objavljenih obuka je na strani Obuke i dopunjava se kako koja bude gotova.",
     "new": "Prve obuke počinju 01.01.2027. Spisak objavljenih obuka je na strani Obuke i dopunjava se kako koja bude gotova."
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[4].field",
+    "locale": null,
+    "old": "prvi_dan",
+    "new": "dana"
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[4].against",
+    "locale": null,
+    "old": "dokument_datum+15",
+    "new": "prvi_dan..poslednji_dan"
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[4].message",
+    "locale": "sr",
+    "old": "Rešenje se uručuje najmanje 15 dana pre odmora, osim kada zaposleni sam traži odmor.",
+    "new": "Od prvog do poslednjeg dana ima {broj} radnih dana, bez vikenda i praznika."
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[5].field",
+    "locale": null,
+    "old": "poslednji_dan",
+    "new": "prvi_dan"
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[5].against",
+    "locale": null,
+    "old": "prvi_dan",
+    "new": "dokument_datum+15"
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[5].message",
+    "locale": "sr",
+    "old": "Poslednji dan odmora je pre prvog.",
+    "new": "Rešenje se uručuje najmanje 15 dana pre odmora, osim kada zaposleni sam traži odmor."
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[6].field",
+    "locale": null,
+    "old": "povratak",
+    "new": "poslednji_dan"
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[6].against",
+    "locale": null,
+    "old": "poslednji_dan+1",
+    "new": "prvi_dan"
+  },
+  {
+    "site": "www",
+    "collection": "documents",
+    "document": "Rešenje o korišćenju godišnjeg odmora  /resenje-o-godisnjem-odmoru",
+    "field": "engineChecks[6].message",
+    "locale": "sr",
+    "old": "Povratak na rad je pre kraja odmora.",
+    "new": "Poslednji dan odmora je pre prvog."
   }
 ]

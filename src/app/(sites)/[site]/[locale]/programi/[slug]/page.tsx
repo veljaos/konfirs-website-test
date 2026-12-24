@@ -25,6 +25,7 @@ import { PLATFORM_LABELS, type Platform } from '@/payload/collections/programs';
 import { formatDate } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
+import { keepToLanguage } from '@/lib/i18n/available';
 import { requireRoute } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey, type SiteKey } from '@/lib/site';
@@ -52,6 +53,7 @@ export default async function ProgramPage({
   const { site, locale, slug } = await params;
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'programi');
+  await keepToLanguage(site, locale, `/programi/${slug}`);
 
   const program = await forReader(await programBySlug(slug, locale), locale);
   if (!program) notFound();
@@ -118,7 +120,7 @@ export default async function ProgramPage({
                 <ProgramWaitlistForm
                   program={slug}
                   locale={locale}
-                  privacyHref={privacyUrl('www', locale)}
+                  privacyHref={privacyUrl('www')}
                 />
               </div>
             )}

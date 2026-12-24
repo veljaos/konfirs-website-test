@@ -27,6 +27,7 @@
     "reindex": "payload run scripts/reindex.ts",
     "search:seed-fields": "payload run scripts/search-seed-fields.ts --",
     "content:export": "payload run scripts/content-export.ts --",
+    "content:english": "payload run scripts/content-english.ts",
     "content:import": "payload run scripts/content-import.ts --",
     "search:drafts": "payload run scripts/search-drafts.ts",
     "search:eval": "payload run scripts/search-eval.ts",

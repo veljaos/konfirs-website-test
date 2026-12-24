@@ -2,6 +2,7 @@ import path from 'node:path';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { gatherRows } from '../src/lib/content-sheet/rows';
+import { NONE, STALE } from '../src/lib/english/words';
 import { writeWorkbook } from '../src/lib/content-sheet/workbook';
 
 /**
@@ -23,6 +24,9 @@ for (const [tab, count] of counts)
 const locked = rows.filter((row) => row.leaf.locked);
 console.log(`\n  Polja ukupno: ${String(rows.length)}`);
 console.log(`  Još sa placeholderom: ${String(rows.filter((row) => row.leaf.placeholder).length)}`);
+console.log(
+  `  Engleski je zastareo: ${String(rows.filter((row) => row.note === STALE).length)}, nema engleskog: ${String(rows.filter((row) => row.note === NONE).length)}`,
+);
 console.log(`  Samo za čitanje: ${String(locked.length)}\n`);
 for (const row of locked) console.log(`    ${row.title}  ${row.path}: ${row.leaf.locked ?? ''}`);
 process.exit(0);

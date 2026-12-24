@@ -1564,6 +1564,19 @@ export interface Page {
           }
       )[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1861,6 +1874,19 @@ export interface Calculator {
           }
       )[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2100,6 +2126,19 @@ export interface Category {
    */
   slug: string;
   description?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2804,6 +2843,19 @@ export interface Glossary {
           }
       )[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -3160,6 +3212,19 @@ export interface Course {
           }
       )[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4029,6 +4094,19 @@ export interface Industry {
           }
       )[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4169,6 +4247,19 @@ export interface Service {
           }
       )[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4305,6 +4396,19 @@ export interface Program {
           }
       )[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4322,6 +4426,19 @@ export interface ServicePriceGroup {
    * Manji broj ide gore.
    */
   order?: number | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4367,6 +4484,19 @@ export interface ServicePrice {
    * Isključeno: red se ne prikazuje, a ostaje zapisan.
    */
   active?: boolean | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4761,6 +4891,19 @@ export interface Plan {
   mostChosen?: boolean | null;
   comingLater?: boolean | null;
   order?: number | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -6900,6 +7043,8 @@ export interface PagesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -6984,6 +7129,8 @@ export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   description?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7038,6 +7185,8 @@ export interface ProgramsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7049,6 +7198,8 @@ export interface ProgramsSelect<T extends boolean = true> {
 export interface ServicePriceGroupsSelect<T extends boolean = true> {
   title?: T;
   order?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7067,6 +7218,8 @@ export interface ServicePricesSelect<T extends boolean = true> {
   explanation?: T;
   site?: T;
   active?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7175,6 +7328,8 @@ export interface ServicesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7215,6 +7370,8 @@ export interface IndustriesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7271,6 +7428,8 @@ export interface GlossarySelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -7526,6 +7685,8 @@ export interface CalculatorsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7753,6 +7914,8 @@ export interface CoursesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -8597,6 +8760,8 @@ export interface PlansSelect<T extends boolean = true> {
   mostChosen?: T;
   comingLater?: T;
   order?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -8989,6 +9154,19 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -9146,6 +9324,19 @@ export interface CalculatorParameter {
         id?: string | null;
       }[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -9265,6 +9456,19 @@ export interface Deadline {
         id?: string | null;
       }[]
     | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -9533,6 +9737,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -9608,6 +9814,8 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -9671,6 +9879,8 @@ export interface DeadlinesSelect<T extends boolean = true> {
         validUntil?: T;
         id?: T;
       };
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

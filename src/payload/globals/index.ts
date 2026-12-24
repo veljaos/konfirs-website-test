@@ -1,4 +1,5 @@
 import { withGlobalHistory } from '../history';
+import { withGlobalEnglish } from '../english';
 import type { GlobalConfig } from 'payload';
 import { Academy } from './academy';
 import { Billing } from './billing';
@@ -18,4 +19,4 @@ const all: GlobalConfig[] = [
   DocumentSettings,
 ];
 
-export const globals = all.map(withGlobalHistory);
+export const globals = all.map(withGlobalEnglish).map(withGlobalHistory);

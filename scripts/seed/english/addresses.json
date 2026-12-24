@@ -1,0 +1,66 @@
+{
+  "www": {
+    "cenovnik": "price-list",
+    "kalkulatori": "kalkulatori",
+    "konsalting": "consulting",
+    "konsalting/dijagnostika": "consulting/diagnostics",
+    "konsalting/jedno-pitanje": "consulting/one-question",
+    "konsalting/misljenja": "consulting/opinions",
+    "kontakt": "contact",
+    "likvidacija": "closing-a-company",
+    "o-nama": "about",
+    "open-source": "open-source",
+    "osnivanje-firme": "starting-a-company",
+    "petak-pitanja": "friday-questions",
+    "pocetna": "home",
+    "predaja-kancelarije": "handing-over-a-practice",
+    "prelazak": "moving-to-us",
+    "programi": "software",
+    "racunovodstvo": "accounting",
+    "racunovodstvo-za-it": "accounting-for-it",
+    "administracija": "administration",
+    "znanje": "knowledge",
+    "za-strance": "guide-for-foreigners",
+    "poslovanje-u-srbiji-za-strance": "doing-business-in-serbia",
+    "osnivanje-doo-za-strane-osnivace": "setting-up-a-company-as-a-foreign-founder",
+    "poreski-punomocnik": "tax-representative",
+    "knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu": "accounting-and-payroll-for-foreign-owned-companies",
+    "transferne-cene": "transfer-pricing",
+    "dividende-i-porez-po-odbitku": "dividends-and-withholding-tax"
+  },
+  "liro": {
+    "cenovnik": "pricing",
+    "changelog": "changelog",
+    "demo": "demo",
+    "dokumentacija": "documentation",
+    "moduli": "modules",
+    "nadji-knjigovodju": "find-an-accountant",
+    "partner": "partner",
+    "pocetna": "home",
+    "poredjenje/excel": "compared-with/excel",
+    "radi-sa-vasim-knjigovodjom": "works-with-your-accountant",
+    "upit": "enquiry",
+    "uvoz-iz-excela": "import-from-excel",
+    "za-knjigovodje": "for-accountants",
+    "za-knjigovodje/vas-klijent-je-vas": "for-accountants/your-client-stays-yours"
+  },
+  "intelligence": {
+    "arhiva-pitanja": "question-archive",
+    "cena": "price",
+    "finansijski-direktor": "finance-director",
+    "jedno-pitanje": "one-question",
+    "kako-radimo": "how-we-work",
+    "metode": "methods",
+    "pocetna": "home",
+    "studije": "case-studies"
+  },
+  "insights": {
+    "cenovnik": "price",
+    "pocetna": "home",
+    "primeri-izvestaja": "sample-reports",
+    "probni-izvestaj": "trial-report"
+  },
+  "akademija": {
+    "pocetna": "home"
+  }
+}

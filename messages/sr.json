@@ -986,7 +986,9 @@
     "undo": "Opozovite",
     "whatsapp": "Ako Vam je lakše, pišite nam na WhatsApp.",
     "pib": "PIB",
-    "mb": "MB"
+    "mb": "MB",
+    "inSerbian": "(na srpskom)",
+    "nearestEnglish": "Strana na kojoj ste bili postoji samo na srpskom. Ovo je najbliža na engleskom."
   },
   "comparison": {
     "rowHeader": "Stavka",

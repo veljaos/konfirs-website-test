@@ -13,6 +13,7 @@ import {
   SITE_HEADER,
   normaliseScript,
 } from '@/lib/i18n/script';
+import { serbianOnly } from '@/lib/i18n/serbian-only';
 import { retiredTo } from '@/lib/retired-paths';
 import { REDIRECT_HOSTS, siteFromHost } from '@/lib/site';
 
@@ -91,6 +92,11 @@ export default function proxy(request: NextRequest): NextResponse {
   if (retired) {
     const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`;
     return NextResponse.redirect(new URL(`${prefix}${retired}${nextUrl.search}`, nextUrl), 301);
+  }
+
+  // A page that stays in Serbian has no English address, only its own.
+  if (locale !== DEFAULT_LOCALE && serbianOnly(site, `/${rest.join('/')}`)) {
+    return NextResponse.redirect(new URL(`/${rest.join('/')}${nextUrl.search}`, nextUrl), 308);
   }
 
   const asked = nextUrl.searchParams.get(SCRIPT_PARAM);

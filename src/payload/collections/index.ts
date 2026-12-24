@@ -1,3 +1,4 @@
+import { withEnglish } from '../english';
 import { withHistory } from '../history';
 import type { CollectionConfig } from 'payload';
 import { Authors } from './authors';
@@ -116,4 +117,4 @@ const all: CollectionConfig[] = [
   DocumentUses,
 ];
 
-export const collections = all.map(withHistory);
+export const collections = all.map(withEnglish).map(withHistory);

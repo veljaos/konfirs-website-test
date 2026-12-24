@@ -6,9 +6,8 @@ import { Section } from '@/components/sections/section';
 import { RenderBlocks } from './render-blocks';
 import { redirectFor } from '@/lib/redirects';
 import { applyScript } from '@/lib/i18n/script';
-import { localePaths } from '@/lib/i18n/available';
-import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/locales';
-import { localePath } from '@/lib/i18n/paths';
+import { keepToLanguage } from '@/lib/i18n/available';
+import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { pageBySlug, siteSettings, whatsApp } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { faqJsonLd, hostJsonLd } from '@/lib/seo/json-ld';
@@ -60,18 +59,7 @@ export async function renderPage({
     notFound();
   }
 
-  // A page nobody has translated still answers in the other language,
-  // because Payload falls back field by field. What the reader then gets is
-  // Serbian under an English address: a second address for one page, which
-  // the language switch does not even offer. So the address takes them to
-  // the language the page is written in, rather than pretending.
-  if (locale !== DEFAULT_LOCALE) {
-    const here = slug && slug !== 'pocetna' ? `/${slug}` : '/';
-    const written = await localePaths(site, locale, here);
-    if (written[locale] === undefined) {
-      redirect(localePath(written[DEFAULT_LOCALE] ?? here, DEFAULT_LOCALE));
-    }
-  }
+  await keepToLanguage(site, locale, slug && slug !== 'pocetna' ? `/${slug}` : '/');
 
   const page = applyScript(document, locale, script) as Record<string, unknown>;
   const blocks = (page.blocks ?? []) as (Record<string, unknown> & { blockType: string })[];
@@ -155,16 +143,10 @@ export async function generatePageMetadata({
   if (!document) return {};
 
   const here = slug?.length ? `/${slug.join('/')}` : '/';
-  // The address this page has in each language. A translated page usually
-  // has a translated slug, and an hreflang built by putting `/en` in front
-  // of the Serbian one sends a search engine to a page that is not there.
-  const paths = await localePaths(site as SiteKey, locale as Locale, here);
-
   return pageMetadata({
     site: site as SiteKey,
     locale: locale as Locale,
     path: here,
-    paths,
     title: String(document.title ?? ''),
     seo: document.seo as Record<string, unknown> | undefined,
   });

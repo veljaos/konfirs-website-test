@@ -105,7 +105,7 @@
     "labelEnd": "Ends",
     "labelHours": "Length",
     "labelLessons": "Lessons",
-    "lead": "Trainings, seminars and courses from practice. The material is read, watched and worked through, and it ends with a certificate anyone can check by its number.",
+    "lead": "Trainings, seminars and courses from practice, held in Serbian. You read, watch and work through the material, and it ends with a certificate anyone can check by its number.",
     "lesson": "Lesson",
     "lessonCount": "{count} lessons",
     "lessonDone": "The lesson is finished.",
@@ -451,7 +451,7 @@
     "codesLeft": "Recovery codes left: {count}",
     "company": "Company",
     "confirmPassword": "Repeat the new password",
-    "consentLabel": "I have read and accept the <privacy>privacy policy</privacy>.",
+    "consentLabel": "I have read and accept the <privacy>privacy policy</privacy> (in Serbian).",
     "continue": "Continue",
     "currentCode": "Current code from the app",
     "currentPassword": "Current password",
@@ -484,7 +484,7 @@
     "forgotTitle": "A new password",
     "haveAccount": "Already have an account?",
     "hidePassword": "Hide the password",
-    "illustrationRow1": "Training: Paušal from scratch",
+    "illustrationRow1": "Training: Flat rate from scratch",
     "illustrationRow2": "Certificate of completion",
     "illustrationRow3": "Enquiry being answered",
     "illustrationState1": "65 %",
@@ -986,7 +986,9 @@
     "undo": "Undo",
     "whatsapp": "If it is easier for you, write to us on WhatsApp.",
     "pib": "PIB",
-    "mb": "MB"
+    "mb": "MB",
+    "inSerbian": "(in Serbian)",
+    "nearestEnglish": "The page you were on exists only in Serbian. This is the closest one in English."
   },
   "comparison": {
     "rowHeader": "Item",

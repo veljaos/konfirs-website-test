@@ -57,7 +57,7 @@ export async function generateMetadata({
   if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'nalog')) return {};
   const t = await getTranslations({ locale, namespace: 'auth' });
   return {
-    ...pageMetadata({ site, locale, path: '/nalog/prijava', title: t('loginTitle') }),
+    ...(await pageMetadata({ site, locale, path: '/nalog/prijava', title: t('loginTitle') })),
     robots: { index: false, follow: false },
   };
 }

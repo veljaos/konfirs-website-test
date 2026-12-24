@@ -11,7 +11,7 @@ export interface PageSeed {
   /**
    * What is open on the Serbian page itself: copy written to carry a page
    * until Veljko writes his own. Shown in the admin only, never to a
-   * visitor, exactly like the English translation's note.
+   * visitor.
    */
   reviewNote?: string;
   /**
@@ -23,16 +23,6 @@ export interface PageSeed {
   hold?: boolean;
   /** The admin's note, where the seed's usual one does not say enough. */
   note?: string;
-  /**
-   * The English version of the same document, where there is one. It is a
-   * translation nobody has read yet, which `reviewNote` says in the admin.
-   */
-  en?: {
-    slug: string;
-    title: string;
-    blocks: Block[];
-    seo?: { title?: string; description?: string };
-  };
 }
 
 export type PageBuilder = (refs: SeedRefs) => PageSeed[];

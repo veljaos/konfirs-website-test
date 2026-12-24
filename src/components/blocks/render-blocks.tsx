@@ -54,7 +54,7 @@ import { TimelineCards } from '@/components/sections/timeline-cards';
 import { ValueCards } from '@/components/sections/value-cards';
 import { resolveParameters } from '@/lib/calculators/resolve';
 import type { LeadKind } from '@/lib/forms/kinds';
-import type { Locale } from '@/lib/i18n/locales';
+import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import * as reads from '@/lib/payload/queries';
 import { forReader } from '@/lib/request-context';
@@ -110,6 +110,14 @@ export async function RenderBlocks({
   );
 }
 
+/** A section that is a list of texts which exist only in Serbian. */
+function listsSerbian(block: Block): boolean {
+  return (
+    ['postList', 'documentList', 'kbList'].includes(block.blockType) ||
+    (block.blockType === 'library' && block.of === 'documents')
+  );
+}
+
 async function RenderBlock({
   block: stored,
   context,
@@ -143,6 +151,7 @@ async function RenderBlock({
   // shows both marks, because that screen is where the gaps belong.
   const shown = cleaned && !preview ? demoCopy(cleaned) : cleaned;
   if (!shown) return null;
+  if (context.locale !== DEFAULT_LOCALE && listsSerbian(shown)) return null;
 
   const t = await getTranslations();
   const { site, locale } = context;

@@ -11,6 +11,8 @@ import { siteOrigin, type SiteKey } from '../site';
 export function localePath(path: string, locale: Locale): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   if (locale === DEFAULT_LOCALE) return clean === '/' ? '/' : clean.replace(/\/+$/, '');
+  // Already in this language: a link that was looked up carries its prefix.
+  if (new RegExp(`^/${locale}(?=[/?#]|$)`).test(clean)) return clean;
   return clean === '/' ? `/${locale}` : `/${locale}${clean.replace(/\/+$/, '')}`;
 }
 
@@ -30,14 +32,17 @@ export function absoluteUrl(path: string, site: SiteKey, locale: Locale = DEFAUL
  *
  * Every consent line in every form goes through this. A form that built the
  * path itself is how four hosts came to link to a page that answers 404.
+ *
+ * The text is in Serbian in every language of the site: a translation that
+ * nobody answers for is not something to agree to.
  */
-export function legalUrl(path: string, site: SiteKey, locale: Locale = DEFAULT_LOCALE): string {
-  return site === 'www' ? localePath(path, locale) : absoluteUrl(path, 'www', locale);
+export function legalUrl(path: string, site: SiteKey): string {
+  return site === 'www' ? localePath(path, DEFAULT_LOCALE) : absoluteUrl(path, 'www');
 }
 
 /** The path of the privacy policy, which is what the forms ask for. */
-export function privacyUrl(site: SiteKey, locale: Locale = DEFAULT_LOCALE): string {
-  return legalUrl('/pravno/privatnost', site, locale);
+export function privacyUrl(site: SiteKey): string {
+  return legalUrl('/pravno/obrada-podataka-o-licnosti', site);
 }
 
 /** The same path with the script query added, for the script switcher. */

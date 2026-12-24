@@ -1,7 +1,8 @@
 import type { Payload, PayloadRequest } from 'payload';
 import sr from '../../../messages/sr.json';
 import en from '../../../messages/en.json';
-import { LOCALES, type Locale } from '@/lib/i18n/locales';
+import { serbianOnly } from '@/lib/i18n/serbian-only';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
 import { parseRules } from '@/lib/deadlines';
 import { sitesServing, type CodeRoute } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
@@ -178,6 +179,7 @@ export function routeDocuments(
         if (!title) continue;
         const lead = message(locale, `${entry.namespace}.${entry.leadKey ?? 'lead'}`);
         const path = entry.path ?? `/${entry.route}`;
+        if (locale !== DEFAULT_LOCALE && serbianOnly(site, path)) continue;
 
         out.push(
           asDocument(

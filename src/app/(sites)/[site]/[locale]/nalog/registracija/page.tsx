@@ -26,7 +26,7 @@ export default async function RegisterPage({
   return (
     <AuthPanel>
       <AuthTitle lead={t('loginLead')}>{t('registerTitle')}</AuthTitle>
-      <RegisterForm locale={locale} privacyHref={privacyUrl(site, locale)} />
+      <RegisterForm locale={locale} privacyHref={privacyUrl(site)} />
       <p className="text-small text-ink-body mt-6">
         {t('haveAccount')}{' '}
         <Link
@@ -49,7 +49,12 @@ export async function generateMetadata({
   if (!isSiteKey(site) || !isLocale(locale) || !serves(site, 'nalog')) return {};
   const t = await getTranslations({ locale, namespace: 'auth' });
   return {
-    ...pageMetadata({ site, locale, path: '/nalog/registracija', title: t('registerTitle') }),
+    ...(await pageMetadata({
+      site,
+      locale,
+      path: '/nalog/registracija',
+      title: t('registerTitle'),
+    })),
     robots: { index: false, follow: false },
   };
 }

@@ -83,7 +83,7 @@ export async function FormSection({
         fields={FIELDS[formKind] ?? ['message']}
         questions={questionsFor(formKind, formsCopy)}
         whatHappensNext={whatHappensNext}
-        privacyHref={privacyUrl(site, locale)}
+        privacyHref={privacyUrl(site)}
         offerNewsletter
       />
     );

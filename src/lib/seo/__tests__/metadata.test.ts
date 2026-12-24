@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { pageMetadata } from '../metadata';
+import { describe, expect, it, vi } from 'vitest';
+
+let paths: Record<string, string> = {};
+vi.mock('@/lib/i18n/available', () => ({ localePaths: async () => paths }));
+
+const { pageMetadata } = await import('../metadata');
 
 /**
  * The head of a page, and above all its hreflang.
@@ -10,15 +14,15 @@ import { pageMetadata } from '../metadata';
  * translated slug, so each language names its own.
  */
 describe('hreflang when the slug differs by language', () => {
-  it('names each language its own address', () => {
-    const meta = pageMetadata({
+  it('names each language its own address', async () => {
+    paths = {
+      sr: '/poslovanje-u-srbiji-za-strance',
+      en: '/doing-business-in-serbia',
+    };
+    const meta = await pageMetadata({
       site: 'www',
       locale: 'en',
       path: '/doing-business-in-serbia',
-      paths: {
-        sr: '/poslovanje-u-srbiji-za-strance',
-        en: '/doing-business-in-serbia',
-      },
       title: 'Doing business in Serbia',
     });
     const languages = meta.alternates?.languages ?? {};
@@ -27,24 +31,14 @@ describe('hreflang when the slug differs by language', () => {
     expect(String(languages['x-default'])).toContain('/poslovanje-u-srbiji-za-strance');
   });
 
-  it('leaves out a language the page is not written in', () => {
-    const meta = pageMetadata({
+  it('leaves out a language the page is not written in', async () => {
+    paths = { sr: '/likvidacija' };
+    const meta = await pageMetadata({
       site: 'www',
       locale: 'sr',
       path: '/likvidacija',
-      paths: { sr: '/likvidacija' },
       title: 'Likvidacija',
     });
     expect(meta.alternates?.languages?.en).toBeUndefined();
-  });
-
-  it('falls back to one address for every language when none are given', () => {
-    const meta = pageMetadata({
-      site: 'www',
-      locale: 'sr',
-      path: '/racunovodstvo',
-      title: 'Računovodstvo',
-    });
-    expect(String(meta.alternates?.languages?.en)).toContain('/en/racunovodstvo');
   });
 });

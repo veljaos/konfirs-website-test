@@ -51,7 +51,6 @@ const DEMO = '/demo';
  * directly where the ask is the enquiry itself and not the demo.
  */
 const ENQUIRY = '/upit';
-const ENQUIRY_EN = '/en/enquiry';
 
 /**
  * The one price list, on the home page and on /cenovnik. It is written once
@@ -159,114 +158,6 @@ const prices = (onPricePage = false) =>
     configurator: true,
   });
 
-/** The same price list in English, for the pages marked for Veljko's review. */
-const pricesEn = () =>
-  priceList({
-    eyebrow: 'Pricing',
-    heading: 'Three plans. You do not pay for a module you do not use.',
-    intro:
-      'All prices are monthly, without VAT. The price depends on the modules you switch on, so until it is confirmed it reads "On request" and you get it in writing.',
-    plans: [
-      {
-        key: 'regular',
-        name: 'Regular',
-        per: 'RSD per month',
-        description: 'For a company that wants invoices, payments and documents in one place.',
-        features: [
-          'Invoices and payments',
-          'Documents and the e-signature',
-          'Your accountant free',
-        ],
-        cta: { label: 'Try the demo', href: DEMO },
-      },
-      {
-        key: 'pro',
-        name: 'Pro',
-        per: 'RSD per month',
-        description: 'Once you hire staff, sell at a till and follow the month by its numbers.',
-        features: [
-          'Everything in Regular',
-          'Payroll and the till',
-          'Reports from Konfirs Insights',
-        ],
-        cta: { label: 'Try the demo', href: DEMO },
-        highlight: true,
-        badge: 'Most popular',
-      },
-      {
-        key: 'enterprise',
-        name: 'Enterprise',
-        per: 'by agreement',
-        description:
-          'Several companies, several locations, and links to the programs you already run.',
-        features: [
-          'Everything in Pro',
-          'Several companies in one account',
-          'Integrations and support',
-        ],
-        cta: { label: 'Send an enquiry', href: DEMO },
-      },
-    ],
-    extras: {
-      heading: 'Add-ons by plan',
-      items: [
-        {
-          key: 'korisnik',
-          label: 'An extra user',
-          description: 'One more account in the company, with its own rights and its own trail.',
-          availability: [
-            { plan: 'regular', state: 'available' },
-            { plan: 'pro', state: 'available' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'zarade',
-          label: 'Payroll',
-          description: 'Payroll, tax filings and payment slips, approved in the application.',
-          availability: [
-            { plan: 'regular', state: 'available' },
-            { plan: 'pro', state: 'included' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'kasa',
-          label: 'Sales and the till',
-          description:
-            'Issuing receipts at the point of sale and the daily take, tied to the books.',
-          availability: [
-            { plan: 'regular', state: 'available' },
-            { plan: 'pro', state: 'included' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'izvestaji',
-          label: 'Reports from Konfirs Insights',
-          description: 'A monthly report on the business, saying what changed and why.',
-          availability: [
-            { plan: 'regular', state: 'no' },
-            { plan: 'pro', state: 'included' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'integracije',
-          label: 'Links to the programs you already use',
-          description: 'A link to your warehouse, sales or production system, with no retyping.',
-          availability: [
-            { plan: 'regular', state: 'no' },
-            { plan: 'pro', state: 'no' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-      ],
-      note: 'You switch add-ons on and off whenever you like.',
-    },
-    configurator: true,
-  });
-
 export const liroPages: PageBuilder = (refs) => [
   {
     site: 'liro',
@@ -276,127 +167,6 @@ export const liroPages: PageBuilder = (refs) => [
       title: 'Liro Business Apps, cela firma na jednom mestu',
       description:
         'Fakture, plaćanja, zarade, dokumenti i kasa, na telefonu i računaru. Povezano sa bankom i sa Vašim knjigovođom.',
-    },
-    en: {
-      slug: 'home',
-      title: 'Liro Business Apps',
-      seo: {
-        title: 'Liro Business Apps, the whole company in one place',
-        description:
-          'Invoices, payments, payroll, documents and the till, on your phone and on your computer. Connected to your bank and to your accountant.',
-      },
-      blocks: [
-        heroBand({
-          label: 'Liro Business Apps',
-          heading: 'The whole company in one place.',
-          lead: 'Invoices, payments, payroll, documents and the till, on your phone and on your computer. Connected to your bank and to your accountant. Simple from the first day, with nothing to learn.',
-          primaryCta: { label: 'Try the demo', href: DEMO },
-          secondaryCta: { label: 'See the price list', href: '/en/pricing' },
-          reassurance:
-            '[DEMO] The demo is a finished company with data in it: click anywhere, nothing is saved. Invoices come in from Excel in five minutes.',
-          asset: 'HERO-L01',
-        }),
-        moduleSection({
-          label: 'Invoices',
-          heading: 'An invoice arrives. You approve it with one tap.',
-          lead: 'Incoming invoices from the national e-invoicing system wait for you in the app, not in your mail. You write an outgoing one in a minute, with the customer taken from the business register.',
-          bullets: [
-            'Every e-invoice in one place',
-            'Approval from your phone',
-            'A reminder before an invoice is due',
-          ],
-          asset: 'EKRAN-L05',
-          side: 'right',
-          anchor: 'invoices',
-        }),
-        moduleSection({
-          label: 'Payments',
-          heading: 'Pay everything at once, from the app.',
-          lead: 'Approved invoices gather themselves into a payment order. You send it to the bank with one click, and the statements come back on their own.',
-          bullets: ['Connected to your bank', 'Batch payments', 'Statements arrive by themselves'],
-          asset: 'EKRAN-L06',
-          side: 'left',
-          anchor: 'payments',
-        }),
-        moduleSection({
-          label: 'Payroll',
-          heading: 'The calculation is finished before you ask for it.',
-          lead: 'Your accountant prepares it two days before the deadline. You read the numbers and confirm, and the payslips go out to the staff.',
-          bullets: [
-            'Ready before the deadline',
-            'Payslips emailed to employees',
-            'Registrations in one place',
-          ],
-          asset: 'EKRAN-L07',
-          side: 'right',
-          anchor: 'payroll',
-        }),
-        moduleSection({
-          label: 'Documents and the electronic signature',
-          heading: 'A decision, a contract, a certificate. Signed in a second.',
-          lead: 'Templates for the documents a company writes again and again, with an electronic signature and an archive that does not go missing.',
-          bullets: [
-            'Templates for frequent documents',
-            'Electronic signature',
-            'A searchable archive',
-          ],
-          asset: 'EKRAN-L08',
-          secondAsset: 'EKRAN-L12',
-          side: 'left',
-          anchor: 'documents',
-        }),
-        moduleSection({
-          label: 'Liro Bridge',
-          heading: 'A qualified signature from your own card.',
-          lead: 'Liro Bridge is a small program on your computer that signs a document with the certificate on your card, without sending the key to anybody.',
-          bullets: [
-            'The card stays with you',
-            'A signature under Serbian law',
-            'For Windows and for Linux',
-          ],
-          asset: 'EKRAN-L11',
-          side: 'right',
-          anchor: 'signature',
-        }),
-        moduleSection({
-          label: 'Sales and the till',
-          heading: 'Even when fifty people come in at once.',
-          lead: 'The till, the stock and the orders, built to work under pressure. On the first day, with nothing to learn.',
-          bullets: ['A fiscal till', 'Stock as it stands', 'Shift work'],
-          asset: 'EKRAN-L09',
-          side: 'left',
-          anchor: 'till',
-        }),
-        moduleSection({
-          label: 'Reports',
-          heading: 'Five numbers that say how it is going.',
-          lead: 'Reports from Konfirs Insights arrive inside Liro Business Apps: margin, collection and cash, each with an explanation and one thing to do this month.',
-          bullets: ['A monthly view', 'Against last month', 'One recommendation'],
-          asset: 'EKRAN-L10',
-          side: 'right',
-          anchor: 'reports',
-        }),
-        assetSection({
-          eyebrow: 'For accountants',
-          heading: 'It works with your accountant, not instead of them.',
-          intro:
-            'Your accountant signs in with their own account and their own rights, and sees the same data you see. They do not have to change the program they keep the books in, and you do not have to send spreadsheets.',
-          bullets: [
-            'Access without sharing a password',
-            'An export their program reads',
-            'Fewer questions before a deadline',
-          ],
-          asset: 'LINIJA-L01',
-          side: 'right',
-          anchor: 'accountant',
-        }),
-        pricesEn(),
-        ctaPanel({
-          heading: 'Tell us what the company does.',
-          lead: 'We answer in writing, with a proposal for what to switch on and what it costs.',
-          cta: { label: 'Send an enquiry', href: ENQUIRY_EN },
-        }),
-      ],
     },
     blocks: [
       heroBand({
@@ -602,42 +372,6 @@ export const liroPages: PageBuilder = (refs) => [
     seo: {
       description:
         'Jedna cena po firmi, dva korisnika uključena, knjigovođa besplatno. Tri plana: Regular, Pro i Enterprise.',
-    },
-    en: {
-      slug: 'pricing',
-      title: 'Pricing',
-      seo: {
-        title: 'Liro Business Apps pricing',
-        description:
-          'One price per company, two users included, your accountant free. Three plans: Regular, Pro and Enterprise.',
-      },
-      blocks: [
-        heroBand({
-          heading: 'Your accountant does not pay for access.',
-          lead: 'One price per company, with two users. Your accountant has access at no charge, on every plan.',
-        }),
-        pricesEn(),
-        faq({
-          heading: 'Questions about the price',
-          items: [
-            {
-              question: 'Is there a contractual commitment?',
-              answer:
-                'There is none. A subscription runs to the end of the period you paid for and ends there, with no notice. You can export your data after that too.',
-            },
-            {
-              question: 'What happens to my data if I stop using Liro Business Apps?',
-              answer:
-                'You export it to Excel and CSV at any time, including after you cancel. There is no charge for the export.',
-            },
-            {
-              question: 'Do I pay for my accountant as well?',
-              answer:
-                'No. Your accountant signs in with their own account and their access is not charged, however many of your companies they keep.',
-            },
-          ],
-        }),
-      ],
     },
     blocks: [
       // No eyebrow: the page is called Cenovnik and the section under it is
@@ -1011,45 +745,6 @@ export const liroPages: PageBuilder = (refs) => [
       description:
         'Javni demo Liro Business Apps: gotova firma sa podacima, bez registracije i bez naloga.',
     },
-    en: {
-      slug: 'demo',
-      title: 'Demo',
-      seo: {
-        title: 'The Liro Business Apps demo',
-        description:
-          'The public Liro Business Apps demo: a finished company with data in it, no registration and no account.',
-      },
-      blocks: [
-        heroBand({
-          label: 'Demo',
-          heading: 'Click through the whole program, on a company that is already there.',
-          lead: 'The demo is Liro Business Apps with the data of a made-up company, Dunavik Solutions d.o.o. No registration, no account, and nothing you do is saved.',
-          primaryCta: { label: 'Try the demo', href: DEMO },
-          secondaryCta: { label: 'Send an enquiry', href: ENQUIRY_EN },
-          reassurance: 'If it is easier to ask, write to us and we answer in writing.',
-        }),
-        faq({
-          heading: 'Before you start',
-          items: [
-            {
-              question: 'Do I have to register for the demo?',
-              answer:
-                'No. The demo opens with a click, with no account and no email address. The data in it are made up, and nothing you do in the demo is saved.',
-            },
-            {
-              question: 'Can I try it on my own data?',
-              answer:
-                'There is no trial account. Once you decide, we open a real account and move your data across, and invoices from Excel come in in five minutes.',
-            },
-            {
-              question: 'Where do I sign in once the account is open?',
-              answer:
-                'Liro Business Apps has its own sign-in, inside the application. You get the address together with your sign-in details.',
-            },
-          ],
-        }),
-      ],
-    },
     blocks: [
       heroBand({
         label: 'Demo',
@@ -1089,53 +784,6 @@ export const liroPages: PageBuilder = (refs) => [
     seo: {
       description:
         'Napišite čime se firma bavi i šta Vam treba. Odgovaramo pisano, sa predlogom šta biste uključili u Liro Business Apps.',
-    },
-    en: {
-      slug: 'enquiry',
-      title: 'Send an enquiry',
-      seo: {
-        title: 'Send an enquiry about Liro Business Apps',
-        description:
-          'Tell us what the company does and what you need. We answer in writing, with a proposal for what to switch on in Liro Business Apps.',
-      },
-      blocks: [
-        heroBand({
-          label: 'Liro Business Apps',
-          heading: 'Tell us what the company does.',
-          lead: 'We answer in writing, on working days within 24 hours, with a proposal for what to switch on and what it costs.',
-          primaryCta: { label: 'Send an enquiry', href: '#upit' },
-          secondaryCta: { label: 'See the pricing', href: '/en/pricing' },
-        }),
-        form({
-          heading: 'Send an enquiry',
-          intro:
-            'Tell us what the company does and what your biggest problem is right now. We answer in writing, with a concrete proposal for what to switch on.',
-          formKind: 'liro',
-          anchor: 'upit',
-          whatHappensNext:
-            'We read the enquiry and write back. Support goes in writing, to office@konfirs.com, within 24 hours on working days.',
-        }),
-        faq({
-          heading: 'Before you write',
-          items: [
-            {
-              question: 'Can I try it on my own data?',
-              answer:
-                'There is no trial account. Once you decide, we open a real account and move your data across, and invoices from Excel come in in five minutes.',
-            },
-            {
-              question: 'Where do I sign in once the account is open?',
-              answer:
-                'Liro Business Apps has its own sign-in, inside the application. You get the address together with your sign-in details.',
-            },
-            {
-              question: 'Does my accountant have to use it too?',
-              answer:
-                'No. Liro Business Apps hands the documents over in the format your accountant already works with, whoever that is.',
-            },
-          ],
-        }),
-      ],
     },
     blocks: [
       heroBand({

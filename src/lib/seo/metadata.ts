@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { localePaths } from '@/lib/i18n/available';
 import { LOCALE_META, OFFERED_LOCALES, type Locale } from '@/lib/i18n/locales';
 import { absoluteUrl } from '@/lib/i18n/paths';
 import { siteConfig, type SiteKey } from '@/lib/site';
@@ -20,18 +21,9 @@ export interface PageMetadataInput {
   type?: 'website' | 'article';
   publishedAt?: string | null;
   updatedAt?: string | null;
-  /**
-   * The address this page has in each language, where they differ.
-   *
-   * A page translated into English usually has an English slug too, and an
-   * hreflang built by sticking `/en` in front of the Serbian one then points
-   * a search engine at an address that does not exist. `localePaths` knows
-   * the real ones; a caller that has them passes them here.
-   */
-  paths?: Partial<Record<Locale, string>> | null;
 }
 
-export function pageMetadata(input: PageMetadataInput): Metadata {
+export async function pageMetadata(input: PageMetadataInput): Promise<Metadata> {
   const config = siteConfig(input.site);
   const seo = input.seo ?? {};
   const title = asText(seo.title) ?? input.title;
@@ -42,10 +34,9 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   // Only the locales a reader is actually offered. An hreflang for a
   // language with no content points a search engine at a 404.
   const languages: Record<string, string> = {};
-  const pathIn = (locale: Locale): string | null => {
-    if (!input.paths) return input.path;
-    return input.paths[locale] ?? null;
-  };
+  // The same answer the language menu and the sitemap give.
+  const paths = await localePaths(input.site, input.locale, input.path);
+  const pathIn = (locale: Locale): string | null => paths[locale] ?? null;
   for (const locale of OFFERED_LOCALES) {
     const path = pathIn(locale);
     if (path === null) continue;

@@ -1,13 +1,13 @@
 import { cache } from 'react';
-import type { Payload } from 'payload';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
+import { addressesOn, COLLECTION_PATHS } from '@/lib/i18n/addresses';
+import { localePath } from '@/lib/i18n/paths';
+import { serbianOnly } from '@/lib/i18n/serbian-only';
 import { bare } from './address';
-import { payloadClient } from '@/lib/payload/client';
 
 export { bare };
 import { retiredTo } from '@/lib/retired-paths';
 import { CODE_ROUTES, isCodeRendered, serves, type CodeRoute } from '@/lib/routes';
-import { COLLECTION_PATHS } from '@/lib/seo/sitemap';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 
 /**
@@ -29,89 +29,60 @@ import { SITE_KEYS, type SiteKey } from '@/lib/site';
  * is right, because they read the same to a visitor.
  */
 
-/** The addresses every host answers at, whatever is in the database. */
-const ALWAYS: string[] = ['/'];
-
 /**
- * The paths a host answers at, read once per request.
+ * What a host answers at in one language: every address of a page, in any
+ * language, and the one it has in this language.
  *
- * `cache` is React's per-request cache, so a page with forty links asks the
- * database once and the footer, the blocks and the related lists all share
- * the answer.
+ * A link is written once in the admin, with the Serbian address, and an
+ * English reader gets the English one out of it. A page that has no English
+ * is not in the English list at all, so nothing in English points at it.
  */
-export const pathsOn = cache(async (site: SiteKey, locale: Locale): Promise<Set<string>> => {
-  const payload = await payloadClient();
-  const out = await collect(payload, site, locale);
-
-  /*
-   * In English, the Serbian address answers too.
-   *
-   * A page that has an English version carries its own slug there, and the
-   * page is read at both: /en/about and /en/o-nama both answer, because
-   * Payload falls back to the Serbian slug for a row nobody translated.
-   * Reading only the English slugs made this file stricter than the
-   * application, and six footer links on /en lost their address for no
-   * reason. So both are counted.
-   */
-  if (locale !== DEFAULT_LOCALE) {
-    for (const path of await collect(payload, site, DEFAULT_LOCALE)) out.add(path);
-  }
-  return out;
-});
-
-async function collect(payload: Payload, site: SiteKey, locale: Locale): Promise<Set<string>> {
-  const out = new Set<string>(ALWAYS);
-
-  for (const route of CODE_ROUTES) {
-    if (serves(site, route) && isCodeRendered(site, route)) out.add(`/${route}`);
-  }
-
-  const pages = await payload
-    .find({
-      collection: 'pages',
-      where: { and: [{ site: { equals: site } }, { _status: { equals: 'published' } }] },
-      locale,
-      limit: 1000,
-      depth: 0,
-      pagination: false,
-      overrideAccess: true,
-    })
-    .catch(() => null);
-
-  for (const row of (pages?.docs ?? []) as { slug?: unknown }[]) {
-    const slug = typeof row.slug === 'string' ? row.slug : '';
-    if (!slug) continue;
-    out.add(slug === 'pocetna' ? '/' : `/${slug}`);
-  }
-
-  for (const { collection, prefix, route, site: fixed } of COLLECTION_PATHS) {
-    if (route && !serves(site, route)) continue;
-    if (fixed && fixed !== site) continue;
-
-    const found = await payload
-      .find({
-        collection: collection as never,
-        where: {
-          and: [
-            ...(fixed ? [] : [{ site: { equals: site } }]),
-            { _status: { equals: 'published' } },
-          ],
-        },
-        locale,
-        limit: 2000,
-        depth: 0,
-        pagination: false,
-        overrideAccess: true,
-      })
-      .catch(() => null);
-
-    for (const row of (found?.docs ?? []) as { slug?: unknown }[]) {
-      const slug = typeof row.slug === 'string' ? row.slug : '';
-      if (slug) out.add(`${prefix}/${slug}`);
+export const pathsOn = cache(
+  async (site: SiteKey, locale: Locale): Promise<Map<string, string>> => {
+    const out = new Map<string, string>([['/', '/']]);
+    for (const route of CODE_ROUTES) {
+      const path = `/${route}`;
+      if (!serves(site, route) || !isCodeRendered(site, route)) continue;
+      if (locale !== DEFAULT_LOCALE && serbianOnly(site, path)) continue;
+      out.set(path, path);
     }
-  }
+    for (const { paths } of await addressesOn(site)) {
+      const here = paths[locale];
+      if (here === undefined) continue;
+      for (const path of Object.values(paths)) if (!out.has(path)) out.set(path, here);
+      out.set(here, here);
+    }
+    return out;
+  },
+);
 
-  return out;
+/** The page an address leads to in this language, or null. */
+function target(live: Map<string, string>, path: string, site: SiteKey, locale: Locale) {
+  const asked = bare(path);
+  const moved = retiredTo(asked) ?? asked;
+  const found = live.get(moved);
+  if (found !== undefined) return found;
+  /*
+   * A child of a route that answers in code rather than from a row:
+   * /provera/<number>, /programi/<slug>, /kupovina/<slug>. Those have
+   * nothing to look up, so the route's own rule decides.
+   */
+  const first = (moved.split('/')[1] ?? '') as CodeRoute;
+  const inCode =
+    (CODE_ROUTES as readonly string[]).includes(first) &&
+    serves(site, first) &&
+    isCodeRendered(site, moved) &&
+    !COLLECTION_PATHS.some((one) => one.prefix === `/${first}`) &&
+    (locale === DEFAULT_LOCALE || !serbianOnly(site, moved));
+  return inCode ? moved : null;
+}
+
+/** The address as it was typed in Serbian, and the page's own one in English. */
+function drawn(value: string, to: string, locale: Locale): string {
+  if (locale === DEFAULT_LOCALE) return value;
+  const origin = /^https?:\/\/[^/]+/.exec(value)?.[0] ?? '';
+  const rest = /[?#].*$/.exec(value)?.[0] ?? '';
+  return `${origin}${localePath(to, locale)}${rest}`;
 }
 
 /** The host an address belongs to, for a link written as a full URL. */
@@ -161,28 +132,8 @@ export async function liveHref(
     return value;
   }
 
-  const asked = bare(path);
-  const target = retiredTo(asked) ?? asked;
-
-  const live = await pathsOn(onSite, locale);
-  if (live.has(target)) return value;
-
-  /*
-   * A child of a route that answers in code rather than from a row:
-   * /provera/<number>, /programi/<slug>, /kupovina/<slug>. Those have
-   * nothing to look up, so the route's own rule decides.
-   */
-  const first = (target.split('/')[1] ?? '') as CodeRoute;
-  if (
-    (CODE_ROUTES as readonly string[]).includes(first) &&
-    serves(onSite, first) &&
-    isCodeRendered(onSite, target) &&
-    !COLLECTION_PATHS.some((one) => one.prefix === `/${first}`)
-  ) {
-    return value;
-  }
-
-  return null;
+  const to = target(await pathsOn(onSite, locale), path, onSite, locale);
+  return to === null ? null : drawn(value, to, locale);
 }
 
 /**
@@ -211,7 +162,17 @@ export async function withLiveLinks<T>(value: T, site: SiteKey, locale: Locale):
     }),
   );
 
-  return replace(value, checked) as T;
+  return replace(value, checked, locale) as T;
+}
+
+/** A row of a list whose own link has no page at the other end. */
+function leadsNowhere(row: unknown, checked: Map<string, string | null>): boolean {
+  if (!row || typeof row !== 'object' || 'blockType' in row) return false;
+  const own = row as Record<string, unknown>;
+  const links = [own, own.link, own.cta]
+    .map((one) => (one as Record<string, unknown> | null | undefined)?.href)
+    .filter((href): href is string => typeof href === 'string' && href.trim() !== '');
+  return links.length > 0 && links.every((href) => checked.get(href) === null);
 }
 
 function gather(value: unknown, out: string[], depth = 0): void {
@@ -226,9 +187,22 @@ function gather(value: unknown, out: string[], depth = 0): void {
   }
 }
 
-function replace(value: unknown, checked: Map<string, string | null>, depth = 0): unknown {
+function replace(
+  value: unknown,
+  checked: Map<string, string | null>,
+  locale: Locale,
+  depth = 0,
+): unknown {
   if (depth > 12 || !value || typeof value !== 'object') return value;
-  if (Array.isArray(value)) return value.map((one) => replace(one, checked, depth + 1));
+  if (Array.isArray(value)) {
+    return (
+      value
+        // A card that is about a page with no English is not a card an
+        // English reader can use, so it goes with its link.
+        .filter((one) => locale === DEFAULT_LOCALE || !leadsNowhere(one, checked))
+        .map((one) => replace(one, checked, locale, depth + 1))
+    );
+  }
 
   const out: Record<string, unknown> = {};
   for (const [key, one] of Object.entries(value as Record<string, unknown>)) {
@@ -237,7 +211,7 @@ function replace(value: unknown, checked: Map<string, string | null>, depth = 0)
       if (live !== null) out[key] = live;
       continue;
     }
-    out[key] = replace(one, checked, depth + 1);
+    out[key] = replace(one, checked, locale, depth + 1);
   }
   return out;
 }
@@ -265,19 +239,7 @@ export async function linkChecker(
     if (!value) return null;
     if (!value.startsWith('/')) return value;
 
-    const asked = bare(value);
-    const target = retiredTo(asked) ?? asked;
-    if (live.has(target)) return value;
-
-    const first = (target.split('/')[1] ?? '') as CodeRoute;
-    if (
-      (CODE_ROUTES as readonly string[]).includes(first) &&
-      serves(site, first) &&
-      isCodeRendered(site, target) &&
-      !COLLECTION_PATHS.some((one) => one.prefix === `/${first}`)
-    ) {
-      return value;
-    }
-    return null;
+    const to = target(live, value, site, locale);
+    return to === null ? null : drawn(value, to, locale);
   };
 }

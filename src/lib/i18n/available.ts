@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { permanentRedirect, redirect } from 'next/navigation';
 import {
   DEFAULT_LOCALE,
   LANGUAGE_CHOICES,
@@ -8,9 +9,9 @@ import {
   type Script,
 } from './locales';
 import { localePath, withScript } from './paths';
-import { payloadClient } from '@/lib/payload/client';
-import { COLLECTION_PATHS } from '@/lib/seo/sitemap';
-import { CODE_ROUTES, type CodeRoute } from '@/lib/routes';
+import { addressesOn, type PathByLocale } from './addresses';
+import { nearestEnglish, serbianOnly } from './serbian-only';
+import { CODE_ROUTES, isCodeRendered, type CodeRoute } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
 
 /**
@@ -28,12 +29,7 @@ import type { SiteKey } from '@/lib/site';
  * are complete. Every offered language, at the same path.
  *
  * A page or a document an editor wrote exists in a language only when
- * somebody typed that language into it. Payload would happily fall back to
- * Serbian and answer in English with Serbian words; asked with
- * `locale: 'all'` it tells the truth instead, and the answer also carries
- * that locale's own slug, which is often a different word: `/za-strance` is
- * `/en/for-foreigners`, and a switch that only swapped the prefix sent the
- * reader to a page that is not there.
+ * somebody typed that language into it, which `addresses.ts` knows.
  *
  * Anything else -- an address no document answers -- offers the language it
  * is being read in and nothing else.
@@ -48,8 +44,6 @@ export interface LanguageOption {
   href: string;
   current: boolean;
 }
-
-type PathByLocale = Partial<Record<Locale, string>>;
 
 function isCodeRoute(value: string | undefined): value is CodeRoute {
   return !!value && (CODE_ROUTES as readonly string[]).includes(value);
@@ -66,121 +60,49 @@ function withoutLocale(path: string): string {
   return bare;
 }
 
+/** The nearest page when it is a route in code and not a row: the catalogue. */
+function nearestCode(site: SiteKey, serbian: string): string {
+  const nearest = nearestEnglish(site, serbian);
+  return isCodeRendered(site, nearest) ? nearest : '/';
+}
+
+/** Said in the address of a page a reader was brought to from a Serbian one. */
+export const FROM_PARAM = 'from';
+
+export const cameFromSerbian = (path: string, locale: Locale): boolean =>
+  locale !== DEFAULT_LOCALE &&
+  new URLSearchParams(path.split('?')[1] ?? '').get(FROM_PARAM) === 'sr';
+
 function queryOf(path: string): string {
   const query = path.split('?')[1];
   return query ? `?${query}` : '';
 }
 
-/** Every offered language, at one address: what a page written in code is. */
-function everywhere(path: string): PathByLocale {
-  const out: PathByLocale = {};
-  for (const code of OFFERED_LOCALES) out[code] = path;
-  return out;
-}
-
-/** The locales a localized string field really has, with their own value. */
-function slugsOf(doc: Record<string, unknown>): PathByLocale {
-  const slugs = doc.slug as Record<string, unknown> | undefined;
-  const titles = doc.title as Record<string, unknown> | undefined;
-  const names = doc.name as Record<string, unknown> | undefined;
-  const out: PathByLocale = {};
-  for (const code of OFFERED_LOCALES) {
-    const slug = slugs?.[code];
-    const written = titles?.[code] ?? names?.[code];
-    if (typeof slug !== 'string' || slug.trim() === '') continue;
-    if (typeof written !== 'string' || written.trim() === '') continue;
-    out[code] = slug;
-  }
-  return out;
-}
-
-/**
- * One document in every locale it has, found by the slug the reader used in
- * the locale they are reading. Two queries: one to turn a slug into an id,
- * one to read that id in every locale at once.
- */
-async function documentLocales(
-  collection: string,
-  slug: string,
-  locale: Locale,
-  site: SiteKey | null,
-): Promise<PathByLocale | null> {
-  const payload = await payloadClient();
-  const conditions: Record<string, unknown>[] = [{ slug: { equals: slug } }];
-  if (site) conditions.push({ site: { equals: site } });
-
-  const idIn = async (readIn: Locale): Promise<string | number | undefined> => {
-    const found = await payload
-      .find({
-        collection: collection as never,
-        where: { and: conditions } as never,
-        locale: readIn,
-        limit: 1,
-        depth: 0,
-        overrideAccess: true,
-      })
-      .catch(() => null);
-    return (found?.docs[0] as { id?: string | number } | undefined)?.id;
-  };
-
-  // A slug is localized, so a search in the reader's locale finds the page
-  // only when that locale has its own slug. An English reader is often on a
-  // Serbian address, because an untranslated page falls back and renders;
-  // then the page has to be found by the default locale's slug, or the
-  // switch would offer the reader only the language they are already in and
-  // no way back. This is the same fallback `pageBySlug` does when it serves
-  // the page.
-  const id =
-    (await idIn(locale)) ?? (locale === DEFAULT_LOCALE ? undefined : await idIn(DEFAULT_LOCALE));
-  if (id === undefined) return null;
-
-  const everyLocale = await payload
-    .findByID({
-      collection: collection as never,
-      id,
-      locale: 'all',
-      depth: 0,
-      overrideAccess: true,
-    })
-    .catch(() => null);
-  if (!everyLocale) return null;
-
-  const slugs = slugsOf(everyLocale as unknown as Record<string, unknown>);
-  return Object.keys(slugs).length > 0 ? slugs : null;
+/** The address in each language, for one that a row answers at. */
+async function written(site: SiteKey, path: string): Promise<PathByLocale | null> {
+  const all = await addressesOn(site);
+  // The Serbian address first: two rows can share a word in two languages.
+  const found =
+    all.find((one) => one.paths[DEFAULT_LOCALE] === path) ??
+    all.find((one) => Object.values(one.paths).includes(path));
+  return found?.paths ?? null;
 }
 
 async function pathsFor(site: SiteKey, locale: Locale, path: string): Promise<PathByLocale> {
   const rest = withoutLocale(path);
-  const segments = rest.split('/').filter(Boolean);
-  const here: PathByLocale = { [locale]: rest };
+  const [first] = rest.split('/').filter(Boolean);
 
-  // The home page is a `pages` document whose slug is `pocetna`.
-  if (segments.length === 0) {
-    const slugs = await documentLocales('pages', 'pocetna', locale, site);
-    return slugs ? everywhereIn(slugs, () => '/') : here;
-  }
-
-  const [first] = segments;
-  const under = COLLECTION_PATHS.find((entry) => entry.prefix === `/${first ?? ''}`);
-  if (under && segments.length > 1) {
-    const slug = segments.slice(1).join('/');
-    const slugs = await documentLocales(under.collection, slug, locale, under.site ? null : site);
-    return slugs ? everywhereIn(slugs, (value) => `${under.prefix}/${value}`) : here;
-  }
-
+  const row = await written(site, rest);
+  if (row) return row;
   // A code route, its index page, and everything under the account.
-  if (isCodeRoute(first)) return everywhere(rest);
-
-  const slugs = await documentLocales('pages', segments.join('/'), locale, site);
-  return slugs ? everywhereIn(slugs, (value) => `/${value}`) : here;
-}
-
-function everywhereIn(slugs: PathByLocale, toPath: (slug: string) => string): PathByLocale {
-  const out: PathByLocale = {};
-  for (const [code, slug] of Object.entries(slugs)) {
-    if (slug) out[code as Locale] = toPath(slug);
+  if (isCodeRoute(first) && isCodeRendered(site, rest)) {
+    const everywhere: PathByLocale = {};
+    for (const code of OFFERED_LOCALES) {
+      if (code === DEFAULT_LOCALE || !serbianOnly(site, rest)) everywhere[code] = rest;
+    }
+    return everywhere;
   }
-  return out;
+  return { [locale]: rest };
 }
 
 /**
@@ -210,22 +132,50 @@ export const languageOptions = cache(
     const byLocale = await pathsFor(site, locale, path);
     const query = queryOf(path);
 
-    const options = LANGUAGE_CHOICES.filter(
-      (choice) => OFFERED_LOCALES.includes(choice.locale) && byLocale[choice.locale] !== undefined,
-    ).map((choice) => {
-      const target = `${byLocale[choice.locale] ?? '/'}${query}`;
-      const href = localePath(target, choice.locale);
-      return {
+    const options: LanguageOption[] = [];
+    for (const choice of LANGUAGE_CHOICES) {
+      if (!OFFERED_LOCALES.includes(choice.locale)) continue;
+      const here = byLocale[choice.locale];
+      let href: string;
+      if (here !== undefined) {
+        const target = localePath(`${here}${query}`, choice.locale);
+        href = choice.locale === 'sr' ? withScript(target, choice.script) : target;
+      } else {
+        // The page is not in this language. The menu still has the language,
+        // and takes the reader to the nearest page that is, which says so.
+        const serbian = byLocale[DEFAULT_LOCALE];
+        if (serbian === undefined) continue;
+        const nearest = (await written(site, nearestEnglish(site, serbian)))?.[choice.locale];
+        href = `${localePath(nearest ?? nearestCode(site, serbian), choice.locale)}?${FROM_PARAM}=sr`;
+      }
+      options.push({
         key: choice.key,
         label: choice.label,
         short: choice.short,
         code: choice.code,
         hrefLang: choice.hrefLang,
-        href: choice.locale === 'sr' ? withScript(href, choice.script) : href,
+        href,
         current: choice.locale === locale && (choice.locale !== 'sr' || choice.script === script),
-      };
-    });
+      });
+    }
 
     return options.length > 1 ? options : [];
   },
 );
+
+/**
+ * At the top of every page a row makes: is this address the right one for
+ * the language it is asked in?
+ *
+ * A page nobody has translated would answer with Serbian under an English
+ * address, a second address for one page. So the reader is taken to the
+ * Serbian one. An English page asked for at its Serbian address moves for
+ * good to its own.
+ */
+export async function keepToLanguage(site: SiteKey, locale: Locale, path: string): Promise<void> {
+  if (locale === DEFAULT_LOCALE) return;
+  const paths = await localePaths(site, locale, path);
+  const here = paths[locale];
+  if (here === undefined) redirect(localePath(paths[DEFAULT_LOCALE] ?? path, DEFAULT_LOCALE));
+  if (here !== path) permanentRedirect(localePath(here, locale));
+}

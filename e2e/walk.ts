@@ -81,6 +81,10 @@ export async function walk(browser: Browser, options: WalkOptions = {}): Promise
         try {
           const answer = await page.goto(url(next), { waitUntil: 'load', timeout: 45_000 });
           if (!answer?.headers()['content-type']?.includes('text/html')) continue;
+          // An address that hands over to the other language is not a page
+          // of this one.
+          const landed = new URL(page.url()).pathname;
+          if (/^\/en(\/|$)/.test(landed) !== (options.english ?? false)) continue;
           const read = await page.evaluate(() => {
             const texts: string[] = [];
             const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -55,7 +55,7 @@ export default async function QuestionnairePage({
         whatsapp={await whatsApp()}
         locale={locale}
         asks={asksFor(kind)}
-        privacyHref={privacyUrl(site, locale)}
+        privacyHref={privacyUrl(site)}
         accountHref={localePath('/nalog/upiti', locale)}
         sourceUrl={`${siteOrigin(site)}${localePath('/upitnik', locale)}`}
         entity={entity}

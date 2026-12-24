@@ -10,6 +10,7 @@ import { seedCommerce } from './commerce';
 import { linkEmploymentDocuments, seedContent } from './content';
 import { collectRefs } from './refs';
 import { seedPages } from './pages';
+import { seedEnglish } from './english';
 import { seedEnglishChrome } from './chrome-en';
 import { seedSettings } from './settings';
 import { seedTaxonomy } from './taxonomy';
@@ -124,6 +125,10 @@ async function main(): Promise<void> {
   await seedPages(payload, refs);
   await linkEmploymentDocuments(payload);
   console.log('  pages, for all five hosts');
+
+  // After every Serbian text there is: the English is made from it.
+  const english = await seedEnglish(payload);
+  console.log(`  english, ${String(english.written)} texts`);
 
   // Last, because it reads every document that the run has just written.
   await seedSearchFields(payload);

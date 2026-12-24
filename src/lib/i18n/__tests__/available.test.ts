@@ -21,35 +21,19 @@ const docs: Record<
       title: { sr: 'Za strance', en: 'For foreigners' },
     },
     { id: 3, slug: { sr: 'konsalting' }, title: { sr: 'Konsalting' } },
+    { id: 4, slug: { sr: 'znanje', en: 'knowledge' }, title: { sr: 'Znanje', en: 'Knowledge' } },
   ],
   posts: [{ id: 9, slug: { sr: 'pausal-ili-knjige' }, title: { sr: 'Paušal ili knjige' } }],
 };
 
 vi.mock('@/lib/payload/client', () => ({
   payloadClient: async () => ({
-    // Payload matches a localized slug in the locale it is asked for, and in
-    // no other. The mock used to match any locale's slug, which made a page
-    // findable by its Serbian address while reading in English: the bug this
-    // file is meant to catch would have passed.
-    find: async ({
-      collection,
-      where,
-      locale,
-    }: {
-      collection: string;
-      where?: unknown;
-      locale?: string;
-    }) => {
-      const conditions = ((where as { and?: { slug?: { equals?: string } }[] } | undefined)?.and ??
-        []) as { slug?: { equals?: string } }[];
-      const wanted = conditions.find((entry) => entry.slug)?.slug?.equals;
-      const found = (docs[collection] ?? []).filter(
-        (row) => row.slug[String(locale ?? 'sr')] === String(wanted),
-      );
-      return { docs: found.map((row) => ({ id: row.id })) };
+    collections: {},
+    // `locale: 'all'` hands back every localized field as a map.
+    find: async ({ collection, locale }: { collection: string; locale?: string }) => {
+      expect(locale).toBe('all');
+      return { docs: docs[collection] ?? [] };
     },
-    findByID: async ({ collection, id }: { collection: string; id: number }) =>
-      (docs[collection] ?? []).find((row) => row.id === id) ?? null,
   }),
 }));
 
@@ -68,9 +52,10 @@ describe('the language switch', () => {
     ]);
   });
 
-  it('does not offer English where nobody wrote it', async () => {
+  it('takes the reader to the nearest English page where nobody wrote one', async () => {
     const options = await languageOptions('www', 'sr', 'lat', '/konsalting');
-    expect(options.map((option) => option.key)).toEqual(['sr-lat', 'sr-cir']);
+    expect(options.map((option) => option.key)).toEqual(['sr-lat', 'sr-cir', 'en']);
+    expect(options.at(-1)?.href).toBe('/en?from=sr');
   });
 
   it('finds the page by the slug the reader is actually on', async () => {
@@ -108,18 +93,18 @@ describe('the language switch', () => {
     expect(options.map((option) => option.href)).toEqual([
       '/blog/pausal-ili-knjige',
       '/blog/pausal-ili-knjige?pismo=cir',
+      '/en/knowledge?from=sr',
     ]);
   });
 
   it('sends a reader on an English address back to the language the text is in', async () => {
-    // The post has no English version. Payload answers at /en/... all the
-    // same, with Serbian words in it, so the switch offers the real thing.
+    // The post is in Serbian only, and the proxy hands /en/... back to it.
     const options = await languageOptions('www', 'en', 'lat', '/en/blog/pausal-ili-knjige');
     expect(options.map((option) => option.href)).toEqual([
       '/blog/pausal-ili-knjige',
       '/blog/pausal-ili-knjige?pismo=cir',
+      '/en/knowledge?from=sr',
     ]);
-    expect(options.some((option) => option.current)).toBe(false);
   });
 });
 
@@ -132,6 +117,7 @@ describe('an English reader on a Serbian address', () => {
     expect(options.map((option) => [option.key, option.href])).toEqual([
       ['sr-lat', '/konsalting'],
       ['sr-cir', '/konsalting?pismo=cir'],
+      ['en', '/en?from=sr'],
     ]);
   });
 

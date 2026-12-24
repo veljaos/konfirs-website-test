@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import { seedEnglish } from '../seed/english';
 import { LEAVE_FITS } from '../seed/employment-documents';
 import { PLACEHOLDER_MARK } from '../../src/lib/blocks/placeholders';
 import { gatherRows } from '../../src/lib/content-sheet/rows';
@@ -18,6 +19,13 @@ export async function roundTwelveCopy(payload: Payload): Promise<void> {
   await sampleStudies(payload);
   await leaveForm(payload);
   await applyCorrections(payload, rows, corrections, 'round-twelve-copy');
+
+  // After the Serbian is right: the English is made from it.
+  const english = await seedEnglish(payload);
+  console.log(
+    `  engleski: ${String(english.written)} tekstova u ${String(english.documents)} dokumenata`,
+  );
+  for (const one of english.theirs) console.log(`  engleski koji ste pisali sami ostaje: ${one}`);
 }
 
 /**

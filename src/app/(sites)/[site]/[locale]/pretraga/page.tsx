@@ -242,7 +242,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'search' });
 
   return {
-    ...pageMetadata({ title: t('title'), path: '/pretraga', site, locale }),
+    ...(await pageMetadata({ title: t('title'), path: '/pretraga', site, locale })),
     robots: { index: false, follow: true },
   };
 }

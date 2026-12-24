@@ -43,6 +43,7 @@ export async function documentsFor(
         collection: collection as never,
         id,
         locale,
+        fallbackLocale: false,
         depth: 0,
         overrideAccess: true,
         ...(req ? { req } : {}),
