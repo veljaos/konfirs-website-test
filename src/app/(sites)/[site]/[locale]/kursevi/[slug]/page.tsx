@@ -65,8 +65,8 @@ export default async function TrainingPage({
   const t = await getTranslations('academy');
   const viewer = await currentViewer();
 
-  const plan = await programme(found.id, locale);
-  const sessions = await liveSessionsOf(found.id);
+  const plan = applyScript(await programme(found.id, locale), locale, script);
+  const sessions = applyScript(await liveSessionsOf(found.id), locale, script);
   const enrolment = viewer ? await enrolmentFor(viewer.id, found.id) : null;
   const doneIds = enrolment ? await doneLessonIds(enrolment.id) : new Set<string>();
 
@@ -287,7 +287,7 @@ export default async function TrainingPage({
                 labels={{
                   preview: t('previewLesson'),
                   enrolledOnly: t('enrolledOnly'),
-                  minutes: (count) => `${String(count)} min`,
+                  minutes: (count) => t('testStatMinutes', { minutes: count }),
                   done: t('markedDone'),
                 }}
               />

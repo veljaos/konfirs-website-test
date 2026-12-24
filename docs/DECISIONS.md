@@ -2467,3 +2467,16 @@ objave` and somebody who knows the law has to read it before it is published.
   working set, which are still shown, under a softer heading.
 - **The table on a development database** is made and filled by `pnpm seed`. Where it is missing the
   server says so once, as an error.
+
+### Cyrillic (3)
+
+- **One cause.** The sections of a page read their own lists, and those reads went past the
+  conversion. They now go through `forReader` in one place, with the programs and the lessons.
+  498 texts were Latin, on every host; `e2e/script.spec.ts` opens every page and finds none.
+- **One rule for the company, on O nama and in the footer.** The name is a name and stays as it is
+  registered, "Konfirs d.o.o. Beograd"; the address, "MB" and "PIB" follow the script.
+- **Currency codes stay Latin.** A calculator printed RSD beside a heading that said РСД. A code is
+  typed into a bank's form, so it is one thing in both scripts.
+- **Regular, Pro and Enterprise** are names, only when written with a capital. "Pro forma" is not.
+- **The preview of a document stays Latin** on a Cyrillic page, because the document is printed in
+  Latin and the preview shows what comes out. The questions beside it are in Cyrillic.

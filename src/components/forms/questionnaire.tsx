@@ -365,6 +365,8 @@ export function Questionnaire({
                 pibOnly: q('pibOnly'),
                 invalid: q('invalidNumber'),
                 notActive: q('notActive'),
+                pib: common('pib'),
+                mb: common('mb'),
               }}
               onFound={setCompany}
             />

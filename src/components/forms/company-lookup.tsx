@@ -48,6 +48,8 @@ export function CompanyLookupField({
     pibOnly: string;
     invalid: string;
     notActive: string;
+    pib: string;
+    mb: string;
   };
   onFound: (company: FoundCompany | null) => void;
 }) {
@@ -135,7 +137,10 @@ export function CompanyLookupField({
               {/* The numbers, so a reader confirms the company by the thing
                   they typed rather than by the name alone. */}
               <span className="text-small text-ink-body tabular block leading-snug" data-numeric>
-                {[`MB ${found.mb}`, digits.length === 9 ? `PIB ${digits}` : null]
+                {[
+                  `${messages.mb} ${found.mb}`,
+                  digits.length === 9 ? `${messages.pib} ${digits}` : null,
+                ]
                   .filter(Boolean)
                   .join(' · ')}
               </span>

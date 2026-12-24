@@ -275,6 +275,8 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           cookies: t('legal.cookies'),
           rights: t('footer.rights'),
           whatsapp: t('common.whatsapp'),
+          pib: t('common.pib'),
+          mb: t('common.mb'),
         }}
       />
 

@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Section, SectionHeading } from './section';
 import { isPreparing, listPrograms } from '@/lib/programs-data';
+import { forReader } from '@/lib/request-context';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 
@@ -31,7 +32,7 @@ export async function ProgramList({
   locale: Locale;
 }) {
   const t = await getTranslations('programs');
-  const programs = await listPrograms(locale);
+  const programs = await forReader(await listPrograms(locale), locale);
 
   return (
     <Section anchor={anchor} spacing={spacing ?? 'normal'}>

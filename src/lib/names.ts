@@ -118,6 +118,9 @@ export const FOREIGN_NAMES = [
   'Google',
   'Apple',
   'SAP',
+  // A program of ours, and a bank, as they write themselves.
+  'kPDV',
+  'Erste Bank',
 ] as const;
 
 /**
@@ -148,12 +151,28 @@ export const TECHNICAL_TOKENS = [
   'QR',
 ] as const;
 
-/*
- * Currency codes are deliberately not here. A Cyrillic page writes the dinar
- * as РСД, which is how Serbian writes it, and a code the page prints from
- * the database is never transliterated in the first place. Copy that would
- * read badly in Cyrillic names the currency instead of its code.
+/**
+ * The codes of the currencies. A code is read by a bank and typed into a
+ * form, so it is one thing in both scripts: a calculator that printed RSD
+ * under a heading that said РСД looked like two currencies.
  */
+export const CURRENCY_CODES = [
+  ...['RSD', 'EUR', 'USD', 'CHF', 'GBP', 'AUD', 'BAM', 'CAD', 'CNY', 'CZK'],
+  ...['DKK', 'HUF', 'JPY', 'NOK', 'PLN', 'RUB', 'SEK', 'TRY'],
+] as const;
+
+/**
+ * The firm as it is registered. The address under it is a sentence like any
+ * other and follows the script of the page.
+ */
+const LEGAL_NAME = 'Konfirs d.o.o. Beograd';
+
+/**
+ * The plans of Liro Business Apps. Only written like this, with a capital:
+ * "regular" and "pro" are also pieces of ordinary words, and "Pro forma" is
+ * not a plan.
+ */
+export const PLAN_NAMES = [/Enterprise/, /Regular/, /Pro(?![ -]?forma)/] as const;
 
 /**
  * The invented firms of the examples. The Cyrillic screens show them in
@@ -178,6 +197,8 @@ export const LATIN_IN_SERBIAN: readonly string[] = [
   ...COMPONENT_NAMES,
   ...FOREIGN_NAMES,
   ...TECHNICAL_TOKENS,
+  ...CURRENCY_CODES,
+  LEGAL_NAME,
   ...DEMO_FIRMS,
   // `СХА-256` is not what anybody looks for beside a file.
   'SHA-256',

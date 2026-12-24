@@ -11,6 +11,7 @@ import { Section, SectionHeading } from '@/components/sections/section';
 import { CopyHash } from '@/components/programs/copy-hash';
 import { ProgramWaitlistForm } from '@/components/programs/waitlist-form';
 import { publicText } from '@/lib/blocks/placeholders';
+import { forReader } from '@/lib/request-context';
 import { previewing } from '@/lib/payload/queries';
 import { isPreparing, programBySlug, releasesOf } from '@/lib/programs-data';
 import {
@@ -52,7 +53,7 @@ export default async function ProgramPage({
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'programi');
 
-  const program = await programBySlug(slug, locale);
+  const program = await forReader(await programBySlug(slug, locale), locale);
   if (!program) notFound();
 
   const t = await getTranslations('programs');

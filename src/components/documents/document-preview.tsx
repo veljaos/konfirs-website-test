@@ -45,6 +45,9 @@ export function DocumentPreview({
   return (
     <div
       lang="sr-Latn"
+      // The document is printed in Latin whatever the page is read in, and
+      // this is what it will look like.
+      translate="no"
       className="border-border rounded-[var(--radius-sm)] border bg-white p-5 text-[0.8125rem] leading-relaxed text-neutral-900 sm:p-8"
     >
       {document.letterhead ? (

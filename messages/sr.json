@@ -951,7 +951,7 @@
     "downloadCopy": "Kopirajte adresu",
     "downloadCopied": "Kopirano",
     "downloadOpen": "Otvorite",
-    "downloadNote": "Dodajte q= da biste dobili samo redove koji sadrže tražene reči. Za CSV važe isti parametri kao za kursnu listu: razdvojnik, decimala, zaglavlje i bom.",
+    "downloadNote": "Dodajte q= da biste dobili samo redove koji sadrže tražene reči. Za CSV važe isti parametri kao za kursnu listu: {separator}, {decimal}, {header} i {bom}.",
     "allLists": "Spisak svih šifarnika: ",
     "backToIndex": "Svi šifarnici",
     "noteHeading": "Pre nego što je upotrebite",
@@ -984,7 +984,9 @@
     "announcement": "Obaveštenje",
     "dismiss": "Zatvorite",
     "undo": "Opozovite",
-    "whatsapp": "Ako Vam je lakše, pišite nam na WhatsApp."
+    "whatsapp": "Ako Vam je lakše, pišite nam na WhatsApp.",
+    "pib": "PIB",
+    "mb": "MB"
   },
   "comparison": {
     "rowHeader": "Stavka",
@@ -1983,7 +1985,9 @@
     "activityCode": "Šifra delatnosti",
     "bankAccountLabel": "Račun kod {bank}",
     "bankAccountPlain": "Bankovni račun",
-    "email": "Imejl adresa"
+    "email": "Imejl adresa",
+    "pib": "PIB",
+    "mb": "Matični broj"
   },
   "servicePrices": {
     "service": "Naziv usluge",

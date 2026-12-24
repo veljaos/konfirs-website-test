@@ -30,6 +30,8 @@ export interface FooterLabels {
   cookies: string;
   rights: string;
   whatsapp: string;
+  pib: string;
+  mb: string;
 }
 
 /**
@@ -85,9 +87,9 @@ export function Footer({
           </address>
           {contact.pib || contact.mb ? (
             <p className="text-caption text-ink-muted m-0">
-              {contact.pib ? `PIB ${contact.pib}` : null}
+              {contact.pib ? `${labels.pib} ${contact.pib}` : null}
               {contact.pib && contact.mb ? ' · ' : null}
-              {contact.mb ? `MB ${contact.mb}` : null}
+              {contact.mb ? `${labels.mb} ${contact.mb}` : null}
             </p>
           ) : null}
           {contact.note ? <p className="text-caption text-ink-muted m-0">{contact.note}</p> : null}

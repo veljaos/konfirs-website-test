@@ -56,10 +56,18 @@ import { resolveParameters } from '@/lib/calculators/resolve';
 import type { LeadKind } from '@/lib/forms/kinds';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
-import { listByCollection, listPosts } from '@/lib/payload/queries';
+import * as reads from '@/lib/payload/queries';
+import { forReader } from '@/lib/request-context';
 import { readingMinutes } from '@/lib/reading-time';
 import { validityOf } from '@/lib/blog/validity';
 import type { SiteKey } from '@/lib/site';
+
+/* The two reads of the sections, in the reader's script. One place, so a
+ * card added next year cannot forget it. */
+const listByCollection: typeof reads.listByCollection = async (collection, options) =>
+  forReader(await reads.listByCollection(collection, options), options.locale);
+const listPosts: typeof reads.listPosts = async (options) =>
+  forReader(await reads.listPosts(options), options.locale);
 
 /**
  * Block type to component. This map and the block configs in payload/blocks
@@ -537,7 +545,7 @@ async function RenderBlock({
     case 'companyFacts': {
       // Straight from Naplata i predračun, which is where the pro forma
       // reads them: the page and the document cannot say different things.
-      const billing = await billingDetails(locale);
+      const billing = await forReader(await billingDetails(locale), locale);
       const accounts = (billing.accounts ?? []).filter((one) => (one.number ?? '').trim() !== '');
       const facts = [
         { key: 'name', label: t('about.legalName'), value: billing.companyName ?? '' },
@@ -546,8 +554,8 @@ async function RenderBlock({
           label: t('about.address'),
           value: [billing.address, billing.city].filter(Boolean).join(', '),
         },
-        { key: 'mb', label: 'Matični broj', value: billing.mb ?? '', copyable: true },
-        { key: 'pib', label: 'PIB', value: billing.pib ?? '', copyable: true },
+        { key: 'mb', label: t('about.mb'), value: billing.mb ?? '', copyable: true },
+        { key: 'pib', label: t('about.pib'), value: billing.pib ?? '', copyable: true },
         {
           key: 'activity',
           label: t('about.activityCode'),

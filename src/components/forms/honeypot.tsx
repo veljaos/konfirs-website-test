@@ -9,7 +9,9 @@ export function Honeypot({ startedAt }: { startedAt: number }) {
   return (
     <>
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor={HONEYPOT_FIELD}>Website</label>
+        <label translate="no" htmlFor={HONEYPOT_FIELD}>
+          Website
+        </label>
         <input
           id={HONEYPOT_FIELD}
           name={HONEYPOT_FIELD}

@@ -951,7 +951,7 @@
     "downloadCopy": "Copy the address",
     "downloadCopied": "Copied",
     "downloadOpen": "Open",
-    "downloadNote": "Add q= to get only the rows holding the words you give. The CSV takes the same parameters as the exchange rate feed: razdvojnik, decimala, zaglavlje and bom.",
+    "downloadNote": "Add q= to get only the rows holding the words you give. The CSV takes the same parameters as the exchange rate feed: {separator}, {decimal}, {header} and {bom}.",
     "allLists": "Every list: ",
     "backToIndex": "All code lists",
     "noteHeading": "Before you use it",
@@ -984,7 +984,9 @@
     "announcement": "Announcement",
     "dismiss": "Dismiss",
     "undo": "Undo",
-    "whatsapp": "If it is easier for you, write to us on WhatsApp."
+    "whatsapp": "If it is easier for you, write to us on WhatsApp.",
+    "pib": "PIB",
+    "mb": "MB"
   },
   "comparison": {
     "rowHeader": "Item",
@@ -1983,7 +1985,9 @@
     "activityCode": "Activity code",
     "bankAccountLabel": "Account at {bank}",
     "bankAccountPlain": "Bank account",
-    "email": "Email address"
+    "email": "Email address",
+    "pib": "PIB (tax number)",
+    "mb": "MB (company number)"
   },
   "servicePrices": {
     "service": "Service",

@@ -1,4 +1,4 @@
-import { FOREIGN_NAMES, LATIN_IN_SERBIAN } from '@/lib/names';
+import { FOREIGN_NAMES, LATIN_IN_SERBIAN, PLAN_NAMES } from '@/lib/names';
 
 /**
  * Serbian script conversion. Serbian is one locale here, written in two
@@ -136,6 +136,8 @@ const PROTECTED_PATTERNS: readonly RegExp[] = [
   /\bhttps?:\/\/[^\s<>"']+/gi,
   /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/gi,
   /\bwww\.[^\s<>"']+/gi,
+  // An address written without its beginning: konfirs.com, apr.gov.rs/upit.
+  /\b(?:[a-z0-9-]+\.)+(?:com|rs|net|org)(?:\/[^\s<>"',;]*)?(?![\p{L}\p{N}])/giu,
   /&[a-z]+;|&#\d+;/gi,
   // A mark of ours at the head of a text: `[PLACEHOLDER]`, `[PROVERITI: ...`,
   // `[DEMO]`, `[CENA]`. It is a rule the code reads after the page has been
@@ -182,6 +184,11 @@ function protectRuns(input: string, extra: readonly string[]): { text: string; k
     // be matched inside a longer Latin word.
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${escaped})(?![\\p{L}\\p{N}])`, 'giu');
+    text = text.replace(pattern, (_m, before: string, hit: string) => `${before}${hide(hit)}`);
+  }
+
+  for (const plan of PLAN_NAMES) {
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${plan.source})(?![\\p{L}\\p{N}])`, 'gu');
     text = text.replace(pattern, (_m, before: string, hit: string) => `${before}${hide(hit)}`);
   }
 

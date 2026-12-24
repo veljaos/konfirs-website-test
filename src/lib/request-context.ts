@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import { cache } from 'react';
 import { DEFAULT_LOCALE, isLocale, type Locale, type Script } from '@/lib/i18n/locales';
 import {
+  applyScript,
   LOCALE_HEADER,
   PATH_HEADER,
   SCRIPT_HEADER,
@@ -34,3 +35,15 @@ export const requestContext = cache(async (): Promise<RequestContext> => {
     path: headerList.get(PATH_HEADER) ?? '/',
   };
 });
+
+/**
+ * What a read brought back, in the script this reader reads.
+ *
+ * Every list a page draws for itself goes through here or through
+ * `applyScript`. The cards of the blocks did not, and a Cyrillic page
+ * showed the titles of the blog and of every calculator in Latin.
+ */
+export async function forReader<T>(value: T, locale: Locale): Promise<T> {
+  const { script } = await requestContext();
+  return applyScript(value, locale, script);
+}

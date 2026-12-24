@@ -32,7 +32,7 @@ describe('latinToCyrillic', () => {
   });
 
   it('keeps punctuation, digits and formatting as they are', () => {
-    expect(latinToCyrillic('7. 12. 2026. — 1.234,56 RSD')).toBe('7. 12. 2026. — 1.234,56 РСД');
+    expect(latinToCyrillic('7. 12. 2026. — 1.234,56 RSD')).toBe('7. 12. 2026. — 1.234,56 RSD');
   });
 
   it('is empty-safe', () => {
@@ -142,6 +142,20 @@ describe('what a firm and a file call themselves', () => {
     expect(latinToCyrillic('SHA-256 otisak')).toBe('SHA-256 отисак');
     expect(latinToCyrillic('Dobavljač: Dunavik Solutions d.o.o.')).toBe(
       'Добављач: Dunavik Solutions d.o.o.',
+    );
+  });
+});
+
+describe('what a round of reading found in Cyrillic', () => {
+  it('leaves an address, a currency code and the plans as they are', () => {
+    expect(latinToCyrillic('Kalendar je na konfirs.com.')).toBe('Календар је на konfirs.com.');
+    expect(latinToCyrillic('Obrazac je na apr.gov.rs/upit.')).toContain('apr.gov.rs/upit');
+    expect(latinToCyrillic('Cena u RSD, plan Pro ili Enterprise')).toBe(
+      'Цена у RSD, план Pro или Enterprise',
+    );
+    expect(latinToCyrillic('Pro forma i regularan rad')).toBe('Про форма и регуларан рад');
+    expect(latinToCyrillic('Konfirs d.o.o. Beograd, Timočka 22')).toBe(
+      'Konfirs d.o.o. Beograd, Тимочка 22',
     );
   });
 });

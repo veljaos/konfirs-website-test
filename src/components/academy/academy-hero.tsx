@@ -78,7 +78,7 @@ export function AcademyHero({
         </p>
         <p className="font-heading text-ink mt-2 font-semibold">{labels.holder}</p>
         <p className="text-ink-body text-sm">{labels.course}</p>
-        <p className="tabular text-ink-muted mt-3 text-xs" data-numeric>
+        <p className="tabular text-ink-muted mt-3 text-xs" data-numeric translate="no">
           KA-8TEN-485D-2C9M-8JF8
         </p>
       </div>

@@ -95,8 +95,10 @@ describe('prepareSvg', () => {
           expect(Object.keys(english), `${code}: ${word}`).toContain(word);
         }
         expect(wordsInVersion(read(file), 'lat')).toBe(read(file));
-        // Not one Latin word is left on a Cyrillic page, brand names aside.
+        // Not one Latin word is left on a Cyrillic page, but for the brand
+        // and the code of the currency.
         const left = words(wordsInVersion(read(file), 'cir'))
+          .map((word) => word.replace(/\bRSD\b/, ''))
           .filter((word) => /[a-zčćšžđ]/i.test(word))
           .filter((word) => !brands.includes(word));
         expect(left, code).toEqual([]);

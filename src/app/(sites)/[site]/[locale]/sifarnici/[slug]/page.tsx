@@ -10,7 +10,7 @@ import { filterRows, parseTable } from '@/lib/codelists/parse';
 import { formatDate } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
-import { applyScript } from '@/lib/i18n/script';
+import { applyScript, renderScript } from '@/lib/i18n/script';
 import { docBySlug } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
@@ -50,10 +50,13 @@ export default async function CodeListPage({
   const query = await searchParams;
   const asked = (Array.isArray(query.q) ? query.q[0] : query.q) ?? '';
 
-  // The rows are not transliterated: a code is a code, and a name inside a
-  // published code list is the authority's wording, not ours to rewrite.
+  // Searched as they are stored, and written in the reader's script below.
   const table = parseTable(typeof found.data === 'string' ? found.data : '');
   const rows = filterRows(table, asked);
+  // A cell with a small letter in it is words, and words are read. One made
+  // of capitals and figures is a code, and a code is the same everywhere.
+  const inWords = (cell: string) =>
+    /\p{Ll}/u.test(cell) ? renderScript(cell, locale, script) : cell;
 
   const name = String(row.name ?? '');
   const authority = typeof row.authority === 'string' ? row.authority : '';
@@ -142,7 +145,7 @@ export default async function CodeListPage({
               <THead>
                 <TR>
                   {table.columns.map((column) => (
-                    <TH key={column}>{column}</TH>
+                    <TH key={column}>{renderScript(column, locale, script)}</TH>
                   ))}
                 </TR>
               </THead>
@@ -150,7 +153,7 @@ export default async function CodeListPage({
                 {rows.map((cells, index) => (
                   <TR key={`${cells[0] ?? ''}-${String(index)}`}>
                     {cells.map((cell, cellIndex) => (
-                      <TD key={table.columns[cellIndex] ?? String(cellIndex)}>{cell}</TD>
+                      <TD key={table.columns[cellIndex] ?? String(cellIndex)}>{inWords(cell)}</TD>
                     ))}
                   </TR>
                 ))}
@@ -174,7 +177,14 @@ export default async function CodeListPage({
             />
           ))}
         </div>
-        <p className="text-small text-ink-muted measure mt-4">{t('downloadNote')}</p>
+        <p className="text-small text-ink-muted measure mt-4">
+          {t('downloadNote', {
+            separator: 'razdvojnik',
+            decimal: 'decimala',
+            header: 'zaglavlje',
+            bom: 'bom',
+          })}
+        </p>
         <p className="text-small text-ink-muted mt-2">
           {t('allLists')}
           <code className="font-mono">{`${origin}/sifarnici.json`}</code>

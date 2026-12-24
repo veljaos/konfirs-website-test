@@ -81,6 +81,7 @@ export function Wordmark({
         style={{ height }}
       />
       <span
+        translate="no"
         className="leading-none font-medium whitespace-nowrap"
         style={{ fontSize: Math.round(height * 0.82) }}
       >

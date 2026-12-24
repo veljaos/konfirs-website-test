@@ -25,7 +25,7 @@ import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { payloadClient } from '@/lib/payload/client';
-import { requestContext } from '@/lib/request-context';
+import { forReader, requestContext } from '@/lib/request-context';
 import { requireRoute } from '@/lib/routes';
 import { isSiteKey } from '@/lib/site';
 import { currentInstant } from '@/lib/time/day';
@@ -50,7 +50,7 @@ export default async function LessonPage({
   if (!isSiteKey(site) || !isLocale(locale)) notFound();
   requireRoute(site, 'kursevi');
 
-  const course = await trainingBySlug(slug, locale, site);
+  const course = await forReader(await trainingBySlug(slug, locale, site), locale);
   if (!course) notFound();
 
   const found = await lessonBySlug(course.id, lekcija, locale);
@@ -64,7 +64,7 @@ export default async function LessonPage({
   const staff = viewer?.roles.some((role) => role === 'admin' || role === 'editor') ?? false;
 
   const enrolment = viewer ? await enrolmentFor(viewer.id, course.id) : null;
-  const plan = await programme(course.id, locale);
+  const plan = applyScript(await programme(course.id, locale), locale, script);
   const doneIds = enrolment ? await doneLessonIds(enrolment.id) : new Set<string>();
   const progress = enrolment ? await progressByLesson(enrolment.id) : new Map();
 
