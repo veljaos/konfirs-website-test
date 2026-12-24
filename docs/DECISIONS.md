@@ -2587,3 +2587,27 @@ objave` and somebody who knows the law has to read it before it is published.
 - **`X-Robots-Tag`** is on everything the site gives, uploads included, and
   not on the data routes under `/api`, which are not pages.
 - **The feed** is `/feed.xml` on each host. `/blog/rss.xml` leads there.
+
+### Centred pages (9)
+
+- One class, `.centred` in `globals.css`, put on by one property, `centred`,
+  of `Section`, `HeroBand`, `Library`, `KbList`, `ProgramList` and
+  `FormSection`. It centres and balances the headings, keeps the lead to 56
+  characters and puts the buttons, the chips and the letters in the middle.
+  No page carries a style of its own.
+- Which pages made of blocks are centred is a list of six addresses in
+  `src/lib/centred.ts`, not a switch in the admin: it is a decision about the
+  design, and a switch would be one more thing to set on a new page. A page
+  that code draws says so where it is drawn.
+- A picture beside the text wins: `HeroBand` is never centred when it has one.
+- Leads are balanced and not only kept from ending in one word. In a column
+  read down the middle, a long line over a short one looks like a mistake.
+- The forms of `/bilten`, `/kontakt` and `/provera` stand in one card, 704 px
+  wide (`FORM_CARD`). The page of one checked document has the same shape.
+- The closing panel is centred on every page, the home pages included, as the
+  brief asks for all closing calls to action.
+- A long note and an alert inside a centred head keep their text at the side.
+- Found on the way: in Cyrillic every moment from the database had its `T` and
+  `Z` turned into Cyrillic letters, so a seminar with a start date said it was
+  at one's own pace. A moment is now known by its shape, whatever its field is
+  called, and seven select fields joined the list of machine words.

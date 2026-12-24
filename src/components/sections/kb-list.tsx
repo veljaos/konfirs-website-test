@@ -25,6 +25,7 @@ export interface KbListProps {
   locale: Locale;
   labels: { needsSubscription: string };
   anchor?: string | null;
+  centred?: boolean;
 }
 
 /**
@@ -34,10 +35,24 @@ export interface KbListProps {
  * reader scanning for the one that answers their question reads a card and
  * skips a row.
  */
-export function KbList({ eyebrow, heading, intro, entries, locale, labels, anchor }: KbListProps) {
+export function KbList({
+  eyebrow,
+  heading,
+  intro,
+  entries,
+  locale,
+  labels,
+  anchor,
+  centred,
+}: KbListProps) {
   return (
     <Section anchor={anchor}>
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <SectionHeading
+        eyebrow={eyebrow}
+        heading={heading}
+        intro={intro}
+        align={centred ? 'center' : 'start'}
+      />
       <ul className="mt-8 grid gap-6 md:grid-cols-3">
         {entries.map((entry) => (
           <li

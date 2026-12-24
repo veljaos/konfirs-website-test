@@ -62,8 +62,8 @@ export default async function BlogIndex({
 
   return (
     <>
-      <Section spacing="tight">
-        <SectionHeading heading={index('title')} intro={index('lead')} level={1} />
+      <Section spacing="tight" centred>
+        <SectionHeading heading={index('title')} intro={index('lead')} level={1} align="center" />
         <SearchBox
           action={localePath('/pretraga', loc)}
           label={index('searchLabel')}

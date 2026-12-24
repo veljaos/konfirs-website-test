@@ -128,7 +128,22 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'relationTo',
   'rel',
   'target',
+  'series',
+  'sentHow',
+  'delimiter',
+  'deadlineProfile',
+  'profiles',
+  'recurrence',
+  'network',
 ]);
+
+/**
+ * A moment, as the database gives it. Known by its shape and not by the name
+ * of its field, because there are fifty such fields: the T and the Z in it
+ * are letters, and with Cyrillic ones it is no longer a date. A seminar that
+ * starts in February said „at your own pace” in Cyrillic because of that.
+ */
+const MOMENT = /^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})$/;
 
 /**
  * The only two keys in a rich-text node that hold reading matter. Everything
@@ -191,7 +206,7 @@ function withPictures(value: unknown, field: 'cyrillicVersion' | 'englishVersion
 }
 
 function convert(value: unknown): unknown {
-  if (typeof value === 'string') return latinToCyrillic(value);
+  if (typeof value === 'string') return MOMENT.test(value) ? value : latinToCyrillic(value);
   if (Array.isArray(value)) return value.map(convert);
   if (value && typeof value === 'object') {
     if (value instanceof Date) return value;

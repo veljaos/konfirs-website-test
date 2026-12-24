@@ -53,6 +53,7 @@ export function Library({
   popularHeading,
   labels,
   anchor,
+  centred = false,
 }: {
   of: 'calculators' | 'documents';
   eyebrow?: string | null;
@@ -80,6 +81,7 @@ export function Library({
     gives: string;
   };
   anchor?: string | null;
+  centred?: boolean;
 }) {
   const categories = [...new Set(items.map((item) => item.category).filter(Boolean))] as string[];
   // More than one at a time: the chips toggle, and the address carries them
@@ -98,42 +100,49 @@ export function Library({
 
   return (
     <Section anchor={anchor}>
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <div className={centred ? 'centred' : undefined}>
+        <SectionHeading
+          eyebrow={eyebrow}
+          heading={heading}
+          intro={intro}
+          align={centred ? 'center' : 'start'}
+        />
 
-      <SearchBox
-        action={localePath('/pretraga', locale)}
-        label={labels.searchLabel}
-        placeholder={labels.searchPlaceholder}
-        submit={labels.searchSubmit}
-        className="mt-6"
-      />
+        <SearchBox
+          action={localePath('/pretraga', locale)}
+          label={labels.searchLabel}
+          placeholder={labels.searchPlaceholder}
+          submit={labels.searchSubmit}
+          className="mt-6"
+        />
 
-      {popularHeading && popular.length ? (
-        <section className="mt-10">
-          <h3 className="text-ink-muted text-xs font-semibold tracking-wide uppercase">
-            {popularHeading}
-          </h3>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {popular.map((item) => (
-              <li key={`popular-${String(item.id)}`}>
-                <Link
-                  href={localePath(`${prefix}/${item.slug}`, locale)}
-                  className="border-border bg-surface hover:border-accent inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors"
-                >
-                  <Icon className="text-accent-text size-4" aria-hidden strokeWidth={1.5} />
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {popularHeading && popular.length ? (
+          <section className="mt-10">
+            <h3 className="text-ink-muted text-xs font-semibold tracking-wide uppercase">
+              {popularHeading}
+            </h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {popular.map((item) => (
+                <li key={`popular-${String(item.id)}`}>
+                  <Link
+                    href={localePath(`${prefix}/${item.slug}`, locale)}
+                    className="border-border bg-surface hover:border-accent inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors"
+                  >
+                    <Icon className="text-accent-text size-4" aria-hidden strokeWidth={1.5} />
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-      {categories.length > 1 ? (
-        <div className="mt-8">
-          <FilterChips categories={categories} chosen={chosen} allLabel={labels.all} />
-        </div>
-      ) : null}
+        {categories.length > 1 ? (
+          <div className="mt-8">
+            <FilterChips categories={categories} chosen={chosen} allLabel={labels.all} />
+          </div>
+        ) : null}
+      </div>
 
       {shown.length === 0 ? (
         <p className="text-ink-body mt-8">{labels.empty}</p>

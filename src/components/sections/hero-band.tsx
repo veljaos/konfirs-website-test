@@ -31,6 +31,7 @@ export function HeroBand({
   media,
   mediaDecorative = true,
   bandHeight = 760,
+  centred = false,
   className,
 }: {
   label?: string | null;
@@ -48,8 +49,11 @@ export function HeroBand({
    */
   mediaDecorative?: boolean;
   bandHeight?: number;
+  /** A short page has its text in the middle, unless a picture stands beside it. */
+  centred?: boolean;
   className?: string;
 }) {
+  const middle = centred && !media;
   return (
     <section
       className={cn('relative isolate overflow-hidden', className)}
@@ -74,12 +78,19 @@ export function HeroBand({
            * the animation then plays backwards from transparent. Below the
            * fold a reveal is a reveal; here it is a flicker.
            */}
-          <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-6">
+          <div
+            className={cn(
+              'flex min-w-0 flex-[1_1_520px] flex-col gap-6',
+              middle && 'centred items-center',
+            )}
+          >
             {label ? <SectionLabel label={label} /> : null}
             <h1 className="text-display text-ink font-semibold [letter-spacing:var(--tracking-display)] [line-height:var(--leading-display)]">
               {heading}
             </h1>
-            {lead ? <p className="text-lead text-ink-body max-w-[34rem]">{lead}</p> : null}
+            {lead ? (
+              <p className={cn('text-lead text-ink-body', !middle && 'max-w-[34rem]')}>{lead}</p>
+            ) : null}
             {primary || secondary ? (
               /*
                * On a phone the pair stacks, and a stacked pair is two full

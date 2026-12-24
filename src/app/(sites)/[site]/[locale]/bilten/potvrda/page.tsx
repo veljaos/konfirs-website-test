@@ -54,9 +54,9 @@ export default async function NewsletterConfirmationPage({
   return (
     <div className="section">
       <div className="container-site">
-        <div className="measure">
+        <div className="centred measure mx-auto">
           <PageHeading>{t(state.title)}</PageHeading>
-          <Alert tone={state.tone} className="mt-6" role="status">
+          <Alert tone={state.tone} className="mt-6 justify-center" role="status">
             <p>{t(state.body)}</p>
           </Alert>
           <div className="mt-8">

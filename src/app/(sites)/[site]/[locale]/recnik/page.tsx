@@ -37,10 +37,10 @@ export default async function GlossaryIndex({
 
   return (
     <>
-      <Section spacing="tight">
-        <SectionHeading heading={t('title')} intro={t('lead')} level={1} />
+      <Section spacing="tight" centred>
+        <SectionHeading heading={t('title')} intro={t('lead')} level={1} align="center" />
         {groups.length ? (
-          <nav aria-label={t('letters')} className="flex flex-wrap gap-2 text-sm">
+          <nav aria-label={t('letters')} className="mt-6 flex flex-wrap gap-2 text-sm">
             {groups.map(([letter]) => (
               <a
                 key={letter}

@@ -97,8 +97,9 @@ export default async function CalculatorPage({
         })}
       />
       <Trail site={site} locale={locale} path={`/kalkulatori/${slug}`} title={name} />
-      <Section spacing="tight">
+      <Section spacing="tight" centred>
         <SectionHeading
+          align="center"
           heading={name}
           intro={typeof row.description === 'string' ? row.description : null}
           level={1}

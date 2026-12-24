@@ -5,6 +5,8 @@ import { Beside } from '@/components/content/related-pages';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/cn';
+import { FORM_CARD } from '@/components/sections/section';
 import { PageHeading } from '@/components/content/page-heading';
 import { VerifyUpload } from '@/components/academy/verify-upload';
 import { isLocale } from '@/lib/i18n/locales';
@@ -61,28 +63,32 @@ export default async function VerifyIndex({
   return (
     <>
       <div className="section">
-        <div className="container-site measure">
-          <PageHeading>{t('verifyTitle')}</PageHeading>
-          <p className="text-ink-body mt-3">{t('verifyLead')}</p>
+        <div className="container-site">
+          <div className="centred">
+            <PageHeading>{t('verifyTitle')}</PageHeading>
+            <p className="text-lead text-ink-body mt-3">{t('verifyLead')}</p>
+          </div>
 
-          <form action={go} className="mt-8 flex flex-col gap-4">
-            <Field id="number" label={t('verifyNumber')} hint="KA-C86A-K842-06FX-4VTR">
-              {(props) => (
-                <Input {...props} name="number" autoComplete="off" className="max-w-sm" />
-              )}
-            </Field>
-            <Button type="submit" size="hero" className="self-start">
-              {t('verifyCheck')}
-            </Button>
-          </form>
+          <div className={cn(FORM_CARD, 'mt-10')}>
+            <form action={go} className="flex flex-col gap-4">
+              <Field id="number" label={t('verifyNumber')} hint="KA-C86A-K842-06FX-4VTR">
+                {(props) => (
+                  <Input {...props} name="number" autoComplete="off" className="max-w-sm" />
+                )}
+              </Field>
+              <Button type="submit" size="hero" className="self-start">
+                {t('verifyCheck')}
+              </Button>
+            </form>
 
-          <section className="mt-12">
-            <h2 className="text-xl">{t('verifyUpload')}</h2>
-            <p className="text-ink-body mt-2">{t('verifyUploadHint')}</p>
-            <div className="mt-4">
-              <VerifyUpload />
-            </div>
-          </section>
+            <section className="mt-12">
+              <h2 className="text-xl">{t('verifyUpload')}</h2>
+              <p className="text-ink-body mt-2">{t('verifyUploadHint')}</p>
+              <div className="mt-4">
+                <VerifyUpload />
+              </div>
+            </section>
+          </div>
         </div>
       </div>
       <Beside site={site} locale={locale} path="/provera" />

@@ -73,7 +73,7 @@ export async function Catalogue({
     <div className="section">
       <div className="container-site">
         {heading ? (
-          <div className="measure">
+          <div className="centred">
             {/* The catalogue's own heading, not the site's name. A page
                 whose H1 is "Konfirs Akademija" tells a reader where they
                 are, which the header already does, and not what is on it. */}
@@ -93,7 +93,7 @@ export async function Catalogue({
          * search: neutral pills, one marked. There used to be three on this
          * screen, two of them inverted.
          */}
-        <div className="mt-8 flex flex-col gap-3">
+        <div className="centred mt-8 flex flex-col gap-3">
           <TabsNav
             className=""
             label={t('filterKind')}

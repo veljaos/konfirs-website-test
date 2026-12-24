@@ -97,8 +97,8 @@ export function DeadlineCalendar({
         <RememberProfile />
       </React.Suspense>
 
-      <Section spacing="tight">
-        <SectionHeading heading={labels.title} intro={labels.lead} level={1} />
+      <Section spacing="tight" centred>
+        <SectionHeading heading={labels.title} intro={labels.lead} level={1} align="center" />
 
         <div className="mt-6 flex flex-col gap-4">
           <TabsNav
@@ -162,7 +162,7 @@ export function DeadlineCalendar({
           </div>
         </div>
 
-        <Alert tone="info" className="measure mt-6">
+        <Alert tone="info" className="measure mt-6 text-start">
           <p>{labels.holidayNote}</p>
         </Alert>
       </Section>

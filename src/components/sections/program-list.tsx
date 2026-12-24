@@ -23,11 +23,13 @@ export async function ProgramList({
   anchor,
   spacing,
   locale,
+  centred = false,
 }: {
   eyebrow?: string | null;
   heading?: string | null;
   intro?: string | null;
   anchor?: string | null;
+  centred?: boolean;
   spacing?: 'normal' | 'tight' | 'loose' | null;
   locale: Locale;
 }) {
@@ -36,7 +38,12 @@ export async function ProgramList({
 
   return (
     <Section anchor={anchor} spacing={spacing ?? 'normal'}>
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <SectionHeading
+        eyebrow={eyebrow}
+        heading={heading}
+        intro={intro}
+        align={centred ? 'center' : 'start'}
+      />
 
       {programs.length ? (
         <ul className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">

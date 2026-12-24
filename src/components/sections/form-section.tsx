@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { LeadForm } from '@/components/forms/lead-form';
 import { NewsletterForm } from '@/components/forms/newsletter-form';
 import { Button } from '@/components/ui/button';
-import { Section, SectionHeading } from './section';
+import { FORM_CARD, Section, SectionHeading } from './section';
 import { cn } from '@/lib/cn';
 import { LEAD_KIND_META, type LeadKind } from '@/lib/forms/kinds';
 import type { Locale } from '@/lib/i18n/locales';
@@ -28,6 +28,8 @@ export interface FormSectionProps {
    * the pricing page sends the assembled package this way.
    */
   defaultMessage?: string;
+  /** The heading in the middle and the form in one card under it. */
+  centred?: boolean;
 }
 
 /**
@@ -50,6 +52,7 @@ export async function FormSection({
   anchor,
   spacing,
   defaultMessage,
+  centred = false,
 }: FormSectionProps) {
   const meta = LEAD_KIND_META[formKind];
   const t = await getTranslations('postCta');
@@ -90,14 +93,19 @@ export async function FormSection({
 
   return (
     <Section anchor={anchor} spacing={spacing ?? 'normal'}>
-      <div className="grid gap-10 md:grid-cols-2 md:gap-16">
-        <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} className="mb-0" />
-        <div
-          className={cn(
-            variant === 'boxed' &&
-              'rounded-[var(--radius-lg)] border border-border bg-surface p-6 shadow-[var(--shadow)] md:p-8',
-          )}
-        >
+      <div
+        className={
+          centred ? 'mx-auto grid max-w-[44rem] gap-8' : 'grid gap-10 md:grid-cols-2 md:gap-16'
+        }
+      >
+        <SectionHeading
+          eyebrow={eyebrow}
+          heading={heading}
+          intro={intro}
+          align={centred ? 'center' : 'start'}
+          className="mb-0"
+        />
+        <div className={cn((centred || variant === 'boxed') && FORM_CARD, centred && 'w-full')}>
           {form}
         </div>
       </div>

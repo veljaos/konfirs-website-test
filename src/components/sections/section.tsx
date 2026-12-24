@@ -28,6 +28,10 @@ export const RHYTHM = {
   loose: 'py-16 md:py-32',
 } as const;
 
+/** The one card a form stands in, in the middle of a short page. */
+export const FORM_CARD =
+  'border-border bg-surface mx-auto max-w-[44rem] rounded-[var(--radius-lg)] border p-6 shadow-[var(--shadow)] md:p-8';
+
 export type Rhythm = keyof typeof RHYTHM;
 
 export function Section({
@@ -35,6 +39,7 @@ export function Section({
   anchor,
   spacing = 'normal',
   tone = 'default',
+  centred = false,
   className,
   as: Component = 'section',
 }: {
@@ -42,6 +47,8 @@ export function Section({
   anchor?: string | null;
   spacing?: Rhythm | null;
   tone?: 'default' | 'sunken' | 'surface' | 'accent';
+  /** The head of a short page: everything in it stands in the middle. */
+  centred?: boolean;
   className?: string;
   as?: 'section' | 'div' | 'aside';
 }) {
@@ -57,7 +64,7 @@ export function Section({
 
   return (
     <Component id={anchor ?? undefined} className={cn('relative', padding, tones, className)}>
-      <div className="container-site">{children}</div>
+      <div className={cn('container-site', centred && 'centred')}>{children}</div>
     </Component>
   );
 }
@@ -100,7 +107,7 @@ export function SectionHeading({
     <div
       className={cn(
         'flex max-w-[44rem] flex-col gap-3',
-        align === 'center' && 'mx-auto items-center text-center',
+        align === 'center' && 'centred mx-auto items-center',
         className,
       )}
     >

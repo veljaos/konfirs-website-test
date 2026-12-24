@@ -84,6 +84,8 @@ export interface BlockContext {
    * needs to be able to read it.
    */
   query?: Record<string, string | string[] | undefined>;
+  /** A short page: its heads stand in the middle. See `src/lib/centred.ts`. */
+  centred?: boolean;
 }
 
 type Block = Record<string, unknown> & { blockType: string; id?: string };
@@ -244,6 +246,7 @@ async function RenderBlock({
             ) : null
           }
           mediaDecorative={!speaks}
+          centred={context.centred}
         />
       );
     }
@@ -850,6 +853,7 @@ async function RenderBlock({
     case 'programList':
       return (
         <ProgramList
+          centred={context.centred}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
@@ -867,6 +871,7 @@ async function RenderBlock({
 
       return (
         <Library
+          centred={context.centred}
           of={of}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
@@ -954,6 +959,7 @@ async function RenderBlock({
     case 'form':
       return (
         <FormSection
+          centred={context.centred}
           variant={variant}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
@@ -1146,6 +1152,7 @@ async function RenderBlock({
       ).docs;
       return (
         <KbList
+          centred={context.centred}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}

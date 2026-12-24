@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { NewsletterForm } from '@/components/forms/newsletter-form';
-import { Section, SectionHeading } from '@/components/sections/section';
+import { cn } from '@/lib/cn';
+import { FORM_CARD, Section, SectionHeading } from '@/components/sections/section';
 import { isLocale } from '@/lib/i18n/locales';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -31,8 +32,8 @@ export default async function NewsletterPage({
 
   return (
     <Section>
-      <SectionHeading heading={t('title')} intro={t('lead')} level={1} />
-      <div className="measure">
+      <SectionHeading heading={t('title')} intro={t('lead')} level={1} align="center" />
+      <div className={cn(FORM_CARD, 'mt-10')}>
         <NewsletterForm site={site} />
         <p className="mt-6 text-sm text-ink-body">{t('promise')}</p>
       </div>

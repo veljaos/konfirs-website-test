@@ -19,9 +19,9 @@ export default async function NotFound() {
 
   return (
     <div className="section">
-      <div className="container-site measure">
+      <div className="container-site centred">
         <PageHeading>{t('title')}</PageHeading>
-        <p className="mt-4">{t('body')}</p>
+        <p className="text-lead text-ink-body mt-4">{t('body')}</p>
         <p className="mt-6 flex flex-wrap gap-4">
           <Link href={localePath('/', locale)} className="underline underline-offset-4">
             {common('homeLink')}

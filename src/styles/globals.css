@@ -193,6 +193,29 @@
 }
 
 @layer components {
+  /*
+   * The head of a short page, centred: label, heading, lead, buttons, the
+   * search field, the chips. One class, put on by one property (`centred`) of
+   * `Section`, `HeroBand`, `Library` and the form section. What it holds is
+   * centred and balanced, so no line is left with one word. A field, a card
+   * or a table that stands inside says `text-start` for itself.
+   */
+  .centred {
+    text-align: center;
+  }
+  .centred > * {
+    margin-inline: auto;
+  }
+  .centred :is(h1, h2, h3, p) {
+    text-wrap: balance;
+  }
+  .centred p {
+    max-width: 56ch;
+  }
+  .centred :is(nav > ul, nav, [role='group'], .flex-wrap) {
+    justify-content: center;
+  }
+
   .container-site {
     width: 100%;
     max-width: var(--content-max);

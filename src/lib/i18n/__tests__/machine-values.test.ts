@@ -59,6 +59,13 @@ describe('machine values survive transliteration', () => {
     expect(converted.title).toBe('Фактуре');
   });
 
+  it('leaves a moment as it is, whatever its field is called', () => {
+    const course = { startsOn: '2027-02-14T23:00:00.000Z', title: 'Poreski postupak' };
+    const converted = applyScript(course, 'sr', 'cir');
+    expect(converted.startsOn).toBe('2027-02-14T23:00:00.000Z');
+    expect(converted.title).toBe('Порески поступак');
+  });
+
   it('leaves the value alone and converts the prose beside it', () => {
     const course = { audience: 'owners', access: 'public', title: 'Čitanje bilansa' };
     const converted = applyScript(course, 'sr', 'cir');

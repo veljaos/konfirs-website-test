@@ -41,8 +41,8 @@ export default async function CodeListsPage({
 
   return (
     <>
-      <Section spacing="tight">
-        <SectionHeading heading={t('title')} intro={t('lead')} level={1} />
+      <Section spacing="tight" centred>
+        <SectionHeading heading={t('title')} intro={t('lead')} level={1} align="center" />
       </Section>
 
       <Section spacing="tight">

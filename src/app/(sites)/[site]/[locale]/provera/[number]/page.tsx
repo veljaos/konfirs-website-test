@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { FORM_CARD } from '@/components/sections/section';
+import { cn } from '@/lib/cn';
 import { Alert } from '@/components/ui/alert';
 import { PageHeading } from '@/components/content/page-heading';
 import { VerifyUpload } from '@/components/academy/verify-upload';
@@ -51,15 +53,13 @@ export default async function VerifyPage({
 
   return (
     <div className="section">
-      <div className="container-site measure">
-        <PageHeading>{t('verifyTitle')}</PageHeading>
+      <div className="container-site">
+        <div className="centred">
+          <PageHeading>{t('verifyTitle')}</PageHeading>
+        </div>
 
-        <>
-          <Alert
-            tone={found.status === 'valid' ? 'success' : 'warning'}
-            className="mt-6"
-            role="status"
-          >
+        <div className={cn(FORM_CARD, 'mt-10')}>
+          <Alert tone={found.status === 'valid' ? 'success' : 'warning'} role="status">
             <p>
               {found.status === 'valid'
                 ? t('verifyValid')
@@ -176,15 +176,15 @@ export default async function VerifyPage({
               </ul>
             </section>
           ) : null}
-        </>
 
-        <section className="mt-12">
-          <h2 className="text-xl">{t('verifyUpload')}</h2>
-          <p className="text-ink-body mt-2">{t('verifyUploadHint')}</p>
-          <div className="mt-4">
-            <VerifyUpload />
-          </div>
-        </section>
+          <section className="mt-12">
+            <h2 className="text-xl">{t('verifyUpload')}</h2>
+            <p className="text-ink-body mt-2">{t('verifyUploadHint')}</p>
+            <div className="mt-4">
+              <VerifyUpload />
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

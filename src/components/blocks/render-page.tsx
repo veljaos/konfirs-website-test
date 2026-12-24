@@ -23,6 +23,7 @@ import { firmData, firmWords } from '@/lib/seo/firm';
 import { memberships } from '@/lib/memberships';
 import { byName } from '@/lib/people';
 import { Beside } from '@/components/content/related-pages';
+import { isCentred } from '@/lib/centred';
 import { Trail } from '@/components/content/trail';
 import { isSiteKey, siteConfig, type SiteKey } from '@/lib/site';
 import { languageTag, pageMetadata, pageUrl } from '@/lib/seo/metadata';
@@ -195,7 +196,10 @@ export async function renderPage({
       <JsonLdScript data={[...(await aboutThePage()), faqJsonLd(faqItems)]} />
       <Trail site={site} locale={locale} path={path} title={title} />
       {ownsTitle ? null : <PageTitle title={title} />}
-      <RenderBlocks blocks={blocks} context={{ site, locale, query }} />
+      <RenderBlocks
+        blocks={blocks}
+        context={{ site, locale, query, centred: isCentred(serbian) }}
+      />
       {/* The privacy page says what WhatsApp gets, on the day it is offered. */}
       {slug === PRIVACY_SLUG && (await whatsApp()) ? (
         <Section spacing="tight">

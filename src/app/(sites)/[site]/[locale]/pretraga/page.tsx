@@ -112,8 +112,10 @@ export default async function SearchPage({
   return (
     <div className="section">
       <div className="container-site">
-        <PageHeading>{t('title')}</PageHeading>
-        <p className="measure text-ink-body mt-3">{t('ask')}</p>
+        <div className="centred">
+          <PageHeading>{t('title')}</PageHeading>
+          <p className="text-ink-body mt-3">{t('ask')}</p>
+        </div>
 
         <SearchTypeahead
           action={base}
@@ -127,13 +129,13 @@ export default async function SearchPage({
           )}
           originOf={origins}
           autoFocus={!term.trim()}
-          className="mt-6"
+          className="mx-auto mt-6"
         />
 
         {answer ? (
-          <>
+          <div className="mx-auto max-w-[47.5rem]">
             {answer.didYouMean ? (
-              <p className="text-ink-body mt-6">
+              <p className="text-ink-body mt-6 text-center">
                 {t('didYouMean')}{' '}
                 <a
                   href={`${base}?q=${encodeURIComponent(answer.didYouMean)}`}
@@ -147,7 +149,7 @@ export default async function SearchPage({
 
             {noAnswer ? (
               <div className="mt-8">
-                <div className="measure">
+                <div className="centred">
                   <p className="font-heading text-ink text-xl font-semibold">{t('noAnswer')}</p>
                   <p className="text-ink-body mt-2">{t('noAnswerHint')}</p>
                   {askUs}
@@ -167,22 +169,24 @@ export default async function SearchPage({
                 ) : null}
               </div>
             ) : answer.hits.length === 0 ? (
-              <p className="mt-8">{t('noResults', { query: term })}</p>
+              <p className="mt-8 text-center">{t('noResults', { query: term })}</p>
             ) : (
               <>
                 {perhaps ? (
-                  <h2 className="font-heading text-ink mt-8 text-xl font-semibold">
+                  <h2 className="font-heading text-ink mt-8 text-center text-xl font-semibold">
                     {t('mayHelp')}
                   </h2>
                 ) : null}
-                <SearchFilters
-                  counts={answer.counts}
-                  current={kind}
-                  href={(value) => addressOf(value)}
-                  labels={kindLabel}
-                  allLabel={t('all')}
-                  total={Object.values(answer.counts).reduce((sum, one) => sum + one, 0)}
-                />
+                <div className="centred">
+                  <SearchFilters
+                    counts={answer.counts}
+                    current={kind}
+                    href={(value) => addressOf(value)}
+                    labels={kindLabel}
+                    allLabel={t('all')}
+                    total={Object.values(answer.counts).reduce((sum, one) => sum + one, 0)}
+                  />
+                </div>
                 <p className="text-ink-body mt-6 text-sm">
                   {t('resultCount', { count: answer.total })}
                 </p>
@@ -205,7 +209,7 @@ export default async function SearchPage({
                   </p>
                 ) : null}
                 {perhaps ? (
-                  <div className="measure mt-12">
+                  <div className="centred mt-12">
                     <p className="font-heading text-ink text-lg font-semibold">
                       {t('notWhatYouAsked')}
                     </p>
@@ -216,7 +220,7 @@ export default async function SearchPage({
                 <p className="text-ink-muted measure mt-10 text-sm">{t('noAnswers')}</p>
               </>
             )}
-          </>
+          </div>
         ) : null}
       </div>
     </div>

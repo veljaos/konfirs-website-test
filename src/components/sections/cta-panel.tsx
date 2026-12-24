@@ -9,6 +9,8 @@ import { cn } from '@/lib/cn';
  * The closing panel: the gradient once more, in a rounded box, with one
  * action. At most one gradient per screen, so a page that opens with the
  * hero band closes with this and has nothing of the sort in between.
+ *
+ * Everything in it is centred, on every page.
  */
 export function CtaPanel({
   heading,
@@ -24,8 +26,8 @@ export function CtaPanel({
   return (
     <section id={anchor ?? undefined} className={cn('relative', RHYTHM.loose)}>
       <div className="container-site">
-        <InView className="gradient-panel flex flex-wrap items-center justify-between gap-8 p-8 md:p-16">
-          <div className="flex max-w-[37rem] min-w-0 flex-col gap-3">
+        <InView className="gradient-panel centred flex flex-col items-center gap-8 p-8 md:p-16">
+          <div className="flex min-w-0 max-w-[44rem] flex-col items-center gap-3">
             <h2 className="text-h2 text-ink font-semibold [letter-spacing:var(--tracking-heading)] [line-height:var(--leading-h2)]">
               {heading}
             </h2>
