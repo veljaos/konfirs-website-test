@@ -1,5 +1,5 @@
 import { cookies, headers } from 'next/headers';
-import { accessVerdict, mayRead } from '@/lib/access';
+import { accessVerdict, isEditor, mayRead } from '@/lib/access';
 import { currentViewer } from '@/lib/auth/viewer';
 import {
   buildEnvelope,
@@ -82,7 +82,17 @@ export async function POST(
   }
 
   const parsed = formSchema(fields, typed).safeParse(typed);
-  if (!parsed.success) return plain(422, 'invalid-fields');
+  if (!parsed.success) {
+    // Which answers, and why: the form marks each one and goes to the first.
+    return Response.json(
+      {
+        fields: Object.fromEntries(
+          parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message]),
+        ),
+      },
+      { status: 422 },
+    );
+  }
 
   // How many are left. The device key is read here and written back on the
   // way out, so a visitor who arrives without one is counted from now on
@@ -133,7 +143,11 @@ export async function POST(
     user: viewer ? { id: viewer.id, eventTrackingConsent: viewer.eventTrackingConsent } : null,
   });
 
-  await recordDocument(payload, { documentId: numericId, viewer, deviceKey, ipHash });
+  // The staff try the forms out. What they make is not somebody's free one,
+  // and counted by the address of the office it would be everybody's there.
+  if (!isEditor(viewer)) {
+    await recordDocument(payload, { documentId: numericId, viewer, deviceKey, ipHash });
+  }
 
   const filename = `${String(row.slug ?? 'dokument')}.pdf`;
 

@@ -57,6 +57,18 @@ test('the form warns, asks only what is needed, and shows the paper', async ({ p
   await page.getByLabel(/Dan povratka/).fill('2027-01-18');
   await expect(page.getByText('Povratak je pre polaska.').first()).toBeVisible();
 
+  // A wrong amount is marked as it is typed, and it is where the reader is
+  // taken when everything else is in order or not.
+  const daily = page.getByLabel(/Dnevnica/);
+  await daily.fill('tri hiljade');
+  await expect(daily).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText(/Upišite iznos ciframa/)).toBeVisible();
+  await page.getByRole('button', { name: /preuzmite/i }).click();
+  await expect(page.getByLabel(/Naziv Vaše firme/)).toBeFocused();
+  await expect(page.getByText('Ovo polje mora da se popuni.').first()).toBeVisible();
+  await daily.fill('3.000');
+  await expect(daily).not.toHaveAttribute('aria-invalid', 'true');
+
   const paper = page.getByRole('group', { name: 'Pregled' });
   await expect(paper).toContainText('Odredište: Niš.');
   await expect(paper).toContainText('Polazak: 19.01.2027.');
@@ -66,6 +78,12 @@ test('the form warns, asks only what is needed, and shows the paper', async ({ p
 
   // The file itself is as closed as the page. The number is in the answer
   // the staff's own form would post to.
+  for (const one of await page.locator('[id^="doc-"][required]').all()) {
+    if (await one.inputValue()) continue;
+    if ((await one.evaluate((node) => node.tagName)) === 'SELECT') {
+      await one.selectOption({ index: 1 });
+    } else await one.fill('Primer');
+  }
   const wanted = page.waitForRequest((request) => request.url().includes('/api/dokumenti/'));
   await page.getByRole('button', { name: /preuzmite/i }).click();
   const address = (await wanted).url();

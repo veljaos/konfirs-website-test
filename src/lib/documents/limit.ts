@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Payload } from 'payload';
+import { isEditor } from '@/lib/access';
 import type { Viewer } from '@/lib/auth/viewer';
 
 /**
@@ -154,6 +155,9 @@ export async function allowanceFor(
   },
 ): Promise<Allowance> {
   const settings = await documentSettings(payload);
+
+  // Whoever runs the site reads a form by filling it in.
+  if (isEditor(options.viewer)) return { allowed: true, used: 0, allowance: null };
 
   if (await unlocked(payload, options.viewer, settings)) {
     return { allowed: true, used: 0, allowance: null };

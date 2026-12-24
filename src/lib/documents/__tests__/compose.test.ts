@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { EMPLOYMENT_DOCUMENTS } from '../../../../scripts/seed/employment-documents';
-import { asked, compose, fill, holds, printable, readTable, warnings } from '../compose';
+import { EMPLOYMENT_DOCUMENTS, LEAVE_FITS } from '../../../../scripts/seed/employment-documents';
+import { currentYear } from '@/lib/time/day';
+import {
+  asked,
+  compose,
+  fill,
+  holds,
+  printable,
+  problemOf,
+  problemsIn,
+  problemWhileTyping,
+  readTable,
+  warnings,
+  workingDays,
+  type DocumentField,
+} from '../compose';
+import { HEADER } from '../header';
 import {
   buildEnvelope,
   formSchema,
@@ -77,11 +92,13 @@ const answered = (document: ReturnType<typeof named>, typed: Record<string, stri
           ? '21111111'
           : field.kind === 'date'
             ? '2027-02-01'
-            : field.kind === 'number' || field.kind === 'amount'
-              ? '20'
-              : field.kind === 'select'
-                ? (field.options?.[0]?.value ?? '')
-                : 'nešto';
+            : field.kind === 'year'
+              ? String(currentYear())
+              : field.kind === 'number' || field.kind === 'amount'
+                ? '20'
+                : field.kind === 'select'
+                  ? (field.options?.[0]?.value ?? '')
+                  : 'nešto';
   }
   return answers;
 };
@@ -197,5 +214,84 @@ describe('a travel order', () => {
       asked(document.questions, { prevoz }).map((field) => field.name);
     expect(names('Voz')).not.toContain('registracija');
     expect(names('Službeno vozilo')).toContain('registracija');
+  });
+});
+
+describe('what is wrong with an answer', () => {
+  const field = (kind: DocumentField['kind'], name = 'polje', required = true): DocumentField => ({
+    name,
+    label: name,
+    kind,
+    required,
+  });
+  const year = currentYear();
+
+  it.each([
+    [field('amount'), 'tri hiljade', 'amount'],
+    [field('amount'), '3.000,50', null],
+    [field('number'), '-3', 'number'],
+    [field('year'), '120000', 'year'],
+    [field('year'), String(year - 2), 'year'],
+    [field('year'), String(year + 1), null],
+    [field('date'), '2027-02-30', 'date'],
+    [field('date'), '1.2', 'date'],
+    [field('date'), '2027-02-28', null],
+    [field('text'), '  ', 'required'],
+    [field('text', 'polje', false), '', null],
+    [field('text', HEADER.pib, false), '114457216', null],
+    [field('text', HEADER.pib, false), '114457217', 'pib'],
+    [field('text', HEADER.mb, false), '2202642', 'mb'],
+  ] as const)('%o "%s"', (one, typed, problem) => {
+    expect(problemOf(one, typed)).toBe(problem);
+  });
+
+  it('while it is typed, says only what no further key can put right', () => {
+    expect(problemWhileTyping(field('amount'), 'tri')).toBe('amount');
+    expect(problemWhileTyping(field('amount'), '3.0')).toBeNull();
+    expect(problemWhileTyping(field('text', HEADER.pib), '11445')).toBeNull();
+    expect(problemWhileTyping(field('text', HEADER.pib), '114457217')).toBe('pib');
+    expect(problemWhileTyping(field('text', HEADER.mb), '2202642a')).toBe('mb');
+    expect(problemWhileTyping(field('year'), '202')).toBeNull();
+    expect(problemWhileTyping(field('year'), '1200')).toBe('year');
+  });
+
+  it('a question that is not asked has no problem', () => {
+    const rows = [field('select'), { ...field('text', 'vozilo'), when: 'polje=Auto' }];
+    expect(problemsIn(rows, { polje: 'Voz' })).toEqual({});
+  });
+});
+
+describe('the working days of a leave', () => {
+  // 01., 02. and 07.01.2027. are holidays; the second is a Saturday.
+  const free = new Set(['2027-01-01', '2027-01-02', '2027-01-07']);
+
+  it('counts Mondays to Fridays without the holidays', () => {
+    expect(workingDays('2026-12-28', '2027-01-08', free)).toBe(8);
+    expect(workingDays('2027-01-08', '2027-01-04', free)).toBeNull();
+  });
+
+  it('warns when more days are written than there are', () => {
+    const answers = { prvi_dan: '2026-12-28', poslednji_dan: '2027-01-08', dana: '10' };
+    expect(warnings([LEAVE_FITS], answers, free).dana).toContain('ima 8 radnih dana');
+    expect(warnings([LEAVE_FITS], { ...answers, dana: '8' }, free)).toEqual({});
+  });
+});
+
+describe('the warnings of the employer documents', () => {
+  const checksOf = (slug: string) => EMPLOYMENT_DOCUMENTS.find((one) => one.slug === slug)!;
+  const doubts = (slug: string, answers: Record<string, string>) =>
+    warnings(checksOf(slug).engine.checks ?? [], answers);
+
+  it('the return is after the last day of the leave, never on it', () => {
+    const leave = { prvi_dan: '2027-02-01', poslednji_dan: '2027-02-12' };
+    const slug = 'resenje-o-godisnjem-odmoru';
+    expect(doubts(slug, { ...leave, povratak: '2027-02-12' }).povratak).toBeTruthy();
+    expect(doubts(slug, { ...leave, povratak: '2027-02-15' }).povratak).toBeUndefined();
+  });
+
+  it('a fixed term is 24 months at most', () => {
+    const term = { vrsta: 'Određeno vreme', pocetak: '2027-01-01' };
+    expect(doubts('ugovor-o-radu', { ...term, kraj: '2029-01-02' }).kraj).toBeTruthy();
+    expect(doubts('ugovor-o-radu', { ...term, kraj: '2028-12-31' }).kraj).toBeUndefined();
   });
 });

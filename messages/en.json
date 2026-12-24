@@ -1104,19 +1104,28 @@
     "generating": "Making the document...",
     "generateFailed": "The document could not be made. Try again, and if it happens twice write to office@konfirs.com.",
     "generateUnavailable": "Document generation is not switched on yet. Write to office@konfirs.com and we will send you the form.",
-    "generateMissing": "Check the fields: something required is empty or not in the right form.",
+    "generateMissing": "Check the marked fields and try again.",
     "generateSubscribe": "Subscribe",
     "generateYourCompany": "Your company",
     "generateYourCompanyHint": "These details stand in the document. The document is yours, so it carries your details, not ours.",
     "generateTheDocument": "The document itself",
-    "generatePibInvalid": "A PIB has nine digits and a check digit that does not match. Check it in the APR register.",
-    "generateMbInvalid": "A matični broj has eight digits.",
     "previewHeading": "Preview",
     "previewNote": "This is what the document will say. Empty places are waiting for your answers. The PDF is properly laid out, with pages and room for signatures.",
     "previewPage": "New page",
     "choose": "Choose",
     "optional": "optional",
-    "generateSaying": "Check before you download:"
+    "generateSaying": "Check before you download:",
+    "problem": {
+      "required": "This field has to be filled in.",
+      "long": "The text is too long: 2,000 characters at most.",
+      "date": "Write the date like this: 31.12.2026.",
+      "year": "Write the year: {last}, {now} or {next}.",
+      "number": "Write a number in figures, for example 8.",
+      "amount": "Write the amount in figures, for example 3.000 or 3.000,50.",
+      "select": "Choose one of the options.",
+      "pib": "A PIB (tax number) has nine figures and a check figure, and this one does not add up. Check it in the APR (company register).",
+      "mb": "A matični broj (company number) has eight figures."
+    }
   },
   "downloads": {
     "intro": "The documents your account can open, and what you have already taken.",

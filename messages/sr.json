@@ -1104,19 +1104,28 @@
     "generating": "Pravimo dokument...",
     "generateFailed": "Dokument nije mogao da se napravi. Pokušajte ponovo, a ako se ponovi, javite nam na office@konfirs.com.",
     "generateUnavailable": "Pravljenje dokumenata još nije uključeno na ovom sajtu. Javite nam na office@konfirs.com i poslaćemo Vam obrazac.",
-    "generateMissing": "Proverite polja: nešto obavezno nije popunjeno ili nije u ispravnom obliku.",
+    "generateMissing": "Proverite označena polja, pa pokušajte ponovo.",
     "generateSubscribe": "Pretplatite se",
     "generateYourCompany": "Vaša firma",
     "generateYourCompanyHint": "Ovi podaci stoje u dokumentu. Dokument je Vaš, pa nosi Vaše podatke, ne naše.",
     "generateTheDocument": "Sam dokument",
-    "generatePibInvalid": "PIB ima devet cifara i kontrolni broj koji se ne poklapa. Proverite ga u APR-u.",
-    "generateMbInvalid": "Matični broj ima osam cifara.",
     "previewHeading": "Pregled",
     "previewNote": "Ovako će dokument da glasi. Prazna mesta čekaju Vaš odgovor. PDF je uredno složen, sa stranama i mestom za potpis.",
     "previewPage": "Nova strana",
     "choose": "Izaberite",
     "optional": "nije obavezno",
-    "generateSaying": "Proverite pre nego što preuzmete:"
+    "generateSaying": "Proverite pre nego što preuzmete:",
+    "problem": {
+      "required": "Ovo polje mora da se popuni.",
+      "long": "Tekst je predugačak: najviše 2.000 znakova.",
+      "date": "Upišite datum ovako: 31.12.2026.",
+      "year": "Upišite godinu: {last}, {now} ili {next}.",
+      "number": "Upišite broj ciframa, na primer 8.",
+      "amount": "Upišite iznos ciframa, na primer 3.000 ili 3.000,50.",
+      "select": "Izaberite jednu od ponuđenih mogućnosti.",
+      "pib": "PIB ima devet cifara i kontrolni broj, a ovaj se ne slaže. Proverite ga u APR-u.",
+      "mb": "Matični broj ima osam cifara."
+    }
   },
   "downloads": {
     "intro": "Ovde su dokumenti koje Vaš nalog može da otvori i spisak onoga što ste već preuzeli.",

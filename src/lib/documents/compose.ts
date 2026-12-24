@@ -1,3 +1,6 @@
+import { checkPib } from '@/lib/forms/pib';
+import { addDays, currentYear, isDay } from '@/lib/time/day';
+import { readTypedDay } from '@/lib/time/typed-day';
 import { HEADER, HEADER_FIELDS, headerFrom } from './header';
 
 /**
@@ -9,7 +12,15 @@ import { HEADER, HEADER_FIELDS, headerFrom } from './header';
  * anything the browser should not carry.
  */
 
-export const FIELD_KINDS = ['text', 'textarea', 'date', 'number', 'amount', 'select'] as const;
+export const FIELD_KINDS = [
+  'text',
+  'textarea',
+  'date',
+  'year',
+  'number',
+  'amount',
+  'select',
+] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 
 export const BLOCK_KINDS = [
@@ -30,7 +41,7 @@ export const BLOCK_KINDS = [
 ] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number];
 
-export const CHECK_KINDS = ['before', 'after', 'less', 'more'] as const;
+export const CHECK_KINDS = ['before', 'after', 'less', 'more', 'workdays'] as const;
 export type CheckKind = (typeof CHECK_KINDS)[number];
 
 export interface DocumentOption {
@@ -67,7 +78,8 @@ export interface DocumentBlock {
 export interface DocumentCheck {
   field: string;
   kind: CheckKind;
-  /** Another field, a number, or a date field moved: `prvi_dan-15`, `pocetak+24m`. */
+  /** Another field, a number, or a date field moved: `prvi_dan-15`, `pocetak+24m`,
+   *  or for `workdays` two date fields: `prvi_dan..poslednji_dan`. */
   against: string;
   when?: string;
   message: string;
@@ -107,6 +119,88 @@ export function amountOf(typed: string): number | null {
   if (!/^\d{1,3}(\.\d{3})+(,\d{1,2})?$|^\d+([.,]\d{1,2})?$/.test(text)) return null;
   const grouped = /^\d{1,3}(\.\d{3})+/.test(text);
   return Number((grouped ? text.replace(/\./g, '') : text).replace(',', '.'));
+}
+
+/** What is wrong with an answer. The page has a sentence for each. */
+export const PROBLEMS = [
+  'required',
+  'long',
+  'date',
+  'year',
+  'number',
+  'amount',
+  'select',
+  'pib',
+  'mb',
+] as const;
+export type Problem = (typeof PROBLEMS)[number];
+
+const LONGEST = 2000;
+
+/**
+ * Whether one answer can go into the document, and if not, why.
+ *
+ * Read by the form, which marks the field, and by the server, which does not
+ * trust the form. One function, so the two cannot disagree about a dot.
+ */
+export function problemOf(field: DocumentField, typed: string): Problem | null {
+  const value = typed.trim();
+  if (!value) return field.required ? 'required' : null;
+  if (value.length > LONGEST) return 'long';
+  if (field.name === HEADER.pib) return checkPib(value).checksumOk ? null : 'pib';
+  if (field.name === HEADER.mb) return /^\d{8}$/.test(value) ? null : 'mb';
+  switch (field.kind) {
+    case 'date':
+      return isDay(value) && readTypedDay(value) ? null : 'date';
+    case 'year': {
+      // Last year, this one and the next: a leave is never for another.
+      const now = currentYear();
+      return /^\d{4}$/.test(value) && Math.abs(Number(value) - now) <= 1 ? null : 'year';
+    }
+    case 'number':
+      return /^\d+([.,]\d+)?$/.test(value) ? null : 'number';
+    case 'amount':
+      return amountOf(value) === null ? 'amount' : null;
+    case 'select':
+      return !field.options || field.options.some((option) => option.value === value)
+        ? null
+        : 'select';
+    default:
+      return null;
+  }
+}
+
+/** Every answer that is missing or cannot be read, by the name of its field. */
+export function problemsIn(
+  declared: DocumentField[],
+  answers: Answers,
+): Partial<Record<string, Problem>> {
+  const out: Partial<Record<string, Problem>> = {};
+  for (const field of asked(declared, answers)) {
+    const problem = problemOf(field, answers[field.name] ?? '');
+    if (problem) out[field.name] = problem;
+  }
+  return out;
+}
+
+/**
+ * The same while it is being typed: only what no further key can put right.
+ *
+ * A letter in an amount is wrong at once, and so is the ninth figure of a
+ * PIB that does not add up. Five figures of nine are not a mistake, they are
+ * the middle of a number, and that is said when the field is left.
+ */
+export function problemWhileTyping(field: DocumentField, typed: string): Problem | null {
+  const value = typed.trim();
+  if (!value) return null;
+  if (field.name === HEADER.pib) {
+    return /^\d{0,8}$/.test(value) ? null : problemOf(field, value);
+  }
+  if (field.name === HEADER.mb) return /^\d{0,8}$/.test(value) ? null : 'mb';
+  if (field.kind === 'amount') return /^[\d\s.]*(,\d{0,2})?$/.test(value) ? null : 'amount';
+  if (field.kind === 'number') return /^\d+([.,]\d*)?$/.test(value) ? null : 'number';
+  if (field.kind === 'year') return /^\d{0,3}$/.test(value) ? null : problemOf(field, value);
+  return null;
 }
 
 /**
@@ -277,13 +371,34 @@ function dayFrom(against: string, answers: Answers): string {
   return moved.toISOString().slice(0, 10);
 }
 
+/** Mondays to Fridays without the holidays, both ends included. */
+export function workingDays(
+  first: string,
+  last: string,
+  holidays: ReadonlySet<string>,
+): number | null {
+  // A leave longer than a year is a typing mistake, and another check's.
+  if (!isDay(first) || !isDay(last) || last < first) return null;
+  let count = 0;
+  for (let day = first, steps = 0; day <= last && steps < 400; day = addDays(day, 1), steps += 1) {
+    const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+    if (weekday !== 0 && weekday !== 6 && !holidays.has(day)) count += 1;
+  }
+  return count;
+}
+
 /**
  * What looks like a mistake, by the field it is about.
  *
  * Nothing is said until both sides are there: a warning about a field nobody
  * has reached yet is noise.
  */
-export function warnings(checks: DocumentCheck[], answers: Answers): Record<string, string> {
+export function warnings(
+  checks: DocumentCheck[],
+  answers: Answers,
+  /** The holidays, as `YYYY-MM-DD`, which are not working days. */
+  holidays: ReadonlySet<string> = new Set(),
+): Record<string, string> {
   const out: Record<string, string> = {};
   for (const check of checks) {
     if (out[check.field] || !holds(check.when, answers)) continue;
@@ -291,6 +406,15 @@ export function warnings(checks: DocumentCheck[], answers: Answers): Record<stri
     if (!typed) continue;
 
     let wrong = false;
+    if (check.kind === 'workdays') {
+      const [first = '', last = ''] = check.against.split('..');
+      const there = workingDays(dayFrom(first, answers), dayFrom(last, answers), holidays);
+      const mine = amountOf(typed);
+      if (there !== null && mine !== null && mine > there) {
+        out[check.field] = check.message.replace('{broj}', String(there));
+      }
+      continue;
+    }
     if (check.kind === 'before' || check.kind === 'after') {
       const other = dayFrom(check.against, answers);
       if (other) wrong = check.kind === 'before' ? typed < other : typed > other;

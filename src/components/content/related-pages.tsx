@@ -5,6 +5,7 @@ import { relatedFor } from '@/lib/search/related';
 import { localePath, absoluteUrl } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import type { RelatedPage } from '@/lib/search/related';
+import { Section } from '@/components/sections/section';
 import type { SiteKey } from '@/lib/site';
 
 /**
@@ -28,7 +29,7 @@ export async function RelatedPages({
   const t = await getTranslations('search');
 
   return (
-    <section className="mt-12 border-t border-border pt-6">
+    <section className="border-border mt-12 border-t pt-6 first:mt-0">
       <h2 className="text-lg">{t('related')}</h2>
       <ul className="mt-3 flex flex-col gap-2 text-sm">
         {items.map((one) => (
@@ -73,5 +74,11 @@ export async function Related({
 }) {
   const payload = await payloadClient();
   const items = await relatedFor(payload, row, { site, locale, path, text });
-  return <RelatedPages items={items} site={site} locale={locale} />;
+  if (!items.length) return null;
+  // It stands after the last band of the page, so it brings a band with it.
+  return (
+    <Section spacing="tight">
+      <RelatedPages items={items} site={site} locale={locale} />
+    </Section>
+  );
 }

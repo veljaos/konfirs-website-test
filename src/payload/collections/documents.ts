@@ -32,6 +32,7 @@ const FIELD_LABELS: Record<FieldKind, string> = {
   text: 'Kratak odgovor',
   textarea: 'Duži odgovor, u više redova',
   date: 'Datum',
+  year: 'Godina (prošla, ova ili sledeća)',
   number: 'Broj',
   amount: 'Iznos u dinarima',
   select: 'Izbor',
@@ -59,6 +60,7 @@ const CHECK_LABELS: Record<CheckKind, string> = {
   after: 'je posle dana',
   less: 'je manje od',
   more: 'je više od',
+  workdays: 'je više nego radnih dana od..do',
 };
 
 const optionsOf = <Kind extends string>(labels: Record<Kind, string>) =>
@@ -325,7 +327,7 @@ export const Documents: CollectionConfig = {
                   required: true,
                   admin: {
                     description:
-                      'Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije.',
+                      'Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije. Za radne dane dva polja sa datumom: „prvi_dan..poslednji_dan”.',
                   },
                 },
               ],

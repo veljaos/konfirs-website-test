@@ -33,6 +33,7 @@ import * as migration_20261223_025820_round_eleven_history from './20261223_0258
 import * as migration_20261223_031503_round_eleven_statutory from './20261223_031503_round_eleven_statutory';
 import * as migration_20261223_033704_round_eleven_documents from './20261223_033704_round_eleven_documents';
 import * as migration_20261223_230000_copy_round_eleven from './20261223_230000_copy_round_eleven';
+import * as migration_20261224_103016_round_twelve_documents from './20261224_103016_round_twelve_documents';
 import * as migration_20261224_230000_copy_round_twelve from './20261224_230000_copy_round_twelve';
 
 export const migrations = [
@@ -209,7 +210,12 @@ export const migrations = [
   {
     up: migration_20261223_230000_copy_round_eleven.up,
     down: migration_20261223_230000_copy_round_eleven.down,
-    name: '20261223_230000_copy_round_eleven'
+    name: '20261223_230000_copy_round_eleven',
+  },
+  {
+    up: migration_20261224_103016_round_twelve_documents.up,
+    down: migration_20261224_103016_round_twelve_documents.down,
+    name: '20261224_103016_round_twelve_documents',
   },
   {
     up: migration_20261224_230000_copy_round_twelve.up,

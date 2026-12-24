@@ -10,6 +10,7 @@ import { Section, SectionHeading } from '@/components/sections/section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { accessVerdict } from '@/lib/access';
+import { PROBLEMS, type Problem } from '@/lib/documents/compose';
 import { inScript, questionsFor, readBody, readChecks, readFields } from '@/lib/documents/envelope';
 import {
   DEVICE_COOKIE,
@@ -24,7 +25,8 @@ import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { payloadClient } from '@/lib/payload/client';
-import { docBySlug, listByCollection } from '@/lib/payload/queries';
+import { docBySlug, holidayList, listByCollection } from '@/lib/payload/queries';
+import { currentYear } from '@/lib/time/day';
 import { requestContext } from '@/lib/request-context';
 import { requireRoute, serves } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -83,6 +85,7 @@ export default async function DocumentPage({
     ...check,
     message: readChecks(row.engineChecks)[at]?.message ?? check.message,
   }));
+  const year = currentYear();
   const generated = engineType !== '' && engineFields.length > 0;
 
   // The form and its preview stand side by side, so that page is wider.
@@ -180,6 +183,7 @@ export default async function DocumentPage({
                     company,
                   }}
                   checks={engineChecks}
+                  holidays={[...(await holidayList(locale)).days.keys()]}
                   labels={{
                     submit: t('generate'),
                     working: t('generating'),
@@ -189,8 +193,17 @@ export default async function DocumentPage({
                     yourCompany: t('generateYourCompany'),
                     yourCompanyHint: t('generateYourCompanyHint'),
                     theDocument: t('generateTheDocument'),
-                    pibInvalid: t('generatePibInvalid'),
-                    mbInvalid: t('generateMbInvalid'),
+                    spent: limits?.lockedMessage ?? '',
+                    problems: Object.fromEntries(
+                      PROBLEMS.map((one) => [
+                        one,
+                        t(`problem.${one}`, {
+                          last: String(year - 1),
+                          now: String(year),
+                          next: String(year + 1),
+                        }),
+                      ]),
+                    ) as Record<Problem, string>,
                     choose: t('choose'),
                     optional: t('optional'),
                     check: t('generateSaying'),
@@ -262,7 +275,7 @@ export default async function DocumentPage({
         site={site}
         locale={locale}
         path={`/dokumenti/${slug}`}
-        text={[String(row.name ?? ''), String(row.whatItIs ?? '')].filter(Boolean).join(' ')}
+        text={[String(row.title ?? ''), String(row.description ?? '')].filter(Boolean).join(' ')}
       />
     </>
   );

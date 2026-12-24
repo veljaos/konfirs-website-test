@@ -306,6 +306,14 @@ const contract: EmploymentDocument = {
 const ASKED_FOR = 'Zaposleni je tražio odmor';
 const DECIDED = 'Poslodavac je odredio vreme';
 
+/** The days are counted from the calendar, with the holidays of the admin. */
+export const LEAVE_FITS: DocumentCheck = {
+  field: 'dana',
+  kind: 'workdays',
+  against: 'prvi_dan..poslednji_dan',
+  message: 'Od prvog do poslednjeg dana ima {broj} radnih dana, bez vikenda i praznika.',
+};
+
 const leave: EmploymentDocument = {
   slug: 'resenje-o-godisnjem-odmoru',
   title: 'Rešenje o korišćenju godišnjeg odmora',
@@ -326,7 +334,7 @@ const leave: EmploymentDocument = {
         field('radno_mesto', 'Radno mesto', 'text'),
       ]),
       ...inGroup('Odmor', [
-        field('godina', 'Za koju godinu', 'number', { hint: 'Na primer: 2027' }),
+        field('godina', 'Za koju godinu', 'year', { hint: 'Na primer: 2027' }),
         field('ukupno', 'Koliko dana ima za celu godinu', 'number', {
           hint: 'Radnih dana. Zakon daje najmanje 20 godišnje.',
         }),
@@ -436,6 +444,7 @@ const leave: EmploymentDocument = {
         when: 'deo=Ceo odmor',
         message: 'Izabrali ste ceo odmor, a dana je manje nego što zaposleni ima za godinu.',
       },
+      LEAVE_FITS,
       {
         field: 'prvi_dan',
         kind: 'before',

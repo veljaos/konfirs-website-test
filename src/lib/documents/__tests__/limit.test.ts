@@ -55,6 +55,13 @@ describe('how many documents are left', () => {
     expect(where.where.and[1].or).toHaveLength(3);
   });
 
+  it('does not count whoever runs the site', async () => {
+    const { payload } = payloadWith(5);
+    const staff = { id: 1, roles: ['editor'] } as unknown as Viewer;
+    const answer = await allowanceFor(payload, { viewer: staff, deviceKey: 'd', ipHash: 'i' });
+    expect(answer).toMatchObject({ allowed: true, allowance: null });
+  });
+
   it('lets a visitor through when nothing identifies them at all', async () => {
     // No cookie and no address: refusing everybody who blocks cookies is
     // worse than one free document per request.

@@ -4,7 +4,6 @@ import {
   BLOCK_KINDS,
   CHECK_KINDS,
   FIELD_KINDS,
-  amountOf,
   asked,
   compose,
   readTable,
@@ -12,6 +11,7 @@ import {
   type BlockKind,
   type CheckKind,
   type DocumentBlock,
+  problemOf,
   type DocumentCheck,
   type DocumentField,
   type FieldKind,
@@ -171,11 +171,6 @@ export function readBody(value: unknown): DocumentBlock[] {
  * the row does not declare is not read at all, so a form posted with extra
  * keys cannot put anything into the document.
  */
-const SHAPES: Partial<Record<FieldKind, RegExp>> = {
-  date: /^\d{4}-\d{2}-\d{2}$/,
-  number: /^-?\d+([.,]\d+)?$/,
-};
-
 export function formSchema(
   declared: DocumentField[],
   answers: Answers = {},
@@ -184,24 +179,15 @@ export function formSchema(
   const fields = asked(declared, answers);
   const shape: Record<string, z.ZodType<string>> = {};
   for (const field of fields) {
-    const pattern = SHAPES[field.kind];
     shape[field.name] = z
       .string()
       .trim()
-      .max(2000)
-      // A field nobody has to fill in may be empty; one that is filled in is
-      // checked whether it had to be or not.
-      .refine((value) => (field.required ? value.length > 0 : true), 'required')
-      .refine((value) => value === '' || !pattern || pattern.test(value), field.kind)
-      .refine(
-        (value) => value === '' || field.kind !== 'amount' || amountOf(value) !== null,
-        'amount',
-      )
-      .refine(
-        (value) =>
-          value === '' || !field.options || field.options.some((option) => option.value === value),
-        'select',
-      );
+      // One rule for the form and for here. The code of the problem travels
+      // back, and the form has a sentence for each.
+      .superRefine((value, context) => {
+        const problem = problemOf(field, value);
+        if (problem) context.addIssue({ code: 'custom', message: problem });
+      });
   }
   return z.object(shape).strip() as unknown as z.ZodType<Record<string, string>>;
 }

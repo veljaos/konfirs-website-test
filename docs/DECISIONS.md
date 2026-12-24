@@ -2497,3 +2497,19 @@ objave` and somebody who knows the law has to read it before it is published.
 - **What changed in the content** is written by one generated list, `round-twelve-copy.json`: every
   text the seed says differently now than at the end of round eleven. A sentence somebody rewrote
   stays theirs and is printed.
+
+### Documents (5)
+
+- **One rule for an answer**, `problemOf`, read by the form and by the server. The server answers
+  with the names of the fields and the reason for each; the form marks them, says what is expected
+  and puts the reader on the first. While typing it says only what no further key can put right.
+- **A year is its own kind of question**: last year, this one and the next. In the admin it is
+  "Godina (prošla, ova ili sledeća)".
+- **Working days** are a new kind of check, from Monday to Friday without the holidays of the admin.
+  It warns when more days are written than there are, not when fewer: a company that works on
+  Saturdays counts differently. The two other warnings the round asks for, the return and the 24
+  months, were already there and now have a test.
+- **"Povezano"** brings its own band of the page, so it stands in the container on all six kinds of
+  page that end with it: documents, calculators, Baza znanja, programs, industries and studies.
+- **The staff are not counted and do not count.** Their documents are not written down, or the whole
+  office would have spent its free one.

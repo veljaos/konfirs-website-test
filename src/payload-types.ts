@@ -2326,7 +2326,7 @@ export interface Document {
          */
         name: string;
         label: string;
-        kind: 'text' | 'textarea' | 'date' | 'number' | 'amount' | 'select';
+        kind: 'text' | 'textarea' | 'date' | 'year' | 'number' | 'amount' | 'select';
         /**
          * Jedan u redu. Izabrani odgovor ide u dokument ovako kako piše.
          */
@@ -2388,9 +2388,9 @@ export interface Document {
          * Naziv polja iz spiska iznad.
          */
         field: string;
-        kind: 'before' | 'after' | 'less' | 'more';
+        kind: 'before' | 'after' | 'less' | 'more' | 'workdays';
         /**
-         * Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije.
+         * Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije. Za radne dane dva polja sa datumom: „prvi_dan..poslednji_dan”.
          */
         against: string;
         message: string;

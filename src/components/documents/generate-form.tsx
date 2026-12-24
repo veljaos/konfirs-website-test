@@ -11,13 +11,16 @@ import { Select } from '@/components/ui/select';
 import { DocumentPreview, type PreviewDocument } from '@/components/documents/document-preview';
 import {
   asked,
+  problemOf,
+  problemsIn,
+  problemWhileTyping,
   warnings,
   type Answers,
   type DocumentCheck,
   type DocumentField,
+  type Problem,
 } from '@/lib/documents/compose';
 import { HEADER, HEADER_NAMES } from '@/lib/documents/header';
-import { checkPib } from '@/lib/forms/pib';
 
 /**
  * The form in front of a generated document.
@@ -39,6 +42,7 @@ export function GenerateDocumentForm({
   fields,
   document: paper,
   checks,
+  holidays,
   labels,
 }: {
   action: string;
@@ -46,6 +50,8 @@ export function GenerateDocumentForm({
   /** The template, for the preview beside the form. */
   document: PreviewDocument;
   checks: DocumentCheck[];
+  /** The holidays of the calendar, for the working days of a leave. */
+  holidays: string[];
   labels: {
     submit: string;
     working: string;
@@ -55,8 +61,9 @@ export function GenerateDocumentForm({
     yourCompany: string;
     yourCompanyHint: string;
     theDocument: string;
-    pibInvalid: string;
-    mbInvalid: string;
+    spent: string;
+    /** One sentence for each way an answer can be wrong. */
+    problems: Record<Problem, string>;
     choose: string;
     optional: string;
     check: string;
@@ -68,30 +75,18 @@ export function GenerateDocumentForm({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   /*
-   * The two numbers that can be wrong in a way the form can see.
+   * What is wrong with an answer, under its field.
    *
-   * A PIB is nine digits with a check digit, so a typo in one of them is
-   * caught here rather than on a printed document somebody has already
-   * signed. A matični broj is eight digits and nothing else. Both are
-   * checked when the field is left, not as the reader types: an error that
-   * appears on the third digit of nine is an error about nothing.
+   * Said at once where no further key can help, a letter in an amount or a
+   * PIB that does not add up, and otherwise when the field is left: an error
+   * on the third figure of nine is an error about nothing.
    */
-  const [invalid, setInvalid] = React.useState<Record<string, string>>({});
-
-  const checkNumber = (name: string, value: string) => {
-    const clean = value.trim();
-    let message: string | null = null;
-    if (clean) {
-      if (name === HEADER.pib) {
-        const verdict = checkPib(clean);
-        if (!verdict.wellFormed || !verdict.checksumOk) message = labels.pibInvalid;
-      } else if (name === HEADER.mb && !/^\d{8}$/.test(clean)) {
-        message = labels.mbInvalid;
-      }
-    }
+  const [invalid, setInvalid] = React.useState<Partial<Record<string, Problem>>>({});
+  const mark = (name: string, problem: Problem | null) => {
     setInvalid((was) => {
+      if ((was[name] ?? null) === problem) return was;
       const next = { ...was };
-      if (message) next[name] = message;
+      if (problem) next[name] = problem;
       else delete next[name];
       return next;
     });
@@ -110,27 +105,40 @@ export function GenerateDocumentForm({
    */
   const [answers, setAnswers] = React.useState<Answers>({ dokument_datum: today });
   const open = asked(fields, answers);
-  const doubts = warnings(checks, answers);
+  const free = React.useMemo(() => new Set(holidays), [holidays]);
+  const doubts = warnings(checks, answers, free);
   const heard = (event: React.FormEvent<HTMLFormElement>) => {
     const { name, value } = event.target as HTMLInputElement;
-    if (name) setAnswers((was) => ({ ...was, [name]: value }));
+    if (!name) return;
+    setAnswers((was) => ({ ...was, [name]: value }));
+    const field = fields.find((one) => one.name === name);
+    if (field) mark(name, problemWhileTyping(field, value));
+  };
+  const left = (event: React.FocusEvent<HTMLFormElement>) => {
+    const name = (event.target as HTMLElement).id.replace(/^doc-/, '');
+    const field = open.find((one) => one.name === name);
+    const typed = answers[name] ?? '';
+    // An empty field that was only passed through is not a mistake yet.
+    if (field && typed.trim()) mark(name, problemOf(field, typed));
+  };
+
+  /** Mark what is wrong, and put the reader on the first of it. */
+  const refuse = (form: HTMLFormElement, wrong: Partial<Record<string, Problem>>) => {
+    setInvalid(wrong);
+    setError(labels.required);
+    const first = [...form.querySelectorAll<HTMLElement>('[id^="doc-"]')].find(
+      (one) => wrong[one.id.replace(/^doc-/, '')],
+    );
+    first?.focus();
   };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
 
-    // The two numbers again, in case the reader never left the field.
-    const data = new FormData(form);
-    for (const name of [HEADER.pib, HEADER.mb]) {
-      checkNumber(name, String(data.get(name) ?? ''));
-    }
-    const pib = String(data.get(HEADER.pib) ?? '').trim();
-    const mb = String(data.get(HEADER.mb) ?? '').trim();
-    const pibBad = pib ? !checkPib(pib).checksumOk : false;
-    const mbBad = mb ? !/^\d{8}$/.test(mb) : false;
-    if (pibBad || mbBad) {
-      setError(pibBad ? labels.pibInvalid : labels.mbInvalid);
+    const wrong = problemsIn(fields, answers);
+    if (Object.keys(wrong).length) {
+      refuse(form, wrong);
       return;
     }
 
@@ -140,12 +148,20 @@ export function GenerateDocumentForm({
     try {
       const response = await fetch(action, { method: 'POST', body: new FormData(form) });
       if (!response.ok) {
-        const reason = await response.text();
+        if (response.status === 422) {
+          // The server read the answers by the same rule and still said no:
+          // a page left open over a change of the document, for one.
+          const told = (await response.json().catch(() => null)) as {
+            fields?: Partial<Record<string, Problem>>;
+          } | null;
+          refuse(form, told?.fields ?? {});
+          return;
+        }
         setError(
-          response.status === 503 || reason === 'engine-not-configured'
+          response.status === 503
             ? labels.unavailable
-            : response.status === 422
-              ? labels.required
+            : response.status === 402
+              ? labels.spent
               : labels.failed,
         );
         return;
@@ -172,13 +188,14 @@ export function GenerateDocumentForm({
 
   const one = (field: DocumentField) => {
     const checked = field.name === HEADER.pib || field.name === HEADER.mb;
+    const problem = invalid[field.name];
     return (
       <Field
         key={field.name}
         id={`doc-${field.name}`}
         label={field.label}
         hint={field.hint}
-        error={invalid[field.name]}
+        error={problem ? labels.problems[problem] : undefined}
         warning={doubts[field.name]}
         required={field.required}
         optionalLabel={labels.optional}
@@ -207,18 +224,13 @@ export function GenerateDocumentForm({
               {...props}
               name={field.name}
               inputMode={
-                field.kind === 'number' || field.kind === 'amount' || checked
-                  ? 'decimal'
-                  : undefined
+                checked || field.kind === 'year'
+                  ? 'numeric'
+                  : field.kind === 'number' || field.kind === 'amount'
+                    ? 'decimal'
+                    : undefined
               }
               defaultValue={answers[field.name] ?? ''}
-              onBlur={
-                checked
-                  ? (event) => {
-                      checkNumber(field.name, event.currentTarget.value);
-                    }
-                  : undefined
-              }
             />
           )
         }
@@ -246,6 +258,7 @@ export function GenerateDocumentForm({
         onSubmit={submit}
         onInput={heard}
         onChange={heard}
+        onBlur={left}
         className="flex flex-col gap-8"
         noValidate
       >
