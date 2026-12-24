@@ -94,6 +94,8 @@ test('a passkey is added, signs in on its own, and covers every host', async ({
 });
 
 test('the password and the code still sign a person in afterwards', async ({ page }) => {
+  // It can wait for the next code, which is half a minute.
+  test.setTimeout(120_000);
   await signIn(page);
   await expect(page).toHaveURL(/\/nalog/);
 });

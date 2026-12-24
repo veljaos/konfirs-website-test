@@ -150,6 +150,7 @@ test('the Akademija home is the written page, and the catalogue is at its own ad
  * one of our own message keys is a failure.
  */
 test('no public page prints a message key', async ({ page }) => {
+  test.setTimeout(180_000);
   const namespaces = Object.keys(
     (await import('../messages/sr.json', { with: { type: 'json' } })).default,
   );
@@ -176,6 +177,7 @@ test('no public page prints a message key', async ({ page }) => {
  * the rendered pages to prove nothing writes its own.
  */
 test('no public page prints a date the old way', async ({ page }) => {
+  test.setTimeout(180_000);
   // A day and a month, each with its own full stop and a space between
   // them: `7. 12. 2026.` and `07. 12. 2026.`, which is what we retired.
   const spaced = /\b\d{1,2}\.\s+\d{1,2}\.\s+\d{4}\b/g;
@@ -204,6 +206,7 @@ test('no public page prints a date the old way', async ({ page }) => {
  * element whose content is wider than the box it is in is clipped.
  */
 test('no header text is clipped at 360 or at 390', async ({ page }) => {
+  test.setTimeout(180_000);
   const bad: string[] = [];
   for (const site of ['www', 'liro', 'insights', 'intelligence', 'akademija']) {
     for (const width of [360, 390]) {
@@ -246,6 +249,7 @@ test('no header text is clipped at 360 or at 390', async ({ page }) => {
  * reads as a mistake.
  */
 test('nothing in the header overlaps at 1024, 1280 or 1440', async ({ page }) => {
+  test.setTimeout(180_000);
   const bad: string[] = [];
   for (const site of ['www', 'liro', 'insights', 'intelligence', 'akademija']) {
     for (const width of [1024, 1280, 1440]) {

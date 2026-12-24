@@ -79,6 +79,10 @@ export async function findRetired(connection: string): Promise<Hit[]> {
           -- destroy the only thing those rows are for.
           and table_name not like '\\_%'
           and table_name not like 'settings\\_changes%'
+          -- An address nobody reads: the old one a redirect leads away from,
+          -- and the page a title in the settings belongs to.
+          and (table_name, column_name) not in
+              (('redirects', 'from'), ('site_settings_sites_route_words', 'path'))
         order by table_name, column_name`,
     );
 
