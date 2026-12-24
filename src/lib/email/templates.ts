@@ -260,7 +260,7 @@ export function lockoutNoticeEmail(options: { until: Date | null }): {
 } {
   const subject = 'Previše pokušaja prijave na Vaš nalog';
   const when = options.until
-    ? `Prijava sa drugog koraka je privremeno zaključana, do ${options.until.toLocaleString('sr-RS')}.`
+    ? `Prijava sa drugog koraka je privremeno zaključana, do ${formatDateTime(options.until)}.`
     : 'Prijava sa drugog koraka je privremeno zaključana.';
 
   const lines = [

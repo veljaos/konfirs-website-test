@@ -24,7 +24,7 @@ export interface PotvrdaInput {
   number: string;
   /** The day it is issued, as `01.12.2026.` */
   issuedOn: string;
-  /** `5. decembra 2026. godine`, for the sentence that reads as a sentence. */
+  /** `05.12.2026. godine`, for the sentence that reads as a sentence. */
   issuedOnWords: string;
   holderName: string;
   /** `f` writes "završila", `m` writes "završio". */

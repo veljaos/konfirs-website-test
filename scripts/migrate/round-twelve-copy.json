@@ -1,0 +1,20 @@
+[
+  {
+    "site": "akademija",
+    "collection": "pages",
+    "document": "Konfirs Akademija  /pocetna",
+    "field": "blocks[0:heroBand].lead",
+    "locale": "sr",
+    "old": "Lekcije se čitaju i gledaju svojim tempom, znanje se proverava testom, a na kraju dobijate sertifikat sa brojem koji svako može da proveri. Prve obuke počinju 1. januara 2027.",
+    "new": "Lekcije se čitaju i gledaju svojim tempom, znanje se proverava testom, a na kraju dobijate sertifikat sa brojem koji svako može da proveri. Prve obuke počinju 01.01.2027."
+  },
+  {
+    "site": "akademija",
+    "collection": "pages",
+    "document": "Konfirs Akademija  /pocetna",
+    "field": "blocks[6:faq].items[0].answer",
+    "locale": "sr",
+    "old": "Prve obuke počinju 1. januara 2027. Spisak objavljenih obuka je na strani Obuke i dopunjava se kako koja bude gotova.",
+    "new": "Prve obuke počinju 01.01.2027. Spisak objavljenih obuka je na strani Obuke i dopunjava se kako koja bude gotova."
+  }
+]

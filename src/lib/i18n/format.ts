@@ -1,9 +1,10 @@
 /**
  * Serbian number, money and date formatting, written out rather than left to
- * Intl: the house style is fixed (1.234,56 and 7. 12. 2026.) and must not
+ * Intl: the house style is fixed (1.234,56 and 07.12.2026.) and must not
  * drift when an ICU data table changes under us.
  */
 
+import { calendarDay, SITE_TIME_ZONE } from '@/lib/time/day';
 import { DEFAULT_LOCALE, type Locale } from './locales';
 
 const SR_DECIMAL = ',';
@@ -82,47 +83,46 @@ function asDate(value: Date | string | number): Date | null {
 }
 
 /**
- * `19.12.2026.` in Serbian, `19.12.2026` in English. The only date form.
+ * `19.12.2026.`, in Serbian and in English. The only form a full date has.
  *
- * Veljko's decision in round 7b. It used to be `7. 12. 2026.`, with spaces
- * and without the leading zeros, and there was a second, long form beside it
- * (`7. decembar 2026.`) that some pages used and others did not. Two forms
- * is how a third one appears: a page that formats a date by hand looks right
- * next to one of them and wrong next to the other.
+ * Two digits, a dot, two digits, a dot, four digits, a dot, and no spaces.
+ * Veljko's decision in round 7b, and in round 12 for English too: a reader
+ * who changes the language sees the same date, not a second way to write it.
+ * A day without its year may stand in words, "31. decembra", because that is
+ * a sentence and not a date.
  *
- * So there is one function and one shape: two digits, a dot, two digits, a
- * dot, four digits, and in Serbian a dot after the year, because in Serbian
- * the year is an ordinal and the dot is part of the word. English drops that
- * last dot and nothing else.
- *
- * The day is read in `Europe/Belgrade` by whoever passes the value; this
- * prints what it is given.
+ * The day is the day in Serbia, whatever the clock of the server says.
  */
-export function formatDate(value: Date | string | number, locale: Locale = DEFAULT_LOCALE): string {
-  const date = asDate(value);
-  if (!date) return '';
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = String(date.getFullYear());
-  return locale === 'en' ? `${day}.${month}.${year}` : `${day}.${month}.${year}.`;
+export function formatDate(
+  value: Date | string | number,
+  _locale: Locale = DEFAULT_LOCALE,
+): string {
+  // Midnight without a zone is a calendar day somebody wrote down, and a
+  // calendar day is not a moment to be moved into another zone.
+  const written =
+    typeof value === 'string' ? /^(\d{4}-\d{2}-\d{2})(?:T00:00:00)?$/.exec(value) : null;
+  return formatDay(written?.[1] ?? calendarDay(value));
 }
 
 /** The same for a calendar day, `2026-12-19`, which has no time zone to be read in. */
-export function formatDay(day: string, locale: Locale = DEFAULT_LOCALE): string {
-  const written = day.split('-').reverse().join('.');
-  return locale === 'en' || !written ? written : `${written}.`;
+export function formatDay(day: string, _locale: Locale = DEFAULT_LOCALE): string {
+  return day ? `${day.split('-').reverse().join('.')}.` : '';
 }
 
-/** `19.12.2026. u 14.30` */
+/** `19.12.2026. u 14.30`, and in English `19.12.2026., 14:30`. */
 export function formatDateTime(
   value: Date | string | number,
   locale: Locale = DEFAULT_LOCALE,
 ): string {
   const date = asDate(value);
   if (!date) return '';
-  const time = `${String(date.getHours()).padStart(2, '0')}.${String(date.getMinutes()).padStart(2, '0')}`;
-  if (locale === 'en') return `${formatDate(date, locale)}, ${time.replace('.', ':')}`;
-  return `${formatDate(date, locale)} u ${time}`;
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: SITE_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+  if (locale === 'en') return `${formatDate(date, locale)}, ${time}`;
+  return `${formatDate(date, locale)} u ${time.replace(':', '.')}`;
 }
 
 /** The ISO form a `<time datetime>` attribute and a sitemap need. */

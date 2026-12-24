@@ -1,3 +1,4 @@
+import { currentYear } from '@/lib/time/day';
 import { ALL_SITES, siteOrigin, type SiteConfig } from '@/lib/site';
 import { Wordmark } from './wordmark';
 
@@ -69,7 +70,7 @@ export function Footer({
   };
   labels: FooterLabels;
 }) {
-  const year = new Date().getFullYear();
+  const year = currentYear();
 
   return (
     <footer className="band-dark no-print relative">

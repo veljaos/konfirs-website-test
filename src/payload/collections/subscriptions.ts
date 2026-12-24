@@ -36,12 +36,18 @@ export const Subscriptions: CollectionConfig = {
         {
           name: 'validFrom',
           type: 'date',
-          admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } },
+          admin: {
+            width: '50%',
+            date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy.' },
+          },
         },
         {
           name: 'validUntil',
           type: 'date',
-          admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } },
+          admin: {
+            width: '50%',
+            date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy.' },
+          },
         },
       ],
     },

@@ -38,7 +38,7 @@ export const akademijaPages: PageBuilder = () => [
       heroBand({
         label: 'Konfirs Akademija',
         heading: 'Obuka koja se završava dokumentom.',
-        lead: 'Lekcije se čitaju i gledaju svojim tempom, znanje se proverava testom, a na kraju dobijate sertifikat sa brojem koji svako može da proveri. Prve obuke počinju 1. januara 2027.',
+        lead: 'Lekcije se čitaju i gledaju svojim tempom, znanje se proverava testom, a na kraju dobijate sertifikat sa brojem koji svako može da proveri. Prve obuke počinju 01.01.2027.',
         primaryCta: { label: 'Pogledajte obuke', href: '/kursevi' },
         secondaryCta: { label: 'Kako teče obuka', href: '#kako' },
         reassurance:
@@ -141,7 +141,7 @@ export const akademijaPages: PageBuilder = () => [
           {
             question: 'Kada počinju obuke?',
             answer:
-              'Prve obuke počinju 1. januara 2027. Spisak objavljenih obuka je na strani Obuke i dopunjava se kako koja bude gotova.',
+              'Prve obuke počinju 01.01.2027. Spisak objavljenih obuka je na strani Obuke i dopunjava se kako koja bude gotova.',
           },
           {
             question: 'Koliko košta?',

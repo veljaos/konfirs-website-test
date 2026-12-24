@@ -184,7 +184,7 @@ describe('buildEnvelope', () => {
         { key: 'number', value: '14/2027' },
         // The engine writes the date itself, so it is printed the same way
         // as every other date in the document and in the same script.
-        { key: 'date', value: { format: 'date', value: '2026-12-08', style: 'long' } },
+        { key: 'date', value: { format: 'date', value: '2026-12-08', style: 'short' } },
       ],
     });
   });

@@ -207,11 +207,11 @@ export function formSchema(
 }
 
 /**
- * A date the engine writes itself, so it is printed the way every other date
- * in the document is, in the document's own script.
+ * The date in the head, `23.12.2026.`, as every other date we write. The
+ * engine's long form spells the month out, "23. decembra 2026. godine".
  */
-function engineDate(value: string): { format: 'date'; value: string; style: 'long' } {
-  return { format: 'date', value, style: 'long' };
+function engineDate(value: string): { format: 'date'; value: string; style: 'short' } {
+  return { format: 'date', value, style: 'short' };
 }
 
 export function buildEnvelope(

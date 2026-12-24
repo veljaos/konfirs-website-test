@@ -5,6 +5,7 @@ import { Download } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { DateInput } from '@/components/ui/date-input';
 import { Input, Textarea } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { DocumentPreview, type PreviewDocument } from '@/components/documents/document-preview';
@@ -199,11 +200,12 @@ export function GenerateDocumentForm({
                 </option>
               ))}
             </Select>
+          ) : field.kind === 'date' ? (
+            <DateInput {...props} name={field.name} defaultValue={answers[field.name] ?? ''} />
           ) : (
             <Input
               {...props}
               name={field.name}
-              type={field.kind === 'date' ? 'date' : 'text'}
               inputMode={
                 field.kind === 'number' || field.kind === 'amount' || checked
                   ? 'decimal'

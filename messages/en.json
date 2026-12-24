@@ -2031,5 +2031,14 @@
     "paymentNote": "3 orders · RSD 63,840.00"
   },
   "illustration": "Illustration",
-  "balanceAlt": "A supplier invoice from Liro Business Apps lands on the trial balance, with a green check mark"
+  "balanceAlt": "A supplier invoice from Liro Business Apps lands on the trial balance, with a green check mark",
+  "dateField": {
+    "placeholder": "DD.MM.YYYY.",
+    "open": "Open the calendar",
+    "calendar": "Calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekdays": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+    "invalid": "Write the date like this: 31.12.2026."
+  }
 }

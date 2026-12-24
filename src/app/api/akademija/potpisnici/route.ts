@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/i18n/format';
 import { currentViewer } from '@/lib/auth/viewer';
 import { payloadClient } from '@/lib/payload/client';
 import { describeSigner } from '@/lib/academy/documents/worker';
@@ -72,7 +73,7 @@ export async function POST(request: Request): Promise<Response> {
 
   return Response.json({
     ok: true,
-    message: `Dodato: ${maskPersonal(found.holder)}, izdao ${maskPersonal(found.issuer)}, važi do ${found.notAfter.slice(0, 10)}.`,
+    message: `Dodato: ${maskPersonal(found.holder)}, izdao ${maskPersonal(found.issuer)}, važi do ${formatDate(found.notAfter)}`,
   });
 }
 

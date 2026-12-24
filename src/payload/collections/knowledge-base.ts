@@ -55,7 +55,7 @@ export const KnowledgeBase: CollectionConfig = {
       name: 'date',
       type: 'date',
       required: true,
-      admin: { date: { pickerAppearance: 'dayOnly' } },
+      admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy.' } },
     },
     {
       name: 'summary',

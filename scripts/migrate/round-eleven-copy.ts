@@ -94,9 +94,19 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
   await emptyPages(payload);
   await englishSummaries(payload);
 
+  await applyCorrections(payload, rows, corrections, 'round-eleven-copy');
+}
+
+/** Write a list of corrections, and say which of them found another text. */
+export async function applyCorrections(
+  payload: Payload,
+  rows: SheetRow[],
+  list: Correction[],
+  tab: string,
+): Promise<void> {
   const wishes: Wish[] = [];
   let same = 0;
-  corrections.forEach((one, index) => {
+  list.forEach((one, index) => {
     const found = find(rows, one);
     if (found.state === 'same') {
       same += 1;
@@ -113,7 +123,7 @@ export async function roundElevenCopy(payload: Payload): Promise<void> {
       return;
     }
     wishes.push({
-      tab: 'round-eleven-copy',
+      tab,
       line: index + 1,
       collection: one.collection,
       id: found.row.id,

@@ -2031,5 +2031,14 @@
     "paymentNote": "3 naloga · 63.840,00 RSD"
   },
   "illustration": "Ilustracija",
-  "balanceAlt": "Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom"
+  "balanceAlt": "Kartica ulazne fakture iz Liro Business Apps stiže na bruto bilans, sa zelenom kvačicom",
+  "dateField": {
+    "placeholder": "DD.MM.GGGG.",
+    "open": "Otvorite kalendar",
+    "calendar": "Kalendar",
+    "previousMonth": "Prethodni mesec",
+    "nextMonth": "Sledeći mesec",
+    "weekdays": "pon,uto,sre,čet,pet,sub,ned",
+    "invalid": "Upišite datum ovako: 31.12.2026."
+  }
 }

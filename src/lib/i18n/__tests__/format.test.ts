@@ -49,7 +49,7 @@ describe('formatPercent', () => {
 });
 
 describe('dates', () => {
-  const day = new Date(2026, 11, 7, 14, 30);
+  const day = new Date('2026-12-07T13:30:00Z');
 
   it('writes two digits, two digits, four digits, and a full stop', () => {
     // Veljko, round 7b: one date form on every site, in every e-mail and in
@@ -61,9 +61,9 @@ describe('dates', () => {
     expect(formatDateTime(day)).toBe('07.12.2026. u 14.30');
   });
 
-  it('writes the same date in English, without the final full stop', () => {
-    expect(formatDate(day, 'en')).toBe('07.12.2026');
-    expect(formatDateTime(day, 'en')).toBe('07.12.2026, 14:30');
+  it('writes the same date in English, the last dot included', () => {
+    expect(formatDate(day, 'en')).toBe('07.12.2026.');
+    expect(formatDateTime(day, 'en')).toBe('07.12.2026., 14:30');
   });
 
   it('never writes the spaced form', () => {
@@ -71,6 +71,13 @@ describe('dates', () => {
       expect(formatDate(value)).not.toMatch(/\s/);
       expect(formatDate(value, 'en')).not.toMatch(/\s/);
     }
+  });
+
+  it('reads the day in Serbia, whatever the clock of the server says', () => {
+    // Half past midnight on the first of January in Belgrade.
+    expect(formatDate('2026-12-31T23:30:00.000Z')).toBe('01.01.2027.');
+    expect(formatDate('2027-01-01')).toBe('01.01.2027.');
+    expect(formatDate('2027-01-01T00:00:00')).toBe('01.01.2027.');
   });
 
   it('returns an empty string for an unusable value', () => {

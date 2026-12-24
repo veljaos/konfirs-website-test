@@ -2480,3 +2480,20 @@ objave` and somebody who knows the law has to read it before it is published.
 - **Regular, Pro and Enterprise** are names, only when written with a capital. "Pro forma" is not.
 - **The preview of a document stays Latin** on a Cyrillic page, because the document is printed in
   Latin and the preview shows what comes out. The questions beside it are in Cyrillic.
+
+### Dates (4)
+
+- **`DD.MM.YYYY.` in Serbian and in English**, the last dot included, on the pages, in imejls, in the
+  PDFs, in the admin and in what we send to the document engine. A day without its year stays in
+  words. Addresses, feeds, JSON and the database stay ISO.
+- **The head of a document** used the engine's long form, "23. decembra 2026. godine". The engine has
+  a short one, `23.12.2026.`, and every type that has a date in its head takes it.
+- **A date is the day in Serbia.** The formatter read the clock of the server, so a server in UTC
+  printed the previous day between midnight and one or two in the morning.
+- **One field for a date**, `src/components/ui/date-input.tsx`, without a new dependency. The
+  browser's own field follows the settings of the computer and showed 12/31/2026 to some. It is a
+  text field that reads `1.2.2027`, `01.02.2027.` and `01022027`, with a calendar beside it that
+  starts on Monday and works by keyboard. Without JavaScript the text itself is sent and read.
+- **What changed in the content** is written by one generated list, `round-twelve-copy.json`: every
+  text the seed says differently now than at the end of round eleven. A sentence somebody rewrote
+  stays theirs and is printed.

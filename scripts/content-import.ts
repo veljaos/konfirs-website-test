@@ -2,6 +2,7 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 import { importWishes, type Outcome } from '../src/lib/content-sheet/apply';
 import roundEleven from './migrate/round-eleven-copy.json';
+import roundTwelve from './migrate/round-twelve-copy.json';
 import { unchanged } from '../src/lib/content-sheet/rich-text';
 import { readWorkbook, tidy } from '../src/lib/content-sheet/workbook';
 
@@ -25,7 +26,10 @@ const outcomes = await importWishes(payload, wishes, {
   dryRun,
   read: true,
   ours: {
-    texts: roundEleven.map((one) => ({ round: 11, ...one })),
+    texts: [
+      ...roundEleven.map((one) => ({ round: 11, ...one })),
+      ...roundTwelve.map((one) => ({ round: 12, ...one })),
+    ],
     places: [
       // The price of a service and two copies of a membership number are gone.
       { round: 11, collection: 'services', locale: null, path: /^pricing\b/ },

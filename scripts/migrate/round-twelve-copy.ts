@@ -1,11 +1,21 @@
 import type { Payload } from 'payload';
 import { PLACEHOLDER_MARK } from '../../src/lib/blocks/placeholders';
+import { gatherRows } from '../../src/lib/content-sheet/rows';
+import { applyCorrections, type Correction } from './round-eleven-copy';
+import list from './round-twelve-copy.json';
+
+export const corrections = list as Correction[];
 
 /**
  * What round twelve changed in the content of a database that already exists.
  */
 export async function roundTwelveCopy(payload: Payload): Promise<void> {
+  const rows = await gatherRows(payload);
+  // An empty database: the seed that follows brings the new words itself.
+  if (!rows.some((row) => row.collection === 'pages')) return;
+
   await sampleStudies(payload);
+  await applyCorrections(payload, rows, corrections, 'round-twelve-copy');
 }
 
 /**

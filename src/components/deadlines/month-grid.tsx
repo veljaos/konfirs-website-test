@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
-import { dayAfter } from '@/lib/deadlines';
 import { monthName } from '@/lib/i18n/months';
+import { weeksOf } from '@/lib/time/typed-day';
 
 /**
  * A year as twelve small months, with a dot on every day something is due.
@@ -124,23 +124,3 @@ function Cell({
     </Link>
   );
 }
-
-/** One month as rows of seven, Monday first, with blanks at the edges. */
-function weeksOf(year: number, month: number): string[][] {
-  const first = `${String(year)}-${String(month).padStart(2, '0')}-01`;
-  const weekday = (new Date(`${first}T12:00:00Z`).getUTCDay() + 6) % 7;
-  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
-
-  const cells: string[] = Array.from({ length: weekday }, () => '');
-  for (let day = 1; day <= last; day += 1) {
-    cells.push(`${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
-  }
-  while (cells.length % 7 !== 0) cells.push('');
-
-  const weeks: string[][] = [];
-  for (let start = 0; start < cells.length; start += 7) weeks.push(cells.slice(start, start + 7));
-  return weeks;
-}
-
-/** Exported for the test: the same arithmetic the grid uses. */
-export { weeksOf, dayAfter };

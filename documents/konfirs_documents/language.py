@@ -50,7 +50,7 @@ def parse_day(value):
 
 
 def date(lang, value):
-    """The one date form: `10.12.2026.`, and `10.12.2026` in English.
+    """The one date form, in every language: `10.12.2026.`
 
     Veljko's decision in round 7b: one shape for every date the site writes,
     on a page, in an e-mail and in a document we draw ourselves. There used
@@ -60,8 +60,6 @@ def date(lang, value):
     a Serbian document writes a date anyway.
     """
     y, m, d = parse_day(value)
-    if lang == "en":
-        return f"{d:02d}.{m:02d}.{y}"
     return f"{d:02d}.{m:02d}.{y}."
 
 

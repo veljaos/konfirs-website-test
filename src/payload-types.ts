@@ -289,7 +289,7 @@ export interface Page {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -1672,7 +1672,7 @@ export interface Testimonial {
   consentGiven: boolean;
   consentAt?: string | null;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   updatedAt: string;
@@ -1694,7 +1694,7 @@ export interface Calculator {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -1880,7 +1880,7 @@ export interface Post {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -2138,7 +2138,7 @@ export interface KnowledgeBase {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -2275,7 +2275,7 @@ export interface Document {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   description: string;
@@ -2511,7 +2511,7 @@ export interface CaseStudy {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -2649,7 +2649,7 @@ export interface Glossary {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -2824,7 +2824,7 @@ export interface CodeList {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -2958,7 +2958,7 @@ export interface Course {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -3296,7 +3296,7 @@ export interface Lesson {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   title: string;
@@ -3888,7 +3888,7 @@ export interface Industry {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   /**
@@ -4049,7 +4049,7 @@ export interface Service {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   summary: string;
@@ -4488,7 +4488,7 @@ export interface Event {
    */
   slug: string;
   /**
-   * Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
   kind: 'petak-pitanja' | 'webinar' | 'course-intake';

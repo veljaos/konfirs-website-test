@@ -5,6 +5,8 @@ import { FeedDocs } from '@/components/rates/feed-docs';
 import { RateTable } from '@/components/rates/rate-table';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { Alert } from '@/components/ui/alert';
+import { readTypedDay } from '@/lib/time/typed-day';
+import { DateInput } from '@/components/ui/date-input';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatDateTime } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
@@ -52,7 +54,7 @@ export default async function MiddleRatePage({
   // The rate list is published per calendar day in Serbia, so "today"
   // has to be Serbia's day and not the server's.
   const now = today();
-  const wanted = asked !== null && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : now;
+  const wanted = (asked ? readTypedDay(asked) : null) ?? now;
 
   const payload = await payloadClient();
   const [list, dates] = await Promise.all([
@@ -109,16 +111,18 @@ export default async function MiddleRatePage({
         {/* A plain GET form: the page works with JavaScript switched off, and
             the day ends up in the address, so a link to one day can be sent. */}
         <form method="get" action={self} className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-ink-body">{t('dateLabel')}</span>
-            <input
-              type="date"
+          <div className="flex flex-col gap-1 text-sm">
+            <label htmlFor="kurs-datum" className="text-ink-body">
+              {t('dateLabel')}
+            </label>
+            <DateInput
+              id="kurs-datum"
               name="datum"
               defaultValue={wanted}
               max={now}
-              className="border-border-control bg-surface text-ink h-11 rounded-[var(--radius-md)] border px-3"
+              className="w-48"
             />
-          </label>
+          </div>
           <Button type="submit" variant="secondary">
             {t('show')}
           </Button>

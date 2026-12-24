@@ -100,12 +100,18 @@ export function validityFields(): Field {
       {
         name: 'validFrom',
         type: 'date',
-        admin: { date: { pickerAppearance: 'dayOnly' }, width: '50%' },
+        admin: {
+          date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy.' },
+          width: '50%',
+        },
       },
       {
         name: 'validUntil',
         type: 'date',
-        admin: { date: { pickerAppearance: 'dayOnly' }, width: '50%' },
+        admin: {
+          date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy.' },
+          width: '50%',
+        },
       },
     ],
   };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayAfter, daysBetween, daysWithDeadlines, onDay, withinDays } from '../index';
-import { weeksOf } from '@/components/deadlines/month-grid';
+import { weeksOf } from '@/lib/time/typed-day';
 import type { DeadlineOccurrence } from '../index';
 
 /**

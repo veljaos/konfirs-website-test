@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
 import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { BUNDLED_STATUTORY } from '@/lib/calculators/statutory';
 import {
   calculateLateInterest,
@@ -19,7 +19,7 @@ import {
   groupThousands,
 } from '@/lib/i18n/format';
 import type { Locale } from '@/lib/i18n/locales';
-import { addDays, today as todayInSerbia } from '@/lib/time/day';
+import { addDays, isDay, today as todayInSerbia } from '@/lib/time/day';
 import { CalculatorShell } from './calculator-shell';
 import { MoneyInput } from './money-input';
 import { QuickAmounts } from './quick-amounts';
@@ -37,6 +37,9 @@ export function LateInterestCalculator({
 }: CalculatorProps) {
   const c = useTranslations('calc.lateInterest');
   const shell = useTranslations('calculators');
+  const date = useTranslations('dateField');
+  // Said once the reader has left the field, not on the third figure of ten.
+  const [left, setLeft] = React.useState({ due: false, paid: false });
   const locale = useLocale() as Locale;
   const figures = statutory?.figures ?? BUNDLED_STATUTORY;
   const now = statutory?.today ?? todayInSerbia();
@@ -107,15 +110,16 @@ export function LateInterestCalculator({
               id={`interest-${name}`}
               label={c(name)}
               hint={c(`${name}Hint`)}
+              error={left[name] && !isDay(values[name]) ? date('invalid') : undefined}
               required
             >
               {(props) => (
-                <Input
+                <DateInput
                   {...props}
-                  type="date"
                   value={values[name]}
-                  onChange={(event) => update({ [name]: event.target.value })}
-                  className="tabular min-h-13"
+                  onDayChange={(day) => update({ [name]: day })}
+                  onBlur={() => setLeft((was) => ({ ...was, [name]: true }))}
+                  className="min-h-13"
                 />
               )}
             </Field>
