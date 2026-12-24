@@ -30,11 +30,14 @@
     { "ask": "company address and bank account", "expect": ["www:/about"] },
     { "ask": "Where can I see your prices?", "expect": ["www:/price-list", "www:/accounting"] },
     { "ask": "price list for additional services", "expect": ["www:/price-list"] },
-    { "ask": "What software do you make?", "expect": ["www:/software", "liro:/"] },
+    { "ask": "What software do you make?", "expect": ["www:/programi", "www:/software", "liro:/"] },
     { "ask": "invoicing app for accountants", "expect": ["liro:/", "www:/software"] },
     { "ask": "How much does Liro cost?", "expect": ["liro:/pricing"] },
     { "ask": "Can I try Liro before I buy it?", "expect": ["liro:/enquiry", "liro:/pricing"] },
-    { "ask": "Does Liro work with my own accountant?", "expect": ["liro:/"] },
+    {
+      "ask": "Does Liro work with my own accountant?",
+      "expect": ["liro:/works-with-your-accountant", "liro:/"]
+    },
     {
       "ask": "registering a company and paperwork with the authorities",
       "expect": ["www:/administration", "www:/setting-up-a-company-as-a-foreign-founder"]
@@ -44,7 +47,10 @@
       "expect": ["intelligence:/", "intelligence:/one-question"]
     },
     { "ask": "part time finance director", "expect": ["intelligence:/finance-director"] },
-    { "ask": "How do you reach your conclusions?", "expect": ["intelligence:/methods"] },
+    {
+      "ask": "How do you reach your conclusions?",
+      "expect": ["intelligence:/methods", "intelligence:/how-we-work"]
+    },
     {
       "ask": "I have one question and I need an answer in writing",
       "expect": ["intelligence:/one-question"]

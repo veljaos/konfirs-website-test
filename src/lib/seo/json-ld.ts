@@ -304,7 +304,11 @@ export function articleJsonLd(options: {
     mainEntityOfPage: options.url,
     inLanguage: options.inLanguage,
     datePublished: options.publishedAt,
-    dateModified: options.updatedAt ?? options.publishedAt,
+    // Never before it came out: the first save is a moment older than the date.
+    dateModified:
+      options.updatedAt && (!options.publishedAt || options.updatedAt > options.publishedAt)
+        ? options.updatedAt
+        : options.publishedAt,
     image: options.image,
     articleSection: options.section,
     author: options.author ? personJsonLd(options.author) : firmRef,

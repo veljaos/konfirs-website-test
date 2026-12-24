@@ -1,7 +1,7 @@
 # Pre otvaranja
 
 One list of everything that waits on somebody, as it stands after round
-eleven. The code for all of it is finished. Nothing here is invented on the
+twelve. The code for all of it is finished. Nothing here is invented on the
 site in the meantime: what is missing is either not shown or says so.
 
 Each line says where the answer goes. **Admin** means it is typed there and

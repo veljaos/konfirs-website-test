@@ -207,12 +207,13 @@ export function Header({
 export function inSection(path: string | undefined, href: string): boolean {
   if (!path || !href.startsWith('/')) return false;
   const strip = (value: string) => {
-    const without = value.replace(/^\/(en|sr-Cyrl|sr)(?=\/|$)/, '');
+    // The path comes with its query: a script, a filter, a campaign.
+    const without = value.replace(/[?#].*$/, '').replace(/^\/(en|sr-Cyrl|sr)(?=\/|$)/, '');
     const trimmed = without.replace(/\/+$/, '');
     return trimmed || '/';
   };
   const here = strip(path);
-  const there = strip(href.split('#')[0] ?? href);
+  const there = strip(href);
   if (there === '/') return here === '/';
   return here === there || here.startsWith(`${there}/`);
 }

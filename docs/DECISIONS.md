@@ -2611,3 +2611,19 @@ objave` and somebody who knows the law has to read it before it is published.
   `Z` turned into Cyrillic letters, so a seminar with a start date said it was
   at one's own pace. A moment is now known by its shape, whatever its field is
   called, and seven select fields joined the list of machine words.
+
+### Found in the last check
+
+- A link typed in full to one of our hosts is drawn with the host as it is
+  today. A database filled while the site was http still held `http://`, and
+  every such link was a redirect. A host that only looks like ours
+  (`liro.example.com`) is no longer taken for ours.
+- The active item in the menu went out as soon as the address had a query: a
+  script, a filter, a campaign. The query is now left out of the comparison.
+- `/knjigovodstvo-za` and its trades were in the sitemap and in no link. The
+  hub now stands beside Računovodstvo.
+- `dateModified` of a post is never before `datePublished`.
+- The English search has a short list of pairs of its own (`cost` and `price`,
+  `bookkeeping` and `accounting`), because the list in the admin is Serbian.
+  Three answers of the English set were extended: it was written when there
+  were fifteen English pages, and the page that answers best did not exist.

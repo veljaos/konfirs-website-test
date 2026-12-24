@@ -10,7 +10,12 @@ import type { SiteKey } from '@/lib/site';
  */
 export const BESIDE: Partial<Record<SiteKey, Record<string, readonly string[]>>> = {
   www: {
-    '/racunovodstvo': ['/za-preduzetnike', '/racunovodstvo-za-it', '/prelazak', '/kalendar-rokova'],
+    '/racunovodstvo': [
+      '/knjigovodstvo-za',
+      '/za-preduzetnike',
+      '/racunovodstvo-za-it',
+      '/prelazak',
+    ],
     '/administracija': ['/osnivanje-firme', '/dokumenti', '/cenovnik'],
     '/konsalting': ['/konsalting/misljenja', '/petak-pitanja', '/o-nama'],
     '/konsalting/dijagnostika': [
@@ -36,6 +41,8 @@ export const BESIDE: Partial<Record<SiteKey, Record<string, readonly string[]>>>
     '/kontakt': ['/racunovodstvo', '/prelazak', '/predaja-kancelarije'],
     '/znanje': ['/sifarnici', '/srednji-kurs', '/petak-pitanja', '/bilten'],
     '/dokumenti': ['/sifarnici', '/kalkulatori', '/znanje'],
+    // The hub lists its own; it needs a door from the service it belongs to.
+    '/knjigovodstvo-za': ['/racunovodstvo', '/prelazak', '/kalendar-rokova'],
     '/kalkulatori': ['/srednji-kurs', '/kalendar-rokova', '/znanje'],
     '/baza-znanja': ['/blog/serija/prva-godina-firme', '/kalendar-rokova', '/znanje'],
     '/programi': ['/open-source', '/sifarnici', '/znanje'],

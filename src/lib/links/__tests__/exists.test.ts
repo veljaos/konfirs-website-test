@@ -14,6 +14,7 @@ vi.mock('@/lib/payload/client', () => ({
   }),
 }));
 
+const { siteOrigin } = await import('@/lib/site');
 const { liveHref, withLiveLinks } = await import('../exists');
 
 describe('a link in the language of the reader', () => {
@@ -28,6 +29,19 @@ describe('a link in the language of the reader', () => {
     }
     expect(await liveHref('/racunovodstvo?a=1#cena', 'www', 'en')).toBe('/en/accounting?a=1#cena');
     expect(await liveHref('/upitnik', 'www', 'en')).toBe('/en/upitnik');
+  });
+
+  it("gets the host as it is today, and leaves other people's hosts alone", async () => {
+    const today = siteOrigin('www');
+    expect(await liveHref('http://konfirs.com/racunovodstvo#cena', 'liro', 'sr')).toBe(
+      `${today}/racunovodstvo#cena`,
+    );
+    expect(await liveHref('http://konfirs.com/racunovodstvo', 'liro', 'en')).toBe(
+      `${today}/en/accounting`,
+    );
+    expect(await liveHref('http://liro.example.com/x', 'www', 'sr')).toBe(
+      'http://liro.example.com/x',
+    );
   });
 
   it('is not drawn in English to a page that is only in Serbian', async () => {

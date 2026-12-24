@@ -3,6 +3,7 @@ import { sql } from '@payloadcms/db-postgres';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { buildDocuments, type SearchDocument } from './documents';
 import { buildIndex, cut, type CutDocument, type Index } from './ranker';
+import { ENGLISH_PAIRS } from './english';
 import { SEEDED_ROWS, synonymsFrom, type SynonymRow } from './words';
 
 /**
@@ -173,7 +174,10 @@ async function load(payload: Payload, db: Runner, stamp: string): Promise<void> 
     const documents = [...kept.rows.values()]
       .filter((row) => row.locale === locale)
       .flatMap((row) => row.documents);
-    kept.indexes.set(locale, buildIndex(documents, words, locale));
+    kept.indexes.set(
+      locale,
+      buildIndex(documents, locale === 'en' ? [...words, ...ENGLISH_PAIRS] : words, locale),
+    );
   }
   kept.stamp = stamp;
 }

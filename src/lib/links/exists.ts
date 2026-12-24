@@ -10,7 +10,7 @@ import { retiredTo } from '@/lib/retired-paths';
 import { CODE_ROUTES, isCodeRendered, serves, type CodeRoute } from '@/lib/routes';
 import { redirectRows } from '@/lib/redirects';
 import { follow } from '@/lib/seo/moves';
-import { SITE_KEYS, type SiteKey } from '@/lib/site';
+import { SITE_KEYS, siteOrigin, type SiteKey } from '@/lib/site';
 
 /**
  * Does this address answer on this host, for a visitor?
@@ -85,10 +85,16 @@ function target(live: Map<string, string>, path: string, site: SiteKey, locale: 
   return inCode ? moved : null;
 }
 
-/** The address as it was typed in Serbian, and the page's own one in English. */
+/**
+ * The address as it was typed in Serbian, and the page's own one in English.
+ * A full one gets the host as it is today: a database filled while the site
+ * was http still holds `http://`, and each such link is a redirect.
+ */
 function drawn(value: string, to: string, locale: Locale): string {
-  if (locale === DEFAULT_LOCALE) return value;
-  const origin = /^https?:\/\/[^/]+/.exec(value)?.[0] ?? '';
+  const typed = /^https?:\/\/[^/?#]+/i.exec(value)?.[0] ?? '';
+  const host = typed ? hostOf(typed) : null;
+  const origin = host ? siteOrigin(host) : typed;
+  if (locale === DEFAULT_LOCALE) return `${origin}${value.slice(typed.length)}`;
   const rest = /[?#].*$/.exec(value)?.[0] ?? '';
   return `${origin}${localePath(to, locale)}${rest}`;
 }
@@ -98,7 +104,8 @@ function hostOf(href: string): SiteKey | null {
   try {
     const { hostname } = new URL(href);
     const first = hostname.split('.')[0] ?? '';
-    if (first === 'www' || hostname === 'konfirs.com') return 'www';
+    if (!/(^|\.)konfirs\.(com|localhost)$/.test(hostname)) return null;
+    if (first === 'www' || first === 'konfirs') return 'www';
     return (SITE_KEYS as readonly string[]).includes(first) ? (first as SiteKey) : null;
   } catch {
     return null;

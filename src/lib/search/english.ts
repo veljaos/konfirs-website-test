@@ -9,7 +9,7 @@
 const NOTHING = new Set(
   (
     'a about am an and any are as at be been but by can could did do does for from get had has have ' +
-    'how i if in into is it its just like may me might my need of on one or our please say should ' +
+    'how i if in into is it its just like many may me might much my need of on one or our please say should ' +
     'so some tell than thanks that the their them then there these they this to us want was we were ' +
     'what when where which who whom why will with would you your hello hi know see'
   ).split(' '),
@@ -18,6 +18,28 @@ const NOTHING = new Set(
 export function saysNothingInEnglish(word: string): boolean {
   return NOTHING.has(word);
 }
+
+/**
+ * The words of the trade that mean one thing, for the English index only. The
+ * list in the admin is Serbian and belongs to Veljko. These are the pairs a
+ * dictionary gives, not the questions somebody asked.
+ */
+export const ENGLISH_PAIRS: { from: string; to: string[] }[] = [
+  { from: 'cost', to: ['price'] },
+  { from: 'fee', to: ['price'] },
+  { from: 'price', to: ['cost'] },
+  { from: 'bookkeeping', to: ['accounting'] },
+  { from: 'bookkeeper', to: ['accountant'] },
+  { from: 'salary', to: ['payroll'] },
+  { from: 'wages', to: ['payroll', 'salary'] },
+  { from: 'application', to: ['app'] },
+  { from: 'software', to: ['program', 'app'] },
+  { from: 'freelancer', to: ['sole trader'] },
+  { from: 'entrepreneur', to: ['sole trader'] },
+  { from: 'incorporate', to: ['starting a company'] },
+  { from: 'dictionary', to: ['glossary'] },
+  { from: 'course', to: ['training'] },
+];
 
 export function englishStem(word: string): string {
   if (word.length < 4 || /\d/.test(word)) return word;

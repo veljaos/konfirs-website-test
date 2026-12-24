@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SearchDocument } from '../documents';
-import { englishStem } from '../english';
+import { ENGLISH_PAIRS, englishStem } from '../english';
 import { buildIndex, correction, cut, distance, rank, terms } from '../ranker';
 import { SEEDED_ROWS, STOP_WORDS, synonymsFrom, type SynonymRow } from '../words';
 
@@ -307,4 +307,15 @@ describe('speed', () => {
     );
     expect(p95).toBeLessThan(30);
   }, 60_000);
+});
+
+describe('the English words of the trade', () => {
+  it('finds the price when somebody asks for the cost', () => {
+    const pages = [
+      page('/pricing', 'Price list', { locale: 'en' }),
+      page('/modules', 'Modules', { locale: 'en' }),
+    ];
+    const english = buildIndex(pages.map(cut), ENGLISH_PAIRS, 'en');
+    expect(rank(english, 'how much does it cost').results[0]?.page.path).toBe('/pricing');
+  });
 });

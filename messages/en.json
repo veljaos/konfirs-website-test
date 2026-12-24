@@ -1066,7 +1066,7 @@
     "holidayNote": "We have no confirmed list of public holidays for {year}, so only Saturdays and Sundays are accounted for. If a deadline falls near a holiday, check the Tax Administration’s calendar.",
     "holidayNoteChecked": "Public holidays are accounted for in {year}. A deadline that falls on a Saturday, a Sunday or a public holiday moves to the next working day.",
     "holidayNoteOtherYear": "The non-working days for {now} have not been entered yet, so the calendar shows {year}, whose dates are checked.",
-    "lead": "Deadlines by company profile. A deadline falling on a Saturday or Sunday moves to the next working day.",
+    "lead": "Deadlines by company profile. A deadline falling on a weekend or a public holiday moves to the next working day.",
     "monthGrid": "The year, month by month",
     "movedFrom": "moved from",
     "movedNote": "Moved from {from}, which is not a working day.",

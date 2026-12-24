@@ -19,6 +19,13 @@ describe('the current section', () => {
     expect(inSection('/kursevi/citanje-bilansa/prva-lekcija', '/kursevi')).toBe(true);
   });
 
+  it('is not put off by a script, a filter or a campaign in the address', () => {
+    expect(inSection('/racunovodstvo?pismo=cir', '/racunovodstvo')).toBe(true);
+    expect(inSection('/blog/tekst?utm_source=bilten', '/blog')).toBe(true);
+    expect(inSection('/?pismo=cir', '/')).toBe(true);
+    expect(inSection('/pretraga?q=blog', '/blog')).toBe(false);
+  });
+
   it('does not mark a different section', () => {
     expect(inSection('/racunovodstvo', '/blog')).toBe(false);
     // "/pausal" must not match "/pausal-ili-doo": a prefix is a path
