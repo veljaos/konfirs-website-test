@@ -366,13 +366,13 @@
     "whatYouGet": "What you get",
     "whoIsBuying": "Who is buying",
     "instructor": "Instructor",
-    "examPassedTitle": "Congratulations, You passed.",
+    "examPassedTitle": "Congratulations, you passed.",
     "examPassedBody": "You scored {score} %, which meets the condition for this training’s certificate.",
-    "examSigningDefault": "We sign the certificate with a qualified electronic signature and send it to You by email. You will also find it in My documents.",
+    "examSigningDefault": "We sign the certificate with a qualified electronic signature and send it to you by email. You will also find it in My documents.",
     "examPreviewDocument": "See the certificate",
     "examPreviewBadge": "A sample, waiting for the signature",
     "loadingCatalogue": "Loading the trainings",
-    "loadingTrainings": "Loading Your trainings",
+    "loadingTrainings": "Loading your trainings",
     "loadingSeats": "Loading the seats",
     "markFailed": "We could not save that. Please try again.",
     "seatRevoked": "The seat is free again.",
@@ -436,7 +436,7 @@
     "twoFactor": "Two-factor",
     "unpaidCount": "{count, plural, one {# pro forma is unpaid} other {# pro formas are unpaid}}",
     "yourAccount": "Your account",
-    "loading": "Loading Your account"
+    "loading": "Loading your account"
   },
   "auth": {
     "appOff": "Authenticator app not set up",
@@ -775,7 +775,7 @@
       "currencyMissing": "{currency} is not on the last stored list."
     },
     "independence": {
-      "legend": "Tick everything that is true of Your arrangement",
+      "legend": "Tick everything that is true of your arrangement",
       "resultVerdict": "Outcome",
       "passes": "You pass the test",
       "fails": "You do not pass the test",
@@ -838,7 +838,7 @@
       "times": "Number of average salaries",
       "noYears": "Without a single full year the law sets no minimum.",
       "practice": "Practice differs on whether the base is the gross or the net salary, and the employer’s own rules or the contract may set a higher amount.",
-      "tax": "Tax is not calculated here, and part of a severance can be taxable. For Your case <upitnik>fill in the questionnaire</upitnik>."
+      "tax": "Tax is not calculated here, and part of a severance can be taxable. For your case <upitnik>fill in the questionnaire</upitnik>."
     }
   },
   "calculators": {
@@ -850,7 +850,7 @@
     "shareLink": "Link with these values",
     "print": "Print",
     "assumptions": "Assumptions",
-    "disclaimer": "This is an estimate, not advice. For an answer You can rely on, <upitnik>send the questionnaire</upitnik>.",
+    "disclaimer": "This is an estimate, not advice. For an answer you can rely on, <upitnik>send the questionnaire</upitnik>.",
     "notConfirmed": "These parameters are not confirmed yet",
     "standingIn": "The figures for {asked} are not confirmed yet.",
     "shareLinkCopied": "Link copied",
@@ -1499,14 +1499,14 @@
     "no": "not available",
     "onRequest": "On request",
     "price": "Price",
-    "configureHeading": "Put together Your package",
+    "configureHeading": "Put together your package",
     "configurePlan": "Package",
     "configureModules": "Modules",
     "configureUsers": "Number of users",
     "configureUsersHint": "Every package includes two users. The accountant has access at no charge.",
     "configureSummary": "Your choice",
     "configureAdded": "added",
-    "configureInWriting": "We send the price in writing, once we see what You are switching on.",
+    "configureInWriting": "We send the price in writing, once we see what you are switching on.",
     "configureEnquire": "Send an enquiry for this package",
     "configureReset": "Start again"
   },
@@ -1965,12 +1965,12 @@
     "invoiceTitle": "Invoice 2027-0148",
     "invoiceFrom": "Supplier: Dunavik Solutions d.o.o.",
     "invoiceAmount": "72,000 RSD",
-    "invoiceWaiting": "Waiting for You",
+    "invoiceWaiting": "Waiting for you",
     "invoicePosted": "Posted",
     "approve": "Approve the invoice",
     "payrollTitle": "Payroll",
     "payrollPeriod": "March 2027, two employees",
-    "payrollWaiting": "Waiting for You",
+    "payrollWaiting": "Waiting for you",
     "payrollPosted": "Posted",
     "confirm": "Confirm the payroll",
     "ledger": "Trial balance",
@@ -1979,7 +1979,7 @@
     "credit": "Credit",
     "empty": "Nothing posted yet. Approve the invoice and see what changes.",
     "again": "Again",
-    "note": "This is a demonstration: the company, the amounts and the accounts are invented, it all runs in Your browser, and nothing is sent or kept anywhere.",
+    "note": "This is a demonstration: the company, the amounts and the accounts are invented, it all runs in your browser, and nothing is sent or kept anywhere.",
     "announceInvoice": "The invoice is posted. The trial balance has three new rows.",
     "announcePayroll": "The payroll is posted. The trial balance has three new rows.",
     "announceReset": "The trial balance is empty."

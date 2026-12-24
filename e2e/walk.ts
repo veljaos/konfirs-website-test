@@ -24,6 +24,8 @@ export interface Read {
   path: string;
   /** One entry for each run of text on the page. */
   texts: string[];
+  /** What stands past the right edge of the window, and by how much. */
+  wide: string[];
 }
 
 export interface WalkOptions {
@@ -32,7 +34,7 @@ export interface WalkOptions {
   /** Under which part of the site: `/en`, or everything outside it. */
   english?: boolean;
   tabs?: number;
-  /** Something to do on each page beside reading it. */
+  /** The width of the window. A phone is 390. */
   width?: number;
 }
 
@@ -90,16 +92,28 @@ export async function walk(browser: Browser, options: WalkOptions = {}): Promise
               if (!holder.checkVisibility({ visibilityProperty: true })) continue;
               texts.push(text);
             }
+            // The page itself may not move sideways. A table or a strip of
+            // cards that scrolls in its own box is not the page.
+            const over = document.documentElement.scrollWidth - window.innerWidth;
+            const wide =
+              over <= 0
+                ? []
+                : [...document.querySelectorAll('body *')]
+                    .filter((one) => one.getBoundingClientRect().right > window.innerWidth + 1)
+                    .filter((one) => !one.querySelector('*') || one.matches('a,button'))
+                    .slice(0, 3)
+                    .map((one) => `${one.tagName} "${(one.textContent ?? '').trim().slice(0, 50)}"`)
+                    .concat(`${String(over)} px`);
             const links = [...document.querySelectorAll('a[href]')].map(
               (link) => (link as HTMLAnchorElement).href,
             );
-            return { texts, links, host: window.location.hostname };
+            return { texts, wide, links, host: window.location.hostname };
           });
           for (const link of read.links) {
             const to = new URL(link);
             if (to.hostname === read.host) add(next.site, decodeURI(to.pathname));
           }
-          out.push({ ...next, texts: read.texts });
+          out.push({ ...next, texts: read.texts, wide: read.wide });
         } finally {
           busy -= 1;
         }

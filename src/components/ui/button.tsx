@@ -16,7 +16,9 @@ import { cn } from '@/lib/cn';
  */
 const buttonVariants = cva(
   [
-    'lift inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap',
+    'lift inline-flex items-center justify-center gap-2 rounded-sm font-medium sm:whitespace-nowrap',
+    // On a phone a long label takes a second line rather than widen the page.
+    'max-sm:py-2 max-sm:text-center',
     'disabled:pointer-events-none disabled:opacity-55',
     '[&_svg]:size-4 [&_svg]:shrink-0',
   ].join(' '),

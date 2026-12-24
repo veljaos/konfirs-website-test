@@ -1785,9 +1785,10 @@ export const wwwPages: PageBuilder = (refs) => [
       blocks: [
         heroBand({
           label: 'About us',
-          heading: 'A small practice that answers in writing.',
+          heading: 'The people behind your numbers.',
           lead: 'Konfirs keeps the books of companies and entrepreneurs in Serbia, and builds the applications its own clients use. Everything we say is written down, so it can be kept, forwarded and read again.',
           primaryCta: { label: 'Send an enquiry', href: '/en/kontakt' },
+          secondaryCta: { label: 'How we work', href: '#how-we-work' },
           asset: 'SLIKA-O01',
         }),
         ABOUT_HISTORY.en,
@@ -1820,13 +1821,44 @@ export const wwwPages: PageBuilder = (refs) => [
           heading: 'The company, in public.',
           intro:
             'The same numbers the pro forma carries, read from the same place. Copy any of them with one tap.',
+          note: 'The same details are on every pro forma and invoice you receive.',
+        }),
+        valueCards({
+          eyebrow: 'How we work',
+          heading: 'Four rules that hold for every client.',
+          columns: '2',
+          spacing: 'tight',
+          anchor: 'how-we-work',
+          items: [
+            {
+              title: 'An answer in writing, within 24 hours',
+              text: 'On working days, to your email address. An answer can be kept, forwarded and read again a year later.',
+            },
+            {
+              title: 'A quote before the work',
+              text: 'Anything beyond the regular bookkeeping gets a written quote before it starts. No surprises at the end of the month.',
+            },
+            {
+              title: 'One accountant for your company',
+              text: 'You do not write to a shared inbox, and you do not explain everything from the beginning each time.',
+            },
+            {
+              title: 'Your data is yours',
+              text: 'Export it whenever you like, and when you stop being a client. There is no charge for the export.',
+            },
+          ],
+        }),
+        ctaPanel({
+          heading: 'A question starts in writing',
+          lead: 'Fill in the questionnaire or write to us. You get an answer on working days, within 24 hours.',
+          cta: { label: 'Fill in the questionnaire', href: '/en/upitnik' },
         }),
       ],
     },
     blocks: [
       heroBand({
         label: 'O nama',
-        heading: 'Mala kancelarija koja odgovara pisano.',
+        heading: 'Ljudi iza Vaših brojeva.',
         lead: 'Konfirs vodi knjige firmama i preduzetnicima u Srbiji, i pravi aplikacije koje ti isti klijenti koriste. Sve što kažemo stoji napisano, da može da se sačuva, prosledi i pročita ponovo.',
         primaryCta: { label: 'Pošaljite upit', href: '/kontakt' },
         // The page says how we work, further down. Intelligence has a page

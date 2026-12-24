@@ -24,8 +24,8 @@ needs no code. What has been answered is out of this file.
 ## 2. Numbers
 
 - **Prosečna zarada for October, RZS, due on 25.12.2026.** Admin → Kamata i
-  otpremnina, one new row. Otpremnina is computed from the last three
-  published months, so until then it counts through September.
+  otpremnina, one new row. Otpremnina is computed from the last
+  published month, so until then it counts from September.
 - **The reference rate after the meeting of the NBS Executive Board on
   12.01.2027.** The same screen. The first page of the admin says so from
   three days before until somebody ticks "Provereno". The bank had not
