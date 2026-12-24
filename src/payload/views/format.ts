@@ -1,7 +1,7 @@
 import { calendarDay } from '@/lib/time/day';
 
 /**
- * A day as the admin prints it: `10. 12. 2026.`
+ * A day as the admin prints it: `10.12.2026.`
  *
  * The value out of the database is a moment, so it is turned into a day in
  * Serbia first; printing the ISO string showed a date that was sometimes
@@ -10,10 +10,10 @@ import { calendarDay } from '@/lib/time/day';
 export function dan(value: unknown): string {
   if (typeof value !== 'string' || !value) return '';
   const [year, month, day] = calendarDay(value).split('-');
-  return `${Number(day)}. ${Number(month)}. ${year}.`;
+  return `${day}.${month}.${year}.`;
 }
 
-/** A moment, with its time: `10. 12. 2026. u 14:05`. */
+/** A moment, with its time: `10.12.2026. u 14:05`. */
 export function trenutak(value: unknown): string {
   if (typeof value !== 'string' || !value) return '';
   const when = new Date(value);

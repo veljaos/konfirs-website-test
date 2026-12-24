@@ -5,6 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import sharp from 'sharp';
 import { srLatin } from '@/payload/i18n/serbian';
+import { withUnreadTools } from './payload/unread-tools';
 import { labelCollection, labelGlobal } from '@/payload/i18n/field-labels';
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/i18n/locales';
 import { resendAdapter } from '@/lib/email/adapter';
@@ -86,7 +87,10 @@ export default buildConfig({
           exact: true,
         },
       },
-      beforeDashboard: ['@/payload/components/rate-reminder#RateReminder'],
+      beforeDashboard: [
+        '@/payload/components/rate-reminder#RateReminder',
+        '@/payload/components/unread-count#UnreadCount',
+      ],
       afterNavLinks: [
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',
@@ -101,7 +105,7 @@ export default buildConfig({
   },
   // Every field gets its Serbian name here rather than in thirty files, so
   // that a word is decided once and a new field cannot quietly stay English.
-  collections: collections.map(labelCollection),
+  collections: collections.map((one) => withUnreadTools(labelCollection(one))),
   globals: globals.map(labelGlobal),
   jobs,
   // The admin in Serbian. Payload has no Serbian pack of its own, so ours is

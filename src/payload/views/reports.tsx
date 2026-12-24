@@ -2,6 +2,7 @@ import type { AdminViewServerProps } from 'payload';
 import { DefaultTemplate } from '@payloadcms/next/templates';
 import { Gutter } from '@payloadcms/ui';
 import { isAdmin, type Role } from '@/lib/access';
+import { dan, trenutak } from './format';
 import { reportSummary, type ReportSummary } from '@/lib/reports/summary';
 
 /**
@@ -67,36 +68,36 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem', paddingBottom: '4rem' }}>
       <header>
-        <h1 style={{ marginBottom: '0.25rem' }}>Reports</h1>
+        <h1 style={{ marginBottom: '0.25rem' }}>Izveštaji</h1>
         <p style={{ opacity: 0.7, margin: 0 }}>
-          Counted {new Date(summary.generatedAt).toISOString().replace('T', ' ').slice(0, 16)} UTC.
-          Recent means the last {summary.days} days. Visits are in Umami, not here.
+          Izbrojano {trenutak(summary.generatedAt)}. Skorašnje znači poslednjih {summary.days} dana.
+          Posete su u Umamiju, ne ovde.
         </p>
       </header>
 
       {summary.empty ? (
         <p>
-          Nothing has come in yet. The figures below are real counts, so they stay at zero until
-          somebody fills in a form or places an order.
+          Još ništa nije stiglo. Brojevi ispod su stvarni, pa ostaju na nuli dok neko ne popuni
+          obrazac ili ne poruči.
         </p>
       ) : null}
 
       <section>
-        <h2>Enquiries</h2>
+        <h2>Upiti</h2>
         <Figures
           rows={[
             ['Od početka', summary.leads.total],
-            [`Last ${String(summary.days)} days`, summary.leads.recent],
+            [`Poslednjih ${String(summary.days)} dana`, summary.leads.recent],
             ['Čeka odgovor', summary.leads.open],
           ]}
         />
-        <Table caption="By status" rows={summary.leads.byStatus} />
-        <Table caption="By form" rows={summary.leads.byKind} />
-        <Table caption="By host" rows={summary.leads.bySite} />
+        <Table caption="Po statusu" rows={summary.leads.byStatus} />
+        <Table caption="Po obrascu" rows={summary.leads.byKind} />
+        <Table caption="Po sajtu" rows={summary.leads.bySite} />
       </section>
 
       <section>
-        <h2>Orders</h2>
+        <h2>Porudžbine</h2>
         <Figures
           rows={[
             ['Izdatih predračuna', summary.orders.issued],
@@ -109,7 +110,7 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
       </section>
 
       <section>
-        <h2>Subscriptions</h2>
+        <h2>Pretplate</h2>
         <Figures
           rows={[
             ['Aktivne', summary.subscriptions.active],
@@ -121,7 +122,7 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
       </section>
 
       <section>
-        <h2>People</h2>
+        <h2>Ljudi</h2>
         <Figures
           rows={[
             ['Nalozi', summary.people.accounts],
@@ -133,11 +134,10 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
       </section>
 
       <section>
-        <h2>Data from outside</h2>
+        <h2>Podaci spolja</h2>
         <p style={{ opacity: 0.7, marginTop: 0 }}>
-          Both of these are imported on a schedule and read from our own database, never fetched
-          while a visitor waits. A date that has stopped moving means the job is failing: its runs
-          are under Jobs.
+          Oba se preuzimaju po rasporedu i čitaju iz naše baze, nikad dok posetilac čeka. Datum koji
+          se više ne pomera znači da posao ne uspeva: njegova pokretanja su u Poslovima.
         </p>
         <Figures
           rows={[
@@ -146,16 +146,14 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
           ]}
         />
         <Table
-          caption="As of"
+          caption="Sa stanjem na dan"
           rows={[
             {
-              key: `APR register, cut-off ${summary.external.apr?.snapshot ?? 'not imported yet'}`,
+              key: `Registar APR, presek ${dan(summary.external.apr?.snapshot) || 'još nije preuzet'}`,
               count: summary.external.apr?.rows ?? 0,
             },
             {
-              key: `Exchange rates, newest list ${
-                summary.external.rates?.latest ?? 'none stored yet'
-              }`,
+              key: `Kursne liste, najnovija ${dan(summary.external.rates?.latest) || 'još nema nijedne'}`,
               count: summary.external.rates?.lists ?? 0,
             },
           ]}
@@ -163,18 +161,17 @@ function ReportBody({ summary }: { summary: ReportSummary }) {
       </section>
 
       <section>
-        <h2>Content</h2>
+        <h2>Sadržaj</h2>
         <p style={{ opacity: 0.7, marginTop: 0 }}>
-          Published rows only, split in two: ready means no placeholder note on it. A row with a
-          note is live but kept out of the sitemap and out of search until the note goes, so it is
-          not content a reader will find.
+          Samo objavljeno. Napomena da tekst nije pročitan ne skriva stranu: i jedno i drugo je na
+          sajtu, u pretrazi i u mapi sajta.
         </p>
         <table style={{ borderCollapse: 'collapse', width: '100%', maxWidth: '36rem' }}>
           <thead>
             <tr>
-              <Th>Collection</Th>
-              <Th align="right">Ready</Th>
-              <Th align="right">Placeholder</Th>
+              <Th>Zbirka</Th>
+              <Th align="right">Pročitano</Th>
+              <Th align="right">Nije pročitano</Th>
             </tr>
           </thead>
           <tbody>

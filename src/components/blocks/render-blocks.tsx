@@ -1088,7 +1088,6 @@ async function RenderBlock({
               site,
               locale,
               limit: Number(block.limit ?? 3),
-              confirmedOnly: true,
             })
           ).docs;
       // A heading over nothing reads as a promise, so the whole block goes.

@@ -105,8 +105,8 @@ export const readBeforePublishing: CollectionBeforeValidateHook = ({ data, origi
   const note = 'placeholderNote' in row ? row.placeholderNote : before.placeholderNote;
   if (typeof note === 'string' && note.includes(PLACEHOLDER_MARK)) {
     throw new Error(
-      'Ovaj dokument još niko nije pročitao. Pročitajte ga, obrišite polje ' +
-        '„Napomena: tekst još nije potvrđen”, pa objavite.',
+      'Ovaj tekst još niko nije pročitao. Pročitajte ga, obrišite polje ' +
+        '„Tekst još nije pročitan”, pa objavite.',
     );
   }
   return data;

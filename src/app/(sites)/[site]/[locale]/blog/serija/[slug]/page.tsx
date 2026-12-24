@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { Prose } from '@/components/content/prose';
 import { PostList } from '@/components/sections/post-list';
 import { Section, SectionHeading } from '@/components/sections/section';
 import { isLocale } from '@/lib/i18n/locales';
@@ -37,14 +36,12 @@ export default async function SeriesPage({
     <>
       <Section spacing="tight">
         <SectionHeading
-          heading={index('seriesTitle', { name: String(series.title ?? '') })}
+          heading={index('seriesTitle', { name: String(series.name ?? '') })}
           intro={index('seriesLead', { count: cards.length })}
           level={1}
         />
         {series.description ? (
-          <div className="measure">
-            <Prose content={series.description as never} anchors={false} />
-          </div>
+          <p className="measure text-ink-body">{String(series.description)}</p>
         ) : null}
       </Section>
 
@@ -74,6 +71,6 @@ export async function generateMetadata({
     site,
     locale,
     path: `/blog/serija/${slug}`,
-    title: index('seriesTitle', { name: String(series.title ?? '') }),
+    title: index('seriesTitle', { name: String(series.name ?? '') }),
   });
 }

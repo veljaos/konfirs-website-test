@@ -27,6 +27,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SearchHints as SearchHints_7590b6081ad4f5ced9c34a036853deae } from '@/payload/components/search-hints'
+import { UnreadTools as UnreadTools_fbb7ccde2fecc3e4728ada3d89a24d02 } from '@/payload/components/unread-tools'
 import { LinkRow as LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { QuestionRow as QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { CheckRow as CheckRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
@@ -55,6 +56,7 @@ import { SignersLink as SignersLink_8197f3bded4fbaa2012cdda62401e9bc } from '@/p
 import { StatementLink as StatementLink_152c9911bce44596a233d01923bd47df } from '@/payload/views/statement-link'
 import { ValuesLink as ValuesLink_b42e9715c75e698de73a3ea06cb16eb3 } from '@/payload/views/values-link'
 import { RateReminder as RateReminder_6a531f2d2425d347a9156b15cff1b6b1 } from '@/payload/components/rate-reminder'
+import { UnreadCount as UnreadCount_2821fcae2e36a9c60877487dfdd30d31 } from '@/payload/components/unread-count'
 import { default as default_d8c9a0d6d8eadf86e3c50cad23ee2cf9 } from '@/payload/views/reports'
 import { default as default_929586404e55e32973ace73afc1dca29 } from '@/payload/views/review'
 import { default as default_3df980179663f2faeca81059041ba8a5 } from '@/payload/views/queries'
@@ -96,6 +98,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/payload/components/search-hints#SearchHints": SearchHints_7590b6081ad4f5ced9c34a036853deae,
+  "@/payload/components/unread-tools#UnreadTools": UnreadTools_fbb7ccde2fecc3e4728ada3d89a24d02,
   "@/payload/components/row-label#LinkRow": LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#QuestionRow": QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#CheckRow": CheckRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
@@ -124,6 +127,7 @@ export const importMap = {
   "@/payload/views/statement-link#StatementLink": StatementLink_152c9911bce44596a233d01923bd47df,
   "@/payload/views/values-link#ValuesLink": ValuesLink_b42e9715c75e698de73a3ea06cb16eb3,
   "@/payload/components/rate-reminder#RateReminder": RateReminder_6a531f2d2425d347a9156b15cff1b6b1,
+  "@/payload/components/unread-count#UnreadCount": UnreadCount_2821fcae2e36a9c60877487dfdd30d31,
   "@/payload/views/reports#default": default_d8c9a0d6d8eadf86e3c50cad23ee2cf9,
   "@/payload/views/review#default": default_929586404e55e32973ace73afc1dca29,
   "@/payload/views/queries#default": default_3df980179663f2faeca81059041ba8a5,

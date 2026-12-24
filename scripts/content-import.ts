@@ -23,6 +23,7 @@ const wishes = await readWorkbook(file);
 const payload = await getPayload({ config });
 const outcomes = await importWishes(payload, wishes, {
   dryRun,
+  read: true,
   ours: {
     texts: roundEleven.map((one) => ({ round: 11, ...one })),
     places: [

@@ -51,7 +51,6 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET}
       PAYLOAD_PUBLIC_SERVER_URL: ${PAYLOAD_PUBLIC_SERVER_URL}
       NEXT_PUBLIC_ROOT_DOMAIN: ${NEXT_PUBLIC_ROOT_DOMAIN:-konfirs.com}
-      NEXT_PUBLIC_SITE_SCHEME: https
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.konfirs.com}
 
       # --- E-mail -----------------------------------------------------------

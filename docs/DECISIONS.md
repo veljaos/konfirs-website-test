@@ -2425,3 +2425,23 @@ objave` and somebody who knows the law has to read it before it is published.
   stays and only the link goes.
 - **Invented firms and `SHA-256` keep their Latin spelling in Cyrillic**, as they do on the screens.
 - **The three programs have English summaries**, written where nobody had written one.
+
+## Round 12
+
+### Sitemap and the note (1)
+
+- **Published means published.** The sitemap, the site's own search when it falls back on the
+  database, and the case study pages no longer read `placeholderNote`. What was found reading it:
+  `sitemap.ts` (left out 50 pages), `search/query.ts` (the fallback skipped them), the case study
+  page and the case study block (404 and hidden), `reports/summary.ts` (counts only, stays). The
+  canonical, robots, hreflang, feeds and related links never read it.
+- **The invented case studies are drafts**, instead of published and hidden by the note. A case study
+  with a `[PLACEHOLDER]` note cannot be published, the rule documents already had.
+- **Testimonials are the exception and keep the old rule.** They have no drafts and no page of their
+  own, and there the note means "invented", not "unread".
+- **"Pročitano" is written past Payload.** It must not publish a draft that waits over a live page,
+  make a version, or move the date the sitemap gives.
+- **Programs and series that hold a post are in the sitemap**; neither was. An address that redirects
+  is not, even when its document is still published.
+- **`NEXT_PUBLIC_SITE_SCHEME` is gone.** A `.env` copied from the example made a production site call
+  itself http. The real hosts are https and development hosts are http.

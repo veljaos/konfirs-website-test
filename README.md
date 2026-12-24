@@ -62,9 +62,10 @@ settles on, and only the host names tell the five sites apart. The seed prints t
 password and TOTP secret once; put the secret into an authenticator app
 before the first login.
 
-`.env.example` is written for a machine you work on: `NEXT_PUBLIC_SITE_SCHEME`
-is `http` and `COOKIE_DOMAIN` is empty, which is what makes the local login
-work. Both change on the server, and the file says where.
+`.env.example` is written for a machine you work on: `COOKIE_DOMAIN` is empty,
+which is what makes the local login work. It changes on the server, and the
+file says where. Addresses need no setting: they are http on a development
+machine and https on the real hosts.
 
 ## The documentation
 

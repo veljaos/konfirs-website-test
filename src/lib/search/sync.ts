@@ -12,8 +12,8 @@ import { pagesReady, writeCollection, writePages } from './store';
  * calls through here on save and on delete.
  *
  * Two rules decide what happens, and both of them are about removal rather
- * than addition. A row that was indexed and is now a draft, or now carries
- * a placeholder note, or whose host stopped serving its route, has to leave
+ * than addition. A row that was indexed and is now a draft, or whose host
+ * stopped serving its route, has to leave
  * the index — otherwise search becomes the one place where withdrawn copy
  * still lives. So this always writes what qualifies and deletes what does
  * not, instead of only writing.

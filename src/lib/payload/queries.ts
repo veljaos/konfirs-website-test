@@ -227,9 +227,8 @@ export const listByCollection = cache(
       /**
        * Drop rows that are still seeded or unconfirmed, by their
        * `placeholderNote`. Only for collections that carry one, and only
-       * where an unconfirmed row would be a claim to a visitor: testimonials
-       * and case studies. A page with one open sentence still has to exist,
-       * so this is never applied collection-wide.
+       * where an unconfirmed row would be a claim to a visitor and the
+       * collection has no drafts to hold it: testimonials.
        */
       confirmedOnly?: boolean;
     },

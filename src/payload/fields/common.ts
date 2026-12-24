@@ -116,7 +116,7 @@ export function placeholderField(): Field {
   return {
     name: 'placeholderNote',
     type: 'text',
-    label: 'Napomena: tekst još nije potvrđen',
+    label: 'Tekst još nije pročitan',
     admin: {
       position: 'sidebar',
       components: { Cell: '@/payload/components/placeholder-cell#PlaceholderCell' },
@@ -128,7 +128,7 @@ export function placeholderField(): Field {
           'string' &&
         String((siblingData as { placeholderNote?: unknown }).placeholderNote).trim() !== '',
       description:
-        'Tekst je iz početnog punjenja i niko ga još nije pročitao. Obrišite ovu napomenu kada tekst bude Vaš. Dok stoji, strane nema u pretrazi ni kod pretraživača, a dokument koji je u nacrtu ne može da se objavi.',
+        'Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.',
     },
   };
 }

@@ -181,8 +181,7 @@ export async function reportSummary(
   const content: ContentTally[] = [];
   for (const source of SOURCES) {
     // Only published rows are counted, and the two columns add up to that
-    // total: a draft is not content anybody can read, and a published row
-    // with a note on it is not content anybody should read.
+    // total: read by somebody, and not yet.
     const live: Where[] = source.drafts ? [{ _status: { equals: 'published' } }] : [];
 
     const placeholder = await count(payload, source.collection, {

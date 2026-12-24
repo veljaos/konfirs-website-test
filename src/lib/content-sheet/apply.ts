@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import { markRead } from '../payload/unread';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
 import { leavesOf, writeAt, type FieldLike } from './fields';
 import { VERIFY_MARK } from '@/lib/blocks/placeholders';
@@ -215,7 +216,7 @@ function settle(wishes: Wish[]): { clear: Wish[]; clash: Outcome[] } {
 export async function importWishes(
   payload: Payload,
   wishes: Wish[],
-  options: { dryRun: boolean; ours?: OurChanges },
+  options: { dryRun: boolean; ours?: OurChanges; read?: boolean },
 ): Promise<Outcome[]> {
   const { clear, clash } = settle(wishes);
   const outcomes = [...clash];
@@ -257,6 +258,8 @@ export async function importWishes(
     if (ready.length && !options.dryRun) {
       try {
         await save(payload, collection, id, locale, doc, ready);
+        // Somebody sat with this document and wrote in it.
+        if (options.read && id !== null) await markRead(payload, collection, [id]);
       } catch (error) {
         // Payload's own reason: a missing required field, or a page that may
         // not be published with this text. The document stays as it was.

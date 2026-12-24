@@ -2,6 +2,7 @@ import type { Payload } from 'payload';
 import { LOCALES, type Locale } from '@/lib/i18n/locales';
 import { absoluteUrl } from '@/lib/i18n/paths';
 import { demoPageRedirects } from '@/lib/liro';
+import { retiredTo } from '@/lib/retired-paths';
 import { serves, type CodeRoute } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
 
@@ -13,10 +14,12 @@ import type { SiteKey } from '@/lib/site';
  * not a second list to keep in step — a route taken out of `routes.ts` or a
  * document unpublished disappears from here on the next request.
  *
- * Three things never appear: anything under `/nalog`, because it is a page
- * about one reader; anything still marked `[PLACEHOLDER]`, because inviting
- * a search engine to copy seeded text is worse than not being indexed; and
- * anything an editor marked noindex.
+ * Published means published. Two things never appear: anything under
+ * `/nalog`, because it is a page about one reader, and anything an editor
+ * marked noindex. A note that nobody has read the text yet decides nothing
+ * here: the seed puts it on every document, and while it did decide, the
+ * sitemap held a tenth of the site and said so to nobody. An unread
+ * sentence is kept from a reader where it is drawn, not by hiding the page.
  *
  * A document is offered as English only when somebody has written English
  * into it. Payload falls back to Serbian for a field nobody translated, so
@@ -60,12 +63,11 @@ export const INDEXABLE_ROUTES: CodeRoute[] = [
  * is for the one collection with no `site` field of its own: it belongs to
  * the main host and to no other.
  *
- * `services` and `series` are not here, and that is the point: neither has a
- * route. A service is rendered as an editor's page of the same slug, and a
- * series groups posts. Listing them sent crawlers and search results to
- * `/usluge/knjigovodstvo` and `/serijal/...`, which answer 404. A collection
- * belongs in this list only when code answers under its prefix, which the
- * test next to this file now checks.
+ * `services` is not here, and that is the point: it has no route. A service
+ * is rendered as an editor's page of the same slug, and listing it sent
+ * crawlers and search results to `/usluge/knjigovodstvo`, which answers 404.
+ * A collection belongs in this list only when code answers under its prefix,
+ * which the test next to this file now checks.
  */
 export const COLLECTION_PATHS: {
   collection: string;
@@ -82,13 +84,14 @@ export const COLLECTION_PATHS: {
   { collection: 'industries', prefix: '/knjigovodstvo-za', route: 'knjigovodstvo-za', site: 'www' },
   { collection: 'calculators', prefix: '/kalkulatori', route: 'kalkulatori' },
   { collection: 'code-lists', prefix: '/sifarnici', route: 'sifarnici' },
+  { collection: 'programs', prefix: '/programi', route: 'programi', site: 'www' },
+  { collection: 'series', prefix: '/blog/serija', route: 'blog' },
 ];
 
 interface Row {
   id?: string | number;
   slug?: string;
   updatedAt?: string;
-  placeholderNote?: string | null;
   seo?: { noindex?: boolean | null } | null;
 }
 
@@ -174,9 +177,12 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
     if (!found) continue;
 
     const slugs = await slugsByLocale(payload, collection, fixed ? null : site);
+    // A series with no post in it is a heading over an empty list.
+    const filled = collection === 'series' ? await seriesWithPosts(payload, site) : null;
 
     for (const row of found.docs as unknown as Row[]) {
       if (!row.slug || skip(row)) continue;
+      if (filled && !filled.has(String(row.id))) continue;
       const byLocale = slugs.get(String(row.id ?? '')) ?? { sr: row.slug };
       entries.push({
         path: `${prefix}/${row.slug}`,
@@ -192,7 +198,8 @@ export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<S
   return entries.filter((entry) => {
     if (seen.has(entry.path)) return false;
     seen.add(entry.path);
-    return !entry.path.startsWith('/nalog');
+    // An address that hands over to another is not a page to offer.
+    return !entry.path.startsWith('/nalog') && retiredTo(entry.path) === null;
   });
 }
 
@@ -246,6 +253,23 @@ async function slugsByLocale(
   return out;
 }
 
+async function seriesWithPosts(payload: Payload, site: SiteKey): Promise<Set<string>> {
+  const { docs } = await payload.find({
+    collection: 'posts',
+    where: {
+      and: [
+        { site: { equals: site } },
+        { _status: { equals: 'published' } },
+        { series: { exists: true } },
+      ],
+    },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return new Set((docs as { series?: unknown }[]).map((post) => String(post.series)));
+}
+
 function pathsFrom(
   byLocale: Partial<Record<Locale, string>>,
   toPath: (slug: string) => string,
@@ -258,7 +282,6 @@ function pathsFrom(
 }
 
 function skip(row: Row): boolean {
-  if (row.placeholderNote && row.placeholderNote.trim() !== '') return true;
   return row.seo?.noindex === true;
 }
 

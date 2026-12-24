@@ -371,7 +371,7 @@ async function seedCaseStudies(payload: Payload): Promise<void> {
           ),
         ]),
         placeholderNote: `${PLACEHOLDER} brojevi i ime klijenta, potvrditi`,
-        _status: 'published',
+        _status: 'draft',
       },
     );
   }

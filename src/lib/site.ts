@@ -119,11 +119,12 @@ export function siteConfig(key: SiteKey): SiteConfig {
 
 /** Absolute origin of a host, for canonical URLs, sitemaps and e-mail links. */
 export function siteOrigin(key: SiteKey): string {
-  const scheme = process.env.NEXT_PUBLIC_SITE_SCHEME ?? 'https';
   const devPort = process.env.PORT ?? '3000';
   const isDev = process.env.NODE_ENV !== 'production';
   const site = SITES[key];
-  return isDev ? `http://${site.devHost}:${devPort}` : `${scheme}://${site.host}`;
+  // The real hosts are https and nothing else. This was a setting once, and a
+  // `.env` copied from the example told Google the site was http.
+  return isDev ? `http://${site.devHost}:${devPort}` : `https://${site.host}`;
 }
 
 export const ALL_SITES: SiteConfig[] = SITE_KEYS.map((key) => SITES[key]);

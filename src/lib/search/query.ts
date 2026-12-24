@@ -324,7 +324,6 @@ async function fromDatabase(
 
     for (const raw of found.docs) {
       const row = raw as Record<string, unknown>;
-      if (typeof row.placeholderNote === 'string' && row.placeholderNote.trim() !== '') continue;
       const slug = typeof row.slug === 'string' ? row.slug : '';
       const title =
         typeof row[source.titleField] === 'string' ? (row[source.titleField] as string) : '';

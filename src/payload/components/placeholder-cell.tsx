@@ -27,7 +27,7 @@ export function PlaceholderCell({ cellData }: Partial<DefaultCellComponentProps>
         whiteSpace: 'nowrap',
       }}
     >
-      tekst nije potvrđen
+      nije pročitan
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import { placeholderField, seoField, siteField, slugField } from '../fields/common';
+import { readBeforePublishing } from '../hooks/publish-guards';
 import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { searchFields } from '../fields/search';
@@ -21,7 +22,9 @@ export const CaseStudies: CollectionConfig = {
     delete: editorForTheirSites,
   },
   hooks: {
-    beforeValidate: [uniqueSlugPerSiteAndLocale('caseStudies')],
+    // A study says what was done for somebody. The seeded ones are invented,
+    // so the note on them has to go before one of them can be published.
+    beforeValidate: [uniqueSlugPerSiteAndLocale('caseStudies'), readBeforePublishing],
     afterChange: [indexOnChange],
     afterDelete: [dropFromIndex],
   },

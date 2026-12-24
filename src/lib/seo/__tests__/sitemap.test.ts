@@ -84,7 +84,7 @@ describe('what a host offers', () => {
     expect(entries.every((entry) => !entry.path.startsWith('/nalog'))).toBe(true);
   });
 
-  it('leaves out seeded copy and anything marked noindex', async () => {
+  it('lists a page nobody has read yet, and leaves out what is marked noindex', async () => {
     const entries = await sitemapEntries(
       fakePayload({
         pages: [
@@ -98,7 +98,7 @@ describe('what a host offers', () => {
     const paths = entries.map((entry) => entry.path);
 
     expect(paths).toContain('/usluge');
-    expect(paths).not.toContain('/probna');
+    expect(paths).toContain('/probna');
     expect(paths).not.toContain('/skrivena');
   });
 
@@ -194,5 +194,17 @@ describe('COLLECTION_PATHS', () => {
         `${collection}: nothing answers under ${prefix}`,
       ).toBe(true);
     }
+  });
+});
+
+describe('on the server', () => {
+  it('gives https addresses of the real hosts, whatever is left in .env', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_SITE_SCHEME', 'http');
+    const xml = sitemapXml([{ path: '/racunovodstvo', locales: ['sr', 'en'] }], 'www');
+    vi.unstubAllEnvs();
+    expect(xml).toContain('<loc>https://konfirs.com/racunovodstvo</loc>');
+    expect(xml.replace(/https:\/\/konfirs\.com/g, '')).not.toContain('konfirs.com');
+    expect(xml.match(/http:\/\/(?!www\.(w3|sitemaps)\.org)/g)).toBeNull();
   });
 });

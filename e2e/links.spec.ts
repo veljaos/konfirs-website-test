@@ -196,6 +196,7 @@ function unfinished(html: string): string[] {
 }
 
 test('nothing the sitemap offers redirects or fails', async ({ request }) => {
+  test.setTimeout(240_000);
   const bad: string[] = [];
 
   for (const site of SITES) {
@@ -216,12 +217,12 @@ test('nothing the sitemap offers redirects or fails', async ({ request }) => {
 
     expect(paths.length, `${site} has an empty sitemap`).toBeGreaterThan(0);
 
-    for (const path of [...new Set(paths)]) {
+    const walk = async (path: string) => {
       const one = direct({ site, path });
       const response = await request.get(one.url, { headers: one.headers, maxRedirects: 0 });
       if (response.status() !== 200) {
         bad.push(`${site}${path} answered ${String(response.status())}`);
-        continue;
+        return;
       }
       const cyrillic = path.startsWith('/en') ? null : direct({ site, path: `${path}?pismo=cir` });
       const pages = [await response.text()];
@@ -229,7 +230,15 @@ test('nothing the sitemap offers redirects or fails', async ({ request }) => {
         pages.push(await (await request.get(cyrillic.url, { headers: cyrillic.headers })).text());
       }
       for (const mark of new Set(pages.flatMap(unfinished))) bad.push(`${site}${path}: ${mark}`);
-    }
+    };
+    // Six at a time: every published page is here since round twelve, and one
+    // after another they no longer fit into a test.
+    const left = [...new Set(paths)];
+    await Promise.all(
+      Array.from({ length: 6 }, async () => {
+        for (let path = left.shift(); path; path = left.shift()) await walk(path);
+      }),
+    );
   }
 
   expect(bad).toEqual([]);
