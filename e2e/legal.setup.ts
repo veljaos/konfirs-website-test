@@ -54,6 +54,7 @@ setup('a private person buys only once the texts are confirmed', async ({ page }
     await page.goto(url({ site: 'www', path: `/nalog/pretplata?paket=${KNOWLEDGE}` }));
     await expect(page.getByText('Ovaj paket se još ne prodaje').first()).toBeVisible();
     await expect(page.locator('input[name="plan"]:checked')).toHaveCount(0);
+    await page.goto(academy('/kursevi'));
 
     // A text with a gap in it is refused, with the reason.
     const gap = waiting.find((one) => JSON.stringify(one.articles).includes('[PLACEHOLDER]'));
