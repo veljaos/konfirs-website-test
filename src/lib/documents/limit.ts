@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Payload } from 'payload';
-import { isEditor } from '@/lib/access';
+import { isEditor, opensFor } from '@/lib/access';
 import type { Viewer } from '@/lib/auth/viewer';
 
 /**
@@ -47,7 +47,6 @@ export interface Settings {
   freeWithoutAccount: number;
   freeWithAccount: number;
   windowDays: number;
-  unlockedBy: (string | number)[];
   lockedMessage: string;
   /** The one line at the foot of a generated document, if there is one. */
   footer: { show: boolean; line: string };
@@ -66,11 +65,6 @@ export async function documentSettings(payload: Payload): Promise<Settings> {
     freeWithoutAccount: number(row?.freeWithoutAccount, 1),
     freeWithAccount: number(row?.freeWithAccount, 0),
     windowDays: Math.max(1, number(row?.windowDays, 30)),
-    unlockedBy: Array.isArray(row?.unlockedBy)
-      ? ((row.unlockedBy as unknown[]).map((one) =>
-          typeof one === 'object' && one ? ((one as { id?: string | number }).id ?? '') : one,
-        ) as (string | number)[])
-      : [],
     lockedMessage:
       typeof row?.lockedMessage === 'string' && row.lockedMessage.trim()
         ? row.lockedMessage
@@ -117,35 +111,6 @@ export function addressOf(headers: Headers): string | null {
   );
 }
 
-/**
- * Does this viewer hold one of the subscriptions that unlock the rest?
- *
- * Asked of the subscriptions themselves rather than of the viewer, because
- * a viewer carries the status of what they hold and not which plan it is
- * for, and the plan is the thing the setting names.
- */
-async function unlocked(
-  payload: Payload,
-  viewer: Viewer | null,
-  settings: Settings,
-): Promise<boolean> {
-  if (!viewer || settings.unlockedBy.length === 0) return false;
-  const found = await payload
-    .count({
-      collection: 'subscriptions' as never,
-      where: {
-        and: [
-          { user: { equals: viewer.id } },
-          { status: { equals: 'active' } },
-          { plan: { in: settings.unlockedBy } },
-        ],
-      } as never,
-      overrideAccess: true,
-    })
-    .catch(() => null);
-  return (found?.totalDocs ?? 0) > 0;
-}
-
 export async function allowanceFor(
   payload: Payload,
   options: {
@@ -159,7 +124,8 @@ export async function allowanceFor(
   // Whoever runs the site reads a form by filling it in.
   if (isEditor(options.viewer)) return { allowed: true, used: 0, allowance: null };
 
-  if (await unlocked(payload, options.viewer, settings)) {
+  // A subscription that says so in the catalogue, and every client.
+  if (opensFor(options.viewer, 'documents')) {
     return { allowed: true, used: 0, allowance: null };
   }
 

@@ -2648,3 +2648,45 @@ objave` and somebody who knows the law has to read it before it is published.
 - **`pnpm check:opening`** says what is missing before the opening, in two
   parts, and ends with 1 while the first is not empty. It reads the server,
   the settings and the content; nobody keeps it.
+
+### One catalogue of products and prices (E11)
+
+- **Nine collections, one menu group.** `products`, `plans`, `modules`,
+  `bundles`, `limits`, `addOns`, the services and their groups, and `prices`.
+  A new kind of limit is a row, not a column. The Liro page, its
+  configurator, the Baza znanja, the generator, kPDV, the Akademija and
+  `/cenovnik` all read the same rows.
+- **A price is a row of its own**, so that one thing can have several: a
+  regular and a client price, from three places, from six, for a group at the
+  company, next year's from its first day, last year's until its last. The
+  screen "Cene" writes all of them as a spreadsheet does, and every row has
+  its history in the admin.
+- **Zero is not a price.** An empty field and a zero read "Na upit" and
+  cannot be bought. Something free says "uključeno" or "besplatno do N".
+- **A price twice as high for a client, or below zero, is a question** on the
+  screen. In the spreadsheet nobody can be asked, so the row is refused and
+  says to type it on the screen.
+- **A trial price** is on the page with "probna" while the site is closed to
+  Google, and behaves as empty from the day it opens. It is never given to a
+  search engine, not even now.
+- **What was bought does not change.** The order keeps the name, the price,
+  the period and the number of people of its day (`line`), and the invoice,
+  the account and the messages read those. Orders from before were filled in
+  from what was charged.
+- **The payer is one of the people** of a subscription. The rest are invited
+  by address, and each signs in with an account of their own.
+- **"Klijent Konfirsa" is a mark on the account.** The price for clients at
+  the checkout follows the mark, not what somebody says of themselves. When
+  it is taken off, the access lasts thirty more days and a message says so.
+- **The three plans of the seed that nobody bought are deleted**; one that
+  somebody did buy stays, hidden, for its orders. Services Veljko typed
+  himself stay with their prices.
+- **Two trainings are published as announced**, Poreski postupak and Bilans,
+  so that their prices have a page to stand on. A bundle is on sale only when
+  every training in it is.
+- **The PDF of the price list is in Serbian Latin only**, and is drawn again
+  when a row or the page around it changes, or a day passes, because a price
+  may start on a day.
+- **Which page links to which service** is written on the service, so that a
+  new service needs no change of a page.
+- **kPDV is "komercijalan"**, because "besplatan" stood beside its price.

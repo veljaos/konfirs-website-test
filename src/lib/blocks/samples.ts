@@ -324,55 +324,9 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
           block: priceList({
             eyebrow: 'Cene',
             heading: 'Liro Business Apps',
-            intro:
-              'Jedini javni cenovnik na celoj platformi. Konfirsov posao se ceni po klijentu, posle upitnika.',
-            plans: [
-              {
-                key: 'regular',
-                name: 'Regular',
-                per: 'RSD mesečno',
-                features: ['Fakture i plaćanja', 'Dokumenti i e-potpis', 'Knjigovođa besplatno'],
-                cta: { label: 'Pošaljite upit', href: '#' },
-              },
-              {
-                key: 'pro',
-                name: 'Pro',
-                per: 'RSD mesečno',
-                features: ['Sve iz paketa Regular', 'Zarade i kasa', 'Izveštaji iz Insights-a'],
-                cta: { label: 'Pošaljite upit', href: '#' },
-                highlight: true,
-              },
-            ],
-            extras: {
-              heading: 'Dodaci po paketima',
-              items: [
-                {
-                  key: 'user',
-                  label: 'Dodatni korisnik',
-                  availability: [
-                    { plan: 'regular', state: 'available' },
-                    { plan: 'pro', state: 'available' },
-                  ],
-                },
-                {
-                  key: 'payroll',
-                  label: 'Zarade',
-                  availability: [
-                    { plan: 'regular', state: 'available' },
-                    { plan: 'pro', state: 'included' },
-                  ],
-                },
-                {
-                  key: 'pos',
-                  label: 'Prodaja i kasa',
-                  availability: [
-                    { plan: 'regular', state: 'no' },
-                    { plan: 'pro', state: 'included' },
-                  ],
-                },
-              ],
-              note: 'Dodatke uključujete i isključujete kad hoćete.',
-            },
+            intro: 'Paketi, moduli i dodaci iz kataloga, onako kako stoje u admin-u.',
+            product: null,
+            configurator: true,
           }),
         },
       ],

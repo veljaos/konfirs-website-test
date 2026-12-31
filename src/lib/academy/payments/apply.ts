@@ -113,7 +113,7 @@ export async function applyPayment(outcome: PaymentOutcome): Promise<ApplyResult
   // The seats are made here as well as by the order hook, and both are
   // guarded by `seatsCreated`, so a card payment and a hand-marked payment
   // end in exactly the same place.
-  if (order.kind === 'course') await createSeats(orderId);
+  if (order.kind === 'course' || order.kind === 'bundle') await createSeats(orderId);
 
   return { ok: true, changed: true, status: 'paid' };
 }

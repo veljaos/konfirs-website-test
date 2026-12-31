@@ -16,6 +16,8 @@ import {
   enrolmentsOf,
   liveSessionsOf,
   resumeLesson,
+  boughtTitle,
+  onePerPlace,
   seatsOfOrder,
 } from '@/lib/academy/data';
 import { academySettings } from '@/lib/academy/settings';
@@ -76,7 +78,7 @@ export default async function MyTrainingsPage({
   const seatsByOrder = new Map<string, { bought: number; free: number }>();
   for (const order of orders) {
     if (order.status !== 'paid') continue;
-    const rows = await seatsOfOrder(order.id as string | number);
+    const rows = onePerPlace(await seatsOfOrder(order.id as string | number));
     const counted = countSeats(rows.map((row) => ({ status: row.status as never })));
     seatsByOrder.set(String(order.id), { bought: counted.bought, free: counted.free });
   }
@@ -247,10 +249,6 @@ export default async function MyTrainingsPage({
             <h2 className="text-2xl">{t('seatManager')}</h2>
             <ul className="mt-4 flex flex-col gap-3">
               {orders.map((order) => {
-                const course = (typeof order.course === 'object' ? order.course : null) as Record<
-                  string,
-                  unknown
-                > | null;
                 const paid = order.status === 'paid';
                 const seats = seatsByOrder.get(String(order.id));
                 const free = seats?.free ?? 0;
@@ -260,7 +258,7 @@ export default async function MyTrainingsPage({
                     className="border-border flex flex-col gap-3 rounded-[var(--radius-lg)] border p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <p className="font-medium">{String(course?.title ?? '')}</p>
+                      <p className="font-medium">{boughtTitle(order)}</p>
                       <p className="text-small text-ink-body mt-1">
                         {String(order.proformaNumber ?? '')} ·{' '}
                         {t('seatsBought', { count: Number(order.seats ?? 1) })} ·{' '}

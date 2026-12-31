@@ -7,7 +7,8 @@ import { fromPlain } from './rich-text';
 import { readNumber, writeNumber } from './numbers';
 import { COLLECTIONS, fieldsOf, isGlobal, readDoc, type Doc } from './rows';
 import { tidy, type Wish } from './workbook';
-import { locateAll, siteRow } from './locate';
+import { isHere, locateAll, siteRow } from './locate';
+import { importPrices, PRICES } from './price-rows';
 
 export interface Outcome {
   wish: Wish;
@@ -97,13 +98,9 @@ const localeOf = (wish: Wish): Locale => wish.locale ?? DEFAULT_LOCALE;
 const groupOf = (wish: Wish) => `${wish.collection}#${String(wish.id)}#${localeOf(wish)}`;
 const placeOf = (wish: Wish) => `${groupOf(wish)}#${wish.path}`;
 
-/**
- * The new text the way the field keeps it: an amount in digits. The price
- * list is typed into fields of text, and its own hint asks for 6000, so
- * that "6.000" and "6000" do not end up as two ways of writing one price.
- */
+/** The new text the way the field keeps it: an amount in digits. */
 function asKept(wish: Wish, kind: string): string {
-  if (kind !== 'number' && !/^(clientPrice|regularPrice)$/.test(wish.path)) return wish.next;
+  if (kind !== 'number') return wish.next;
   const number = readNumber(wish.next);
   return number === null ? wish.next : writeNumber(number);
 }
@@ -216,7 +213,7 @@ function settle(wishes: Wish[]): { clear: Wish[]; clash: Outcome[] } {
 
 export async function importWishes(
   payload: Payload,
-  wishes: Wish[],
+  asked: Wish[],
   options: {
     dryRun: boolean;
     ours?: OurChanges;
@@ -225,7 +222,12 @@ export async function importWishes(
     database?: string | null;
   },
 ): Promise<Outcome[]> {
-  const outcomes: Outcome[] = [];
+  const outcomes: Outcome[] = await importPrices(
+    payload,
+    asked.filter((wish) => wish.collection === PRICES),
+    { dryRun: options.dryRun, here: await isHere(payload, options.database ?? null) },
+  );
+  const wishes = asked.filter((wish) => wish.collection !== PRICES);
   const settings = wishes.some((wish) => wish.collection === 'siteSettings')
     ? await readDoc(payload, 'siteSettings', null, DEFAULT_LOCALE)
     : null;

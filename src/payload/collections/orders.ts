@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { adminOnly, ownedByUser } from '../access';
 import { courseOrderPaid } from '../hooks/course-order-paid';
+import { subscriptionPaid } from '../hooks/subscription-paid';
 
 /**
  * An order carries the pro forma invoice.
@@ -24,7 +25,7 @@ export const Orders: CollectionConfig = {
     defaultColumns: ['proformaNumber', 'user', 'amount', 'status', 'createdAt'],
   },
   access: { read: ownedByUser('user'), create: adminOnly, update: adminOnly, delete: adminOnly },
-  hooks: { afterChange: [courseOrderPaid] },
+  hooks: { afterChange: [courseOrderPaid, subscriptionPaid] },
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
     {
@@ -40,13 +41,14 @@ export const Orders: CollectionConfig = {
       options: [
         { label: 'Pretplata', value: 'subscription' },
         { label: 'Obuka (Akademija)', value: 'course' },
+        { label: 'Više zajedno', value: 'bundle' },
       ],
     },
     {
       name: 'plan',
       type: 'relationship',
       relationTo: 'plans',
-      admin: { condition: (data) => data?.kind !== 'course' },
+      admin: { condition: (data) => (data?.kind ?? 'subscription') === 'subscription' },
     },
     {
       name: 'course',
@@ -56,12 +58,31 @@ export const Orders: CollectionConfig = {
       admin: { condition: (data) => data?.kind === 'course' },
     },
     {
+      name: 'bundle',
+      type: 'relationship',
+      relationTo: 'bundles',
+      label: 'Šta je kupljeno zajedno',
+      admin: { condition: (data) => data?.kind === 'bundle' },
+    },
+    {
+      name: 'courses',
+      type: 'relationship',
+      relationTo: 'courses',
+      hasMany: true,
+      label: 'Obuke u kupljenom',
+      admin: {
+        readOnly: true,
+        condition: (data) => data?.kind === 'bundle',
+        description: 'Zapisano na dan porudžbine: za svaku se otvaraju mesta kada uplata legne.',
+      },
+    },
+    {
       name: 'seats',
       type: 'number',
       min: 1,
       defaultValue: 1,
       admin: {
-        condition: (data) => data?.kind === 'course',
+        condition: (data) => data?.kind !== 'subscription',
         description:
           'Koliko je mesta kupljeno. Za svako se pravi po jedan red kada se porudžbina označi kao plaćena.',
       },
@@ -72,7 +93,7 @@ export const Orders: CollectionConfig = {
       defaultValue: false,
       admin: {
         readOnly: true,
-        condition: (data) => data?.kind === 'course',
+        condition: (data) => data?.kind !== 'subscription',
         description:
           'Uključuje se kada mesta postoje, da dvostruko označavanje plaćanja ne bi napravilo dupla mesta.',
       },
@@ -96,6 +117,67 @@ export const Orders: CollectionConfig = {
           required: true,
           defaultValue: 'RSD',
           admin: { width: '50%', readOnly: true },
+        },
+      ],
+    },
+    {
+      // What was bought, as it was that day. The catalogue moves on; this
+      // does not, and the invoices are written from here.
+      name: 'line',
+      type: 'group',
+      label: 'Kako je kupljeno',
+      admin: {
+        description:
+          'Zapisano na dan porudžbine. Kasnija promena cene, naziva ili broja mesta ovo ne menja.',
+      },
+      fields: [
+        { name: 'title', type: 'text', label: 'Šta', admin: { readOnly: true } },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'unitNet',
+              type: 'number',
+              label: 'Cena jednog, bez PDV-a',
+              admin: { readOnly: true, width: '33%' },
+            },
+            {
+              name: 'period',
+              type: 'select',
+              label: 'Plaća se',
+              options: [
+                { label: 'Jednokratno', value: 'once' },
+                { label: 'Mesečno', value: 'month' },
+                { label: 'Godišnje', value: 'year' },
+              ],
+              admin: { readOnly: true, width: '33%' },
+            },
+            {
+              name: 'places',
+              type: 'number',
+              label: 'Broj osoba u pretplati',
+              admin: { readOnly: true, width: '34%' },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'clientPrice',
+              type: 'checkbox',
+              label: 'Po ceni za klijente',
+              defaultValue: false,
+              admin: { readOnly: true, width: '50%' },
+            },
+            {
+              name: 'trialPrice',
+              type: 'checkbox',
+              label: 'Po probnoj ceni',
+              defaultValue: false,
+              admin: { readOnly: true, width: '50%' },
+            },
+          ],
         },
       ],
     },

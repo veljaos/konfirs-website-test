@@ -11,7 +11,11 @@ import { Prose } from '@/components/content/prose';
 import { PageHeading } from '@/components/content/page-heading';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { EnrolForm } from '@/components/academy/enrol-form';
-import { PriceBlock } from '@/components/academy/price-block';
+import { CoursePriceLines } from '@/components/academy/course-prices';
+import { BuyerSwitch } from '@/components/prices/buyer-switch';
+import { Price, priceLabels } from '@/components/prices/price';
+import { bundleCard, priceListLabels } from '@/components/prices/product-prices';
+import { Bundles } from '@/components/sections/price-list';
 import { ProgrammeList } from '@/components/academy/programme-list';
 import { StickyBuy } from '@/components/academy/sticky-buy';
 import { currentViewer } from '@/lib/auth/viewer';
@@ -23,10 +27,14 @@ import {
   programme,
   trainingBySlug,
 } from '@/lib/academy/data';
-import { coursePrice, orderable } from '@/lib/academy/pricing';
+import { coursePrices } from '@/lib/academy/course-price';
+import { trainingOpenFor } from '@/lib/academy/open';
+import { vatOn } from '@/lib/prices/model';
+import { bundlesWith } from '@/lib/prices/store';
+import { pricePrinter } from '@/lib/prices/words';
 import { publicText } from '@/lib/blocks/placeholders';
 import { isLocale } from '@/lib/i18n/locales';
-import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
+import { formatDate } from '@/lib/i18n/format';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { requestContext } from '@/lib/request-context';
@@ -35,7 +43,7 @@ import { courseJsonLd } from '@/lib/seo/json-ld';
 import { languageTag, pageMetadata, pageUrl } from '@/lib/seo/metadata';
 import { Trail } from '@/components/content/trail';
 import { movedOrNotFound } from '@/lib/redirects';
-import { isSiteKey } from '@/lib/site';
+import { isSiteKey, siteOrigin } from '@/lib/site';
 import { calendarDay, dayStart } from '@/lib/time/day';
 import { documentKindOf } from '@/lib/academy/model';
 import { LeadForm } from '@/components/forms/lead-form';
@@ -106,12 +114,14 @@ export default async function TrainingPage({
       : t('documentNone');
 
   const billing = await billingDetails();
-  const price = coursePrice({
-    priceNet: course.priceNet as number,
-    seats: 1,
-    vatRegistered: billing.vatRegistered ?? false,
-  });
-  const canOrder = orderable(course as never);
+  const paid = course.pricing === 'paid';
+  const prices = await coursePrices(Number(found.id));
+  const words = await getTranslations();
+  const print = pricePrinter(words as never, locale, billing.vatRegistered === true);
+  // A yearly package this person is in may open it without another order.
+  const opened = paid && trainingOpenFor(viewer, Number(found.id));
+  const bundles = paid ? await bundlesWith(Number(found.id), locale) : [];
+  const writeTo = `${siteOrigin('www')}${localePath('/kontakt', locale)}?poruka=${encodeURIComponent(t('onsiteMessage', { title }))}`;
 
   const startsOn = typeof course.startsOn === 'string' ? calendarDay(course.startsOn) : null;
   const endsOn = typeof course.endsOn === 'string' ? calendarDay(course.endsOn) : null;
@@ -135,18 +145,33 @@ export default async function TrainingPage({
   const startLabel =
     course.format === 'cohort' && startsOn
       ? formatDate(dayStart(startsOn).toISOString(), locale)
-      : t('selfPaced');
+      : course.format === 'cohort'
+        ? t('noDateYet')
+        : t('selfPaced');
 
-  const priceBlock = (
-    <PriceBlock
-      free={course.pricing === 'free'}
-      onRequest={!canOrder && course.pricing !== 'free'}
-      net={formatMoneyWhole(price.net, locale)}
-      gross={
-        price.vat ? t('priceWithVat', { amount: formatMoneyWhole(price.total, locale) }) : null
-      }
-      labels={{ free: t('priceFree'), onRequest: t('priceOpen') }}
-    />
+  const free = <p className="font-heading text-2xl font-semibold">{t('priceFree')}</p>;
+  const shortPrice = paid ? (
+    prices.price.regular.amount === null ? (
+      <p className="text-ink-body text-lg">{t('priceOpen')}</p>
+    ) : (
+      <Price price={print.view(prices.price)} labels={priceLabels(words as never)} size="sm" />
+    )
+  ) : (
+    free
+  );
+  const priceBlock = paid ? (
+    <div className="flex flex-col gap-4">
+      {prices.price.regular.amount !== null && billing.vatRegistered ? (
+        <BuyerSwitch labels={priceListLabels(words).buyer} />
+      ) : null}
+      {prices.price.regular.amount === null && !prices.onsite && !prices.group ? (
+        shortPrice
+      ) : (
+        <CoursePriceLines prices={prices} print={print} enquiryHref={writeTo} />
+      )}
+    </div>
+  ) : (
+    free
   );
 
   const action =
@@ -173,14 +198,14 @@ export default async function TrainingPage({
       <Button asChild size="hero" block>
         <Link href={openHref}>{t('enrolAgain')}</Link>
       </Button>
-    ) : course.pricing === 'free' ? (
+    ) : course.pricing === 'free' || opened ? (
       <EnrolForm
         slug={slug}
         signedIn={Boolean(viewer)}
         signInHref={signInHref}
         openHref={openHref}
       />
-    ) : canOrder ? (
+    ) : prices.buyable ? (
       <Button asChild size="hero" block>
         <Link href={buyHref}>{t('buy')}</Link>
       </Button>
@@ -198,7 +223,13 @@ export default async function TrainingPage({
           description: String(course.summary ?? ''),
           url: pageUrl(`/kursevi/${slug}`, site, locale, script),
           inLanguage: languageTag(locale, script),
-          price: course.pricing === 'free' ? 0 : canOrder ? price.total : null,
+          // A trial price is for our eyes, so a search engine is not told it.
+          price: !paid
+            ? 0
+            : prices.buyable && !prices.price.trial && prices.price.regular.amount !== null
+              ? prices.price.regular.amount +
+                vatOn(prices.price.regular.amount, billing.vatRegistered === true)
+              : null,
           startsOn,
           endsOn,
           hours: typeof course.hours === 'number' ? course.hours : null,
@@ -246,6 +277,11 @@ export default async function TrainingPage({
               >
                 <dl className="flex flex-col gap-2 text-base">
                   <Pair label={t('filterStart')}>{startLabel}</Pair>
+                  {endsOn ? (
+                    <Pair label={t('labelEnd')}>
+                      {formatDate(dayStart(endsOn).toISOString(), locale)}
+                    </Pair>
+                  ) : null}
                   {typeof course.hours === 'number' && course.hours > 0 ? (
                     <Pair label={t('labelHours')}>{t('hours', { count: course.hours })}</Pair>
                   ) : null}
@@ -281,22 +317,34 @@ export default async function TrainingPage({
                 </div>
               ) : null}
 
-              <section className="mt-10">
-                <h2 className="text-2xl">{t('programme')}</h2>
-                <ProgrammeList
-                  programme={plan}
-                  courseSlug={slug}
-                  locale={locale}
-                  enrolled={Boolean(enrolment)}
-                  doneIds={doneIds}
-                  labels={{
-                    preview: t('previewLesson'),
-                    enrolledOnly: t('enrolledOnly'),
-                    minutes: (count) => t('testStatMinutes', { minutes: count }),
-                    done: t('markedDone'),
-                  }}
-                />
-              </section>
+              {plan.lessons.length ? (
+                <section className="mt-10">
+                  <h2 className="text-2xl">{t('programme')}</h2>
+                  <ProgrammeList
+                    programme={plan}
+                    courseSlug={slug}
+                    locale={locale}
+                    enrolled={Boolean(enrolment)}
+                    doneIds={doneIds}
+                    labels={{
+                      preview: t('previewLesson'),
+                      enrolledOnly: t('enrolledOnly'),
+                      minutes: (count) => t('testStatMinutes', { minutes: count }),
+                      done: t('markedDone'),
+                    }}
+                  />
+                </section>
+              ) : null}
+
+              {bundles.length ? (
+                <section className="mt-10">
+                  <h2 className="mb-4 text-2xl">{words('prices.bundles')}</h2>
+                  <Bundles
+                    bundles={bundles.map((one) => bundleCard(one, print, words, locale))}
+                    labels={priceListLabels(words)}
+                  />
+                </section>
+              ) : null}
 
               {sessions.length ? (
                 <section className="measure mt-10">
@@ -333,17 +381,12 @@ export default async function TrainingPage({
               ) : null}
             </div>
 
-            <aside className="lg:sticky lg:top-28 lg:self-start">
+            {/* On a phone all of this already stands under the intro. */}
+            <aside className="hidden lg:sticky lg:top-28 lg:block lg:self-start">
               <div className="border-border bg-surface rounded-lg border p-6">
                 <h2 className="text-lg">{t('whatYouGet')}</h2>
                 <dl className="mt-4 flex flex-col gap-3 text-base">
-                  <Pair label={t('filterStart')}>
-                    {course.format === 'cohort' && startsOn
-                      ? t('startsOn', {
-                          date: formatDate(dayStart(startsOn).toISOString(), locale),
-                        })
-                      : t('selfPaced')}
-                  </Pair>
+                  <Pair label={t('filterStart')}>{startLabel}</Pair>
                   {endsOn ? (
                     <Pair label={t('labelEnd')}>
                       {formatDate(dayStart(endsOn).toISOString(), locale)}
@@ -352,7 +395,9 @@ export default async function TrainingPage({
                   {typeof course.hours === 'number' && course.hours > 0 ? (
                     <Pair label={t('labelHours')}>{t('hours', { count: course.hours })}</Pair>
                   ) : null}
-                  <Pair label={t('labelLessons')}>{plan.lessons.length}</Pair>
+                  {plan.lessons.length ? (
+                    <Pair label={t('labelLessons')}>{plan.lessons.length}</Pair>
+                  ) : null}
                   <Pair label={t('document')}>{documentLabel}</Pair>
                 </dl>
 
@@ -372,7 +417,7 @@ export default async function TrainingPage({
           the button follow the reader down. Phone only: on a desktop the
           column on the right never leaves. */}
         {course.comingSoon === true ? null : (
-          <StickyBuy watch="kljucno" price={priceBlock}>
+          <StickyBuy watch="kljucno" price={shortPrice}>
             {action}
           </StickyBuy>
         )}

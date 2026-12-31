@@ -43,6 +43,12 @@ export default buildConfig({
       // three of them open could not tell which was which. The suffix is
       // added by Payload from admin.meta.titleSuffix.
       views: {
+        prices: {
+          Component: '@/payload/views/prices#default',
+          meta: { title: 'Cene' },
+          path: '/cene',
+          exact: true,
+        },
         reports: {
           Component: '@/payload/views/reports#default',
           meta: { title: 'Izveštaji' },
@@ -99,6 +105,7 @@ export default buildConfig({
         '@/payload/components/english-count#EnglishCount',
       ],
       afterNavLinks: [
+        '@/payload/views/prices-link#PricesLink',
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',
         '@/payload/views/queries-link#QueriesLink',

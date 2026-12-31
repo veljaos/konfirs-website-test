@@ -11,7 +11,7 @@ export interface SeedRefs extends TaxonomyIds {
   documents: Record<string, string | number>;
   testimonials: Record<string, string | number>;
   caseStudies: Record<string, string | number>;
-  plans: Record<string, string | number>;
+  products: Record<string, string | number>;
   courses: Record<string, string | number>;
 }
 
@@ -21,7 +21,7 @@ export async function collectRefs(payload: Payload, taxonomy: TaxonomyIds): Prom
     calculators: await bySlug(payload, 'calculators'),
     documents: await bySlug(payload, 'documents'),
     caseStudies: await bySlug(payload, 'caseStudies'),
-    plans: await bySlug(payload, 'plans'),
+    products: await bySlug(payload, 'products'),
     courses: await bySlug(payload, 'courses'),
     testimonials: await byField(payload, 'testimonials', 'site'),
   };

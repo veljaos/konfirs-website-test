@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import { boughtOf } from '@/lib/commerce/bought';
 import { payloadClient } from '@/lib/payload/client';
 import { deliver } from '@/lib/email/transport';
 import { paymentReceivedEmail } from '@/lib/email/templates';
@@ -252,23 +253,13 @@ export async function settle(
   const user = (await payload
     .findByID({ collection: 'users', id: refId(order.user), depth: 0, overrideAccess: true })
     .catch(() => null)) as unknown as Row | null;
-  const courseId = refId(order.course);
-  const course = courseId
-    ? ((await payload
-        .findByID({
-          collection: 'courses',
-          id: courseId,
-          locale: 'sr',
-          depth: 0,
-          overrideAccess: true,
-        })
-        .catch(() => null)) as unknown as Row | null)
-    : null;
+  const { title, course, kind } = await boughtOf(payload, order);
 
   const email = String(user?.email ?? '');
   if (email) {
     const message = paymentReceivedEmail({
-      courseTitle: String(course?.title ?? 'obuka'),
+      title,
+      subscription: kind === 'subscription',
       amount: formatRsd(options.amountPara, true),
       when: typeof course?.startsOn === 'string' ? calendarDay(course.startsOn) : '',
       place: settings.place,

@@ -24,6 +24,8 @@ export interface RelatedPage {
   site: SiteKey;
   /** True when an editor chose it, which is what the page says nothing about. */
   chosen: boolean;
+  /** A row of the price list, so the link says that it is a price. */
+  price?: boolean;
 }
 
 /** Where a row of a collection is read. */

@@ -3,10 +3,10 @@
     "site": "www",
     "path": "/",
     "title": "Računovodstvo i administracija za firme u Beogradu · Konfirs",
-    "description": "Knjigovodstvo, PDV, zarade i prijave za firme i preduzetnike u Srbiji. Uz uslugu ide aplikacija Liro Business Apps. Odgovaramo pisano, za 24 sata.",
+    "description": "Knjigovodstvo, PDV, zarade i prijave za firme i preduzetnike u Srbiji. Radimo sa aplikacijom Liro Business Apps. Odgovaramo pisano, za 24 sata.",
     "en": {
       "title": "Accounting and administration in Belgrade · Konfirs",
-      "description": "Accounting, VAT, payroll and filings for companies and sole traders in Serbia. The Liro Business Apps come with the service. Written answers in 24 hours."
+      "description": "Accounting, VAT, payroll and filings for companies and sole traders in Serbia. We work with Liro Business Apps. Written answers in 24 hours."
     }
   },
   {
@@ -541,10 +541,10 @@
     "site": "liro",
     "path": "/cenovnik",
     "title": "Cena programa za fakture · Liro Business Apps",
-    "description": "Tri plana, Regular, Pro i Enterprise: jedna cena po firmi, dva korisnika su uključena, a Vaš knjigovođa ulazi besplatno. Ponudu šaljemo pisano.",
+    "description": "Tri plana, Regular, Pro i Enterprise: jedna cena po firmi, a Vaš knjigovođa ulazi besplatno. Module i dodatke birate sami, a ponudu šaljemo pisano.",
     "en": {
       "title": "Pricing for company apps · Liro Business Apps",
-      "description": "Three plans, Regular, Pro and Enterprise: one price per company, two users included, and your accountant joins free of charge. The offer is written."
+      "description": "Three plans, Regular, Pro and Enterprise: one price per company, and your accountant joins free of charge. You pick the modules. The offer is written."
     }
   },
   {

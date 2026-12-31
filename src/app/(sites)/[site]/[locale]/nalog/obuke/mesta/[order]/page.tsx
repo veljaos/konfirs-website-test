@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
 import { InviteSeatForm, RevokeSeatForm } from '@/components/academy/seat-forms';
 import { currentViewer } from '@/lib/auth/viewer';
-import { seatsOfOrder } from '@/lib/academy/data';
+import { seatsOfOrder, onePerPlace, boughtTitle } from '@/lib/academy/data';
 import { countSeats, hasFreeSeat } from '@/lib/academy/seats';
 import { formatDate } from '@/lib/i18n/format';
 import { localePath } from '@/lib/i18n/paths';
@@ -48,13 +48,21 @@ export default async function SeatManagerPage({
     .findByID({ collection: 'orders', id: orderId, depth: 1, locale, overrideAccess: true })
     .catch(() => null)) as Record<string, unknown> | null;
 
-  if (!order || order.kind !== 'course' || refId(order.user) !== viewer.id) notFound();
+  if (
+    !order ||
+    (order.kind !== 'course' && order.kind !== 'bundle') ||
+    refId(order.user) !== viewer.id
+  )
+    notFound();
 
-  const course = (typeof order.course === 'object' ? order.course : null) as Record<
-    string,
-    unknown
-  > | null;
-  const seats = await seatsOfOrder(orderId);
+  const sold = (
+    typeof (order.kind === 'bundle' ? order.bundle : order.course) === 'object'
+      ? order.kind === 'bundle'
+        ? order.bundle
+        : order.course
+      : null
+  ) as { slug?: string } | null;
+  const seats = onePerPlace(await seatsOfOrder(orderId));
   const count = countSeats(seats.map((row) => ({ status: row.status as never })));
   const free = hasFreeSeat(seats.map((row) => ({ status: row.status as never })));
 
@@ -67,10 +75,18 @@ export default async function SeatManagerPage({
     depth: 0,
     overrideAccess: true,
   });
-  const progressByUser = new Map<string, number>();
+  // Trainings bought together count as one: the average of what was done.
+  const done = new Map<string, number[]>();
   for (const row of enrolments.docs as unknown as Record<string, unknown>[]) {
-    progressByUser.set(String(refId(row.user)), Number(row.progress ?? 0));
+    const who = String(refId(row.user));
+    done.set(who, [...(done.get(who) ?? []), Number(row.progress ?? 0)]);
   }
+  const progressByUser = new Map(
+    [...done].map(([who, each]) => [
+      who,
+      Math.round(each.reduce((sum, one) => sum + one, 0) / each.length),
+    ]),
+  );
 
   return (
     <div className="section">
@@ -87,7 +103,7 @@ export default async function SeatManagerPage({
           <PageHeading size="app" className="mt-2">
             {t('seatManager')}
           </PageHeading>
-          <p className="mt-2 text-lg font-medium">{String(course?.title ?? '')}</p>
+          <p className="mt-2 text-lg font-medium">{boughtTitle(order)}</p>
           {order.proformaNumber ? (
             <p className="text-small text-ink-body mt-1">
               {t('proformaNumber', { number: String(order.proformaNumber) })}
@@ -119,12 +135,7 @@ export default async function SeatManagerPage({
             <div className="border-border bg-surface-sunken mt-8 rounded-[var(--radius-lg)] border p-5">
               <p className="text-ink-body">{t('everySeatAssigned', { bought: count.bought })}</p>
               <Button asChild variant="secondary" size="sm" className="mt-4">
-                <Link
-                  href={localePath(
-                    `/kupovina/${String((course as { slug?: string } | null)?.slug ?? '')}`,
-                    locale,
-                  )}
-                >
+                <Link href={localePath(`/kupovina/${String(sold?.slug ?? '')}`, locale)}>
                   {t('buyMoreSeats')}
                 </Link>
               </Button>

@@ -87,7 +87,7 @@ const isAddress = (name: string, path: string) =>
   /^engineFields\[\d+\]\.name$/.test(path);
 
 /** Fields whose whole value is an amount, whatever type they are. */
-const PRICE = new Set(['price', 'clientPrice', 'regularPrice', 'priceNet', 'cost', 'amount']);
+const PRICE = new Set(['price', 'cost', 'amount']);
 
 /** Numbers of these globals and collections are figures people pay or count by. */
 const FIGURES = new Set(['calculatorParameters', 'statutoryFigures']);

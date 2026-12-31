@@ -81,14 +81,17 @@ export function siteRow(path: string, site: SiteKey | null, doc: Doc | null): st
 /** For rows read out of this database a moment ago: their numbers are right. */
 export const HERE = 'here';
 
+/** Whether the table was made from this very database. */
+export const isHere = async (payload: Payload, database: string | null): Promise<boolean> =>
+  database === HERE || (database !== null && database === (await databaseMark(payload)));
+
 /** Every wish with the number its document has here. */
 export async function locateAll(
   payload: Payload,
   wishes: Wish[],
   database: string | null,
 ): Promise<{ wish: Wish; found: Found }[]> {
-  const same =
-    database === HERE || (database !== null && database === (await databaseMark(payload)));
+  const same = await isHere(payload, database);
   const known = new Map<string, Doc[]>();
   const out: { wish: Wish; found: Found }[] = [];
 

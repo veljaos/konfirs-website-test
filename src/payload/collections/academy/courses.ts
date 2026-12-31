@@ -22,6 +22,8 @@ import { notifyWaitlist } from '../../hooks/academy-waitlist';
 import { lessonPublishGuard } from '../../hooks/lesson-publish-guard';
 import { noPlaceholderWhenPublished, trainingNeedsALesson } from '../../hooks/publish-guards';
 import { searchFields } from '../../fields/search';
+import { dropPrices, firstPrice, renamePrices } from '../../hooks/prices';
+import { pricesField } from '../catalogue';
 
 /** The one place a training's lessons are gated, so the rule reads once. */
 const sampleField: Field = {
@@ -67,7 +69,8 @@ export const Courses: CollectionConfig = {
       noPlaceholderWhenPublished,
       trainingNeedsALesson,
     ],
-    afterChange: [notifyWaitlist],
+    afterChange: [notifyWaitlist, firstPrice, renamePrices],
+    beforeDelete: [dropPrices],
   },
   fields: [
     siteField({ defaultValue: 'akademija' }),
@@ -217,23 +220,7 @@ export const Courses: CollectionConfig = {
                 value,
               })),
             },
-            {
-              name: 'priceNet',
-              type: 'number',
-              min: 0,
-              admin: {
-                condition: (data) => data?.pricing === 'paid',
-                description:
-                  'Jedna neto cena u dinarima, za jedno mesto. PDV se dodaje kao i svuda na sajtu.',
-              },
-              validate: (value: unknown, { siblingData }: { siblingData?: unknown }) => {
-                const data = siblingData as { pricing?: string } | undefined;
-                if (data?.pricing !== 'paid') return true;
-                return typeof value === 'number' && value > 0
-                  ? true
-                  : 'A paid training needs a price above zero, or it cannot be ordered.';
-              },
-            },
+            pricesField,
           ],
         },
         {

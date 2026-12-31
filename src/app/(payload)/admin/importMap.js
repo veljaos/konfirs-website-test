@@ -1,8 +1,8 @@
+import { EnglishState as EnglishState_778d4219db17ab686febb5ef0d3bea30 } from '@/payload/components/english-state'
+import { TextRow as TextRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { PricesHere as PricesHere_b446ec97d88528b67cdbe371e9c946e8 } from '@/payload/components/prices-here'
 import { PlaceholderCell as PlaceholderCell_788d299126aafc96538e32a62633b66e } from '@/payload/components/placeholder-cell'
 import { CardRow as CardRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
-import { TextRow as TextRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
-import { PriceRow as PriceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
-import { PlanStateRow as PlanStateRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -28,7 +28,6 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { GooglePreview as GooglePreview_5ddd877c56d2c9200c2741c8869a7459 } from '@/payload/components/google-preview'
 import { SearchHints as SearchHints_7590b6081ad4f5ced9c34a036853deae } from '@/payload/components/search-hints'
-import { EnglishState as EnglishState_778d4219db17ab686febb5ef0d3bea30 } from '@/payload/components/english-state'
 import { UnreadTools as UnreadTools_fbb7ccde2fecc3e4728ada3d89a24d02 } from '@/payload/components/unread-tools'
 import { LinkRow as LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { PostAdvice as PostAdvice_7cca04b8038900a9ea9b0246379fcd39 } from '@/payload/components/post-advice'
@@ -40,6 +39,7 @@ import { CertificateActions as CertificateActions_7cc6d9b8774331f9b9b966f0f49a63
 import { InvoiceActions as InvoiceActions_1ca0d1c2e86d99c5b16211e63089a6ff } from '@/payload/components/invoice-actions'
 import { PaymentActions as PaymentActions_c30ea0bfe57ce88290fd314545e5d242 } from '@/payload/components/payment-actions'
 import { VideoUpload as VideoUpload_f812649ca3cde18d4adaa8ae2276bad4 } from '@/payload/components/video-upload'
+import { ClientByPib as ClientByPib_408cc4f4c5e59f2963c4793416a5091d } from '@/payload/components/client-by-pib'
 import { OrderActions as OrderActions_e023683c615120fc922b918f66efe13e } from '@/payload/components/order-actions'
 import { PathRow as PathRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { SiteRow as SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
@@ -51,6 +51,7 @@ import { WageRow as WageRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/c
 import { RowFilter as RowFilter_c16453baf11ed7d500617da8967680d7 } from '@/payload/components/row-filter'
 import { DeadlineRow as DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { SignersNote as SignersNote_e539f16c14ae6503b09f547756be0032 } from '@/payload/components/signers-note'
+import { PricesLink as PricesLink_f8f37f8ce39dbe88d2bbc7ea80ea2f6f } from '@/payload/views/prices-link'
 import { ReportsLink as ReportsLink_c9629f6b29506047c4b284e2906480b1 } from '@/payload/views/reports-link'
 import { ReviewLink as ReviewLink_4a8b63d15cc1570db791219ec835e92d } from '@/payload/views/review-link'
 import { QueriesLink as QueriesLink_93ec159600e7552a2f3fa42447a2a04d } from '@/payload/views/queries-link'
@@ -63,6 +64,7 @@ import { IndexState as IndexState_e6cc68bbf2dadf278094b92f1477bfc3 } from '@/pay
 import { RateReminder as RateReminder_6a531f2d2425d347a9156b15cff1b6b1 } from '@/payload/components/rate-reminder'
 import { UnreadCount as UnreadCount_2821fcae2e36a9c60877487dfdd30d31 } from '@/payload/components/unread-count'
 import { EnglishCount as EnglishCount_3abe8e88988ebd3aa628f422babf3f98 } from '@/payload/components/english-count'
+import { default as default_8205bdfcdef3c80e3e89833b97d81e98 } from '@/payload/views/prices'
 import { default as default_d8c9a0d6d8eadf86e3c50cad23ee2cf9 } from '@/payload/views/reports'
 import { default as default_929586404e55e32973ace73afc1dca29 } from '@/payload/views/review'
 import { default as default_3df980179663f2faeca81059041ba8a5 } from '@/payload/views/queries'
@@ -75,11 +77,11 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/payload/components/english-state#EnglishState": EnglishState_778d4219db17ab686febb5ef0d3bea30,
+  "@/payload/components/row-label#TextRow": TextRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/prices-here#PricesHere": PricesHere_b446ec97d88528b67cdbe371e9c946e8,
   "@/payload/components/placeholder-cell#PlaceholderCell": PlaceholderCell_788d299126aafc96538e32a62633b66e,
   "@/payload/components/row-label#CardRow": CardRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
-  "@/payload/components/row-label#TextRow": TextRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
-  "@/payload/components/row-label#PriceRow": PriceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
-  "@/payload/components/row-label#PlanStateRow": PlanStateRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -105,7 +107,6 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/payload/components/google-preview#GooglePreview": GooglePreview_5ddd877c56d2c9200c2741c8869a7459,
   "@/payload/components/search-hints#SearchHints": SearchHints_7590b6081ad4f5ced9c34a036853deae,
-  "@/payload/components/english-state#EnglishState": EnglishState_778d4219db17ab686febb5ef0d3bea30,
   "@/payload/components/unread-tools#UnreadTools": UnreadTools_fbb7ccde2fecc3e4728ada3d89a24d02,
   "@/payload/components/row-label#LinkRow": LinkRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/post-advice#PostAdvice": PostAdvice_7cca04b8038900a9ea9b0246379fcd39,
@@ -117,6 +118,7 @@ export const importMap = {
   "@/payload/components/invoice-actions#InvoiceActions": InvoiceActions_1ca0d1c2e86d99c5b16211e63089a6ff,
   "@/payload/components/payment-actions#PaymentActions": PaymentActions_c30ea0bfe57ce88290fd314545e5d242,
   "@/payload/components/video-upload#VideoUpload": VideoUpload_f812649ca3cde18d4adaa8ae2276bad4,
+  "@/payload/components/client-by-pib#ClientByPib": ClientByPib_408cc4f4c5e59f2963c4793416a5091d,
   "@/payload/components/order-actions#OrderActions": OrderActions_e023683c615120fc922b918f66efe13e,
   "@/payload/components/row-label#PathRow": PathRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#SiteRow": SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
@@ -128,6 +130,7 @@ export const importMap = {
   "@/payload/components/row-filter#RowFilter": RowFilter_c16453baf11ed7d500617da8967680d7,
   "@/payload/components/row-label#DeadlineRow": DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/signers-note#SignersNote": SignersNote_e539f16c14ae6503b09f547756be0032,
+  "@/payload/views/prices-link#PricesLink": PricesLink_f8f37f8ce39dbe88d2bbc7ea80ea2f6f,
   "@/payload/views/reports-link#ReportsLink": ReportsLink_c9629f6b29506047c4b284e2906480b1,
   "@/payload/views/review-link#ReviewLink": ReviewLink_4a8b63d15cc1570db791219ec835e92d,
   "@/payload/views/queries-link#QueriesLink": QueriesLink_93ec159600e7552a2f3fa42447a2a04d,
@@ -140,6 +143,7 @@ export const importMap = {
   "@/payload/components/rate-reminder#RateReminder": RateReminder_6a531f2d2425d347a9156b15cff1b6b1,
   "@/payload/components/unread-count#UnreadCount": UnreadCount_2821fcae2e36a9c60877487dfdd30d31,
   "@/payload/components/english-count#EnglishCount": EnglishCount_3abe8e88988ebd3aa628f422babf3f98,
+  "@/payload/views/prices#default": default_8205bdfcdef3c80e3e89833b97d81e98,
   "@/payload/views/reports#default": default_d8c9a0d6d8eadf86e3c50cad23ee2cf9,
   "@/payload/views/review#default": default_929586404e55e32973ace73afc1dca29,
   "@/payload/views/queries#default": default_3df980179663f2faeca81059041ba8a5,

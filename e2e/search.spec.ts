@@ -29,7 +29,7 @@ test('shows ten at most, and the rest when asked', async ({ page }) => {
 });
 
 test('says when it is only near the question, and when there is nothing', async ({ page }) => {
-  await page.goto(search('godišnji odmor'));
+  await page.goto(search('putno osiguranje'));
   await expect(page.getByRole('heading', { name: 'Možda pomaže' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Pošaljite pitanje' })).toBeVisible();
 

@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import type { Payload } from 'payload';
+import { boughtOf } from '@/lib/commerce/bought';
 import { payloadClient } from '@/lib/payload/client';
 import { billingDetails } from '@/lib/commerce/billing';
 import { renderInvoice } from '@/lib/commerce/folio';
-import { refId, relationId } from '@/lib/payload/ids';
+import { refId } from '@/lib/payload/ids';
 import { calendarDay, today } from '@/lib/time/day';
 import { academySettings } from '../settings';
 import {
@@ -80,38 +81,9 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
   // is the company's general account and is the fallback.
   const account = await accountForDay(payload, today());
 
-  const courseId = relationId(order.course);
-  const course = courseId
-    ? ((await payload
-        .findByID({
-          collection: 'courses',
-          id: courseId,
-          locale: 'sr',
-          depth: 0,
-          overrideAccess: true,
-        })
-        .catch(() => null)) as unknown as Row | null)
-    : null;
-
-  // The other thing an order can be: a subscription to a plan. One predračun
-  // series covers both, because a company keeps one series per document type
-  // and not one per product.
-  // `relationId`, not `refId`: an order is a training or a subscription, so
-  // one of the two is always empty and that is not a fault.
-  const planId = relationId(order.plan);
-  const plan = planId
-    ? ((await payload
-        .findByID({
-          collection: 'plans',
-          id: planId,
-          locale: 'sr',
-          depth: 0,
-          overrideAccess: true,
-        })
-        .catch(() => null)) as unknown as Row | null)
-    : null;
-
-  const seats = Math.max(1, Number(order.seats ?? 1));
+  const bought = await boughtOf(payload, order);
+  const { course } = bought;
+  const seats = bought.quantity;
   // The order's amount is written in dinars, the way it is shown and the way
   // a bank statement writes one. Everything inside an invoice is counted in
   // para, so it is converted once, here.
@@ -132,7 +104,7 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
 
   const hours = typeof course?.hours === 'number' ? course.hours : null;
   const startsOn = typeof course?.startsOn === 'string' ? printDay(course.startsOn) : null;
-  const period = plan?.period === 'year' ? 'godišnje' : 'mesečno';
+  const academy = bought.kind !== 'subscription';
   const subtitleParts = course
     ? [
         'Konfirs Akademija',
@@ -140,9 +112,17 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
         `uživo, ${settings.place}`,
         startsOn,
       ].filter(Boolean)
-    : plan
-      ? ['Liro Business Apps', `pretplata, ${period}`]
-      : [];
+    : academy
+      ? ['Konfirs Akademija']
+      : [
+          'Pretplata',
+          bought.period === 'year' ? 'za godinu' : bought.period === 'month' ? 'za mesec' : null,
+          bought.places > 1 ? `do ${String(bought.places)} osoba` : null,
+        ].filter(Boolean);
+  // A price for a whole group is one line, so the number of people is said.
+  if (academy && seats === 1 && Number(order.seats ?? 1) > 1) {
+    subtitleParts.push(`za ${String(order.seats)} osoba`);
+  }
 
   return {
     seller: {
@@ -164,7 +144,7 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
       ].filter(Boolean),
     },
     buyer: { name: String(buyer.name ?? ''), lines: buyerLines },
-    courseTitle: String(course?.title ?? plan?.name ?? 'Usluga'),
+    courseTitle: bought.title,
     courseSubtitle: subtitleParts.join(' · '),
     finalSubtitle: course
       ? [
@@ -181,7 +161,7 @@ async function inputFor(payload: Payload, order: Row): Promise<InvoiceInput | nu
     issueDate: printDay(String(order.createdAt ?? today())),
     validUntil: order.validUntil ? printDay(String(order.validUntil)) : undefined,
     paymentCode: billing.paymentCode ?? '221',
-    footer: `${billing.companyName ?? ''} · Konfirs Akademija · MB: ${billing.mb ?? ''} · PIB: ${billing.pib ?? ''} · ${settings.senderEmail}`,
+    footer: `${billing.companyName ?? ''}${academy ? ' · Konfirs Akademija' : ''} · MB: ${billing.mb ?? ''} · PIB: ${billing.pib ?? ''} · ${settings.senderEmail}`,
     logo: assets.logo,
     columns: assets.columns,
   };
@@ -256,7 +236,7 @@ export async function issueProforma(orderId: number | string): Promise<InvoiceOu
         payeeName: input.seller.name,
         amountPara: amounts.gross,
         paymentCode: input.paymentCode,
-        purpose: `${order.plan ? 'Pretplata' : 'Obuka'} po predracunu ${allocated.number}`,
+        purpose: `${order.kind === 'subscription' ? 'Pretplata' : 'Obuka'} po predracunu ${allocated.number}`,
         reference,
       })
     : null;

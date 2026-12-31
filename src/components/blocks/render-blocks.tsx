@@ -42,7 +42,10 @@ import { ServicePrices } from '@/components/sections/service-prices';
 import { billingDetails } from '@/lib/commerce/billing';
 import { CONTACT_EMAIL } from '@/lib/people';
 import { PostList } from '@/components/sections/post-list';
-import { PriceList, type PlanState, type PriceExtra } from '@/components/sections/price-list';
+import { priceListLabels, ProductPrices } from '@/components/prices/product-prices';
+import { serviceAnchor, serviceGroups } from '@/lib/prices/services';
+import { engineConfigured } from '@/lib/documents/engine';
+import { pricePrinter } from '@/lib/prices/words';
 import { ProcessLine } from '@/components/sections/process-line';
 import { ProductBand } from '@/components/sections/product-band';
 import { Proof } from '@/components/sections/proof';
@@ -387,60 +390,28 @@ async function RenderBlock({
       );
     }
 
-    case 'priceList':
+    case 'priceList': {
+      const product = asDoc(block.product)?.id ?? block.product;
+      if (typeof product !== 'number' && typeof product !== 'string') return null;
       return (
-        <PriceList
+        <ProductPrices
+          product={product}
+          site={site}
+          locale={locale}
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          plans={asArray(block.plans).map((entry, position) => ({
-            key: text(entry.key) || String(idOf(entry.id, position)),
-            name: text(entry.name),
-            price: asText(entry.price),
-            per: asText(entry.per),
-            note: asText(entry.note),
-            features: asTexts(entry.features),
-            cta: link(entry.cta),
-            highlight: entry.highlight === true,
-            description: asText(entry.description),
-            badge: asText(entry.badge),
-          }))}
-          extras={asExtras(block.extras)}
+          detailsHeading={asText(block.detailsHeading)}
+          detailsNote={asText(block.detailsNote)}
           note={asText(block.note)}
           anchor={anchor}
           spacing={spacingOf(block)}
-          labels={{
-            onRequest: t('prices.onRequest'),
-            addOn: t('prices.addOn'),
-            price: t('prices.price'),
-            included: t('prices.included'),
-            available: t('prices.available'),
-            no: t('prices.no'),
-            addOnsOnRequest: t('prices.addOnsOnRequest'),
-          }}
-          configurator={
-            block.configurator === true
-              ? {
-                  enquiryHref: enquiryPath(locale),
-                  labels: {
-                    heading: t('prices.configureHeading'),
-                    plan: t('prices.configurePlan'),
-                    modules: t('prices.configureModules'),
-                    users: t('prices.configureUsers'),
-                    usersHint: t('prices.configureUsersHint'),
-                    summary: t('prices.configureSummary'),
-                    included: t('prices.included'),
-                    added: t('prices.configureAdded'),
-                    unavailable: t('prices.no'),
-                    priceInWriting: t('prices.configureInWriting'),
-                    enquire: t('prices.configureEnquire'),
-                    reset: t('prices.configureReset'),
-                  },
-                }
-              : null
-          }
+          centred={context.centred}
+          configurator={block.configurator === true}
+          resolve={(cta) => resolveDemoCta(cta, labels)}
         />
       );
+    }
 
     case 'reportExample':
       return (
@@ -615,61 +586,66 @@ async function RenderBlock({
     }
 
     case 'servicePrices': {
-      // The rows live in their own collection, so the same block can stand
-      // on three hosts and each shows its own. Sorted in the database by
-      // the group's order and then the row's.
-      const groups = (
-        await listByCollection('servicePriceGroups', { site, locale, limit: 100, sort: 'order' })
-      ).docs as Record<string, unknown>[];
-      const rows = (
-        await listByCollection('servicePrices', { site, locale, limit: 500, sort: 'order' })
-      ).docs as Record<string, unknown>[];
-      const mine = rows.filter(
-        (row) =>
-          row.active !== false && (block.onlyThisSite === false || text(row.site) === String(site)),
+      const groups = await forReader(
+        await serviceGroups(locale, block.onlyThisSite === false ? undefined : site),
+        locale,
       );
-
-      const byGroup = groups
-        .map((group) => ({
-          title: text(group.title),
-          rows: mine
-            .filter((row) => String(asDoc(row.group)?.id ?? row.group) === String(group.id))
-            .map((row, position) => ({
-              id: idOf(row.id, position),
-              name: text(row.name),
-              group: text(group.title),
-              clientPrice: asText(row.clientPrice),
-              regularPrice: asText(row.regularPrice),
-              unit: asText(row.unit),
-              online: row.online === true,
-              explanation: asText(row.explanation),
-            })),
-        }))
-        .filter((group) => group.rows.length > 0);
-
+      const billing = await billingDetails();
+      const print = pricePrinter(t as never, locale, billing.vatRegistered === true);
+      const included = asDoc(block.included);
+      const rules = asDoc(block.rules);
       return (
         <ServicePrices
           eyebrow={asText(block.eyebrow)}
           heading={asText(block.heading)}
           intro={asText(block.intro)}
-          notes={asArray(block.notes)
-            .map((entry) => asText(entry.text) ?? '')
-            .filter((one) => one !== '')}
-          groups={byGroup}
+          notes={asTexts(block.notes)}
+          included={{
+            title: asText(included?.title),
+            lead: asText(included?.lead),
+            items: asTexts(included?.items),
+            after: asText(included?.after),
+          }}
+          groups={groups.map((group) => ({
+            title: group.title,
+            note: group.note,
+            rows: group.rows.map((row) => ({
+              id: row.id,
+              anchor: serviceAnchor(row.slug),
+              name: row.name,
+              unit: row.unit,
+              online: row.online,
+              explanation: row.explanation,
+              price: print.view(row.price),
+            })),
+          }))}
+          rules={{
+            title: asText(rules?.title),
+            items: asArray(rules?.items).map((one) => ({
+              title: text(one.title),
+              text: text(one.text),
+            })),
+          }}
+          // The PDF is drawn in Serbian Latin, like every document here.
+          pdfHref={
+            block.pdf === false || site !== 'www' || !engineConfigured() ? null : '/api/cenovnik'
+          }
           labels={{
+            ...priceListLabels(t),
+            allNet: t('servicePrices.allNet'),
+            allGross: t('servicePrices.allGross'),
             service: t('servicePrices.service'),
             clientPrice: t('servicePrices.clientPrice'),
             regularPrice: t('servicePrices.regularPrice'),
             unit: t('servicePrices.unit'),
             online: t('servicePrices.online'),
-            onRequest: t('servicePrices.onRequest'),
-            notOffered: t('servicePrices.notOffered'),
             more: t('servicePrices.more'),
             explanations: t('servicePrices.explanations'),
             search: t('servicePrices.search'),
             searchPlaceholder: t('servicePrices.searchPlaceholder'),
             all: t('servicePrices.all'),
             empty: t('servicePrices.empty'),
+            pdf: t('servicePrices.pdf'),
           }}
           anchor={anchor}
           spacing={spacingOf(block)}
@@ -1296,33 +1272,6 @@ function asTexts(value: unknown): string[] {
 
 function asColumns(value: unknown): '2' | '3' | '4' {
   return value === '2' || value === '4' ? value : '3';
-}
-
-/** The extras group of a price list, or null when an editor left it empty. */
-function asExtras(value: unknown): {
-  heading?: string | null;
-  items: PriceExtra[];
-  note?: string | null;
-} | null {
-  const group = asDoc(value);
-  if (!group) return null;
-  const items = asArray(group.items).map((entry, position) => ({
-    key: text(entry.key) || String(idOf(entry.id, position)),
-    label: text(entry.label),
-    description: asText(entry.description),
-    price: asText(entry.price),
-    availability: asArray(entry.availability).map((row) => ({
-      plan: text(row.plan),
-      state: asPlanState(row.state),
-    })),
-  }));
-  if (!items.length) return null;
-  return { heading: asText(group.heading), items, note: asText(group.note) };
-}
-
-/** What an add-on is in one package. Anything unknown reads as not offered. */
-function asPlanState(value: unknown): PlanState {
-  return value === 'included' || value === 'available' ? value : 'no';
 }
 
 function asTopics(value: unknown): { topic: string }[] {

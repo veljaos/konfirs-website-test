@@ -8,7 +8,7 @@ const FIELDS: FieldLike[] = [
   { type: 'text', name: 'title', label: 'Naslov', localized: true },
   { type: 'text', name: 'slug', localized: true },
   { type: 'text', name: 'placeholderNote' },
-  { type: 'number', name: 'priceNet' },
+  { type: 'number', name: 'amount' },
   { type: 'number', name: 'order' },
   {
     type: 'tabs',
@@ -45,7 +45,7 @@ const page = () => ({
   title: 'Osnivanje',
   slug: 'osnivanje',
   placeholderNote: '[PLACEHOLDER] seed',
-  priceNet: 18000,
+  amount: 18000,
   order: 3,
   seo: { description: '' },
   blocks: [
@@ -87,7 +87,7 @@ describe('which fields go out', () => {
   it('is every text a visitor reads, and no address, key or order', () => {
     expect(paths).toEqual([
       'title',
-      'priceNet',
+      'amount',
       'seo.description',
       'blocks[0:faq].heading',
       'blocks[0:faq].items[0].question',
@@ -99,7 +99,7 @@ describe('which fields go out', () => {
 
   it('marks a price, an amount in a sentence, and what is still unread', () => {
     const by = (path: string) => leaves.find((leaf) => leaf.path === path)!;
-    expect(by('priceNet')).toMatchObject({ price: true, kind: 'number', localized: false });
+    expect(by('amount')).toMatchObject({ price: true, kind: 'number', localized: false });
     expect(by('blocks[0:faq].items[0].answer').price).toBe(true);
     expect(by('blocks[0:faq].items[1].answer')).toMatchObject({ placeholder: true, price: false });
     expect(by('blocks[0:faq].heading').localized).toBe(true);
@@ -184,14 +184,12 @@ describe('putting the new text back', () => {
 
   it('writes a number as a number, and refuses what is not one', () => {
     const doc = page();
-    const done = fill('pages', FIELDS, doc, [wish('priceNet', '18000', '19.500')]);
+    const done = fill('pages', FIELDS, doc, [wish('amount', '18000', '19.500')]);
     expect(done[0]!.state).toBe('ready');
-    expect(doc.priceNet).toBe(19500);
+    expect(doc.amount).toBe(19500);
     // The same file a second time: 19.500 and 19500 are one number.
-    expect(fill('pages', FIELDS, doc, [wish('priceNet', '18000', '19.500')])[0]!.state).toBe(
-      'same',
-    );
-    const [bad] = fill('pages', FIELDS, page(), [wish('priceNet', '18000', 'po dogovoru')]);
+    expect(fill('pages', FIELDS, doc, [wish('amount', '18000', '19.500')])[0]!.state).toBe('same');
+    const [bad] = fill('pages', FIELDS, page(), [wish('amount', '18000', 'po dogovoru')]);
     expect(bad).toMatchObject({ state: 'refused', notes: ['„po dogovoru” nije broj'] });
   });
 });

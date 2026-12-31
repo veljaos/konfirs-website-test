@@ -3,6 +3,7 @@ import config from '@payload-config';
 import { importWishes, type Outcome } from '../src/lib/content-sheet/apply';
 import roundEleven from './migrate/round-eleven-copy.json';
 import roundTwelve from './migrate/round-twelve-copy.json';
+import roundThirteen from './migrate/round-thirteen-copy.json';
 import { unchanged } from '../src/lib/content-sheet/rich-text';
 import { readMark, readWorkbook, tidy } from '../src/lib/content-sheet/workbook';
 
@@ -30,8 +31,15 @@ const outcomes = await importWishes(payload, wishes, {
     texts: [
       ...roundEleven.map((one) => ({ round: 11, ...one })),
       ...roundTwelve.map((one) => ({ round: 12, ...one })),
+      ...roundThirteen.map((one) => ({ round: 13, ...one })),
     ],
     places: [
+      // Prices moved out of the pages, the trainings and the services into the
+      // catalogue, and are on the tab "Cene" as rows of their own.
+      { round: 13, collection: 'pages', locale: null, path: /:priceList\]\.(plans|extras|note)/ },
+      { round: 13, collection: 'courses', locale: null, path: /^priceNet$/ },
+      { round: 13, collection: 'servicePrices', locale: null, path: /^(client|regular)Price$/ },
+      { round: 13, collection: 'plans', locale: null, path: /^price$/ },
       // The price of a service and two copies of a membership number are gone.
       { round: 11, collection: 'services', locale: null, path: /^pricing\b/ },
       { round: 11, collection: 'academy', locale: null, path: /^membershipNumber$/ },

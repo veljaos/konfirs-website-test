@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { BasePayload, PayloadRequest } from 'payload';
 import { payloadClient } from '@/lib/payload/client';
+import { coursesOfOrder } from '@/lib/commerce/bought';
 import { refId } from '@/lib/payload/ids';
 import { calendarDay } from '@/lib/time/day';
 import { cohortHasRoom } from './seats';
@@ -307,26 +308,24 @@ export async function createSeats(
       req,
     })) as unknown as Record<string, unknown>);
 
-  if (order.kind !== 'course' || order.seatsCreated === true) return { created: 0 };
-  if (order.status !== 'paid') return { created: 0 };
+  if (order.seatsCreated === true || order.status !== 'paid') return { created: 0 };
+  const courses = coursesOfOrder(order);
+  if (!courses.length) return { created: 0 };
 
-  const courseId = refId(order.course);
   const buyerId = refId(order.user);
   const seats = Math.max(1, Number(order.seats ?? 1));
+  const first = new Map<number, string | number>();
 
-  for (let index = 0; index < seats; index += 1) {
-    await payload.create({
-      collection: 'courseSeats',
-      data: {
-        course: courseId,
-        order: orderId,
-        buyer: buyerId,
-        status: 'free',
-        token: seatToken(),
-      } as never,
-      overrideAccess: true,
-      req,
-    });
+  for (const course of courses) {
+    for (let index = 0; index < seats; index += 1) {
+      const seat = (await payload.create({
+        collection: 'courseSeats',
+        data: { course, order: orderId, buyer: buyerId, status: 'free' } as never,
+        overrideAccess: true,
+        req,
+      })) as unknown as { id: string | number };
+      if (!first.has(course)) first.set(course, seat.id);
+    }
   }
 
   await payload.update({
@@ -339,49 +338,39 @@ export async function createSeats(
 
   // The buyer takes the first seat. Somebody who bought one place for
   // themselves should not have to invite themselves to it.
-  const mine = await payload.find({
-    collection: 'courseSeats',
-    where: { and: [{ order: { equals: orderId } }, { status: { equals: 'free' } }] },
-    limit: 1,
+  const buyer = (await payload.findByID({
+    collection: 'users',
+    id: buyerId,
     depth: 0,
     overrideAccess: true,
     req,
-  });
-  const first = mine.docs[0] as { id: string | number } | undefined;
-  if (first) {
-    const buyer = (await payload.findByID({
-      collection: 'users',
-      id: buyerId,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })) as unknown as { email?: string };
+  })) as unknown as { email?: string };
+  for (const [courseId, seatId] of first) {
     const enrolled = await enrol({
       userId: buyerId,
       courseId,
       source: 'seat',
       orderId,
-      seatId: first.id,
+      seatId,
       req,
     });
-    if (enrolled.ok) {
-      await payload.update({
-        collection: 'courseSeats',
-        id: first.id,
-        data: {
-          status: 'accepted',
-          user: buyerId,
-          email: buyer.email ?? null,
-          acceptedAt: new Date().toISOString(),
-          token: null,
-        } as never,
-        overrideAccess: true,
-        req,
-      });
-    }
+    if (!enrolled.ok) continue;
+    await payload.update({
+      collection: 'courseSeats',
+      id: seatId,
+      data: {
+        status: 'accepted',
+        user: buyerId,
+        email: buyer.email ?? null,
+        acceptedAt: new Date().toISOString(),
+        token: null,
+      } as never,
+      overrideAccess: true,
+      req,
+    });
   }
 
-  return { created: seats };
+  return { created: seats * courses.length };
 }
 
 /** The day a document is dated: the day it is issued, in Serbia. */

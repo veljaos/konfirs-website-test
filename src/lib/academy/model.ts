@@ -49,7 +49,7 @@ export const LESSON_ORDERS = ['free', 'sequential'] as const;
 export type LessonOrder = (typeof LESSON_ORDERS)[number];
 
 /** How somebody came to be enrolled. */
-export const ENROLMENT_SOURCES = ['free', 'order', 'seat', 'manual'] as const;
+export const ENROLMENT_SOURCES = ['free', 'order', 'seat', 'manual', 'subscription'] as const;
 export type EnrolmentSource = (typeof ENROLMENT_SOURCES)[number];
 
 export const QUESTION_TYPES = ['single', 'multiple', 'number', 'text'] as const;

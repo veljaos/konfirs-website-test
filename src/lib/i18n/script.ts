@@ -135,6 +135,11 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'profiles',
   'recurrence',
   'network',
+  // The catalogue: what a price is, what a bundle holds, where a button goes.
+  'ctaHref',
+  'basis',
+  'clientKind',
+  'opens',
 ]);
 
 /**

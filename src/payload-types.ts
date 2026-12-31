@@ -20,13 +20,20 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    products: Product;
+    plans: Plan;
+    modules: Module;
+    bundles: Bundle;
+    limits: Limit;
+    addOns: AddOn;
+    servicePriceGroups: ServicePriceGroup;
+    servicePrices: ServicePrice;
+    prices: Price;
     pages: Page;
     posts: Post;
     categories: Category;
     series: Series;
     programs: Program;
-    servicePriceGroups: ServicePriceGroup;
-    servicePrices: ServicePrice;
     releases: Release;
     programFiles: ProgramFile;
     programWaitlist: ProgramWaitlist;
@@ -67,8 +74,8 @@ export interface Config {
     authors: Author;
     leads: Lead;
     privateUploads: PrivateUpload;
-    plans: Plan;
     subscriptions: Subscription;
+    planSeats: PlanSeat;
     orders: Order;
     newsletters: Newsletter;
     userEvents: UserEvent;
@@ -91,13 +98,20 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    plans: PlansSelect<false> | PlansSelect<true>;
+    modules: ModulesSelect<false> | ModulesSelect<true>;
+    bundles: BundlesSelect<false> | BundlesSelect<true>;
+    limits: LimitsSelect<false> | LimitsSelect<true>;
+    addOns: AddOnsSelect<false> | AddOnsSelect<true>;
+    servicePriceGroups: ServicePriceGroupsSelect<false> | ServicePriceGroupsSelect<true>;
+    servicePrices: ServicePricesSelect<false> | ServicePricesSelect<true>;
+    prices: PricesSelect<false> | PricesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     series: SeriesSelect<false> | SeriesSelect<true>;
     programs: ProgramsSelect<false> | ProgramsSelect<true>;
-    servicePriceGroups: ServicePriceGroupsSelect<false> | ServicePriceGroupsSelect<true>;
-    servicePrices: ServicePricesSelect<false> | ServicePricesSelect<true>;
     releases: ReleasesSelect<false> | ReleasesSelect<true>;
     programFiles: ProgramFilesSelect<false> | ProgramFilesSelect<true>;
     programWaitlist: ProgramWaitlistSelect<false> | ProgramWaitlistSelect<true>;
@@ -138,8 +152,8 @@ export interface Config {
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     privateUploads: PrivateUploadsSelect<false> | PrivateUploadsSelect<true>;
-    plans: PlansSelect<false> | PlansSelect<true>;
     subscriptions: SubscriptionsSelect<false> | SubscriptionsSelect<true>;
+    planSeats: PlanSeatsSelect<false> | PlanSeatsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     userEvents: UserEventsSelect<false> | UserEventsSelect<true>;
@@ -229,6 +243,3146 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Šta se prodaje. Paketi, moduli, ograničenja i dodaci pripadaju proizvodu, a cene su na strani „Cene”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: number;
+  _order?: string | null;
+  name: string;
+  /**
+   * Kratka oznaka po kojoj strane traže proizvod. Ne menjajte je kasnije.
+   */
+  slug: string;
+  description?: string | null;
+  state: 'shown' | 'announced' | 'hidden';
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plans".
+ */
+export interface Plan {
+  id: number;
+  _order?: string | null;
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  product: number | Product;
+  state: 'shown' | 'announced' | 'hidden';
+  description?: string | null;
+  features?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Samo istaknut paket ima puno dugme i oznaku.
+   */
+  mostChosen?: boolean | null;
+  /**
+   * Na primer „Najčešći izbor”.
+   */
+  badge?: string | null;
+  /**
+   * Koliko ljudi koristi jednu pretplatu. Onaj ko plati je prvi, a ostale poziva imejlom.
+   */
+  places?: number | null;
+  /**
+   * Prazno: plaćanje ne otvara ništa na sajtu samo od sebe.
+   */
+  opens?: ('knowledge' | 'documents' | 'trainings')[] | null;
+  /**
+   * Prazno znači sve obuke koje se plaćaju.
+   */
+  trainings?: (number | Course)[] | null;
+  /**
+   * Prazno: „Poručite” kada paket ima cenu, a „Pošaljite upit” dok je nema.
+   */
+  ctaLabel?: string | null;
+  /**
+   * Prazno: na poručivanje, odnosno na upit.
+   */
+  ctaHref?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Obuke, seminari i kursevi. Jedan red je jedna stvar na koju polaznik može da se prijavi.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses".
+ */
+export interface Course {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Primer iz početnog punjenja. Na sajtu nosi oznaku „primer” da ga niko ne pomeša sa pravom obukom.
+   */
+  sample?: boolean | null;
+  title: string;
+  /**
+   * Reč koju polaznik čita na kartici.
+   */
+  kind: 'obuka' | 'seminar' | 'kurs';
+  audience: 'owners' | 'accountants' | 'everyone';
+  /**
+   * Dve ili tri rečenice. To je tekst na kartici i uvod strane.
+   */
+  summary: string;
+  /**
+   * Za koga je, njihovim rečima.
+   */
+  forWhom?: string | null;
+  /**
+   * Po jedan red. Napisano kao nešto što polaznik posle ume da uradi.
+   */
+  outcomes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Duži opis, ako sažetak nije dovoljan.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  cover?: (number | null) | Media;
+  /**
+   * Nije obavezno. Kratak snimak iz video biblioteke koji se otvara na strani obuke.
+   */
+  trailerVideoId?: string | null;
+  /**
+   * Ko potpisuje. Danas Veljko na svakoj obuci.
+   */
+  author?: (number | null) | Author;
+  /**
+   * Ko drži obuku. Stoji ispod naslova na strani obuke i na kartici u katalogu.
+   */
+  instructor?: (number | null) | Instructor;
+  /**
+   * Štampa se na sertifikatu kao ono što je obuka obuhvatila.
+   */
+  topics?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  format: 'self-paced' | 'cohort';
+  /**
+   * Dan kada grupa počinje. Dan po srpskom vremenu, a ne trenutak.
+   */
+  startsOn?: string | null;
+  endsOn?: string | null;
+  /**
+   * Prazno znači bez ograničenja. Prijave staju kada se mesta popune.
+   */
+  seatLimit?: number | null;
+  /**
+   * Koliko traje u časovima. Štampa se na dokumentu i stoji na strani.
+   */
+  hours?: number | null;
+  pricing: 'free' | 'paid';
+  lessonOrder: 'free' | 'sequential';
+  completion: {
+    rule: 'lessons' | 'test' | 'attendance' | 'combination';
+    /**
+     * Procenat na završnom testu.
+     */
+    minScore?: number | null;
+    needsLessons?: boolean | null;
+    needsTest?: boolean | null;
+    needsAttendance?: boolean | null;
+  };
+  /**
+   * Završni test koji se ocenjuje. Nivo nadzora se bira na samom testu.
+   */
+  finalTest?: (number | null) | Test;
+  /**
+   * Slika za Open Badge: kvadratna, najmanje 600 × 600 piksela, PNG. Prazno, bedž nosi kvadratni isečak rozete sa sertifikata.
+   */
+  badgeImage?: (number | null) | Media;
+  /**
+   * Uključeno, obuka sme da se objavi i bez ijedne lekcije: strana onda nosi „Javite mi kada počne” umesto prijave. Isključite je kada objavite prvu lekciju.
+   */
+  comingSoon?: boolean | null;
+  /**
+   * Šta polaznik dobija kada završi. Sertifikat čeka u redu za potpis i izdaje se kada ga potpišete. Potvrda se ne izdaje automatski: polaznik je traži sa strane „Moje obuke” kada mu zatreba.
+   */
+  documentKind: 'none' | 'sertifikat';
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Šta je na slici, za čitaoca koji je ne vidi.
+   */
+  alt: string;
+  credit?: string | null;
+  /**
+   * Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na ćirilici. Prazno znači da se prikazuje ova slika.
+   */
+  cyrillicVersion?: (number | null) | Media;
+  /**
+   * Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na engleskom. Prazno znači da se prikazuje ova slika.
+   */
+  englishVersion?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    wide?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    avifCard?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    avifWide?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors".
+ */
+export interface Author {
+  id: number;
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Čime se bavi. „Vlasnik i ovlašćeni računovođa”.
+   */
+  title?: string | null;
+  /**
+   * Zvanje kojim ova osoba potpisuje odgovor, kada nije isto kao ono iznad. Stručan tekst potpisuje ovlašćeni računovođa, a odgovor na poslovno pitanje konsultant. Ispod odgovora se ne štampa ništa iz licenci.
+   */
+  answerTitle?: string | null;
+  licenses?:
+    | {
+        name: string;
+        number?: string | null;
+        issuer?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Jedna ili dve rečenice koje bi čovek stvarno izgovorio.
+   */
+  bio?: string | null;
+  photo?: (number | null) | Media;
+  linkedin?: string | null;
+  /**
+   * Nikada se ne prikazuje na sajtu.
+   */
+  email?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "instructors".
+ */
+export interface Instructor {
+  id: number;
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Čime se bavi. „Ovlašćeni računovođa”.
+   */
+  title?: string | null;
+  /**
+   * Dve rečenice, ne više: stoji ispod naslova obuke. Dok je u njoj [PLACEHOLDER], posetilac je ne vidi.
+   */
+  bio?: string | null;
+  /**
+   * Nije obavezno i podrazumevano je prazno. Fotografija ide na sajt samo ako je Vi postavite.
+   */
+  photo?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tests".
+ */
+export interface Test {
+  id: number;
+  title: string;
+  course?: (number | null) | Course;
+  /**
+   * Šta test obuhvata i kako radi. Stoji pre početka.
+   */
+  intro?: string | null;
+  proctoring: '0' | '1' | '2';
+  /**
+   * Procenat potreban za prolaz.
+   */
+  passMark: number;
+  /**
+   * Prazno ili nula znači bez ograničenja.
+   */
+  timeLimitMinutes?: number | null;
+  attemptsAllowed: number;
+  /**
+   * Koliko pitanja izvlači svaki pokušaj. Prazno izvlači sva.
+   */
+  drawCount?: number | null;
+  /**
+   * Prikažite tačne odgovore kada se pokušaj oceni.
+   */
+  showAnswers?: boolean | null;
+  /**
+   * Jedno pitanje po ekranu, bez vraćanja nazad.
+   */
+  oneAtATime?: boolean | null;
+  /**
+   * Pročitajte ga u SEB Configuration Tool, pod Exam. Ostavite prazno da bi se proveravao samo Config Key.
+   */
+  browserExamKeys?:
+    | {
+        /**
+         * Windows, macOS, iPad.
+         */
+        platform?: string | null;
+        key: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Traži se pre nego što SEB pristane da se zatvori. U objavljenoj konfiguraciji stoji kao otisak.
+   */
+  quitPassword?: string | null;
+  questions: {
+    type: 'single' | 'multiple' | 'number' | 'text';
+    prompt: string;
+    points: number;
+    options?:
+      | {
+          text: string;
+          correct?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    answerNumber?: number | null;
+    /**
+     * Plus ili minus. Nula znači tačno.
+     */
+    tolerance?: number | null;
+    /**
+     * Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.
+     */
+    accepted?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Prikazuje se uz tačan odgovor, ako test prikazuje odgovore.
+     */
+    explanation?: string | null;
+    id?: string | null;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  title: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Tri rečenice. Suština teksta, za onoga ko žuri.
+   */
+  tldr?: string | null;
+  excerpt?: string | null;
+  cover?: (number | null) | Media;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  author: number | Author;
+  /**
+   * Prikazuje se kao „Pregledao”. Nije obavezno.
+   */
+  reviewer?: (number | null) | Author;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  /**
+   * Stoji na traci. „Važi za 2027.” Prazno, izvodi se iz datuma.
+   */
+  validityNote?: string | null;
+  category?: (number | null) | Category;
+  series?: (number | null) | Series;
+  seriesOrder?: number | null;
+  tags?:
+    | {
+        tag: string;
+        id?: string | null;
+      }[]
+    | null;
+  relatedPosts?: (number | Post)[] | null;
+  crossSiteLinks?:
+    | {
+        site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+        url: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Odgovor se potpisuje autorovim zvanjem za odgovore i bez brojeva licenci. Petak pitanja, Jedno pitanje i Intelligence arhiva su odgovori.
+   */
+  signedAs?: ('expert' | 'answer') | null;
+  /**
+   * Koja radnja zatvara tekst.
+   */
+  cta?:
+    | ('intake' | 'books-review' | 'one-question' | 'preduzetnik' | 'liro' | 'trial-report' | 'newsletter' | 'none')
+    | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Prazno, upisuje se kada tekst objavite. Datum u budućnosti drži objavljen tekst van spiskova, mape sajta i prijemnika vesti do tog dana.
+   */
+  publishedAt?: string | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  description?: string | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "series".
+ */
+export interface Series {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  description?: string | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "knowledgeBase".
+ */
+export interface KnowledgeBase {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  title: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Odakle potiče. „Mišljenje Ministarstva finansija br. 011-00-123/2027-04”.
+   */
+  source: string;
+  date: string;
+  /**
+   * Javno. Kaže o čemu je mišljenje i koga dodiruje, bez odgovora.
+   */
+  summary: string;
+  /**
+   * Za pretplatnike. Tekst, kako se primenjuje i šta menja u praksi.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  access: 'public' | 'email' | 'subscription';
+  validFrom?: string | null;
+  validUntil?: string | null;
+  topics?:
+    | {
+        topic: string;
+        id?: string | null;
+      }[]
+    | null;
+  file?: (number | null) | Document;
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  title: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  description: string;
+  /**
+   * Dve do tri reči koje stoje krupno na kartici. Prazno, stoji naziv dokumenta.
+   */
+  sample?: string | null;
+  /**
+   * Jedna rečenica, na spisku dokumenata: kada se ovaj dokument koristi.
+   */
+  answers?: string | null;
+  /**
+   * Stoji u redu „Popularno” na vrhu spiska.
+   */
+  popular?: boolean | null;
+  /**
+   * Grupiše dokumente na spisku. „Obrasci”, „Ugovori”, „Odluke”.
+   */
+  category?: string | null;
+  access: 'public' | 'email' | 'subscription';
+  validFrom?: string | null;
+  validUntil?: string | null;
+  tags?:
+    | {
+        tag: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Oznaka vrste u pogonu za dokumente, na primer act.decision ili contract.standard. Prepisuje se iz kataloga (pnpm folio:types): oznaku koju pogon ne poznaje odbija kada se dokument crta.
+   */
+  engineType?: string | null;
+  /**
+   * Akt, odluka i dopis nose i jedno i drugo, i tada se posetiocu dodaju pitanja za zaglavlje: naziv njegove firme, sedište, matični broj, PIB, broj i datum. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.
+   */
+  engineLetterhead?: boolean | null;
+  /**
+   * Za ugovor: posetilac upisuje istu firmu, broj i datum, a u tekst idu kao {{zaglavlje_naziv}}, {{zaglavlje_sediste}}, {{zaglavlje_mb}}, {{zaglavlje_pib}}, {{dokument_broj}} i {{dokument_datum}}.
+   */
+  engineCompany?: boolean | null;
+  /**
+   * Svako postaje polje na strani. U telu dokumenta se poziva kao {{name}}.
+   */
+  engineFields?:
+    | {
+        /**
+         * Slova, cifre i crtice. To je ono što {{name}} pogađa.
+         */
+        name: string;
+        label: string;
+        kind: 'text' | 'textarea' | 'date' | 'year' | 'number' | 'amount' | 'select';
+        /**
+         * Jedan u redu. Izabrani odgovor ide u dokument ovako kako piše.
+         */
+        options?: string | null;
+        required?: boolean | null;
+        hint?: string | null;
+        /**
+         * Polja sa istom grupom stoje zajedno, pod tim naslovom.
+         */
+        group?: string | null;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad, a deo u duplim uglastim zagradama, na primer [[, PIB: {{pib}}]], štampa se samo ako je na polje u njemu odgovoreno.
+   */
+  engineBody?:
+    | {
+        kind:
+          | 'preamble'
+          | 'title'
+          | 'number'
+          | 'article'
+          | 'subsection'
+          | 'text'
+          | 'point'
+          | 'numbered-sub'
+          | 'dash'
+          | 'plain'
+          | 'table'
+          | 'signature'
+          | 'signature-row'
+          | 'page';
+        /**
+         * Tabela: jedan red teksta je jedan red tabele, a | je granica ćelije. Prvi red su nazivi kolona, uz širinu u milimetrima, i minus za poravnanje desno: „Iznos :-40”. Red koji počinje sa = je zbir. Potpisi jedan pored drugog: po jedan red za svakoga, „POSLODAVAC | Naziv firme | Ime”.
+         */
+        text?: string | null;
+        /**
+         * Za blok sa potpisom: ko potpisuje, na primer Direktor.
+         */
+        role?: string | null;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Šta liči na grešku dok se obrazac popunjava. Upozorenje stoji uz polje i nikoga ne zaustavlja: dokument može da se napravi i tako.
+   */
+  engineChecks?:
+    | {
+        /**
+         * Naziv polja iz spiska iznad.
+         */
+        field: string;
+        kind: 'before' | 'after' | 'less' | 'more' | 'workdays';
+        /**
+         * Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije. Za radne dane dva polja sa datumom: „prvi_dan..poslednji_dan”.
+         */
+        against: string;
+        message: string;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Broji se iz preuzimanja, ne upisuje se rukom.
+   */
+  downloadCount?: number | null;
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "caseStudies".
+ */
+export interface CaseStudy {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  title: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Pravo ime, uz dozvolu. U suprotnom delatnost i veličina.
+   */
+  company?: string | null;
+  industry?: string | null;
+  problem: string;
+  whatWeDid: string;
+  metrics?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "glossary".
+ */
+export interface Glossary {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  term: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Jedna rečenica, bez stručnih reči u njoj. To je ono što se vidi u oblačiću.
+   */
+  oneLiner: string;
+  /**
+   * Dve do četiri rečenice, običnim rečima, za vlasnika firme a ne za računovođu. Ovo je ono što se čita odmah ispod naslova. Duži tekst ide u „Dodatni tekst” ispod.
+   */
+  definition: string;
+  /**
+   * Svaki drugi naziv pod kojim se pojam traži: narodni naziv, skraćenica, šifra obrasca, i česta pogrešna pisanja. Ulazi u ključne reči, pa se pojam nalazi i kada se ukuca ovako.
+   */
+  alsoCalled?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Obrasci, izveštaji i rokovi u kojima se pojam sreće. Ako postoji strana koja to objašnjava, dodajte i vezu.
+   */
+  appearsIn?:
+    | {
+        what: string;
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Štiklirajte ako uz pojam ide rok. Na dnu pojma se tada pojavljuje veza ka Kalendaru rokova.
+   */
+  hasDeadline?: boolean | null;
+  relatedTerms?: (number | Glossary)[] | null;
+  /**
+   * Kalkulator koji radi ono što pojam objašnjava. Stoji na dnu pojma, kao veza.
+   */
+  calculators?: (number | Calculator)[] | null;
+  /**
+   * Tekstovi koji pojam razrađuju. Stoje na dnu pojma, kao veze.
+   */
+  posts?: (number | Post)[] | null;
+  /**
+   * Popunite samo ako pojam zavisi od pravila koje se menja. Dan, ne trenutak: čita se kao kalendarski dan po vremenu u Srbiji.
+   */
+  validFrom?: string | null;
+  /**
+   * Propis na kome pojam stoji. Ako tačan član nije poznat, napišite ga uopšteno: „u skladu sa zakonom kojim se uređuje računovodstvo”.
+   */
+  legalBasis?: string | null;
+  /**
+   * Sve preko definicije: primeri, izuzeci, duže objašnjenje.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calculators".
+ */
+export interface Calculator {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Bira deo koda koji ga računa. Nova vrsta je jedan fajl i jedan red ovde.
+   */
+  kind:
+    | 'neto-bruto'
+    | 'pausalni-porez'
+    | 'troskovi-prve-godine'
+    | 'pdv-prag'
+    | 'isplati-li-se'
+    | 'kursna-lista'
+    | 'test-samostalnosti'
+    | 'zatezna-kamata'
+    | 'otpremnina';
+  description: string;
+  /**
+   * Dve do tri reči koje stoje krupno na kartici: „Bruto → neto”, „PDV prag”. Prazno, stoji naziv.
+   */
+  sample?: string | null;
+  /**
+   * Jedna rečenica, na spisku kalkulatora: pitanje na koje ovaj kalkulator odgovara.
+   */
+  answers?: string | null;
+  /**
+   * Kratko, dve do četiri stavke. Stoji na kartici, da se vidi šta treba pripremiti.
+   */
+  inputs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Stoji u redu „Popularno” na vrhu spiska.
+   */
+  popular?: boolean | null;
+  /**
+   * Šta rezultat uzima zdravo za gotovo. Stoji ispod rezultata.
+   */
+  assumptions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Do četiri iznosa koja se nude kao dugmad iznad polja, da posetilac ne kuca ništa. Prazno, dugmad nema.
+   */
+  quickAmounts?:
+    | {
+        amount: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Spisak kriterijuma koje čitalac štiklira, redom iz propisa. Tekst je Vaš: menja se ovde, bez izmene koda.
+   */
+  criteria?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Koliko ispunjenih kriterijuma znači da test nije prošao. Po važećem zakonu pet od devet.
+   */
+  failThreshold?: number | null;
+  /**
+   * Vrednosti samo za ovaj kalkulator, po godinama. Prazno, uzimaju se zajedničke vrednosti.
+   */
+  parametersByYear?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "code-lists".
+ */
+export interface CodeList {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Jedna ili dve rečenice: čemu spisak služi i kada se koristi.
+   */
+  intro?: string | null;
+  /**
+   * Ko ga objavljuje, na primer Narodna banka Srbije, Poreska uprava, RGZ.
+   */
+  authority?: string | null;
+  /**
+   * Strana kod organa sa koje je preuzet.
+   */
+  authorityUrl?: string | null;
+  /**
+   * Dan od kog ova verzija važi.
+   */
+  validFrom?: string | null;
+  /**
+   * Nalepite spisak. Prvi red su nazivi kolona. Između kolona tabulator, tačka i zarez, zarez ili uspravna crta, kako ste već nalepili. Red koji počinje sa # je napomena, a ne stavka.
+   */
+  data: string;
+  /**
+   * Sve što čitalac mora da zna pre nego što ga upotrebi.
+   */
+  note?: string | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Jedna lekcija. Piše se blokovima, a pregleda onako kako je vidi polaznik.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessons".
+ */
+export interface Lesson {
+  id: number;
+  _order?: string | null;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  title: string;
+  course: number | Course;
+  /**
+   * Pod koju celinu spada. Prazno je stavlja ispred prve celine.
+   */
+  module?: (number | null) | CourseModule;
+  /**
+   * Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.
+   */
+  order?: number | null;
+  summary?: string | null;
+  /**
+   * Otprilike koliko traje. Stoji pored naslova.
+   */
+  durationMinutes?: number | null;
+  /**
+   * Otvorena svima, prijavljenima i neprijavljenima. Dajte je svakoj obuci.
+   */
+  preview?: boolean | null;
+  access: 'public' | 'email' | 'subscription';
+  /**
+   * Sama lekcija. Prvo tekst, slike i animacije, a snimak je jedan blok među njima.
+   */
+  body?:
+    | (
+        | LessonTextBlock
+        | LessonImageBlock
+        | LessonAnimationBlock
+        | LessonNoteBlock
+        | LessonCheckBlock
+        | LessonFlashcardsBlock
+        | LessonFileBlock
+        | LessonEmbedBlock
+        | LessonVideoBlock
+        | LessonLiveSessionBlock
+      )[]
+    | null;
+  /**
+   * Polaznik ovo ne vidi. Vaše beleške o ovoj lekciji.
+   */
+  notes?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courseModules".
+ */
+export interface CourseModule {
+  id: number;
+  _order?: string | null;
+  title: string;
+  course: number | Course;
+  /**
+   * Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.
+   */
+  order?: number | null;
+  summary?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonTextBlock".
+ */
+export interface LessonTextBlock {
+  /**
+   * Naslovi, spiskovi i tabele. Telo lekcije.
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonImageBlock".
+ */
+export interface LessonImageBlock {
+  items: {
+    image: number | Media;
+    /**
+     * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
+     */
+    caption?: string | null;
+    /**
+     * Šta slika prikazuje, za onoga ko je ne vidi.
+     */
+    alt?: string | null;
+    id?: string | null;
+  }[];
+  layout: 'single' | 'grid';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonImage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonAnimationBlock".
+ */
+export interface LessonAnimationBlock {
+  source: 'lottie' | 'rive' | 'video';
+  /**
+   * Sama animacija. Lottie i Rive se puštaju u strani; snimak ide u petlji, bez zvuka i bez dugmadi.
+   */
+  file: number | AcademyFile;
+  /**
+   * Nepokretna slika. Stoji dok se animacija učitava, i umesto nje kada je čitalac tražio od svog uređaja manje pokreta.
+   */
+  poster?: (number | null) | Media;
+  /**
+   * Šta animacija prikazuje. Obavezno: to je jedini tekst koji čitač ekrana dobije.
+   */
+  alt: string;
+  /**
+   * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
+   */
+  caption?: string | null;
+  /**
+   * Isključeno je pušta jednom, uz dugme da se pusti ponovo.
+   */
+  loop?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonAnimation';
+}
+/**
+ * Prilozi i animacije. Dobija ih samo prijavljen polaznik.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academyFiles".
+ */
+export interface AcademyFile {
+  id: number;
+  /**
+   * Šta je to, za Vaš spisak.
+   */
+  title?: string | null;
+  /**
+   * Kojoj obuci pripada. Prazno znači da ga sme koristiti svaka lekcija.
+   */
+  course?: (number | null) | Course;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonNoteBlock".
+ */
+export interface LessonNoteBlock {
+  tone: 'info' | 'warning' | 'example';
+  title?: string | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonNote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCheckBlock".
+ */
+export interface LessonCheckBlock {
+  /**
+   * Pitanje za razmišljanje. Ne ocenjuje se i ništa se ne beleži.
+   */
+  prompt: string;
+  kind: 'single' | 'multiple';
+  options: {
+    text: string;
+    correct?: boolean | null;
+    /**
+     * Prikazuje se čim se izabere ovaj odgovor.
+     */
+    feedback?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonCheck';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonFlashcardsBlock".
+ */
+export interface LessonFlashcardsBlock {
+  title?: string | null;
+  cards: {
+    front: string;
+    back: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonFlashcards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonFileBlock".
+ */
+export interface LessonFileBlock {
+  file: number | AcademyFile;
+  label: string;
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonFile';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonEmbedBlock".
+ */
+export interface LessonEmbedBlock {
+  /**
+   * Only these hosts are allowed: konfirs.com, liro.konfirs.com, akademija.konfirs.com, insights.konfirs.com, intelligence.konfirs.com, docs.google.com, drive.google.com, youtube.com, youtu.be, vimeo.com, player.vimeo.com, codepen.io, observablehq.com, geogebra.org, www.geogebra.org. Anything else is refused on save.
+   */
+  url: string;
+  title: string;
+  /**
+   * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
+   */
+  caption?: string | null;
+  ratio: '16-9' | '4-3' | '1-1';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonEmbed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonVideoBlock".
+ */
+export interface LessonVideoBlock {
+  /**
+   * Snimak iz „Snimci lekcija”. Tu se otprema i tu mu se dodaju titlovi.
+   */
+  video: number | LessonVideo;
+  title?: string | null;
+  chapters?:
+    | {
+        /**
+         * Sekundi od početka.
+         */
+        at: number;
+        title: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Izgovoreni tekst, ispisan. Stoji ispod plejera i po njemu pretraga pronalazi lekciju.
+   */
+  transcript?: string | null;
+  /**
+   * Uključeno, lekcija je završena kada se snimak odgleda do devedeset odsto. Isključeno, polaznik je sam označava kao završenu.
+   */
+  countsForCompletion?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonVideo';
+}
+/**
+ * Prvo upišite naziv i sačuvajte, pa otpremite MP4. Snimak se zatim izabere u lekciji, u bloku Video.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessonVideos".
+ */
+export interface LessonVideo {
+  id: number;
+  /**
+   * Za Vaš spisak. Polaznik vidi naslov iz lekcije.
+   */
+  title: string;
+  state: 'empty' | 'waiting' | 'working' | 'ready' | 'failed';
+  percent?: number | null;
+  problem?: string | null;
+  original?: string | null;
+  durationSeconds?: number | null;
+  dimensions?: string | null;
+  bytes?: number | null;
+  /**
+   * Oznaka istog snimka u Bunny biblioteci. Pušta se odatle.
+   */
+  bunnyId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonLiveSessionBlock".
+ */
+export interface LessonLiveSessionBlock {
+  /**
+   * Sesija o kojoj je lekcija. Na njoj stoji veza za priključenje i spisak prisutnih.
+   */
+  session: number | LiveSession;
+  /**
+   * Šta pripremiti i šta poneti.
+   */
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonLiveSession';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "liveSessions".
+ */
+export interface LiveSession {
+  id: number;
+  title: string;
+  course: number | Course;
+  /**
+   * Trenutak, ne dan: vreme je bitno.
+   */
+  startsAt: string;
+  endsAt?: string | null;
+  /**
+   * Nalepite ga ovde, ili ga pravi Google Calendar kada je ključ za Workspace podešen. Vidi ga samo prijavljen polaznik, i to tek trideset minuta pre početka.
+   */
+  joinLink?: string | null;
+  /**
+   * Događaj u kalendaru, kada je link napravljen preko API-ja.
+   */
+  meetEventId?: string | null;
+  /**
+   * Lekcija u koju je snimak naknadno dodat.
+   */
+  recordingLesson?: (number | null) | Lesson;
+  /**
+   * Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak imejl adresa.
+   */
+  attendance?:
+    | {
+        user: number | User;
+        present?: boolean | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  company?: string | null;
+  /**
+   * Devet cifara. Samo za firmu.
+   */
+  pib?: string | null;
+  /**
+   * Firma kojoj Konfirs vodi poslovne knjige. Otvara posebne cene, Bazu znanja za jednu osobu i dokumente bez ograničenja. Kada se skine, pristup traje još 30 dana i osoba dobija poruku.
+   */
+  konfirsClient?: boolean | null;
+  clientUntil?: string | null;
+  customerType: 'company' | 'individual';
+  locale?: ('sr' | 'en') | null;
+  /**
+   * Pita se pri prijavi. Glagol se slaže sa osobom: „uspešno je završila” ili „uspešno je završio”.
+   */
+  grammaticalGender?: ('f' | 'm') | null;
+  /**
+   * Samo za ime koje se ne preslovljava čisto, na primer strano. Prazno, ćirilična verzija se preslovljava.
+   */
+  nameCyrl?: string | null;
+  /**
+   * Koja jezička verzija se šalje na imejl adresu. Druge dve stoje na strani za proveru.
+   */
+  documentLocale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
+  roles: ('member' | 'editor' | 'admin')[];
+  /**
+   * Za koje sajtove ovaj urednik sme da piše. Prazno znači za sve.
+   */
+  sites?: ('www' | 'liro' | 'intelligence' | 'insights' | 'akademija')[] | null;
+  newsletter?: boolean | null;
+  /**
+   * Upisuje se kada se prijava potvrdi iz poruke.
+   */
+  newsletterConsentAt?: string | null;
+  /**
+   * Potvrđuje prijavu i potpisuje link za odjavu jednim klikom.
+   */
+  newsletterToken?: string | null;
+  /**
+   * Sledeća dva poreska roka iz Kalendara rokova stoje na Pregledu. Isključuje se iz „Moji podaci”.
+   */
+  showDeadlines?: boolean | null;
+  /**
+   * Koji rokovi stoje na Pregledu. Prazno, prikazuju se rokovi koji važe za sve.
+   */
+  deadlineProfile?: ('pausalac' | 'preduzetnik-knjige' | 'doo' | 'employer' | 'vat') | null;
+  /**
+   * Podrazumevano nije štiklirano. Samo dok je uključeno čuvamo istoriju po osobi, a povlačenje pristanka tu istoriju briše.
+   */
+  eventTrackingConsent?: boolean | null;
+  eventTrackingConsentAt?: string | null;
+  totpSecret?: string | null;
+  /**
+   * Nov ključ koji se podešava. Postojeći radi sve dok jedan kod ne dokaže da aplikacija ima ovaj.
+   */
+  totpPendingSecret?: string | null;
+  /**
+   * Prazno znači da nalog nije do kraja podesio drugi faktor.
+   */
+  totpEnrolledAt?: string | null;
+  /**
+   * Poslednji prihvaćen vremenski korak, da se kod ne bi mogao upotrebiti dvaput.
+   */
+  totpLastStep?: number | null;
+  recoveryCodes?:
+    | {
+        hash: string;
+        usedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Zapamćen uređaj trideset dana ne traži kod. Zaposleni ga nikada ne dobijaju.
+   */
+  trustedDevices?:
+    | {
+        label?: string | null;
+        deviceHash: string;
+        trustedAt: string;
+        expiresAt: string;
+        id?: string | null;
+      }[]
+    | null;
+  deletionRequestedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  _verified?: boolean | null;
+  _verificationToken?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries".
+ */
+export interface Industry {
+  id: number;
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Šifra delatnosti. Po njoj upitnik prepoznaje delatnost.
+   */
+  code?: string | null;
+  summary?: string | null;
+  specifics?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  typicalMistakes?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  vatNotes?: string | null;
+  fiscalization?: boolean | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  summary: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  process?:
+    | {
+        title: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  proof?: (number | Testimonial)[] | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  /**
+   * Kom sajtu ovaj zapis pripada.
+   */
+  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  company: string;
+  person: string;
+  role?: string | null;
+  industry?: string | null;
+  quote: string;
+  photo?: (number | null) | Media;
+  logo?: (number | null) | Media;
+  /**
+   * Na sajtu se ne prikazuje ništa dok ovo nije štiklirano, uz pristanak u dosijeu.
+   */
+  consentGiven: boolean;
+  consentAt?: string | null;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Programi koje objavljujemo: Liro Bridge, Liro Folio i ono što dođe posle njih. Strana /programi se pravi od ovoga.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "programs".
+ */
+export interface Program {
+  id: number;
+  /**
+   * „U pripremi”: na sajtu stoji oznaka, bez preuzimanja, verzije i datuma, a posetilac može da ostavi imejl. „Dostupno”: prikazuje se preuzimanje i svima koji su potvrdili imejl odlazi jedna poruka. To se posle ne može povući.
+   */
+  state: 'preparing' | 'available';
+  name: string;
+  slug: string;
+  brand: 'konfirs' | 'liro';
+  /**
+   * Neobavezno. Liro Folio nema znak i piše se kao tekst, i to je u redu: izmišljen znak je gori od nikakvog.
+   */
+  logo?: (number | null) | Media;
+  summary: string;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  screenshots?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  licenceKind: 'open-source' | 'free' | 'commercial';
+  /**
+   * Oznaka licence po SPDX-u, onako kako je zapisana u samom projektu.
+   */
+  spdx?: string | null;
+  sourceUrl?: string | null;
+  requirements?: string | null;
+  docsUrl?: string | null;
+  changelogUrl?: string | null;
+  /**
+   * Manji broj ide napred.
+   */
+  order?: number | null;
+  /**
+   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
+   */
+  keywords?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   */
+  questions?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
+   */
+  related?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'knowledgeBase';
+            value: number | KnowledgeBase;
+          }
+        | {
+            relationTo: 'caseStudies';
+            value: number | CaseStudy;
+          }
+        | {
+            relationTo: 'glossary';
+            value: number | Glossary;
+          }
+        | {
+            relationTo: 'calculators';
+            value: number | Calculator;
+          }
+        | {
+            relationTo: 'documents';
+            value: number | Document;
+          }
+        | {
+            relationTo: 'code-lists';
+            value: number | CodeList;
+          }
+        | {
+            relationTo: 'courses';
+            value: number | Course;
+          }
+        | {
+            relationTo: 'lessons';
+            value: number | Lesson;
+          }
+        | {
+            relationTo: 'industries';
+            value: number | Industry;
+          }
+        | {
+            relationTo: 'services';
+            value: number | Service;
+          }
+        | {
+            relationTo: 'programs';
+            value: number | Program;
+          }
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+      )[]
+    | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -580,84 +3734,16 @@ export interface Page {
             eyebrow?: string | null;
             heading: string;
             intro?: string | null;
-            plans: {
-              /**
-               * Stalna oznaka, za ključ spiska. Nigde se ne prikazuje.
-               */
-              key: string;
-              name: string;
-              /**
-               * Iznos. Ostavite prazno dok cena nije određena: strana tada piše „Na upit”.
-               */
-              price?: string | null;
-              /**
-               * RSD mesečno, po korisniku, i slično.
-               */
-              per?: string | null;
-              note?: string | null;
-              features?:
-                | {
-                    text: string;
-                    id?: string | null;
-                  }[]
-                | null;
-              cta?: {
-                label?: string | null;
-                /**
-                 * Putanja kao /upitnik, ili cela adresa za drugi sajt.
-                 */
-                href?: string | null;
-              };
-              /**
-               * Jedna rečenica ispod naziva: za koga je paket.
-               */
-              description?: string | null;
-              /**
-               * Preporučeni paket. Samo on ima puno dugme i oznaku; tri puna dugmeta jedno pored drugog ne govore ništa.
-               */
-              highlight?: boolean | null;
-              /**
-               * Šta piše na oznaci, na primer „Najčešći izbor”.
-               */
-              badge?: string | null;
-              id?: string | null;
-            }[];
             /**
-             * Ispod paketa stoji mali alat u kome posetilac bira paket, dodatke i broj korisnika i dobija sažetak, pa upit sa tim izborom. Radi sa istim podacima kao tabela iznad.
+             * Paketi, moduli, ograničenja i dodaci ovog proizvoda, sa cenama.
+             */
+            product: number | Product;
+            /**
+             * Ispod paketa stoji mali alat u kome posetilac bira paket, dodatke i količine i dobija sažetak, pa upit sa tim izborom.
              */
             configurator?: boolean | null;
-            extras?: {
-              heading?: string | null;
-              items?:
-                | {
-                    key: string;
-                    label: string;
-                    /**
-                     * Jedna rečenica: šta ovaj dodatak radi.
-                     */
-                    description?: string | null;
-                    /**
-                     * Ostavite prazno dok cena nije određena: tabela tada piše „Na upit”.
-                     */
-                    price?: string | null;
-                    /**
-                     * Oznaka paketa iz spiska iznad, pa šta važi za njega. Paket koji ovde ne stoji čita se kao „nije dostupno”.
-                     */
-                    availability?:
-                      | {
-                          /**
-                           * Oznaka paketa: regular, pro, enterprise.
-                           */
-                          plan: string;
-                          state: 'included' | 'available' | 'no';
-                          id?: string | null;
-                        }[]
-                      | null;
-                    id?: string | null;
-                  }[]
-                | null;
-              note?: string | null;
-            };
+            detailsHeading?: string | null;
+            detailsNote?: string | null;
             note?: string | null;
             spacing?: ('normal' | 'tight' | 'loose') | null;
             /**
@@ -684,6 +3770,37 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            /**
+             * Stoji iznad tabela. Prazan spisak se ne prikazuje.
+             */
+            included?: {
+              title?: string | null;
+              lead?: string | null;
+              items?:
+                | {
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              after?: string | null;
+            };
+            /**
+             * Stoji ispod tabela. Prazan spisak se ne prikazuje.
+             */
+            rules?: {
+              title?: string | null;
+              items?:
+                | {
+                    title: string;
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+            };
+            /**
+             * Isti cenovnik kao PDF, sa datumom poslednje izmene.
+             */
+            pdf?: boolean | null;
             /**
              * Uključeno: tabela prikazuje samo usluge označene za sajt na kom strana stoji.
              */
@@ -1552,598 +4669,28 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Deo proizvoda koji se uključuje. Za svaki paket piše da li je u njemu.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "modules".
  */
-export interface Media {
+export interface Module {
   id: number;
-  /**
-   * Šta je na slici, za čitaoca koji je ne vidi.
-   */
-  alt: string;
-  credit?: string | null;
-  /**
-   * Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na ćirilici. Prazno znači da se prikazuje ova slika.
-   */
-  cyrillicVersion?: (number | null) | Media;
-  /**
-   * Samo ako na slici ima teksta. Ista slika, iste veličine, sa tekstom na engleskom. Prazno znači da se prikazuje ova slika.
-   */
-  englishVersion?: (number | null) | Media;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumb?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    wide?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    avifCard?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    avifWide?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    og?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "testimonials".
- */
-export interface Testimonial {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  company: string;
-  person: string;
-  role?: string | null;
-  industry?: string | null;
-  quote: string;
-  photo?: (number | null) | Media;
-  logo?: (number | null) | Media;
-  /**
-   * Na sajtu se ne prikazuje ništa dok ovo nije štiklirano, uz pristanak u dosijeu.
-   */
-  consentGiven: boolean;
-  consentAt?: string | null;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "calculators".
- */
-export interface Calculator {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  _order?: string | null;
   name: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  /**
-   * Bira deo koda koji ga računa. Nova vrsta je jedan fajl i jedan red ovde.
-   */
-  kind:
-    | 'neto-bruto'
-    | 'pausalni-porez'
-    | 'troskovi-prve-godine'
-    | 'pdv-prag'
-    | 'isplati-li-se'
-    | 'kursna-lista'
-    | 'test-samostalnosti'
-    | 'zatezna-kamata'
-    | 'otpremnina';
-  description: string;
-  /**
-   * Dve do tri reči koje stoje krupno na kartici: „Bruto → neto”, „PDV prag”. Prazno, stoji naziv.
-   */
-  sample?: string | null;
-  /**
-   * Jedna rečenica, na spisku kalkulatora: pitanje na koje ovaj kalkulator odgovara.
-   */
-  answers?: string | null;
-  /**
-   * Kratko, dve do četiri stavke. Stoji na kartici, da se vidi šta treba pripremiti.
-   */
-  inputs?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Stoji u redu „Popularno” na vrhu spiska.
-   */
-  popular?: boolean | null;
-  /**
-   * Šta rezultat uzima zdravo za gotovo. Stoji ispod rezultata.
-   */
-  assumptions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Do četiri iznosa koja se nude kao dugmad iznad polja, da posetilac ne kuca ništa. Prazno, dugmad nema.
-   */
-  quickAmounts?:
-    | {
-        amount: number;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Spisak kriterijuma koje čitalac štiklira, redom iz propisa. Tekst je Vaš: menja se ovde, bez izmene koda.
-   */
-  criteria?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Koliko ispunjenih kriterijuma znači da test nije prošao. Po važećem zakonu pet od devet.
-   */
-  failThreshold?: number | null;
-  /**
-   * Vrednosti samo za ovaj kalkulator, po godinama. Prazno, uzimaju se zajedničke vrednosti.
-   */
-  parametersByYear?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  englishFrom?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
-   */
-  englishRead?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
- */
-export interface Post {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  title: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  /**
-   * Tri rečenice. Suština teksta, za onoga ko žuri.
-   */
-  tldr?: string | null;
-  excerpt?: string | null;
-  cover?: (number | null) | Media;
-  body: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  author: number | Author;
-  /**
-   * Prikazuje se kao „Pregledao”. Nije obavezno.
-   */
-  reviewer?: (number | null) | Author;
-  validFrom?: string | null;
-  validUntil?: string | null;
-  /**
-   * Stoji na traci. „Važi za 2027.” Prazno, izvodi se iz datuma.
-   */
-  validityNote?: string | null;
-  category?: (number | null) | Category;
-  series?: (number | null) | Series;
-  seriesOrder?: number | null;
-  tags?:
-    | {
-        tag: string;
-        id?: string | null;
-      }[]
-    | null;
-  relatedPosts?: (number | Post)[] | null;
-  crossSiteLinks?:
-    | {
-        site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-        url: string;
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Odgovor se potpisuje autorovim zvanjem za odgovore i bez brojeva licenci. Petak pitanja, Jedno pitanje i Intelligence arhiva su odgovori.
-   */
-  signedAs?: ('expert' | 'answer') | null;
-  /**
-   * Koja radnja zatvara tekst.
-   */
-  cta?:
-    | ('intake' | 'books-review' | 'one-question' | 'preduzetnik' | 'liro' | 'trial-report' | 'newsletter' | 'none')
-    | null;
-  faq?:
-    | {
-        question: string;
-        answer: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Prazno, upisuje se kada tekst objavite. Datum u budućnosti drži objavljen tekst van spiskova, mape sajta i prijemnika vesti do tog dana.
-   */
-  publishedAt?: string | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "authors".
- */
-export interface Author {
-  id: number;
-  name: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Čime se bavi. „Vlasnik i ovlašćeni računovođa”.
-   */
-  title?: string | null;
-  /**
-   * Zvanje kojim ova osoba potpisuje odgovor, kada nije isto kao ono iznad. Stručan tekst potpisuje ovlašćeni računovođa, a odgovor na poslovno pitanje konsultant. Ispod odgovora se ne štampa ništa iz licenci.
-   */
-  answerTitle?: string | null;
-  licenses?:
-    | {
-        name: string;
-        number?: string | null;
-        issuer?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Jedna ili dve rečenice koje bi čovek stvarno izgovorio.
-   */
-  bio?: string | null;
-  photo?: (number | null) | Media;
-  linkedin?: string | null;
-  /**
-   * Nikada se ne prikazuje na sajtu.
-   */
-  email?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  name: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
+  product: number | Product;
+  state: 'shown' | 'announced' | 'hidden';
   description?: string | null;
   /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   * Paket koji ovde ne stoji čita se kao „nije dostupno”.
    */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
+  inPlans?:
+    | {
+        plan: number | Plan;
+        state: 'included' | 'available' | 'no';
+        id?: string | null;
+      }[]
+    | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -2161,798 +4708,32 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Nekoliko modula ili obuka po jednoj ceni. Koliko se štedi računa se samo, iz pojedinačnih cena.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "series".
+ * via the `definition` "bundles".
  */
-export interface Series {
+export interface Bundle {
   id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  _order?: string | null;
   name: string;
   /**
    * Poslednji deo adrese. Mala slova, reči spojene crticama.
    */
   slug: string;
+  product: number | Product;
+  state: 'shown' | 'announced' | 'hidden';
   description?: string | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knowledgeBase".
- */
-export interface KnowledgeBase {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  title: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  /**
-   * Odakle potiče. „Mišljenje Ministarstva finansija br. 011-00-123/2027-04”.
-   */
-  source: string;
-  date: string;
-  /**
-   * Javno. Kaže o čemu je mišljenje i koga dodiruje, bez odgovora.
-   */
-  summary: string;
-  /**
-   * Za pretplatnike. Tekst, kako se primenjuje i šta menja u praksi.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  access: 'public' | 'email' | 'subscription';
-  validFrom?: string | null;
-  validUntil?: string | null;
-  topics?:
+  items: (
     | {
-        topic: string;
-        id?: string | null;
-      }[]
-    | null;
-  file?: (number | null) | Document;
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
+        relationTo: 'modules';
+        value: number | Module;
+      }
     | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "documents".
- */
-export interface Document {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  title: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  description: string;
-  /**
-   * Dve do tri reči koje stoje krupno na kartici. Prazno, stoji naziv dokumenta.
-   */
-  sample?: string | null;
-  /**
-   * Jedna rečenica, na spisku dokumenata: kada se ovaj dokument koristi.
-   */
-  answers?: string | null;
-  /**
-   * Stoji u redu „Popularno” na vrhu spiska.
-   */
-  popular?: boolean | null;
-  /**
-   * Grupiše dokumente na spisku. „Obrasci”, „Ugovori”, „Odluke”.
-   */
-  category?: string | null;
-  access: 'public' | 'email' | 'subscription';
-  validFrom?: string | null;
-  validUntil?: string | null;
-  tags?:
-    | {
-        tag: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Oznaka vrste u pogonu za dokumente, na primer act.decision ili contract.standard. Prepisuje se iz kataloga (pnpm folio:types): oznaku koju pogon ne poznaje odbija kada se dokument crta.
-   */
-  engineType?: string | null;
-  /**
-   * Akt, odluka i dopis nose i jedno i drugo, i tada se posetiocu dodaju pitanja za zaglavlje: naziv njegove firme, sedište, matični broj, PIB, broj i datum. Ugovor ne nosi ništa od toga: sam se imenuje u podnožju, a strane navodi u svojim blokovima, i mašina odbija blok koji ta porodica ne prima.
-   */
-  engineLetterhead?: boolean | null;
-  /**
-   * Za ugovor: posetilac upisuje istu firmu, broj i datum, a u tekst idu kao {{zaglavlje_naziv}}, {{zaglavlje_sediste}}, {{zaglavlje_mb}}, {{zaglavlje_pib}}, {{dokument_broj}} i {{dokument_datum}}.
-   */
-  engineCompany?: boolean | null;
-  /**
-   * Svako postaje polje na strani. U telu dokumenta se poziva kao {{name}}.
-   */
-  engineFields?:
-    | {
-        /**
-         * Slova, cifre i crtice. To je ono što {{name}} pogađa.
-         */
-        name: string;
-        label: string;
-        kind: 'text' | 'textarea' | 'date' | 'year' | 'number' | 'amount' | 'select';
-        /**
-         * Jedan u redu. Izabrani odgovor ide u dokument ovako kako piše.
-         */
-        options?: string | null;
-        required?: boolean | null;
-        hint?: string | null;
-        /**
-         * Polja sa istom grupom stoje zajedno, pod tim naslovom.
-         */
-        group?: string | null;
-        /**
-         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
-         */
-        when?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad, a deo u duplim uglastim zagradama, na primer [[, PIB: {{pib}}]], štampa se samo ako je na polje u njemu odgovoreno.
-   */
-  engineBody?:
-    | {
-        kind:
-          | 'preamble'
-          | 'title'
-          | 'number'
-          | 'article'
-          | 'subsection'
-          | 'text'
-          | 'point'
-          | 'numbered-sub'
-          | 'dash'
-          | 'plain'
-          | 'table'
-          | 'signature'
-          | 'signature-row'
-          | 'page';
-        /**
-         * Tabela: jedan red teksta je jedan red tabele, a | je granica ćelije. Prvi red su nazivi kolona, uz širinu u milimetrima, i minus za poravnanje desno: „Iznos :-40”. Red koji počinje sa = je zbir. Potpisi jedan pored drugog: po jedan red za svakoga, „POSLODAVAC | Naziv firme | Ime”.
-         */
-        text?: string | null;
-        /**
-         * Za blok sa potpisom: ko potpisuje, na primer Direktor.
-         */
-        role?: string | null;
-        /**
-         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
-         */
-        when?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Šta liči na grešku dok se obrazac popunjava. Upozorenje stoji uz polje i nikoga ne zaustavlja: dokument može da se napravi i tako.
-   */
-  engineChecks?:
-    | {
-        /**
-         * Naziv polja iz spiska iznad.
-         */
-        field: string;
-        kind: 'before' | 'after' | 'less' | 'more' | 'workdays';
-        /**
-         * Drugo polje ili broj. Uz polje sa datumom može i pomeraj: „prvi_dan-15” je petnaest dana ranije, „pocetak+24m” dvadeset četiri meseca kasnije. Za radne dane dva polja sa datumom: „prvi_dan..poslednji_dan”.
-         */
-        against: string;
-        message: string;
-        /**
-         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
-         */
-        when?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Broji se iz preuzimanja, ne upisuje se rukom.
-   */
-  downloadCount?: number | null;
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "caseStudies".
- */
-export interface CaseStudy {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  title: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  /**
-   * Pravo ime, uz dozvolu. U suprotnom delatnost i veličina.
-   */
-  company?: string | null;
-  industry?: string | null;
-  problem: string;
-  whatWeDid: string;
-  metrics?:
-    | {
-        label: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "glossary".
- */
-export interface Glossary {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  term: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  /**
-   * Jedna rečenica, bez stručnih reči u njoj. To je ono što se vidi u oblačiću.
-   */
-  oneLiner: string;
-  /**
-   * Dve do četiri rečenice, običnim rečima, za vlasnika firme a ne za računovođu. Ovo je ono što se čita odmah ispod naslova. Duži tekst ide u „Dodatni tekst” ispod.
-   */
-  definition: string;
-  /**
-   * Svaki drugi naziv pod kojim se pojam traži: narodni naziv, skraćenica, šifra obrasca, i česta pogrešna pisanja. Ulazi u ključne reči, pa se pojam nalazi i kada se ukuca ovako.
-   */
-  alsoCalled?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Obrasci, izveštaji i rokovi u kojima se pojam sreće. Ako postoji strana koja to objašnjava, dodajte i vezu.
-   */
-  appearsIn?:
-    | {
-        what: string;
-        href?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Štiklirajte ako uz pojam ide rok. Na dnu pojma se tada pojavljuje veza ka Kalendaru rokova.
-   */
-  hasDeadline?: boolean | null;
-  relatedTerms?: (number | Glossary)[] | null;
-  /**
-   * Kalkulator koji radi ono što pojam objašnjava. Stoji na dnu pojma, kao veza.
-   */
-  calculators?: (number | Calculator)[] | null;
-  /**
-   * Tekstovi koji pojam razrađuju. Stoje na dnu pojma, kao veze.
-   */
-  posts?: (number | Post)[] | null;
-  /**
-   * Popunite samo ako pojam zavisi od pravila koje se menja. Dan, ne trenutak: čita se kao kalendarski dan po vremenu u Srbiji.
-   */
-  validFrom?: string | null;
-  /**
-   * Propis na kome pojam stoji. Ako tačan član nije poznat, napišite ga uopšteno: „u skladu sa zakonom kojim se uređuje računovodstvo”.
-   */
-  legalBasis?: string | null;
-  /**
-   * Sve preko definicije: primeri, izuzeci, duže objašnjenje.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
+        relationTo: 'courses';
+        value: number | Course;
+      }
+  )[];
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -2968,1281 +4749,76 @@ export interface Glossary {
   englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "code-lists".
- */
-export interface CodeList {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  name: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  /**
-   * Jedna ili dve rečenice: čemu spisak služi i kada se koristi.
-   */
-  intro?: string | null;
-  /**
-   * Ko ga objavljuje, na primer Narodna banka Srbije, Poreska uprava, RGZ.
-   */
-  authority?: string | null;
-  /**
-   * Strana kod organa sa koje je preuzet.
-   */
-  authorityUrl?: string | null;
-  /**
-   * Dan od kog ova verzija važi.
-   */
-  validFrom?: string | null;
-  /**
-   * Nalepite spisak. Prvi red su nazivi kolona. Između kolona tabulator, tačka i zarez, zarez ili uspravna crta, kako ste već nalepili. Red koji počinje sa # je napomena, a ne stavka.
-   */
-  data: string;
-  /**
-   * Sve što čitalac mora da zna pre nego što ga upotrebi.
-   */
-  note?: string | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Obuke, seminari i kursevi. Jedan red je jedna stvar na koju polaznik može da se prijavi.
+ * Koliko čega ide uz paket: korisnici, dokumenta, prostor. Novu vrstu dodajete ovde, bez izmene sajta.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courses".
+ * via the `definition` "limits".
  */
-export interface Course {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  /**
-   * Primer iz početnog punjenja. Na sajtu nosi oznaku „primer” da ga niko ne pomeša sa pravom obukom.
-   */
-  sample?: boolean | null;
-  title: string;
-  /**
-   * Reč koju polaznik čita na kartici.
-   */
-  kind: 'obuka' | 'seminar' | 'kurs';
-  audience: 'owners' | 'accountants' | 'everyone';
-  /**
-   * Dve ili tri rečenice. To je tekst na kartici i uvod strane.
-   */
-  summary: string;
-  /**
-   * Za koga je, njihovim rečima.
-   */
-  forWhom?: string | null;
-  /**
-   * Po jedan red. Napisano kao nešto što polaznik posle ume da uradi.
-   */
-  outcomes?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Duži opis, ako sažetak nije dovoljan.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  cover?: (number | null) | Media;
-  /**
-   * Nije obavezno. Kratak snimak iz video biblioteke koji se otvara na strani obuke.
-   */
-  trailerVideoId?: string | null;
-  /**
-   * Ko potpisuje. Danas Veljko na svakoj obuci.
-   */
-  author?: (number | null) | Author;
-  /**
-   * Ko drži obuku. Stoji ispod naslova na strani obuke i na kartici u katalogu.
-   */
-  instructor?: (number | null) | Instructor;
-  /**
-   * Štampa se na sertifikatu kao ono što je obuka obuhvatila.
-   */
-  topics?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  format: 'self-paced' | 'cohort';
-  /**
-   * Dan kada grupa počinje. Dan po srpskom vremenu, a ne trenutak.
-   */
-  startsOn?: string | null;
-  endsOn?: string | null;
-  /**
-   * Prazno znači bez ograničenja. Prijave staju kada se mesta popune.
-   */
-  seatLimit?: number | null;
-  /**
-   * Koliko traje u časovima. Štampa se na dokumentu i stoji na strani.
-   */
-  hours?: number | null;
-  pricing: 'free' | 'paid';
-  /**
-   * Jedna neto cena u dinarima, za jedno mesto. PDV se dodaje kao i svuda na sajtu.
-   */
-  priceNet?: number | null;
-  lessonOrder: 'free' | 'sequential';
-  completion: {
-    rule: 'lessons' | 'test' | 'attendance' | 'combination';
-    /**
-     * Procenat na završnom testu.
-     */
-    minScore?: number | null;
-    needsLessons?: boolean | null;
-    needsTest?: boolean | null;
-    needsAttendance?: boolean | null;
-  };
-  /**
-   * Završni test koji se ocenjuje. Nivo nadzora se bira na samom testu.
-   */
-  finalTest?: (number | null) | Test;
-  /**
-   * Slika za Open Badge: kvadratna, najmanje 600 × 600 piksela, PNG. Prazno, bedž nosi kvadratni isečak rozete sa sertifikata.
-   */
-  badgeImage?: (number | null) | Media;
-  /**
-   * Uključeno, obuka sme da se objavi i bez ijedne lekcije: strana onda nosi „Javite mi kada počne” umesto prijave. Isključite je kada objavite prvu lekciju.
-   */
-  comingSoon?: boolean | null;
-  /**
-   * Šta polaznik dobija kada završi. Sertifikat čeka u redu za potpis i izdaje se kada ga potpišete. Potvrda se ne izdaje automatski: polaznik je traži sa strane „Moje obuke” kada mu zatreba.
-   */
-  documentKind: 'none' | 'sertifikat';
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  englishFrom?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
-   */
-  englishRead?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "instructors".
- */
-export interface Instructor {
-  id: number;
-  name: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Čime se bavi. „Ovlašćeni računovođa”.
-   */
-  title?: string | null;
-  /**
-   * Dve rečenice, ne više: stoji ispod naslova obuke. Dok je u njoj [PLACEHOLDER], posetilac je ne vidi.
-   */
-  bio?: string | null;
-  /**
-   * Nije obavezno i podrazumevano je prazno. Fotografija ide na sajt samo ako je Vi postavite.
-   */
-  photo?: (number | null) | Media;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tests".
- */
-export interface Test {
-  id: number;
-  title: string;
-  course?: (number | null) | Course;
-  /**
-   * Šta test obuhvata i kako radi. Stoji pre početka.
-   */
-  intro?: string | null;
-  proctoring: '0' | '1' | '2';
-  /**
-   * Procenat potreban za prolaz.
-   */
-  passMark: number;
-  /**
-   * Prazno ili nula znači bez ograničenja.
-   */
-  timeLimitMinutes?: number | null;
-  attemptsAllowed: number;
-  /**
-   * Koliko pitanja izvlači svaki pokušaj. Prazno izvlači sva.
-   */
-  drawCount?: number | null;
-  /**
-   * Prikažite tačne odgovore kada se pokušaj oceni.
-   */
-  showAnswers?: boolean | null;
-  /**
-   * Jedno pitanje po ekranu, bez vraćanja nazad.
-   */
-  oneAtATime?: boolean | null;
-  /**
-   * Pročitajte ga u SEB Configuration Tool, pod Exam. Ostavite prazno da bi se proveravao samo Config Key.
-   */
-  browserExamKeys?:
-    | {
-        /**
-         * Windows, macOS, iPad.
-         */
-        platform?: string | null;
-        key: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Traži se pre nego što SEB pristane da se zatvori. U objavljenoj konfiguraciji stoji kao otisak.
-   */
-  quitPassword?: string | null;
-  questions: {
-    type: 'single' | 'multiple' | 'number' | 'text';
-    prompt: string;
-    points: number;
-    options?:
-      | {
-          text: string;
-          correct?: boolean | null;
-          id?: string | null;
-        }[]
-      | null;
-    answerNumber?: number | null;
-    /**
-     * Plus ili minus. Nula znači tačno.
-     */
-    tolerance?: number | null;
-    /**
-     * Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.
-     */
-    accepted?:
-      | {
-          text: string;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * Prikazuje se uz tačan odgovor, ako test prikazuje odgovore.
-     */
-    explanation?: string | null;
-    id?: string | null;
-  }[];
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Jedna lekcija. Piše se blokovima, a pregleda onako kako je vidi polaznik.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lessons".
- */
-export interface Lesson {
+export interface Limit {
   id: number;
   _order?: string | null;
   /**
-   * Kom sajtu ovaj zapis pripada.
+   * Na primer „Dokumenta mesečno”.
    */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
+  name: string;
   /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   * Na primer GB. Prazno ako naziv kaže sve.
    */
-  slug: string;
+  unit?: string | null;
+  product: number | Product;
+  state: 'shown' | 'announced' | 'hidden';
   /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   * Red se na sajtu vidi kada bar jedan paket ima broj.
    */
-  placeholderNote?: string | null;
-  title: string;
-  course: number | Course;
-  /**
-   * Pod koju celinu spada. Prazno je stavlja ispred prve celine.
-   */
-  module?: (number | null) | CourseModule;
-  /**
-   * Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.
-   */
-  order?: number | null;
-  summary?: string | null;
-  /**
-   * Otprilike koliko traje. Stoji pored naslova.
-   */
-  durationMinutes?: number | null;
-  /**
-   * Otvorena svima, prijavljenima i neprijavljenima. Dajte je svakoj obuci.
-   */
-  preview?: boolean | null;
-  access: 'public' | 'email' | 'subscription';
-  /**
-   * Sama lekcija. Prvo tekst, slike i animacije, a snimak je jedan blok među njima.
-   */
-  body?:
-    | (
-        | LessonTextBlock
-        | LessonImageBlock
-        | LessonAnimationBlock
-        | LessonNoteBlock
-        | LessonCheckBlock
-        | LessonFlashcardsBlock
-        | LessonFileBlock
-        | LessonEmbedBlock
-        | LessonVideoBlock
-        | LessonLiveSessionBlock
-      )[]
+  inPlans?:
+    | {
+        plan: number | Plan;
+        amount?: number | null;
+        unlimited?: boolean | null;
+        id?: string | null;
+      }[]
     | null;
   /**
-   * Polaznik ovo ne vidi. Vaše beleške o ovoj lekciji.
+   * Na primer 100 dokumenata ili 10 GB. Cena koraka je na strani „Cene”. Prazno: ne može da se dokupi.
    */
-  notes?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
+  step?: number | null;
+  englishFrom?:
+    | {
         [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
   /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
    */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courseModules".
+ * via the `definition` "addOns".
  */
-export interface CourseModule {
+export interface AddOn {
   id: number;
   _order?: string | null;
-  title: string;
-  course: number | Course;
-  /**
-   * Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.
-   */
-  order?: number | null;
-  summary?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonTextBlock".
- */
-export interface LessonTextBlock {
-  /**
-   * Naslovi, spiskovi i tabele. Telo lekcije.
-   */
-  body: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonText';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonImageBlock".
- */
-export interface LessonImageBlock {
-  items: {
-    image: number | Media;
-    /**
-     * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
-     */
-    caption?: string | null;
-    /**
-     * Šta slika prikazuje, za onoga ko je ne vidi.
-     */
-    alt?: string | null;
-    id?: string | null;
-  }[];
-  layout: 'single' | 'grid';
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonImage';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonAnimationBlock".
- */
-export interface LessonAnimationBlock {
-  source: 'lottie' | 'rive' | 'video';
-  /**
-   * Sama animacija. Lottie i Rive se puštaju u strani; snimak ide u petlji, bez zvuka i bez dugmadi.
-   */
-  file: number | AcademyFile;
-  /**
-   * Nepokretna slika. Stoji dok se animacija učitava, i umesto nje kada je čitalac tražio od svog uređaja manje pokreta.
-   */
-  poster?: (number | null) | Media;
-  /**
-   * Šta animacija prikazuje. Obavezno: to je jedini tekst koji čitač ekrana dobije.
-   */
-  alt: string;
-  /**
-   * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
-   */
-  caption?: string | null;
-  /**
-   * Isključeno je pušta jednom, uz dugme da se pusti ponovo.
-   */
-  loop?: boolean | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonAnimation';
-}
-/**
- * Prilozi i animacije. Dobija ih samo prijavljen polaznik.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "academyFiles".
- */
-export interface AcademyFile {
-  id: number;
-  /**
-   * Šta je to, za Vaš spisak.
-   */
-  title?: string | null;
-  /**
-   * Kojoj obuci pripada. Prazno znači da ga sme koristiti svaka lekcija.
-   */
-  course?: (number | null) | Course;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonNoteBlock".
- */
-export interface LessonNoteBlock {
-  tone: 'info' | 'warning' | 'example';
-  title?: string | null;
-  body: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonNote';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonCheckBlock".
- */
-export interface LessonCheckBlock {
-  /**
-   * Pitanje za razmišljanje. Ne ocenjuje se i ništa se ne beleži.
-   */
-  prompt: string;
-  kind: 'single' | 'multiple';
-  options: {
-    text: string;
-    correct?: boolean | null;
-    /**
-     * Prikazuje se čim se izabere ovaj odgovor.
-     */
-    feedback?: string | null;
-    id?: string | null;
-  }[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonCheck';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonFlashcardsBlock".
- */
-export interface LessonFlashcardsBlock {
-  title?: string | null;
-  cards: {
-    front: string;
-    back: string;
-    id?: string | null;
-  }[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonFlashcards';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonFileBlock".
- */
-export interface LessonFileBlock {
-  file: number | AcademyFile;
-  label: string;
-  note?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonFile';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonEmbedBlock".
- */
-export interface LessonEmbedBlock {
-  /**
-   * Only these hosts are allowed: konfirs.com, liro.konfirs.com, akademija.konfirs.com, insights.konfirs.com, intelligence.konfirs.com, docs.google.com, drive.google.com, youtube.com, youtu.be, vimeo.com, player.vimeo.com, codepen.io, observablehq.com, geogebra.org, www.geogebra.org. Anything else is refused on save.
-   */
-  url: string;
-  title: string;
-  /**
-   * Stoji ispod slike. Ostavite prazno ako slika govori sama za sebe.
-   */
-  caption?: string | null;
-  ratio: '16-9' | '4-3' | '1-1';
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonEmbed';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonVideoBlock".
- */
-export interface LessonVideoBlock {
-  /**
-   * Snimak iz „Snimci lekcija”. Tu se otprema i tu mu se dodaju titlovi.
-   */
-  video: number | LessonVideo;
-  title?: string | null;
-  chapters?:
-    | {
-        /**
-         * Sekundi od početka.
-         */
-        at: number;
-        title: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Izgovoreni tekst, ispisan. Stoji ispod plejera i po njemu pretraga pronalazi lekciju.
-   */
-  transcript?: string | null;
-  /**
-   * Uključeno, lekcija je završena kada se snimak odgleda do devedeset odsto. Isključeno, polaznik je sam označava kao završenu.
-   */
-  countsForCompletion?: boolean | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonVideo';
-}
-/**
- * Prvo upišite naziv i sačuvajte, pa otpremite MP4. Snimak se zatim izabere u lekciji, u bloku Video.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lessonVideos".
- */
-export interface LessonVideo {
-  id: number;
-  /**
-   * Za Vaš spisak. Polaznik vidi naslov iz lekcije.
-   */
-  title: string;
-  state: 'empty' | 'waiting' | 'working' | 'ready' | 'failed';
-  percent?: number | null;
-  problem?: string | null;
-  original?: string | null;
-  durationSeconds?: number | null;
-  dimensions?: string | null;
-  bytes?: number | null;
-  /**
-   * Oznaka istog snimka u Bunny biblioteci. Pušta se odatle.
-   */
-  bunnyId?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LessonLiveSessionBlock".
- */
-export interface LessonLiveSessionBlock {
-  /**
-   * Sesija o kojoj je lekcija. Na njoj stoji veza za priključenje i spisak prisutnih.
-   */
-  session: number | LiveSession;
-  /**
-   * Šta pripremiti i šta poneti.
-   */
-  note?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lessonLiveSession';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "liveSessions".
- */
-export interface LiveSession {
-  id: number;
-  title: string;
-  course: number | Course;
-  /**
-   * Trenutak, ne dan: vreme je bitno.
-   */
-  startsAt: string;
-  endsAt?: string | null;
-  /**
-   * Nalepite ga ovde, ili ga pravi Google Calendar kada je ključ za Workspace podešen. Vidi ga samo prijavljen polaznik, i to tek trideset minuta pre početka.
-   */
-  joinLink?: string | null;
-  /**
-   * Događaj u kalendaru, kada je link napravljen preko API-ja.
-   */
-  meetEventId?: string | null;
-  /**
-   * Lekcija u koju je snimak naknadno dodat.
-   */
-  recordingLesson?: (number | null) | Lesson;
-  /**
-   * Ko je prisustvovao. Štiklirajte polje ili dugmetom iznad uvezite spisak imejl adresa.
-   */
-  attendance?:
-    | {
-        user: number | User;
-        present?: boolean | null;
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  company?: string | null;
-  /**
-   * Devet cifara. Samo za firmu.
-   */
-  pib?: string | null;
-  customerType: 'company' | 'individual';
-  locale?: ('sr' | 'en') | null;
-  /**
-   * Pita se pri prijavi. Glagol se slaže sa osobom: „uspešno je završila” ili „uspešno je završio”.
-   */
-  grammaticalGender?: ('f' | 'm') | null;
-  /**
-   * Samo za ime koje se ne preslovljava čisto, na primer strano. Prazno, ćirilična verzija se preslovljava.
-   */
-  nameCyrl?: string | null;
-  /**
-   * Koja jezička verzija se šalje na imejl adresu. Druge dve stoje na strani za proveru.
-   */
-  documentLocale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
-  roles: ('member' | 'editor' | 'admin')[];
-  /**
-   * Za koje sajtove ovaj urednik sme da piše. Prazno znači za sve.
-   */
-  sites?: ('www' | 'liro' | 'intelligence' | 'insights' | 'akademija')[] | null;
-  newsletter?: boolean | null;
-  /**
-   * Upisuje se kada se prijava potvrdi iz poruke.
-   */
-  newsletterConsentAt?: string | null;
-  /**
-   * Potvrđuje prijavu i potpisuje link za odjavu jednim klikom.
-   */
-  newsletterToken?: string | null;
-  /**
-   * Sledeća dva poreska roka iz Kalendara rokova stoje na Pregledu. Isključuje se iz „Moji podaci”.
-   */
-  showDeadlines?: boolean | null;
-  /**
-   * Koji rokovi stoje na Pregledu. Prazno, prikazuju se rokovi koji važe za sve.
-   */
-  deadlineProfile?: ('pausalac' | 'preduzetnik-knjige' | 'doo' | 'employer' | 'vat') | null;
-  /**
-   * Podrazumevano nije štiklirano. Samo dok je uključeno čuvamo istoriju po osobi, a povlačenje pristanka tu istoriju briše.
-   */
-  eventTrackingConsent?: boolean | null;
-  eventTrackingConsentAt?: string | null;
-  totpSecret?: string | null;
-  /**
-   * Nov ključ koji se podešava. Postojeći radi sve dok jedan kod ne dokaže da aplikacija ima ovaj.
-   */
-  totpPendingSecret?: string | null;
-  /**
-   * Prazno znači da nalog nije do kraja podesio drugi faktor.
-   */
-  totpEnrolledAt?: string | null;
-  /**
-   * Poslednji prihvaćen vremenski korak, da se kod ne bi mogao upotrebiti dvaput.
-   */
-  totpLastStep?: number | null;
-  recoveryCodes?:
-    | {
-        hash: string;
-        usedAt?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Zapamćen uređaj trideset dana ne traži kod. Zaposleni ga nikada ne dobijaju.
-   */
-  trustedDevices?:
-    | {
-        label?: string | null;
-        deviceHash: string;
-        trustedAt: string;
-        expiresAt: string;
-        id?: string | null;
-      }[]
-    | null;
-  deletionRequestedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  _verified?: boolean | null;
-  _verificationToken?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "industries".
- */
-export interface Industry {
-  id: number;
   name: string;
   /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   * Na primer „po zaposlenom”.
    */
-  slug: string;
+  unit?: string | null;
+  product: number | Product;
+  state: 'shown' | 'announced' | 'hidden';
+  description?: string | null;
   /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   * Prazno znači za sve pakete tog proizvoda.
    */
-  placeholderNote?: string | null;
-  /**
-   * Šifra delatnosti. Po njoj upitnik prepoznaje delatnost.
-   */
-  code?: string | null;
-  summary?: string | null;
-  specifics?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  typicalMistakes?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  vatNotes?: string | null;
-  fiscalization?: boolean | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
+  plans?: (number | Plan)[] | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -4258,340 +4834,6 @@ export interface Industry {
   englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services".
- */
-export interface Service {
-  id: number;
-  /**
-   * Kom sajtu ovaj zapis pripada.
-   */
-  site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
-  name: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
-   */
-  placeholderNote?: string | null;
-  summary: string;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  process?:
-    | {
-        title: string;
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  faq?:
-    | {
-        question: string;
-        answer: string;
-        id?: string | null;
-      }[]
-    | null;
-  proof?: (number | Testimonial)[] | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  englishFrom?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
-   */
-  englishRead?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Programi koje objavljujemo: Liro Bridge, Liro Folio i ono što dođe posle njih. Strana /programi se pravi od ovoga.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "programs".
- */
-export interface Program {
-  id: number;
-  /**
-   * „U pripremi”: na sajtu stoji oznaka, bez preuzimanja, verzije i datuma, a posetilac može da ostavi imejl. „Dostupno”: prikazuje se preuzimanje i svima koji su potvrdili imejl odlazi jedna poruka. To se posle ne može povući.
-   */
-  state: 'preparing' | 'available';
-  name: string;
-  slug: string;
-  brand: 'konfirs' | 'liro';
-  /**
-   * Neobavezno. Liro Folio nema znak i piše se kao tekst, i to je u redu: izmišljen znak je gori od nikakvog.
-   */
-  logo?: (number | null) | Media;
-  summary: string;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  screenshots?:
-    | {
-        image: number | Media;
-        caption?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  licenceKind: 'open-source' | 'free' | 'commercial';
-  /**
-   * Oznaka licence po SPDX-u, onako kako je zapisana u samom projektu.
-   */
-  spdx?: string | null;
-  sourceUrl?: string | null;
-  requirements?: string | null;
-  docsUrl?: string | null;
-  changelogUrl?: string | null;
-  /**
-   * Manji broj ide napred.
-   */
-  order?: number | null;
-  /**
-   * Drugi nazivi za ono o čemu tekst govori: narodne reči, skraćenice, šifre obrazaca i česta pogrešna pisanja. Teže skoro koliko i naslov.
-   */
-  keywords?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Kako bi neko stvarno pitao, cela rečenica. Nosi najveću težinu u pretrazi, a svako pitanje ulazi i u merenje pretrage kao provera da se ova strana nađe.
-   */
-  questions?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Strane koje idu uz ovu. Ono što ovde izaberete uvek ima prednost; ako ostane prazno, nudi se troje najbližih po smislu, sa ovog hosta prvo.
-   */
-  related?:
-    | (
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'knowledgeBase';
-            value: number | KnowledgeBase;
-          }
-        | {
-            relationTo: 'caseStudies';
-            value: number | CaseStudy;
-          }
-        | {
-            relationTo: 'glossary';
-            value: number | Glossary;
-          }
-        | {
-            relationTo: 'calculators';
-            value: number | Calculator;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
-          }
-        | {
-            relationTo: 'code-lists';
-            value: number | CodeList;
-          }
-        | {
-            relationTo: 'courses';
-            value: number | Course;
-          }
-        | {
-            relationTo: 'lessons';
-            value: number | Lesson;
-          }
-        | {
-            relationTo: 'industries';
-            value: number | Industry;
-          }
-        | {
-            relationTo: 'services';
-            value: number | Service;
-          }
-        | {
-            relationTo: 'programs';
-            value: number | Program;
-          }
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-      )[]
-    | null;
-  /**
-   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
-   */
-  seo?: {
-    /**
-     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
-     */
-    title?: string | null;
-    /**
-     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
-     */
-    description?: string | null;
-    noindex?: boolean | null;
-    /**
-     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
-     */
-    ogImage?: (number | null) | Media;
-  };
-  /**
-   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
-   */
-  textChangedAt?: string | null;
-  englishFrom?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
-   */
-  englishRead?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * Naslovi redova u cenovniku, na primer „Redovne računovodstvene usluge”.
@@ -4601,11 +4843,9 @@ export interface Program {
  */
 export interface ServicePriceGroup {
   id: number;
+  _order?: string | null;
   title: string;
-  /**
-   * Manji broj ide gore.
-   */
-  order?: number | null;
+  note?: string | null;
   englishFrom?:
     | {
         [k: string]: unknown;
@@ -4630,23 +4870,16 @@ export interface ServicePriceGroup {
  */
 export interface ServicePrice {
   id: number;
+  _order?: string | null;
   name: string;
+  /**
+   * Poslednji deo adrese. Mala slova, reči spojene crticama.
+   */
+  slug: string;
   /**
    * Red sa naslovom iznad ove usluge u tabeli.
    */
   group: number | ServicePriceGroup;
-  /**
-   * Manji broj ide gore, unutar svoje grupe.
-   */
-  order?: number | null;
-  /**
-   * Samo cifre, na primer 6000. Prazno znači „Na upit”, a „/” da ne postoji.
-   */
-  clientPrice?: string | null;
-  /**
-   * Isto pravilo kao iznad.
-   */
-  regularPrice?: string | null;
   /**
    * Na primer: mesečno, po fakturi, po uređaju, po prodajnom mestu.
    */
@@ -4660,6 +4893,10 @@ export interface ServicePrice {
    */
   explanation?: string | null;
   site: 'www' | 'intelligence' | 'insights';
+  /**
+   * Adresa strane na konfirs.com, na primer „/osnivanje-firme”. Link vodi pravo na ovaj red u cenovniku.
+   */
+  linkedFrom?: string[] | null;
   /**
    * Isključeno: red se ne prikazuje, a ostaje zapisan.
    */
@@ -4677,6 +4914,86 @@ export interface ServicePrice {
    * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
    */
   englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Najlakše se menjaju na strani „Cene”, sve u jednoj tabeli. Ovde je jedna po jedna, sa istorijom pod „Verzije”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prices".
+ */
+export interface Price {
+  id: number;
+  /**
+   * Slaže se samo iz onoga što je ispod.
+   */
+  title?: string | null;
+  item:
+    | {
+        relationTo: 'plans';
+        value: number | Plan;
+      }
+    | {
+        relationTo: 'modules';
+        value: number | Module;
+      }
+    | {
+        relationTo: 'bundles';
+        value: number | Bundle;
+      }
+    | {
+        relationTo: 'limits';
+        value: number | Limit;
+      }
+    | {
+        relationTo: 'addOns';
+        value: number | AddOn;
+      }
+    | {
+        relationTo: 'servicePrices';
+        value: number | ServicePrice;
+      }
+    | {
+        relationTo: 'courses';
+        value: number | Course;
+      };
+  /**
+   * Iznos koji je prazan piše „Na upit”.
+   */
+  kind: 'amount' | 'from' | 'included' | 'onRequest' | 'none';
+  amount?: number | null;
+  period: 'once' | 'month' | 'year';
+  clientKind: 'same' | 'amount' | 'from' | 'percent' | 'free' | 'included' | 'onRequest' | 'none';
+  clientAmount?: number | null;
+  clientPercent?: number | null;
+  clientFree?: number | null;
+  basis: 'each' | 'group' | 'onsite';
+  /**
+   * 1 je obična cena. 3 znači „od tri mesta naviše”.
+   */
+  from?: number | null;
+  upTo?: number | null;
+  /**
+   * Za modul, dodatak ili korak koji u ovom paketu košta drugačije.
+   */
+  plan?: (number | null) | Plan;
+  /**
+   * Dan u budućnosti: do tada važi stara cena.
+   */
+  validFrom?: string | null;
+  /**
+   * Samo za raniju, nižu cenu. Posle tog dana važi obična.
+   */
+  validUntil?: string | null;
+  /**
+   * Vidi se dok je sajt zatvoren za Google, sa oznakom „probna”. Od dana otvaranja se ponaša kao da je prazna.
+   */
+  trial?: boolean | null;
+  /**
+   * Štiklirajte kada čuvate cenu manju od nule ili cenu za klijente veću od redovne. Važi za to jedno čuvanje.
+   */
+  sure?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4947,7 +5264,7 @@ export interface Enrolment {
   id: number;
   user: number | User;
   course: number | Course;
-  source: 'free' | 'order' | 'seat' | 'manual';
+  source: 'free' | 'order' | 'seat' | 'manual' | 'subscription';
   order?: (number | null) | Order;
   seat?: (number | null) | CourseSeat;
   status: 'active' | 'completed' | 'cancelled';
@@ -4975,9 +5292,14 @@ export interface Enrolment {
 export interface Order {
   id: number;
   user: number | User;
-  kind: 'subscription' | 'course';
+  kind: 'subscription' | 'course' | 'bundle';
   plan?: (number | null) | Plan;
   course?: (number | null) | Course;
+  bundle?: (number | null) | Bundle;
+  /**
+   * Zapisano na dan porudžbine: za svaku se otvaraju mesta kada uplata legne.
+   */
+  courses?: (number | Course)[] | null;
   /**
    * Koliko je mesta kupljeno. Za svako se pravi po jedan red kada se porudžbina označi kao plaćena.
    */
@@ -4991,6 +5313,17 @@ export interface Order {
    */
   amount: number;
   currency: string;
+  /**
+   * Zapisano na dan porudžbine. Kasnija promena cene, naziva ili broja mesta ovo ne menja.
+   */
+  line?: {
+    title?: string | null;
+    unitNet?: number | null;
+    period?: ('once' | 'month' | 'year') | null;
+    places?: number | null;
+    clientPrice?: boolean | null;
+    trialPrice?: boolean | null;
+  };
   status: 'issued' | 'paid' | 'cancelled';
   /**
    * KA-P-{godina}-{000001}. Dodeljuje ga sistem kada se porudžbina napravi, iz niza predračuna bez rupa. Ne kuca se.
@@ -5050,49 +5383,6 @@ export interface Order {
     pib?: string | null;
     mb?: string | null;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "plans".
- */
-export interface Plan {
-  id: number;
-  name: string;
-  /**
-   * Poslednji deo adrese. Mala slova, reči spojene crticama.
-   */
-  slug: string;
-  /**
-   * U dinarima, bez PDV-a.
-   */
-  price: number;
-  period: 'month' | 'year';
-  description: string;
-  features?:
-    | {
-        item: string;
-        id?: string | null;
-      }[]
-    | null;
-  active?: boolean | null;
-  mostChosen?: boolean | null;
-  comingLater?: boolean | null;
-  order?: number | null;
-  englishFrom?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
-   */
-  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -5666,12 +5956,34 @@ export interface Subscription {
   status: 'pending' | 'active' | 'expired' | 'cancelled';
   validFrom?: string | null;
   validUntil?: string | null;
+  /**
+   * Koliko ljudi koristi ovu pretplatu, zajedno sa onim ko je platio. Upisuje se pri kupovini i važi do kraja plaćenog perioda.
+   */
+  places?: number | null;
   order?: (number | null) | Order;
   /**
    * Ko ju je uključio, a time i ko je video uplatu.
    */
   activatedBy?: (number | null) | User;
   notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Koga je pozvao onaj ko plaća pretplatu, i ko je prihvatio.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planSeats".
+ */
+export interface PlanSeat {
+  id: number;
+  subscription: number | Subscription;
+  email: string;
+  user?: (number | null) | User;
+  status: 'invited' | 'accepted' | 'revoked';
+  token?: string | null;
+  invitedAt?: string | null;
+  acceptedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -6165,6 +6477,42 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'plans';
+        value: number | Plan;
+      } | null)
+    | ({
+        relationTo: 'modules';
+        value: number | Module;
+      } | null)
+    | ({
+        relationTo: 'bundles';
+        value: number | Bundle;
+      } | null)
+    | ({
+        relationTo: 'limits';
+        value: number | Limit;
+      } | null)
+    | ({
+        relationTo: 'addOns';
+        value: number | AddOn;
+      } | null)
+    | ({
+        relationTo: 'servicePriceGroups';
+        value: number | ServicePriceGroup;
+      } | null)
+    | ({
+        relationTo: 'servicePrices';
+        value: number | ServicePrice;
+      } | null)
+    | ({
+        relationTo: 'prices';
+        value: number | Price;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -6183,14 +6531,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'programs';
         value: number | Program;
-      } | null)
-    | ({
-        relationTo: 'servicePriceGroups';
-        value: number | ServicePriceGroup;
-      } | null)
-    | ({
-        relationTo: 'servicePrices';
-        value: number | ServicePrice;
       } | null)
     | ({
         relationTo: 'releases';
@@ -6353,12 +6693,12 @@ export interface PayloadLockedDocument {
         value: number | PrivateUpload;
       } | null)
     | ({
-        relationTo: 'plans';
-        value: number | Plan;
-      } | null)
-    | ({
         relationTo: 'subscriptions';
         value: number | Subscription;
+      } | null)
+    | ({
+        relationTo: 'planSeats';
+        value: number | PlanSeat;
       } | null)
     | ({
         relationTo: 'orders';
@@ -6457,6 +6797,188 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  description?: T;
+  state?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plans_select".
+ */
+export interface PlansSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  product?: T;
+  state?: T;
+  description?: T;
+  features?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  mostChosen?: T;
+  badge?: T;
+  places?: T;
+  opens?: T;
+  trainings?: T;
+  ctaLabel?: T;
+  ctaHref?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "modules_select".
+ */
+export interface ModulesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  product?: T;
+  state?: T;
+  description?: T;
+  inPlans?:
+    | T
+    | {
+        plan?: T;
+        state?: T;
+        id?: T;
+      };
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bundles_select".
+ */
+export interface BundlesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  product?: T;
+  state?: T;
+  description?: T;
+  items?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "limits_select".
+ */
+export interface LimitsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  unit?: T;
+  product?: T;
+  state?: T;
+  inPlans?:
+    | T
+    | {
+        plan?: T;
+        amount?: T;
+        unlimited?: T;
+        id?: T;
+      };
+  step?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "addOns_select".
+ */
+export interface AddOnsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  unit?: T;
+  product?: T;
+  state?: T;
+  description?: T;
+  plans?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "servicePriceGroups_select".
+ */
+export interface ServicePriceGroupsSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  note?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "servicePrices_select".
+ */
+export interface ServicePricesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  group?: T;
+  unit?: T;
+  online?: T;
+  explanation?: T;
+  site?: T;
+  linkedFrom?: T;
+  active?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prices_select".
+ */
+export interface PricesSelect<T extends boolean = true> {
+  title?: T;
+  item?: T;
+  kind?: T;
+  amount?: T;
+  period?: T;
+  clientKind?: T;
+  clientAmount?: T;
+  clientPercent?: T;
+  clientFree?: T;
+  basis?: T;
+  from?: T;
+  upTo?: T;
+  plan?: T;
+  validFrom?: T;
+  validUntil?: T;
+  trial?: T;
+  sure?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6679,54 +7201,10 @@ export interface PagesSelect<T extends boolean = true> {
               eyebrow?: T;
               heading?: T;
               intro?: T;
-              plans?:
-                | T
-                | {
-                    key?: T;
-                    name?: T;
-                    price?: T;
-                    per?: T;
-                    note?: T;
-                    features?:
-                      | T
-                      | {
-                          text?: T;
-                          id?: T;
-                        };
-                    cta?:
-                      | T
-                      | {
-                          label?: T;
-                          href?: T;
-                        };
-                    description?: T;
-                    highlight?: T;
-                    badge?: T;
-                    id?: T;
-                  };
+              product?: T;
               configurator?: T;
-              extras?:
-                | T
-                | {
-                    heading?: T;
-                    items?:
-                      | T
-                      | {
-                          key?: T;
-                          label?: T;
-                          description?: T;
-                          price?: T;
-                          availability?:
-                            | T
-                            | {
-                                plan?: T;
-                                state?: T;
-                                id?: T;
-                              };
-                          id?: T;
-                        };
-                    note?: T;
-                  };
+              detailsHeading?: T;
+              detailsNote?: T;
               note?: T;
               spacing?: T;
               anchor?: T;
@@ -6745,6 +7223,32 @@ export interface PagesSelect<T extends boolean = true> {
                     text?: T;
                     id?: T;
                   };
+              included?:
+                | T
+                | {
+                    title?: T;
+                    lead?: T;
+                    items?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    after?: T;
+                  };
+              rules?:
+                | T
+                | {
+                    title?: T;
+                    items?:
+                      | T
+                      | {
+                          title?: T;
+                          text?: T;
+                          id?: T;
+                        };
+                  };
+              pdf?: T;
               onlyThisSite?: T;
               spacing?: T;
               anchor?: T;
@@ -7416,38 +7920,6 @@ export interface ProgramsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "servicePriceGroups_select".
- */
-export interface ServicePriceGroupsSelect<T extends boolean = true> {
-  title?: T;
-  order?: T;
-  englishFrom?: T;
-  englishRead?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "servicePrices_select".
- */
-export interface ServicePricesSelect<T extends boolean = true> {
-  name?: T;
-  group?: T;
-  order?: T;
-  clientPrice?: T;
-  regularPrice?: T;
-  unit?: T;
-  online?: T;
-  explanation?: T;
-  site?: T;
-  active?: T;
-  englishFrom?: T;
-  englishRead?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8127,7 +8599,6 @@ export interface CoursesSelect<T extends boolean = true> {
   seatLimit?: T;
   hours?: T;
   pricing?: T;
-  priceNet?: T;
   lessonOrder?: T;
   completion?:
     | T
@@ -8861,6 +9332,8 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   company?: T;
   pib?: T;
+  konfirsClient?: T;
+  clientUntil?: T;
   customerType?: T;
   locale?: T;
   grammaticalGender?: T;
@@ -8992,31 +9465,6 @@ export interface PrivateUploadsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "plans_select".
- */
-export interface PlansSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  price?: T;
-  period?: T;
-  description?: T;
-  features?:
-    | T
-    | {
-        item?: T;
-        id?: T;
-      };
-  active?: T;
-  mostChosen?: T;
-  comingLater?: T;
-  order?: T;
-  englishFrom?: T;
-  englishRead?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscriptions_select".
  */
 export interface SubscriptionsSelect<T extends boolean = true> {
@@ -9025,9 +9473,25 @@ export interface SubscriptionsSelect<T extends boolean = true> {
   status?: T;
   validFrom?: T;
   validUntil?: T;
+  places?: T;
   order?: T;
   activatedBy?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planSeats_select".
+ */
+export interface PlanSeatsSelect<T extends boolean = true> {
+  subscription?: T;
+  email?: T;
+  user?: T;
+  status?: T;
+  token?: T;
+  invitedAt?: T;
+  acceptedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -9040,10 +9504,22 @@ export interface OrdersSelect<T extends boolean = true> {
   kind?: T;
   plan?: T;
   course?: T;
+  bundle?: T;
+  courses?: T;
   seats?: T;
   seatsCreated?: T;
   amount?: T;
   currency?: T;
+  line?:
+    | T
+    | {
+        title?: T;
+        unitNet?: T;
+        period?: T;
+        places?: T;
+        clientPrice?: T;
+        trialPrice?: T;
+      };
   status?: T;
   proformaNumber?: T;
   proformaPdf?: T;
@@ -9929,10 +10405,6 @@ export interface DocumentSetting {
    */
   windowDays: number;
   /**
-   * Korisnik sa jednom od ovih pretplata pravi dokumente bez ograničenja. Prazno znači da nijedna pretplata to ne radi.
-   */
-  unlockedBy?: (number | Plan)[] | null;
-  /**
    * Rečenica koju posetilac vidi umesto forme.
    */
   lockedMessage: string;
@@ -10272,7 +10744,6 @@ export interface DocumentSettingsSelect<T extends boolean = true> {
   freeWithoutAccount?: T;
   freeWithAccount?: T;
   windowDays?: T;
-  unlockedBy?: T;
   lockedMessage?: T;
   footerShow?: T;
   footerLine?: T;

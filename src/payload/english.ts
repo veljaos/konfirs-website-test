@@ -18,7 +18,12 @@ export const ENGLISH_COLLECTIONS = [
   'programs',
   'glossary',
   'calculators',
+  'products',
   'plans',
+  'modules',
+  'bundles',
+  'limits',
+  'addOns',
   'courses',
 ] as const;
 

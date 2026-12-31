@@ -1,0 +1,155 @@
+[
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "title",
+    "locale": "sr",
+    "old": "Računovodstvo sa aplikacijom uz uslugu",
+    "new": "Računovodstvo sa aplikacijom"
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[0:heroBand].lead",
+    "locale": "sr",
+    "old": "Vodimo računovodstvo, zarade i prijave. Uz uslugu dobijate Liro Business Apps, aplikaciju u kojoj svaku fakturu odobrite jednim dodirom. Sve ostalo radimo mi.",
+    "new": "Vodimo računovodstvo, zarade i prijave. Radimo sa aplikacijom Liro Business Apps, u kojoj svaku fakturu odobrite jednim dodirom. Sve ostalo radimo mi."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[1:valueCards].items[0].title",
+    "locale": "sr",
+    "old": "Liro Business Apps je besplatan uz uslugu",
+    "new": "Liro Business Apps po posebnoj ceni"
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[2:productBand].lead",
+    "locale": "sr",
+    "old": "Fakture, plaćanja, zarade i dokumenti, na telefonu i računaru. Klijentima Konfirsa uz uslugu, besplatno. Može i sa Vašim knjigovođom.",
+    "new": "Fakture, plaćanja, zarade i dokumenti, na telefonu i računaru. Za klijente Konfirsa važe posebne cene. Može i sa Vašim knjigovođom."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[0:heroBand].heading",
+    "locale": "sr",
+    "old": "Računovodstvo za privredna društva, sa aplikacijom uz uslugu.",
+    "new": "Računovodstvo za privredna društva, sa aplikacijom."
+  },
+  {
+    "site": "www",
+    "collection": "siteSettings",
+    "document": "siteSettings",
+    "field": "sites[0].tagline",
+    "locale": "sr",
+    "old": "Računovodstvo i administracija, sa aplikacijom uz uslugu",
+    "new": "Računovodstvo i administracija, sa aplikacijom"
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[4:faq].items[1].answer",
+    "locale": "sr",
+    "old": "Ne morate. Liro Business Apps ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na imejl adresu.",
+    "new": "Ne morate. Za klijente Konfirsa važe posebne cene, a knjige vodimo i ako dokumentaciju šaljete na imejl adresu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo  /racunovodstvo",
+    "field": "blocks[2:factorList].intro",
+    "locale": "sr",
+    "old": "Posle upitnika računovođa pregleda Vaš bruto bilans i šalje pisanu ponudu, radnim danom u roku od 24 sata. Za svaki posao van redovnog vođenja knjiga ponudu sa obimom i cenom dobijate pre početka.",
+    "new": "Posle upitnika računovođa pregleda Vaš bruto bilans i šalje pisanu ponudu, radnim danom u roku od 24 sata. Poslovi van redovnog vođenja knjiga imaju cenu u cenovniku."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Za preduzetnike  /za-preduzetnike",
+    "field": "blocks[4:processLine].steps[4].weDo",
+    "locale": "sr",
+    "old": "Pratimo limit za paušal i za PDV i javljamo pre nego što se pređe, a ne posle. Prijave i odjave radnika, putne naloge i dopise radimo kad zatrebaju, bez dodatnog pitanja.",
+    "new": "Pratimo limit za paušal i za PDV i javljamo pre nego što se pređe, a ne posle. Prijave i odjave radnika, putne naloge i dopise radimo kad zatrebaju, po cenovniku."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Za preduzetnike  /za-preduzetnike",
+    "field": "blocks[3:faq].items[3].answer",
+    "locale": "sr",
+    "old": "Cenovnik ne postoji, jer se preduzetnici jako razlikuju po broju faktura i po tome da li imaju zaposlene. Cenu pišemo u ponudi, pošto vidimo čime se bavite i koliki je obim.",
+    "new": "Cena mesečne usluge zavisi od broja faktura i od toga da li imate zaposlene, pa je nema u cenovniku. Pišemo je u ponudi, pošto vidimo čime se bavite i koliki je obim."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Za preduzetnike  /za-preduzetnike",
+    "field": "blocks[4:processLine].cost",
+    "locale": "sr",
+    "old": "Cenovnik ne postoji: preduzetnici se jako razlikuju po broju faktura i po tome da li imaju zaposlene. Cenu pišemo u ponudi, pošto vidimo obim, i ona se ne menja dok se obim ne promeni. Preuzimanje od prethodnog knjigovođe ne naplaćujemo.",
+    "new": "Cena mesečne usluge zavisi od broja faktura i od toga da li imate zaposlene. Pišemo je u ponudi, pošto vidimo obim, i ona se ne menja dok se obim ne promeni. Poslovi pored mesečne usluge imaju cenu u cenovniku. Preuzimanje od prethodnog knjigovođe ne naplaćujemo."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Osnivanje firme  /osnivanje-firme",
+    "field": "blocks[3:processLine].cost",
+    "locale": "sr",
+    "old": "Naknade APR-a i osnovni kapital su propisani i stoje u kalkulatoru iznad. Naš rad na osnivanju dajemo po ponudi, pisano i pre nego što se počne, i zavisi od toga da li se potpisuje elektronski ili kod beležnika.",
+    "new": "Naknade APR-a i osnovni kapital su propisani i stoje u kalkulatoru iznad. Cena našeg rada na osnivanju stoji u cenovniku, a javni beležnik se plaća posebno."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Prelazak kod nas  /prelazak",
+    "field": "blocks[3:processLine].cost",
+    "locale": "sr",
+    "old": "Pregled knjiga je besplatan. Preuzimanje dokumentacije ulazi u mesečnu naknadu i ne naplaćuje se posebno. Ispravka ranijih perioda, ako je potrebna, ide po ponudi, pisano i pre nego što se počne.",
+    "new": "Pregled knjiga je besplatan. Preuzimanje dokumentacije ulazi u mesečnu naknadu i ne naplaćuje se posebno. Ispravka ranijih perioda, ako je potrebna, plaća se po času, po cenovniku, a procenu dobijate pisano pre nego što se počne."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Liro Business Apps  /pocetna",
+    "field": "blocks[10:quietBanner].text",
+    "locale": "sr",
+    "old": "Klijenti Konfirsovog računovodstva dobijaju Liro Business Apps kao deo usluge.",
+    "new": "Za klijente Konfirsovog računovodstva važe posebne cene."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Cenovnik  /cenovnik",
+    "field": "blocks[2:quietBanner].text",
+    "locale": "sr",
+    "old": "Klijenti Konfirsovog računovodstva dobijaju Liro Business Apps kao deo usluge.",
+    "new": "Za klijente Konfirsovog računovodstva važe posebne cene."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Moduli  /moduli",
+    "field": "blocks[3:faq].items[1].answer",
+    "locale": "sr",
+    "old": "Broj dokumenata ne naplaćujemo i ne ograničavamo po planu. Ako Vam obim poraste toliko da traži svoj server, kažemo Vam to pisano, pre nego što postane problem.",
+    "new": "Svaki paket ima svoj broj dokumenata mesečno, a može i da se dokupi. Brojevi stoje u cenovniku. Ako Vam obim poraste toliko da traži svoj server, kažemo Vam to pisano, pre nego što postane problem."
+  },
+  {
+    "site": "liro",
+    "collection": "pages",
+    "document": "Cenovnik  /cenovnik",
+    "field": "blocks[0:heroBand].lead",
+    "locale": "sr",
+    "old": "Jedna cena po firmi, sa dva korisnika. Knjigovođa pristupa bez naknade, u svakom planu.",
+    "new": "Jedna cena po firmi. Knjigovođa pristupa bez naknade, u svakom planu."
+  }
+]

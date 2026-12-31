@@ -6,13 +6,16 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Price, type PriceLabels } from '@/components/prices/price';
 import { orderPlan } from '@/lib/commerce/actions';
+import type { PriceWords } from '@/lib/prices/words';
 import { emptyOrderState, type OrderState } from '@/lib/commerce/state';
 
 export interface PlanChoice {
   slug: string;
   name: string;
-  priceLabel: string;
+  product: string;
+  price: PriceWords;
 }
 
 /**
@@ -25,10 +28,15 @@ export interface PlanChoice {
  */
 export function OrderForm({
   plans,
+  chosen,
+  priceLabels,
   defaults,
   proformaHref,
 }: {
   plans: PlanChoice[];
+  /** The one the reader came for, by slug. */
+  chosen: string | null;
+  priceLabels: PriceLabels;
   defaults: { name: string; pib: string };
   /** Where a finished order is read, with `{number}` to replace. */
   proformaHref: string;
@@ -69,22 +77,25 @@ export function OrderForm({
 
       <fieldset className="flex flex-col gap-3">
         <legend className="text-sm font-medium text-ink">{t('choosePlan')}</legend>
-        {plans.map((plan, index) => (
+        {plans.map((plan) => (
           <label
             key={plan.slug}
-            className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-border p-4 has-checked:border-accent has-checked:bg-surface-sunken"
+            className="border-border has-checked:border-accent has-checked:bg-surface-sunken flex items-start gap-3 rounded-[var(--radius-sm)] border p-4"
           >
             <input
               type="radio"
               name="plan"
               value={plan.slug}
-              defaultChecked={index === 0}
+              defaultChecked={plan.slug === (chosen ?? plans[0]?.slug)}
               required
-              className="size-4 accent-[var(--color-accent)]"
+              className="mt-1 size-4 accent-[var(--color-accent)]"
             />
-            <span className="flex flex-wrap items-baseline gap-x-3">
-              <span className="font-medium">{plan.name}</span>
-              <span className="text-sm text-ink-body">{plan.priceLabel}</span>
+            <span className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-6 gap-y-2">
+              <span>
+                <span className="text-ink-muted block text-sm">{plan.product}</span>
+                <span className="font-medium">{plan.name}</span>
+              </span>
+              <Price price={plan.price} labels={priceLabels} size="sm" as="span" />
             </span>
           </label>
         ))}

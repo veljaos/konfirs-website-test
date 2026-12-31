@@ -62,17 +62,6 @@ export const DocumentSettings: GlobalConfig = {
       admin: { description: 'Brojanje se resetuje posle ovoliko dana.' },
     },
     {
-      name: 'unlockedBy',
-      label: 'Pretplate koje otključavaju ostale',
-      type: 'relationship',
-      relationTo: 'plans',
-      hasMany: true,
-      admin: {
-        description:
-          'Korisnik sa jednom od ovih pretplata pravi dokumente bez ograničenja. Prazno znači da nijedna pretplata to ne radi.',
-      },
-    },
-    {
       name: 'lockedMessage',
       label: 'Šta piše kad je iskorišćeno',
       type: 'textarea',

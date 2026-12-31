@@ -88,6 +88,8 @@ export interface Source {
  */
 const LONG_PAGE = 1500;
 
+const PRICE_LIST = '/cenovnik';
+
 export const SOURCES: Source[] = [
   {
     collection: 'posts',
@@ -201,6 +203,16 @@ export const SOURCES: Source[] = [
     // at its blocks instead, which `toDocuments` does for any block array.
     chunked: false,
   },
+  {
+    // A row of the price list. It has no page of its own: the result leads
+    // to its row on /cenovnik.
+    collection: 'servicePrices',
+    prefix: PRICE_LIST,
+    titleField: 'name',
+    excerptFields: ['unit'],
+    bodyFields: ['explanation'],
+    chunked: false,
+  },
 ];
 
 /** Whether a collection has anything to do with the search index at all. */
@@ -266,6 +278,7 @@ export function documentId(collection: string, id: string | number, locale: Loca
 
 /** Where a row is read: a page's slug is its whole address, the rest sits under a prefix. */
 export function pathOf(source: Source, slug: string): string {
+  if (source.prefix === PRICE_LIST) return `${PRICE_LIST}#usluga-${slug}`;
   if (source.prefix) return `${source.prefix}/${slug}`;
   return slug === 'home' ? '/' : `/${slug}`;
 }
@@ -283,6 +296,8 @@ export function pagesWithoutOwnDocument(
 ): string[] {
   const own = new Map<string, number>();
   for (const document of documents) {
+    // A service is a row of the price list and has only its anchor.
+    if (document.page.startsWith('servicePrices_')) continue;
     const isPage = document.id === document.page && !document.path.includes('#');
     own.set(document.page, (own.get(document.page) ?? 0) + (isPage ? 1 : 0));
   }
@@ -313,6 +328,7 @@ export const KINDS: Record<string, string> = {
   industries: 'delatnost',
   programs: 'program',
   pages: 'strana',
+  servicePrices: 'usluga',
 };
 
 /** The year a text is about, where its title or opening says one. */
@@ -335,6 +351,7 @@ export function toDocuments(
   source: Source,
   locale: Locale,
 ): SearchDocument[] {
+  if (source.collection === 'servicePrices' && row.active === false) return [];
   const slug = typeof row.slug === 'string' ? row.slug : '';
   const site = source.site ?? (typeof row.site === 'string' ? (row.site as SiteKey) : null);
   const title = text(row[source.titleField]);
@@ -377,7 +394,16 @@ export function toDocuments(
       .filter(Boolean)
       .join(' \u00b7 ');
   const questions = rows('questions');
-  const keywords = [rows('keywords'), ...(source.keywordFields ?? []).map(rows)]
+  const keywords = [
+    rows('keywords'),
+    ...(source.keywordFields ?? []).map(rows),
+    // What somebody types beside the name of a service.
+    source.collection === 'servicePrices'
+      ? locale === 'en'
+        ? 'price · cost · how much'
+        : 'cena · cenovnik · koliko košta'
+      : '',
+  ]
     .filter(Boolean)
     .join(' \u00b7 ');
 

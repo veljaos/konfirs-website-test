@@ -6,10 +6,9 @@ import { applyScript } from '@/lib/i18n/script';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import { listTrainings } from '@/lib/academy/data';
-import { documentKindOf, instructorName } from '@/lib/academy/model';
 import type { SiteKey } from '@/lib/site';
 import { requestContext } from '@/lib/request-context';
-import { TrainingCard, type TrainingCardData } from './training-card';
+import { TrainingCards } from './training-cards';
 
 /**
  * A grid of trainings, with no filters: the catalogue's cards on any page.
@@ -44,60 +43,7 @@ export async function TrainingGrid({
 
   if (!trainings.length) return <Alert tone="info" title={t('empty')} />;
 
-  const kindLabel = (value: string) =>
-    value === 'obuka' ? t('kindObuka') : value === 'seminar' ? t('kindSeminar') : t('kindKurs');
-  const audienceLabel = (value: string) =>
-    value === 'accountants'
-      ? t('audienceAccountants')
-      : value === 'everyone'
-        ? t('audienceEveryone')
-        : t('audienceOwners');
-
-  return (
-    <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-      {trainings.map((row) => {
-        const training: TrainingCardData = {
-          slug: String(row.slug ?? ''),
-          title: String(row.title ?? ''),
-          summary: String(row.summary ?? ''),
-          kind: String(row.kind ?? 'kurs'),
-          audience: String(row.audience ?? 'owners'),
-          format: String(row.format ?? 'self-paced'),
-          pricing: String(row.pricing ?? 'free'),
-          priceNet: typeof row.priceNet === 'number' ? row.priceNet : null,
-          startsOn: typeof row.startsOn === 'string' ? row.startsOn : null,
-          hours: typeof row.hours === 'number' ? row.hours : null,
-          documentKind: String(row.documentKind ?? 'none'),
-          sample: row.sample === true,
-          instructor: instructorName(row.instructor),
-        };
-        return (
-          <TrainingCard
-            key={training.slug}
-            training={training}
-            locale={locale}
-            labels={{
-              kind: kindLabel(training.kind),
-              more: t('moreAbout'),
-              audience: audienceLabel(training.audience),
-              free: t('priceFree'),
-              startsOn: (date) => t('startsOn', { date }),
-              selfPaced: t('selfPaced'),
-              hours: (hours) => t('hours', { count: hours }),
-              document:
-                documentKindOf(training.documentKind) === 'sertifikat'
-                  ? t('documentSertifikat')
-                  : null,
-              sample: t('sample'),
-              priceNet: (amount) => t('priceNet', { amount }),
-              priceOpen: t('priceOpen'),
-              instructor: t('instructor'),
-            }}
-          />
-        );
-      })}
-    </ul>
-  );
+  return <TrainingCards trainings={trainings} locale={locale} />;
 }
 
 /** "Pogledajte sve obuke", with the arrow every other list link has. */

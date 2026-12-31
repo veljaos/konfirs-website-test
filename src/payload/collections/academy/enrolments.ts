@@ -47,7 +47,9 @@ export const Enrolments: CollectionConfig = {
               ? 'Paid, their own order'
               : value === 'seat'
                 ? 'A seat their company bought'
-                : 'Added by hand in the admin',
+                : value === 'subscription'
+                  ? 'Uz godišnji paket'
+                  : 'Added by hand in the admin',
         value,
       })),
     },

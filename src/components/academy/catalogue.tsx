@@ -5,12 +5,11 @@ import { applyScript } from '@/lib/i18n/script';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import { listTrainings } from '@/lib/academy/data';
-import { TRAINING_KINDS, instructorName } from '@/lib/academy/model';
+import { TRAINING_KINDS } from '@/lib/academy/model';
 import type { SiteKey } from '@/lib/site';
 import { requestContext } from '@/lib/request-context';
 import { TabsNav } from '@/components/ui/tabs-nav';
-import { TrainingCard, type TrainingCardData } from './training-card';
-import { documentKindOf } from '@/lib/academy/model';
+import { TrainingCards } from './training-cards';
 
 /**
  * The catalogue: every published training, with three filters.
@@ -58,14 +57,6 @@ export async function Catalogue({
 
   const kindLabel = (value: string) =>
     value === 'obuka' ? t('kindObuka') : value === 'seminar' ? t('kindSeminar') : t('kindKurs');
-  const audienceLabel = (value: string) =>
-    value === 'accountants'
-      ? t('audienceAccountants')
-      : value === 'everyone'
-        ? t('audienceEveryone')
-        : t('audienceOwners');
-  const documentLabel = (value: string) =>
-    documentKindOf(value) === 'sertifikat' ? t('documentSertifikat') : null;
 
   const filtered = Boolean(kind || pricing || startingSoon);
 
@@ -142,46 +133,11 @@ export async function Catalogue({
         <h2 className="sr-only">{t('catalogueList')}</h2>
 
         {trainings.length ? (
-          <ul className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {trainings.map((row) => {
-              const training: TrainingCardData = {
-                slug: String(row.slug ?? ''),
-                title: String(row.title ?? ''),
-                summary: String(row.summary ?? ''),
-                kind: String(row.kind ?? 'kurs'),
-                audience: String(row.audience ?? 'owners'),
-                format: String(row.format ?? 'self-paced'),
-                pricing: String(row.pricing ?? 'free'),
-                priceNet: typeof row.priceNet === 'number' ? row.priceNet : null,
-                startsOn: typeof row.startsOn === 'string' ? row.startsOn : null,
-                hours: typeof row.hours === 'number' ? row.hours : null,
-                documentKind: String(row.documentKind ?? 'none'),
-                sample: row.sample === true,
-                instructor: instructorName(row.instructor),
-              };
-              return (
-                <TrainingCard
-                  key={training.slug}
-                  training={training}
-                  locale={locale}
-                  labels={{
-                    kind: kindLabel(training.kind),
-                    more: t('moreAbout'),
-                    audience: audienceLabel(training.audience),
-                    free: t('priceFree'),
-                    startsOn: (date) => t('startsOn', { date }),
-                    selfPaced: t('selfPaced'),
-                    hours: (count) => t('hours', { count }),
-                    document: documentLabel(training.documentKind),
-                    sample: t('sample'),
-                    priceNet: (amount) => t('priceNet', { amount }),
-                    priceOpen: t('priceOpen'),
-                    instructor: t('instructor'),
-                  }}
-                />
-              );
-            })}
-          </ul>
+          <TrainingCards
+            trainings={trainings as Record<string, unknown>[]}
+            locale={locale}
+            className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3"
+          />
         ) : (
           <Alert tone="info" title={filtered ? t('emptyFiltered') : t('empty')} className="mt-10" />
         )}

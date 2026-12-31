@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { currentViewer } from '@/lib/auth/viewer';
-import { billingDetails } from '@/lib/commerce/billing';
 import { deliver, officeAddress } from '@/lib/email/transport';
 import { enrolmentEmail, seatInviteEmail } from '@/lib/email/templates';
 import { track } from '@/lib/events/track';
@@ -14,12 +13,15 @@ import { requestContext } from '@/lib/request-context';
 import { siteOrigin } from '@/lib/site';
 import { calendarDay } from '@/lib/time/day';
 import { enrol, seatToken } from './enrol';
-import { parseInvitations } from './seats';
+import { freeSets, parseInvitations } from './seats';
 import { enrolmentFor } from './data';
-import { coursePrice, orderable } from './pricing';
+import { boughtOf, coursesOfOrder } from '@/lib/commerce/bought';
+import { placeOrder } from '@/lib/commerce/place';
+import { quote } from '@/lib/prices/model';
+import { asking } from '@/lib/prices/store';
+import { trainingOpenFor } from './open';
+import { sellableBySlug, trainingBySlugForWrite } from './sellable';
 import { countSeats } from './seats';
-import { cardAvailable } from './payments';
-import { issueAndSendProforma } from './invoices/send';
 import type { AcademyState } from './state';
 
 /**
@@ -63,18 +65,6 @@ function fieldErrors(error: z.ZodError): Record<string, string> {
   return errors;
 }
 
-async function trainingBySlugForWrite(slug: string) {
-  const payload = await payloadClient();
-  const found = await payload.find({
-    collection: 'courses',
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  });
-  return found.docs[0] as unknown as Record<string, unknown> | undefined;
-}
-
 /**
  * Enrol in a free training.
  *
@@ -94,9 +84,16 @@ export async function enrolInTraining(
 
   const course = await trainingBySlugForWrite(parsed.data.slug);
   if (!course) return { status: 'error', message: 'trainingGone' };
-  if (course.pricing !== 'free') return { status: 'error', message: 'trainingIsPaid' };
+  const free = course.pricing === 'free';
+  if (!free && !trainingOpenFor(viewer, course.id as number)) {
+    return { status: 'error', message: 'trainingIsPaid' };
+  }
 
-  const result = await enrol({ userId: viewer.id, courseId: course.id as number, source: 'free' });
+  const result = await enrol({
+    userId: viewer.id,
+    courseId: course.id as number,
+    source: free ? 'free' : 'subscription',
+  });
   if (!result.ok) {
     return { status: 'error', message: result.reason === 'full' ? 'cohortFull' : 'enrolFailed' };
   }
@@ -120,7 +117,7 @@ export async function enrolInTraining(
     kind: 'course_enrolled',
     site,
     path: `/kursevi/${parsed.data.slug}`,
-    meta: { course: parsed.data.slug, source: 'free' },
+    meta: { course: parsed.data.slug, source: free ? 'free' : 'subscription' },
     user: viewer,
   });
 
@@ -147,175 +144,40 @@ export async function orderTraining(
     return { status: 'error', errors: fieldErrors(parsed.error), message: 'checkTheForm' };
   }
 
-  const course = await trainingBySlugForWrite(parsed.data.slug);
-  if (!course) return { status: 'error', message: 'trainingGone' };
-  if (course.pricing !== 'paid') return { status: 'error', message: 'trainingIsFree' };
-  if (!orderable(course as never)) return { status: 'error', message: 'trainingNotPriced' };
+  const found = await sellableBySlug(parsed.data.slug);
+  if (!found) return { status: 'error', message: 'trainingGone' };
+  const price = quote(found.rows, parsed.data.seats, asking({ client: viewer.client }));
+  if (price.total === null) return { status: 'error', message: 'trainingNotPriced' };
 
-  const payload = await payloadClient();
-  const { site, locale } = await requestContext();
-  const billing = await billingDetails();
-
-  // One open pro forma per training per buyer. A second one would be a second
-  // reference for the same money.
-  const open = await payload.find({
-    collection: 'orders',
-    where: {
-      and: [
-        { user: { equals: viewer.id } },
-        { course: { equals: course.id } },
-        { status: { equals: 'issued' } },
-      ],
+  const placed = await placeOrder({
+    viewer,
+    what: found.what,
+    quantity: parsed.data.seats,
+    quote: { ...price, total: price.total },
+    card: parsed.data.method === 'card',
+    buyer: {
+      name: parsed.data.buyerName,
+      address: parsed.data.buyerAddress || '',
+      city: parsed.data.buyerCity || '',
+      pib: parsed.data.buyerPib || '',
+      mb: parsed.data.buyerMb || '',
     },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
   });
-  const existing = open.docs[0] as { proformaNumber?: string } | undefined;
-  if (existing?.proformaNumber) {
-    return { status: 'success', number: existing.proformaNumber, message: 'orderAlreadyOpen' };
+  if (placed.already) {
+    return { status: 'success', number: placed.number, message: 'orderAlreadyOpen' };
   }
 
-  const price = coursePrice({
-    priceNet: course.priceNet as number,
-    seats: parsed.data.seats,
-    vatRegistered: billing.vatRegistered ?? false,
-  });
-
-  const validDays = billing.validDays ?? 15;
-  const issuedAt = new Date();
-  const validUntil = new Date(issuedAt.getTime() + validDays * 24 * 60 * 60 * 1000);
-
-  const order = (await payload.create({
-    collection: 'orders',
-    data: {
-      user: viewer.id,
-      kind: 'course',
-      course: course.id,
-      seats: parsed.data.seats,
-      // What the buyer owes, VAT included. A payment is matched against this
-      // figure, and a buyer pays what the predračun asks for, not the price
-      // before tax.
-      amount: price.total,
-      currency: 'RSD',
-      status: 'issued',
-      validUntil: validUntil.toISOString(),
-      requiresFiscalReceipt: !parsed.data.buyerPib,
-      // The card is offered only where a provider is configured, and the
-      // order records which way it was meant to be paid either way.
-      method: parsed.data.method === 'card' && cardAvailable() ? 'card' : 'transfer',
-      buyer: {
-        name: parsed.data.buyerName,
-        address: parsed.data.buyerAddress || '',
-        city: parsed.data.buyerCity || '',
-        pib: parsed.data.buyerPib || '',
-        mb: parsed.data.buyerMb || '',
-      },
-    } as never,
-    overrideAccess: true,
-  })) as unknown as { id: number | string; proformaNumber?: string };
-
-  // The number, the document and the message, in that order and once. The
-  // predračun is drawn now rather than the first time somebody opens it, so
-  // the gapless series follows orders and not downloads.
-  const { number } = await issueAndSendProforma({
-    orderId: order.id,
-    to: viewer.email,
-    site,
-    locale,
-    kind: 'course',
-    planName: String(course.title ?? ''),
-    amountGross: price.total,
-    validUntil: validUntil.toISOString(),
-  });
-
+  const { site } = await requestContext();
   await track({
     kind: 'order_placed',
     site,
     path: `/kursevi/${parsed.data.slug}`,
-    meta: { course: parsed.data.slug, seats: price.seats, amount: price.total },
+    meta: { course: parsed.data.slug, seats: parsed.data.seats, amount: placed.amount },
     user: viewer,
   });
 
   revalidatePath('/nalog/obuke');
-  return { status: 'success', number, message: 'orderPlaced' };
-}
-
-/** Offer one of a company's seats to somebody by e-mail. */
-export async function inviteToSeat(_prev: AcademyState, formData: FormData): Promise<AcademyState> {
-  const viewer = await currentViewer();
-  if (!viewer) return { status: 'error', message: 'signInFirst' };
-
-  const parsed = z
-    .object({
-      order: z.coerce.number().int().positive(),
-      email: z.string().email('Treba cela imejl adresa.'),
-    })
-    .safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    return { status: 'error', errors: fieldErrors(parsed.error), message: 'checkTheForm' };
-  }
-
-  const payload = await payloadClient();
-  const order = (await payload
-    .findByID({ collection: 'orders', id: parsed.data.order, depth: 1, overrideAccess: true })
-    .catch(() => null)) as Record<string, unknown> | null;
-
-  if (!order || refId(order.user) !== viewer.id)
-    return { status: 'error', message: 'notYourOrder' };
-  if (order.status !== 'paid') return { status: 'error', message: 'orderNotPaid' };
-
-  const seats = await payload.find({
-    collection: 'courseSeats',
-    where: { order: { equals: parsed.data.order } },
-    limit: 500,
-    depth: 0,
-    overrideAccess: true,
-  });
-  const rows = seats.docs as unknown as Record<string, unknown>[];
-
-  const already = rows.find(
-    (row) =>
-      typeof row.email === 'string' &&
-      row.email.toLowerCase() === parsed.data.email.toLowerCase() &&
-      row.status !== 'revoked',
-  );
-  if (already) return { status: 'error', message: 'alreadyInvited' };
-
-  const free = rows.find((row) => row.status === 'free');
-  if (!free) return { status: 'error', message: 'noFreeSeat' };
-
-  const token = seatToken();
-  await payload.update({
-    collection: 'courseSeats',
-    id: free.id as number,
-    data: {
-      email: parsed.data.email,
-      status: 'invited',
-      token,
-      invitedAt: new Date().toISOString(),
-    } as never,
-    overrideAccess: true,
-  });
-
-  const course = (typeof order.course === 'object' ? order.course : null) as Record<
-    string,
-    unknown
-  > | null;
-  const message = seatInviteEmail({
-    title: String(course?.title ?? ''),
-    buyer: String((order.buyer as { name?: string } | null)?.name ?? viewer.name ?? 'Vaša firma'),
-    url: `${siteOrigin('akademija')}/mesto/${token}`,
-  });
-  await deliver({
-    to: parsed.data.email,
-    subject: message.subject,
-    html: message.html,
-    text: message.text,
-  });
-
-  revalidatePath(`/nalog/obuke/mesta/${String(parsed.data.order)}`);
-  return { status: 'success', message: 'seatInvited' };
+  return { status: 'success', number: placed.number, message: 'orderPlaced' };
 }
 
 /**
@@ -358,40 +220,41 @@ export async function inviteToSeats(
     overrideAccess: true,
   });
   const rows = seats.docs as unknown as Record<string, unknown>[];
-  const free = rows.filter((row) => row.status === 'free');
+  // A person is given a place in every training the order is for, so a free
+  // set is one free place in each of them.
+  const sets = freeSets(rows, coursesOfOrder(order));
   const taken = rows
     .filter((row) => row.status !== 'revoked' && typeof row.email === 'string')
     .map((row) => String(row.email));
 
-  const plan = parseInvitations(parsed.data.emails, { freeSeats: free.length, taken });
+  const plan = parseInvitations(parsed.data.emails, { freeSeats: sets.length, taken });
   if (!plan.invite.length) {
     return {
       status: 'error',
-      message: free.length ? 'noAddressesToInvite' : 'noFreeSeat',
+      message: sets.length ? 'noAddressesToInvite' : 'noFreeSeat',
     };
   }
 
-  const course = (typeof order.course === 'object' ? order.course : null) as Record<
-    string,
-    unknown
-  > | null;
+  const { title } = await boughtOf(payload, order);
   const buyer = String(
     (order.buyer as { name?: string } | null)?.name ?? viewer.name ?? 'Vaša firma',
   );
 
   for (const [index, email] of plan.invite.entries()) {
-    const seat = free[index];
-    if (!seat) break;
+    const set = sets[index];
+    if (!set) break;
     const token = seatToken();
-    await payload.update({
-      collection: 'courseSeats',
-      id: seat.id as number,
-      data: { email, status: 'invited', token, invitedAt: new Date().toISOString() } as never,
-      overrideAccess: true,
-    });
+    for (const seat of set) {
+      await payload.update({
+        collection: 'courseSeats',
+        id: seat.id as number,
+        data: { email, status: 'invited', token, invitedAt: new Date().toISOString() } as never,
+        overrideAccess: true,
+      });
+    }
 
     const message = seatInviteEmail({
-      title: String(course?.title ?? ''),
+      title,
       buyer,
       url: `${siteOrigin('akademija')}/mesto/${token}`,
     });
@@ -432,10 +295,17 @@ export async function revokeSeat(_prev: AcademyState, formData: FormData): Promi
   // they started. Only an invitation that was never taken up comes back.
   if (seat.status === 'accepted') return { status: 'error', message: 'seatInUse' };
 
+  // One invitation can hold a place in several trainings. All come back.
   await payload.update({
     collection: 'courseSeats',
-    id: parsed.data.seat,
-    data: { status: 'free', email: null, token: seatToken(), invitedAt: null } as never,
+    where: {
+      and: [
+        { order: { equals: refId(seat.order) } },
+        { status: { equals: 'invited' } },
+        seat.token ? { token: { equals: seat.token } } : { id: { equals: parsed.data.seat } },
+      ],
+    },
+    data: { status: 'free', email: null, token: null, invitedAt: null } as never,
     overrideAccess: true,
   });
 
@@ -457,54 +327,54 @@ export async function acceptSeat(_prev: AcademyState, formData: FormData): Promi
   const found = await payload.find({
     collection: 'courseSeats',
     where: { and: [{ token: { equals: parsed.data.token } }, { status: { equals: 'invited' } }] },
-    limit: 1,
+    limit: 50,
     depth: 1,
     overrideAccess: true,
   });
-  const seat = found.docs[0] as unknown as Record<string, unknown> | undefined;
-  if (!seat) return { status: 'error', message: 'seatGone' };
+  const seats = found.docs as unknown as Record<string, unknown>[];
+  if (!seats.length) return { status: 'error', message: 'seatGone' };
 
-  const course = (typeof seat.course === 'object' ? seat.course : null) as Record<
-    string,
-    unknown
-  > | null;
-  const courseId = refId(seat.course);
-
-  const result = await enrol({
-    userId: viewer.id,
-    courseId,
-    source: 'seat',
-    orderId: refId(seat.order),
-    seatId: seat.id as number,
-  });
-  if (!result.ok) {
-    return { status: 'error', message: result.reason === 'full' ? 'cohortFull' : 'enrolFailed' };
+  const { site } = await requestContext();
+  const slugs: string[] = [];
+  for (const seat of seats) {
+    const result = await enrol({
+      userId: viewer.id,
+      courseId: refId(seat.course),
+      source: 'seat',
+      orderId: refId(seat.order),
+      seatId: seat.id as number,
+    });
+    if (!result.ok) {
+      return { status: 'error', message: result.reason === 'full' ? 'cohortFull' : 'enrolFailed' };
+    }
+    await payload.update({
+      collection: 'courseSeats',
+      id: seat.id as number,
+      data: {
+        status: 'accepted',
+        user: viewer.id,
+        acceptedAt: new Date().toISOString(),
+        token: null,
+      } as never,
+      overrideAccess: true,
+    });
+    const slug = String((seat.course as { slug?: unknown } | null)?.slug ?? '');
+    slugs.push(slug);
+    await track({
+      kind: 'course_enrolled',
+      site,
+      path: `/kursevi/${slug}`,
+      meta: { course: slug, source: 'seat' },
+      user: viewer,
+    });
   }
 
-  await payload.update({
-    collection: 'courseSeats',
-    id: seat.id as number,
-    data: {
-      status: 'accepted',
-      user: viewer.id,
-      acceptedAt: new Date().toISOString(),
-      token: null,
-    } as never,
-    overrideAccess: true,
-  });
-
-  const slug = String(course?.slug ?? '');
-  const { site } = await requestContext();
-  await track({
-    kind: 'course_enrolled',
-    site,
-    path: `/kursevi/${slug}`,
-    meta: { course: slug, source: 'seat' },
-    user: viewer,
-  });
-
   revalidatePath('/nalog/obuke');
-  return { status: 'success', message: 'seatTaken', next: `/kursevi/${slug}` };
+  return {
+    status: 'success',
+    message: 'seatTaken',
+    next: slugs.length === 1 ? `/kursevi/${String(slugs[0])}` : '/nalog/obuke',
+  };
 }
 
 /** The seat figures of one order, for the manager page. */

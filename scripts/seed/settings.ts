@@ -31,7 +31,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
       sites: [
         {
           site: 'www',
-          tagline: 'Računovodstvo i administracija, sa aplikacijom uz uslugu',
+          tagline: 'Računovodstvo i administracija, sa aplikacijom',
           // Four links and one action, as the board has it. Liro is not in
           // the navigation: it has its own band on the home page.
           nav: [

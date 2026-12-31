@@ -4,7 +4,7 @@
  * of them decides for itself.
  */
 
-import type { AccessLevel, ResourceLike, Role, SubscriptionLike, ViewerLike } from './types';
+import type { AccessLevel, Opens, ResourceLike, Role, SubscriptionLike, ViewerLike } from './types';
 
 export * from './types';
 
@@ -42,7 +42,20 @@ export function hasActiveSubscription(
 ): boolean {
   if (!viewer) return false;
   if (isAdmin(viewer) || isEditor(viewer)) return true;
-  return (viewer.subscriptions ?? []).some((s) => subscriptionIsCurrent(s, now));
+  return opensFor(viewer, 'knowledge', now);
+}
+
+/** Whether something this person has today opens a part of the site. */
+export function opensFor(
+  viewer: ViewerLike | null | undefined,
+  what: Opens,
+  now: Date = new Date(),
+): boolean {
+  return (viewer?.subscriptions ?? []).some(
+    (one) =>
+      subscriptionIsCurrent(one, now) &&
+      (one.opens ? one.opens.includes(what) : what === 'knowledge'),
+  );
 }
 
 export function accessLevelOf(resource: ResourceLike | null | undefined): AccessLevel {

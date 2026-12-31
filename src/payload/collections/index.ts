@@ -28,7 +28,8 @@ import { Media } from './media';
 import { Newsletters } from './newsletters';
 import { Orders } from './orders';
 import { Pages } from './pages';
-import { Plans } from './plans';
+import { AddOns, Bundles, Limits, Modules, Plans, Products } from './catalogue';
+import { Prices } from './prices';
 import { Posts } from './posts';
 import { PrivateUploads } from './private-uploads';
 import { Redirects } from './redirects';
@@ -42,21 +43,29 @@ import { ProgramFiles, Programs, Releases, ProgramWaitlist } from './programs';
 import { ServicePriceGroups, ServicePrices } from './service-prices';
 import { Series } from './series';
 import { Services } from './services';
-import { Subscriptions } from './subscriptions';
+import { PlanSeats, Subscriptions } from './subscriptions';
 import { Testimonials } from './testimonials';
 import { AuthAttempts } from './auth-attempts';
 import { UserEvents } from './user-events';
 import { Users } from './users';
 
 const all: CollectionConfig[] = [
+  // What is sold, and for how much
+  Products,
+  Plans,
+  Modules,
+  Bundles,
+  Limits,
+  AddOns,
+  ServicePriceGroups,
+  ServicePrices,
+  Prices,
   // Content
   Pages,
   Posts,
   Categories,
   Series,
   Programs,
-  ServicePriceGroups,
-  ServicePrices,
   Releases,
   ProgramFiles,
   ProgramWaitlist,
@@ -99,8 +108,8 @@ const all: CollectionConfig[] = [
   Authors,
   Leads,
   PrivateUploads,
-  Plans,
   Subscriptions,
+  PlanSeats,
   Orders,
   Newsletters,
   UserEvents,

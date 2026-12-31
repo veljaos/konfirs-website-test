@@ -37,6 +37,12 @@ export interface RawOrder {
   seats?: number;
   plan?: unknown;
   course?: unknown;
+  /** What was bought, in the words and at the price of that day. */
+  line?: {
+    title?: string | null;
+    unitNet?: number | null;
+    period?: string | null;
+  } | null;
   buyer?: {
     name?: string | null;
     address?: string | null;
@@ -62,8 +68,12 @@ export function proformaFromOrder(options: {
   const { order } = options;
   const plan = (typeof order.plan === 'object' ? order.plan : null) as RawPlan | null;
   const course = (typeof order.course === 'object' ? order.course : null) as RawCourse | null;
-  const forTraining = order.kind === 'course';
-  const seats = forTraining ? Math.max(1, Number(order.seats ?? 1)) : 1;
+  const forTraining = order.kind === 'course' || order.kind === 'bundle';
+  const title = String(order.line?.title || course?.title || plan?.name || '');
+  const net = netOf(order.amount, options.billing.vatRegistered === true);
+  // A price for a whole group is one line: it does not divide by seven.
+  const whole = Boolean(order.line?.title) && typeof order.line?.unitNet !== 'number';
+  const seats = forTraining && !whole ? Math.max(1, Number(order.seats ?? 1)) : 1;
   const now = new Date().toISOString();
 
   const built = buildProforma({
@@ -73,14 +83,15 @@ export function proformaFromOrder(options: {
     // The order holds the gross, which is what the buyer owes. A pro forma is
     // built from the net and adds the VAT line itself, so it is taken back
     // out here rather than counted twice.
-    amount: netOf(order.amount, options.billing.vatRegistered === true),
-    planName: forTraining ? String(course?.title ?? '') : String(plan?.name ?? ''),
-    period: forTraining ? null : plan?.period === 'year' ? 'year' : 'month',
+    amount: net,
+    planName: title,
+    period: forTraining
+      ? null
+      : (order.line?.period ?? plan?.period) === 'month'
+        ? 'month'
+        : 'year',
     quantity: seats,
-    unitAmount:
-      forTraining && seats > 1
-        ? Math.round(netOf(order.amount, options.billing.vatRegistered === true) / seats)
-        : null,
+    unitAmount: forTraining && seats > 1 ? (order.line?.unitNet ?? Math.round(net / seats)) : null,
     purpose: forTraining ? 'Obuka po predracunu' : null,
     buyer: {
       name: String(order.buyer?.name ?? ''),

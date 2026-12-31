@@ -4,7 +4,9 @@ import { ROLES } from '@/lib/access';
 import { SITE_KEYS, SITES, siteOrigin } from '@/lib/site';
 import { verifyEmailMessage } from '@/lib/email/templates';
 import { adminFieldOnly, adminOnly, anyone, selfOrAdmin } from '../access';
+import { clientMarkMoved, clientMarkSaid } from '../hooks/client-mark';
 import { signInThroughOurFlow } from '../hooks/sign-in';
+import { dayOnlyField } from '../fields/day';
 
 /**
  * Site users. Not Liro application users: those live in Liro. One account
@@ -66,6 +68,35 @@ export const Users: CollectionConfig = {
       type: 'text',
       admin: { description: 'Devet cifara. Samo za firmu.' },
     },
+    {
+      name: 'konfirsClient',
+      type: 'checkbox',
+      label: 'Klijent Konfirsa',
+      defaultValue: false,
+      index: true,
+      access: { create: adminFieldOnly, update: adminFieldOnly },
+      admin: {
+        description:
+          'Firma kojoj Konfirs vodi poslovne knjige. Otvara posebne cene, Bazu znanja za jednu osobu i dokumente bez ograničenja. Kada se skine, pristup traje još 30 dana i osoba dobija poruku.',
+      },
+    },
+    {
+      name: 'clientByPib',
+      type: 'ui',
+      admin: {
+        condition: (data) => Boolean(data?.pib),
+        components: { Field: '@/payload/components/client-by-pib#ClientByPib' },
+      },
+    },
+    dayOnlyField({
+      name: 'clientUntil',
+      label: 'Pristup klijenta traje do',
+      access: { create: adminFieldOnly, update: adminFieldOnly },
+      admin: {
+        readOnly: true,
+        condition: (data) => Boolean(data?.clientUntil),
+      },
+    }),
     {
       name: 'customerType',
       type: 'select',
@@ -278,5 +309,7 @@ export const Users: CollectionConfig = {
   ],
   hooks: {
     beforeLogin: [signInThroughOurFlow],
+    beforeChange: [clientMarkMoved],
+    afterChange: [clientMarkSaid],
   },
 };

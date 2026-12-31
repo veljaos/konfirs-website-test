@@ -20,6 +20,7 @@ import { payloadClient } from '@/lib/payload/client';
 import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey } from '@/lib/site';
 import { RelatedPages } from '@/components/content/related-pages';
+import { pricedHere } from '@/lib/links/service-rows';
 import { relatedFor } from '@/lib/search/related';
 
 export const revalidate = 3600;
@@ -84,12 +85,15 @@ export default async function GlossaryTerm({
 
   const definition = String(row.definition ?? '').trim();
   const legalBasis = String(row.legalBasis ?? '').trim();
-  const near = await relatedFor(await payloadClient(), row, {
-    site,
-    locale,
-    path: `/recnik/${term}`,
-    text: `${String(row.term ?? '')} ${String(row.oneLiner ?? '')}`,
-  });
+  const payload = await payloadClient();
+  const here = { site, locale, path: `/recnik/${term}` };
+  const near = [
+    ...(await pricedHere(payload, here)),
+    ...(await relatedFor(payload, row, {
+      ...here,
+      text: `${String(row.term ?? '')} ${String(row.oneLiner ?? '')}`,
+    })),
+  ];
   const validFrom = typeof row.validFrom === 'string' ? row.validFrom : null;
 
   const url = pageUrl(`/recnik/${term}`, site, locale, script);

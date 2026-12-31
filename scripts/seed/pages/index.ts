@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import { withPrices } from '../catalogue';
 import { PLACEHOLDER, upsert } from '../helpers';
 import type { SeedRefs } from '../refs';
 import { akademijaPages } from './akademija';
@@ -24,7 +25,12 @@ export function allPages(refs: SeedRefs): PageSeed[] {
     ...intelligencePages(refs),
     ...insightsPages(refs),
     ...akademijaPages(refs),
-  ];
+  ].map((page) => ({
+    ...page,
+    blocks:
+      (withPrices(page.site, page.slug, page.blocks as never, refs.products) as never) ??
+      page.blocks,
+  }));
 }
 
 /**

@@ -57,7 +57,7 @@ const ENQUIRY = '/upit';
  * so the two pages cannot drift apart. No price is written here: an empty
  * price field reads "Na upit" until Veljko types the real one in the admin.
  */
-const prices = (onPricePage = false) =>
+const prices = (refs: Parameters<PageBuilder>[0], onPricePage = false) =>
   priceList({
     // On the home page the eyebrow says which section this is. On
     // /cenovnik the page is called Cenovnik, the menu item is marked
@@ -68,91 +68,11 @@ const prices = (onPricePage = false) =>
     heading: 'Tri paketa. Modul koji ne koristite ne plaćate.',
     intro:
       'Sve cene su mesečne, bez PDV-a. Cena zavisi od modula koje uključite, pa dok nije potvrđena stoji „Na upit” i dobijate je pisano.',
-    plans: [
-      {
-        key: 'regular',
-        name: 'Regular',
-        per: 'RSD mesečno',
-        description: 'Za firmu koja hoće fakture, plaćanja i dokumente na jednom mestu.',
-        features: ['Fakture i plaćanja', 'Dokumenti i e-potpis', 'Knjigovođa besplatno'],
-        cta: { label: 'Isprobajte demo', href: DEMO },
-      },
-      {
-        key: 'pro',
-        name: 'Pro',
-        per: 'RSD mesečno',
-        description: 'Kad se zapošljava, prodaje na kasi i prati mesec po brojevima.',
-        features: ['Sve iz paketa Regular', 'Zarade i kasa', 'Izveštaji iz Konfirs Insights'],
-        cta: { label: 'Isprobajte demo', href: DEMO },
-        highlight: true,
-        badge: 'Najčešći izbor',
-      },
-      {
-        key: 'enterprise',
-        name: 'Enterprise',
-        per: 'po dogovoru',
-        description: 'Više firmi, više lokacija, i veze sa programima koje već koristite.',
-        features: ['Sve iz paketa Pro', 'Više firmi u jednom nalogu', 'Integracije i podrška'],
-        cta: { label: 'Pošaljite upit', href: DEMO },
-      },
-    ],
-    extras: {
-      heading: 'Dodaci po paketima',
-      items: [
-        {
-          key: 'korisnik',
-          label: 'Dodatni korisnik',
-          description: 'Još jedan nalog u firmi, sa svojim pravima i svojim tragom u evidenciji.',
-          availability: [
-            { plan: 'regular', state: 'available' },
-            { plan: 'pro', state: 'available' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'zarade',
-          label: 'Zarade',
-          description: 'Obračun zarada, poreske prijave i uplatnice, sa odobrenjem u aplikaciji.',
-          availability: [
-            { plan: 'regular', state: 'available' },
-            { plan: 'pro', state: 'included' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'kasa',
-          label: 'Prodaja i kasa',
-          description: 'Izdavanje računa na mestu prodaje i dnevni promet, povezani sa knjigama.',
-          availability: [
-            { plan: 'regular', state: 'available' },
-            { plan: 'pro', state: 'included' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'izvestaji',
-          label: 'Izveštaji iz Konfirs Insights',
-          description: 'Mesečni izveštaj o poslovanju, sa objašnjenjem šta se promenilo i zašto.',
-          availability: [
-            { plan: 'regular', state: 'no' },
-            { plan: 'pro', state: 'included' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-        {
-          key: 'integracije',
-          label: 'Integracije sa programima koje već koristite',
-          description:
-            'Veza sa Vašim programom za magacin, prodaju ili proizvodnju, bez prepisivanja.',
-          availability: [
-            { plan: 'regular', state: 'no' },
-            { plan: 'pro', state: 'no' },
-            { plan: 'enterprise', state: 'included' },
-          ],
-        },
-      ],
-      note: 'Dodatke uključujete i isključujete kad hoćete.',
-    },
+    // The packages, the modules, the limits and the add-ons are in the
+    // catalogue: scripts/seed/catalogue.ts once, and the admin from then on.
+    product: refs.products['liro-business-apps'],
+    detailsHeading: 'Moduli i dodaci po paketima',
+    detailsNote: 'Dodatke uključujete i isključujete kad hoćete.',
     // The little tool under the table: pick a package, pick the modules,
     // say how many people, send that as the enquiry.
     configurator: true,
@@ -269,13 +189,13 @@ export const liroPages: PageBuilder = (refs) => [
         anchor: 'knjigovodja',
       }),
 
-      prices(),
+      prices(refs),
 
       // The clause that used to sit at the end of the add-ons note, where
       // it read as small print about another product. It is one of the
       // better reasons to read this page.
       quietBanner({
-        text: 'Klijenti Konfirsovog računovodstva dobijaju Liro Business Apps kao deo usluge.',
+        text: 'Za klijente Konfirsovog računovodstva važe posebne cene.',
         cta: { label: 'Konfirs Računovodstvo', href: 'https://konfirs.com/racunovodstvo' },
       }),
 
@@ -358,7 +278,7 @@ export const liroPages: PageBuilder = (refs) => [
           {
             question: 'Da li postoji ograničenje broja dokumenata?',
             answer:
-              'Broj dokumenata ne naplaćujemo i ne ograničavamo po planu. Ako Vam obim poraste toliko da traži svoj server, kažemo Vam to pisano, pre nego što postane problem.',
+              'Svaki paket ima svoj broj dokumenata mesečno, a može i da se dokupi. Brojevi stoje u cenovniku. Ako Vam obim poraste toliko da traži svoj server, kažemo Vam to pisano, pre nego što postane problem.',
           },
         ],
       }),
@@ -371,7 +291,7 @@ export const liroPages: PageBuilder = (refs) => [
     title: 'Cenovnik',
     seo: {
       description:
-        'Jedna cena po firmi, dva korisnika uključena, knjigovođa besplatno. Tri plana: Regular, Pro i Enterprise.',
+        'Jedna cena po firmi, knjigovođa besplatno. Tri plana: Regular, Pro i Enterprise.',
     },
     blocks: [
       // No eyebrow: the page is called Cenovnik and the section under it is
@@ -380,14 +300,14 @@ export const liroPages: PageBuilder = (refs) => [
       // came here to read.
       heroBand({
         heading: 'Knjigovođa ne plaća pristup.',
-        lead: 'Jedna cena po firmi, sa dva korisnika. Knjigovođa pristupa bez naknade, u svakom planu.',
+        lead: 'Jedna cena po firmi. Knjigovođa pristupa bez naknade, u svakom planu.',
       }),
-      prices(true),
+      prices(refs, true),
       // The clause that used to sit at the end of the add-ons note, where
       // it read as small print about another product. It is one of the
       // better reasons to read this page.
       quietBanner({
-        text: 'Klijenti Konfirsovog računovodstva dobijaju Liro Business Apps kao deo usluge.',
+        text: 'Za klijente Konfirsovog računovodstva važe posebne cene.',
         cta: { label: 'Konfirs Računovodstvo', href: 'https://konfirs.com/racunovodstvo' },
       }),
       faq({

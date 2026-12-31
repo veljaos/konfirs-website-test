@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Payload } from 'payload';
 import type { Viewer } from '@/lib/auth/viewer';
+import { opensFor } from '@/lib/access';
 import { addressOf, allowanceFor, hashAddress, newDeviceKey } from '../limit';
 
 /**
@@ -15,16 +16,11 @@ const settings = {
   freeWithoutAccount: 1,
   freeWithAccount: 0,
   windowDays: 30,
-  unlockedBy: [] as unknown[],
   lockedMessage: 'Za sledeće dokumente potrebna je pretplata.',
 };
 
-function payloadWith(used: number, options: { subscribed?: boolean } = {}) {
-  const count = vi.fn(({ collection }: { collection: string }) =>
-    Promise.resolve({
-      totalDocs: collection === 'subscriptions' ? (options.subscribed ? 1 : 0) : used,
-    }),
-  );
+function payloadWith(used: number) {
+  const count = vi.fn((_: { collection: string }) => Promise.resolve({ totalDocs: used }));
   return {
     payload: { findGlobal: () => Promise.resolve(settings), count } as unknown as Payload,
     count,
@@ -72,11 +68,39 @@ describe('how many documents are left', () => {
   });
 
   it('does not limit a subscriber at all', async () => {
-    settings.unlockedBy = [3];
-    const { payload } = payloadWith(50, { subscribed: true });
-    const answer = await allowanceFor(payload, { viewer, deviceKey: 'd', ipHash: 'i' });
+    const { payload } = payloadWith(50);
+    const subscriber = {
+      id: 7,
+      subscriptions: [{ status: 'active', opens: ['documents'] }],
+    } as unknown as Viewer;
+    const answer = await allowanceFor(payload, { viewer: subscriber, deviceKey: 'd', ipHash: 'i' });
     expect(answer).toMatchObject({ allowed: true, allowance: null });
-    settings.unlockedBy = [];
+  });
+});
+
+describe('what a subscription opens', () => {
+  it('is what stands on the plan, and nothing else', () => {
+    const base = {
+      id: 7,
+      subscriptions: [{ status: 'active' as const, opens: ['knowledge' as const] }],
+    };
+    expect(opensFor(base, 'knowledge')).toBe(true);
+    expect(opensFor(base, 'documents')).toBe(false);
+  });
+
+  it('ends with its last day', () => {
+    const over = {
+      id: 7,
+      subscriptions: [
+        {
+          status: 'active' as const,
+          opens: ['documents' as const],
+          validUntil: '2026-01-31T00:00:00.000Z',
+        },
+      ],
+    };
+    expect(opensFor(over, 'documents', new Date('2026-01-10T12:00:00Z'))).toBe(true);
+    expect(opensFor(over, 'documents', new Date('2026-02-02T12:00:00Z'))).toBe(false);
   });
 });
 

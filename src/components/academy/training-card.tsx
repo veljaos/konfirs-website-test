@@ -1,8 +1,10 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { Amount, TrialMark, type PriceLabels } from '@/components/prices/price';
 import { Badge } from '@/components/ui/badge';
-import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
+import type { PriceWords } from '@/lib/prices/words';
+import { formatDate } from '@/lib/i18n/format';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { calendarDay, dayStart } from '@/lib/time/day';
 
@@ -13,11 +15,10 @@ export interface TrainingCardData {
   kind: string;
   audience: string;
   format: string;
-  pricing: string;
-  priceNet: number | null;
+  free: boolean;
+  price: PriceWords | null;
   startsOn: string | null;
   hours: number | null;
-  documentKind: string;
   sample: boolean;
   /** Who teaches it, when a predavač is set. */
   instructor?: string | null;
@@ -46,10 +47,11 @@ export function TrainingCard({
     free: string;
     startsOn: (date: string) => string;
     selfPaced: string;
+    noDateYet: string;
     hours: (count: number) => string;
     document: string | null;
     sample: string;
-    priceNet: (amount: string) => string;
+    prices: PriceLabels;
     priceOpen: string;
     /** "Predavač", read out before the name for a screen reader. */
     instructor?: string;
@@ -87,7 +89,9 @@ export function TrainingCard({
         <Meta label={labels.selfPaced}>
           {training.format === 'cohort' && day
             ? labels.startsOn(formatDate(dayStart(day).toISOString(), locale))
-            : labels.selfPaced}
+            : training.format === 'cohort'
+              ? labels.noDateYet
+              : labels.selfPaced}
         </Meta>
         {training.instructor ? (
           <Meta label={labels.instructor ?? ''} divider>
@@ -109,12 +113,17 @@ export function TrainingCard({
       {/* A rule, then the price and the way in: the two things a reader
           came to the card for, at the bottom where they expect them. */}
       <div className="border-border mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4">
-        <p className="font-medium">
-          {training.pricing === 'free'
-            ? labels.free
-            : typeof training.priceNet === 'number' && training.priceNet > 0
-              ? labels.priceNet(formatMoneyWhole(training.priceNet, locale))
-              : labels.priceOpen}
+        <p className="flex flex-wrap items-baseline gap-2 font-medium">
+          {training.free ? (
+            labels.free
+          ) : training.price?.amount ? (
+            <>
+              <Amount value={training.price.regular} labels={labels.prices} />
+              {training.price.trial ? <TrialMark>{labels.prices.trial}</TrialMark> : null}
+            </>
+          ) : (
+            labels.priceOpen
+          )}
         </p>
         <Link
           href={`/kursevi/${training.slug}`}

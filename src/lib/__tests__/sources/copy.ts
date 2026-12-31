@@ -39,6 +39,17 @@ export function literals(source: string): string[] {
   );
 }
 
+/** Both sides of a JSON file: its names are Serbian sentences in one of the two. */
+export function jsonStrings(source: string): string[] {
+  const out: string[] = [];
+  JSON.parse(source, (key: string, value: unknown) => {
+    out.push(key);
+    if (typeof value === 'string') out.push(value);
+    return value;
+  });
+  return out;
+}
+
 /** Python's quoted strings, with its comments and docstrings left out. */
 export function pythonLiterals(source: string): string[] {
   const code = source.replace(/"""[\s\S]*?"""/g, ' ').replace(/^\s*#.*$/gm, ' ');
@@ -68,6 +79,8 @@ export const pageCopy: [string, string][] = [
   ...flatten(sr as Tree).map(([key, text]): [string, string] => [`sr:${key}`, text]),
   ...flatten(en as Tree).map(([key, text]): [string, string] => [`en:${key}`, text]),
   ...files(path.join(ROOT, 'scripts/seed'), '.ts').flatMap((file) => fromFile(file, literals)),
+  ...fromFile(path.join(ROOT, 'scripts/seed/service-prices.json'), jsonStrings),
+  ...fromFile(path.join(ROOT, 'scripts/seed/english/table.json'), jsonStrings),
   ...fromFile(path.join(ROOT, 'src/lib/assets/manifest.ts'), literals),
 ];
 

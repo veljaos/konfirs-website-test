@@ -6,7 +6,7 @@ import { seedCodeLists } from './code-lists';
 import { seedSearch } from './search';
 import { makePagesTable, rebuild } from '../../src/lib/search/store';
 import { seedSearchFields } from './search-fields';
-import { seedCommerce } from './commerce';
+import { seedCatalogue } from './catalogue';
 import { linkEmploymentDocuments, seedContent } from './content';
 import { collectRefs } from './refs';
 import { seedPages } from './pages';
@@ -119,8 +119,8 @@ async function main(): Promise<void> {
   await seedSearch(payload);
   console.log('  search synonyms');
 
-  await seedCommerce(payload);
-  console.log('  plans');
+  await seedCatalogue(payload);
+  console.log('  products, packages and prices');
 
   const refs = await collectRefs(payload, taxonomy);
   await seedPages(payload, refs);

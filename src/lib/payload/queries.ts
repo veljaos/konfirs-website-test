@@ -346,16 +346,3 @@ export const deadlines = cache(async (locale: Locale) => {
     overrideAccess: true,
   }) as Promise<{ items?: Array<Record<string, unknown>> }>;
 });
-
-/** The subscriptions of one user, for the access check on a gated page. */
-export const subscriptionsOf = cache(async (userId: string | number) => {
-  const payload = await payloadClient();
-  const found = await payload.find({
-    collection: 'subscriptions',
-    where: { user: { equals: userId } },
-    depth: 0,
-    limit: 20,
-    overrideAccess: true,
-  });
-  return found.docs as unknown as { status: string; validFrom?: string; validUntil?: string }[];
-});

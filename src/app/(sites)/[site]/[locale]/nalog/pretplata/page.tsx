@@ -2,14 +2,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { InviteToPlanForm, RemoveFromPlan } from '@/components/commerce/places-forms';
+import { BuyerSwitch } from '@/components/prices/buyer-switch';
+import { priceListLabels } from '@/components/prices/product-prices';
 import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { subscriptionIsCurrent } from '@/lib/access';
 import { OrderForm, type PlanChoice } from '@/components/commerce/order-form';
 import { PageHeading } from '@/components/content/page-heading';
 import { currentViewer } from '@/lib/auth/viewer';
 import { billingDetails } from '@/lib/commerce/billing';
 import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
+import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { payloadClient } from '@/lib/payload/client';
+import { relationId } from '@/lib/payload/ids';
+import { productView } from '@/lib/prices/store';
+import { pricePrinter } from '@/lib/prices/words';
 import { accountContext } from '../_lib';
 
 export const dynamic = 'force-dynamic';
@@ -19,17 +28,24 @@ export const dynamic = 'force-dynamic';
  * already issued.
  *
  * There is no card field anywhere on this page. Konfirs is paid by transfer
- * and the subscription is switched on by hand once the payment is seen, which
- * the page says in its own words rather than leaving a reader to discover.
+ * and the subscription is switched on once the payment is seen, which the
+ * page says in its own words rather than leaving a reader to discover.
  */
 export default async function SubscriptionPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ site: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await accountContext(params);
   const viewer = await currentViewer();
-  if (!viewer) redirect(`${localePath('/nalog/prijava', locale)}?dalje=%2Fnalog%2Fpretplata`);
+  const query = await searchParams;
+  const wanted = typeof query.paket === 'string' ? query.paket : null;
+  if (!viewer) {
+    const next = `/nalog/pretplata${wanted ? `?paket=${encodeURIComponent(wanted)}` : ''}`;
+    redirect(`${localePath('/nalog/prijava', locale)}?dalje=${encodeURIComponent(next)}`);
+  }
 
   const t = await getTranslations('subscription');
   const account = await getTranslations('account');
@@ -37,18 +53,10 @@ export default async function SubscriptionPage({
   const billing = await billingDetails(locale);
 
   const [plans, orders, subscriptions] = await Promise.all([
-    payload.find({
-      collection: 'plans',
-      where: { and: [{ active: { equals: true } }, { comingLater: { not_equals: true } }] },
-      sort: 'order',
-      locale,
-      limit: 20,
-      depth: 0,
-      overrideAccess: true,
-    }),
+    plansOnSale(locale),
     payload.find({
       collection: 'orders',
-      where: { user: { equals: viewer.id } },
+      where: { and: [{ user: { equals: viewer.id } }, { kind: { equals: 'subscription' } }] },
       sort: '-createdAt',
       limit: 20,
       depth: 1,
@@ -66,21 +74,36 @@ export default async function SubscriptionPage({
     }),
   ]);
 
-  const priced = (plans.docs as unknown as RawPlan[]).filter(
-    (plan) => typeof plan.price === 'number' && plan.price > 0,
-  );
-
-  const choices: PlanChoice[] = priced.map((plan) => ({
-    slug: String(plan.slug ?? ''),
-    name: String(plan.name ?? ''),
-    priceLabel: `${formatMoneyWhole(plan.price as number, locale)} / ${
-      plan.period === 'year' ? t('perYear') : t('perMonth')
-    }`,
+  const words = await getTranslations();
+  const print = pricePrinter(words as never, locale, billing.vatRegistered === true);
+  const choices: PlanChoice[] = plans.map((plan) => ({
+    slug: plan.slug,
+    name: plan.name,
+    product: plan.product,
+    // What this account pays. The price for clients is on the page for
+    // everybody; here a client sees the figure that will be on the document.
+    price: print.view(
+      viewer.client && plan.price.client
+        ? { ...plan.price, regular: plan.price.client, client: null }
+        : plan.price,
+    ),
   }));
+  const vat = choices.some((plan) => plan.price.regular.gross !== null);
+  const labels = priceListLabels(words);
 
-  const current = (subscriptions.docs as unknown as RawSubscription[]).find(
-    (each) => each.status === 'active' || each.status === 'pending',
+  const rows = subscriptions.docs as unknown as RawSubscription[];
+  const mine = rows.filter(
+    (each) =>
+      each.status === 'pending' ||
+      (each.status === 'active' && subscriptionIsCurrent(each as never)),
   );
+  const people = await peopleIn(
+    mine
+      .filter((one) => one.status === 'active' && Number(one.places ?? 1) > 1)
+      .map((one) => one.id),
+  );
+  // Access that comes from somebody else, or from being a client.
+  const given = viewer.subscriptions.length > rows.length;
 
   return (
     <div className="section">
@@ -89,22 +112,74 @@ export default async function SubscriptionPage({
 
         <section className="mt-10">
           <h2 className="text-xl">{t('now')}</h2>
-          <dl className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-[auto_1fr]">
-            <dt className="text-ink-body">{t('status')}</dt>
-            <dd>{current ? t(`statuses.${current.status}`) : account('statusNone')}</dd>
-            {current?.plan && typeof current.plan === 'object' ? (
-              <>
-                <dt className="text-ink-body">{t('plan')}</dt>
-                <dd>{String((current.plan as RawPlan).name ?? '')}</dd>
-              </>
-            ) : null}
-            {current?.validUntil ? (
-              <>
-                <dt className="text-ink-body">{t('validUntil')}</dt>
-                <dd>{formatDate(current.validUntil, locale)}</dd>
-              </>
-            ) : null}
-          </dl>
+          {viewer.client ? (
+            <p className="text-ink-body measure mt-3">{t('clientOpens')}</p>
+          ) : given ? (
+            <p className="text-ink-body measure mt-3">{t('givenToYou')}</p>
+          ) : null}
+          {mine.length ? (
+            <ul className="mt-4 flex max-w-2xl flex-col gap-4">
+              {mine.map((one) => {
+                const plan =
+                  one.plan && typeof one.plan === 'object' ? (one.plan as RawPlan) : null;
+                const places = Number(one.places ?? 1);
+                const inside = people.filter((each) => each.subscription === one.id);
+                const free = places - 1 - inside.length;
+                return (
+                  <li key={one.id} className="border-border rounded-[var(--radius)] border p-5">
+                    <p className="flex flex-wrap items-center gap-3">
+                      <span className="font-medium">{plan?.name}</span>
+                      <Badge tone={one.status === 'active' ? 'success' : 'warning'}>
+                        {t(`statuses.${String(one.status)}`)}
+                      </Badge>
+                    </p>
+                    {one.validUntil ? (
+                      <p className="text-ink-body mt-1 text-sm">
+                        {t('validUntil')} {formatDate(one.validUntil, locale)}
+                      </p>
+                    ) : null}
+                    {one.status === 'active' && places > 1 ? (
+                      <div className="border-border mt-5 border-t pt-5" data-places>
+                        <h3 className="font-medium">{t('places.title')}</h3>
+                        <p className="text-ink-body mt-1 text-sm">
+                          {t('places.lead', { count: places })}
+                        </p>
+                        <ul className="mt-4 flex flex-col">
+                          <li className="border-border flex flex-wrap items-center gap-3 border-b py-3">
+                            <span className="min-w-0 break-words">{viewer.email}</span>
+                            <Badge tone="neutral">{t('places.payer')}</Badge>
+                          </li>
+                          {inside.map((each) => (
+                            <li
+                              key={each.id}
+                              className="border-border flex flex-wrap items-center justify-between gap-3 border-b py-3"
+                            >
+                              <span className="flex min-w-0 flex-wrap items-center gap-3">
+                                <span className="min-w-0 break-words">{each.email}</span>
+                                <Badge tone={each.status === 'accepted' ? 'success' : 'warning'}>
+                                  {t(`places.statuses.${each.status}`)}
+                                </Badge>
+                              </span>
+                              <RemoveFromPlan id={each.id} />
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-5">
+                          {free > 0 ? (
+                            <InviteToPlanForm subscription={one.id} free={free} />
+                          ) : (
+                            <p className="text-ink-body text-sm">{t('places.noFreePlace')}</p>
+                          )}
+                        </div>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : viewer.client || given ? null : (
+            <p className="mt-4">{account('statusNone')}</p>
+          )}
         </section>
 
         <section className="mt-12">
@@ -122,10 +197,13 @@ export default async function SubscriptionPage({
               <p>{t('noPlansBody')}</p>
             </Alert>
           ) : (
-            <div className="mt-6 max-w-xl">
+            <div className="mt-6 max-w-2xl">
+              {vat ? <BuyerSwitch labels={labels.buyer} className="mb-6" /> : null}
               <OrderForm
                 plans={choices}
-                defaults={{ name: viewer.name, pib: '' }}
+                chosen={choices.some((one) => one.slug === wanted) ? wanted : null}
+                priceLabels={labels.prices}
+                defaults={{ name: viewer.company ?? viewer.name, pib: viewer.pib ?? '' }}
                 proformaHref={`${localePath('/nalog/predracun', locale)}/{number}`}
               />
             </div>
@@ -171,17 +249,56 @@ export default async function SubscriptionPage({
   );
 }
 
+/** Every package that can be ordered today, in the order of the catalogue. */
+async function plansOnSale(locale: Locale) {
+  const payload = await payloadClient();
+  const { docs } = await payload.find({
+    collection: 'products',
+    where: { state: { equals: 'shown' } },
+    sort: '_order',
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const products = await Promise.all(docs.map((one) => productView(one.id, locale)));
+  return products.flatMap((product) =>
+    (product?.plans ?? [])
+      // One that has its own button somewhere else is bought there.
+      .filter((plan) => plan.buyable && !plan.cta.href)
+      .map((plan) => ({ ...plan, product: product?.name ?? '' })),
+  );
+}
+
+async function peopleIn(subscriptions: number[]) {
+  if (!subscriptions.length) return [];
+  const payload = await payloadClient();
+  const { docs } = await payload.find({
+    collection: 'planSeats',
+    where: {
+      and: [{ subscription: { in: subscriptions } }, { status: { not_equals: 'revoked' } }],
+    },
+    sort: 'createdAt',
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return docs.map((row) => ({
+    id: row.id,
+    email: row.email,
+    status: row.status,
+    subscription: relationId(row.subscription),
+  }));
+}
+
 interface RawPlan {
-  id?: number | string;
-  slug?: string;
   name?: string;
-  price?: number;
-  period?: string;
 }
 
 interface RawSubscription {
+  id: number;
   status?: string;
   plan?: unknown;
+  places?: number | null;
   validUntil?: string | null;
 }
 

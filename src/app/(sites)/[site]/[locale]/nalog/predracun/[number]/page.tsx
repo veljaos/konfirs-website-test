@@ -108,7 +108,7 @@ export default async function ProformaPage({
           <p className="no-print">
             <Link
               href={localePath(
-                order.kind === 'course' ? '/nalog/obuke' : '/nalog/pretplata',
+                order.kind === 'subscription' ? '/nalog/pretplata' : '/nalog/obuke',
                 locale,
               )}
               className="text-accent-text underline underline-offset-4"

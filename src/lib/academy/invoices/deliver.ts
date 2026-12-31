@@ -2,7 +2,8 @@ import type { Payload } from 'payload';
 import { deliver } from '@/lib/email/transport';
 import { invoiceEmail } from '@/lib/email/templates';
 import { billingDetails } from '@/lib/commerce/billing';
-import { refId, relationId } from '@/lib/payload/ids';
+import { boughtOf } from '@/lib/commerce/bought';
+import { refId } from '@/lib/payload/ids';
 import { calendarDay, today } from '@/lib/time/day';
 import { academySettings } from '../settings';
 import { fileOf } from './file';
@@ -67,32 +68,7 @@ async function ublFor(payload: Payload, invoice: Row, order: Row): Promise<UblIn
   const gross = Number(invoice.amountGross ?? 0);
   if (!gross) return null;
 
-  const seats = Math.max(1, Number(order.seats ?? 1));
-  const courseId = relationId(order.course);
-  const course = courseId
-    ? ((await payload
-        .findByID({
-          collection: 'courses',
-          id: courseId,
-          locale: 'sr',
-          depth: 0,
-          overrideAccess: true,
-        })
-        .catch(() => null)) as Row | null)
-    : null;
-  const planId = relationId(order.plan);
-  const plan = planId
-    ? ((await payload
-        .findByID({
-          collection: 'plans',
-          id: planId,
-          locale: 'sr',
-          depth: 0,
-          overrideAccess: true,
-        })
-        .catch(() => null)) as Row | null)
-    : null;
-  const name = String(course?.title ?? plan?.name ?? 'Usluga');
+  const { title: name, quantity: seats } = await boughtOf(payload, order);
 
   // A final invoice closes the advance that was issued before it, and says
   // so by naming it. Without that reference SEF cannot subtract one from the
@@ -272,24 +248,12 @@ async function viaEmail(payload: Payload, invoice: Row, order: Row): Promise<Del
   const file = await fileOf(payload, invoice);
   if (!file) return { ok: false, how: 'email', reason: 'Fajl fakture nije nacrtan.' };
 
-  const courseId = relationId(order.course);
-  const course = courseId
-    ? ((await payload
-        .findByID({
-          collection: 'courses',
-          id: courseId,
-          locale: 'sr',
-          depth: 0,
-          overrideAccess: true,
-        })
-        .catch(() => null)) as Row | null)
-    : null;
-
+  const { title } = await boughtOf(payload, order);
   const series = String(invoice.series ?? '');
   const message = invoiceEmail({
     number: String(invoice.number),
     kindName: SERIES_NAME[series] ?? 'Faktura',
-    what: String(course?.title ?? 'usluga'),
+    what: title,
     amount: formatRsd(Number(invoice.amountGross ?? 0), true),
     issuedOn: calendarDay(String(invoice.issuedOn ?? today())),
     // The final invoice closes an advance already paid, so it asks for

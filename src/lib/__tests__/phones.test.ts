@@ -26,7 +26,31 @@ const FORBIDDEN: [string, RegExp][] = [
 
 const everything = [...pageCopy, ...otherCopy];
 
+/**
+ * "Sastanak ili poziv" is how Veljko himself named one service of the price
+ * list. The whole sentence is let through and nothing like it: no number,
+ * no booking, and no second place that offers a call.
+ */
+const HIS_OWN = new Set([
+  'Poresko i poslovno savetovanje, sastanak ili poziv',
+  'Tax and business advice, a meeting or a call',
+]);
+const CALLS: [string, RegExp][] = [
+  [
+    'a call offered',
+    /\b(sastanak ili poziv|zakaži\p{L}* (poziv|razgovor|sastanak)|meeting or a call|book a call)\b/iu,
+  ],
+];
+
 describe('no talk about telephoning', () => {
+  for (const [name, pattern] of CALLS) {
+    it(`never writes ${name}, but for the one service named that way`, () => {
+      const said = everything.filter(([, text]) => pattern.test(text));
+      expect(said.filter(([, text]) => !HIS_OWN.has(text))).toEqual([]);
+      expect(said.length).toBeGreaterThan(0);
+    });
+  }
+
   it('reads enough copy to be worth trusting', () => {
     expect(everything.length).toBeGreaterThan(2000);
   });

@@ -4,6 +4,7 @@ import type { Payload, PayloadRequest } from 'payload';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
 import { SITE_KEYS, type SiteKey } from '@/lib/site';
 import { leavesOf, type FieldLike, type Leaf } from './fields';
+import { priceRows } from './price-rows';
 
 /** One line of the spreadsheet: one field, in one language. */
 export interface SheetRow {
@@ -49,7 +50,12 @@ export const COLLECTIONS: { slug: string; site?: SiteKey }[] = [
   { slug: 'holidays', site: 'www' },
   { slug: 'authors', site: 'www' },
   { slug: 'media', site: 'www' },
-  { slug: 'plans', site: 'insights' },
+  { slug: 'products', site: 'www' },
+  { slug: 'plans', site: 'www' },
+  { slug: 'modules', site: 'www' },
+  { slug: 'bundles', site: 'www' },
+  { slug: 'limits', site: 'www' },
+  { slug: 'addOns', site: 'www' },
   { slug: 'courses' },
   { slug: 'courseModules', site: 'akademija' },
   { slug: 'lessons' },
@@ -209,5 +215,6 @@ export async function gatherRows(payload: Payload): Promise<SheetRow[]> {
     take(slug, null, fieldsOf(payload, slug), byLocale, site ?? 'www', 'published');
   }
 
+  rows.push(...(await priceRows(payload)));
   return rows;
 }

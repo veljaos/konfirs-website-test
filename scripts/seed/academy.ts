@@ -1,3 +1,4 @@
+import { perPlace, setPrices } from './catalogue';
 import { VELJKO } from '@/lib/people';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -643,7 +644,7 @@ async function seedPaidCourse(
     },
   );
 
-  const { id: courseId } = await upsert(
+  const { id: courseId, created } = await upsert(
     payload,
     'courses',
     { and: [{ site: { equals: SITE } }, { slug: { equals: slug } }] },
@@ -678,7 +679,6 @@ async function seedPaidCourse(
       seatLimit: 12,
       hours: 8,
       pricing: 'paid',
-      priceNet: 18_000,
       lessonOrder: 'sequential',
       // A seminar is finished by being there and by passing the test at the
       // end of it, which is the realistic case and the one the page
@@ -693,11 +693,12 @@ async function seedPaidCourse(
       },
       finalTest: test.id,
       documentKind: 'sertifikat',
-      placeholderNote: `${PLACEHOLDER} primer obuke iz seed-a; cena je izmišljena za prikaz, nije ponuda`,
+      placeholderNote: `${PLACEHOLDER} primer obuke iz seed-a; cena je probna, nije ponuda`,
       _status: 'published',
     },
   );
 
+  if (created) await setPrices(payload, 'courses', courseId, perPlace(18_000, 12_000));
   if (test.created) {
     await payload.update({
       collection: 'tests',

@@ -1,5 +1,5 @@
 import type { Payload } from 'payload';
-import { refId } from '@/lib/payload/ids';
+import { refId, relationId } from '@/lib/payload/ids';
 import { calendarDay, today } from '@/lib/time/day';
 import { issueFinal } from './issue';
 import { isRegisteredInSef } from './sef';
@@ -53,7 +53,8 @@ export async function issueDueFinals(
       continue;
     }
 
-    const courseId = refId(order.course);
+    // A subscription has no day it is held on, and is not closed here.
+    const courseId = relationId(order.course);
     if (!courseId) {
       skipped += 1;
       continue;

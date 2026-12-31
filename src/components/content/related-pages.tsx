@@ -4,6 +4,7 @@ import { payloadClient } from '@/lib/payload/client';
 import { applyScript } from '@/lib/i18n/script';
 import { requestContext } from '@/lib/request-context';
 import { placedBeside } from '@/lib/links/neighbours';
+import { pricedHere } from '@/lib/links/service-rows';
 import { chosenRelated, relatedFor } from '@/lib/search/related';
 import { localePath, absoluteUrl } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
@@ -46,7 +47,11 @@ export async function RelatedPages({
               }
               className="text-accent-text underline underline-offset-4"
             >
-              {applyScript(one.title, locale, script)}
+              {applyScript(
+                one.price ? t('priceOf', { name: one.title }) : one.title,
+                locale,
+                script,
+              )}
             </Link>
           </li>
         ))}
@@ -77,7 +82,10 @@ export async function Related({
   text: string;
 }) {
   const payload = await payloadClient();
-  const items = await relatedFor(payload, row, { site, locale, path, text });
+  const items = [
+    ...(await pricedHere(payload, { site, locale, path })),
+    ...(await relatedFor(payload, row, { site, locale, path, text })),
+  ];
   if (!items.length) return null;
   // It stands after the last band of the page, so it brings a band with it.
   return (
@@ -101,7 +109,10 @@ export async function Beside({
   path: string;
 }) {
   const chosen = chosenRelated(row, site);
-  const items = chosen.length ? chosen : await placedBeside(site, locale, path);
+  const items = [
+    ...(await pricedHere(await payloadClient(), { site, locale, path })),
+    ...(chosen.length ? chosen : await placedBeside(site, locale, path)),
+  ];
   if (!items.length) return null;
   return (
     <Section spacing="tight">

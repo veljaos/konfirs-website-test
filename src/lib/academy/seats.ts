@@ -1,3 +1,5 @@
+import { relationId } from '@/lib/payload/ids';
+
 /**
  * Seat arithmetic.
  *
@@ -110,4 +112,24 @@ export function parseInvitations(
   }
 
   return { invite, duplicates, invalid, overflow };
+}
+
+/**
+ * Free places, put together by person: one in each training of the order.
+ *
+ * An order for one training gives sets of one, which is what a seat always
+ * was.
+ */
+export function freeSets<T extends { status?: unknown; course?: unknown }>(
+  rows: readonly T[],
+  courses: readonly number[],
+): T[][] {
+  const byCourse = courses.map((course) =>
+    rows.filter((row) => row.status === 'free' && relationId(row.course) === course),
+  );
+  const count = Math.min(...byCourse.map((list) => list.length));
+  if (!Number.isFinite(count)) return [];
+  return Array.from({ length: count }, (_, at) =>
+    byCourse.flatMap((list) => (list[at] ? [list[at]] : [])),
+  );
 }

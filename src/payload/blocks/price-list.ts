@@ -1,84 +1,28 @@
 import type { Block } from 'payload';
-import { anchorField, ctaField, headingFields, spacingField } from './shared';
+import { anchorField, headingFields, spacingField } from './shared';
 
 /**
- * The only public price list on the platform: Liro Business Apps. Konfirs
- * work is priced per client after the questionnaire, so no other host has
- * one. A price that nobody has decided yet is simply empty, and the page
- * prints "Na upit" in its place: `[CENA]` was a note to ourselves and a
- * visitor should never have read it.
+ * The price list of one product, drawn from the catalogue.
+ *
+ * Nothing about a package is typed into the page: its name, what is in it,
+ * the modules, the limits and every price come from "Proizvodi i cene", so
+ * two pages cannot say two things about the same package. What is written
+ * here is the text around the table.
  */
 export const PriceListBlock: Block = {
   slug: 'priceList',
-  labels: { singular: 'Cenovnik', plural: 'Cenovnici' },
+  labels: { singular: 'Cenovnik proizvoda', plural: 'Cenovnici proizvoda' },
   fields: [
     ...headingFields(),
     {
-      name: 'plans',
-      type: 'array',
-      admin: {
-        components: { RowLabel: '@/payload/components/row-label#PriceRow' },
-      },
-      minRows: 1,
+      name: 'product',
+      type: 'relationship',
+      label: 'Proizvod',
+      relationTo: 'products',
       required: true,
-      fields: [
-        {
-          name: 'key',
-          type: 'text',
-          required: true,
-          admin: { description: 'Stalna oznaka, za ključ spiska. Nigde se ne prikazuje.' },
-        },
-        { name: 'name', type: 'text', localized: true, required: true },
-        {
-          name: 'price',
-          type: 'text',
-          localized: true,
-          admin: {
-            description:
-              'Iznos. Ostavite prazno dok cena nije određena: strana tada piše „Na upit”.',
-          },
-        },
-        {
-          name: 'per',
-          type: 'text',
-          localized: true,
-          admin: { description: 'RSD mesečno, po korisniku, i slično.' },
-        },
-        { name: 'note', type: 'textarea', localized: true },
-        {
-          name: 'features',
-          type: 'array',
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#TextRow' },
-          },
-          fields: [{ name: 'text', type: 'text', localized: true, required: true }],
-        },
-        ctaField('cta', 'Dugme'),
-        {
-          name: 'description',
-          type: 'text',
-          localized: true,
-          admin: { description: 'Jedna rečenica ispod naziva: za koga je paket.' },
-        },
-        {
-          name: 'highlight',
-          type: 'checkbox',
-          defaultValue: false,
-          admin: {
-            description:
-              'Preporučeni paket. Samo on ima puno dugme i oznaku; tri puna dugmeta jedno pored drugog ne govore ništa.',
-          },
-        },
-        {
-          name: 'badge',
-          type: 'text',
-          localized: true,
-          admin: {
-            condition: (_d, siblings) => siblings?.highlight === true,
-            description: 'Šta piše na oznaci, na primer „Najčešći izbor”.',
-          },
-        },
-      ],
+      admin: {
+        description: 'Paketi, moduli, ograničenja i dodaci ovog proizvoda, sa cenama.',
+      },
     },
     {
       name: 'configurator',
@@ -87,75 +31,19 @@ export const PriceListBlock: Block = {
       defaultValue: false,
       admin: {
         description:
-          'Ispod paketa stoji mali alat u kome posetilac bira paket, dodatke i broj korisnika i dobija sažetak, pa upit sa tim izborom. Radi sa istim podacima kao tabela iznad.',
+          'Ispod paketa stoji mali alat u kome posetilac bira paket, dodatke i količine i dobija sažetak, pa upit sa tim izborom.',
       },
     },
     {
-      name: 'extras',
-      type: 'group',
+      type: 'collapsible',
+      label: 'Tekst oko tabele ispod paketa',
+      admin: { initCollapsed: true },
       fields: [
-        { name: 'heading', type: 'text', localized: true },
-        {
-          name: 'items',
-          type: 'array',
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#CardRow' },
-          },
-          fields: [
-            { name: 'key', type: 'text', required: true },
-            { name: 'label', type: 'text', localized: true, required: true },
-            {
-              name: 'description',
-              type: 'text',
-              localized: true,
-              admin: { description: 'Jedna rečenica: šta ovaj dodatak radi.' },
-            },
-            {
-              name: 'price',
-              type: 'text',
-              localized: true,
-              admin: {
-                description: 'Ostavite prazno dok cena nije određena: tabela tada piše „Na upit”.',
-              },
-            },
-            {
-              // One row per package, so the table under the packages can say
-              // for each add-on whether it is already in the package, can be
-              // switched on, or is not offered there at all.
-              name: 'availability',
-              type: 'array',
-              label: 'Po paketima',
-              admin: {
-                description:
-                  'Oznaka paketa iz spiska iznad, pa šta važi za njega. Paket koji ovde ne stoji čita se kao „nije dostupno”.',
-                components: { RowLabel: '@/payload/components/row-label#PlanStateRow' },
-              },
-              fields: [
-                {
-                  name: 'plan',
-                  type: 'text',
-                  required: true,
-                  admin: { description: 'Oznaka paketa: regular, pro, enterprise.' },
-                },
-                {
-                  name: 'state',
-                  type: 'select',
-                  required: true,
-                  defaultValue: 'available',
-                  options: [
-                    { label: 'Uključeno u paket', value: 'included' },
-                    { label: 'Može da se doda', value: 'available' },
-                    { label: 'Nije dostupno', value: 'no' },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        { name: 'note', type: 'textarea', localized: true },
+        { name: 'detailsHeading', type: 'text', label: 'Naslov tabele', localized: true },
+        { name: 'detailsNote', type: 'textarea', label: 'Napomena ispod tabele', localized: true },
       ],
     },
-    { name: 'note', type: 'textarea', localized: true },
+    { name: 'note', type: 'textarea', label: 'Napomena na kraju', localized: true },
     spacingField,
     anchorField,
   ],

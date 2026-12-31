@@ -91,8 +91,6 @@ Nothing of this shows on the site while it is empty.
   private person. The pages say the terms are given in writing on request.
 - **The paragraph that frames `/pausal-ili-doo`**, and the wording of "Vaš
   klijent je Vaš" if it is to change.
-- **Cenovnik dodatnih usluga**: the rows and the note above them. Four
-  examples are seeded and not active.
 - **Testimonials and case studies.** One written permission is enough for
   the section to appear. The page `/studije` on Intelligence is a draft until
   then: publish the study, then the page, and the menu links come back.
@@ -112,11 +110,13 @@ Nothing of this shows on the site while it is empty.
 
 - **Liro Business Apps**: Regular, Pro, Enterprise and the add-ons. They
   read "Na upit".
-- **The trainings and the subscription to the Baza znanja.** Neither can be
-  ordered while its price is zero.
-- **What unlocks unlimited documents.** Admin → Dokumenti: besplatno
-  pravljenje. One free document in thirty days stands now, and no plan that
-  lifts the limit.
+- **The trial prices**: the two trainings, both together, a training at the
+  company, and kPDV. They carry "probna" and read "Na upit" from the day the
+  site opens. Admin → Cene: type the real one and take the mark off.
+- **The yearly package of the Akademija for a company.** It is prepared and
+  hidden: it wants a price and what is in it.
+- **One sentence that still speaks of Konfirs' clients** on the Insights
+  page: "Klijentima Konfirsa izveštaj je deo usluge". Is it still so?
 
 ## 6. Keys, contracts and other people's answers
 

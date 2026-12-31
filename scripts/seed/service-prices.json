@@ -1,0 +1,467 @@
+{
+  "above": "Cene su bez PDV-a.",
+  "whoIsClient": "Cena za klijente važi za firme kojima Konfirs vodi poslovne knjige, a redovna cena za sve ostale.",
+  "included": {
+    "title": "Uključeno u mesečnu naknadu",
+    "lead": "Klijenti ove poslove ne plaćaju posebno, u obimu iz ugovora:",
+    "items": [
+      "Vođenje poslovnih knjiga i usaglašavanje stanja sa partnerima",
+      "PDV evidencije i prijave, porez po odbitku i redovne poreske prijave",
+      "Obračun zarada, ugovora o delu i zakupa",
+      "CROSO prijave, promene i odjave",
+      "Kadrovski dokumenti po obrascu i zahtevi za bolovanje, porodiljsko ili subvenciju",
+      "Statistički izveštaj uz završni račun",
+      "Jedan izveštaj za banku godišnje",
+      "Odgovori imejlom na pitanja o poslovnim knjigama"
+    ],
+    "after": "Redovan završni račun plaća se kroz godišnju naknadu, u visini jedne mesečne naknade."
+  },
+  "groups": [
+    {
+      "title": "Administracija",
+      "note": null,
+      "rows": [
+        {
+          "name": "Administrativna podrška, do 8 časova mesečno",
+          "client": {
+            "kind": "amount",
+            "amount": 12000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 30000
+          },
+          "unit": "mesečno"
+        },
+        {
+          "name": "Administrativni poslovi",
+          "client": {
+            "kind": "amount",
+            "amount": 2000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 4000
+          },
+          "unit": "po času"
+        },
+        {
+          "name": "Izdavanje fakture, eFakture ili fiskalnog računa",
+          "client": {
+            "kind": "amount",
+            "amount": 500
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 1500
+          },
+          "unit": "po dokumentu"
+        },
+        {
+          "name": "Ispravka ili storniranje izdatog dokumenta",
+          "client": {
+            "kind": "amount",
+            "amount": 1500
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 4000
+          },
+          "unit": "po dokumentu"
+        },
+        {
+          "name": "Slanje IOS-a imejlom",
+          "client": {
+            "kind": "amount",
+            "amount": 300
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 800
+          },
+          "unit": "po partneru"
+        },
+        {
+          "name": "Slanje IOS-a poštom, sa uključenom poštarinom",
+          "client": {
+            "kind": "amount",
+            "amount": 700
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 1300
+          },
+          "unit": "po partneru"
+        },
+        {
+          "name": "Dopis ili zahtev trećem licu ili državnom organu",
+          "client": {
+            "kind": "amount",
+            "amount": 1500
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 3000
+          },
+          "unit": "po dokumentu"
+        }
+      ]
+    },
+    {
+      "title": "Zaposleni",
+      "note": null,
+      "rows": [
+        {
+          "name": "Obračun zarade ili drugog ličnog primanja, jednostavan",
+          "client": {
+            "kind": "included"
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 700
+          },
+          "unit": "po osobi"
+        },
+        {
+          "name": "Obračun zarade, složen",
+          "client": {
+            "kind": "included"
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 1500
+          },
+          "unit": "po osobi"
+        },
+        {
+          "name": "CROSO prijava, promena ili odjava",
+          "client": {
+            "kind": "included"
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 3000
+          },
+          "unit": "po osobi"
+        },
+        {
+          "name": "Kadrovski dokument po obrascu (aneks, rešenje, odluka, potvrda)",
+          "client": {
+            "kind": "included"
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 3000
+          },
+          "unit": "po paketu dokumentacije"
+        },
+        {
+          "name": "Zahtev za bolovanje, porodiljsko ili subvenciju",
+          "client": {
+            "kind": "included"
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 3000
+          },
+          "unit": "po zahtevu"
+        },
+        {
+          "name": "Vođenje evidencije odsustava i godišnjih odmora",
+          "client": {
+            "kind": "amount",
+            "amount": 300
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 600
+          },
+          "unit": "po zaposlenom, mesečno"
+        },
+        {
+          "name": "Poslovi u vezi sa strancima",
+          "client": {
+            "kind": "amount",
+            "amount": 20000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 40000
+          },
+          "unit": "po osobi"
+        }
+      ]
+    },
+    {
+      "title": "APR i opšti akti",
+      "note": "Cena za klijente kod osnivanja važi ako društvo potpiše ugovor o vođenju poslovnih knjiga. Knjige se tokom likvidacije plaćaju kroz mesečnu naknadu.",
+      "rows": [
+        {
+          "name": "Osnivanje d.o.o.",
+          "client": {
+            "kind": "amount",
+            "amount": 25000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 50000
+          },
+          "unit": "po društvu"
+        },
+        {
+          "name": "Promena podataka u APR-u, sa odlukama",
+          "client": {
+            "kind": "amount",
+            "amount": 6000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 12000
+          },
+          "unit": "po prijavi"
+        },
+        {
+          "name": "Jednostavna prijava (stvarni vlasnik, neaktivnost, poslovni prostor)",
+          "client": {
+            "kind": "amount",
+            "amount": 3000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 6000
+          },
+          "unit": "po prijavi"
+        },
+        {
+          "name": "Likvidacija, od pokretanja do brisanja",
+          "client": {
+            "kind": "onRequest"
+          },
+          "regular": {
+            "kind": "onRequest"
+          },
+          "unit": "po proceni"
+        },
+        {
+          "name": "Standardni pravilnik (računovodstvo, reprezentacija, vozila, arhiva)",
+          "client": {
+            "kind": "amount",
+            "amount": 25000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 50000
+          },
+          "unit": "po aktu"
+        },
+        {
+          "name": "Složeniji akt (rad, sistematizacija, zaštita podataka)",
+          "client": {
+            "kind": "amount",
+            "amount": 40000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 80000
+          },
+          "unit": "po aktu"
+        }
+      ]
+    },
+    {
+      "title": "Dodatni računovodstveni i poreski poslovi",
+      "note": null,
+      "rows": [
+        {
+          "name": "Posebna poreska prijava (imovina, prenos prava, izmena akontacije, fizička lica)",
+          "client": {
+            "kind": "amount",
+            "amount": 4000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 9000
+          },
+          "unit": "po prijavi"
+        },
+        {
+          "name": "Zahtev Poreskoj upravi (preknjižavanje, reprogram, ispravka)",
+          "client": {
+            "kind": "amount",
+            "amount": 4000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 8000
+          },
+          "unit": "po zahtevu"
+        },
+        {
+          "name": "Dodatni izveštaj (banka, lizing, tender, NBS, statistika)",
+          "client": {
+            "kind": "amount",
+            "amount": 6000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 12000
+          },
+          "unit": "po izveštaju"
+        },
+        {
+          "name": "Ekološki i drugi posebni izveštaji",
+          "client": {
+            "kind": "amount",
+            "amount": 8000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 15000
+          },
+          "unit": "po izveštaju"
+        },
+        {
+          "name": "Obračun putnog naloga",
+          "client": {
+            "kind": "amount",
+            "amount": 1500
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 3000
+          },
+          "unit": "po nalogu"
+        },
+        {
+          "name": "Ponovljen obračun PDV-a ili zarada zbog kasne ili izmenjene dokumentacije",
+          "client": {
+            "kind": "amount",
+            "amount": 6000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 12000
+          },
+          "unit": "po obračunu"
+        },
+        {
+          "name": "Ulazak u sistem PDV-a ili izlazak iz njega",
+          "client": {
+            "kind": "from",
+            "amount": 25000
+          },
+          "regular": {
+            "kind": "from",
+            "amount": 60000
+          },
+          "unit": "po postupku"
+        },
+        {
+          "name": "Transferne cene, skraćeni izveštaj",
+          "client": {
+            "kind": "amount",
+            "amount": 60000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 100000
+          },
+          "unit": "po izveštaju"
+        },
+        {
+          "name": "Transferne cene, puna studija",
+          "client": {
+            "kind": "from",
+            "amount": 175000
+          },
+          "regular": {
+            "kind": "from",
+            "amount": 250000
+          },
+          "unit": "po studiji"
+        },
+        {
+          "name": "Ispravka ranijih perioda, rad uz poresku kontrolu ili reviziju",
+          "client": {
+            "kind": "amount",
+            "amount": 7000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 14000
+          },
+          "unit": "po času"
+        }
+      ]
+    },
+    {
+      "title": "Savetovanje i tehnička pomoć",
+      "note": null,
+      "rows": [
+        {
+          "name": "Poresko i poslovno savetovanje, sastanak ili poziv",
+          "client": {
+            "kind": "amount",
+            "amount": 7000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 14000
+          },
+          "unit": "po času, najmanje 30 minuta"
+        },
+        {
+          "name": "Pisano mišljenje o složenijem pitanju",
+          "client": {
+            "kind": "amount",
+            "amount": 10000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 20000
+          },
+          "unit": "po mišljenju"
+        },
+        {
+          "name": "Obuka zaposlenih",
+          "client": {
+            "kind": "amount",
+            "amount": 7000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 14000
+          },
+          "unit": "po času"
+        },
+        {
+          "name": "Pomoć oko sertifikata, ConsentIDa, naloga i portala",
+          "client": {
+            "kind": "amount",
+            "amount": 2000
+          },
+          "regular": {
+            "kind": "amount",
+            "amount": 5000
+          },
+          "unit": "po slučaju"
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "title": "Doplate i pravila",
+    "items": [
+      ["Hitno", "50% više kada je rok kraći od 2 radna dana."],
+      ["Van radnog vremena ili na terenu", "50% više, a putni troškovi se plaćaju posebno."],
+      ["Na stranom jeziku", "30% više."],
+      [
+        "Nije u ceni",
+        "Državne takse, poštarina (osim kada je navedena), prevodilac, advokat i javni beležnik."
+      ],
+      ["Početak posla", "Posao počinje kada klijent pisano prihvati ponudu sa obimom i cenom."],
+      ["Cene sa oznakom „od”", "Konačan iznos piše u ponudi, posle uvida u dokumentaciju."],
+      ["Poslovi kojih nema u cenovniku", "Cena se određuje ponudom."]
+    ]
+  }
+}

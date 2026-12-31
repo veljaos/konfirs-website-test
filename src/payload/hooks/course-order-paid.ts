@@ -16,7 +16,7 @@ import { createSeats } from '@/lib/academy/enrol';
 export const courseOrderPaid: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
   try {
     const now = doc as Record<string, unknown>;
-    if (now.kind !== 'course' || now.status !== 'paid') return doc;
+    if ((now.kind !== 'course' && now.kind !== 'bundle') || now.status !== 'paid') return doc;
     if ((previousDoc as Record<string, unknown> | undefined)?.status === 'paid') return doc;
     // The row is handed over: inside this hook the database still has
     // the order as it was before it was marked paid.

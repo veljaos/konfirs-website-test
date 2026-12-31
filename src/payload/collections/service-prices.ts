@@ -1,5 +1,9 @@
 import type { CollectionConfig } from 'payload';
 import { anyone, editorOrAdmin } from '../access';
+import { slugField } from '../fields/common';
+import { indexOnChange, dropFromIndex } from '../hooks/search-index';
+import { dropPrices, firstPrice, renamePrices } from '../hooks/prices';
+import { CATALOGUE_GROUP, pricesField } from './catalogue';
 
 /**
  * The price list of additional services.
@@ -9,10 +13,9 @@ import { anyone, editorOrAdmin } from '../access';
  * that has a price because it is the same work every time: a registration,
  * a filing, a certificate, an hour of consulting.
  *
- * One row is one service. Two prices, because a client who already keeps
- * their books here pays less than somebody who walks in with one document.
- * An empty price reads "Na upit" rather than zero, and a service that is
- * not offered in a case is written "/" and reads "nije dostupno".
+ * One row is one service. What it costs is in `prices`, like everything
+ * else that is sold: two amounts, because a client who already keeps their
+ * books here pays less than somebody who walks in with one document.
  *
  * The longer explanation is not in the row: it would make every row three
  * lines tall. It sits under the table and the row links down to it.
@@ -21,14 +24,19 @@ export const ServicePrices: CollectionConfig = {
   slug: 'servicePrices',
   labels: { singular: 'Usluga u cenovniku', plural: 'Cenovnik usluga' },
   admin: {
-    group: 'Sadržaj',
+    group: CATALOGUE_GROUP,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'group', 'clientPrice', 'regularPrice', 'site', 'active'],
+    defaultColumns: ['name', 'group', 'unit', 'site', 'active'],
     description:
       'Dodatne usluge i njihove cene. Mesečno knjigovodstvo nije ovde: ono se nudi posle upitnika.',
   },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: editorOrAdmin },
-  defaultSort: 'order',
+  orderable: true,
+  hooks: {
+    afterChange: [firstPrice, renamePrices, indexOnChange],
+    beforeDelete: [dropPrices],
+    afterDelete: [dropFromIndex],
+  },
   fields: [
     {
       name: 'name',
@@ -37,6 +45,7 @@ export const ServicePrices: CollectionConfig = {
       localized: true,
       required: true,
     },
+    slugField('name'),
     {
       name: 'group',
       label: 'Grupa',
@@ -45,33 +54,7 @@ export const ServicePrices: CollectionConfig = {
       required: true,
       admin: { description: 'Red sa naslovom iznad ove usluge u tabeli.' },
     },
-    {
-      name: 'order',
-      label: 'Redosled',
-      type: 'number',
-      defaultValue: 0,
-      admin: { description: 'Manji broj ide gore, unutar svoje grupe.' },
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'clientPrice',
-          label: 'Cena za klijente',
-          type: 'text',
-          admin: {
-            width: '50%',
-            description: 'Samo cifre, na primer 6000. Prazno znači „Na upit”, a „/” da ne postoji.',
-          },
-        },
-        {
-          name: 'regularPrice',
-          label: 'Redovna cena',
-          type: 'text',
-          admin: { width: '50%', description: 'Isto pravilo kao iznad.' },
-        },
-      ],
-    },
+    pricesField,
     {
       name: 'unit',
       label: 'Jedinica mere ili napomena',
@@ -110,6 +93,16 @@ export const ServicePrices: CollectionConfig = {
       ],
     },
     {
+      name: 'linkedFrom',
+      type: 'text',
+      hasMany: true,
+      label: 'Na kojim stranama stoji link do ove cene',
+      admin: {
+        description:
+          'Adresa strane na konfirs.com, na primer „/osnivanje-firme”. Link vodi pravo na ovaj red u cenovniku.',
+      },
+    },
+    {
       name: 'active',
       label: 'U ponudi',
       type: 'checkbox',
@@ -127,21 +120,20 @@ export const ServicePriceGroups: CollectionConfig = {
   slug: 'servicePriceGroups',
   labels: { singular: 'Grupa u cenovniku', plural: 'Grupe u cenovniku' },
   admin: {
-    group: 'Sadržaj',
+    group: CATALOGUE_GROUP,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'order'],
+    defaultColumns: ['title', 'note'],
     description: 'Naslovi redova u cenovniku, na primer „Redovne računovodstvene usluge”.',
   },
   access: { read: anyone, create: editorOrAdmin, update: editorOrAdmin, delete: editorOrAdmin },
-  defaultSort: 'order',
+  orderable: true,
   fields: [
     { name: 'title', label: 'Naslov grupe', type: 'text', localized: true, required: true },
     {
-      name: 'order',
-      label: 'Redosled',
-      type: 'number',
-      defaultValue: 0,
-      admin: { description: 'Manji broj ide gore.' },
+      name: 'note',
+      label: 'Napomena ispod naslova grupe',
+      type: 'textarea',
+      localized: true,
     },
   ],
 };

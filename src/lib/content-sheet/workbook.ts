@@ -41,7 +41,7 @@ const EVERY = 'svi';
 
 /** On the price tab, and an amount and nothing else: it lives only there. */
 const onlyPrice = (row: SheetRow) =>
-  row.leaf.kind === 'number' || /(^|\.)(price|clientPrice|regularPrice)$/.test(row.path);
+  row.collection === 'prices' || row.leaf.kind === 'number' || /(^|\.)price$/.test(row.path);
 
 export function tabsOf(rows: SheetRow[]): Map<string, SheetRow[]> {
   const tabs = new Map<string, SheetRow[]>();

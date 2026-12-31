@@ -488,12 +488,28 @@ export async function seatsOfOrder(orderId: string | number): Promise<Row[]> {
   return found.docs as unknown as Row[];
 }
 
-/** The course orders a person placed, for "Moje obuke". */
+/**
+ * One row per place. Trainings bought together have a seat row in each of
+ * them, and the buyer thinks of those as one place.
+ */
+export function onePerPlace(rows: Row[]): Row[] {
+  const first = relationId(rows[0]?.course);
+  return rows.filter((row) => relationId(row.course) === first);
+}
+
+/** What was bought, in the words of the day it was bought. */
+export function boughtTitle(order: Record<string, unknown>): string {
+  const line = (order.line ?? {}) as { title?: string };
+  const course = (order.course ?? {}) as { title?: string };
+  return String(line.title || course.title || '');
+}
+
+/** The orders of trainings a person placed, for "Moje obuke". */
 export async function courseOrdersOf(userId: string | number, locale: Locale): Promise<Row[]> {
   const payload = await payloadClient();
   const found = await payload.find({
     collection: 'orders',
-    where: { and: [{ user: { equals: userId } }, { kind: { equals: 'course' } }] },
+    where: { and: [{ user: { equals: userId } }, { kind: { in: ['course', 'bundle'] } }] },
     sort: '-createdAt',
     limit: 100,
     depth: 1,

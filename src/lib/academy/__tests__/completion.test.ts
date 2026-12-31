@@ -7,7 +7,6 @@ import {
   watchedRatio,
 } from '../completion';
 import { countSeats, cohortHasRoom, hasFreeSeat } from '../seats';
-import { coursePrice, orderable } from '../pricing';
 
 const state = {
   lessonsTotal: 4,
@@ -142,43 +141,5 @@ describe('seats', () => {
     expect(cohortHasRoom(null, 900)).toBe(true);
     expect(cohortHasRoom(10, 9)).toBe(true);
     expect(cohortHasRoom(10, 10)).toBe(false);
-  });
-});
-
-describe('coursePrice', () => {
-  it('adds VAT as its own line, only when Konfirs is registered for it', () => {
-    expect(coursePrice({ priceNet: 10_000, seats: 3, vatRegistered: true })).toEqual({
-      unit: 10_000,
-      seats: 3,
-      net: 30_000,
-      vat: { rate: 0.2, amount: 6000 },
-      total: 36_000,
-    });
-    expect(coursePrice({ priceNet: 10_000, seats: 1, vatRegistered: false }).total).toBe(10_000);
-  });
-
-  it('gives the rate as a fraction, which the screen turns into per cent', () => {
-    // For one round the summary printed the fraction straight into
-    // "PDV {rate} %", so a buyer read "PDV 0.2 %", and the checkout form
-    // divided by a hundred on top of it, so the figure on the button was a
-    // hundredth of the real VAT.
-    const price = coursePrice({ priceNet: 18_000, seats: 1, vatRegistered: true });
-    expect(price.vat).toEqual({ rate: 0.2, amount: 3600 });
-    expect(Math.round((price.vat?.rate ?? 0) * 100)).toBe(20);
-    expect(price.total).toBe(21_600);
-  });
-
-  it('never takes fewer than one seat, nor a negative price', () => {
-    expect(coursePrice({ priceNet: -5, seats: 0, vatRegistered: false })).toMatchObject({
-      seats: 1,
-      net: 0,
-    });
-  });
-
-  it('refuses to make a paid training with no price orderable', () => {
-    expect(orderable({ pricing: 'free' })).toBe(true);
-    expect(orderable({ pricing: 'paid', priceNet: null })).toBe(false);
-    expect(orderable({ pricing: 'paid', priceNet: 0 })).toBe(false);
-    expect(orderable({ pricing: 'paid', priceNet: 1 })).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import { DRAFT_NOTE, LIKVIDACIJA } from '../drafts';
 import { VELJKO, signedByConsultant } from '@/lib/people';
+import { SERVICE_LIST_TEXT } from '../catalogue';
 import { placeholder } from '../helpers';
 import {
   assetSection,
@@ -94,17 +95,17 @@ export const wwwPages: PageBuilder = (refs) => [
   {
     site: 'www',
     slug: 'pocetna',
-    title: 'Računovodstvo sa aplikacijom uz uslugu',
+    title: 'Računovodstvo sa aplikacijom',
     seo: {
       title: 'Konfirs, računovodstvo za privredna društva',
       description:
-        'Vodimo računovodstvo, zarade i prijave. Uz uslugu dobijate Liro Business Apps, aplikaciju u kojoj fakturu odobrite jednim dodirom.',
+        'Vodimo računovodstvo, zarade i prijave. Radimo sa aplikacijom Liro Business Apps, u kojoj fakturu odobrite jednim dodirom.',
     },
     blocks: [
       heroBand({
         label: 'Računovodstvo za privredna društva',
         heading: 'Vaše knjige su uredne. I to vidite u svakom trenutku.',
-        lead: 'Vodimo računovodstvo, zarade i prijave. Uz uslugu dobijate Liro Business Apps, aplikaciju u kojoj svaku fakturu odobrite jednim dodirom. Sve ostalo radimo mi.',
+        lead: 'Vodimo računovodstvo, zarade i prijave. Radimo sa aplikacijom Liro Business Apps, u kojoj svaku fakturu odobrite jednim dodirom. Sve ostalo radimo mi.',
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         secondaryCta: { label: 'Kako radimo', href: '/racunovodstvo' },
         reassurance: `Tri minuta, uz bruto bilans ako ga imate. ${ANSWER_PROMISE}`,
@@ -118,7 +119,7 @@ export const wwwPages: PageBuilder = (refs) => [
         items: [
           {
             asset: 'EKRAN-W01',
-            title: 'Liro Business Apps je besplatan uz uslugu',
+            title: 'Liro Business Apps po posebnoj ceni',
             text: 'Telefon, tablet, računar. Fakturu odobrite jednim dodirom i platite iz aplikacije, povezane sa bankom.',
           },
           {
@@ -135,7 +136,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       productBand({
         heading: 'Cela firma na jednom mestu.',
-        lead: 'Fakture, plaćanja, zarade i dokumenti, na telefonu i računaru. Klijentima Konfirsa uz uslugu, besplatno. Može i sa Vašim knjigovođom.',
+        lead: 'Fakture, plaćanja, zarade i dokumenti, na telefonu i računaru. Za klijente Konfirsa važe posebne cene. Može i sa Vašim knjigovođom.',
         cta: { label: 'Upoznajte Liro Business Apps', href: LIRO },
         asset: 'EKRAN-L02',
       }),
@@ -174,12 +175,12 @@ export const wwwPages: PageBuilder = (refs) => [
     title: 'Računovodstvo',
     seo: {
       description:
-        'Računovodstvo za privredna društva: knjige, PDV, zarade i završni račun, sa aplikacijom Liro Business Apps uz uslugu. Ponuda se pravi po obimu posla.',
+        'Računovodstvo za privredna društva: knjige, PDV, zarade i završni račun, sa aplikacijom Liro Business Apps. Ponuda se pravi po obimu posla.',
     },
     blocks: [
       heroBand({
         label: 'Računovodstvo',
-        heading: 'Računovodstvo za privredna društva, sa aplikacijom uz uslugu.',
+        heading: 'Računovodstvo za privredna društva, sa aplikacijom.',
         lead: 'Vodimo knjige, PDV, zarade i završni račun. Vi u Liro Business Apps samo odobrite fakturu i platite, a sve ostalo vidite kad god poželite.',
         primaryCta: { label: 'Popunite upitnik', href: '/upitnik' },
         secondaryCta: { label: 'Kako izgleda jedan mesec', href: '#mesec' },
@@ -198,7 +199,7 @@ export const wwwPages: PageBuilder = (refs) => [
         eyebrow: 'Ponuda po meri',
         heading: 'Svaka firma je drugačija, pa je i ponuda.',
         intro:
-          'Posle upitnika računovođa pregleda Vaš bruto bilans i šalje pisanu ponudu, radnim danom u roku od 24 sata. Za svaki posao van redovnog vođenja knjiga ponudu sa obimom i cenom dobijate pre početka.',
+          'Posle upitnika računovođa pregleda Vaš bruto bilans i šalje pisanu ponudu, radnim danom u roku od 24 sata. Poslovi van redovnog vođenja knjiga imaju cenu u cenovniku.',
         cta: { label: 'Zatražite ponudu', href: '/upitnik' },
         listHeading: 'Šta gledamo kad pravimo ponudu',
         items: [
@@ -239,7 +240,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             question: 'Da li moram da koristim Liro Business Apps?',
             answer:
-              'Ne morate. Liro Business Apps ide uz uslugu i besplatan je, ali knjige vodimo i ako dokumentaciju šaljete na imejl adresu.',
+              'Ne morate. Za klijente Konfirsa važe posebne cene, a knjige vodimo i ako dokumentaciju šaljete na imejl adresu.',
           },
           {
             question: 'Kako Vas kontaktiram kad imam pitanje?',
@@ -494,7 +495,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             question: 'Koliko to košta?',
             answer:
-              'Cenovnik ne postoji, jer se preduzetnici jako razlikuju po broju faktura i po tome da li imaju zaposlene. Cenu pišemo u ponudi, pošto vidimo čime se bavite i koliki je obim.',
+              'Cena mesečne usluge zavisi od broja faktura i od toga da li imate zaposlene, pa je nema u cenovniku. Pišemo je u ponudi, pošto vidimo čime se bavite i koliki je obim.',
           },
         ],
       }),
@@ -530,10 +531,10 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             when: 'Dalje',
             title: 'Limit i rokovi su naša briga',
-            weDo: 'Pratimo limit za paušal i za PDV i javljamo pre nego što se pređe, a ne posle. Prijave i odjave radnika, putne naloge i dopise radimo kad zatrebaju, bez dodatnog pitanja.',
+            weDo: 'Pratimo limit za paušal i za PDV i javljamo pre nego što se pređe, a ne posle. Prijave i odjave radnika, putne naloge i dopise radimo kad zatrebaju, po cenovniku.',
           },
         ],
-        cost: 'Cenovnik ne postoji: preduzetnici se jako razlikuju po broju faktura i po tome da li imaju zaposlene. Cenu pišemo u ponudi, pošto vidimo obim, i ona se ne menja dok se obim ne promeni. Preuzimanje od prethodnog knjigovođe ne naplaćujemo.',
+        cost: 'Cena mesečne usluge zavisi od broja faktura i od toga da li imate zaposlene. Pišemo je u ponudi, pošto vidimo obim, i ona se ne menja dok se obim ne promeni. Poslovi pored mesečne usluge imaju cenu u cenovniku. Preuzimanje od prethodnog knjigovođe ne naplaćujemo.',
       }),
       ctaPanel({
         heading: 'Popunite upitnik i prestanite da mislite o ovome.',
@@ -990,7 +991,7 @@ export const wwwPages: PageBuilder = (refs) => [
             weDo: 'Otvaramo Vam Liro Business Apps, postavljamo podatke firme i izdajemo prvu fakturu zajedno sa Vama. Od tog meseca rokovi su naša briga.',
           },
         ],
-        cost: 'Naknade APR-a i osnovni kapital su propisani i stoje u kalkulatoru iznad. Naš rad na osnivanju dajemo po ponudi, pisano i pre nego što se počne, i zavisi od toga da li se potpisuje elektronski ili kod beležnika.',
+        cost: 'Naknade APR-a i osnovni kapital su propisani i stoje u kalkulatoru iznad. Cena našeg rada na osnivanju stoji u cenovniku, a javni beležnik se plaća posebno.',
       }),
       // Not a shelf of files to download.
       //
@@ -1139,7 +1140,7 @@ export const wwwPages: PageBuilder = (refs) => [
             weDo: 'Predajemo prvu prijavu iz naših knjiga i javljamo Vam šta je predato i kada. Od tog meseca rokovi su naša briga.',
           },
         ],
-        cost: 'Pregled knjiga je besplatan. Preuzimanje dokumentacije ulazi u mesečnu naknadu i ne naplaćuje se posebno. Ispravka ranijih perioda, ako je potrebna, ide po ponudi, pisano i pre nego što se počne.',
+        cost: 'Pregled knjiga je besplatan. Preuzimanje dokumentacije ulazi u mesečnu naknadu i ne naplaćuje se posebno. Ispravka ranijih perioda, ako je potrebna, plaća se po času, po cenovniku, a procenu dobijate pisano pre nego što se počne.',
       }),
       form({
         anchor: 'pregled',
@@ -1894,10 +1895,7 @@ export const wwwPages: PageBuilder = (refs) => [
       }),
       servicePricesBlock({
         heading: 'Dodatne usluge',
-        notes: [
-          placeholder('napomena 1 iznad tabele, koju piše Veljko'),
-          placeholder('napomena 2 iznad tabele, koju piše Veljko'),
-        ],
+        ...SERVICE_LIST_TEXT,
       }),
       ctaPanel({
         heading: 'Za mesečno knjigovodstvo nam javite obim',
@@ -1905,7 +1903,6 @@ export const wwwPages: PageBuilder = (refs) => [
         cta: { label: 'Popunite upitnik', href: '/upitnik' },
       }),
     ],
-    reviewNote: REVIEW_PROCESS,
   },
 
   {

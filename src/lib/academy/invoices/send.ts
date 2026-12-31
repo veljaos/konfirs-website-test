@@ -30,7 +30,7 @@ export async function issueAndSendProforma(options: {
   to: string;
   site: SiteKey;
   locale: Locale;
-  kind: 'course' | 'subscription';
+  kind: 'course' | 'subscription' | 'bundle';
   planName: string;
   amountGross: number;
   validUntil: string;

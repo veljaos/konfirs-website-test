@@ -94,6 +94,8 @@ describe('toDocument', () => {
     // editor's page of the same slug.
     for (const source of SOURCES) {
       if (source.prefix === '') continue;
+      // A row of the price list is a place on an editor's page, not an address.
+      if (source.collection === 'servicePrices') continue;
       const first = source.prefix.replace(/^\//, '').split('/')[0] ?? '';
       expect(
         (CODE_ROUTES as readonly string[]).includes(first),

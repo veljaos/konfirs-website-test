@@ -60,7 +60,7 @@ export async function seedPrograms(payload: Payload): Promise<void> {
       slug: 'kpdv',
       brand: 'konfirs',
       summary: KPDV_SUMMARY,
-      licenceKind: 'free',
+      licenceKind: 'commercial',
       requirements: '[PLACEHOLDER] Veljko upisuje šta je potrebno za pokretanje.',
       _status: 'published',
       order: 3,

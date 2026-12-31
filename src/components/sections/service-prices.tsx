@@ -1,15 +1,20 @@
 import * as React from 'react';
+import { Download } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Section, SectionHeading } from './section';
+import { Button } from '@/components/ui/button';
 import { PriceFilter } from '@/components/library/price-filter';
+import { BuyerSwitch } from '@/components/prices/buyer-switch';
+import { Amount, TrialMark, type PriceLabels } from '@/components/prices/price';
 import { cn } from '@/lib/cn';
+import type { PriceWords } from '@/lib/prices/words';
+import { Section, SectionHeading } from './section';
 
 export interface ServicePriceRow {
   id: string | number;
+  /** The id of the row on the page, so a link can lead to it. */
+  anchor: string;
   name: string;
-  group: string;
-  clientPrice?: string | null;
-  regularPrice?: string | null;
+  price: PriceWords;
   unit?: string | null;
   online?: boolean;
   explanation?: string | null;
@@ -17,7 +22,27 @@ export interface ServicePriceRow {
 
 export interface ServicePriceGroup {
   title: string;
+  note?: string | null;
   rows: ServicePriceRow[];
+}
+
+export interface ServicePriceLabels {
+  prices: PriceLabels;
+  buyer: { legend: string; company: string; person: string };
+  allNet: string;
+  allGross: string;
+  service: string;
+  clientPrice: string;
+  regularPrice: string;
+  unit: string;
+  online: string;
+  more: string;
+  explanations: string;
+  search: string;
+  searchPlaceholder: string;
+  all: string;
+  empty: string;
+  pdf: string;
 }
 
 /**
@@ -25,24 +50,22 @@ export interface ServicePriceGroup {
  *
  * A desktop reads it as a table, because that is what a price list is: a
  * name, two prices and a unit, scanned down a column. A phone cannot show
- * four columns at a readable size, so each row becomes a card there, and
- * the two prices sit beside each other inside it.
+ * four columns at a readable size, so each row becomes a card there, with
+ * both prices under their names and nothing to scroll sideways.
  *
- * Two prices because a client who already keeps their books here pays
- * less. An empty price is "Na upit" rather than zero, and "/" is a service
- * that is not offered in that case; neither is a number, so neither is
- * printed as one.
- *
- * The longer explanations are under the table, and a row that has one
- * links down to it. Putting them in the row would make every row three
- * lines tall for the sake of the few that need it.
+ * What a client does not pay for separately stands above the tables, and
+ * what is added to a price stands below them, because those are the two
+ * things the figures alone do not say.
  */
 export function ServicePrices({
   eyebrow,
   heading,
   intro,
   notes,
+  included,
   groups,
+  rules,
+  pdfHref,
   labels,
   anchor,
   spacing,
@@ -51,22 +74,16 @@ export function ServicePrices({
   heading?: string | null;
   intro?: string | null;
   notes: string[];
+  included?: {
+    title?: string | null;
+    lead?: string | null;
+    items: string[];
+    after?: string | null;
+  } | null;
   groups: ServicePriceGroup[];
-  labels: {
-    service: string;
-    clientPrice: string;
-    regularPrice: string;
-    unit: string;
-    online: string;
-    onRequest: string;
-    notOffered: string;
-    more: string;
-    explanations: string;
-    search: string;
-    searchPlaceholder: string;
-    all: string;
-    empty: string;
-  };
+  rules?: { title?: string | null; items: { title: string; text: string }[] } | null;
+  pdfHref?: string | null;
+  labels: ServicePriceLabels;
   anchor?: string | null;
   spacing?: 'normal' | 'tight' | 'loose' | null;
 }) {
@@ -75,21 +92,56 @@ export function ServicePrices({
   const withText = groups.flatMap((group) =>
     group.rows.filter((row) => (row.explanation ?? '').trim() !== ''),
   );
+  const vat = groups.some((group) => group.rows.some((row) => row.price.regular.gross !== null));
 
   return (
     <Section anchor={anchor} spacing={spacing ?? 'normal'}>
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <SectionHeading eyebrow={eyebrow} heading={heading} />
 
-      {notes.length ? (
-        <ul className="text-ink-body measure mt-6 flex list-disc flex-col gap-2 ps-5">
-          {notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
+      <div className="measure mt-5 flex flex-col gap-3">
+        {vat ? (
+          <p className="text-ink font-medium">
+            <span data-for="company">{labels.allNet}</span>
+            <span data-for="person">{labels.allGross}</span>
+          </p>
+        ) : null}
+        {intro ? <p className="text-ink-body">{intro}</p> : null}
+        {notes.map((note) => (
+          <p key={note} className="text-ink-body">
+            {note}
+          </p>
+        ))}
+      </div>
+
+      {included?.items.length ? (
+        <div className="border-border bg-surface-sunken mt-8 rounded-xl border p-5 md:p-7">
+          {included.title ? (
+            <h3 className="font-heading text-ink text-xl font-semibold">{included.title}</h3>
+          ) : null}
+          {included.lead ? <p className="text-ink-body mt-2">{included.lead}</p> : null}
+          <ul className="text-ink-body mt-4 grid list-disc gap-x-10 gap-y-2 ps-5 md:grid-cols-2">
+            {included.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          {included.after ? <p className="text-ink-body mt-4">{included.after}</p> : null}
+        </div>
       ) : null}
 
-      {/* Search and the group chips. The list is long by design, and a
-          reader who came for one service should not read the rest. */}
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+        {vat ? <BuyerSwitch labels={labels.buyer} /> : <span />}
+        {pdfHref ? (
+          <Button asChild variant="secondary">
+            <a href={pdfHref} download>
+              <Download aria-hidden strokeWidth={1.5} />
+              {labels.pdf}
+            </a>
+          </Button>
+        ) : null}
+      </div>
+
+      {/* The list is long by design, and a reader who came for one service
+          should not have to read the rest. */}
       <PriceFilter
         groups={groups.map((group) => group.title)}
         labels={{
@@ -98,184 +150,161 @@ export function ServicePrices({
           all: labels.all,
           empty: labels.empty,
         }}
-        className="mt-8"
+        className="mt-6"
       />
 
-      <div data-price-table className="mt-6">
-        {/* The table, from `md` up. */}
-        <div className="border-border bg-surface depth-rest hidden overflow-hidden rounded-xl border md:block">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-surface-sunken border-border border-b">
-                <th scope="col" className="text-small text-ink px-5 py-4 font-semibold">
-                  {labels.service}
-                </th>
-                <th scope="col" className="text-small text-ink px-5 py-4 text-end font-semibold">
-                  {labels.clientPrice}
-                </th>
-                <th scope="col" className="text-small text-ink px-5 py-4 text-end font-semibold">
-                  {labels.regularPrice}
-                </th>
-                <th scope="col" className="text-small text-ink px-5 py-4 font-semibold">
-                  {labels.unit}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((group) => (
-                <React.Fragment key={group.title}>
-                  <tr className="bg-surface-sunken/60 border-border border-b">
-                    <th
-                      scope="colgroup"
-                      colSpan={4}
-                      data-price-group={group.title}
-                      className="text-ink px-5 py-3 text-start text-xs font-semibold tracking-wide uppercase"
-                    >
-                      {group.title}
-                    </th>
-                  </tr>
-                  {group.rows.map((row) => (
-                    <tr
-                      key={row.id}
-                      data-price-row
-                      data-group={group.title}
-                      data-name={row.name.toLocaleLowerCase('sr-Latn')}
-                      className="border-border border-b last:border-0"
-                    >
-                      <th scope="row" className="px-5 py-3 text-start font-normal align-top">
-                        <span className="text-ink flex flex-wrap items-center gap-2">
-                          {row.name}
-                          {row.online ? <Badge tone="accent">{labels.online}</Badge> : null}
-                          {(row.explanation ?? '').trim() ? (
-                            <a
-                              href={`#usluga-${String(row.id)}`}
-                              className="text-accent-text text-sm underline underline-offset-4"
-                            >
-                              {labels.more}
-                            </a>
-                          ) : null}
-                        </span>
-                      </th>
-                      <Price value={row.clientPrice} labels={labels} />
-                      <Price value={row.regularPrice} labels={labels} muted />
-                      <td className="text-small text-ink-body px-5 py-3 align-top">{row.unit}</td>
-                    </tr>
-                  ))}
-                </React.Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Cards on a phone. */}
-        <ul className="flex list-none flex-col gap-4 p-0 md:hidden">
-          {groups.map((group) => (
-            <React.Fragment key={group.title}>
-              <li
-                data-price-group={group.title}
-                className="text-ink-muted pt-2 text-xs font-semibold tracking-wide uppercase"
-              >
-                {group.title}
-              </li>
-              {group.rows.map((row) => (
-                <li
-                  key={row.id}
-                  data-price-row
-                  data-group={group.title}
-                  data-name={row.name.toLocaleLowerCase('sr-Latn')}
-                  className="border-border bg-surface depth-rest rounded-xl border p-5"
-                >
-                  <p className="text-ink flex flex-wrap items-center gap-2 font-medium">
-                    {row.name}
-                    {row.online ? <Badge tone="accent">{labels.online}</Badge> : null}
-                  </p>
-                  {row.unit ? <p className="text-ink-body mt-1 text-sm">{row.unit}</p> : null}
-                  <dl className="border-border mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t pt-4">
-                    <div>
-                      <dt className="text-ink-muted text-xs tracking-wide uppercase">
-                        {labels.clientPrice}
-                      </dt>
-                      <dd className="text-ink font-medium">{written(row.clientPrice, labels)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-ink-muted text-xs tracking-wide uppercase">
-                        {labels.regularPrice}
-                      </dt>
-                      <dd className="text-ink-body">{written(row.regularPrice, labels)}</dd>
-                    </div>
-                  </dl>
-                  {(row.explanation ?? '').trim() ? (
-                    <p className="mt-3">
-                      <a
-                        href={`#usluga-${String(row.id)}`}
-                        className="text-accent-text text-sm underline underline-offset-4"
-                      >
-                        {labels.more}
-                      </a>
-                    </p>
-                  ) : null}
-                </li>
-              ))}
-            </React.Fragment>
-          ))}
-        </ul>
+      <div data-price-table className="mt-6 flex flex-col gap-8">
+        {groups.map((group) => (
+          <div key={group.title} data-price-group={group.title}>
+            <h3 className="font-heading text-ink text-xl font-semibold">{group.title}</h3>
+            {group.note ? <p className="text-ink-body measure mt-2 text-sm">{group.note}</p> : null}
+            <div
+              role="table"
+              aria-label={group.title}
+              className="md:border-border md:bg-surface md:depth-rest mt-4 md:overflow-hidden md:rounded-xl md:border"
+            >
+              <div role="rowgroup" className="max-md:sr-only">
+                <div role="row" className={cn(COLUMNS, 'bg-surface-sunken border-border border-b')}>
+                  <Head>{labels.service}</Head>
+                  <Head end>{labels.clientPrice}</Head>
+                  <Head end>{labels.regularPrice}</Head>
+                  <Head>{labels.unit}</Head>
+                </div>
+              </div>
+              <div role="rowgroup" className="flex flex-col gap-4 md:gap-0">
+                {group.rows.map((row) => (
+                  <Row key={row.id} row={row} group={group.title} labels={labels} />
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
 
+      {rules?.items.length ? (
+        <div className="mt-12">
+          {rules.title ? (
+            <h3 className="font-heading text-ink text-xl font-semibold">{rules.title}</h3>
+          ) : null}
+          <dl className="mt-5 grid gap-x-10 gap-y-5 md:grid-cols-2">
+            {rules.items.map((rule) => (
+              <div key={rule.title}>
+                <dt className="text-ink font-medium">{rule.title}</dt>
+                <dd className="text-ink-body mt-1">{rule.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
+
       {withText.length ? (
-        <section className="mt-12">
+        <div className="mt-12">
           <h3 className="font-heading text-ink text-xl font-semibold">{labels.explanations}</h3>
           <dl className="mt-6 flex flex-col gap-6">
             {withText.map((row) => (
-              <div key={row.id} id={`usluga-${String(row.id)}`} className="scroll-mt-24">
+              <div key={row.id} id={`o-${row.anchor}`} className="scroll-mt-24">
                 <dt className="text-ink font-medium">{row.name}</dt>
                 <dd className="text-ink-body measure mt-1">{row.explanation}</dd>
               </div>
             ))}
           </dl>
-        </section>
+        </div>
       ) : null}
     </Section>
   );
 }
 
-/** One price cell, right aligned, with the words where a number is absent. */
-function Price({
-  value,
-  labels,
-  muted,
-}: {
-  value?: string | null;
-  labels: { onRequest: string; notOffered: string };
-  muted?: boolean;
-}) {
+const COLUMNS =
+  'md:grid md:grid-cols-[minmax(0,1fr)_minmax(8rem,10rem)_minmax(8rem,10rem)_minmax(0,13rem)]';
+
+function Head({ children, end }: { children: React.ReactNode; end?: boolean }) {
   return (
-    <td
-      className={cn(
-        'text-small px-5 py-3 text-end align-top tabular-nums whitespace-nowrap',
-        muted ? 'text-ink-body' : 'text-ink font-medium',
-      )}
+    <div
+      role="columnheader"
+      className={cn('text-small text-ink px-5 py-4 font-semibold', end && 'text-end')}
     >
-      {written(value, labels)}
-    </td>
+      {children}
+    </div>
   );
 }
 
 /**
- * What a price cell says.
- *
- * A number is grouped the way every other figure on the site is grouped.
- * Empty means nobody has set it, which reads "Na upit"; a slash means the
- * service is not offered in that case, which reads as words and not as a
- * punctuation mark somebody has to decode.
+ * One service, written once. It is a row of the table on a wide screen and a
+ * card on a phone, so a link to it leads to the same place on both.
  */
-function written(
-  value: string | null | undefined,
-  labels: { onRequest: string; notOffered: string },
-): string {
-  const text = (value ?? '').trim();
-  if (text === '') return labels.onRequest;
-  if (text === '/' || text === '-') return labels.notOffered;
-  const digits = text.replace(/\s/g, '');
-  if (/^\d+$/.test(digits)) return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return text;
+function Row({
+  row,
+  group,
+  labels,
+}: {
+  row: ServicePriceRow;
+  group: string;
+  labels: ServicePriceLabels;
+}) {
+  const client = row.price.client ?? row.price.regular;
+  return (
+    <div
+      role="row"
+      id={row.anchor}
+      data-price-row
+      data-group={group}
+      data-name={row.name.toLocaleLowerCase()}
+      className={cn(
+        COLUMNS,
+        'target:bg-accent-soft scroll-mt-28',
+        'max-md:border-border max-md:bg-surface max-md:depth-rest max-md:rounded-xl max-md:border max-md:p-5',
+        'md:border-border md:border-b md:last:border-0',
+      )}
+    >
+      <div role="rowheader" className="md:px-5 md:py-3">
+        <span className="text-ink flex flex-wrap items-center gap-2 max-md:font-medium">
+          {row.name}
+          {row.online ? <Badge tone="accent">{labels.online}</Badge> : null}
+          {row.price.trial ? <TrialMark>{labels.prices.trial}</TrialMark> : null}
+          {(row.explanation ?? '').trim() ? (
+            <a
+              href={`#o-${row.anchor}`}
+              className="text-accent-text text-sm underline underline-offset-4"
+            >
+              {labels.more}
+            </a>
+          ) : null}
+        </span>
+      </div>
+      <Cell label={labels.clientPrice} className="text-ink font-medium max-md:mt-4">
+        <Amount value={client} labels={labels.prices} tax={false} />
+      </Cell>
+      <Cell label={labels.regularPrice} className="text-ink-body max-md:mt-2">
+        <Amount value={row.price.regular} labels={labels.prices} tax={false} />
+      </Cell>
+      <div role="cell" className="text-small text-ink-body max-md:mt-3 md:px-5 md:py-3">
+        {row.unit}
+      </div>
+    </div>
+  );
+}
+
+function Cell({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      role="cell"
+      className={cn(
+        'text-small tabular-nums max-md:flex max-md:justify-between max-md:gap-4 md:px-5 md:py-3 md:text-end',
+        className,
+      )}
+    >
+      <span aria-hidden className="text-ink-muted font-normal md:hidden">
+        {label}
+      </span>
+      <span>{children}</span>
+    </div>
+  );
 }

@@ -11,7 +11,15 @@ export interface SubscriptionLike {
   status: 'pending' | 'active' | 'expired' | 'cancelled';
   validFrom?: string | Date | null;
   validUntil?: string | Date | null;
+  /**
+   * What it opens. Absent on a row nobody resolved, which then opens the
+   * knowledge base, as every subscription did before there were several.
+   */
+  opens?: readonly Opens[];
 }
+
+export const OPENS = ['knowledge', 'documents', 'trainings'] as const;
+export type Opens = (typeof OPENS)[number];
 
 export interface ViewerLike {
   id: string | number;

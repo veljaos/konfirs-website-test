@@ -22,8 +22,14 @@ type Step = { name: string; run: (payload: Payload) => Promise<void> };
 
 const waiting: Step[] = [];
 
-export function atTheEnd(name: string, run: Step['run']): void {
-  waiting.push({ name, run });
+/**
+ * `before` is for a step that fills what every page needs in order to be
+ * saved at all: it goes ahead of the texts of earlier rounds, which on an old
+ * database are still waiting.
+ */
+export function atTheEnd(name: string, run: Step['run'], { before = false } = {}): void {
+  if (before) waiting.unshift({ name, run });
+  else waiting.push({ name, run });
 }
 
 export async function runWaiting(payload: Payload): Promise<void> {

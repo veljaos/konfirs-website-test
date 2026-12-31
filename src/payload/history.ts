@@ -29,7 +29,12 @@ export const KEEPS_HISTORY = new Set([
   'liveSessions',
   'authors',
   'instructors',
+  'products',
   'plans',
+  'modules',
+  'bundles',
+  'limits',
+  'addOns',
   'holidays',
 ]);
 

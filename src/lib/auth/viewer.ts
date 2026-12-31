@@ -1,8 +1,8 @@
 import { headers } from 'next/headers';
 import { cache } from 'react';
-import type { Role } from '@/lib/access';
+import type { Opens, Role } from '@/lib/access';
 import { payloadClient } from '@/lib/payload/client';
-import { subscriptionsOf } from '@/lib/payload/queries';
+import { subscriptionsOf } from '@/lib/commerce/subscriptions';
 
 /**
  * Who is asking. One function, cached per request, used by every page that
@@ -25,6 +25,8 @@ export interface Viewer {
    */
   company: string | null;
   pib: string | null;
+  /** Konfirs keeps this account's books: the prices for clients are theirs. */
+  client: boolean;
   roles: Role[];
   sites: string[];
   eventTrackingConsent: boolean;
@@ -38,6 +40,9 @@ export interface Viewer {
     status: 'pending' | 'active' | 'expired' | 'cancelled';
     validFrom?: string | null;
     validUntil?: string | null;
+    opens?: readonly Opens[];
+    /** Which trainings it opens; empty where it opens all of them. */
+    trainings?: readonly number[];
   }[];
 }
 
@@ -59,7 +64,10 @@ export const currentViewer = cache(async (): Promise<Viewer | null> => {
   const id = Number(user.id);
   if (!Number.isFinite(id)) return null;
 
-  const subscriptions = await subscriptionsOf(id).catch(() => []);
+  const subscriptions = await subscriptionsOf(id, {
+    client: user.konfirsClient === true,
+    clientUntil: typeof user.clientUntil === 'string' ? user.clientUntil : null,
+  }).catch(() => []);
 
   return {
     id,
@@ -67,6 +75,7 @@ export const currentViewer = cache(async (): Promise<Viewer | null> => {
     name: String(user.name ?? ''),
     company: typeof user.company === 'string' && user.company ? user.company : null,
     pib: typeof user.pib === 'string' && user.pib ? user.pib : null,
+    client: user.konfirsClient === true,
     roles: (Array.isArray(user.roles) ? user.roles : ['member']) as Role[],
     sites: Array.isArray(user.sites) ? (user.sites as string[]) : [],
     eventTrackingConsent: Boolean(user.eventTrackingConsent),
@@ -78,6 +87,6 @@ export const currentViewer = cache(async (): Promise<Viewer | null> => {
         ? user.deadlineProfile
         : null,
     totpEnrolledAt: typeof user.totpEnrolledAt === 'string' ? user.totpEnrolledAt : null,
-    subscriptions: subscriptions as Viewer['subscriptions'],
+    subscriptions,
   };
 });

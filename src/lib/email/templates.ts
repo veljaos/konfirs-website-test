@@ -325,14 +325,17 @@ export function proformaEmail(options: {
   /** `97 162026000001`, so it can be copied out of the message. */
   reference?: string | null;
   /** What was bought, so the message does not call a training a subscription. */
-  kind?: 'course' | 'subscription';
+  kind?: 'course' | 'subscription' | 'bundle';
   /** True when the PDF travels with the message. */
   attached?: boolean;
 }): { subject: string; html: string; text: string } {
   const subject = `Predračun ${options.number}`;
   const rows: [string, string][] = [
     ['Predračun', options.number],
-    [options.kind === 'course' ? 'Obuka' : 'Pretplata', options.planName],
+    [
+      options.kind === 'course' ? 'Obuka' : options.kind === 'bundle' ? 'Obuke' : 'Pretplata',
+      options.planName,
+    ],
     ['Iznos', options.amount],
     ...(options.reference ? ([['Poziv na broj', options.reference]] as [string, string][]) : []),
     ['Plativo do', options.validUntil],
@@ -346,7 +349,9 @@ export function proformaEmail(options: {
           : 'predračun je spreman. Na njemu su podaci za uplatu i IPS QR kod, koji većina bankarskih aplikacija čita i sama popuni nalog.',
         options.kind === 'course'
           ? 'Mesto na obuci je Vaše kada uplata legne. Javljamo se pisano istog radnog dana.'
-          : 'Pretplatu uključujemo ručno, kada vidimo uplatu na računu. Javljamo se pisano kada bude aktivna.',
+          : options.kind === 'bundle'
+            ? 'Mesta na obukama su Vaša kada uplata legne. Javljamo se pisano istog radnog dana.'
+            : 'Pretplatu uključujemo ručno, kada vidimo uplatu na računu. Javljamo se pisano kada bude aktivna.',
       ]
     : [
         'Dobar dan,',
@@ -386,7 +391,9 @@ export function proformaEmail(options: {
  * advance invoice through SEF, or the fiscal receipt's own line.
  */
 export function paymentReceivedEmail(options: {
-  courseTitle: string;
+  title: string;
+  /** A subscription has no day, no room and nobody to greet at the door. */
+  subscription: boolean;
   amount: string;
   when: string;
   place: string;
@@ -395,12 +402,16 @@ export function paymentReceivedEmail(options: {
   /** What happens about the invoice, in one sentence. */
   invoiceLine: string;
 }): { subject: string; html: string; text: string } {
-  const subject = `Uplata je primljena · ${options.courseTitle}`;
+  const subject = `Uplata je primljena · ${options.title}`;
   const rows: [string, string][] = [
-    ['Obuka', options.courseTitle],
-    ['Datum i vreme', options.when],
-    ['Mesto', options.place],
-    ['Polaznici', options.attendees.join(', ')],
+    [options.subscription ? 'Pretplata' : 'Obuka', options.title],
+    ...(options.subscription
+      ? []
+      : ([
+          ...(options.when ? [['Datum i vreme', options.when]] : []),
+          ['Mesto', options.place],
+          ['Polaznici', options.attendees.join(', ')],
+        ] as [string, string][])),
     ...(options.proformaNumber
       ? ([['Broj predračuna', options.proformaNumber]] as [string, string][])
       : []),
@@ -408,16 +419,15 @@ export function paymentReceivedEmail(options: {
 
   const lines = [
     'Poštovani,',
-    `Vaša uplata u iznosu od ${options.amount} za obuku „${options.courseTitle}” je uspešno primljena.`,
+    `Vaša uplata u iznosu od ${options.amount} za ${options.subscription ? 'pretplatu' : 'obuku'} „${options.title}” je uspešno primljena.`,
   ];
+  const last = options.subscription
+    ? 'Pretplata je uključena i sve je otvoreno na Vašem nalogu.'
+    : 'Radujemo se što ćemo Vas videti na obuci.';
 
   const html = layout(
     subject,
-    [
-      paragraphs(lines),
-      definitionList(rows),
-      paragraphs([options.invoiceLine, 'Radujemo se što ćemo Vas videti na obuci.']),
-    ].join('\n'),
+    [paragraphs(lines), definitionList(rows), paragraphs([options.invoiceLine, last])].join('\n'),
   );
 
   const text = [
@@ -429,10 +439,11 @@ export function paymentReceivedEmail(options: {
     '',
     options.invoiceLine,
     '',
-    'Radujemo se što ćemo Vas videti na obuci.',
+    last,
     '',
-    'Konfirs Akademija',
-    'akademija.konfirs.com · office@konfirs.com',
+    ...(options.subscription
+      ? ['Konfirs', 'konfirs.com · office@konfirs.com']
+      : ['Konfirs Akademija', 'akademija.konfirs.com · office@konfirs.com']),
   ].join('\n');
 
   return { subject, html, text };
@@ -606,6 +617,48 @@ export function seatInviteEmail(options: { title: string; buyer: string; url: st
     ].join('\n'),
   );
   return { subject, html, text: [...lines.slice(0, 2), '', options.url, '', lines[2]].join('\n') };
+}
+
+/** Somebody who pays for a subscription gives one of its places to a colleague. */
+export function planSeatInviteEmail(options: { title: string; buyer: string; url: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = `Pristup: ${options.title}`;
+  const lines = [
+    'Dobar dan,',
+    `${options.buyer} Vam je dodelio pristup uz pretplatu „${options.title}” na Konfirsu. Za Vas nema troška.`,
+    'Ako već imate Konfirs nalog, prijavite se. Ako ga nemate, napravićete ga u istom koraku.',
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Prihvatite pristup</a></p>`,
+      paragraphs(lines.slice(2)),
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines.slice(0, 2), '', options.url, '', lines[2]].join('\n') };
+}
+
+/** The mark "Klijent Konfirsa" was taken off the account. */
+export function clientAccessEndsEmail(options: { until: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = 'Pristup Bazi znanja uz računovodstvo';
+  const lines = [
+    'Dobar dan,',
+    `dok Vam je Konfirs vodio poslovne knjige, uz to ste imali Bazu znanja i dokumente bez ograničenja. Taj pristup traje do ${options.until}`,
+    'Ako želite da ga zadržite i posle toga, pretplatu možete da uključite na svom nalogu. Dokumenta koja ste do sada napravili ostaju Vaša.',
+  ];
+  return {
+    subject,
+    html: layout(subject, paragraphs(lines)),
+    text: lines.join('\n\n'),
+  };
 }
 
 /** A completion document is in the learner's hands. */

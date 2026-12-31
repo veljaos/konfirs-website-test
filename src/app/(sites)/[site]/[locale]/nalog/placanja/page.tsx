@@ -69,11 +69,13 @@ export default async function PaymentsPage({
   const settled = rows.filter((row) => row.order.status !== 'issued');
 
   const what = (order: RawOrder) =>
-    typeof order.course === 'object' && order.course
-      ? String((order.course as { title?: unknown }).title ?? '')
-      : typeof order.plan === 'object' && order.plan
-        ? String((order.plan as { name?: unknown }).name ?? '')
-        : t('otherPurchase');
+    order.line?.title
+      ? order.line.title
+      : typeof order.course === 'object' && order.course
+        ? String((order.course as { title?: unknown }).title ?? '')
+        : typeof order.plan === 'object' && order.plan
+          ? String((order.plan as { name?: unknown }).name ?? '')
+          : t('otherPurchase');
 
   const row = (entry: (typeof rows)[number]) => {
     const { order } = entry;
@@ -158,6 +160,7 @@ function refOf(value: unknown): string {
 }
 
 interface RawOrder {
+  line?: { title?: string | null } | null;
   id?: number | string;
   proformaNumber?: string;
   amount?: number;

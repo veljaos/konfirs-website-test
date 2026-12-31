@@ -1,6 +1,5 @@
 import type { Payload } from 'payload';
 import { seedSearchWords } from '../seed/search-words';
-import { seedEnglish } from '../seed/english';
 import { LEAVE_FITS } from '../seed/employment-documents';
 import { PLACEHOLDER_MARK } from '../../src/lib/blocks/placeholders';
 import { gatherRows } from '../../src/lib/content-sheet/rows';
@@ -23,12 +22,10 @@ export async function roundTwelveCopy(payload: Payload): Promise<void> {
 
   console.log(`  naslovi za Google: ${String(await seedSearchWords(payload))} strana`);
 
-  // After the Serbian is right: the English is made from it.
-  const english = await seedEnglish(payload);
-  console.log(
-    `  engleski: ${String(english.written)} tekstova u ${String(english.documents)} dokumenata`,
-  );
-  for (const one of english.theirs) console.log(`  engleski koji ste pisali sami ostaje: ${one}`);
+  // The English is made by the last round alone, once every Serbian sentence
+  // says what it says today. Made here, from sentences the next round still
+  // changes, it would leave those untranslated and the page taken for one
+  // that somebody translated by hand.
 }
 
 /**

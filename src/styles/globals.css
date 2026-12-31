@@ -1115,3 +1115,9 @@
     translate: none;
   }
 }
+
+/* A price is written for a company and for a person, and one is shown. */
+html:not([data-buyer='person']) [data-for='person'],
+html[data-buyer='person'] [data-for='company'] {
+  display: none;
+}

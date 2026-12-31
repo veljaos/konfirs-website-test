@@ -185,49 +185,15 @@ export function priceList(input: {
   heading: string;
   intro?: string;
   spacing?: 'normal' | 'tight' | 'loose';
-  plans: {
-    key: string;
-    name: string;
-    price?: string;
-    per?: string;
-    note?: string;
-    description?: string;
-    features?: string[];
-    cta?: Link;
-    highlight?: boolean;
-    badge?: string;
-  }[];
-  extras?: {
-    heading?: string;
-    items: {
-      key: string;
-      label: string;
-      description?: string;
-      price?: string;
-      availability?: { plan: string; state: 'included' | 'available' | 'no' }[];
-    }[];
-    note?: string;
-  };
-  note?: string;
-  /** Offer the little tool that assembles a package from the same data. */
-  configurator?: boolean;
   anchor?: string;
+  /** The product, by id. The seed knows them by their slug. */
+  product: number | string | null | undefined;
+  configurator?: boolean;
+  detailsHeading?: string;
+  detailsNote?: string;
+  note?: string;
 }): Block {
-  return {
-    blockType: 'priceList',
-    eyebrow: input.eyebrow,
-    heading: input.heading,
-    intro: input.intro,
-    plans: input.plans.map((plan) => ({
-      ...plan,
-      features: (plan.features ?? []).map((text) => ({ text })),
-      highlight: plan.highlight ?? false,
-    })),
-    extras: input.extras,
-    note: input.note,
-    configurator: input.configurator ?? false,
-    anchor: input.anchor,
-  };
+  return { blockType: 'priceList', ...input };
 }
 
 export function reportExample(input: {
@@ -589,7 +555,15 @@ export function servicePricesBlock(input: {
   eyebrow?: string;
   heading: string;
   intro?: string;
-  notes?: string[];
+  notes?: { text: string }[];
+  included?: {
+    title: string;
+    lead?: string;
+    items: { text: string }[];
+    after?: string;
+  };
+  rules?: { title: string; items: { title: string; text: string }[] };
+  pdf?: boolean;
   onlyThisSite?: boolean;
   spacing?: 'normal' | 'tight' | 'loose';
   anchor?: string;
@@ -599,7 +573,10 @@ export function servicePricesBlock(input: {
     eyebrow: input.eyebrow,
     heading: input.heading,
     intro: input.intro,
-    notes: (input.notes ?? []).map((text) => ({ text })),
+    notes: input.notes ?? [],
+    included: input.included,
+    rules: input.rules,
+    pdf: input.pdf ?? true,
     onlyThisSite: input.onlyThisSite ?? true,
     spacing: input.spacing,
     anchor: input.anchor,
