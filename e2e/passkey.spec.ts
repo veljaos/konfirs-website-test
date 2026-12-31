@@ -23,6 +23,10 @@ test('a passkey is added, signs in on its own, and covers every host', async ({
   page,
   context,
 }) => {
+  // Signing in may wait half a minute for a code that was not used yet, and
+  // that alone is half of what a test gets.
+  test.slow();
+
   // A key that lives in the browser, verifies the person, and can be
   // discovered by the site without a username.
   const client = await context.newCDPSession(page);
@@ -64,22 +68,28 @@ test('a passkey is added, signs in on its own, and covers every host', async ({
   // this page and both are the feature: the browser offers the key by
   // itself, through conditional mediation, or the person presses the
   // button. Whichever it is, the next page is their account.
+  // One answer from the key is enough, and the button is pressed at most
+  // once: a click still waiting when the page moves on looks for a button
+  // the next page does not have, and never comes back.
+  const accepted = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/auth/passkey') &&
+      (response.request().postData() ?? '').includes('"sign-in"') &&
+      response.ok(),
+    { timeout: 30_000 },
+  );
   await page.goto(url({ site: 'www', path: '/nalog/prijava' }));
   const passkeyButton = page.getByRole('button', {
     name: 'Prijavite se otiskom prsta ili licem',
   });
-  await expect
-    .poll(
-      async () => {
-        if (!page.url().includes('prijava')) return 'signed-in';
-        if (await passkeyButton.isVisible().catch(() => false)) {
-          await passkeyButton.click().catch(() => undefined);
-        }
-        return page.url().includes('prijava') ? 'waiting' : 'signed-in';
-      },
-      { timeout: 30_000, intervals: [500, 1000, 2000, 3000] },
-    )
-    .toBe('signed-in');
+  await expect(passkeyButton).toBeVisible();
+  const byItself = await Promise.race([
+    accepted.then(() => true),
+    page.waitForTimeout(3000).then(() => false),
+  ]);
+  if (!byItself) await passkeyButton.click({ timeout: 5000 }).catch(() => undefined);
+  await accepted;
+  await expect(page).toHaveURL(/\/nalog$/, { timeout: 30_000 });
 
   expect(await session(context)).toBeTruthy();
   await page.goto(url({ site: 'www', path: '/nalog' }));

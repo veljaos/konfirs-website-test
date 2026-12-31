@@ -22,7 +22,14 @@ test.use({ viewport: { width: 390, height: 844 }, actionTimeout: 20_000 });
 
 const PICTURES = process.env.E2E_PICTURES;
 const picture = async (page: Page, name: string) => {
-  if (PICTURES) await page.screenshot({ path: `${PICTURES}/${name}.png`, fullPage: true });
+  if (!PICTURES) return;
+  const before = page.viewportSize();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${PICTURES}/${name}-${String(width)}.png`, fullPage: true });
+  }
+  if (before) await page.setViewportSize(before);
 };
 
 const make = async (page: Page, collection: string, data: object): Promise<number> =>
