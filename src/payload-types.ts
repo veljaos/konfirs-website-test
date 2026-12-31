@@ -2901,7 +2901,7 @@ export interface Lesson {
    */
   verifiedBy?: (number | null) | Author;
   /**
-   * Dodaje napomenu ispod naslova.
+   * Ispod naslova tada piše: „Iznosi se menjaju iz godine u godinu.”
    */
   yearlyAmounts?: boolean | null;
   /**
@@ -3307,10 +3307,6 @@ export interface LessonVideoBlock {
    * Izgovoreni tekst, ispisan. Stoji ispod plejera i po njemu pretraga pronalazi lekciju.
    */
   transcript?: string | null;
-  /**
-   * Ispod snimka tada piše: „Iznosi se menjaju iz godine u godinu.”
-   */
-  saysAmounts?: boolean | null;
   /**
    * Uključeno, lekcija je završena kada se snimak odgleda do devedeset odsto. Isključeno, polaznik je sam označava kao završenu.
    */
@@ -10321,7 +10317,6 @@ export interface LessonVideoBlockSelect<T extends boolean = true> {
         id?: T;
       };
   transcript?: T;
-  saysAmounts?: T;
   countsForCompletion?: T;
   id?: T;
   blockName?: T;

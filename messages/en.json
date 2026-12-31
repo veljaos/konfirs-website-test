@@ -414,7 +414,6 @@
     "lawArticle": "Article {article}",
     "lawFrom": "In force from {date}",
     "lawChecked": "checked on {date}",
-    "lawYearly": "The amounts in this lesson change every year. Check the amount for the current year before you use it.",
     "noteSituation": "Situation",
     "noteCounterexample": "Counterexample",
     "noteMistake": "Common mistake",

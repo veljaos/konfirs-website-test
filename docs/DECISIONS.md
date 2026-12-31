@@ -3015,7 +3015,15 @@ All shared cookies are written and cleared in `src/lib/auth/session-cookie.ts`.
   nobody confirmed, and warns when a rule has an amount typed by hand. It does
   not refuse that one: an example with made-up amounts is not a rule.
 - **An exam keeps the amount of its day**, because it keeps its questions.
-- **A recording that says such amounts** has a tick, and under it stands
-  "Iznosi se menjaju iz godine u godinu."
+- **A recording that says such amounts** already had a tick, but its note was
+  folded into the list of rules, and only where the lesson has one. It now
+  stands under the title: "Iznosi se menjaju iz godine u godinu."
+- **A plan whose terms are not confirmed has no "Poručite" anywhere.** The
+  price list still had one, and it led to a form with another product chosen.
+  `productView` now asks the gate, so the button is an enquiry until the terms
+  are published. A link to a plan that is not sold says so and chooses nothing.
+- **The passkey test presses the button at most once.** It failed twice in the
+  full run and never alone: a click that waited while the page moved on never
+  came back. Signing in itself was measured and was right 20 times of 20.
 - **A recording longer than ten minutes needs chapters** to be published. It
   only warned before.

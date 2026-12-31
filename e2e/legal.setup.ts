@@ -1,5 +1,6 @@
 import { expect, test as setup } from '@playwright/test';
 import { academy, api, PAID_SLUG } from './academy';
+import { url } from './pages';
 import { haveAccount } from './sign-in';
 
 interface Draft {
@@ -9,6 +10,8 @@ interface Draft {
   articles: { heading: string; text: string; source?: string | null }[];
   _status: string;
 }
+
+const KNOWLEDGE = 'baza-znanja-3';
 
 /** Left as drafts on purpose: their pages have to stay unreachable. */
 const LEFT = ['opsta-pravila-poslovanja', 'licenca-za-programe', 'uslovi-partnerstva'];
@@ -43,6 +46,15 @@ setup('a private person buys only once the texts are confirmed', async ({ page }
     await page.getByRole('radio', { name: 'Firma' }).check();
     await expect(page.getByRole('button', { name: 'Kupi i plati' }).first()).toBeVisible();
 
+    // Nor is there a button for a plan whose terms are not confirmed, and an
+    // old link to one does not choose another plan in its place.
+    await page.goto(url({ site: 'www', path: '/baza-znanja' }));
+    await expect(page.getByRole('heading', { name: 'Do 3 osobe' })).toBeVisible();
+    await expect(page.locator('a[href*="paket="]')).toHaveCount(0);
+    await page.goto(url({ site: 'www', path: `/nalog/pretplata?paket=${KNOWLEDGE}` }));
+    await expect(page.getByText('Ovaj paket se još ne prodaje').first()).toBeVisible();
+    await expect(page.locator('input[name="plan"]:checked')).toHaveCount(0);
+
     // A text with a gap in it is refused, with the reason.
     const gap = waiting.find((one) => JSON.stringify(one.articles).includes('[PLACEHOLDER]'));
     await expect(
@@ -73,4 +85,17 @@ setup('a private person buys only once the texts are confirmed', async ({ page }
     method: 'PATCH',
     data: { state: 'confirmed' },
   });
+
+  // Every plan that can be ordered opens the form with that plan chosen.
+  await page.goto(url({ site: 'www', path: '/baza-znanja' }));
+  const links = await page
+    .locator('a[href*="paket="]')
+    .evaluateAll((all) => all.map((one) => one.getAttribute('href') ?? ''));
+  expect(links.length).toBeGreaterThan(0);
+  for (const href of links) {
+    await page.goto(url({ site: 'www', path: href }));
+    await expect(page.locator('input[name="plan"]:checked')).toHaveValue(
+      new URL(href, 'http://x').searchParams.get('paket') ?? '',
+    );
+  }
 });

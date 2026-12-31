@@ -211,15 +211,6 @@ export const LessonVideo: Block = {
       },
     },
     {
-      name: 'saysAmounts',
-      label: 'U snimku se pominju iznosi koji se menjaju svake godine',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        description: 'Ispod snimka tada piše: „Iznosi se menjaju iz godine u godinu.”',
-      },
-    },
-    {
       name: 'countsForCompletion',
       type: 'checkbox',
       defaultValue: true,

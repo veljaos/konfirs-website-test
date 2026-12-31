@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import type { Payload } from 'payload';
 import type { Locale } from '@/lib/i18n/locales';
+import { planOpen } from '@/lib/legal/gates';
 import { payloadClient } from '@/lib/payload/client';
 import { forReader } from '@/lib/request-context';
 import { indexable } from '@/lib/seo/indexable';
@@ -371,6 +372,12 @@ export const productView = cache(
       listOf('addOns', at, locale),
       listOf('bundles', at, locale),
     ]);
+    // One whose terms are not confirmed yet is not on sale, whatever it costs.
+    const open = await Promise.all(
+      plans.map((row) =>
+        planOpen(payload, { product: words(found.slug), opens: row.opens as string[] | null }),
+      ),
+    );
     const rowsOf = (kind: Sold, row: Row) => book.get(`${kind}:${String(row.id)}`) ?? [];
     const states = (row: Row): Record<string, InPlan> =>
       Object.fromEntries(
@@ -382,7 +389,7 @@ export const productView = cache(
       slug: words(found.slug),
       name: words(found.name),
       description: words(found.description),
-      plans: plans.map((row) => {
+      plans: plans.map((row, index) => {
         const price = ordinaryView(rowsOf('plans', row), ask);
         const shown = row.state === 'shown' && found.state === 'shown';
         return {
@@ -397,7 +404,7 @@ export const productView = cache(
           places: number(row.places) ?? 1,
           opens: (row.opens as string[] | null) ?? [],
           price,
-          buyable: shown && price.regular.kind === 'amount',
+          buyable: shown && price.regular.kind === 'amount' && open[index] === true,
           cta: { label: words(row.ctaLabel) || null, href: words(row.ctaHref) || null },
         };
       }),

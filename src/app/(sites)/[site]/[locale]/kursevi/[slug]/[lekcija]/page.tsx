@@ -197,6 +197,9 @@ export default async function LessonPage({
                   ))}
                 </p>
               ) : null}
+              {lesson.yearlyAmounts === true ? (
+                <p className="text-small text-ink-body mt-4">{t('amountsChange')}</p>
+              ) : null}
               <LessonLawLine lesson={lesson} locale={locale} />
 
               <div className="mt-8">
@@ -332,9 +335,6 @@ async function LessonLawLine({
           .filter(Boolean)
           .join(' · ') || t('lawSources')}
       </summary>
-      {lesson.yearlyAmounts === true ? (
-        <p className="text-small text-ink-body mt-3">{t('lawYearly')}</p>
-      ) : null}
       <ul className="mt-3 flex flex-col gap-3">
         {sources.map((one) => (
           <LawSource key={String(one.id)} source={one} locale={locale} />

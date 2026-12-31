@@ -1,4 +1,3 @@
-import { planOpen } from '@/lib/legal/gates';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -91,6 +90,9 @@ export default async function SubscriptionPage({
     ),
   }));
   const labels = priceListLabels(words);
+  // Somebody came for a plan that is not sold today. Nothing is chosen for
+  // them then: the first on the list is not what they asked for.
+  const gone = wanted !== null && !choices.some((one) => one.slug === wanted);
 
   const rows = subscriptions.docs as unknown as RawSubscription[];
   const mine = rows.filter(
@@ -199,10 +201,15 @@ export default async function SubscriptionPage({
             </Alert>
           ) : (
             <div className="mt-6 max-w-2xl">
+              {gone ? (
+                <Alert tone="info" className="mb-6">
+                  {t('errors.planClosed')}
+                </Alert>
+              ) : null}
               <BuyerSwitch labels={labels.buyer} className="mb-6" />
               <OrderForm
                 plans={choices}
-                chosen={choices.some((one) => one.slug === wanted) ? wanted : null}
+                chosen={wanted}
                 priceLabels={labels.prices}
                 defaults={{
                   name: viewer.company ?? viewer.name,
@@ -271,7 +278,7 @@ async function plansOnSale(locale: Locale) {
     overrideAccess: true,
   });
   const products = await Promise.all(docs.map((one) => productView(one.id, locale)));
-  const all = products.flatMap((product) =>
+  return products.flatMap((product) =>
     (product?.plans ?? [])
       // One that has its own button somewhere else is bought there.
       .filter((plan) => plan.buyable && !plan.cta.href)
@@ -281,9 +288,6 @@ async function plansOnSale(locale: Locale) {
         thing: { product: product?.slug, opens: plan.opens },
       })),
   );
-  // One whose terms are not confirmed yet is not on sale.
-  const open = await Promise.all(all.map((plan) => planOpen(payload, plan.thing)));
-  return all.filter((_, at) => open[at]);
 }
 
 async function peopleIn(subscriptions: number[]) {

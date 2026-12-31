@@ -696,7 +696,9 @@ export const Lessons: CollectionConfig = {
           label: 'Snimak navodi iznose koji se menjaju iz godine u godinu',
           type: 'checkbox',
           defaultValue: false,
-          admin: { description: 'Dodaje napomenu ispod naslova.' },
+          admin: {
+            description: 'Ispod naslova tada piše: „Iznosi se menjaju iz godine u godinu.”',
+          },
         },
       ],
     },

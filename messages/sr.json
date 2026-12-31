@@ -414,7 +414,6 @@
     "lawArticle": "član {article}",
     "lawFrom": "Pravilo važi od {date}",
     "lawChecked": "provereno {date}",
-    "lawYearly": "Iznosi u ovoj lekciji se menjaju svake godine. Pre primene proverite iznos za tekuću godinu.",
     "noteSituation": "Situacija",
     "noteCounterexample": "Kontraprimer",
     "noteMistake": "Česta greška",
