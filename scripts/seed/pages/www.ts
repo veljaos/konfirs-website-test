@@ -29,6 +29,7 @@ import {
   touchDemo,
   valueCards,
 } from '../blocks';
+import { COOPERATION_PAGE, HANDOVER_FORM } from './partners';
 import { siteOrigin } from '@/lib/site';
 import type { PageBuilder } from './types';
 
@@ -444,7 +445,7 @@ export const wwwPages: PageBuilder = (refs) => [
       form({
         heading: 'Pošaljite upit za likvidaciju',
         intro:
-          'Četiri pitanja o firmi i, ako imate, poslednji bruto bilans. Na osnovu toga kažemo da li je likvidacija pravi put i šta sledi.',
+          'Nekoliko pitanja o firmi, oko tri minuta. Na osnovu toga kažemo da li je likvidacija pravi put i šta sledi.',
         formKind: 'likvidacija',
         anchor: 'upit',
         whatHappensNext:
@@ -1211,7 +1212,7 @@ export const wwwPages: PageBuilder = (refs) => [
         label: 'Za knjigovođe',
         heading: 'Predaja knjigovodstvene kancelarije, bez prekida za Vaše klijente.',
         lead: 'Ako se povlačite iz posla, Vaši klijenti ne moraju da ostanu bez knjigovođe preko noći. Preuzimamo kancelariju uz prelazni period i uz Vaše uslove.',
-        primaryCta: { label: 'Pišite nam', href: '/kontakt' },
+        primaryCta: { label: 'Popunite upitnik o kancelariji', href: '#upit' },
       }),
       factorList({
         eyebrow: 'Šta preuzimamo',
@@ -1379,13 +1380,12 @@ export const wwwPages: PageBuilder = (refs) => [
           },
         ],
       }),
-      ctaPanel({
-        heading: 'Razgovor počinje pisanim pitanjem',
-        cta: { label: 'Pišite nam', href: '/kontakt' },
-      }),
+      HANDOVER_FORM,
     ],
     reviewNote: REVIEW_PROCESS,
   },
+
+  COOPERATION_PAGE,
 
   {
     site: 'www',

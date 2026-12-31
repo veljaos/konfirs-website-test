@@ -169,5 +169,14 @@
     "locale": "sr",
     "old": "Interaktivni pregled sa filterima: birate period, kupca ili proizvod i sami istražujete brojeve. Metabase je alat otvorenog koda, bez licence za Vas.",
     "new": "Interaktivni pregled sa filterima: birate period, kupca ili proizvod i sami istražujete brojeve. Za pregled ne plaćate posebnu licencu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Likvidacija  /likvidacija",
+    "field": "blocks[5:form].intro",
+    "locale": "sr",
+    "old": "Četiri pitanja o firmi i, ako imate, poslednji bruto bilans. Na osnovu toga kažemo da li je likvidacija pravi put i šta sledi.",
+    "new": "Nekoliko pitanja o firmi, oko tri minuta. Na osnovu toga kažemo da li je likvidacija pravi put i šta sledi."
   }
 ]

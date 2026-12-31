@@ -139,7 +139,7 @@ export const SiteSettings: GlobalConfig = {
               // Ten, because round 7c put the price list of additional
               // services in that column and it already held nine. Past about
               // ten a footer column stops being a list and becomes a page.
-              maxRows: 10,
+              maxRows: 12,
               ...navItem,
             },
           ],

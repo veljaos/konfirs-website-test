@@ -120,6 +120,8 @@ export function confirmationEmail(options: {
 /** What the office gets: everything, with the links into the admin. */
 export function officeNotificationEmail(options: {
   kind: LeadKind;
+  /** What the subject starts with, when the form has words of its own. */
+  subject?: string;
   leadId: string | number;
   adminUrl: string;
   rows: LeadSummaryRow[];
@@ -127,7 +129,7 @@ export function officeNotificationEmail(options: {
   sourceUrl?: string | null;
 }): { subject: string; html: string; text: string } {
   const meta = LEAD_KIND_META[options.kind];
-  const subject = `${meta.label}: ${options.rows[0]?.value ?? options.leadId}`;
+  const subject = `${options.subject || meta.label}: ${options.rows[0]?.value ?? options.leadId}`;
 
   const filesHtml = options.fileLinks.length
     ? `<p style="margin:16px 0 8px;font-weight:600;">Dokumenti</p><ul style="margin:0 0 12px;padding-left:20px;">${options.fileLinks

@@ -198,7 +198,7 @@ export function PriceList({
           {plans.length ? (
             <h3 className="text-h3 font-heading text-ink mb-5 font-semibold">{labels.bundles}</h3>
           ) : null}
-          <Bundles bundles={bundles} labels={labels} />
+          <Bundles bundles={bundles} labels={labels} under={plans.length ? 'h3' : 'h2'} />
         </div>
       ) : null}
 
@@ -236,10 +236,14 @@ export function PriceList({
 export function Bundles({
   bundles,
   labels,
+  under = 'h3',
 }: {
   bundles: PriceListBundle[];
+  /** The heading they stand under; theirs is the next one down. */
+  under?: 'h2' | 'h3';
   labels: Pick<PriceListLabels, 'prices' | 'saving'>;
 }) {
+  const Heading = under === 'h2' ? 'h3' : 'h4';
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {bundles.map((bundle) => (
@@ -251,7 +255,7 @@ export function Bundles({
           data-bundle={bundle.key}
           className="flex flex-col gap-4"
         >
-          <h4 className="font-heading text-ink text-lg font-semibold">{bundle.name}</h4>
+          <Heading className="font-heading text-ink text-lg font-semibold">{bundle.name}</Heading>
           {bundle.description ? (
             <p className="text-small text-ink-body -mt-2">{bundle.description}</p>
           ) : null}

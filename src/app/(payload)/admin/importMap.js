@@ -40,6 +40,9 @@ import { InvoiceActions as InvoiceActions_1ca0d1c2e86d99c5b16211e63089a6ff } fro
 import { PaymentActions as PaymentActions_c30ea0bfe57ce88290fd314545e5d242 } from '@/payload/components/payment-actions'
 import { VideoUpload as VideoUpload_f812649ca3cde18d4adaa8ae2276bad4 } from '@/payload/components/video-upload'
 import { ClientByPib as ClientByPib_408cc4f4c5e59f2963c4793416a5091d } from '@/payload/components/client-by-pib'
+import { LeadAnswers as LeadAnswers_c89997f4aa938e3ea125447f70819235 } from '@/payload/components/lead-answers'
+import { ChoiceRow as ChoiceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { AskedRow as AskedRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { OrderActions as OrderActions_e023683c615120fc922b918f66efe13e } from '@/payload/components/order-actions'
 import { PathRow as PathRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { SiteRow as SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
@@ -122,6 +125,9 @@ export const importMap = {
   "@/payload/components/payment-actions#PaymentActions": PaymentActions_c30ea0bfe57ce88290fd314545e5d242,
   "@/payload/components/video-upload#VideoUpload": VideoUpload_f812649ca3cde18d4adaa8ae2276bad4,
   "@/payload/components/client-by-pib#ClientByPib": ClientByPib_408cc4f4c5e59f2963c4793416a5091d,
+  "@/payload/components/lead-answers#LeadAnswers": LeadAnswers_c89997f4aa938e3ea125447f70819235,
+  "@/payload/components/row-label#ChoiceRow": ChoiceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#AskedRow": AskedRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/order-actions#OrderActions": OrderActions_e023683c615120fc922b918f66efe13e,
   "@/payload/components/row-label#PathRow": PathRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#SiteRow": SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,

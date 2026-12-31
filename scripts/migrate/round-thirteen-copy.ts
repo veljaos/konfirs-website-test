@@ -22,6 +22,8 @@ export async function roundThirteenCopy(payload: Payload): Promise<void> {
   console.log(`  naslovi za Google: ${String(await seedSearchWords(payload))} strana`);
 
   await roundThirteenFacts(payload);
+  // Once more, for the pages that were just made.
+  await seedSearchWords(payload);
 
   // After the Serbian is right: the English is made from it.
   const english = await seedEnglish(payload);

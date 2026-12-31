@@ -16,6 +16,8 @@ export const LEAD_KINDS = [
   'intake',
   'prelazak',
   'likvidacija',
+  'predaja',
+  'saradnja',
   'licenca',
   'contact',
   'books-review',
@@ -74,15 +76,31 @@ export const LEAD_KIND_META: Record<LeadKind, LeadKindMeta> = {
   },
   /*
    * Closing a company down. It takes documents, because the first question
-   * is always what state the books are in, and it is a short form with four
-   * questions of its own rather than the five-step questionnaire: somebody
-   * closing a firm is not choosing a bookkeeping package.
+   * is always what state the books are in. Its questions are in the admin,
+   * under Vođeni obrasci: somebody closing a firm is not choosing a
+   * bookkeeping package.
    */
   likvidacija: {
     kind: 'likvidacija',
     label: 'Likvidacija',
     site: 'www',
     takesFiles: true,
+    shape: 'short',
+  },
+  /** An accountant who is leaving the trade and hands the office over. */
+  predaja: {
+    kind: 'predaja',
+    label: 'Predaja kancelarije',
+    site: 'www',
+    takesFiles: false,
+    shape: 'short',
+  },
+  /** Another firm that would work with Konfirs. */
+  saradnja: {
+    kind: 'saradnja',
+    label: 'Predlog saradnje',
+    site: 'www',
+    takesFiles: false,
     shape: 'short',
   },
   /** A licence for one of the programs on /programi. */

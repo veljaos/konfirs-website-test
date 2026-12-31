@@ -26,6 +26,7 @@ export const ENGLISH_COLLECTIONS = [
   'limits',
   'addOns',
   'courses',
+  'guidedForms',
 ] as const;
 
 export const ENGLISH_GLOBALS = [

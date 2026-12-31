@@ -178,27 +178,11 @@ export const resultRowsSchema = z
 
 export type ShortLead = z.infer<typeof shortLeadSchema>;
 export type CalculatorResultRequest = z.infer<typeof calculatorResultSchema>;
-/**
- * Closing a company down.
- *
- * Four questions, because the answers decide whether liquidation is the
- * right path at all: a firm that cannot pay its debts goes a different way,
- * and that is a thing to say before anybody pays for anything. Each answer
- * may be "nisam siguran", which is the honest answer for most people and
- * better than a guess written into a file.
- */
-const YES_NO_UNSURE = ['da', 'ne', 'nisam-siguran'] as const;
-
-export const liquidationSchema = shortLeadSchema.extend({
+/** Who sent a guided form. Its questions are checked by `lib/forms/guided`. */
+export const guidedLeadSchema = baseLeadSchema.extend({
   company: trimmed.max(300).optional(),
-  pib: pibSchema.optional(),
-  active: z.enum(YES_NO_UNSURE).optional(),
-  employees: z.enum(YES_NO_UNSURE).optional(),
-  debts: z.enum(YES_NO_UNSURE).optional(),
-  property: z.enum(YES_NO_UNSURE).optional(),
+  uploadIds: z.array(z.string().max(64)).max(10).optional(),
 });
-
-export type LiquidationLead = z.infer<typeof liquidationSchema>;
 
 export type IntakeLead = z.infer<typeof intakeSchema>;
 export type OneQuestionLead = z.infer<typeof oneQuestionSchema>;
@@ -220,8 +204,6 @@ export function schemaForKind(kind: string) {
     case 'trial-report':
     case 'cfo':
       return oneQuestionSchema;
-    case 'likvidacija':
-      return liquidationSchema;
     default:
       return shortLeadSchema;
   }

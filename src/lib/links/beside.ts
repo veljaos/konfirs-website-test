@@ -33,11 +33,12 @@ export const BESIDE: Partial<Record<SiteKey, Record<string, readonly string[]>>>
     '/racunovodstvo-za-it': ['/za-preduzetnike', '/srednji-kurs', '/osnivanje-firme'],
     '/prelazak': ['/racunovodstvo', '/predaja-kancelarije', '/o-nama'],
     '/predaja-kancelarije': ['/prelazak', '/racunovodstvo', '/o-nama'],
+    '/saradnja': ['/o-nama', '/predaja-kancelarije', '/kontakt'],
     '/osnivanje-firme': ['/pausal-ili-doo', '/blog/serija/prva-godina-firme', '/administracija'],
     '/cenovnik': ['/racunovodstvo', '/administracija', '/konsalting'],
     '/o-nama': ['/petak-pitanja', '/programi', '/prelazak'],
     '/petak-pitanja': ['/konsalting/jedno-pitanje', '/znanje', '/bilten'],
-    '/kontakt': ['/racunovodstvo', '/prelazak', '/predaja-kancelarije'],
+    '/kontakt': ['/racunovodstvo', '/prelazak', '/saradnja'],
     '/znanje': ['/sifarnici', '/srednji-kurs', '/petak-pitanja', '/bilten'],
     '/dokumenti': ['/sifarnici', '/kalkulatori', '/znanje'],
     // The hub lists its own; it needs a door from the service it belongs to.

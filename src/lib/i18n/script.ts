@@ -120,6 +120,9 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'secondAsset',
   'thirdAsset',
   'key',
+  // On which question another one hangs, and at which answer.
+  'dependsOn',
+  'dependsValue',
   'demoUrl',
   // A link inside rich text keeps its settings in a plain `fields` object,
   // which carries no version number and so is not recognised as a node.

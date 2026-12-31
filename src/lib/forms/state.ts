@@ -13,6 +13,8 @@ export interface FormState {
   errors?: Record<string, string>;
   /** A general message key when the whole submission failed. */
   message?: string;
+  /** What was sent, handed back when it could not be taken. */
+  sent?: Record<string, string[]>;
   /** Set on success, so a confirmation can name what was sent. */
   reference?: string;
 }

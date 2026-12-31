@@ -340,6 +340,7 @@ export default async function TrainingPage({
                 <section className="mt-10">
                   <h2 className="mb-4 text-2xl">{words('prices.bundles')}</h2>
                   <Bundles
+                    under="h2"
                     bundles={bundles.map((one) => bundleCard(one, print, words, locale))}
                     labels={priceListLabels(words)}
                   />

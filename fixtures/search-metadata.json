@@ -625,6 +625,13 @@
         "Ko može da preuzme moje klijente?"
       ]
     },
+    "www:/saradnja": {
+      "keywords": ["saradnja", "partnerstvo", "zajednička ponuda", "preporuka klijenata"],
+      "questions": [
+        "Kako može da se sarađuje sa Konfirsom?",
+        "Imam firmu i želim zajedničku ponudu, kome da pišem?"
+      ]
+    },
     "www:/prelazak": {
       "keywords": [
         "promena knjigovođe",

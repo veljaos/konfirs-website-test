@@ -5,6 +5,9 @@ import { DEFAULT_LOCALE } from '../../src/lib/i18n/locales';
 import { LJILJANA } from '../../src/lib/people';
 import { ABOUT_HISTORY } from '../seed/pages/www';
 import { SEVERANCE_VIEWS } from '../seed/severance-views';
+import { seedGuidedForms } from '../seed/guided-forms';
+import { seedPage } from '../seed/pages';
+import { COOPERATION_PAGE, HANDOVER_FORM } from '../seed/pages/partners';
 import { fillPeople } from '../seed/people';
 
 type Row = Record<string, unknown>;
@@ -23,6 +26,7 @@ export async function roundThirteenFacts(payload: Payload): Promise<void> {
   await programs(payload);
   await openSource(payload);
   await severance(payload);
+  await partners(payload);
 }
 
 async function pageBlocks(payload: Payload, slug: string, locale: 'sr' | 'en') {
@@ -245,5 +249,66 @@ async function programs(payload: Payload): Promise<void> {
       overrideAccess: true,
     });
     console.log(`  ${docs[0].name}: ${requirements}`);
+  }
+}
+
+/** The forms filled in step by step, the page /saradnja, and where each stands. */
+async function partners(payload: Payload): Promise<void> {
+  await seedGuidedForms(payload);
+  await seedPage(payload, COOPERATION_PAGE);
+
+  const page = await pageBlocks(payload, 'predaja-kancelarije', 'sr');
+  if (page?.blocks.length && !page.blocks.some((one) => one.blockType === 'form')) {
+    const { blocks } = page;
+    const hero = blocks.find((one) => one.blockType === 'heroBand');
+    if ((hero?.primaryCta as Row | undefined)?.href === '/kontakt') {
+      hero!.primaryCta = { label: 'Popunite upitnik o kancelariji', href: '#upit' };
+    }
+    // The panel that sent people to /kontakt gives its place to the form.
+    const last = blocks.at(-1);
+    if (last?.blockType === 'ctaPanel') blocks.pop();
+    await save(payload, { ...page, blocks: [...blocks, HANDOVER_FORM as Row] }, 'sr');
+    console.log('  Predaja kancelarije: upitnik na strani');
+  }
+
+  // The shape is the same in both languages, so the place comes from Serbian
+  // and the English words are written on it after.
+  const read = async (locale: 'sr' | 'en') =>
+    (
+      (await payload.findGlobal({
+        slug: 'siteSettings',
+        locale,
+        fallbackLocale: false,
+        depth: 0,
+        overrideAccess: true,
+      })) as unknown as { sites?: (Row & { footerColumns?: { links?: Row[] | null }[] | null })[] }
+    ).sites ?? [];
+  const write = (locale: 'sr' | 'en', sites: unknown) =>
+    payload.updateGlobal({
+      slug: 'siteSettings',
+      locale,
+      data: { sites } as never,
+      overrideAccess: true,
+    });
+  const linksOf = (sites: Awaited<ReturnType<typeof read>>) =>
+    sites
+      .flatMap((site) => site.footerColumns ?? [])
+      .flatMap((column) => (column.links ? [column.links] : []));
+
+  for (const locale of ['sr', 'en'] as const) {
+    const sites = await read(locale);
+    const links = linksOf(sites).find((some) =>
+      some.some((link) => link.href === '/predaja-kancelarije'),
+    );
+    if (!links) continue;
+    const there = links.find((link) => link.href === '/saradnja');
+    if (there?.label) continue;
+    const label = locale === 'sr' ? 'Saradnja' : 'Working together';
+    if (there) there.label = label;
+    else {
+      const at = links.findIndex((link) => link.href === '/predaja-kancelarije');
+      links.splice(at + 1, 0, { label, href: '/saradnja' });
+    }
+    await write(locale, sites);
   }
 }

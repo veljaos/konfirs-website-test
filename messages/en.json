@@ -1164,7 +1164,6 @@
     "about": "About us"
   },
   "forms": {
-    "aboutTheFirm": "About the company",
     "addFile": "Add a file",
     "chooseFiles": "Choose files",
     "city": "City",
@@ -1181,10 +1180,6 @@
     "fileTooLarge": "That document is larger than 25 MB.",
     "fileTypeNotAllowed": "We do not take this file type. We take PDF, XLSX, XLS, CSV, PNG and JPG.",
     "files": "Documents",
-    "liquidationActive": "Is the company still trading?",
-    "liquidationDebts": "Are there unpaid debts?",
-    "liquidationEmployees": "Are there employees?",
-    "liquidationProperty": "Is there property left after closing?",
     "message": "Message",
     "name": "Name",
     "newsletterOptIn": "Send me the newsletter, one message a month.",
@@ -1213,7 +1208,8 @@
     "trialReportPromise": "The report arrives in writing, at your email address, within 48 hours.",
     "trialReportSuccess": "A confirmation is on its way to your email address. The report follows in writing within 48 hours.",
     "privacyLabel": "Privacy",
-    "kept": "If we do not come to an agreement, we delete your inquiry {months, plural, one {# month} other {# months}} after the last message, together with the files."
+    "kept": "If we do not come to an agreement, we delete your inquiry {months, plural, one {# month} other {# months}} after the last message, together with the files.",
+    "answerNeeded": "Please answer this question."
   },
   "glossary": {
     "title": "Glossary",
@@ -2134,5 +2130,20 @@
     "nextMonth": "Next month",
     "weekdays": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
     "invalid": "Write the date like this: 31.12.2026."
+  },
+  "guided": {
+    "contact": "How to reply to you",
+    "contactHint": "We reply in writing, to your email address.",
+    "review": "Check before you send",
+    "reviewHint": "This is what you will send. You can change every part.",
+    "change": "Change",
+    "noAnswer": "No answer",
+    "back": "Back",
+    "next": "Next",
+    "restored": "Your answers are kept in this browser, so you can go on.",
+    "startOver": "Start again",
+    "checkMarked": "Check the marked fields and send again.",
+    "filesNeedScript": "You can send documents as a reply to our message.",
+    "answered": "Answers: {count}."
   }
 }

@@ -78,28 +78,29 @@ async function retireSeedPages(payload: Payload, keep: PageSeed[]): Promise<void
 
 export async function seedPages(payload: Payload, refs: SeedRefs): Promise<void> {
   const pages = allPages(refs);
-
-  for (const page of pages) {
-    await upsert(
-      payload,
-      'pages',
-      {
-        and: [{ site: { equals: page.site } }, { slug: { equals: page.slug } }],
-      },
-      {
-        site: page.site,
-        title: page.title,
-        slug: page.slug,
-        blocks: page.blocks,
-        seo: page.seo,
-        reviewNote: page.reviewNote,
-        placeholderNote:
-          page.note ?? `${PLACEHOLDER} seed strana, pročitati i potvrditi tekst pre objave`,
-        holdUntilWritten: page.hold === true,
-        _status: page.hold === true ? 'draft' : 'published',
-      },
-    );
-  }
-
+  for (const page of pages) await seedPage(payload, page);
   await retireSeedPages(payload, pages);
+}
+
+/** One page, only where there is none on its address. */
+export async function seedPage(payload: Payload, page: PageSeed): Promise<void> {
+  await upsert(
+    payload,
+    'pages',
+    {
+      and: [{ site: { equals: page.site } }, { slug: { equals: page.slug } }],
+    },
+    {
+      site: page.site,
+      title: page.title,
+      slug: page.slug,
+      blocks: page.blocks,
+      seo: page.seo,
+      reviewNote: page.reviewNote,
+      placeholderNote:
+        page.note ?? `${PLACEHOLDER} seed strana, pročitati i potvrditi tekst pre objave`,
+      holdUntilWritten: page.hold === true,
+      _status: page.hold === true ? 'draft' : 'published',
+    },
+  );
 }

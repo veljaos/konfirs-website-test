@@ -67,6 +67,16 @@
   },
   {
     "site": "www",
+    "path": "/saradnja",
+    "title": "Saradnja sa knjigovodstvenom firmom u Srbiji · Konfirs",
+    "description": "Predlog za zajednički rad sa Konfirsom: preporuka klijenata, zajednička ponuda, obuke i tehnička integracija. Pisano i sa jasnim uslovima.",
+    "en": {
+      "title": "Working with an accounting firm in Serbia · Konfirs",
+      "description": "A proposal to work with Konfirs: referring clients, a joint offer, training and technical integration. In writing and on clear terms."
+    }
+  },
+  {
+    "site": "www",
     "path": "/racunovodstvo-za-it",
     "title": "Računovodstvo za IT firme i frilensere u Srbiji · Konfirs",
     "description": "Paušal ili knjige, test samostalnosti, PDV na usluge stranom klijentu i kurs na dan naplate. Računovodstvo za IT firme i frilensere koji rade za strance.",

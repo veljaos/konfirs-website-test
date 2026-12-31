@@ -2743,3 +2743,26 @@ objave` and somebody who knows the law has to read it before it is published.
 - **No program is "otvoren kod" any more**, and the migration stops and names
   the program if one is, because which licence it has is not ours to guess.
 - **`/open-source` leads to `/programi`**, permanently.
+
+### Forms filled in step by step (E6)
+
+- One engine, `src/lib/forms/guided.ts`, and one collection, "Vođeni obrasci".
+  Steps, questions, choices, what is compulsory and when a question is asked
+  are rows in the admin. A page shows the form through the same "Obrazac"
+  section it always had; a kind without an active definition keeps the short
+  form. The client questionnaire was not touched.
+- Two new kinds of inquiry: "Predaja kancelarije" and "Predlog saradnje".
+  The first used to arrive as an ordinary message from /kontakt.
+- A question and a choice get a mark written once from their first words. The
+  answers of an inquiry are stored as the words the visitor saw, so a changed
+  question never changes what an old inquiry says.
+- The office reads Serbian whichever language the form was filled in.
+- Without a script it is one long page. A refused answer brings everything
+  typed back with it.
+- What is typed stays in the visitor's own browser until it is sent. Consent
+  and files are never kept there.
+- The inquiry in the admin shows questions and answers instead of JSON, also
+  for the questionnaire and for what arrived before.
+- A database seeded in round five had a separate English version of the price
+  list, which the price migration of E11 left without a product. The CI job
+  found it; both languages are written now.

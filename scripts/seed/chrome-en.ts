@@ -55,6 +55,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
           { label: 'Consulting', href: '/konsalting' },
           { label: 'Moving to us', href: '/prelazak' },
           { label: 'Handing over a practice', href: '/predaja-kancelarije' },
+          { label: 'Working together', href: '/saradnja' },
           { label: 'Prices of additional services', href: '/cenovnik' },
         ],
       },

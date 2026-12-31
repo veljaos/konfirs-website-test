@@ -250,4 +250,46 @@ async function pricesOnPages(payload: Payload, old: OldPrices): Promise<void> {
       ...how,
     });
   }
+  await englishBlocks(payload, old, products['liro-business-apps'] as number);
+}
+
+/**
+ * The sections of an English page are rows of their own, and a list of
+ * prices is not saved without its product in either language.
+ */
+async function englishBlocks(payload: Payload, old: OldPrices, product: number): Promise<void> {
+  const { docs } = await payload.find({
+    collection: 'pages',
+    where: { site: { equals: 'liro' } },
+    locale: 'en',
+    fallbackLocale: false,
+    draft: true,
+    pagination: false,
+    ...how,
+  });
+  for (const page of docs as unknown as Row[]) {
+    const blocks = (page.blocks ?? []) as (Row & { blockType: string })[];
+    if (!blocks.some((one) => one.blockType === 'priceList' && !one.product)) continue;
+    const was = old.details.find((one) => one._parent_id === page.id && one.locale === 'en');
+    await payload.update({
+      collection: 'pages',
+      id: page.id as number,
+      locale: 'en',
+      draft: page._status !== 'published',
+      data: {
+        blocks: blocks.map((one) =>
+          one.blockType === 'priceList' && !one.product
+            ? {
+                ...one,
+                product,
+                detailsHeading: was?.extras_heading ?? null,
+                detailsNote: was?.extras_note ?? null,
+              }
+            : one,
+        ),
+        _status: page._status,
+      } as never,
+      ...how,
+    });
+  }
 }

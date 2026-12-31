@@ -16,6 +16,7 @@ import { seedEnglishChrome } from './chrome-en';
 import { seedSettings } from './settings';
 import { seedTaxonomy } from './taxonomy';
 import { seedUsers } from './users';
+import { seedGuidedForms } from './guided-forms';
 import { seedPrograms } from './programs';
 
 /**
@@ -114,6 +115,7 @@ async function main(): Promise<void> {
   console.log('  code lists');
 
   await seedPrograms(payload);
+  await seedGuidedForms(payload);
   console.log('  programs');
 
   await seedSearch(payload);

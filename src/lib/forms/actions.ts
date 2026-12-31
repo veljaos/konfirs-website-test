@@ -3,6 +3,7 @@
 import { whatsApp } from '@/lib/payload/queries';
 import { headers } from 'next/headers';
 import { randomBytes } from 'node:crypto';
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { payloadClient } from '@/lib/payload/client';
 import { relationIds } from '@/lib/payload/ids';
 import { deliver, officeAddress } from '@/lib/email/transport';
@@ -11,36 +12,23 @@ import {
   confirmationEmail,
   newsletterOptInEmail,
   officeNotificationEmail,
-  type LeadSummaryRow,
 } from '@/lib/email/templates';
 import { track } from '@/lib/events/track';
 import { siteOrigin, type SiteKey } from '@/lib/site';
 import { checkForAutomation, HONEYPOT_FIELD, STARTED_AT_FIELD } from './anti-spam';
+import { readAnswers, sentOf } from './guided';
+import { guidedForm } from './guided.server';
+import { leadRows, type LeadRow } from './lead-rows';
 import { isLeadKind, type LeadKind } from './kinds';
 import { checkPib } from './pib';
 import {
   calculatorResultSchema,
+  guidedLeadSchema,
   newsletterSchema,
   resultRowsSchema,
   schemaForKind,
 } from './schemas';
 import type { FormState } from './state';
-
-const LABELS: Record<string, string> = {
-  name: 'Ime i prezime',
-  email: 'Imejl adresa',
-  company: 'Firma',
-  mb: 'Matični broj',
-  pib: 'PIB',
-  employees: 'Zaposleni',
-  activity: 'Čime se bavi',
-  need: 'Šta treba',
-  oneSentence: 'U jednoj rečenici',
-  currentAccountant: 'Ko vodi knjige',
-  vatStatus: 'PDV',
-  problems: 'Šta najviše muči',
-  message: 'Poruka',
-};
 
 /** Fields a form may send more than once; they arrive as a list, not a string. */
 const MANY = new Set(['uploadIds', 'problems']);
@@ -59,19 +47,6 @@ function toObject(formData: FormData): Record<string, unknown> {
     if (value !== '') out[key] = value;
   }
   return out;
-}
-
-function summaryRows(values: Record<string, unknown>): LeadSummaryRow[] {
-  return Object.entries(LABELS)
-    .map(([key, label]) => {
-      const value = values[key];
-      if (value === undefined || value === null || value === '' || value === false) return null;
-      if (Array.isArray(value)) {
-        return value.length ? { label, value: value.join(', ') } : null;
-      }
-      return { label, value: value === true ? 'da' : String(value) };
-    })
-    .filter((row): row is LeadSummaryRow => row !== null);
 }
 
 /**
@@ -93,17 +68,26 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
   if (automation.looksAutomated) return { status: 'success' };
 
   const raw = toObject(formData);
-  const parsed = schemaForKind(kind).safeParse(raw);
+  // The questions are read as they stand now, in Serbian: that is what the
+  // office reads, whichever language they were asked in.
+  const guided = formData.get('guided') ? await guidedForm(kind, DEFAULT_LOCALE) : null;
+  const said = guided ? readAnswers(guided, sentOf(formData)) : null;
+  const parsed = (guided ? guidedLeadSchema : schemaForKind(kind)).safeParse(raw);
 
-  if (!parsed.success) {
-    const errors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
+  if (!parsed.success || Object.keys(said?.errors ?? {}).length) {
+    const errors: Record<string, string> = { ...said?.errors };
+    for (const issue of parsed.error?.issues ?? []) {
       const field = issue.path.join('.') || 'form';
       errors[field] = issue.message === 'pibInvalid' ? 'pibInvalid' : 'fieldInvalid';
     }
     if (errors.consent) errors.consent = 'consentRequired';
     if (errors.email) errors.email = 'emailInvalid';
-    return { status: 'error', errors, message: 'errorTitle' };
+    return {
+      status: 'error',
+      errors,
+      message: 'errorTitle',
+      ...(guided && { sent: sentOf(formData) }),
+    };
   }
 
   const values = parsed.data as Record<string, unknown>;
@@ -127,7 +111,7 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
   const headerList = await headers();
   const pib = typeof values.pib === 'string' ? checkPib(values.pib) : null;
 
-  const answers: Record<string, unknown> = { ...values };
+  const answers: Record<string, unknown> = { ...values, ...(said && { answers: said.answers }) };
   delete answers.kind;
   delete answers.site;
   delete answers.consent;
@@ -174,10 +158,11 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
   }
 
   const files = await filesOf(uploadIds);
-  const rows = summaryRows(values);
+  const rows = leadRows(answers);
 
   const office = officeNotificationEmail({
     kind,
+    subject: guided?.mailSubject,
     leadId: lead.id,
     adminUrl: `${siteOrigin('www')}/admin/collections/leads/${lead.id}`,
     rows,
@@ -253,7 +238,7 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
 async function sendCalculatorResult(values: Record<string, unknown>): Promise<FormState> {
   const request = calculatorResultSchema.parse(values);
 
-  let rows: LeadSummaryRow[] = [];
+  let rows: LeadRow[] = [];
   try {
     rows = resultRowsSchema.parse(JSON.parse(request.result));
   } catch {

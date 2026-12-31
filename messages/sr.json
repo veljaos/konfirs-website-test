@@ -1164,7 +1164,6 @@
     "about": "O nama"
   },
   "forms": {
-    "aboutTheFirm": "O firmi",
     "addFile": "Dodajte fajl",
     "chooseFiles": "Izaberite dokumente",
     "city": "Grad",
@@ -1181,10 +1180,6 @@
     "fileTooLarge": "Dokument je veći od 25 MB.",
     "fileTypeNotAllowed": "Ovaj tip dokumenta ne primamo. Primamo PDF, XLSX, XLS, CSV, PNG i JPG.",
     "files": "Dokumenti",
-    "liquidationActive": "Da li firma još posluje?",
-    "liquidationDebts": "Ima li neizmirenih dugovanja?",
-    "liquidationEmployees": "Ima li zaposlenih?",
-    "liquidationProperty": "Ima li imovine koja ostaje posle zatvaranja?",
     "message": "Poruka",
     "name": "Ime i prezime",
     "newsletterOptIn": "Želim bilten, jednu poruku mesečno.",
@@ -1213,7 +1208,8 @@
     "trialReportPromise": "Izveštaj Vam stiže pisano, na Vašu imejl adresu, u roku od 48 časova.",
     "trialReportSuccess": "Potvrdu smo poslali na Vašu imejl adresu. Izveštaj stiže pisano, u roku od 48 časova.",
     "privacyLabel": "Privatnost",
-    "kept": "Ako se ne dogovorimo, Vaš upit brišemo {months, plural, one {# mesec} few {# meseca} other {# meseci}} posle poslednje poruke, zajedno sa fajlovima."
+    "kept": "Ako se ne dogovorimo, Vaš upit brišemo {months, plural, one {# mesec} few {# meseca} other {# meseci}} posle poslednje poruke, zajedno sa fajlovima.",
+    "answerNeeded": "Odgovorite na ovo pitanje."
   },
   "glossary": {
     "title": "Rečnik",
@@ -2134,5 +2130,20 @@
     "nextMonth": "Sledeći mesec",
     "weekdays": "pon,uto,sre,čet,pet,sub,ned",
     "invalid": "Upišite datum ovako: 31.12.2026."
+  },
+  "guided": {
+    "contact": "Kako da Vam odgovorimo",
+    "contactHint": "Odgovaramo pisano, na imejl adresu.",
+    "review": "Proverite pre slanja",
+    "reviewHint": "Ovo ćete poslati. Svaki deo možete da promenite.",
+    "change": "Izmenite",
+    "noAnswer": "Bez odgovora",
+    "back": "Nazad",
+    "next": "Dalje",
+    "restored": "Vaši odgovori su sačuvani u ovom pregledaču, pa možete da nastavite.",
+    "startOver": "Počnite ispočetka",
+    "checkMarked": "Proverite označena polja, pa pošaljite ponovo.",
+    "filesNeedScript": "Dokumente možete da pošaljete kao odgovor na našu poruku.",
+    "answered": "Broj odgovora: {count}."
   }
 }

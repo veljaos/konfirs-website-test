@@ -63,7 +63,7 @@ export const Leads: CollectionConfig = {
       type: 'json',
       label: 'Odgovori',
       admin: {
-        description: 'Upitnik onakav kakav je popunjen. U pregledu upita se vidi kao čitljiv list.',
+        components: { Field: '@/payload/components/lead-answers#LeadAnswers' },
       },
     },
     { name: 'files', type: 'relationship', relationTo: 'privateUploads', hasMany: true },

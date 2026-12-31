@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { GuidedForm } from '@/components/forms/guided-form';
 import { LeadForm } from '@/components/forms/lead-form';
 import { NewsletterForm } from '@/components/forms/newsletter-form';
 import { Button } from '@/components/ui/button';
 import { FORM_CARD, Section, SectionHeading } from './section';
 import { cn } from '@/lib/cn';
+import { guidedForm } from '@/lib/forms/guided.server';
 import { LEAD_KIND_META, type LeadKind } from '@/lib/forms/kinds';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
+import { forReader } from '@/lib/request-context';
 import { keptMonths, whatsApp } from '@/lib/payload/queries';
 import { siteOrigin, type SiteKey } from '@/lib/site';
 
@@ -56,8 +59,6 @@ export async function FormSection({
 }: FormSectionProps) {
   const meta = LEAD_KIND_META[formKind];
   const t = await getTranslations('postCta');
-  // The liquidation form's own questions live with the other form copy.
-  const formsCopy = await getTranslations('forms');
 
   const questionnaire = localePath('/upitnik', locale);
   const href =
@@ -66,6 +67,34 @@ export async function FormSection({
       : `${siteOrigin(meta.site)}${questionnaire}?kind=${formKind}`;
 
   const whatsapp = await whatsApp();
+
+  const guided = meta.shape === 'short' ? await guidedForm(formKind, locale) : null;
+  if (guided) {
+    return (
+      <Section anchor={anchor} spacing={spacing ?? 'normal'}>
+        <div className="mx-auto grid max-w-3xl gap-8">
+          <SectionHeading
+            eyebrow={eyebrow}
+            heading={heading}
+            intro={intro}
+            align="center"
+            className="mb-0"
+          />
+          <div className={FORM_CARD}>
+            <GuidedForm
+              form={await forReader(guided, locale)}
+              kind={formKind}
+              site={site}
+              locale={locale}
+              privacyHref={privacyUrl(site)}
+              keptMonths={await keptMonths()}
+              whatHappensNext={whatHappensNext}
+            />
+          </div>
+        </div>
+      </Section>
+    );
+  }
 
   const form =
     formKind === 'newsletter' ? (
@@ -85,7 +114,6 @@ export async function FormSection({
         keptMonths={await keptMonths()}
         site={site}
         fields={FIELDS[formKind] ?? ['message']}
-        questions={questionsFor(formKind, formsCopy)}
         whatHappensNext={whatHappensNext}
         privacyHref={privacyUrl(site)}
         offerNewsletter
@@ -117,37 +145,13 @@ export async function FormSection({
 /**
  * Which fields a kind asks for beyond the name and the address.
  *
- * Most forms ask one thing: what is this about. Closing a company down is
- * the exception, because the firm has to be named before any of it means
- * anything, and a licence request has to say which company the licence is
- * for.
+ * Most forms ask one thing: what is this about. These are about a firm,
+ * and a kind that has a guided form in the admin uses this only while that
+ * form is switched off.
  */
 const FIELDS: Partial<Record<LeadKind, ('company' | 'pib' | 'message')[]>> = {
   likvidacija: ['company', 'pib', 'message'],
+  predaja: ['company', 'message'],
+  saradnja: ['company', 'message'],
   licenca: ['company', 'message'],
 };
-
-/**
- * The radio questions one kind asks. Only the liquidation form has any.
- *
- * The translator is not called `t` here on purpose: the test that checks
- * every message key exists reads a file's calls as belonging to that file's
- * own namespace, and these keys live under `forms`.
- */
-function questionsFor(
-  kind: LeadKind,
-  copy: Awaited<ReturnType<typeof getTranslations>>,
-): { name: string; label: string; options: { value: string; label: string }[] }[] {
-  if (kind !== 'likvidacija') return [];
-  const choices = [
-    { value: 'da', label: copy('yes') },
-    { value: 'ne', label: copy('no') },
-    { value: 'nisam-siguran', label: copy('unsure') },
-  ];
-  return [
-    { name: 'active', label: copy('liquidationActive'), options: choices },
-    { name: 'employees', label: copy('liquidationEmployees'), options: choices },
-    { name: 'debts', label: copy('liquidationDebts'), options: choices },
-    { name: 'property', label: copy('liquidationProperty'), options: choices },
-  ];
-}

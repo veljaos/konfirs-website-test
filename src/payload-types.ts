@@ -74,6 +74,7 @@ export interface Config {
     users: User;
     authors: Author;
     leads: Lead;
+    guidedForms: GuidedForm;
     privateUploads: PrivateUpload;
     subscriptions: Subscription;
     planSeats: PlanSeat;
@@ -153,6 +154,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    guidedForms: GuidedFormsSelect<false> | GuidedFormsSelect<true>;
     privateUploads: PrivateUploadsSelect<false> | PrivateUploadsSelect<true>;
     subscriptions: SubscriptionsSelect<false> | SubscriptionsSelect<true>;
     planSeats: PlanSeatsSelect<false> | PlanSeatsSelect<true>;
@@ -4300,6 +4302,8 @@ export interface Page {
               | 'intake'
               | 'prelazak'
               | 'likvidacija'
+              | 'predaja'
+              | 'saradnja'
               | 'licenca'
               | 'contact'
               | 'books-review'
@@ -5483,6 +5487,8 @@ export interface Lead {
     | 'intake'
     | 'prelazak'
     | 'likvidacija'
+    | 'predaja'
+    | 'saradnja'
     | 'licenca'
     | 'contact'
     | 'books-review'
@@ -5502,9 +5508,6 @@ export interface Lead {
   company?: string | null;
   pib?: string | null;
   message?: string | null;
-  /**
-   * Upitnik onakav kakav je popunjen. U pregledu upita se vidi kao čitljiv list.
-   */
   payload?:
     | {
         [k: string]: unknown;
@@ -6007,6 +6010,141 @@ export interface ProctorRecording {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * Obrasci koji se popunjavaju korak po korak. Pitanja, odgovori i redosled se menjaju ovde i odmah važe na sajtu. Na strani ga prikazuje sekcija „Obrazac” iste vrste.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guidedForms".
+ */
+export interface GuidedForm {
+  id: number;
+  name: string;
+  kind:
+    | 'likvidacija'
+    | 'predaja'
+    | 'saradnja'
+    | 'licenca'
+    | 'contact'
+    | 'one-question'
+    | 'cfo'
+    | 'trial-report'
+    | 'liro'
+    | 'liro-partner'
+    | 'academy-interest'
+    | 'friday-question'
+    | 'kalkulator'
+    | 'newsletter';
+  /**
+   * Kad je isključen, na strani stoji kratak obrazac: ime, imejl i poruka.
+   */
+  active?: boolean | null;
+  /**
+   * Na primer: da se imena klijenata ne pišu.
+   */
+  note?: string | null;
+  /**
+   * U jednom koraku stoji jedno pitanje ili nekoliko koja idu zajedno. Ime, firma i imejl se traže sami, na kraju.
+   */
+  steps?:
+    | {
+        title: string;
+        hint?: string | null;
+        questions?:
+          | {
+              text: string;
+              hint?: string | null;
+              kind: 'one' | 'many' | 'counts' | 'text' | 'long' | 'files';
+              required?: boolean | null;
+              choices?:
+                | {
+                    label: string;
+                    icon?:
+                      | (
+                          | 'sunset'
+                          | 'briefcase'
+                          | 'minimize'
+                          | 'calendar'
+                          | 'clock'
+                          | 'building'
+                          | 'store'
+                          | 'users'
+                          | 'user'
+                          | 'file-text'
+                          | 'folder'
+                          | 'laptop'
+                          | 'landmark'
+                          | 'banknote'
+                          | 'truck'
+                          | 'package'
+                          | 'handshake'
+                          | 'graduation-cap'
+                          | 'plug'
+                          | 'scale'
+                          | 'heart'
+                          | 'message'
+                          | 'shield'
+                          | 'check'
+                          | 'x'
+                          | 'help'
+                        )
+                      | null;
+                    description?: string | null;
+                    /**
+                     * Upisuje se sama. Po njoj se drugo pitanje veže za ovo, pa je kasnije ne menjajte.
+                     */
+                    key?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Oznaka ranijeg pitanja, ona iz uglaste zagrade. Prazno: pita se uvek.
+               */
+              dependsOn?: string | null;
+              /**
+               * Oznaka odgovora na to pitanje.
+               */
+              dependsValue?: string | null;
+              /**
+               * Upisuje se sama. Po njoj se drugo pitanje veže za ovo, pa je kasnije ne menjajte.
+               */
+              key?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Na primer „Naziv kancelarije”. Prazno: „Naziv firme”.
+   */
+  companyLabel?: string | null;
+  doneTitle?: string | null;
+  doneSteps?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Iza njega stoji ime pošiljaoca. Prazno: naziv vrste upita.
+   */
+  mailSubject?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6756,6 +6894,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leads';
         value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'guidedForms';
+        value: number | GuidedForm;
       } | null)
     | ({
         relationTo: 'privateUploads';
@@ -9538,6 +9680,57 @@ export interface LeadsSelect<T extends boolean = true> {
   utm?: T;
   consentAt?: T;
   newsletterOptIn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guidedForms_select".
+ */
+export interface GuidedFormsSelect<T extends boolean = true> {
+  name?: T;
+  kind?: T;
+  active?: T;
+  note?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        hint?: T;
+        questions?:
+          | T
+          | {
+              text?: T;
+              hint?: T;
+              kind?: T;
+              required?: T;
+              choices?:
+                | T
+                | {
+                    label?: T;
+                    icon?: T;
+                    description?: T;
+                    key?: T;
+                    id?: T;
+                  };
+              dependsOn?: T;
+              dependsValue?: T;
+              key?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  companyLabel?: T;
+  doneTitle?: T;
+  doneSteps?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  mailSubject?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -46,6 +46,7 @@ const SERVICE_PAGES: Partial<Record<SiteKey, string[]>> = {
     '/konsalting/dijagnostika',
     '/konsalting/jedno-pitanje',
     '/likvidacija',
+    '/saradnja',
   ],
   intelligence: ['/finansijski-direktor', '/jedno-pitanje'],
   insights: ['/probni-izvestaj'],

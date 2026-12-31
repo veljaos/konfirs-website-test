@@ -1,0 +1,802 @@
+[
+  {
+    "name": "Predaja kancelarije",
+    "kind": "predaja",
+    "active": true,
+    "mailSubject": "Predaja kancelarije",
+    "note": "Ne pišite imena svojih klijenata. Dovoljni su brojevi, a sve što pošaljete ostaje poverljivo.",
+    "steps": [
+      {
+        "title": "Zašto i kada",
+        "questions": [
+          {
+            "key": "razlog",
+            "kind": "one",
+            "text": "Zbog čega predajete kancelariju?",
+            "required": true,
+            "choices": [
+              {
+                "key": "penzija",
+                "icon": "sunset",
+                "label": "Odlazim u penziju"
+              },
+              {
+                "key": "drugi-posao",
+                "icon": "briefcase",
+                "label": "Prelazim na drugi posao"
+              },
+              {
+                "key": "manji-obim",
+                "icon": "minimize",
+                "label": "Želim manji obim posla"
+              },
+              {
+                "key": "drugo",
+                "icon": "message",
+                "label": "Nešto drugo"
+              }
+            ]
+          },
+          {
+            "key": "kada",
+            "kind": "one",
+            "text": "Kada biste predali klijente?",
+            "required": true,
+            "choices": [
+              {
+                "key": "odmah",
+                "icon": "clock",
+                "label": "Što pre"
+              },
+              {
+                "key": "do-3-meseca",
+                "icon": "calendar",
+                "label": "U naredna tri meseca"
+              },
+              {
+                "key": "do-godinu",
+                "icon": "calendar",
+                "label": "Tokom godine"
+              },
+              {
+                "key": "samo-raspitujem",
+                "icon": "help",
+                "label": "Još razmišljam"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Klijenti",
+        "questions": [
+          {
+            "key": "klijenti",
+            "kind": "counts",
+            "text": "Koliko klijenata imate, po vrsti?",
+            "hint": "Približno je dovoljno.",
+            "required": true,
+            "choices": [
+              {
+                "key": "doo",
+                "icon": "building",
+                "label": "D.o.o."
+              },
+              {
+                "key": "preduzetnici",
+                "icon": "store",
+                "label": "Preduzetnici"
+              },
+              {
+                "key": "udruzenja",
+                "icon": "users",
+                "label": "Udruženja"
+              }
+            ]
+          },
+          {
+            "key": "dokumenata",
+            "kind": "one",
+            "text": "Koliko dokumenata mesečno, otprilike?",
+            "hint": "Svi klijenti zajedno.",
+            "choices": [
+              {
+                "key": "do-200",
+                "icon": "file-text",
+                "label": "Do 200"
+              },
+              {
+                "key": "200-1000",
+                "icon": "file-text",
+                "label": "Od 200 do 1.000"
+              },
+              {
+                "key": "1000-3000",
+                "icon": "folder",
+                "label": "Od 1.000 do 3.000"
+              },
+              {
+                "key": "preko-3000",
+                "icon": "folder",
+                "label": "Preko 3.000"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Kako sada radite",
+        "questions": [
+          {
+            "key": "program",
+            "kind": "text",
+            "text": "U kom programu vodite knjige?"
+          },
+          {
+            "key": "zaposleni",
+            "kind": "one",
+            "text": "Imate li zaposlene koji bi nastavili da rade?",
+            "choices": [
+              {
+                "key": "da",
+                "icon": "users",
+                "label": "Da"
+              },
+              {
+                "key": "ne",
+                "icon": "user",
+                "label": "Ne, radim sam"
+              },
+              {
+                "key": "nisam-siguran",
+                "icon": "help",
+                "label": "Nisam siguran"
+              }
+            ]
+          },
+          {
+            "key": "zaostalo",
+            "kind": "one",
+            "text": "Kasne li knjige kod nekog klijenta?",
+            "choices": [
+              {
+                "key": "da",
+                "icon": "check",
+                "label": "Da"
+              },
+              {
+                "key": "ne",
+                "icon": "x",
+                "label": "Ne"
+              },
+              {
+                "key": "nisam-siguran",
+                "icon": "help",
+                "label": "Nisam siguran"
+              }
+            ]
+          },
+          {
+            "key": "zaostalo-koliko",
+            "kind": "text",
+            "text": "Kod koliko klijenata i otkad?",
+            "dependsOn": "zaostalo",
+            "dependsValue": "da"
+          }
+        ]
+      },
+      {
+        "title": "Prelazak",
+        "questions": [
+          {
+            "key": "koliko-u-vezi",
+            "kind": "one",
+            "text": "Koliko dugo biste ostali u kontaktu sa klijentima?",
+            "choices": [
+              {
+                "key": "mesec",
+                "icon": "clock",
+                "label": "Do mesec dana"
+              },
+              {
+                "key": "tri-meseca",
+                "icon": "calendar",
+                "label": "Do tri meseca"
+              },
+              {
+                "key": "sest-meseci",
+                "icon": "calendar",
+                "label": "Do šest meseci"
+              },
+              {
+                "key": "dogovor",
+                "icon": "handshake",
+                "label": "Po dogovoru"
+              }
+            ]
+          },
+          {
+            "key": "najvaznije",
+            "kind": "many",
+            "text": "Šta Vam je najvažnije?",
+            "hint": "Možete da izaberete više.",
+            "choices": [
+              {
+                "key": "mir-klijenata",
+                "icon": "heart",
+                "label": "Da klijenti budu zbrinuti"
+              },
+              {
+                "key": "zaposleni",
+                "icon": "users",
+                "label": "Da zaposleni zadrže posao"
+              },
+              {
+                "key": "brzina",
+                "icon": "clock",
+                "label": "Da se završi brzo"
+              },
+              {
+                "key": "naknada",
+                "icon": "banknote",
+                "label": "Naknada"
+              }
+            ]
+          },
+          {
+            "key": "jos-nesto",
+            "kind": "long",
+            "text": "Ima li još nešto što treba da znamo?"
+          }
+        ]
+      }
+    ],
+    "companyLabel": "Naziv kancelarije",
+    "doneTitle": "Primili smo Vaš upit za predaju kancelarije.",
+    "doneSteps": [
+      {
+        "text": "Čitamo šta ste poslali i pišemo Vam šta možemo da preuzmemo i u kom roku."
+      },
+      {
+        "text": "Uslove i naknadu dobijate pisano, u jednom dokumentu."
+      },
+      {
+        "text": "Nijednom klijentu se ne obraćamo dok Vi to ne odobrite."
+      }
+    ]
+  },
+  {
+    "name": "Likvidacija",
+    "kind": "likvidacija",
+    "active": true,
+    "mailSubject": "Likvidacija",
+    "note": "Ako nešto ne znate, slobodno preskočite. I to nam govori odakle da počnemo.",
+    "steps": [
+      {
+        "title": "O firmi",
+        "questions": [
+          {
+            "key": "oblik",
+            "kind": "one",
+            "text": "Šta zatvarate?",
+            "required": true,
+            "choices": [
+              {
+                "key": "doo",
+                "icon": "building",
+                "label": "D.o.o."
+              },
+              {
+                "key": "preduzetnik",
+                "icon": "store",
+                "label": "Preduzetničku radnju"
+              },
+              {
+                "key": "udruzenje",
+                "icon": "users",
+                "label": "Udruženje"
+              },
+              {
+                "key": "drugo",
+                "icon": "message",
+                "label": "Nešto drugo"
+              }
+            ]
+          },
+          {
+            "key": "posluje",
+            "kind": "one",
+            "text": "Da li firma još posluje?",
+            "required": true,
+            "choices": [
+              {
+                "key": "da",
+                "icon": "check",
+                "label": "Da"
+              },
+              {
+                "key": "ne",
+                "icon": "x",
+                "label": "Ne"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Obaveze",
+        "questions": [
+          {
+            "key": "zaposleni",
+            "kind": "one",
+            "text": "Ima li zaposlenih?",
+            "choices": [
+              {
+                "key": "da",
+                "icon": "check",
+                "label": "Da"
+              },
+              {
+                "key": "ne",
+                "icon": "x",
+                "label": "Ne"
+              }
+            ]
+          },
+          {
+            "key": "dugovi",
+            "kind": "one",
+            "text": "Ima li dugovanja prema državi ili drugima?",
+            "required": true,
+            "choices": [
+              {
+                "key": "da",
+                "icon": "check",
+                "label": "Da"
+              },
+              {
+                "key": "ne",
+                "icon": "x",
+                "label": "Ne"
+              },
+              {
+                "key": "nisam-siguran",
+                "icon": "help",
+                "label": "Nisam siguran"
+              }
+            ]
+          },
+          {
+            "key": "kome-duguje",
+            "kind": "many",
+            "text": "Kome firma duguje?",
+            "choices": [
+              {
+                "key": "drzava",
+                "icon": "landmark",
+                "label": "Državi"
+              },
+              {
+                "key": "dobavljaci",
+                "icon": "truck",
+                "label": "Dobavljačima"
+              },
+              {
+                "key": "banka",
+                "icon": "banknote",
+                "label": "Banci"
+              },
+              {
+                "key": "osnivac",
+                "icon": "user",
+                "label": "Osnivaču"
+              }
+            ],
+            "dependsOn": "dugovi",
+            "dependsValue": "da"
+          }
+        ]
+      },
+      {
+        "title": "Imovina i PDV",
+        "questions": [
+          {
+            "key": "imovina",
+            "kind": "many",
+            "text": "Šta firma ima?",
+            "hint": "Možete da izaberete više.",
+            "choices": [
+              {
+                "key": "nekretnine",
+                "icon": "building",
+                "label": "Nekretnine"
+              },
+              {
+                "key": "vozila",
+                "icon": "truck",
+                "label": "Vozila"
+              },
+              {
+                "key": "zalihe",
+                "icon": "package",
+                "label": "Robu na stanju"
+              },
+              {
+                "key": "nista",
+                "icon": "x",
+                "label": "Ništa od toga"
+              }
+            ]
+          },
+          {
+            "key": "pdv",
+            "kind": "one",
+            "text": "Da li je firma u sistemu PDV-a?",
+            "choices": [
+              {
+                "key": "da",
+                "icon": "check",
+                "label": "Da"
+              },
+              {
+                "key": "ne",
+                "icon": "x",
+                "label": "Ne"
+              },
+              {
+                "key": "nisam-siguran",
+                "icon": "help",
+                "label": "Nisam siguran"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Knjige",
+        "questions": [
+          {
+            "key": "ko-vodi",
+            "kind": "one",
+            "text": "Ko sada vodi knjige?",
+            "choices": [
+              {
+                "key": "kancelarija",
+                "icon": "briefcase",
+                "label": "Knjigovodstvena kancelarija"
+              },
+              {
+                "key": "u-firmi",
+                "icon": "user",
+                "label": "Neko u firmi"
+              },
+              {
+                "key": "niko",
+                "icon": "x",
+                "label": "Niko"
+              }
+            ]
+          },
+          {
+            "key": "poslednji-izvestaj",
+            "kind": "one",
+            "text": "Da li je predat poslednji finansijski izveštaj?",
+            "choices": [
+              {
+                "key": "da",
+                "icon": "check",
+                "label": "Da"
+              },
+              {
+                "key": "ne",
+                "icon": "x",
+                "label": "Ne"
+              },
+              {
+                "key": "nisam-siguran",
+                "icon": "help",
+                "label": "Nisam siguran"
+              }
+            ]
+          },
+          {
+            "key": "dokumenti",
+            "kind": "files",
+            "text": "Dokumenti",
+            "hint": "Ako ih imate pri ruci. Možete i kasnije."
+          }
+        ]
+      },
+      {
+        "title": "Rok",
+        "questions": [
+          {
+            "key": "rok",
+            "kind": "one",
+            "text": "Do kada želite da firma bude zatvorena?",
+            "choices": [
+              {
+                "key": "odmah",
+                "icon": "clock",
+                "label": "Što pre"
+              },
+              {
+                "key": "do-3-meseca",
+                "icon": "calendar",
+                "label": "U naredna tri meseca"
+              },
+              {
+                "key": "do-godinu",
+                "icon": "calendar",
+                "label": "Tokom godine"
+              },
+              {
+                "key": "samo-raspitujem",
+                "icon": "help",
+                "label": "Još razmišljam"
+              }
+            ]
+          },
+          {
+            "key": "jos-nesto",
+            "kind": "long",
+            "text": "Ima li još nešto što treba da znamo?"
+          }
+        ]
+      }
+    ],
+    "doneTitle": "Primili smo Vaš upit za likvidaciju.",
+    "doneSteps": [
+      {
+        "text": "Čitamo šta ste poslali i kažemo da li je likvidacija pravi put."
+      },
+      {
+        "text": "Ako jeste, dobijate pisanu ponudu i spisak onoga što nam treba."
+      }
+    ]
+  },
+  {
+    "name": "Liro, partner",
+    "kind": "liro-partner",
+    "active": true,
+    "mailSubject": "Liro partner",
+    "note": "Ne pišite imena svojih klijenata. Dovoljan je broj.",
+    "steps": [
+      {
+        "title": "O Vama",
+        "questions": [
+          {
+            "key": "kako-radite",
+            "kind": "one",
+            "text": "Kako radite?",
+            "required": true,
+            "choices": [
+              {
+                "key": "kancelarija",
+                "icon": "building",
+                "label": "Knjigovodstvena kancelarija"
+              },
+              {
+                "key": "sam",
+                "icon": "user",
+                "label": "Sam"
+              }
+            ]
+          },
+          {
+            "key": "broj-klijenata",
+            "kind": "one",
+            "text": "Koliko klijenata imate?",
+            "required": true,
+            "choices": [
+              {
+                "key": "do-10",
+                "icon": "user",
+                "label": "Do 10"
+              },
+              {
+                "key": "10-30",
+                "icon": "users",
+                "label": "Od 10 do 30"
+              },
+              {
+                "key": "30-100",
+                "icon": "users",
+                "label": "Od 30 do 100"
+              },
+              {
+                "key": "preko-100",
+                "icon": "building",
+                "label": "Preko 100"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Kako sada radite",
+        "questions": [
+          {
+            "key": "program",
+            "kind": "text",
+            "text": "Koji program sada koristite?"
+          },
+          {
+            "key": "najteze",
+            "kind": "many",
+            "text": "Šta Vam je najteže?",
+            "hint": "Možete da izaberete više.",
+            "choices": [
+              {
+                "key": "papiri",
+                "icon": "folder",
+                "label": "Skupljanje dokumenata"
+              },
+              {
+                "key": "unos",
+                "icon": "laptop",
+                "label": "Ručni unos"
+              },
+              {
+                "key": "rokovi",
+                "icon": "clock",
+                "label": "Rokovi"
+              },
+              {
+                "key": "pitanja",
+                "icon": "message",
+                "label": "Pitanja klijenata"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Početak",
+        "questions": [
+          {
+            "key": "za-pocetak",
+            "kind": "one",
+            "text": "Sa koliko klijenata biste počeli?",
+            "choices": [
+              {
+                "key": "1-3",
+                "icon": "user",
+                "label": "Jedan do tri"
+              },
+              {
+                "key": "4-10",
+                "icon": "users",
+                "label": "Četiri do deset"
+              },
+              {
+                "key": "preko-10",
+                "icon": "users",
+                "label": "Više od deset"
+              },
+              {
+                "key": "ne-znam",
+                "icon": "help",
+                "label": "Još ne znam"
+              }
+            ]
+          },
+          {
+            "key": "clanstvo",
+            "kind": "text",
+            "text": "Da li ste član strukovnog udruženja?",
+            "hint": "Na primer, Savez računovođa i revizora Srbije."
+          },
+          {
+            "key": "jos-nesto",
+            "kind": "long",
+            "text": "Ima li još nešto što treba da znamo?"
+          }
+        ]
+      }
+    ],
+    "companyLabel": "Naziv kancelarije",
+    "doneTitle": "Primili smo Vašu prijavu za partnera.",
+    "doneSteps": [
+      {
+        "text": "Čitamo šta ste poslali i šaljemo Vam uslove, pisano."
+      },
+      {
+        "text": "Ako Vam odgovaraju, dogovaramo sa kojim klijentima počinjete."
+      }
+    ]
+  },
+  {
+    "name": "Saradnja",
+    "kind": "saradnja",
+    "active": true,
+    "mailSubject": "Predlog saradnje",
+    "steps": [
+      {
+        "title": "Vaša firma",
+        "questions": [
+          {
+            "key": "cime-se-bavi",
+            "kind": "long",
+            "text": "Čime se bavi Vaša firma?",
+            "required": true
+          },
+          {
+            "key": "sajt",
+            "kind": "text",
+            "text": "Adresa sajta"
+          }
+        ]
+      },
+      {
+        "title": "Kakva saradnja",
+        "questions": [
+          {
+            "key": "vrsta",
+            "kind": "many",
+            "text": "Na šta mislite?",
+            "hint": "Možete da izaberete više.",
+            "required": true,
+            "choices": [
+              {
+                "key": "preporuka",
+                "icon": "users",
+                "label": "Preporuka klijenata"
+              },
+              {
+                "key": "ponuda",
+                "icon": "handshake",
+                "label": "Zajednička ponuda"
+              },
+              {
+                "key": "strucna-podrska",
+                "icon": "briefcase",
+                "label": "Stručna podrška"
+              },
+              {
+                "key": "obuke",
+                "icon": "graduation-cap",
+                "label": "Obuke"
+              },
+              {
+                "key": "tehnicka-integracija",
+                "icon": "plug",
+                "label": "Tehnička integracija"
+              },
+              {
+                "key": "drugo",
+                "icon": "message",
+                "label": "Nešto drugo"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Predlog",
+        "questions": [
+          {
+            "key": "nudite",
+            "kind": "long",
+            "text": "Šta nudite?",
+            "required": true
+          },
+          {
+            "key": "ocekujete",
+            "kind": "long",
+            "text": "Šta očekujete od nas?"
+          }
+        ]
+      }
+    ],
+    "doneTitle": "Primili smo Vaš predlog.",
+    "doneSteps": [
+      {
+        "text": "Čitamo ga i odgovaramo pisano, i kada saradnja nije za nas."
+      },
+      {
+        "text": "Uslove šaljemo pisano, na Vaš zahtev."
+      }
+    ]
+  }
+]

@@ -24,6 +24,7 @@ import { Glossary } from './glossary';
 import { Holidays } from './holidays';
 import { Industries } from './industries';
 import { KnowledgeBase } from './knowledge-base';
+import { GuidedForms } from './guided-forms';
 import { Leads } from './leads';
 import { Media } from './media';
 import { Newsletters } from './newsletters';
@@ -109,6 +110,7 @@ const all: CollectionConfig[] = [
   Users,
   Authors,
   Leads,
+  GuidedForms,
   PrivateUploads,
   Subscriptions,
   PlanSeats,

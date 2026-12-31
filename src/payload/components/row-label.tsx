@@ -135,6 +135,16 @@ export const ViewRow = make(['title'], 'Izvor', (row, text) =>
   ].join(''),
 );
 
+/** `Koliko klijenata imate? [klijenti]`: the mark another question may name. */
+export const AskedRow = make(['text'], 'Pitanje', (row, text) =>
+  typeof row.key === 'string' && row.key ? `${text} [${row.key}]` : text,
+);
+
+/** `Penzija [penzija]` */
+export const ChoiceRow = make(['label'], 'Odgovor', (row, text) =>
+  typeof row.key === 'string' && row.key ? `${text} [${row.key}]` : text,
+);
+
 /** `Poslednji dan je pre prvog dana.`: a warning by what it says. */
 export const CheckRow = make(['message', 'field'], 'Upozorenje');
 
