@@ -18,8 +18,10 @@ export const notifyWaitlist: CollectionAfterChangeHook = async ({ doc, previousD
   try {
     const now = doc as Record<string, unknown>;
     const before = previousDoc as Record<string, unknown> | undefined;
-    if (now._status !== 'published') return doc;
-    if (before?._status === 'published') return doc;
+    if (now._status !== 'published' || now.comingSoon === true || now.sample === true) return doc;
+    // A training can stand published as one that is coming; it has started
+    // for those waiting only when that is taken off.
+    if (before?._status === 'published' && before.comingSoon !== true) return doc;
 
     const leads = await req.payload.find({
       collection: 'leads',

@@ -161,6 +161,8 @@ jobs:
       # to walk both sides of the rule. `scripts/sef-mock.mjs` answers.
       SEF_API_URL: http://127.0.0.1:8099
       SEF_API_KEY: mock-not-a-real-key
+      # The trainings the seed makes up are open to nobody unless asked.
+      KONFIRS_SHOW_SAMPLES: 'true'
       # Thirty-two bytes of nothing, for the tests of "Veze i ključevi".
       SETTINGS_ENCRYPTION_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
       # What was sent, for a machine that is not sending: the money journeys

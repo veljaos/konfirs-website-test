@@ -34,6 +34,9 @@ import { PostAdvice as PostAdvice_7cca04b8038900a9ea9b0246379fcd39 } from '@/pay
 import { QuestionRow as QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { CheckRow as CheckRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { AmountRow as AmountRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { MethodState as MethodState_d79029ce3b19216700f6ec6a4026ba6b } from '@/payload/components/method-state'
+import { FollowUpRow as FollowUpRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { PairRow as PairRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { EnrolmentActions as EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97 } from '@/payload/components/enrolment-actions'
 import { CertificateActions as CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b } from '@/payload/components/certificate-actions'
 import { InvoiceActions as InvoiceActions_1ca0d1c2e86d99c5b16211e63089a6ff } from '@/payload/components/invoice-actions'
@@ -59,6 +62,7 @@ import { TodoKindRow as TodoKindRow_51cb7f3048db7ed6abb3ffb457f65db6 } from '@/p
 import { PricesLink as PricesLink_f8f37f8ce39dbe88d2bbc7ea80ea2f6f } from '@/payload/views/prices-link'
 import { ConnectionsLink as ConnectionsLink_786d8999dbb30140aed6099f275f3eb1 } from '@/payload/views/connections-link'
 import { ReportsLink as ReportsLink_c9629f6b29506047c4b284e2906480b1 } from '@/payload/views/reports-link'
+import { TrainingReportLink as TrainingReportLink_c0f7b85df41bf3aca0899ef20de2bf90 } from '@/payload/views/training-report-link'
 import { ReviewLink as ReviewLink_4a8b63d15cc1570db791219ec835e92d } from '@/payload/views/review-link'
 import { QueriesLink as QueriesLink_93ec159600e7552a2f3fa42447a2a04d } from '@/payload/views/queries-link'
 import { SefLink as SefLink_26dd473810c9a0e96bb6c7b7149fb745 } from '@/payload/views/sef-link'
@@ -73,6 +77,7 @@ import { EnglishCount as EnglishCount_3abe8e88988ebd3aa628f422babf3f98 } from '@
 import { default as default_8205bdfcdef3c80e3e89833b97d81e98 } from '@/payload/views/prices'
 import { default as default_6b72ac8be54b6448903ce6ba4cc8550a } from '@/payload/views/connections'
 import { default as default_d8c9a0d6d8eadf86e3c50cad23ee2cf9 } from '@/payload/views/reports'
+import { default as default_ddf0c9fa73007c793e7b2db54a9e2804 } from '@/payload/views/training-report'
 import { default as default_929586404e55e32973ace73afc1dca29 } from '@/payload/views/review'
 import { default as default_3df980179663f2faeca81059041ba8a5 } from '@/payload/views/queries'
 import { default as default_833d31420f82d1474c7bf07368cfce39 } from '@/payload/views/sef'
@@ -120,6 +125,9 @@ export const importMap = {
   "@/payload/components/row-label#QuestionRow": QuestionRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#CheckRow": CheckRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#AmountRow": AmountRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/method-state#MethodState": MethodState_d79029ce3b19216700f6ec6a4026ba6b,
+  "@/payload/components/row-label#FollowUpRow": FollowUpRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#PairRow": PairRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/enrolment-actions#EnrolmentActions": EnrolmentActions_900fa662eb016e9f5371b0c4f0d16f97,
   "@/payload/components/certificate-actions#CertificateActions": CertificateActions_7cc6d9b8774331f9b9b966f0f49a639b,
   "@/payload/components/invoice-actions#InvoiceActions": InvoiceActions_1ca0d1c2e86d99c5b16211e63089a6ff,
@@ -145,6 +153,7 @@ export const importMap = {
   "@/payload/views/prices-link#PricesLink": PricesLink_f8f37f8ce39dbe88d2bbc7ea80ea2f6f,
   "@/payload/views/connections-link#ConnectionsLink": ConnectionsLink_786d8999dbb30140aed6099f275f3eb1,
   "@/payload/views/reports-link#ReportsLink": ReportsLink_c9629f6b29506047c4b284e2906480b1,
+  "@/payload/views/training-report-link#TrainingReportLink": TrainingReportLink_c0f7b85df41bf3aca0899ef20de2bf90,
   "@/payload/views/review-link#ReviewLink": ReviewLink_4a8b63d15cc1570db791219ec835e92d,
   "@/payload/views/queries-link#QueriesLink": QueriesLink_93ec159600e7552a2f3fa42447a2a04d,
   "@/payload/views/sef-link#SefLink": SefLink_26dd473810c9a0e96bb6c7b7149fb745,
@@ -159,6 +168,7 @@ export const importMap = {
   "@/payload/views/prices#default": default_8205bdfcdef3c80e3e89833b97d81e98,
   "@/payload/views/connections#default": default_6b72ac8be54b6448903ce6ba4cc8550a,
   "@/payload/views/reports#default": default_d8c9a0d6d8eadf86e3c50cad23ee2cf9,
+  "@/payload/views/training-report#default": default_ddf0c9fa73007c793e7b2db54a9e2804,
   "@/payload/views/review#default": default_929586404e55e32973ace73afc1dca29,
   "@/payload/views/queries#default": default_3df980179663f2faeca81059041ba8a5,
   "@/payload/views/sef#default": default_833d31420f82d1474c7bf07368cfce39,

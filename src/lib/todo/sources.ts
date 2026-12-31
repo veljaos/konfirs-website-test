@@ -152,7 +152,9 @@ const recordings: Source = async ({ payload, days }) => {
     return {
       key: `recording:${String(one.id)}`,
       kind: 'recording',
-      what: `Pregledajte ispit „${titleOf(one.test)}”${
+      what: `${
+        one.waitsForReading ? 'Pročitajte odgovore i dajte poene za ispit' : 'Pregledajte ispit'
+      } „${titleOf(one.test)}”${
         recorded.has(one.id) ? `, snimak se briše ${formatDay(goes)}` : ''
       }`,
       who: nameOf(one.user),
@@ -493,6 +495,7 @@ export const JOB_NAMES: Record<string, string> = {
   'company-register': 'preuzimanje registra privrednih društava',
   'proctor-cleanup': 'brisanje snimaka ispita',
   'exam-sweep': 'zatvaranje napuštenih ispita',
+  'academy-mail': 'pitanja posle obuke i obaveštenja o ispravkama',
   'final-invoices': 'izdavanje konačnih faktura',
   'pending-invoices': 'slanje faktura',
   'search-retention': 'brisanje starih pretraga',

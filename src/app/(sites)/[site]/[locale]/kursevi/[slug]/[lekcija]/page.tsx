@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PageHeading } from '@/components/content/page-heading';
-import { LessonBody } from '@/components/academy/lesson-body';
+import { LawSource, LessonBody } from '@/components/academy/lesson-body';
 import { LessonBar } from '@/components/academy/lesson-bar';
 import { LessonShell } from '@/components/academy/lesson-shell';
 import { OutlineSheet } from '@/components/academy/outline-sheet';
@@ -21,15 +21,19 @@ import {
   trainingBySlug,
 } from '@/lib/academy/data';
 import { unlocked } from '@/lib/academy/completion';
-import { isLocale } from '@/lib/i18n/locales';
+import { forLearner, optionalOf, type Learner } from '@/lib/academy/edition';
+import { modulesWithCheck } from '@/lib/academy/flow';
+import { formatDay } from '@/lib/i18n/format';
+import { isLocale, type Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { payloadClient } from '@/lib/payload/client';
+import { relationId, relationIds } from '@/lib/payload/ids';
 import { forReader, requestContext } from '@/lib/request-context';
 import { requireRoute } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { isSiteKey } from '@/lib/site';
-import { currentInstant } from '@/lib/time/day';
+import { calendarDay, currentInstant } from '@/lib/time/day';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,18 +58,21 @@ export default async function LessonPage({
   const course = await forReader(await trainingBySlug(slug, locale, site), locale);
   if (!course) notFound();
 
-  const found = await lessonBySlug(course.id, lekcija, locale);
-  if (!found) notFound();
-
   const { script } = await requestContext();
+  const viewer = await currentViewer();
+  const enrolment = viewer ? await enrolmentFor(viewer.id, course.id) : null;
+  const found = await lessonBySlug(course.id, lekcija, locale, enrolment as Learner | null);
+  if (!found) notFound();
   const lesson = applyScript(found, locale, script) as Record<string, unknown>;
+  const plan = applyScript(
+    forLearner(await programme(course.id, locale), enrolment as Learner | null),
+    locale,
+    script,
+  );
   const t = await getTranslations('academy');
   const common = await getTranslations('common');
-  const viewer = await currentViewer();
   const staff = viewer?.roles.some((role) => role === 'admin' || role === 'editor') ?? false;
 
-  const enrolment = viewer ? await enrolmentFor(viewer.id, course.id) : null;
-  const plan = applyScript(await programme(course.id, locale), locale, script);
   const doneIds = enrolment ? await doneLessonIds(enrolment.id) : new Set<string>();
   const progress = enrolment ? await progressByLesson(enrolment.id) : new Map();
 
@@ -79,8 +86,15 @@ export default async function LessonPage({
 
   const ids = plan.lessons.map((row) => row.id);
   const index = ids.indexOf(String(found.id));
+  // Added for whoever starts from now on, so it is not in this edition.
+  if (index < 0 && !staff) notFound();
   const sequential = course.lessonOrder === 'sequential';
-  if (!preview && !staff && !unlocked({ sequential, index, doneIds, lessonIds: ids })) {
+  if (
+    !preview &&
+    !staff &&
+    !plan.lessons[index]?.optional &&
+    !unlocked({ sequential, index, doneIds, lessonIds: ids, optionalIds: optionalOf(plan) })
+  ) {
     return <Locked slug={slug} locale={locale} title={String(lesson.title ?? '')} sequential />;
   }
 
@@ -96,6 +110,21 @@ export default async function LessonPage({
   const percent = Number(enrolment?.progress ?? 0);
 
   const answers = await publishedAnswers(found.id);
+  const optional = plan.lessons[index]?.optional === true;
+  const wanted = new Set(relationIds(lesson.after).map(String));
+  const before = plan.lessons.filter((one) => wanted.has(one.id) && !doneIds.has(one.id));
+
+  // The last lesson of a part leads to the questions after it, when there
+  // are any to ask.
+  const part = plan.modules.find((one) => one.id && one.lessons.at(-1)?.id === String(found.id));
+  const checkAfter =
+    enrolled &&
+    part?.id &&
+    (await modulesWithCheck(await payloadClient(), course, plan)).has(part.id)
+      ? localePath(`/ispit/${slug}/modul-${part.id}`, locale)
+      : null;
+  const examAfter =
+    enrolled && !next && course.finalTest ? localePath(`/ispit/${slug}`, locale) : null;
 
   const outline = (
     <PlayerSidebar
@@ -111,6 +140,7 @@ export default async function LessonPage({
         done: t('markedDone'),
         locked: t('lockedLesson'),
         programme: t('programme'),
+        optional: t('lessonMayBeSkipped'),
       }}
     />
   );
@@ -150,11 +180,35 @@ export default async function LessonPage({
                 <p className="text-ink-body mt-3 text-lg">{String(lesson.summary)}</p>
               ) : null}
 
+              {optional ? <p className="text-ink-body mt-3">{t('lessonOptional')}</p> : null}
+              {before.length ? (
+                <p className="text-small text-ink-body mt-3">
+                  {t('lessonAfter')}{' '}
+                  {before.map((one, at) => (
+                    <span key={one.id}>
+                      {at ? ', ' : ''}
+                      <Link
+                        href={localePath(`/kursevi/${slug}/${one.slug}`, locale)}
+                        className="text-accent-text underline underline-offset-4"
+                      >
+                        {one.title}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
+              <LessonLawLine lesson={lesson} locale={locale} />
+
               <div className="mt-8">
                 <LessonBody
                   blocks={blocks}
                   lessonId={String(found.id)}
                   locale={locale}
+                  facts={{
+                    objectiveId: relationId(lesson.objective),
+                    sources: linked(lesson.legalSources),
+                    courseSlug: slug,
+                  }}
                   enrolled={enrolled || staff}
                   videoStartAt={Number(mine?.videoSeconds ?? 0)}
                   now={currentInstant()}
@@ -174,6 +228,17 @@ export default async function LessonPage({
                   </Button>
                 </div>
               )}
+
+              {checkAfter || examAfter ? (
+                <div className="border-accent bg-accent-soft mt-10 rounded-[var(--radius-lg)] border p-5">
+                  <p>{checkAfter ? t('moduleOffer') : t('examOffer')}</p>
+                  <Button asChild size="sm" className="mt-3">
+                    <Link href={checkAfter ?? examAfter ?? ''}>
+                      {checkAfter ? t('checkBegin') : t('goToExam')}
+                    </Link>
+                  </Button>
+                </div>
+              ) : null}
 
               {/*
                * The questions are not part of the lesson, so they are not part
@@ -236,6 +301,46 @@ export default async function LessonPage({
         />
       ) : null}
     </LessonShell>
+  );
+}
+
+const linked = (value: unknown): Record<string, unknown>[] =>
+  (Array.isArray(value) ? value : []).filter(
+    (one): one is Record<string, unknown> => Boolean(one) && typeof one === 'object',
+  );
+
+/** Which rules a lesson is written by, and on what day that was checked. */
+async function LessonLawLine({
+  lesson,
+  locale,
+}: {
+  lesson: Record<string, unknown>;
+  locale: Locale;
+}) {
+  if (lesson.statesRule !== true) return null;
+  const t = await getTranslations('academy');
+  const from = calendarDay(String(lesson.effectiveFrom ?? ''));
+  const checked = calendarDay(String(lesson.verifiedOn ?? ''));
+  const sources = linked(lesson.legalSources);
+  return (
+    <details className="border-border bg-surface-sunken mt-5 rounded-[var(--radius-sm)] border px-4 py-3">
+      <summary className="text-small cursor-pointer">
+        {[
+          from ? t('lawFrom', { date: formatDay(from, locale) }) : '',
+          checked ? t('lawChecked', { date: formatDay(checked, locale) }) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ') || t('lawSources')}
+      </summary>
+      {lesson.yearlyAmounts === true ? (
+        <p className="text-small text-ink-body mt-3">{t('lawYearly')}</p>
+      ) : null}
+      <ul className="mt-3 flex flex-col gap-3">
+        {sources.map((one) => (
+          <LawSource key={String(one.id)} source={one} locale={locale} />
+        ))}
+      </ul>
+    </details>
   );
 }
 

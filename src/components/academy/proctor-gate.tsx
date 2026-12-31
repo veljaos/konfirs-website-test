@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { ExamRunner, type RunnerQuestion } from '@/components/academy/exam-runner';
+import { ExamRunner } from '@/components/academy/exam-runner';
+import type { ShownQuestion } from '@/lib/academy/exam/attempt';
 import { ProctorWatch } from '@/components/academy/proctor-watch';
 import { oneScreen, supportedBrowser, wholeScreen } from '@/lib/academy/proctor/rules';
 
@@ -92,7 +93,7 @@ interface Started {
   attempt: number;
   /** When the attempt began, by this computer's clock, for the clip offsets. */
   startedAt: number;
-  questions: RunnerQuestion[];
+  questions: ShownQuestion[];
   saved: Record<string, unknown>;
   secondsLeft: number | null;
   oneAtATime: boolean;
@@ -106,6 +107,7 @@ export function ProctorGate({
   retentionDays,
   sebHref,
   resuming = false,
+  trial = false,
 }: {
   testId: number;
   courseId: number | null;
@@ -115,6 +117,8 @@ export function ProctorGate({
   sebHref: string | null;
   /** The attempt is already running: the page was reloaded or came back. */
   resuming?: boolean;
+  /** A rehearsal: the same steps, a few practice questions, no recording. */
+  trial?: boolean;
 }) {
   const t = useTranslations('academy');
   const agent = useSyncExternalStore(noSubscribe, readAgent, noAgent);
@@ -227,13 +231,14 @@ export function ProctorGate({
           screens: screens ?? undefined,
           displaySurface: surface ?? undefined,
           consent: true,
+          trial,
         }),
       });
       const body = (await response.json().catch(() => null)) as
         | {
             ok: true;
             attempt: number;
-            questions: RunnerQuestion[];
+            questions: ShownQuestion[];
             saved: Record<string, unknown>;
             secondsLeft: number | null;
             oneAtATime: boolean;
@@ -246,7 +251,8 @@ export function ProctorGate({
         return;
       }
 
-      if (photo) {
+      // A rehearsal is not watched, so nothing of it leaves the computer.
+      if (photo && !trial) {
         const data = new FormData();
         data.set('attempt', String(body.attempt));
         data.set('stream', 'face');
@@ -269,7 +275,7 @@ export function ProctorGate({
     } finally {
       setBusy(false);
     }
-  }, [testId, courseId, screens, surface, photo, countScreens]);
+  }, [testId, courseId, screens, surface, photo, trial, countScreens]);
 
   /* Hand the streams back when the component goes away. */
   useEffect(
@@ -321,16 +327,17 @@ export function ProctorGate({
     if (!started) return null;
     return (
       <>
-        <ProctorWatch
-          attemptId={started.attempt}
-          startedAt={started.startedAt}
-          camera={camera}
-          screen={screen}
-          level={level}
-        />
+        {trial ? null : (
+          <ProctorWatch
+            attemptId={started.attempt}
+            startedAt={started.startedAt}
+            camera={camera}
+            screen={screen}
+            level={level}
+          />
+        )}
         <ExamRunner
           attemptId={started.attempt}
-          testId={testId}
           questions={started.questions}
           oneAtATime={started.oneAtATime}
           secondsLeft={started.secondsLeft}
@@ -390,6 +397,7 @@ export function ProctorGate({
             <Check aria-hidden strokeWidth={1.5} className="text-success mt-0.5 size-4 shrink-0" />
             <span>{t('proctorBrowserOk')}</span>
           </p>
+          {trial ? <p className="text-ink-body mt-4 text-sm">{t('trialNotRecorded')}</p> : null}
           <p className="text-ink-body mt-6 text-sm whitespace-pre-line">{consent}</p>
           <ul className="text-small text-ink-body mt-4 flex flex-col gap-1">
             <li>{t('proctorRecording')}</li>

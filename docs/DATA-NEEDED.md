@@ -148,6 +148,14 @@ Nothing of this shows on the site while it is empty.
 
 ## 7. Akademija
 
+- **The first real training.** The three that exist are samples and no visitor
+  sees them. Until one is published the home page says "Prve obuke su u
+  pripremi." and takes addresses. The training shows what it still lacks.
+- **An expert for the example about PDV** („Da li smem da odbijem ovaj PDV?”).
+  Its explanations are empty on purpose: nobody here may write them as true.
+- **How long access to a paid training lasts**, in one sentence per training.
+  Without it a paid training cannot be published.
+- **Who tries a training before it is sold**: names and dates, on the training.
 - **The consent text** for a watched test. A watched test cannot be
   published while it is empty. The recording is kept 45 days at most.
 - **A lawyer's answer: is a recorded training a digital content or a

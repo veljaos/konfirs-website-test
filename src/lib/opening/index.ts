@@ -173,7 +173,10 @@ export async function openingList(payload: Payload, env: Env = process.env): Pro
       obuke,
     );
   }
-  if ((await count('courses', published)) === 0) {
+  if (env.KONFIRS_SHOW_SAMPLES?.trim() === 'true') {
+    add(true, 'Akademija', 'Posetioci vide izmišljene obuke', `${SERVER}: KONFIRS_SHOW_SAMPLES`);
+  }
+  if ((await count('courses', { and: [published, { sample: { not_equals: true } }] })) === 0) {
     add(false, 'Akademija', 'Nema nijedne objavljene obuke', 'Admin → Obuke');
   }
   const typed = await rows(payload);

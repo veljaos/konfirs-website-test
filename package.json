@@ -39,6 +39,7 @@
     "apr:import": "payload run scripts/apr/import.ts",
     "nbs:fetch": "payload run scripts/nbs/fetch.ts",
     "nbs:probe": "payload run scripts/nbs/probe.ts",
+    "academy:mail": "payload run scripts/academy/mail.ts",
     "exam:sweep": "payload run scripts/academy/sweep.ts",
     "folio:types": "payload run scripts/folio/types.ts",
     "proctor:assets": "node scripts/proctor-assets.mjs",

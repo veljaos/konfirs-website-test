@@ -7,7 +7,7 @@ import { Alert } from '@/components/ui/alert';
 import { PageHeading } from '@/components/content/page-heading';
 import { VerifyUpload } from '@/components/academy/verify-upload';
 import { verifyNumber } from '@/lib/academy/documents/verify';
-import { formatDate, formatDateTime } from '@/lib/i18n/format';
+import { formatDate, formatDateTime, formatDay } from '@/lib/i18n/format';
 import { isLocale } from '@/lib/i18n/locales';
 import { requireRoute } from '@/lib/routes';
 import { isSiteKey } from '@/lib/site';
@@ -85,8 +85,26 @@ export default async function VerifyPage({
               label={t('verifyIssued')}
               value={found.issuedOn ? formatDate(`${found.issuedOn}T00:00:00.000Z`, locale) : ''}
             />
+            {found.edition ? (
+              <Pair label={t('verifyEdition')} value={formatDay(found.edition, locale)} />
+            ) : null}
             <Pair label={t('verifyFingerprint')} value={found.files[0]?.fingerprint ?? ''} />
           </dl>
+
+          {found.lawAsOf ? (
+            <p className="mt-6">{t('lawAsOf', { date: formatDay(found.lawAsOf, locale) })}</p>
+          ) : null}
+
+          {found.objectives.length ? (
+            <section className="mt-10">
+              <h2 className="text-xl">{t('outcomes')}</h2>
+              <ul className="mt-3 flex list-disc flex-col gap-2 ps-5">
+                {found.objectives.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {/*
               Who stood behind it. By name, never by personal number: a

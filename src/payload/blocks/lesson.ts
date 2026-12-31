@@ -1,5 +1,6 @@
 import type { Block, Field } from 'payload';
 import { EMBED_HOSTS } from '@/lib/academy/embeds';
+import { dayOnlyField } from '../fields/day';
 
 /**
  * The blocks a lesson is written from.
@@ -50,10 +51,16 @@ export const LessonNote: Block = {
       required: true,
       defaultValue: 'info',
       options: [
-        { label: 'Info', value: 'info' },
-        { label: 'Warning', value: 'warning' },
+        { label: 'Napomena', value: 'info' },
+        { label: 'Upozorenje', value: 'warning' },
         { label: 'Primer', value: 'example' },
+        { label: 'Situacija', value: 'situation' },
+        { label: 'Suprotan primer', value: 'counterexample' },
+        { label: 'Česta greška', value: 'mistake' },
+        { label: 'Šta da zapamtite', value: 'takeaway' },
+        { label: 'Razmislite', value: 'reflection' },
       ],
+      admin: { description: 'Određuje natpis i boju. Sadržaj je u svakoj isti.' },
     },
     { name: 'title', type: 'text', localized: true },
     { name: 'body', type: 'richText', required: true, localized: true },
@@ -263,7 +270,9 @@ export const LessonCheck: Block = {
           name: 'feedback',
           type: 'text',
           localized: true,
-          admin: { description: 'Prikazuje se čim se izabere ovaj odgovor.' },
+          admin: {
+            description: 'Zašto jeste ili nije tako. Bez ovoga lekcija ne može da se objavi.',
+          },
         },
       ],
     },
@@ -272,7 +281,7 @@ export const LessonCheck: Block = {
 
 export const LessonFlashcards: Block = {
   slug: 'lessonFlashcards',
-  labels: { singular: 'Flashcards', plural: 'Flashcards' },
+  labels: { singular: 'Kartice za ponavljanje', plural: 'Kartice za ponavljanje' },
   interfaceName: 'LessonFlashcardsBlock',
   admin: { group: 'Interactive' },
   fields: [
@@ -295,7 +304,7 @@ export const LessonFlashcards: Block = {
 
 export const LessonEmbed: Block = {
   slug: 'lessonEmbed',
-  labels: { singular: 'Embed', plural: 'Embeds' },
+  labels: { singular: 'Ugrađen sadržaj', plural: 'Ugrađeni sadržaji' },
   interfaceName: 'LessonEmbedBlock',
   fields: [
     {
@@ -328,7 +337,7 @@ export const LessonEmbed: Block = {
       options: [
         { label: '16:9', value: '16-9' },
         { label: '4:3', value: '4-3' },
-        { label: 'Square', value: '1-1' },
+        { label: 'Kvadrat', value: '1-1' },
       ],
     },
   ],
@@ -358,6 +367,266 @@ export const LessonLiveSession: Block = {
   ],
 };
 
+/** Questions from the bank, answered one by one and never recorded. */
+export const LessonQuestions: Block = {
+  slug: 'lessonQuestions',
+  labels: { singular: 'Pitanja iz banke', plural: 'Pitanja iz banke' },
+  interfaceName: 'LessonQuestionsBlock',
+  fields: [
+    { name: 'title', label: 'Naslov', type: 'text', localized: true },
+    {
+      name: 'questions',
+      label: 'Baš ova pitanja',
+      type: 'relationship',
+      relationTo: 'questions',
+      hasMany: true,
+      filterOptions: { use: { equals: 'practice' } },
+      admin: { description: 'Prazno: sama se biraju pitanja za vežbu za cilj ove lekcije.' },
+    },
+    {
+      name: 'count',
+      label: 'Najviše pitanja',
+      type: 'number',
+      min: 1,
+      max: 10,
+      defaultValue: 3,
+      admin: { condition: (_, sibling) => !(sibling?.questions as unknown[] | undefined)?.length },
+    },
+  ],
+};
+
+/** An answer the learner gives before anything is explained. */
+export const LessonCommit: Block = {
+  slug: 'lessonCommit',
+  labels: { singular: 'Odgovor pre objašnjenja', plural: 'Odgovori pre objašnjenja' },
+  interfaceName: 'LessonCommitBlock',
+  fields: [
+    {
+      name: 'prompt',
+      label: 'Pitanje',
+      type: 'textarea',
+      required: true,
+      localized: true,
+      admin: { description: 'Ostatak lekcije se otvara tek kada polaznik odgovori.' },
+    },
+    {
+      name: 'options',
+      label: 'Ponuđeni odgovori',
+      type: 'array',
+      labels: { singular: 'Odgovor', plural: 'Odgovori' },
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+        description: 'Prazno: polaznik odgovara svojim rečima.',
+      },
+      fields: [
+        { name: 'text', label: 'Odgovor', type: 'text', required: true, localized: true },
+        {
+          name: 'consequence',
+          label: 'Šta bi se tada desilo',
+          type: 'textarea',
+          localized: true,
+          admin: { description: 'Polaznik to vidi čim se opredeli.' },
+        },
+      ],
+    },
+  ],
+};
+
+export const LessonSteps: Block = {
+  slug: 'lessonSteps',
+  labels: { singular: 'Koraci', plural: 'Koraci' },
+  interfaceName: 'LessonStepsBlock',
+  fields: [
+    { name: 'title', label: 'Naslov', type: 'text', localized: true },
+    {
+      name: 'video',
+      label: 'Snimak uz korake',
+      type: 'relationship',
+      relationTo: 'lessonVideos',
+      admin: { description: 'Nije obavezno. Pored svakog koraka stoji vreme na snimku.' },
+    },
+    {
+      name: 'steps',
+      label: 'Koraci',
+      type: 'array',
+      minRows: 1,
+      required: true,
+      labels: { singular: 'Korak', plural: 'Koraci' },
+      admin: { components: { RowLabel: '@/payload/components/row-label#CardRow' } },
+      fields: [
+        { name: 'title', label: 'Šta se radi', type: 'text', required: true, localized: true },
+        { name: 'body', label: 'Kako', type: 'textarea', localized: true },
+        { name: 'image', label: 'Slika ekrana', type: 'upload', relationTo: 'media' },
+        { name: 'at', label: 'Sekunda na snimku', type: 'number', min: 0 },
+        {
+          name: 'onFail',
+          label: 'Ako ne uspe',
+          type: 'textarea',
+          localized: true,
+        },
+      ],
+    },
+  ],
+};
+
+export const LessonBranch: Block = {
+  slug: 'lessonBranch',
+  labels: { singular: 'Izbor puta', plural: 'Izbori puta' },
+  interfaceName: 'LessonBranchBlock',
+  fields: [
+    {
+      name: 'prompt',
+      label: 'Pitanje koje bira put',
+      type: 'text',
+      required: true,
+      localized: true,
+      admin: { description: 'Na primer: gde Vam je sertifikat?' },
+    },
+    {
+      name: 'branches',
+      label: 'Putevi',
+      type: 'array',
+      minRows: 2,
+      maxRows: 5,
+      required: true,
+      labels: { singular: 'Put', plural: 'Putevi' },
+      admin: { components: { RowLabel: '@/payload/components/row-label#CardRow' } },
+      fields: [
+        { name: 'label', label: 'Izbor', type: 'text', required: true, localized: true },
+        { name: 'body', label: 'Šta tada važi', type: 'richText', required: true, localized: true },
+        {
+          name: 'lesson',
+          label: 'Lekcija koja to objašnjava',
+          type: 'relationship',
+          relationTo: 'lessons',
+        },
+      ],
+    },
+  ],
+};
+
+export const LessonCase: Block = {
+  slug: 'lessonCase',
+  labels: { singular: 'Slučaj', plural: 'Slučajevi' },
+  interfaceName: 'LessonCaseBlock',
+  fields: [
+    {
+      name: 'case',
+      label: 'Slučaj iz zbirke',
+      type: 'relationship',
+      relationTo: 'cases',
+      required: true,
+      admin: {
+        description:
+          'Rešen se čita. Delimičan i samostalan polaznik prvo reši svojim rečima, pa vidi rešenje.',
+      },
+    },
+  ],
+};
+
+export const LessonCompare: Block = {
+  slug: 'lessonCompare',
+  labels: { singular: 'Staro i novo pravilo', plural: 'Stara i nova pravila' },
+  interfaceName: 'LessonCompareBlock',
+  fields: [
+    { name: 'title', label: 'Naslov', type: 'text', localized: true },
+    dayOnlyField({
+      name: 'from',
+      label: 'Novo pravilo važi od',
+      required: true,
+    }),
+    {
+      name: 'rows',
+      label: 'Redovi',
+      type: 'array',
+      minRows: 1,
+      required: true,
+      labels: { singular: 'Red', plural: 'Redovi' },
+      admin: { components: { RowLabel: '@/payload/components/row-label#CardRow' } },
+      fields: [
+        { name: 'title', label: 'Na šta se odnosi', type: 'text', required: true, localized: true },
+        { name: 'before', label: 'Do tada', type: 'textarea', required: true, localized: true },
+        { name: 'now', label: 'Od tada', type: 'textarea', required: true, localized: true },
+      ],
+    },
+  ],
+};
+
+export const LessonDocument: Block = {
+  slug: 'lessonDocument',
+  labels: { singular: 'Dokument koji se čita', plural: 'Dokumenti koji se čitaju' },
+  interfaceName: 'LessonDocumentBlock',
+  fields: [
+    {
+      name: 'file',
+      label: 'Dokument',
+      type: 'upload',
+      relationTo: 'academyFiles',
+      required: true,
+      admin: { description: 'PDF ili slika, uvek sa podacima izmišljene firme.' },
+    },
+    { name: 'title', label: 'Naziv', type: 'text', required: true, localized: true },
+    {
+      name: 'alt',
+      label: 'Šta na njemu piše',
+      type: 'textarea',
+      required: true,
+      localized: true,
+      admin: { description: 'Za onoga ko dokument ne vidi. Navedite sve što je važno za zadatak.' },
+    },
+  ],
+};
+
+export const LessonChecklist: Block = {
+  slug: 'lessonChecklist',
+  labels: { singular: 'Kontrolna lista', plural: 'Kontrolne liste' },
+  interfaceName: 'LessonChecklistBlock',
+  fields: [
+    { name: 'title', label: 'Naslov', type: 'text', required: true, localized: true },
+    {
+      name: 'items',
+      label: 'Stavke',
+      type: 'array',
+      minRows: 1,
+      required: true,
+      labels: { singular: 'Stavka', plural: 'Stavke' },
+      admin: { components: { RowLabel: '@/payload/components/row-label#TextRow' } },
+      fields: [
+        { name: 'text', label: 'Stavka', type: 'text', required: true, localized: true },
+        {
+          name: 'lesson',
+          label: 'Lekcija koja to objašnjava',
+          type: 'relationship',
+          relationTo: 'lessons',
+        },
+      ],
+    },
+    {
+      name: 'download',
+      label: 'Fajl za štampu',
+      type: 'upload',
+      relationTo: 'academyFiles',
+      admin: { description: 'Nije obavezno. Bez njega lista može da se odštampa iz lekcije.' },
+    },
+  ],
+};
+
+export const LessonLaw: Block = {
+  slug: 'lessonLaw',
+  labels: { singular: 'Izvor propisa', plural: 'Izvori propisa' },
+  interfaceName: 'LessonLawBlock',
+  fields: [
+    {
+      name: 'sources',
+      label: 'Samo ovi izvori',
+      type: 'relationship',
+      relationTo: 'legalSources',
+      hasMany: true,
+      admin: { description: 'Prazno: svi izvori koji su upisani na lekciji.' },
+    },
+  ],
+};
+
 /** Every lesson block, in the order an editor meets them. */
 export const LESSON_BLOCKS: Block[] = [
   LessonText,
@@ -370,4 +639,13 @@ export const LESSON_BLOCKS: Block[] = [
   LessonEmbed,
   LessonVideo,
   LessonLiveSession,
+  LessonQuestions,
+  LessonCommit,
+  LessonCase,
+  LessonSteps,
+  LessonBranch,
+  LessonCompare,
+  LessonDocument,
+  LessonChecklist,
+  LessonLaw,
 ];

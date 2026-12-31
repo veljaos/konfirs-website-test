@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { ChoiceChip, ChoiceGroup } from '@/components/ui/choice-chip';
-import { Input } from '@/components/ui/input';
+import { QuestionField } from '@/components/academy/question-field';
 import { finishAttempt, keepAnswers } from '@/lib/academy/exam/actions';
+import type { ShownQuestion } from '@/lib/academy/exam/attempt';
 import { emptyAcademyState } from '@/lib/academy/state';
 
 /**
@@ -22,14 +22,6 @@ import { emptyAcademyState } from '@/lib/academy/state';
  * Answers are kept as they are given, so a browser that crashes halfway
  * through loses at most the question being answered.
  */
-
-export interface RunnerQuestion {
-  position: number;
-  type: 'single' | 'multiple' | 'number' | 'text';
-  prompt: string;
-  points: number;
-  options: string[];
-}
 
 type AnswerMap = Record<string, unknown>;
 
@@ -49,7 +41,6 @@ function Countdown({ seconds, label }: { seconds: number; label: string }) {
 
 export function ExamRunner({
   attemptId,
-  testId,
   questions,
   oneAtATime,
   secondsLeft,
@@ -57,8 +48,7 @@ export function ExamRunner({
   resultHref,
 }: {
   attemptId: number;
-  testId: number;
-  questions: RunnerQuestion[];
+  questions: ShownQuestion[];
   oneAtATime: boolean;
   secondsLeft: number | null;
   /** What was already answered, so a resumed attempt looks as it was left. */
@@ -130,7 +120,6 @@ export function ExamRunner({
   return (
     <form action={action} ref={formRef} className="flex flex-col gap-8">
       <input type="hidden" name="attempt" value={attemptId} />
-      <input type="hidden" name="test" value={testId} />
       <input type="hidden" name="answers" value={serialised} />
 
       <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-3">
@@ -197,67 +186,5 @@ export function ExamRunner({
         )}
       </div>
     </form>
-  );
-}
-
-function QuestionField({
-  question,
-  value,
-  onChange,
-}: {
-  question: RunnerQuestion;
-  value: unknown;
-  onChange: (value: unknown) => void;
-}) {
-  const name = `q${question.position}`;
-
-  if (question.type === 'single' || question.type === 'multiple') {
-    const chosen = question.type === 'multiple' ? ((value as number[] | undefined) ?? []) : value;
-    return (
-      <ChoiceGroup legend={question.prompt}>
-        {question.options.map((option, position) => (
-          <ChoiceChip
-            key={position}
-            name={name}
-            value={String(position)}
-            label={option}
-            type={question.type === 'multiple' ? 'checkbox' : 'radio'}
-            checked={
-              question.type === 'multiple'
-                ? (chosen as number[]).includes(position)
-                : Number(chosen) === position
-            }
-            onChange={(event) => {
-              if (question.type === 'single') {
-                onChange(position);
-                return;
-              }
-              const current = new Set(chosen as number[]);
-              if (event.currentTarget.checked) current.add(position);
-              else current.delete(position);
-              onChange([...current].sort((a, b) => a - b));
-            }}
-          />
-        ))}
-      </ChoiceGroup>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={name} className="text-ink block font-medium">
-        {question.prompt}
-      </label>
-      <Input
-        id={name}
-        name={name}
-        type={question.type === 'number' ? 'text' : 'text'}
-        inputMode={question.type === 'number' ? 'decimal' : 'text'}
-        autoComplete="off"
-        className="max-w-sm"
-        value={value === undefined || value === null ? '' : String(value)}
-        onChange={(event) => onChange(event.currentTarget.value)}
-      />
-    </div>
   );
 }

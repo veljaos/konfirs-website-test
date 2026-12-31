@@ -27,6 +27,8 @@ export interface BadgeInput {
   courseTitle: string;
   courseSlug: string;
   courseDescription: string;
+  /** What the training teaches, one sentence each. */
+  objectives?: string[];
   /** The day the training was finished, as a calendar day. */
   completedOn: string;
   /** Where in the status list this badge's bit lives. */
@@ -98,7 +100,14 @@ export function buildCredential(input: BadgeInput, salt?: string): Record<string
         achievementType: 'Course',
         name: input.courseTitle,
         description: input.courseDescription,
-        criteria: { narrative: 'Polaznik je završio obuku Konfirs Akademije.' },
+        criteria: {
+          narrative: [
+            'Polaznik je završio obuku Konfirs Akademije.',
+            ...(input.objectives?.length
+              ? ['Posle obuke ume da:', ...input.objectives.map((one) => `- ${one}`)]
+              : []),
+          ].join('\n'),
+        },
         ...(input.badgeImage ? { image: { id: input.badgeImage, type: 'Image' } } : {}),
       },
     },

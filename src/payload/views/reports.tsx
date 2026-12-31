@@ -8,8 +8,7 @@ import { reportSummary, type ReportSummary } from '@/lib/reports/summary';
 /**
  * One page of figures, inside the admin, for whoever runs the business.
  *
- * It is English, like the rest of the admin, and it counts only rows this
- * site wrote itself. Visits belong to Umami: a page that puts an aggregate
+ * It counts only rows this site wrote itself. Visits belong to Umami: a page that puts an aggregate
  * visit count next to a row count invites somebody to read one as the other
  * and conclude something false about a month.
  *
@@ -37,8 +36,8 @@ export default async function Reports({
         visibleEntities={visibleEntities}
       >
         <Gutter>
-          <h1>Reports</h1>
-          <p>This page is for administrators.</p>
+          <h1>Izveštaji</h1>
+          <p>Ovu stranu vide samo administratori.</p>
         </Gutter>
       </DefaultTemplate>
     );

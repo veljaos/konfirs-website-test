@@ -4,7 +4,11 @@ import { refId } from '@/lib/payload/ids';
 import { billingDetails } from '@/lib/commerce/billing';
 import { siteOrigin } from '@/lib/site';
 import { track } from '@/lib/events/track';
-import { calendarDay, today } from '@/lib/time/day';
+import { calendarDay, dayStart, today } from '@/lib/time/day';
+import type { BasePayload } from 'payload';
+import { programme } from '../data';
+import { editionDay, forLearner, type Learner } from '../edition';
+import { objectivesOfCourse } from '../flow';
 import { documentKindOf } from '../model';
 import { academySettings } from '../settings';
 import { fingerprint, canonicalJson } from './canonical';
@@ -60,6 +64,8 @@ export function printedData(options: {
   issuedOn: string;
   hours: number;
   place: string;
+  /** Only a training that prints it has it, so older fingerprints stand. */
+  lawAsOf?: string | null;
 }): Record<string, string | number> {
   return {
     type: options.kind === 'sertifikat' ? 'certificate' : 'confirmation',
@@ -71,7 +77,44 @@ export function printedData(options: {
     durationHours: options.hours,
     place: options.place,
     issuedOn: options.issuedOn,
+    ...(options.lawAsOf ? { lawAsOf: options.lawAsOf } : {}),
   };
+}
+
+/**
+ * Which edition somebody finished, and on what day its rules were checked.
+ *
+ * The training may have been checked again since, for people who start
+ * later. What is printed is the check of the text this person read, and
+ * nothing when that cannot be told.
+ */
+async function editionOf(
+  payload: BasePayload,
+  course: Row,
+  enrolment: Row,
+): Promise<{ edition: string | null; lawAsOf: string | null }> {
+  const learner = enrolment as Learner;
+  const plan = forLearner(await programme(course.id, 'sr'), learner);
+  const edition = editionDay(plan, learner, new Date().toISOString());
+  if (course.lawDated !== true || !edition) return { edition, lawAsOf: null };
+  const checked = typeof course.verifiedOn === 'string' ? calendarDay(course.verifiedOn) : null;
+  if (checked && checked <= edition) return { edition, lawAsOf: checked };
+  const earlier = await payload.findVersions({
+    collection: 'courses',
+    where: {
+      and: [
+        { parent: { equals: course.id } },
+        { 'version._status': { equals: 'published' } },
+        { 'version.verifiedOn': { less_than_equal: dayStart(edition).toISOString() } },
+      ],
+    },
+    sort: '-updatedAt',
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const day = earlier.docs[0]?.version.verifiedOn;
+  return { edition, lawAsOf: day ? calendarDay(day) : null };
 }
 
 /**
@@ -217,6 +260,14 @@ export async function issueDocument(options: {
         })
       : [];
 
+  // What was taught is said in the training's own objectives. The older
+  // list of topics stands in for a training that has none yet.
+  const goals = (await objectivesOfCourse(payload, Number(courseId), 'sr')).map(
+    (one) => one.statement,
+  );
+  const taught = goals.length ? goals : topics(courseSr.topics);
+  const { edition, lawAsOf } = await editionOf(payload, courseSr, enrolment);
+
   const number = documentNumber({
     kind,
     enrolmentId: options.enrolmentId,
@@ -236,7 +287,9 @@ export async function issueDocument(options: {
       holderName,
       courseTitle: String(courseSr.title ?? ''),
       hours: hours || null,
-      topics: topics(courseSr.topics).map((text) => ({ text })),
+      topics: taught.map((text) => ({ text })),
+      edition,
+      lawAsOf,
       issuedOn: day,
       locale: (DOCUMENT_LANGUAGES as readonly string[]).includes(String(user.documentLocale))
         ? (user.documentLocale as DocumentLanguage)
@@ -283,6 +336,7 @@ export async function issueDocument(options: {
       issuedOn: day,
       hours,
       place,
+      lawAsOf,
     });
     const hash = fingerprint(printed);
 
@@ -298,7 +352,8 @@ export async function issueDocument(options: {
       issuedOn: day,
       place,
       lecturer: settings.lecturer,
-      topics: topics(courseSr.topics),
+      topics: taught,
+      ...(lawAsOf ? { lawAsOf } : {}),
       topics_en: topics(courseEn?.topics),
       number,
       hash,

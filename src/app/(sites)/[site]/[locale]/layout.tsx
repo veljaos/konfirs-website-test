@@ -24,7 +24,8 @@ const FOCUSED = [
   /^\/nalog\/registracija$/,
   /^\/nalog\/lozinka$/,
   /^\/kursevi\/[^/]+\/[^/]+$/,
-  /^\/ispit\/[^/]+$/,
+  /^\/ispit\/[^/]+(?:\/[^/]+)?$/,
+  /^\/ponavljanje\/[^/]+$/,
 ];
 
 /**

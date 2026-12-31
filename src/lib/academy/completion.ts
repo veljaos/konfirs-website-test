@@ -1,4 +1,4 @@
-import type { CompletionRule } from './model';
+import { DEFAULT_PASS_MARK, type CompletionRule } from './model';
 
 /**
  * Has this learner finished?
@@ -51,7 +51,7 @@ function attended(state: CompletionState): boolean {
 }
 
 export function completion(input: CompletionInput, state: CompletionState): CompletionVerdict {
-  const minScore = typeof input.minScore === 'number' ? input.minScore : 70;
+  const minScore = typeof input.minScore === 'number' ? input.minScore : DEFAULT_PASS_MARK;
   const missing: CompletionVerdict['missing'] = [];
 
   const check = (needLessons: boolean, needTest: boolean, needAttendance: boolean) => {
@@ -108,11 +108,15 @@ export function unlocked(options: {
   index: number;
   doneIds: ReadonlySet<string>;
   lessonIds: readonly string[];
+  /** Lessons the diagnostic made optional: they are not waited for. */
+  optionalIds?: ReadonlySet<string>;
 }): boolean {
   if (!options.sequential) return true;
   if (options.index <= 0) return true;
-  const previous = options.lessonIds[options.index - 1];
-  return previous !== undefined && options.doneIds.has(previous);
+  const before = options.lessonIds
+    .slice(0, options.index)
+    .findLast((id) => !options.optionalIds?.has(id));
+  return before === undefined || options.doneIds.has(before);
 }
 
 /** The 90 % rule: a video lesson is done when nine tenths of it was watched. */

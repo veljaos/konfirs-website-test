@@ -104,7 +104,7 @@ export default async function AccountPage({
   const resumeFrom = active[0];
   const resume = resumeFrom
     ? await resumeLesson({
-        enrolmentId: resumeFrom.id as string | number,
+        enrolment: resumeFrom,
         courseId: refId(resumeFrom.course) ?? '',
         locale,
       })

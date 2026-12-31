@@ -70,7 +70,7 @@ export async function GET(
 
 /** Does this lesson hold a block that points at this file? */
 function namesFile(lesson: Record<string, unknown>, fileId: number): boolean {
-  const blocks = Array.isArray(lesson.blocks) ? (lesson.blocks as Record<string, unknown>[]) : [];
+  const blocks = Array.isArray(lesson.body) ? (lesson.body as Record<string, unknown>[]) : [];
   return blocks.some((block) => {
     for (const key of ['file', 'poster'] as const) {
       const value = block[key];

@@ -1,5 +1,7 @@
 import type { Purchase } from '@/lib/commerce/place';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
+import { groupIsFull } from './enrol';
+import { offeredOnly } from './samples';
 import { payloadClient } from '@/lib/payload/client';
 import type { PriceRow } from '@/lib/prices/model';
 import { partsOf, pricesOf } from '@/lib/prices/store';
@@ -8,7 +10,9 @@ export async function trainingBySlugForWrite(slug: string) {
   const payload = await payloadClient();
   const found = await payload.find({
     collection: 'courses',
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+    where: {
+      and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }, ...offeredOnly()],
+    },
     limit: 1,
     depth: 0,
     overrideAccess: true,
@@ -29,6 +33,7 @@ export async function sellableBySlug(slug: string): Promise<Sellable | null> {
   const course = await trainingBySlugForWrite(slug);
   if (course) {
     if (course.pricing !== 'paid' || course.comingSoon === true) return null;
+    if (await groupIsFull(payload, course)) return null;
     const title = String(course.title ?? '');
     return {
       what: { kind: 'course', id: course.id as number, title },

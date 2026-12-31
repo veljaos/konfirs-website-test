@@ -82,6 +82,16 @@ export const DayRow = make(['name', 'title'], 'Dan');
 /** A coefficient or a named value: its own name, or its key. */
 export const ValueRow = make(['label', 'name', 'key'], 'Vrednost');
 
+/** `Putnički automobil: bez odbitka`. */
+export const PairRow = make(['left'], 'Par', (row, text) =>
+  typeof row.right === 'string' && row.right ? `${text}: ${row.right}` : text,
+);
+
+/** `Posle 7 dana`. */
+export const FollowUpRow = make(['day'], 'Dan', (row, text) =>
+  row.day ? `Posle ${String(row.day)} dana` : text,
+);
+
 /** A question in a test, by the question itself. */
 export const QuestionRow = make(['prompt', 'question', 'text'], 'Pitanje');
 

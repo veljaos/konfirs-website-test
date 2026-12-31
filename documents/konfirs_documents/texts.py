@@ -70,6 +70,13 @@ CERT_DETAIL = {
 }
 
 
+# Only a training about rules prints this, so the approved samples have no
+# such line and stay as they are.
+CERT_LAW = {
+    "sr-Latn": "Sadržaj je usklađen sa propisima na dan {date}",
+    "sr-Cyrl": "Садржај је усклађен са прописима на дан {date}",
+    "en": "The content complies with the rules in force on {date}",
+}
 
 
 def certificate_text(lang, data):
@@ -87,6 +94,9 @@ def certificate_text(lang, data):
         date=_lang.date_sentence(lang, data["completedOn"]),
         place=_lang.place_in(lang, place, data.get("placeLocative")),
     )
+    if data.get("lawAsOf"):
+        year, month, day = str(data["lawAsOf"])[:10].split("-")
+        text["law"] = CERT_LAW[lang].format(date=f"{day}.{month}.{year}.")
     text["issued"] = (
         f"{_lang.place_name(lang, place)}, {_lang.date_issued(lang, data.get('issuedOn', data['completedOn']))}"
     )

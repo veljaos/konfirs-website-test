@@ -8,6 +8,7 @@ import {
   type PathByLocale,
   type Row,
 } from './addresses-of';
+import { offeredOnly } from '@/lib/academy/samples';
 import { changedAt } from '@/lib/seo/changed';
 import { serves } from '@/lib/routes';
 import type { SiteKey } from '@/lib/site';
@@ -50,6 +51,8 @@ export async function readAddresses(payload: Payload, site: SiteKey): Promise<Ad
       ...(collection === 'posts'
         ? [{ publishedAt: { less_than_equal: new Date().toISOString() } }]
         : []),
+      // A sample training has no page a visitor may open.
+      ...(collection === 'courses' ? offeredOnly() : []),
     ];
     const found = await payload
       .find({

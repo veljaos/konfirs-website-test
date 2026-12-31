@@ -7,6 +7,7 @@ import { payloadClient } from '@/lib/payload/client';
 import { relationId } from '@/lib/payload/ids';
 import { requestContext } from '@/lib/request-context';
 import { enrolmentFor } from '../data';
+import { startCheck } from '../flow';
 import { academySettings } from '../settings';
 import type { AcademyState } from '../state';
 import { saveAnswers, startAttempt, submitAttempt, testOf, type TestRow } from './attempt';
@@ -34,7 +35,6 @@ const answerSchema = z.object({
 
 const finishSchema = z.object({
   attempt: z.coerce.number().int().positive(),
-  test: z.coerce.number().int().positive(),
   answers: z.string().max(100_000),
 });
 
@@ -94,6 +94,9 @@ export async function beginAttempt(_prev: AcademyState, formData: FormData): Pro
   const result = await startAttempt({
     test,
     userId: viewer.id,
+    courseId,
+    locale,
+    extraAttempts: Number(enrolment?.extraAttempts ?? 0),
     enrolmentId: enrolment ? Number(enrolment.id) : null,
     now: Date.now(),
     site,
@@ -114,6 +117,48 @@ export async function beginAttempt(_prev: AcademyState, formData: FormData): Pro
 
   revalidatePath('/nalog/obuke');
   return { status: 'success', message: result.resumed ? 'testContinue' : 'testStart' };
+}
+
+const checkSchema = z.object({
+  course: z.coerce.number().int().positive(),
+  use: z.enum(['diagnostic', 'module']),
+  module: z.coerce.number().int().positive().optional(),
+});
+
+/** Start one of the checks that nobody is graded on. */
+export async function beginCheck(_prev: AcademyState, formData: FormData): Promise<AcademyState> {
+  const viewer = await currentViewer();
+  if (!viewer) return { status: 'error', message: 'signInFirst' };
+  const parsed = checkSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success || (parsed.data.use === 'module' && !parsed.data.module)) {
+    return { status: 'error', message: 'checkTheForm' };
+  }
+  const enrolment = await enrolmentFor(viewer.id, parsed.data.course);
+  if (!enrolment) return { status: 'error', message: 'enrolledOnly' };
+
+  const payload = await payloadClient();
+  const course = await payload.findByID({
+    collection: 'courses',
+    id: parsed.data.course,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const { site, locale } = await requestContext();
+  const attempt = await startCheck({
+    kind:
+      parsed.data.use === 'module'
+        ? { use: 'module', module: Number(parsed.data.module) }
+        : { use: 'diagnostic' },
+    course: course as unknown as Record<string, unknown>,
+    enrolment,
+    userId: viewer.id,
+    locale,
+    now: Date.now(),
+    site,
+  });
+  if (!attempt) return { status: 'error', message: 'checkNothingToAsk' };
+  revalidatePath('/ispit');
+  return { status: 'success' };
 }
 
 /** Save what has been answered so far. Called as the learner moves on. */
@@ -144,9 +189,6 @@ export async function finishAttempt(
   const parsed = finishSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: 'error', message: 'checkTheForm' };
 
-  const test = await testForLearner(parsed.data.test);
-  if (!test) return { status: 'error', message: 'trainingGone' };
-
   const payload = await payloadClient();
   const row = (await payload
     .findByID({
@@ -162,7 +204,6 @@ export async function finishAttempt(
 
   const { site } = await requestContext();
   const outcome = await submitAttempt({
-    test,
     attemptId: parsed.data.attempt,
     answers: parseAnswers(parsed.data.answers),
     now: Date.now(),

@@ -51,12 +51,18 @@ export interface Config {
     courses: Course;
     courseModules: CourseModule;
     lessons: Lesson;
+    objectives: Objective;
+    questions: Question;
+    cases: Case;
+    legalSources: LegalSource;
     liveSessions: LiveSession;
     tests: Test;
     testAttempts: TestAttempt;
     enrolments: Enrolment;
     lessonProgress: LessonProgress;
     courseSeats: CourseSeat;
+    followUps: FollowUp;
+    courseSurveys: CourseSurvey;
     certificates: Certificate;
     invoices: Invoice;
     bankAccounts: BankAccount;
@@ -136,12 +142,18 @@ export interface Config {
     courses: CoursesSelect<false> | CoursesSelect<true>;
     courseModules: CourseModulesSelect<false> | CourseModulesSelect<true>;
     lessons: LessonsSelect<false> | LessonsSelect<true>;
+    objectives: ObjectivesSelect<false> | ObjectivesSelect<true>;
+    questions: QuestionsSelect<false> | QuestionsSelect<true>;
+    cases: CasesSelect<false> | CasesSelect<true>;
+    legalSources: LegalSourcesSelect<false> | LegalSourcesSelect<true>;
     liveSessions: LiveSessionsSelect<false> | LiveSessionsSelect<true>;
     tests: TestsSelect<false> | TestsSelect<true>;
     testAttempts: TestAttemptsSelect<false> | TestAttemptsSelect<true>;
     enrolments: EnrolmentsSelect<false> | EnrolmentsSelect<true>;
     lessonProgress: LessonProgressSelect<false> | LessonProgressSelect<true>;
     courseSeats: CourseSeatsSelect<false> | CourseSeatsSelect<true>;
+    followUps: FollowUpsSelect<false> | FollowUpsSelect<true>;
+    courseSurveys: CourseSurveysSelect<false> | CourseSurveysSelect<true>;
     certificates: CertificatesSelect<false> | CertificatesSelect<true>;
     invoices: InvoicesSelect<false> | InvoicesSelect<true>;
     bankAccounts: BankAccountsSelect<false> | BankAccountsSelect<true>;
@@ -236,6 +248,7 @@ export interface Config {
       'program-waitlist': TaskProgramWaitlist;
       purchases: TaskPurchases;
       reminders: TaskReminders;
+      'academy-mail': TaskAcademyMail;
       'video-encode': TaskVideoEncode;
       'index-now': TaskIndexNow;
       schedulePublish: TaskSchedulePublish;
@@ -383,9 +396,17 @@ export interface Course {
    */
   placeholderNote?: string | null;
   /**
-   * Primer iz početnog punjenja. Na sajtu nosi oznaku „primer” da ga niko ne pomeša sa pravom obukom.
+   * Primer iz početnog punjenja. Posetioci ga ne vide i ne mogu da se prijave; vidi ga samo osoblje.
    */
   sample?: boolean | null;
+  /**
+   * Uključeno dok neko ko poznaje propis ne pročita tekst. Sa ovom oznakom ništa ne može da se objavi.
+   */
+  needsExpertReview?: boolean | null;
+  /**
+   * Samo administrator. Preskače uslove sa spiska, a razlog ostaje zapisan u „Izmene podešavanja”. Stručna provera ne može da se preskoči.
+   */
+  gateReason?: string | null;
   title: string;
   /**
    * Reč koju polaznik čita na kartici.
@@ -397,11 +418,28 @@ export interface Course {
    */
   summary: string;
   /**
+   * Jedna rečenica koja počinje sa „Posle ovoga umete da”. Pojedinačni ciljevi se upisuju u Ciljevi.
+   */
+  outcome?: string | null;
+  /**
    * Za koga je, njihovim rečima.
    */
   forWhom?: string | null;
   /**
-   * Po jedan red. Napisano kao nešto što polaznik posle ume da uradi.
+   * Ko ovde neće dobiti ono što traži. Štedi novac obema stranama.
+   */
+  notForWhom?: string | null;
+  /**
+   * Predznanje, nalog, sertifikat, oprema. Prazno se ne prikazuje.
+   */
+  needs?: string | null;
+  /**
+   * Na primer: kontrolna lista na jednoj strani.
+   */
+  takeaway?: string | null;
+  level?: ('beginner' | 'working' | 'experienced') | null;
+  /**
+   * Prikazuje se samo dok obuka nema nijedan red u zbirci Ciljevi. Prazno je u redu.
    */
   outcomes?:
     | {
@@ -468,6 +506,11 @@ export interface Course {
    * Od ovoga zavisi rečenica koju fizičko lice označava i koliko se vraća kada odustane. Usluga: plaća se samo održani deo. Digitalni sadržaj: kada ga kupac otvori, pravo prestaje. Obuka sa predavačem, testom ili sertifikatom počinje kao usluga, dok pravnik ne kaže drugačije. Važi za nove kupovine.
    */
   treatment: 'service' | 'content';
+  /**
+   * Rečenica na strani obuke. Obuka koja se plaća ne može da se objavi bez nje.
+   */
+  accessNote?: string | null;
+  correctionsNote?: string | null;
   lessonOrder: 'free' | 'sequential';
   completion: {
     rule: 'lessons' | 'test' | 'attendance' | 'combination';
@@ -484,6 +527,23 @@ export interface Course {
    */
   finalTest?: (number | null) | Test;
   /**
+   * Tog dana polaznik dobija imejl sa tri pitanja. Poslednji put ga pitamo i da li je naučeno primenio. Prazno, ne šalje se ništa.
+   */
+  followUpDays?:
+    | {
+        day: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Posle svake celine, iz pitanja za vežbu. Bar trećina je iz ranijih celina. Nula znači bez provere.
+   */
+  moduleCheckCount?: number | null;
+  /**
+   * Dodaje rečenicu „Sadržaj je usklađen sa propisima na dan…”, sa datumom iz polja „Sadržaj proveren dana”.
+   */
+  lawDated?: boolean | null;
+  /**
    * Slika za Open Badge: kvadratna, najmanje 600 × 600 piksela, PNG. Prazno, bedž nosi kvadratni isečak rozete sa sertifikata.
    */
   badgeImage?: (number | null) | Media;
@@ -495,6 +555,25 @@ export interface Course {
    * Šta polaznik dobija kada završi. Sertifikat čeka u redu za potpis i izdaje se kada ga potpišete. Potvrda se ne izdaje automatski: polaznik je traži sa strane „Moje obuke” kada mu zatreba.
    */
   documentKind: 'none' | 'sertifikat';
+  /**
+   * Sme da bude i autor obuke.
+   */
+  responsible?: (number | null) | Author;
+  /**
+   * Stoji na strani obuke.
+   */
+  verifiedOn?: string | null;
+  /**
+   * Od tri do pet ljudi prođe obuku pre prve prodaje. Zapišite gde su stali i šta su pogrešno razumeli. Bez imena.
+   */
+  pilot?:
+    | {
+        text: string;
+        stopped?: string | null;
+        misread?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
@@ -590,6 +669,14 @@ export interface Course {
           }
       )[]
     | null;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
   /**
    * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
    */
@@ -944,6 +1031,9 @@ export interface Test {
    * Prazno ili nula znači bez ograničenja.
    */
   timeLimitMinutes?: number | null;
+  /**
+   * Još jedan pokušaj jednom polazniku dajete na njegovoj prijavi.
+   */
   attemptsAllowed: number;
   /**
    * Koliko pitanja izvlači svaki pokušaj. Prazno izvlači sva.
@@ -974,40 +1064,223 @@ export interface Test {
    * Traži se pre nego što SEB pristane da se zatvori. U objavljenoj konfiguraciji stoji kao otisak.
    */
   quitPassword?: string | null;
-  questions: {
-    type: 'single' | 'multiple' | 'number' | 'text';
-    prompt: string;
-    points: number;
-    options?:
-      | {
-          text: string;
-          correct?: boolean | null;
-          id?: string | null;
-        }[]
-      | null;
-    answerNumber?: number | null;
-    /**
-     * Plus ili minus. Nula znači tačno.
-     */
-    tolerance?: number | null;
-    /**
-     * Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.
-     */
-    accepted?:
-      | {
-          text: string;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * Prikazuje se uz tačan odgovor, ako test prikazuje odgovore.
-     */
-    explanation?: string | null;
-    id?: string | null;
-  }[];
+  /**
+   * Prazno: test bira iz svih objavljenih pitanja ove obuke koja služe za ispit, ravnomerno po ciljevima. Popunite samo kada jedna obuka ima više testova.
+   */
+  bank?: (number | Question)[] | null;
+  questions?:
+    | {
+        type?: ('single' | 'multiple' | 'number' | 'text') | null;
+        prompt?: string | null;
+        points?: number | null;
+        options?:
+          | {
+              text?: string | null;
+              correct?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        answerNumber?: number | null;
+        tolerance?: number | null;
+        accepted?:
+          | {
+              text?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        explanation?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Banka pitanja. Izmena ne menja nijedan raniji pokušaj: svaki čuva pitanja onakva kakva su tada bila.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "questions".
+ */
+export interface Question {
+  id: number;
+  _order?: string | null;
+  course: number | Course;
+  objective?: (number | null) | Objective;
+  /**
+   * Pitanje sa ispita se nigde drugde ne pojavljuje.
+   */
+  use: 'diagnostic' | 'practice' | 'exam' | 'followUp';
+  type: 'single' | 'multiple' | 'number' | 'text' | 'order' | 'match' | 'classify' | 'free';
+  /**
+   * Nije obavezno. Opis situacije stoji iznad pitanja.
+   */
+  case?: (number | null) | Case;
+  /**
+   * Nije obavezno. Faktura, bruto bilans ili drugi list koji se čita.
+   */
+  document?: (number | null) | AcademyFile;
+  /**
+   * Radije situacija nego definicija. Bez „sve navedeno”, bez dvostruke negacije.
+   */
+  prompt: string;
+  points: number;
+  /**
+   * Tri dobra su bolja od pet slabih. Pogrešni neka budu stvarne greške.
+   */
+  options?:
+    | {
+        text: string;
+        correct?: boolean | null;
+        /**
+         * I kod pogrešnog: zašto neko tako misli i gde to zaključivanje popušta.
+         */
+        feedback?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  answerNumber?: number | null;
+  /**
+   * Plus ili minus. Nula znači tačno.
+   */
+  tolerance?: number | null;
+  /**
+   * Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.
+   */
+  accepted?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Polaznik ih dobija ispremeštane.
+   */
+  items?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kod razvrstavanja više stavki ima istu grupu. Ime grupe upišite svaki put jednako.
+   */
+  pairs?:
+    | {
+        left: string;
+        right: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Kako se dolazi do odgovora. Obavezno kod pitanja bez ponuđenih odgovora. Kod slobodnog odgovora čita ga i predavač kada ocenjuje.
+   */
+  explanation?: string | null;
+  /**
+   * Uključeno dok neko ko poznaje propis ne pročita tekst. Sa ovom oznakom ništa ne može da se objavi.
+   */
+  needsExpertReview?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Šta polaznik posle obuke ume. Svaka lekcija i svako pitanje pripada tačno jednom cilju.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "objectives".
+ */
+export interface Objective {
+  id: number;
+  _order?: string | null;
+  /**
+   * Nastavak rečenice, sa glagolom koji može da se proveri: „odredite”, „popunite”, „prepoznate”. Ne: „razumete”, „upoznati ste”.
+   */
+  statement: string;
+  course: number | Course;
+  /**
+   * Ko ovaj cilj ne položi, ne polaže ispit, bez obzira na ukupan rezultat.
+   */
+  critical?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Situacije iz prakse, uvek sa izmišljenom firmom. Za svaki cilj odlučivanja bar četiri: rešen, delimičan, samostalan i jedan sa detaljem koji zavarava.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cases".
+ */
+export interface Case {
+  id: number;
+  title: string;
+  course: number | Course;
+  objective?: (number | null) | Objective;
+  /**
+   * Ista firma kroz celu obuku. Nikada pravi klijent.
+   */
+  company:
+    | 'Dunavik Solutions d.o.o.'
+    | 'Morava Trade Group d.o.o.'
+    | 'Vektor Plus d.o.o.'
+    | 'Zlatni Horizont d.o.o.'
+    | 'Nova Era Systems d.o.o.'
+    | 'Balkan Vision d.o.o.'
+    | 'Sigma Projekt d.o.o.';
+  supportLevel: 'worked' | 'partial' | 'independent';
+  situation: string;
+  documents?: (number | AcademyFile)[] | null;
+  /**
+   * Deo koji polaznik dobija odmah. Ostatak završava sam.
+   */
+  startOfReasoning?: string | null;
+  /**
+   * Jedna ili dve rečenice. Polaznik ga vidi tek kada odgovori.
+   */
+  solution?: string | null;
+  /**
+   * Ceo tok razmišljanja, korak po korak.
+   */
+  reasoning?: string | null;
+  /**
+   * Nije obavezno. Šta izgleda isto kao u ranijem slučaju, a nije.
+   */
+  misleadingDetail?: string | null;
+  /**
+   * Uključeno dok neko ko poznaje propis ne pročita tekst. Sa ovom oznakom ništa ne može da se objavi.
+   */
+  needsExpertReview?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Prilozi i animacije. Dobija ih samo prijavljen polaznik.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "academyFiles".
+ */
+export interface AcademyFile {
+  id: number;
+  /**
+   * Šta je to, za Vaš spisak.
+   */
+  title?: string | null;
+  /**
+   * Kojoj obuci pripada. Prazno znači da ga sme koristiti svaka lekcija.
+   */
+  course?: (number | null) | Course;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2485,6 +2758,14 @@ export interface Lesson {
    * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
    */
   placeholderNote?: string | null;
+  /**
+   * Uključeno dok neko ko poznaje propis ne pročita tekst. Sa ovom oznakom ništa ne može da se objavi.
+   */
+  needsExpertReview?: boolean | null;
+  /**
+   * Samo administrator. Preskače uslove sa spiska, a razlog ostaje zapisan u „Izmene podešavanja”. Stručna provera ne može da se preskoči.
+   */
+  gateReason?: string | null;
   title: string;
   course: number | Course;
   /**
@@ -2495,6 +2776,40 @@ export interface Lesson {
    * Redosled se menja prevlačenjem na spisku. Ovaj broj ostaje zbog redova upisanih ranije i koristi se samo kada dva reda stoje na istom mestu.
    */
   order?: number | null;
+  /**
+   * Postupak: radi se određenim redom. Novina: promenilo se pravilo. Odlučivanje: procenjuje se situacija. Sve drugo je pojam. Kada je telo lekcije prazno, čuvanje nacrta slaže blokove za tu vrstu.
+   */
+  type?: ('concept' | 'procedure' | 'regulatoryChange' | 'decision') | null;
+  /**
+   * Tačno jedan. Ciljevi se upisuju u zbirci Ciljevi.
+   */
+  objective?: (number | null) | Objective;
+  /**
+   * Nije obavezno. Na strani stoje kao veze.
+   */
+  after?: (number | Lesson)[] | null;
+  /**
+   * Kod vrste „Novina u propisu” podrazumeva se.
+   */
+  statesRule?: boolean | null;
+  legalSources?: (number | LegalSource)[] | null;
+  effectiveFrom?: string | null;
+  verifiedOn?: string | null;
+  /**
+   * Sme da bude i autor.
+   */
+  verifiedBy?: (number | null) | Author;
+  /**
+   * Dodaje napomenu ispod naslova.
+   */
+  yearlyAmounts?: boolean | null;
+  /**
+   * Ko je već počeo, ostaje na lekciji koju je zatekao. Izbor važi za jedno objavljivanje.
+   */
+  reach?: ('new' | 'fix' | 'correction') | null;
+  firstPublishedAt?: string | null;
+  forEveryoneFrom?: string | null;
+  tellLearnersFrom?: string | null;
   summary?: string | null;
   /**
    * Otprilike koliko traje. Stoji pored naslova.
@@ -2520,6 +2835,15 @@ export interface Lesson {
         | LessonEmbedBlock
         | LessonVideoBlock
         | LessonLiveSessionBlock
+        | LessonQuestionsBlock
+        | LessonCommitBlock
+        | LessonCaseBlock
+        | LessonStepsBlock
+        | LessonBranchBlock
+        | LessonCompareBlock
+        | LessonDocumentBlock
+        | LessonChecklistBlock
+        | LessonLawBlock
       )[]
     | null;
   /**
@@ -2617,6 +2941,14 @@ export interface Lesson {
           }
       )[]
     | null;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2635,6 +2967,41 @@ export interface CourseModule {
    */
   order?: number | null;
   summary?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Propis na koji se lekcije pozivaju. Kada mu istekne rok za pregled, pojavi se u „Za uraditi”.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legalSources".
+ */
+export interface LegalSource {
+  id: number;
+  title: string;
+  /**
+   * Brojevi, na primer „84/04, 86/04”.
+   */
+  gazette?: string | null;
+  /**
+   * Samo ako ste sigurni. Inače ostavite prazno.
+   */
+  article?: string | null;
+  /**
+   * Zvanična strana na kojoj propis stoji.
+   */
+  url?: string | null;
+  effectiveFrom?: string | null;
+  verifiedOn?: string | null;
+  verifiedBy?: (number | null) | Author;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2718,39 +3085,14 @@ export interface LessonAnimationBlock {
   blockType: 'lessonAnimation';
 }
 /**
- * Prilozi i animacije. Dobija ih samo prijavljen polaznik.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "academyFiles".
- */
-export interface AcademyFile {
-  id: number;
-  /**
-   * Šta je to, za Vaš spisak.
-   */
-  title?: string | null;
-  /**
-   * Kojoj obuci pripada. Prazno znači da ga sme koristiti svaka lekcija.
-   */
-  course?: (number | null) | Course;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LessonNoteBlock".
  */
 export interface LessonNoteBlock {
-  tone: 'info' | 'warning' | 'example';
+  /**
+   * Određuje natpis i boju. Sadržaj je u svakoj isti.
+   */
+  tone: 'info' | 'warning' | 'example' | 'situation' | 'counterexample' | 'mistake' | 'takeaway' | 'reflection';
   title?: string | null;
   body: {
     root: {
@@ -2785,7 +3127,7 @@ export interface LessonCheckBlock {
     text: string;
     correct?: boolean | null;
     /**
-     * Prikazuje se čim se izabere ovaj odgovor.
+     * Zašto jeste ili nije tako. Bez ovoga lekcija ne može da se objavi.
      */
     feedback?: string | null;
     id?: string | null;
@@ -2953,6 +3295,182 @@ export interface LiveSession {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonQuestionsBlock".
+ */
+export interface LessonQuestionsBlock {
+  title?: string | null;
+  /**
+   * Prazno: sama se biraju pitanja za vežbu za cilj ove lekcije.
+   */
+  questions?: (number | Question)[] | null;
+  count?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonQuestions';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCommitBlock".
+ */
+export interface LessonCommitBlock {
+  /**
+   * Ostatak lekcije se otvara tek kada polaznik odgovori.
+   */
+  prompt: string;
+  /**
+   * Prazno: polaznik odgovara svojim rečima.
+   */
+  options?:
+    | {
+        text: string;
+        /**
+         * Polaznik to vidi čim se opredeli.
+         */
+        consequence?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonCommit';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCaseBlock".
+ */
+export interface LessonCaseBlock {
+  /**
+   * Rešen se čita. Delimičan i samostalan polaznik prvo reši svojim rečima, pa vidi rešenje.
+   */
+  case: number | Case;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonCase';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonStepsBlock".
+ */
+export interface LessonStepsBlock {
+  title?: string | null;
+  /**
+   * Nije obavezno. Pored svakog koraka stoji vreme na snimku.
+   */
+  video?: (number | null) | LessonVideo;
+  steps: {
+    title: string;
+    body?: string | null;
+    image?: (number | null) | Media;
+    at?: number | null;
+    onFail?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonSteps';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonBranchBlock".
+ */
+export interface LessonBranchBlock {
+  /**
+   * Na primer: gde Vam je sertifikat?
+   */
+  prompt: string;
+  branches: {
+    label: string;
+    body: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    lesson?: (number | null) | Lesson;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonBranch';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCompareBlock".
+ */
+export interface LessonCompareBlock {
+  title?: string | null;
+  from: string;
+  rows: {
+    title: string;
+    before: string;
+    now: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonCompare';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonDocumentBlock".
+ */
+export interface LessonDocumentBlock {
+  /**
+   * PDF ili slika, uvek sa podacima izmišljene firme.
+   */
+  file: number | AcademyFile;
+  title: string;
+  /**
+   * Za onoga ko dokument ne vidi. Navedite sve što je važno za zadatak.
+   */
+  alt: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonDocument';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonChecklistBlock".
+ */
+export interface LessonChecklistBlock {
+  title: string;
+  items: {
+    text: string;
+    lesson?: (number | null) | Lesson;
+    id?: string | null;
+  }[];
+  /**
+   * Nije obavezno. Bez njega lista može da se odštampa iz lekcije.
+   */
+  download?: (number | null) | AcademyFile;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonChecklist';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonLawBlock".
+ */
+export interface LessonLawBlock {
+  /**
+   * Prazno: svi izvori koji su upisani na lekciji.
+   */
+  sources?: (number | LegalSource)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lessonLaw';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5294,7 +5812,10 @@ export interface Event {
 export interface TestAttempt {
   id: number;
   user: number | User;
-  test: number | Test;
+  use: 'exam' | 'diagnostic' | 'module' | 'trial' | 'followUp';
+  test?: (number | null) | Test;
+  course?: (number | null) | Course;
+  module?: (number | null) | CourseModule;
   enrolment?: (number | null) | Enrolment;
   status: 'started' | 'submitted' | 'review' | 'accepted' | 'annulled';
   startedAt: string;
@@ -5303,9 +5824,6 @@ export interface TestAttempt {
    */
   dueAt?: string | null;
   submittedAt?: string | null;
-  /**
-   * Izvučena pitanja i redosled njihovih odgovora.
-   */
   drawn?:
     | {
         [k: string]: unknown;
@@ -5315,6 +5833,42 @@ export interface TestAttempt {
     | number
     | boolean
     | null;
+  /**
+   * Zapisano u trenutku kada je pokušaj počeo, sa ponuđenim i tačnim odgovorima. Kasnija izmena pitanja ovo ne menja.
+   */
+  asked?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  askedFrom?: ('start' | 'version' | 'unknown') | null;
+  passMark?: number | null;
+  byObjective?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Daje ih predavač na strani „Nadzirani ispiti”.
+   */
+  given?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  waitsForReading?: boolean | null;
   answers?:
     | {
         [k: string]: unknown;
@@ -5398,6 +5952,19 @@ export interface Enrolment {
    * Mesto na kome plejer nastavlja.
    */
   lastLesson?: (number | null) | Lesson;
+  /**
+   * Polaznik radi obuku onakvu kakva je bila ovog trenutka. Ispravke koje ste označili za sve ipak dobija.
+   */
+  contentAsOf?: string | null;
+  /**
+   * Upisuje uvodna provera, za ciljeve koje polaznik već ume.
+   */
+  optionalLessons?: (number | Lesson)[] | null;
+  /**
+   * Preko broja koji piše na testu, samo za ovu osobu.
+   */
+  extraAttempts?: number | null;
+  followUpsOff?: boolean | null;
   /**
    * Ovo čita samo osoblje.
    */
@@ -5721,6 +6288,48 @@ export interface LessonProgress {
   createdAt: string;
 }
 /**
+ * Tri pitanja koja stižu imejlom posle završene obuke. Dani se podešavaju na samoj obuci. Rezultat nikada ne utiče na sertifikat.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "followUps".
+ */
+export interface FollowUp {
+  id: number;
+  enrolment: number | Enrolment;
+  course: number | Course;
+  user: number | User;
+  day: number;
+  dueOn: string;
+  sentAt?: string | null;
+  openedAt?: string | null;
+  answeredAt?: string | null;
+  expiresAt?: string | null;
+  token?: string | null;
+  attempt?: (number | null) | TestAttempt;
+  score?: number | null;
+  skipped?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Kratka anketa na kraju obuke i pitanje o primeni posle mesec dana.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courseSurveys".
+ */
+export interface CourseSurvey {
+  id: number;
+  course: number | Course;
+  enrolment?: (number | null) | Enrolment;
+  kind: 'end' | 'work';
+  worth?: ('yes' | 'partly' | 'no') | null;
+  used?: ('yes' | 'partly' | 'no') | null;
+  obstacle?: string | null;
+  example?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Potvrde i sertifikati. Red „Za potpis” čine redovi u stanju „čeka potpis”.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5754,6 +6363,14 @@ export interface Certificate {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Štampa se samo kod obuka kod kojih je to uključeno.
+   */
+  lawAsOf?: string | null;
+  /**
+   * Iz kog dana je sadržaj koji je polaznik prošao.
+   */
+  edition?: string | null;
   /**
    * Datum koji stoji na dokumentu.
    */
@@ -6836,6 +7453,7 @@ export interface PayloadJob {
           | 'program-waitlist'
           | 'purchases'
           | 'reminders'
+          | 'academy-mail'
           | 'video-encode'
           | 'index-now'
           | 'schedulePublish';
@@ -6885,6 +7503,7 @@ export interface PayloadJob {
         | 'program-waitlist'
         | 'purchases'
         | 'reminders'
+        | 'academy-mail'
         | 'video-encode'
         | 'index-now'
         | 'schedulePublish'
@@ -7037,6 +7656,22 @@ export interface PayloadLockedDocument {
         value: number | Lesson;
       } | null)
     | ({
+        relationTo: 'objectives';
+        value: number | Objective;
+      } | null)
+    | ({
+        relationTo: 'questions';
+        value: number | Question;
+      } | null)
+    | ({
+        relationTo: 'cases';
+        value: number | Case;
+      } | null)
+    | ({
+        relationTo: 'legalSources';
+        value: number | LegalSource;
+      } | null)
+    | ({
         relationTo: 'liveSessions';
         value: number | LiveSession;
       } | null)
@@ -7059,6 +7694,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'courseSeats';
         value: number | CourseSeat;
+      } | null)
+    | ({
+        relationTo: 'followUps';
+        value: number | FollowUp;
+      } | null)
+    | ({
+        relationTo: 'courseSurveys';
+        value: number | CourseSurvey;
       } | null)
     | ({
         relationTo: 'certificates';
@@ -9045,11 +9688,18 @@ export interface CoursesSelect<T extends boolean = true> {
   slug?: T;
   placeholderNote?: T;
   sample?: T;
+  needsExpertReview?: T;
+  gateReason?: T;
   title?: T;
   kind?: T;
   audience?: T;
   summary?: T;
+  outcome?: T;
   forWhom?: T;
+  notForWhom?: T;
+  needs?: T;
+  takeaway?: T;
+  level?: T;
   outcomes?:
     | T
     | {
@@ -9074,6 +9724,8 @@ export interface CoursesSelect<T extends boolean = true> {
   hours?: T;
   pricing?: T;
   treatment?: T;
+  accessNote?: T;
+  correctionsNote?: T;
   lessonOrder?: T;
   completion?:
     | T
@@ -9085,9 +9737,27 @@ export interface CoursesSelect<T extends boolean = true> {
         needsAttendance?: T;
       };
   finalTest?: T;
+  followUpDays?:
+    | T
+    | {
+        day?: T;
+        id?: T;
+      };
+  moduleCheckCount?: T;
+  lawDated?: T;
   badgeImage?: T;
   comingSoon?: T;
   documentKind?: T;
+  responsible?: T;
+  verifiedOn?: T;
+  pilot?:
+    | T
+    | {
+        text?: T;
+        stopped?: T;
+        misread?: T;
+        id?: T;
+      };
   seo?:
     | T
     | {
@@ -9109,6 +9779,8 @@ export interface CoursesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
@@ -9138,10 +9810,25 @@ export interface LessonsSelect<T extends boolean = true> {
   site?: T;
   slug?: T;
   placeholderNote?: T;
+  needsExpertReview?: T;
+  gateReason?: T;
   title?: T;
   course?: T;
   module?: T;
   order?: T;
+  type?: T;
+  objective?: T;
+  after?: T;
+  statesRule?: T;
+  legalSources?: T;
+  effectiveFrom?: T;
+  verifiedOn?: T;
+  verifiedBy?: T;
+  yearlyAmounts?: T;
+  reach?: T;
+  firstPublishedAt?: T;
+  forEveryoneFrom?: T;
+  tellLearnersFrom?: T;
   summary?: T;
   durationMinutes?: T;
   preview?: T;
@@ -9159,6 +9846,15 @@ export interface LessonsSelect<T extends boolean = true> {
         lessonEmbed?: T | LessonEmbedBlockSelect<T>;
         lessonVideo?: T | LessonVideoBlockSelect<T>;
         lessonLiveSession?: T | LessonLiveSessionBlockSelect<T>;
+        lessonQuestions?: T | LessonQuestionsBlockSelect<T>;
+        lessonCommit?: T | LessonCommitBlockSelect<T>;
+        lessonCase?: T | LessonCaseBlockSelect<T>;
+        lessonSteps?: T | LessonStepsBlockSelect<T>;
+        lessonBranch?: T | LessonBranchBlockSelect<T>;
+        lessonCompare?: T | LessonCompareBlockSelect<T>;
+        lessonDocument?: T | LessonDocumentBlockSelect<T>;
+        lessonChecklist?: T | LessonChecklistBlockSelect<T>;
+        lessonLaw?: T | LessonLawBlockSelect<T>;
       };
   notes?: T;
   keywords?:
@@ -9174,6 +9870,8 @@ export interface LessonsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -9317,6 +10015,233 @@ export interface LessonLiveSessionBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonQuestionsBlock_select".
+ */
+export interface LessonQuestionsBlockSelect<T extends boolean = true> {
+  title?: T;
+  questions?: T;
+  count?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCommitBlock_select".
+ */
+export interface LessonCommitBlockSelect<T extends boolean = true> {
+  prompt?: T;
+  options?:
+    | T
+    | {
+        text?: T;
+        consequence?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCaseBlock_select".
+ */
+export interface LessonCaseBlockSelect<T extends boolean = true> {
+  case?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonStepsBlock_select".
+ */
+export interface LessonStepsBlockSelect<T extends boolean = true> {
+  title?: T;
+  video?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        image?: T;
+        at?: T;
+        onFail?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonBranchBlock_select".
+ */
+export interface LessonBranchBlockSelect<T extends boolean = true> {
+  prompt?: T;
+  branches?:
+    | T
+    | {
+        label?: T;
+        body?: T;
+        lesson?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonCompareBlock_select".
+ */
+export interface LessonCompareBlockSelect<T extends boolean = true> {
+  title?: T;
+  from?: T;
+  rows?:
+    | T
+    | {
+        title?: T;
+        before?: T;
+        now?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonDocumentBlock_select".
+ */
+export interface LessonDocumentBlockSelect<T extends boolean = true> {
+  file?: T;
+  title?: T;
+  alt?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonChecklistBlock_select".
+ */
+export interface LessonChecklistBlockSelect<T extends boolean = true> {
+  title?: T;
+  items?:
+    | T
+    | {
+        text?: T;
+        lesson?: T;
+        id?: T;
+      };
+  download?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LessonLawBlock_select".
+ */
+export interface LessonLawBlockSelect<T extends boolean = true> {
+  sources?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "objectives_select".
+ */
+export interface ObjectivesSelect<T extends boolean = true> {
+  _order?: T;
+  statement?: T;
+  course?: T;
+  critical?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "questions_select".
+ */
+export interface QuestionsSelect<T extends boolean = true> {
+  _order?: T;
+  course?: T;
+  objective?: T;
+  use?: T;
+  type?: T;
+  case?: T;
+  document?: T;
+  prompt?: T;
+  points?: T;
+  options?:
+    | T
+    | {
+        text?: T;
+        correct?: T;
+        feedback?: T;
+        id?: T;
+      };
+  answerNumber?: T;
+  tolerance?: T;
+  accepted?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  items?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  pairs?:
+    | T
+    | {
+        left?: T;
+        right?: T;
+        id?: T;
+      };
+  explanation?: T;
+  needsExpertReview?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cases_select".
+ */
+export interface CasesSelect<T extends boolean = true> {
+  title?: T;
+  course?: T;
+  objective?: T;
+  company?: T;
+  supportLevel?: T;
+  situation?: T;
+  documents?: T;
+  startOfReasoning?: T;
+  solution?: T;
+  reasoning?: T;
+  misleadingDetail?: T;
+  needsExpertReview?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legalSources_select".
+ */
+export interface LegalSourcesSelect<T extends boolean = true> {
+  title?: T;
+  gazette?: T;
+  article?: T;
+  url?: T;
+  effectiveFrom?: T;
+  verifiedOn?: T;
+  verifiedBy?: T;
+  reviewBy?: T;
+  lawChanged?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "liveSessions_select".
  */
 export interface LiveSessionsSelect<T extends boolean = true> {
@@ -9361,6 +10286,7 @@ export interface TestsSelect<T extends boolean = true> {
         id?: T;
       };
   quitPassword?: T;
+  bank?: T;
   questions?:
     | T
     | {
@@ -9395,13 +10321,22 @@ export interface TestsSelect<T extends boolean = true> {
  */
 export interface TestAttemptsSelect<T extends boolean = true> {
   user?: T;
+  use?: T;
   test?: T;
+  course?: T;
+  module?: T;
   enrolment?: T;
   status?: T;
   startedAt?: T;
   dueAt?: T;
   submittedAt?: T;
   drawn?: T;
+  asked?: T;
+  askedFrom?: T;
+  passMark?: T;
+  byObjective?: T;
+  given?: T;
+  waitsForReading?: T;
   answers?: T;
   score?: T;
   passed?: T;
@@ -9450,6 +10385,10 @@ export interface EnrolmentsSelect<T extends boolean = true> {
   completedAt?: T;
   progress?: T;
   lastLesson?: T;
+  contentAsOf?: T;
+  optionalLessons?: T;
+  extraAttempts?: T;
+  followUpsOff?: T;
   notes?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -9489,6 +10428,42 @@ export interface CourseSeatsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "followUps_select".
+ */
+export interface FollowUpsSelect<T extends boolean = true> {
+  enrolment?: T;
+  course?: T;
+  user?: T;
+  day?: T;
+  dueOn?: T;
+  sentAt?: T;
+  openedAt?: T;
+  answeredAt?: T;
+  expiresAt?: T;
+  token?: T;
+  attempt?: T;
+  score?: T;
+  skipped?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courseSurveys_select".
+ */
+export interface CourseSurveysSelect<T extends boolean = true> {
+  course?: T;
+  enrolment?: T;
+  kind?: T;
+  worth?: T;
+  used?: T;
+  obstacle?: T;
+  example?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "certificates_select".
  */
 export interface CertificatesSelect<T extends boolean = true> {
@@ -9506,6 +10481,8 @@ export interface CertificatesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  lawAsOf?: T;
+  edition?: T;
   issuedOn?: T;
   status?: T;
   needsSignature?: T;
@@ -11184,6 +12161,10 @@ export interface Academy {
    */
   proctoringPrivacy?: string | null;
   /**
+   * Šta radi neko ko ne može da koristi kameru ili da podeli ekran, na primer zbog invaliditeta. Stoji na strani ispita i na strani obuke, pre plaćanja. Prazno, piše da nam se javi pisano i da tražimo drugi način.
+   */
+  proctoringArrangement?: string | null;
+  /**
    * Koliko se najduže čuva snimak ispita, u danima. Snimak se briše čim predavač označi da nema zloupotrebe. Ako postoji sumnja, ostaje do odluke, a nikada duže od ovoga. Najviše 45.
    */
   retentionDays?: number | null;
@@ -11694,6 +12675,7 @@ export interface WithdrawalSelect<T extends boolean = true> {
 export interface AcademySelect<T extends boolean = true> {
   proctoringConsent?: T;
   proctoringPrivacy?: T;
+  proctoringArrangement?: T;
   retentionDays?: T;
   signatureName?: T;
   signatureTitle?: T;
@@ -11896,6 +12878,18 @@ export interface TaskReminders {
     morning?: number | null;
     atOnce?: number | null;
     failed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAcademy-mail".
+ */
+export interface TaskAcademyMail {
+  input?: unknown;
+  output: {
+    sent?: number | null;
+    skipped?: number | null;
+    told?: number | null;
   };
 }
 /**

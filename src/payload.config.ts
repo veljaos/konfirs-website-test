@@ -62,6 +62,12 @@ export default buildConfig({
           path: '/izvestaji',
           exact: true,
         },
+        trainingReport: {
+          Component: '@/payload/views/training-report#default',
+          meta: { title: 'Izveštaj po obuci' },
+          path: '/izvestaj-obuke',
+          exact: true,
+        },
         review: {
           Component: '@/payload/views/review#default',
           meta: { title: 'Pregled pokušaja' },
@@ -115,6 +121,7 @@ export default buildConfig({
         '@/payload/views/prices-link#PricesLink',
         '@/payload/views/connections-link#ConnectionsLink',
         '@/payload/views/reports-link#ReportsLink',
+        '@/payload/views/training-report-link#TrainingReportLink',
         '@/payload/views/review-link#ReviewLink',
         '@/payload/views/queries-link#QueriesLink',
         '@/payload/views/sef-link#SefLink',

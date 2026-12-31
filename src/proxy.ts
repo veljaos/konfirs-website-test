@@ -16,7 +16,7 @@ import {
 import { CLOSED_HEADER, indexable } from '@/lib/seo/indexable';
 import { serbianOnly } from '@/lib/i18n/serbian-only';
 import { retiredTo } from '@/lib/retired-paths';
-import { REDIRECT_HOSTS, siteFromHost } from '@/lib/site';
+import { askedHost, REDIRECT_HOSTS, siteFromHost } from '@/lib/site';
 
 /**
  * Next calls this file `proxy` from 16 onwards; it was `middleware` before,
@@ -91,7 +91,7 @@ function route(request: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  const hostHeader = request.headers.get('host');
+  const hostHeader = askedHost(request.headers);
   const bareHost = (hostHeader ?? '').toLowerCase().split(':')[0] ?? '';
   const redirectTo = REDIRECT_HOSTS[bareHost];
   if (redirectTo) {

@@ -1,21 +1,57 @@
-import type { CollectionConfig } from 'payload';
+import type { CollectionConfig, Field } from 'payload';
 import {
   ATTEMPT_STATUSES,
+  ATTEMPT_USES,
+  ATTEMPT_USE_LABELS,
+  DEFAULT_PASS_MARK,
   PROCTORING_LABELS,
   PROCTORING_LEVELS,
   PROCTOR_FLAGS,
-  QUESTION_TYPES,
 } from '@/lib/academy/model';
 import { adminOnly, editorOrAdmin, noOne, ownedByUser } from '../../access';
+import { staffFieldOnly } from '../../access/academy';
 import { requireProctoringTexts } from '../../hooks/academy-proctoring-guard';
 
 /**
- * A graded test.
+ * The questions as they stood on a test before there was a bank.
  *
- * Questions live on the test as a pool; an attempt draws `drawCount` of them
- * and shuffles both the questions and each question's options. The right
- * answers are on the question and are never sent to the browser: the attempt
- * route sends the prompt and the options, and grading happens on the server.
+ * Nothing draws from here any more. The rows, and the older versions of them,
+ * are what an attempt from before the bank is explained by, so they stay.
+ */
+const questionsBefore: Field = {
+  name: 'questions',
+  type: 'array',
+  admin: { hidden: true, readOnly: true },
+  fields: [
+    {
+      name: 'type',
+      type: 'select',
+      options: ['single', 'multiple', 'number', 'text'].map((value) => ({ label: value, value })),
+    },
+    { name: 'prompt', type: 'textarea', localized: true },
+    { name: 'points', type: 'number' },
+    {
+      name: 'options',
+      type: 'array',
+      fields: [
+        { name: 'text', type: 'text', localized: true },
+        { name: 'correct', type: 'checkbox' },
+      ],
+    },
+    { name: 'answerNumber', type: 'number' },
+    { name: 'tolerance', type: 'number' },
+    { name: 'accepted', type: 'array', fields: [{ name: 'text', type: 'text' }] },
+    { name: 'explanation', type: 'textarea', localized: true },
+  ],
+};
+
+/**
+ * A graded test: the rules of an exam.
+ *
+ * The questions are in the bank. An attempt draws `drawCount` of them,
+ * spread over the objectives, shuffles them and keeps its own copy. The right
+ * answers are never sent to the browser: the attempt route sends the prompt
+ * and the options, and grading happens on the server.
  */
 export const Tests: CollectionConfig = {
   slug: 'tests',
@@ -26,7 +62,7 @@ export const Tests: CollectionConfig = {
     defaultColumns: ['title', 'course', 'proctoring', 'passMark', '_status'],
     description: 'Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.',
   },
-  versions: { drafts: true },
+  versions: { drafts: true, maxPerDoc: 0 },
   access: {
     read: editorOrAdmin,
     create: editorOrAdmin,
@@ -61,7 +97,7 @@ export const Tests: CollectionConfig = {
           name: 'passMark',
           type: 'number',
           required: true,
-          defaultValue: 70,
+          defaultValue: DEFAULT_PASS_MARK,
           min: 0,
           max: 100,
           admin: { width: '50%', description: 'Procenat potreban za prolaz.' },
@@ -83,7 +119,10 @@ export const Tests: CollectionConfig = {
           required: true,
           defaultValue: 2,
           min: 1,
-          admin: { width: '33%' },
+          admin: {
+            width: '33%',
+            description: 'Još jedan pokušaj jednom polazniku dajete na njegovoj prijavi.',
+          },
         },
         {
           name: 'drawCount',
@@ -105,7 +144,8 @@ export const Tests: CollectionConfig = {
           defaultValue: false,
           admin: {
             width: '50%',
-            description: 'Prikažite tačne odgovore kada se pokušaj oceni.',
+            description:
+              'Prikažite tačne odgovore kada se pokušaj oceni. Vide se i dok polaznik ima još pokušaja.',
           },
         },
         {
@@ -149,87 +189,18 @@ export const Tests: CollectionConfig = {
       ],
     },
     {
-      name: 'questions',
-      type: 'array',
+      name: 'bank',
+      label: 'Samo ova pitanja',
+      type: 'relationship',
+      relationTo: 'questions',
+      hasMany: true,
+      filterOptions: { use: { equals: 'exam' } },
       admin: {
-        components: { RowLabel: '@/payload/components/row-label#QuestionRow' },
+        description:
+          'Prazno: test bira iz svih objavljenih pitanja ove obuke koja služe za ispit, ravnomerno po ciljevima. Popunite samo kada jedna obuka ima više testova.',
       },
-      minRows: 1,
-      required: true,
-      labels: { singular: 'Pitanje', plural: 'Pitanja' },
-      fields: [
-        {
-          name: 'type',
-          type: 'select',
-          required: true,
-          defaultValue: 'single',
-          options: QUESTION_TYPES.map((value) => ({
-            label:
-              value === 'single'
-                ? 'Jedan tačan odgovor'
-                : value === 'multiple'
-                  ? 'Više tačnih odgovora'
-                  : value === 'number'
-                    ? 'A number, within a tolerance'
-                    : 'Short text, matched against a list',
-            value,
-          })),
-        },
-        { name: 'prompt', type: 'textarea', required: true, localized: true },
-        {
-          name: 'points',
-          type: 'number',
-          required: true,
-          defaultValue: 1,
-          min: 0,
-        },
-        {
-          name: 'options',
-          type: 'array',
-          labels: { singular: 'Option', plural: 'Options' },
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#TextRow' },
-            condition: (_, sibling) => sibling?.type === 'single' || sibling?.type === 'multiple',
-          },
-          fields: [
-            { name: 'text', type: 'text', required: true, localized: true },
-            { name: 'correct', type: 'checkbox', defaultValue: false },
-          ],
-        },
-        {
-          name: 'answerNumber',
-          type: 'number',
-          admin: { condition: (_, sibling) => sibling?.type === 'number' },
-        },
-        {
-          name: 'tolerance',
-          type: 'number',
-          defaultValue: 0,
-          min: 0,
-          admin: {
-            condition: (_, sibling) => sibling?.type === 'number',
-            description: 'Plus ili minus. Nula znači tačno.',
-          },
-        },
-        {
-          name: 'accepted',
-          type: 'array',
-          labels: { singular: 'Prihvaćen odgovor', plural: 'Prihvaćeni odgovori' },
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#TextRow' },
-            condition: (_, sibling) => sibling?.type === 'text',
-            description: 'Velika i mala slova, kvačice i višak razmaka ne utiču na poređenje.',
-          },
-          fields: [{ name: 'text', type: 'text', required: true }],
-        },
-        {
-          name: 'explanation',
-          type: 'textarea',
-          localized: true,
-          admin: { description: 'Prikazuje se uz tačan odgovor, ako test prikazuje odgovore.' },
-        },
-      ],
     },
+    questionsBefore,
   ],
 };
 
@@ -255,7 +226,18 @@ export const TestAttempts: CollectionConfig = {
   access: { read: ownedByUser('user'), create: noOne, update: editorOrAdmin, delete: adminOnly },
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
-    { name: 'test', type: 'relationship', relationTo: 'tests', required: true, index: true },
+    {
+      name: 'use',
+      label: 'Šta je to bilo',
+      type: 'select',
+      required: true,
+      defaultValue: 'exam',
+      index: true,
+      options: ATTEMPT_USES.map((value) => ({ label: ATTEMPT_USE_LABELS[value], value })),
+    },
+    { name: 'test', type: 'relationship', relationTo: 'tests', index: true },
+    { name: 'course', type: 'relationship', relationTo: 'courses', index: true },
+    { name: 'module', type: 'relationship', relationTo: 'courseModules' },
     { name: 'enrolment', type: 'relationship', relationTo: 'enrolments', index: true },
     {
       name: 'status',
@@ -266,14 +248,14 @@ export const TestAttempts: CollectionConfig = {
       options: ATTEMPT_STATUSES.map((value) => ({
         label:
           value === 'started'
-            ? 'Being taken'
+            ? 'U toku'
             : value === 'submitted'
-              ? 'Graded'
+              ? 'Ocenjeno'
               : value === 'review'
-                ? 'Waiting to be looked at'
+                ? 'Čeka pregled'
                 : value === 'accepted'
-                  ? 'Accepted after review'
-                  : 'Annulled after review',
+                  ? 'Prihvaćeno posle pregleda'
+                  : 'Poništeno posle pregleda',
         value,
       })),
     },
@@ -290,7 +272,56 @@ export const TestAttempts: CollectionConfig = {
     {
       name: 'drawn',
       type: 'json',
-      admin: { readOnly: true, description: 'Izvučena pitanja i redosled njihovih odgovora.' },
+      admin: { hidden: true, readOnly: true },
+    },
+    {
+      name: 'asked',
+      label: 'Pitanja kakva je osoba dobila',
+      type: 'json',
+      access: { read: staffFieldOnly },
+      admin: {
+        readOnly: true,
+        description:
+          'Zapisano u trenutku kada je pokušaj počeo, sa ponuđenim i tačnim odgovorima. Kasnija izmena pitanja ovo ne menja.',
+      },
+    },
+    {
+      name: 'askedFrom',
+      label: 'Odakle je zapis pitanja',
+      type: 'select',
+      defaultValue: 'start',
+      options: [
+        { label: 'Zapisano kada je pokušaj počeo', value: 'start' },
+        { label: 'Naknadno, iz verzije testa koja je tada važila', value: 'version' },
+        { label: 'Naknadno, a ne može da se utvrdi da je baš ovo bilo', value: 'unknown' },
+      ],
+      admin: { readOnly: true },
+    },
+    {
+      name: 'passMark',
+      label: 'Prag koji je tada važio',
+      type: 'number',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'byObjective',
+      label: 'Rezultat po ciljevima',
+      type: 'json',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'given',
+      label: 'Poeni za slobodne odgovore',
+      type: 'json',
+      admin: { readOnly: true, description: 'Daje ih predavač na strani „Nadzirani ispiti”.' },
+    },
+    {
+      name: 'waitsForReading',
+      label: 'Čeka da ga predavač pročita',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: { readOnly: true },
     },
     { name: 'answers', type: 'json', admin: { readOnly: true } },
     { name: 'score', type: 'number', min: 0, max: 100, admin: { readOnly: true } },

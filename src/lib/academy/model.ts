@@ -52,8 +52,89 @@ export type LessonOrder = (typeof LESSON_ORDERS)[number];
 export const ENROLMENT_SOURCES = ['free', 'order', 'seat', 'manual', 'subscription'] as const;
 export type EnrolmentSource = (typeof ENROLMENT_SOURCES)[number];
 
-export const QUESTION_TYPES = ['single', 'multiple', 'number', 'text'] as const;
+export const QUESTION_TYPES = [
+  'single',
+  'multiple',
+  'number',
+  'text',
+  'order',
+  'match',
+  'classify',
+  'free',
+] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
+
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  single: 'Jedan tačan odgovor',
+  multiple: 'Više tačnih odgovora',
+  number: 'Broj, sa dozvoljenim odstupanjem',
+  text: 'Kratak odgovor rečima',
+  order: 'Poređajte korake',
+  match: 'Povežite parove',
+  classify: 'Razvrstajte u grupe',
+  free: 'Slobodan odgovor, čita ga predavač',
+};
+
+/** What a question is for. One question has one use, so an exam stays unseen. */
+export const QUESTION_USES = ['diagnostic', 'practice', 'exam', 'followUp'] as const;
+export type QuestionUse = (typeof QUESTION_USES)[number];
+
+export const QUESTION_USE_LABELS: Record<QuestionUse, string> = {
+  diagnostic: 'Uvodna provera',
+  practice: 'Vežba',
+  exam: 'Ispit',
+  followUp: 'Ponavljanje posle obuke',
+};
+
+/** What an attempt was at. */
+export const ATTEMPT_USES = ['exam', 'diagnostic', 'module', 'trial', 'followUp'] as const;
+export type AttemptUse = (typeof ATTEMPT_USES)[number];
+
+export const ATTEMPT_USE_LABELS: Record<AttemptUse, string> = {
+  exam: 'Ispit',
+  diagnostic: 'Uvodna provera',
+  module: 'Provera celine',
+  trial: 'Proba pred ispit, ne računa se',
+  followUp: 'Ponavljanje posle obuke',
+};
+
+/** The four kinds of lesson. The kind decides how a lesson is built. */
+export const LESSON_TYPES = ['concept', 'procedure', 'regulatoryChange', 'decision'] as const;
+export type LessonType = (typeof LESSON_TYPES)[number];
+
+export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
+  concept: 'Pojam',
+  procedure: 'Postupak',
+  regulatoryChange: 'Novina u propisu',
+  decision: 'Odlučivanje',
+};
+
+/** How much of a case is done for the learner. */
+export const SUPPORT_LEVELS = ['worked', 'partial', 'independent'] as const;
+export type SupportLevel = (typeof SUPPORT_LEVELS)[number];
+
+export const SUPPORT_LABELS: Record<SupportLevel, string> = {
+  worked: 'Rešen primer',
+  partial: 'Delimično rešen',
+  independent: 'Samostalno',
+};
+
+/** The companies a case may be about. Never a client. */
+export const DEMO_COMPANIES = [
+  'Dunavik Solutions d.o.o.',
+  'Morava Trade Group d.o.o.',
+  'Vektor Plus d.o.o.',
+  'Zlatni Horizont d.o.o.',
+  'Nova Era Systems d.o.o.',
+  'Balkan Vision d.o.o.',
+  'Sigma Projekt d.o.o.',
+] as const;
+
+/** Every objective and every outcome begins like this. */
+export const OUTCOME_OPENING = 'Posle ovoga umete da';
+
+/** The passing mark of a new test, and of a training that does not say. */
+export const DEFAULT_PASS_MARK = 80;
 
 /**
  * An attempt's life. `submitted` is a finished attempt with nothing to look

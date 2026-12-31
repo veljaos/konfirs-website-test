@@ -126,6 +126,7 @@ export const NOT_INDEXED: Partial<Record<CodeRoute, string>> = {
   kupovina: 'A step of a purchase, reachable only from a training.',
   mesto: 'Taking up a seat somebody bought, reached from an e-mail.',
   ispit: 'Sitting a test, reachable only by the person sitting it.',
+  ponavljanje: 'Three questions after a training, reached from an e-mail by one person.',
   status: 'A machine-readable revocation list, fetched by a verifier.',
   blog: 'The index of a collection that is indexed post by post.',
   kalkulatori: 'The index of a collection that is indexed calculator by calculator.',

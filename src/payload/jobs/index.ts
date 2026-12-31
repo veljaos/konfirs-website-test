@@ -1,3 +1,4 @@
+import { sendFollowUps, tellCorrections } from '@/lib/academy/follow-up';
 import type { JobsConfig, TaskConfig } from 'payload';
 
 import { importRegister } from '@/lib/apr/import';
@@ -342,6 +343,26 @@ const reminders: TaskConfig<'reminders'> = {
   handler: async ({ req }) => ({ output: await sendReminders(req.payload) }),
 };
 
+/** Three questions after a training, and word of a correction in one. */
+const academyMail: TaskConfig<'academy-mail'> = {
+  slug: 'academy-mail',
+  label: 'Send the follow-up questions and corrections of the Akademija',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'sent', type: 'number' },
+    { name: 'skipped', type: 'number' },
+    { name: 'told', type: 'number' },
+  ],
+  retries: { attempts: 0 },
+  schedule: [{ cron: '* 25 * * * *', queue: 'academy' }],
+  handler: async ({ req }) => ({
+    output: {
+      ...(await sendFollowUps(req.payload)),
+      told: await tellCorrections(req.payload),
+    },
+  }),
+};
+
 export { shouldRun };
 
 export const jobs: JobsConfig = {
@@ -357,6 +378,7 @@ export const jobs: JobsConfig = {
     programWaitlist,
     purchases,
     reminders,
+    academyMail,
     videoEncode,
     indexNow,
   ],

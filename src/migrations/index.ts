@@ -45,6 +45,7 @@ import * as migration_20261231_114625_round_thirteen_severance from './20261231_
 import * as migration_20261231_120300_round_thirteen_guided_forms from './20261231_120300_round_thirteen_guided_forms';
 import * as migration_20261231_122601_round_thirteen_withdrawal from './20261231_122601_round_thirteen_withdrawal';
 import * as migration_20261231_130301_round_thirteen_todo from './20261231_130301_round_thirteen_todo';
+import * as migration_20261231_134051_round_thirteen_academy from './20261231_134051_round_thirteen_academy';
 import * as migration_20270131_230000_copy_round_thirteen from './20270131_230000_copy_round_thirteen';
 
 export const migrations = [
@@ -282,6 +283,11 @@ export const migrations = [
     up: migration_20261231_130301_round_thirteen_todo.up,
     down: migration_20261231_130301_round_thirteen_todo.down,
     name: '20261231_130301_round_thirteen_todo',
+  },
+  {
+    up: migration_20261231_134051_round_thirteen_academy.up,
+    down: migration_20261231_134051_round_thirteen_academy.down,
+    name: '20261231_134051_round_thirteen_academy',
   },
   {
     up: migration_20270131_230000_copy_round_thirteen.up,

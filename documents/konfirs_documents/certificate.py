@@ -135,6 +135,8 @@ def certificate_html(data, lang="sr-Latn"):
     s.append(T(X0, 120.5, L["done"], 3.8, F, K, 400))
     s.append(T(X0, 129, L["course"], 6.0, F, INK, 500, ls=-0.2))
     s.append(T(X0, 136, L["detail"], 3.4, F, K, 400))
+    if L.get("law"):
+        s.append(T(X0, 142, L["law"], 2.8, F, GREY, 400))
 
     # data panel
     s.append(f'<rect x="{X0}" y="148" width="168" height="0.3" fill="{K}"/>')

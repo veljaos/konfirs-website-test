@@ -13,7 +13,8 @@ import { oneScreen, supportedBrowser, wholeScreen } from '@/lib/academy/proctor/
 import { recordFlag } from '@/lib/academy/proctor/record';
 import { payloadClient } from '@/lib/payload/client';
 import { relationId } from '@/lib/payload/ids';
-import { requestContext } from '@/lib/request-context';
+import { startCheck } from '@/lib/academy/flow';
+import { forReader, requestContext } from '@/lib/request-context';
 import { checkSeb } from '../_seb';
 
 /**
@@ -35,6 +36,7 @@ const bodySchema = z.object({
   screens: z.coerce.number().int().min(0).max(16).optional(),
   displaySurface: z.string().max(40).optional(),
   consent: z.literal(true),
+  trial: z.boolean().optional(),
 });
 
 function refuse(reason: string, status = 400): Response {
@@ -81,9 +83,42 @@ export async function POST(request: Request): Promise<Response> {
   const settings = await academySettings(locale);
   if (level > 0 && !settings?.proctoringConsent) return refuse('proctorConsentMissing');
 
+  if (parsed.data.trial) {
+    const payload = await payloadClient();
+    const course = await payload.findByID({
+      collection: 'courses',
+      id: courseId,
+      depth: 0,
+      overrideAccess: true,
+    });
+    const attempt = await startCheck({
+      kind: { use: 'trial' },
+      course: course as unknown as Record<string, unknown>,
+      enrolment,
+      userId: viewer.id,
+      locale,
+      now: Date.now(),
+      site,
+    });
+    if (!attempt) return refuse('checkNothingToAsk', 404);
+    return Response.json({
+      ok: true,
+      attempt: Number(attempt.id),
+      resumed: false,
+      oneAtATime: test.oneAtATime === true,
+      questions: await forReader(shownQuestions(attempt), locale),
+      saved: answersOf(attempt),
+      secondsLeft: null,
+      retentionDays: null,
+    });
+  }
+
   const result = await startAttempt({
     test,
     userId: viewer.id,
+    courseId,
+    locale,
+    extraAttempts: Number(enrolment.extraAttempts ?? 0),
     enrolmentId: Number(enrolment.id),
     now: Date.now(),
     site,
@@ -126,7 +161,7 @@ export async function POST(request: Request): Promise<Response> {
     attempt: Number(result.attempt.id),
     resumed: result.resumed,
     oneAtATime: test.oneAtATime === true,
-    questions: shownQuestions(test, result.attempt),
+    questions: await forReader(shownQuestions(result.attempt), locale),
     saved: answersOf(result.attempt),
     secondsLeft: secondsLeft(result.attempt, now),
     retentionDays: settings?.retentionDays ?? null,

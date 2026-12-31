@@ -1,5 +1,6 @@
 import type { Access, FieldAccess, PayloadRequest, Where } from 'payload';
 import { isEditor, type Role } from '@/lib/access';
+import { offeredOnly } from '@/lib/academy/samples';
 
 type Viewer = { id: string | number; roles?: Role[] | null } | null;
 
@@ -41,6 +42,12 @@ export async function enrolledCourseIds(req: PayloadRequest): Promise<(string | 
   ids.delete('');
   return [...ids];
 }
+
+/** A training anybody may read: published, and not one of the samples. */
+export const offeredOrStaff: Access = ({ req }) => {
+  if (isEditor(viewerOf(req))) return true;
+  return { and: [{ _status: { equals: 'published' } }, ...offeredOnly()] } satisfies Where;
+};
 
 /**
  * A lesson is readable by staff, by anyone if it is a published preview, and

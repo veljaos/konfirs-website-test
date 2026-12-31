@@ -42,6 +42,16 @@ export const Academy: GlobalConfig = {
           admin: { description: 'Pasus za obaveštenje o privatnosti, o nadziranim testovima.' },
         },
         {
+          name: 'proctoringArrangement',
+          label: 'Drugi način polaganja',
+          type: 'textarea',
+          localized: true,
+          admin: {
+            description:
+              'Šta radi neko ko ne može da koristi kameru ili da podeli ekran, na primer zbog invaliditeta. Stoji na strani ispita i na strani obuke, pre plaćanja. Prazno, piše da nam se javi pisano i da tražimo drugi način.',
+          },
+        },
+        {
           name: 'retentionDays',
           type: 'number',
           min: 1,

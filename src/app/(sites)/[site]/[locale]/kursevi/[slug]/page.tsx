@@ -28,13 +28,20 @@ import {
   trainingBySlug,
 } from '@/lib/academy/data';
 import { coursePrices } from '@/lib/academy/course-price';
+import { editionDay, forLearner, type Learner } from '@/lib/academy/edition';
+import { attemptsWithin, testOf } from '@/lib/academy/exam/attempt';
+import { groupIsFull } from '@/lib/academy/enrol';
+import { hasDiagnostic, objectivesOfCourse } from '@/lib/academy/flow';
 import { trainingOpenFor } from '@/lib/academy/open';
+import { academySettings } from '@/lib/academy/settings';
+import { payloadClient } from '@/lib/payload/client';
+import { relationId } from '@/lib/payload/ids';
 import { vatOn } from '@/lib/prices/model';
 import { bundlesWith } from '@/lib/prices/store';
 import { pricePrinter } from '@/lib/prices/words';
 import { publicText } from '@/lib/blocks/placeholders';
 import { isLocale } from '@/lib/i18n/locales';
-import { formatDate } from '@/lib/i18n/format';
+import { formatDate, formatDay } from '@/lib/i18n/format';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
 import { applyScript } from '@/lib/i18n/script';
 import { requestContext } from '@/lib/request-context';
@@ -44,7 +51,7 @@ import { languageTag, pageMetadata, pageUrl } from '@/lib/seo/metadata';
 import { Trail } from '@/components/content/trail';
 import { movedOrNotFound } from '@/lib/redirects';
 import { isSiteKey, siteOrigin } from '@/lib/site';
-import { calendarDay, dayStart } from '@/lib/time/day';
+import { calendarDay, dayStart, today } from '@/lib/time/day';
 import { documentKindOf } from '@/lib/academy/model';
 import { LeadForm } from '@/components/forms/lead-form';
 
@@ -75,9 +82,11 @@ export default async function TrainingPage({
   const t = await getTranslations('academy');
   const viewer = await currentViewer();
 
-  const plan = applyScript(await programme(found.id, locale), locale, script);
   const sessions = applyScript(await liveSessionsOf(found.id), locale, script);
   const enrolment = viewer ? await enrolmentFor(viewer.id, found.id) : null;
+  const learner = enrolment as Learner | null;
+  const full = !enrolment && (await groupIsFull(await payloadClient(), course));
+  const plan = applyScript(forLearner(await programme(found.id, locale), learner), locale, script);
   const doneIds = enrolment ? await doneLessonIds(enrolment.id) : new Set<string>();
 
   const title = String(course.title ?? '');
@@ -125,14 +134,39 @@ export default async function TrainingPage({
 
   const startsOn = typeof course.startsOn === 'string' ? calendarDay(course.startsOn) : null;
   const endsOn = typeof course.endsOn === 'string' ? calendarDay(course.endsOn) : null;
-  const outcomes = Array.isArray(course.outcomes)
-    ? (course.outcomes as { text?: string }[]).map((row) => row.text).filter(Boolean)
-    : [];
+  const payload = await payloadClient();
+  const goals = applyScript(
+    await objectivesOfCourse(payload, Number(found.id), locale),
+    locale,
+    script,
+  ).map((one) => one.statement);
+  const outcomes = goals.length
+    ? goals
+    : Array.isArray(course.outcomes)
+      ? (course.outcomes as { text?: string }[]).flatMap((row) => (row.text ? [row.text] : []))
+      : [];
+  const checkedOn = calendarDay(String(course.verifiedOn ?? ''));
+
+  // What a watched exam asks for is said here, before anything is paid.
+  const examId = relationId(course.finalTest);
+  const exam = examId ? await testOf({ testId: examId, locale }) : null;
+  const watched = Number(exam?.proctoring ?? 0) > 0;
+  const settings = watched ? await academySettings(locale) : null;
+  const arrangement = settings?.proctoringArrangement
+    ? applyScript(settings.proctoringArrangement, locale, script)
+    : t('otherArrangement');
+
+  const diagnostic =
+    enrolment !== null &&
+    doneIds.size === 0 &&
+    (await hasDiagnostic(payload, Number(found.id))) &&
+    (await attemptsWithin({ enrolmentId: enrolment.id, use: 'diagnostic' })).length === 0;
+  const edition = learner ? editionDay(plan, learner, dayStart(today()).toISOString()) : null;
   const topics = Array.isArray(course.topics)
     ? (course.topics as { text?: string }[]).map((row) => row.text).filter(Boolean)
     : [];
 
-  const firstLesson = plan.lessons[0];
+  const firstLesson = plan.lessons.find((one) => !doneIds.has(one.id)) ?? plan.lessons[0];
   const openHref = firstLesson
     ? localePath(`/kursevi/${slug}/${firstLesson.slug}`, locale)
     : localePath(`/kursevi/${slug}`, locale);
@@ -175,12 +209,13 @@ export default async function TrainingPage({
   );
 
   const action =
-    course.comingSoon === true ? (
-      // Published and not started: the page says so and takes an address,
-      // rather than offering a button that opens nothing.
+    course.comingSoon === true || full ? (
+      // Published and not started, or with every place taken: the page says
+      // so and takes an address, rather than offering a button that opens
+      // nothing.
       <div className="flex flex-col gap-3">
         <Alert tone="info">
-          <p>{t('comingSoon')}</p>
+          <p>{full ? t('groupFull') : t('comingSoon')}</p>
         </Alert>
         <LeadForm
           kind="academy-interest"
@@ -266,7 +301,28 @@ export default async function TrainingPage({
                   </div>
                 ) : null}
                 <p className="text-ink-body mt-4 text-lg">{String(course.summary ?? '')}</p>
+                {edition ? (
+                  <p className="text-small text-ink-body mt-3">
+                    {t('editionLine', { date: formatDay(edition, locale) })}
+                  </p>
+                ) : checkedOn ? (
+                  <p className="text-small text-ink-body mt-3">
+                    {t('checkedOn', { date: formatDay(checkedOn, locale) })}
+                  </p>
+                ) : null}
               </div>
+
+              {diagnostic ? (
+                <div className="border-accent bg-accent-soft measure mt-6 rounded-[var(--radius-lg)] border p-5">
+                  <h2 className="font-heading text-lg">{t('diagnosticTitle')}</h2>
+                  <p className="text-ink-body mt-2">{t('diagnosticLead')}</p>
+                  <Button asChild size="sm" className="mt-4">
+                    <Link href={localePath(`/ispit/${slug}/pocetak`, locale)}>
+                      {t('checkBegin')}
+                    </Link>
+                  </Button>
+                </div>
+              ) : null}
 
               {/* On a phone the column on the right is at the bottom of a long
                 page, so the few facts somebody decides on come here, right
@@ -303,6 +359,9 @@ export default async function TrainingPage({
               {outcomes.length ? (
                 <section className="measure mt-10">
                   <h2 className="text-2xl">{t('outcomes')}</h2>
+                  {course.outcome ? (
+                    <p className="text-ink-body mt-3">{String(course.outcome)}</p>
+                  ) : null}
                   <ul className="mt-3 flex list-disc flex-col gap-2 ps-5">
                     {outcomes.map((text) => (
                       <li key={text}>{text}</li>
@@ -310,6 +369,24 @@ export default async function TrainingPage({
                   </ul>
                 </section>
               ) : null}
+
+              <Text title={t('notForWhom')} value={course.notForWhom} />
+              <Text title={t('needsBefore')} value={course.needs} />
+
+              <Text title={t('takeaway')} value={course.takeaway} />
+
+              {watched ? (
+                <section className="measure mt-10">
+                  <h2 className="text-2xl">{t('examWatched')}</h2>
+                  <p className="text-ink-body mt-3">
+                    {t('examWatchedLead', { days: settings?.retentionDays ?? 45 })}
+                  </p>
+                  <p className="text-ink-body mt-3">{arrangement}</p>
+                </section>
+              ) : null}
+
+              <Text title={t('accessTitle')} value={course.accessNote} />
+              <Text title={t('correctionsTitle')} value={course.correctionsNote} />
 
               {course.body ? (
                 <div className="mt-10">
@@ -424,6 +501,16 @@ export default async function TrainingPage({
         )}
       </div>
     </>
+  );
+}
+
+function Text({ title, value }: { title: string; value: unknown }) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  return (
+    <section className="measure mt-10">
+      <h2 className="text-2xl">{title}</h2>
+      <p className="text-ink-body mt-3 whitespace-pre-line">{value}</p>
+    </section>
   );
 }
 

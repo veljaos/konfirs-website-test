@@ -236,13 +236,15 @@ export function LessonBar({
             <Button asChild size="sm" className={cn('min-h-12', marked && 'animate-none')}>
               <Link
                 href={nextHref}
-                aria-label={labels.next}
                 onClick={(event) => {
                   event.preventDefault();
                   go(nextHref);
                 }}
               >
-                <span className="sm:hidden">{labels.nextShort}</span>
+                <span className="sm:hidden">
+                  {labels.nextShort}
+                  <span className="sr-only">: {labels.next}</span>
+                </span>
                 <span className="hidden sm:inline">{labels.next}</span>
                 <ArrowRight aria-hidden strokeWidth={1.5} />
               </Link>

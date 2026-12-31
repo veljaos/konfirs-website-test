@@ -85,6 +85,8 @@ export async function upsert<T extends Record<string, unknown>>(
     .create({
       collection: collection as never,
       data: data as never,
+      // A draft may have gaps in it, here as in the admin.
+      draft: data._status === 'draft',
       overrideAccess: true,
       context: { skipRevalidate: true, seed: true },
     })

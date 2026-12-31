@@ -41,6 +41,8 @@ export const CODE_ROUTES = [
   'odustanak',
   'mesto',
   'ispit',
+  // The three questions weeks after a training, opened from a message.
+  'ponavljanje',
   'provera',
   // The revocation list a badge points at, which has to be fetchable by
   // anybody's verifier.
@@ -79,6 +81,7 @@ const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
     'odustanak',
     'mesto',
     'ispit',
+    'ponavljanje',
     'provera',
     'status',
     'pretraga',
@@ -139,6 +142,7 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   odustanak: { index: true, children: false },
   mesto: { index: false, children: true },
   ispit: { index: false, children: true },
+  ponavljanje: { index: false, children: true },
   provera: { index: true, children: true },
   status: { index: false, children: true },
   nalog: { index: true, children: true },

@@ -35,6 +35,10 @@ export interface Verification {
   number: string;
   kind: 'potvrda' | 'sertifikat';
   holderName: string;
+  /** The day the edition is from, the day its rules were checked, what it taught. */
+  edition: string | null;
+  lawAsOf: string | null;
+  objectives: string[];
   trainingTitle: string;
   completedOn: string;
   issuedOn: string;
@@ -101,6 +105,11 @@ export async function verifyNumber(number: string): Promise<Verification | null>
     number: String(row.number),
     kind: row.kind === 'sertifikat' ? 'sertifikat' : 'potvrda',
     holderName: String(row.holderName ?? ''),
+    edition: typeof row.edition === 'string' ? calendarDay(row.edition) : null,
+    lawAsOf: typeof row.lawAsOf === 'string' ? calendarDay(row.lawAsOf) : null,
+    objectives: Array.isArray(row.topics)
+      ? (row.topics as { text?: string }[]).flatMap((one) => (one.text ? [one.text] : []))
+      : [],
     trainingTitle: String(
       row.courseTitle ?? (row.course as { title?: string } | null)?.title ?? '',
     ),

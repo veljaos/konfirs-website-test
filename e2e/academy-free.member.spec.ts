@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { haveAccount } from './sign-in';
-import { academy, api, findOne, finishEveryLesson, progressOf, FREE_SLUG } from './academy';
+import { FREE_QUESTIONS } from '../scripts/seed/academy-bank';
+import {
+  academy,
+  answerVisible,
+  api,
+  findOne,
+  finishEveryLesson,
+  progressOf,
+  FREE_SLUG,
+} from './academy';
 
 /**
  * The free path, end to end: catalogue, enrolment, lessons, the test, the
@@ -92,16 +101,10 @@ test('a free training: from the catalogue to a document in the signing queue', a
     .first()
     .click();
 
-  await page.getByRole('group').first().waitFor();
+  await page.getByRole('main').getByRole('group').first().waitFor();
 
-  await page.getByText('Kada je usluga izvršena ili roba predata').click();
-  for (const label of ['Gotovina', 'Potraživanja od kupaca', 'Zalihe']) {
-    await page.getByText(label, { exact: true }).click();
-  }
-  const numberField = page.locator('input[inputmode="decimal"], input[type="number"]').first();
-  if (await numberField.count()) await numberField.fill('150000');
-  const textFields = page.locator('input[type="text"]');
-  if (await textFields.count()) await textFields.last().fill('bilans stanja');
+  const onExam = FREE_QUESTIONS.filter((one) => one.use === 'exam');
+  expect(await answerVisible(page, onExam, 'right')).toBe(6);
 
   await page
     .getByRole('button', { name: /Pošaljite|Završite/ })
@@ -109,7 +112,7 @@ test('a free training: from the catalogue to a document in the signing queue', a
     .click();
 
   // Passed, and the training counts as finished.
-  await expect(page.getByText(/Prošli ste|Rezultat/).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Položeno').first()).toBeVisible({ timeout: 20_000 });
 
   await page.goto(academy('/nalog/obuke'));
   await expect(page.getByRole('heading', { name: 'Završene' })).toBeVisible();

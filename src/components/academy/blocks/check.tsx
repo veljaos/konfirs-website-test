@@ -2,133 +2,164 @@
 
 import * as React from 'react';
 import { Check, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/cn';
+import { answered, QuestionField } from '@/components/academy/question-field';
+import type { ShownQuestion } from '@/lib/academy/exam/attempt';
+import type { Feedback } from '@/lib/academy/exam/feedback';
 
-export interface CheckOption {
-  text: string;
-  correct: boolean;
-  feedback: string | null;
+/** Ask the server about one answer given in a lesson. */
+export async function askAbout<T>(body: Record<string, unknown>): Promise<T | null> {
+  try {
+    const response = await fetch('/api/akademija/vezba', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return response.ok ? ((await response.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What there is to say about an answer: the choices, then the reasoning. */
+export function FeedbackText({ feedback }: { feedback: Feedback }) {
+  const t = useTranslations('academy');
+  return (
+    <div className="flex flex-col gap-3">
+      {feedback.notes.length ? (
+        <ul className="flex flex-col gap-2">
+          {feedback.notes.map((note) => (
+            <li
+              key={note.text}
+              className={`rounded-[var(--radius-sm)] border p-3 ${
+                note.correct ? 'border-success bg-success-soft' : 'border-danger bg-danger-soft'
+              }`}
+            >
+              <span className="flex items-start gap-2 font-medium">
+                {note.correct ? (
+                  <Check aria-hidden className="text-success mt-1 size-4 shrink-0" />
+                ) : (
+                  <X aria-hidden className="text-danger mt-1 size-4 shrink-0" />
+                )}
+                <span>
+                  <span className="sr-only">
+                    {note.correct ? t('answerIsRight') : t('answerIsWrong')}:{' '}
+                  </span>
+                  {note.text}
+                </span>
+              </span>
+              {note.feedback ? (
+                <span className="text-small text-ink-body mt-1 block">{note.feedback}</span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : feedback.right && !feedback.correct ? (
+        <p>
+          <span className="font-medium">{t('testCorrectAnswer')}:</span> {feedback.right}
+        </p>
+      ) : null}
+      {feedback.explanation ? <p className="whitespace-pre-line">{feedback.explanation}</p> : null}
+    </div>
+  );
 }
 
 /**
  * A question inside a lesson, to think about.
  *
  * Nothing is graded and nothing is recorded: this is not the test. The
- * feedback appears the moment an answer is chosen, which is the whole point
- * of putting a question in the middle of a text rather than at the end.
+ * explanation comes from the server once an answer has been given, so the
+ * page holds no right answer for somebody to look up instead of thinking.
  *
  * The result is announced in a live region, so a reader using a screen reader
  * hears whether they were right without having to go looking for it.
  */
 export function LessonCheck({
-  prompt,
-  kind,
-  options,
-  labels,
+  lessonId,
+  blockId,
+  questionId = null,
+  question,
+  framed = true,
 }: {
-  prompt: string;
-  kind: 'single' | 'multiple';
-  options: CheckOption[];
-  labels: { check: string; right: string; wrong: string; again: string };
+  lessonId: string;
+  blockId: string;
+  questionId?: number | null;
+  question: ShownQuestion;
+  framed?: boolean;
 }) {
-  const [chosen, setChosen] = React.useState<Set<number>>(new Set());
-  const [checked, setChecked] = React.useState(false);
-  const name = React.useId();
+  const t = useTranslations('academy');
+  const [value, setValue] = React.useState<unknown>(undefined);
+  const [feedback, setFeedback] = React.useState<Feedback | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
 
-  const correct = new Set(options.flatMap((option, index) => (option.correct ? [index] : [])));
-  const right = chosen.size === correct.size && [...chosen].every((index) => correct.has(index));
-
-  const toggle = (index: number) => {
-    if (checked) return;
-    setChosen((previous) => {
-      if (kind === 'single') return new Set([index]);
-      const next = new Set(previous);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
+  const check = async () => {
+    setBusy(true);
+    setFailed(false);
+    const answer = await askAbout<Feedback>({
+      lesson: Number(lessonId),
+      block: blockId,
+      ...(questionId ? { question: questionId } : {}),
+      answer: value,
     });
+    setBusy(false);
+    if (answer) setFeedback(answer);
+    else setFailed(true);
   };
 
+  const free = question.type === 'free';
   return (
-    <div className="border-border bg-surface my-6 rounded-lg border p-5">
-      <fieldset className="min-w-0 border-0 p-0">
-        <legend className="font-medium">{prompt}</legend>
-        <div className="mt-3 flex flex-col gap-2">
-          {options.map((option, index) => {
-            const picked = chosen.has(index);
-            const show = checked && (picked || option.correct);
-            return (
-              <label
-                key={option.text}
-                className={cn(
-                  'flex cursor-pointer items-start gap-3 rounded-sm border p-3',
-                  !checked && picked && 'border-accent bg-accent-soft',
-                  !checked && !picked && 'border-border hover:bg-surface-sunken',
-                  checked && option.correct && 'border-success bg-success-soft',
-                  checked && picked && !option.correct && 'border-danger bg-danger-soft',
-                  checked && !show && 'border-border opacity-60',
-                )}
-              >
-                <input
-                  type={kind === 'single' ? 'radio' : 'checkbox'}
-                  name={name}
-                  checked={picked}
-                  onChange={() => toggle(index)}
-                  disabled={checked}
-                  className="accent-accent mt-1 size-4"
-                />
-                <span className="min-w-0">
-                  <span className="block">{option.text}</span>
-                  {checked && show && option.feedback ? (
-                    <span className="text-small text-ink-body mt-1 block">{option.feedback}</span>
-                  ) : null}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
+    <div className={framed ? 'border-border bg-surface my-6 rounded-lg border p-5' : undefined}>
+      <QuestionField
+        question={question}
+        value={value}
+        onChange={setValue}
+        disabled={feedback !== null}
+      />
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        {checked ? (
+        {feedback ? (
           <Button
             type="button"
             variant="secondary"
             size="sm"
             onClick={() => {
-              setChecked(false);
-              setChosen(new Set());
+              setFeedback(null);
+              setValue(undefined);
             }}
           >
-            {labels.again}
+            {t('checkAgain')}
           </Button>
         ) : (
           <Button
             type="button"
             size="sm"
-            disabled={chosen.size === 0}
-            onClick={() => setChecked(true)}
+            disabled={busy || !answered(question, value)}
+            onClick={() => void check()}
           >
-            {labels.check}
+            {free ? t('checkCompare') : t('checkCheck')}
           </Button>
         )}
-
-        <p role="status" aria-live="polite" className="text-small flex items-center gap-2">
-          {checked ? (
-            right ? (
-              <>
-                <Check aria-hidden className="text-success size-4" />
-                {labels.right}
-              </>
+      </div>
+      <div role="status" aria-live="polite" className="mt-3">
+        {failed ? <p>{t('checkFailed')}</p> : null}
+        {feedback ? (
+          <>
+            {free ? (
+              <p className="font-medium">{t('checkCompareTitle')}</p>
             ) : (
-              <>
-                <X aria-hidden className="text-danger size-4" />
-                {labels.wrong}
-              </>
-            )
-          ) : null}
-        </p>
+              <p className="mb-3 flex items-center gap-2 font-medium">
+                {feedback.correct ? (
+                  <Check aria-hidden className="text-success size-4" />
+                ) : (
+                  <X aria-hidden className="text-danger size-4" />
+                )}
+                {feedback.correct ? t('checkRight') : t('checkWrong')}
+              </p>
+            )}
+            <FeedbackText feedback={feedback} />
+          </>
+        ) : null}
       </div>
     </div>
   );

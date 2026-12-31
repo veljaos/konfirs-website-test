@@ -262,6 +262,23 @@ With no id it lists what is waiting. The job remembers how far it got: if it
 stops half way, run it again and it carries on rather than writing to the
 first half twice.
 
+## The Akademija's messages
+
+The questions on days 2, 7 and 30 and word of a correction go out every hour
+from eight in the morning. By hand, after the server was down:
+
+```bash
+pnpm academy:mail
+```
+
+On a test machine the clock can be moved, so a month need not be waited out:
+
+```bash
+ACADEMY_NOW=2027-03-03T10:00:00+01:00 pnpm academy:mail
+```
+
+An attempt nobody finished is closed by `pnpm exam:sweep` in the same way.
+
 ## Changing many texts at once
 
 ```bash

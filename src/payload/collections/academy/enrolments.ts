@@ -86,6 +86,38 @@ export const Enrolments: CollectionConfig = {
       relationTo: 'lessons',
       admin: { readOnly: true, description: 'Mesto na kome plejer nastavlja.' },
     },
+    {
+      name: 'contentAsOf',
+      label: 'Izdanje obuke',
+      type: 'date',
+      admin: {
+        description:
+          'Polaznik radi obuku onakvu kakva je bila ovog trenutka. Ispravke koje ste označili za sve ipak dobija.',
+      },
+    },
+    {
+      name: 'optionalLessons',
+      label: 'Lekcije koje ne mora da radi',
+      type: 'relationship',
+      relationTo: 'lessons',
+      hasMany: true,
+      admin: { description: 'Upisuje uvodna provera, za ciljeve koje polaznik već ume.' },
+    },
+    {
+      name: 'extraAttempts',
+      label: 'Dodatni pokušaji na ispitu',
+      type: 'number',
+      min: 0,
+      max: 20,
+      defaultValue: 0,
+      admin: { description: 'Preko broja koji piše na testu, samo za ovu osobu.' },
+    },
+    {
+      name: 'followUpsOff',
+      label: 'Ne želi pitanja posle obuke',
+      type: 'checkbox',
+      defaultValue: false,
+    },
     { name: 'notes', type: 'textarea', admin: { description: 'Ovo čita samo osoblje.' } },
     {
       name: 'actions',

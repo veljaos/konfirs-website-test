@@ -80,9 +80,20 @@ export const Certificates: CollectionConfig = {
       fields: [{ name: 'text', type: 'text', required: true }],
       admin: {
         components: { RowLabel: '@/payload/components/row-label#TextRow' },
-        description: 'Štampa se na sertifikatu.',
+        description:
+          'Šta obuka uči, na dan izdavanja. Stoji na strani za proveru i u digitalnoj znački.',
       },
     },
+    dayOnlyField({
+      name: 'lawAsOf',
+      label: 'Usklađeno sa propisima na dan',
+      admin: { description: 'Štampa se samo kod obuka kod kojih je to uključeno.' },
+    }),
+    dayOnlyField({
+      name: 'edition',
+      label: 'Izdanje obuke',
+      admin: { description: 'Iz kog dana je sadržaj koji je polaznik prošao.' },
+    }),
     dayOnlyField({
       name: 'issuedOn',
       required: true,
@@ -131,7 +142,7 @@ export const Certificates: CollectionConfig = {
     {
       name: 'versions',
       type: 'array',
-      labels: { singular: 'Language', plural: 'Languages' },
+      labels: { singular: 'Jezik', plural: 'Jezici' },
       admin: {
         readOnly: true,
         description:

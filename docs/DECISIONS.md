@@ -2832,3 +2832,67 @@ objave` and somebody who knows the law has to read it before it is published.
   That needs Resend to call the site back, which is set up with the domain.
 - `pnpm check:todo` makes one of everything in a real database, sees the row
   come, finishes it, sees it go, and counts the mail. CI runs it.
+
+### Akademija by the methodology (A)
+
+The method itself is `docs/AKADEMIJA-METHODOLOGY.md`. What was decided while
+building it:
+
+- **An attempt holds its own questions.** The whole question, its answers, the
+  order the choices were shown in and the pass mark are written on the attempt
+  when it starts, and nothing reads the test again. Attempts from before got
+  the questions of the version of the test that was live when they started;
+  where that cannot be known they say "Ne može da se utvrdi" and keep their
+  score as it was given. The migration prints how many of each.
+- **Old fields stay.** The sentences of `courses.outcomes` and the questions
+  written inside a test were copied into objectives and into the bank and not
+  deleted. A test that shared its training with another keeps its own list.
+- **One engine asks everything.** Before the training, after a part, in
+  practice, on the exam, on the trial run of a watched exam and weeks later:
+  one draw, one grading, one field on the screen. Only the exam is counted.
+- **Practice inside a lesson is not written down.** Neither an employer nor we
+  have a use for a list of what somebody got wrong while learning. The report
+  therefore measures progress from the first check to the exam.
+- **The page never has the right answer.** It comes from the server together
+  with the reply to an answer, for every kind of question.
+- **A learner keeps the edition they started.** A lesson changed later is read
+  as it was on that day. When saving, the editor says what a change is: for
+  new learners, a small correction for everybody, or a correction because the
+  law changed, which everybody gets and is told about by mail. What everybody
+  gets is the first version that carries the correction, not later ones.
+- **The gate is a hook, so nothing goes around it**: the form, the API, a
+  scheduled publication and the table import. A missing expert check stops
+  everybody, Veljko too. Everything else can be published by an administrator
+  who writes why, and the reason stays on the training.
+- **Trainings of ours are samples and are closed to visitors.** They are not
+  in the catalogue, the search, the sitemap or the checkout, and somebody who
+  knows the address gets a 404. `KONFIRS_SHOW_SAMPLES=true` opens them on a
+  test machine; `pnpm check:opening` stops the opening if it is set. The
+  example from section 14 is a draft that waits for an expert.
+- **A company sees two things**: whether somebody finished and the overall
+  result. A failed exam is shown as "not finished", because the method lists
+  nothing else. It is said on the invitation, before accepting, and next to
+  the number of seats.
+- **Questions on days 2, 7 and 30.** The link opens once and starts an hour in
+  that browser, with nothing on the page but three questions. "Ne šaljite mi
+  više" works from any message, at any time, because it has its own signature
+  and not the link's. Later than five days after its day, one is skipped.
+- **Reports count people and show medians.** Under twenty people a figure says
+  "mali uzorak" and is shown all the same: the first twenty are exactly for
+  whom a new training is put right.
+- **The date of the law on a certificate** is the day the training was last
+  checked, as that stood in the learner's own edition, and only on a training
+  marked "zavisi od propisa".
+- **No date the database does not have.** The home page says when the first
+  trainings start only if every published one starts later on a known day.
+- **A full group stops selling.** The page offered it until the seat was
+  refused, after the payment. Places paid for and not yet taken count.
+- **The waiting list is told when a training opens**, not when it is announced.
+- **Two older faults put right on the way**: "Nastavite" always opened the
+  first lesson, and an animation in a lesson never loaded.
+
+Not built, on purpose: the AI tutor (the brief), and these tools for groups,
+which nothing yet needs: a list of who has fallen behind in a group, a
+discussion inside a group, homework handed in as a file, and a summary for a
+company over several orders. A live seminar and a training for one company are
+settings of what is there: a group with a date, and seats bought together.

@@ -16,6 +16,8 @@ export interface AcademySettings {
   proctoringConsent: string | null;
   proctoringPrivacy: string | null;
   retentionDays: number | null;
+  /** What somebody does who cannot use a camera or share a screen. */
+  proctoringArrangement: string | null;
   signatureName: string;
   signatureTitle: string;
   numberPrefix: string;
@@ -56,6 +58,7 @@ export const academySettings = cache(
         typeof global?.retentionDays === 'number' && global.retentionDays > 0
           ? Math.min(global.retentionDays, LONGEST_RETENTION_DAYS)
           : null,
+      proctoringArrangement: visible(global?.proctoringArrangement),
       signatureName: visible(global?.signatureName) ?? 'Veljko Stanojević',
       signatureTitle: visible(global?.signatureTitle) ?? 'ovlašćeni računovođa',
       numberPrefix: visible(global?.numberPrefix) ?? 'KA',

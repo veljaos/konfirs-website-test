@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { SampleQuestion } from '../scripts/seed/academy-bank';
 import { url } from './pages';
 
 /**
@@ -162,4 +163,69 @@ export async function post(
     },
     { url: path, body: JSON.stringify(data) },
   );
+}
+
+/** A question as the bank has it, which is all that is needed to answer it. */
+export type Known = Pick<
+  SampleQuestion,
+  'type' | 'prompt' | 'options' | 'answerNumber' | 'accepted' | 'items' | 'pairs'
+>;
+
+/**
+ * Answer whatever is on the screen from the bank, right or wrong.
+ *
+ * Questions are drawn and shuffled for every attempt, so each is found by its
+ * own words and answered through the controls a person uses.
+ */
+export async function answerVisible(
+  page: Page,
+  bank: readonly Known[],
+  how: 'right' | 'wrong',
+): Promise<number> {
+  let answered = 0;
+  for (const question of bank) {
+    if (question.type === 'number' || question.type === 'text') {
+      const field = page.getByLabel(question.prompt, { exact: true });
+      if (!(await field.count())) continue;
+      const right =
+        question.type === 'number'
+          ? Number(question.answerNumber).toLocaleString('sr-Latn-RS')
+          : (question.accepted?.[0]?.text ?? '');
+      await field.fill(how === 'right' ? right : question.type === 'number' ? '1' : 'ne znam');
+      answered += 1;
+      continue;
+    }
+
+    const group = page.getByRole('group', { name: question.prompt, exact: true });
+    if (!(await group.count())) continue;
+    answered += 1;
+    if (question.type === 'single' || question.type === 'multiple') {
+      const options = question.options ?? [];
+      const wanted =
+        how === 'right'
+          ? options.filter((one) => one.correct)
+          : options.filter((one) => !one.correct).slice(0, 1);
+      for (const option of wanted) {
+        await group.locator('label').filter({ hasText: option.text }).first().click();
+      }
+    } else if (question.type === 'order') {
+      const steps = (question.items ?? []).map((one) => one.text);
+      const target = how === 'right' ? steps : [...steps].reverse();
+      for (const [at, text] of target.entries()) {
+        for (let guard = 0; guard < steps.length; guard += 1) {
+          const lines = await group.locator('li').allInnerTexts();
+          const now = lines.findIndex((line) => line.includes(text));
+          if (now === at) break;
+          await group.locator('li').nth(now).getByRole('button').first().click();
+        }
+      }
+    } else {
+      const sides = [...new Set((question.pairs ?? []).map((one) => one.right))];
+      for (const { left, right } of question.pairs ?? []) {
+        const label = how === 'right' ? right : (sides.find((one) => one !== right) ?? right);
+        await group.getByLabel(left, { exact: true }).selectOption({ label });
+      }
+    }
+  }
+  return answered;
 }

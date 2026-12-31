@@ -72,6 +72,8 @@ async function writeToLog(email: OutgoingEmail, sent: boolean): Promise<void> {
     subject: email.subject,
     tag: email.tag ?? null,
     attachments: (email.attachments ?? []).map((one) => one.filename),
+    // A link from a message is part of a journey, and there is no inbox here.
+    links: [...email.text.matchAll(/https?:\/\/\S+/g)].map((one) => one[0]),
     sent,
   });
   const { appendFile } = await import('node:fs/promises');

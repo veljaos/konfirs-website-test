@@ -62,6 +62,7 @@ export default async function SeatPage({
             <>
               <p className="mt-4 text-lg font-medium">{String(course.title ?? '')}</p>
               <p className="text-ink-body mt-2">{String(course.summary ?? '')}</p>
+              <p className="text-ink-body mt-4">{t('seatPrivacy')}</p>
               <div className="mt-8">
                 <AcceptSeatForm
                   token={token}

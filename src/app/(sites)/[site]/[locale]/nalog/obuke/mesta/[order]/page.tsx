@@ -8,6 +8,7 @@ import { PageHeading } from '@/components/content/page-heading';
 import { InviteSeatForm, RevokeSeatForm } from '@/components/academy/seat-forms';
 import { currentViewer } from '@/lib/auth/viewer';
 import { seatsOfOrder, onePerPlace, boughtTitle } from '@/lib/academy/data';
+import { resultsOfOrder } from '@/lib/academy/seat-results';
 import { countSeats, hasFreeSeat } from '@/lib/academy/seats';
 import { formatDate } from '@/lib/i18n/format';
 import { localePath } from '@/lib/i18n/paths';
@@ -18,12 +19,12 @@ import { accountContext } from '../../../_lib';
 export const dynamic = 'force-dynamic';
 
 /**
- * The seat manager: who has been offered a place, who took it, how far they
- * got.
+ * The seat manager: who has been offered a place, who took it, who finished.
  *
- * Only the buyer sees it, and only once the order is paid. The progress of
- * each learner is shown because the company paid for it; nothing else about
- * them is, because nothing else is the company's business.
+ * Only the buyer sees it, and only once the order is paid. A company learns
+ * two things about a learner: whether they finished, and with what overall
+ * result. How far they got, what they answered and how often they tried is
+ * the learner's own business, and they are told so before they start.
  */
 export default async function SeatManagerPage({
   params,
@@ -66,27 +67,7 @@ export default async function SeatManagerPage({
   const count = countSeats(seats.map((row) => ({ status: row.status as never })));
   const free = hasFreeSeat(seats.map((row) => ({ status: row.status as never })));
 
-  // The progress of each learner who took a seat, counted from their own
-  // enrolment rather than from the seat row.
-  const enrolments = await payload.find({
-    collection: 'enrolments',
-    where: { order: { equals: orderId } },
-    limit: 500,
-    depth: 0,
-    overrideAccess: true,
-  });
-  // Trainings bought together count as one: the average of what was done.
-  const done = new Map<string, number[]>();
-  for (const row of enrolments.docs as unknown as Record<string, unknown>[]) {
-    const who = String(refId(row.user));
-    done.set(who, [...(done.get(who) ?? []), Number(row.progress ?? 0)]);
-  }
-  const progressByUser = new Map(
-    [...done].map(([who, each]) => [
-      who,
-      Math.round(each.reduce((sum, one) => sum + one, 0) / each.length),
-    ]),
-  );
+  const results = await resultsOfOrder(payload, orderId);
 
   return (
     <div className="section">
@@ -110,6 +91,7 @@ export default async function SeatManagerPage({
             </p>
           ) : null}
           <p className="text-ink-body mt-4">{t('seatManagerLead')}</p>
+          <p className="text-small text-ink-body mt-2">{t('seatPrivacyBuyer')}</p>
 
           {/* Four numbers, read at a glance, instead of one line of four
               counts separated by dots. */}
@@ -148,7 +130,7 @@ export default async function SeatManagerPage({
                 string,
                 unknown
               > | null;
-              const percent = learner ? (progressByUser.get(String(learner.id)) ?? 0) : null;
+              const result = learner ? (results.get(Number(learner.id)) ?? null) : null;
               const status = String(seat.status ?? 'free');
               const when = seat.acceptedAt ?? seat.invitedAt;
               return (
@@ -179,9 +161,13 @@ export default async function SeatManagerPage({
                     ) : null}
                   </div>
                   <div className="flex items-center gap-3">
-                    {percent !== null ? (
+                    {result ? (
                       <span className="text-small text-ink-body tabular-nums">
-                        {t('progress')} {percent}%
+                        {result.finished
+                          ? result.score === null
+                            ? t('seatFinished')
+                            : t('seatFinishedWith', { percent: result.score })
+                          : t('seatNotFinished')}
                       </span>
                     ) : null}
                     {status === 'invited' ? <RevokeSeatForm seatId={Number(seat.id)} /> : null}

@@ -6,6 +6,8 @@ import { mayReview, reviewableAttempts } from '@/lib/academy/proctor/access';
 import { relationId } from '@/lib/payload/ids';
 import { PROCTOR_LABELS } from '@/lib/academy/model';
 import Link from 'next/link';
+import { askedOf, answersOf, givenOf } from '@/lib/academy/exam/attempt';
+import { ReadingForm, type ToRead } from './reading-form';
 import { ReviewActions } from './review-actions';
 import { ISHOD, trenutak } from './format';
 
@@ -29,6 +31,10 @@ interface Row {
   passed?: boolean | null;
   startedAt?: string | null;
   submittedAt?: string | null;
+  waitsForReading?: boolean | null;
+  asked?: unknown;
+  answers?: unknown;
+  given?: unknown;
   user?: unknown;
   test?: unknown;
   events?:
@@ -171,8 +177,8 @@ export default async function Review({
     <div style={{ paddingBottom: '4rem' }}>
       <h1 style={{ marginBottom: '0.25rem' }}>Nadzirani ispiti na pregledu</h1>
       <p style={{ opacity: 0.7, marginTop: 0 }}>
-        Pokušaj je ovde zato što je nešto zabeleženo dok je ispit trajao. Softver nije nikoga
-        oborio: rezultat stoji dok Vi ne odlučite.
+        Pokušaj je ovde zato što je nešto zabeleženo dok je ispit trajao, ili zato što ima odgovor
+        koji treba da pročitate. Softver nije nikoga oborio: rezultat stoji dok Vi ne odlučite.
       </p>
 
       <Queue rows={queue.docs as unknown as Row[]} empty="Ništa ne čeka pregled." />
@@ -218,7 +224,10 @@ function Queue({ rows, empty, decided }: { rows: Row[]; empty: string; decided?:
             <td style={{ padding: '0.5rem 0' }}>{name(row.user, `#${row.id}`)}</td>
             <td style={{ padding: '0.5rem 0' }}>{name(row.test, 'test')}</td>
             <td style={{ padding: '0.5rem 0' }}>{row.score ?? 0}%</td>
-            <td style={{ padding: '0.5rem 0' }}>{(row.events ?? []).length}</td>
+            <td style={{ padding: '0.5rem 0' }}>
+              {(row.events ?? []).length}
+              {row.waitsForReading ? ', čeka čitanje' : ''}
+            </td>
             <td style={{ padding: '0.5rem 0' }}>{trenutak(row.submittedAt)}</td>
             {decided ? (
               <td style={{ padding: '0.5rem 0' }}>{ISHOD[String(row.status)] ?? row.status}</td>
@@ -260,6 +269,22 @@ function Attempt({
   };
 
   const events = (attempt.events ?? []).filter((event) => event.flag);
+  const answers = answersOf(attempt);
+  const given = givenOf(attempt);
+  const free = askedOf(attempt).flatMap((question, position): ToRead[] => {
+    const answer = answers[String(position)];
+    if (question.type !== 'free' || typeof answer !== 'string' || !answer.trim()) return [];
+    return [
+      {
+        position,
+        prompt: question.prompt,
+        answer,
+        explanation: question.explanation ?? null,
+        points: question.points,
+        given: given[String(position)] ?? null,
+      },
+    ];
+  });
 
   return (
     <div style={{ paddingBottom: '4rem' }}>
@@ -290,6 +315,14 @@ function Attempt({
           />
           <figcaption style={{ opacity: 0.7 }}>Napravljena pre početka ispita.</figcaption>
         </figure>
+      ) : null}
+
+      {free.length ? (
+        <ReadingForm
+          attemptId={attempt.id}
+          rows={free}
+          open={attempt.status === 'review' && attempt.waitsForReading === true}
+        />
       ) : null}
 
       <h2 style={{ marginTop: '2rem', marginBottom: '0.75rem' }}>Šta je zabeleženo</h2>
@@ -362,7 +395,9 @@ function Attempt({
         </details>
       ) : null}
 
-      {attempt.status === 'review' || (attempt.status === 'submitted' && clips.length) ? (
+      {attempt.status === 'review' && attempt.waitsForReading ? null : attempt.status ===
+          'review' ||
+        (attempt.status === 'submitted' && clips.length) ? (
         <ReviewActions attemptId={attempt.id} suspected={attempt.status === 'review'} />
       ) : (
         <p style={{ marginTop: '1.5rem' }}>

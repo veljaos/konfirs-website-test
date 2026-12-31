@@ -5,7 +5,9 @@ import { Alert } from '@/components/ui/alert';
 import { applyScript } from '@/lib/i18n/script';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
-import { listTrainings } from '@/lib/academy/data';
+import { firstStart, listTrainings } from '@/lib/academy/data';
+import { formatDay } from '@/lib/i18n/format';
+import { today } from '@/lib/time/day';
 import type { SiteKey } from '@/lib/site';
 import { requestContext } from '@/lib/request-context';
 import { TrainingCards } from './training-cards';
@@ -41,9 +43,29 @@ export async function TrainingGrid({
     count,
   );
 
-  if (!trainings.length) return <Alert tone="info" title={t('empty')} />;
+  if (!trainings.length) {
+    return kind || pricing || startingSoon ? (
+      <Alert tone="info" title={t('empty')} />
+    ) : (
+      <Alert tone="info" title={t('firstTrainingsSoon')}>
+        <p>{t('waitlistNext')}</p>
+      </Alert>
+    );
+  }
 
-  return <TrainingCards trainings={trainings} locale={locale} />;
+  // The day is the one written on a training. A sentence that promises one
+  // of its own is a promise nobody keeps up to date.
+  const first = firstStart(rows, today());
+  return (
+    <>
+      {first ? (
+        <p className="text-ink-body mb-6">
+          {t('firstTrainings', { date: formatDay(first, locale) })}
+        </p>
+      ) : null}
+      <TrainingCards trainings={trainings} locale={locale} />
+    </>
+  );
 }
 
 /** "Pogledajte sve obuke", with the arrow every other list link has. */

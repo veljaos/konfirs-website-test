@@ -3,6 +3,7 @@ import { Check, Lock } from 'lucide-react';
 import { localePath } from '@/lib/i18n/paths';
 import type { Locale } from '@/lib/i18n/locales';
 import type { Programme } from '@/lib/academy/data';
+import { optionalOf } from '@/lib/academy/edition';
 import { unlocked } from '@/lib/academy/completion';
 import { cn } from '@/lib/cn';
 
@@ -31,9 +32,10 @@ export function PlayerSidebar({
   sequential: boolean;
   doneIds: ReadonlySet<string>;
   percent: number;
-  labels: { progress: string; done: string; locked: string; programme: string };
+  labels: { progress: string; done: string; locked: string; programme: string; optional: string };
 }) {
   const ids = programme.lessons.map((lesson) => lesson.id);
+  const optionalIds = optionalOf(programme);
 
   return (
     <nav aria-label={labels.programme} className="flex flex-col gap-4">
@@ -64,7 +66,9 @@ export function PlayerSidebar({
               {module.lessons.map((lesson) => {
                 const index = ids.indexOf(lesson.id);
                 const open =
-                  lesson.preview || unlocked({ sequential, index, doneIds, lessonIds: ids });
+                  lesson.preview ||
+                  lesson.optional ||
+                  unlocked({ sequential, index, doneIds, lessonIds: ids, optionalIds });
                 const done = doneIds.has(lesson.id);
                 const current = lesson.id === currentLessonId;
 
@@ -102,7 +106,12 @@ export function PlayerSidebar({
                           className="border-border-control size-4 shrink-0 rounded-full border"
                         />
                       )}
-                      <span className="min-w-0">{lesson.title}</span>
+                      <span className="min-w-0">
+                        {lesson.title}
+                        {lesson.optional ? (
+                          <span className="text-ink-muted block text-xs">{labels.optional}</span>
+                        ) : null}
+                      </span>
                     </Link>
                   </li>
                 );

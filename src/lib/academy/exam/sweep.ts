@@ -1,7 +1,5 @@
 import type { BasePayload } from 'payload';
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
-import { relationId } from '@/lib/payload/ids';
-import { GRACE_SECONDS, submitAttempt, testOf, type AttemptRow } from './attempt';
+import { GRACE_SECONDS, submitAttempt, type AttemptRow } from './attempt';
 
 /**
  * Closing the attempts nobody came back to.
@@ -36,18 +34,7 @@ export async function closeAbandonedAttempts(
   let failed = 0;
 
   for (const row of found.docs as unknown as AttemptRow[]) {
-    const testId = relationId((row as { test?: unknown }).test);
-    // The questions are read in the default language: what is being graded
-    // is which option was chosen, which is the same in every language.
-    const test = testId === null ? null : await testOf({ testId, locale: DEFAULT_LOCALE });
-    if (!test) {
-      failed += 1;
-      payload.logger.error({ msg: 'An abandoned attempt has no test', attempt: row.id });
-      continue;
-    }
-
     const outcome = await submitAttempt({
-      test,
       attemptId: row.id,
       answers: {},
       now,

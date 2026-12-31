@@ -1,6 +1,7 @@
 import type { CollectionBeforeValidateHook } from 'payload';
 import { isCodeRendered } from '@/lib/routes';
 import { isSiteKey } from '@/lib/site';
+import { refused } from './refuse';
 
 /**
  * Refuses a slug at an address the application already answers at.
@@ -26,7 +27,7 @@ export const reservedSlug: CollectionBeforeValidateHook = ({ data, originalDoc }
   if (!isSiteKey(site)) return data;
 
   if (isCodeRendered(site, slug)) {
-    throw new Error(
+    throw refused(
       `"${slug}" is an address this site builds itself, so a page saved there would never be seen. Choose another slug.`,
     );
   }

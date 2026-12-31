@@ -103,6 +103,9 @@ async function makeBadge(
     courseDescription: hours
       ? `Obuka Konfirs Akademije u trajanju od ${String(hours)} časa.`
       : 'Obuka Konfirs Akademije.',
+    objectives: Array.isArray(row.topics)
+      ? (row.topics as { text?: string }[]).flatMap((one) => (one.text ? [one.text] : []))
+      : [],
     completedOn: calendarDay(String(row.issuedOn ?? new Date().toISOString())),
     statusIndex,
     badgeImage: badgeImageFor(course, origin),

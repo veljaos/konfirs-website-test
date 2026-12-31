@@ -1,22 +1,32 @@
 import { payloadClient } from '@/lib/payload/client';
-import { refId, relationId } from '@/lib/payload/ids';
+import { relationId } from '@/lib/payload/ids';
 import { track } from '@/lib/events/track';
 import type { SiteKey } from '@/lib/site';
 import type { Locale } from '@/lib/i18n/locales';
 import { recount } from '../enrol';
-import { drawAttempt, seedFrom, type DrawnQuestion, type PoolQuestion } from './draw';
-import { grade, type Answers, type Grade } from './grade';
+import { DEFAULT_PASS_MARK, type AttemptUse } from '../model';
+import { drawAttempt, rightSides, seedFrom, type AskedQuestion, type PoolQuestion } from './draw';
+import { feedbackOn } from './feedback';
+import { grade, type Answers, type Grade, type ObjectiveResult } from './grade';
+import { fromBank } from './pool';
 
 /**
  * The life of one attempt, all of it on the server.
  *
- * Three things are decided here and nowhere else, because the browser is not
+ * One engine serves all five uses: the final test, the diagnostic, the check
+ * after a module, the practice run before a watched test and the three
+ * questions weeks later. They differ in where the questions come from and in
+ * what follows from the result, and in nothing else.
+ *
+ * Four things are decided here and nowhere else, because the browser is not
  * a trustworthy place to decide them:
  *
- *  - which questions a learner gets, written on the attempt when it starts;
+ *  - which questions a learner gets, written on the attempt when it starts,
+ *    whole: what was asked, what was right, and the pass mark of that day;
  *  - when the attempt is due, written at the same moment from the server
  *    clock, so a changed system clock on the learner's computer buys nothing;
- *  - what the attempt scored.
+ *  - what the attempt scored;
+ *  - what a later edit of the test changes about it, which is nothing.
  *
  * The browser is sent prompts and options and nothing else. The correct
  * flags, the accepted answers and the tolerances never cross the wire, not
@@ -37,7 +47,7 @@ export interface TestRow {
   drawCount?: number | null;
   showAnswers?: boolean | null;
   oneAtATime?: boolean | null;
-  questions?: PoolQuestion[] | null;
+  bank?: unknown;
   course?: unknown;
 }
 
@@ -47,19 +57,35 @@ export interface ShownQuestion {
   type: PoolQuestion['type'];
   prompt: string;
   points: number;
+  /** The answers, the steps, or the sides to pick from, as shuffled. */
   options: string[];
+  /** What is matched or sorted, in the order it stands on the screen. */
+  items: string[];
+  situation: string | null;
+  document: { id: number; title: string } | null;
 }
 
 export interface AttemptRow {
   id: string | number;
   status: string;
+  use?: string | null;
   startedAt?: string | null;
   dueAt?: string | null;
   submittedAt?: string | null;
-  drawn?: unknown;
+  asked?: unknown;
   answers?: unknown;
+  given?: unknown;
   score?: number | null;
   passed?: boolean | null;
+  passMark?: number | null;
+  byObjective?: unknown;
+  waitsForReading?: boolean | null;
+  user?: unknown;
+  test?: unknown;
+  course?: unknown;
+  enrolment?: unknown;
+  module?: unknown;
+  events?: { flag?: string }[] | null;
 }
 
 export type StartOutcome =
@@ -70,72 +96,77 @@ export type SubmitOutcome =
   | { ok: true; grade: Grade; status: 'submitted' | 'review'; passed: boolean }
   | { ok: false; reason: 'not-found' | 'already-submitted' | 'too-late' };
 
+/** Level 1 and 2 may only start once consent and the checks are recorded. */
+export interface ProctoringStart {
+  consentText: string;
+  userAgent?: string | null;
+  screens?: number | null;
+  displaySurface?: string | null;
+  sebVerified?: boolean;
+}
+
 function proctoringLevel(test: TestRow): 0 | 1 | 2 {
   const level = Number(test.proctoring ?? 0);
   return level === 1 || level === 2 ? level : 0;
 }
 
-/** The pool, as the grader wants it, from the row Payload returned. */
-export function poolOf(test: TestRow): PoolQuestion[] {
-  return (test.questions ?? []).map((question) => ({
-    type: question.type,
-    prompt: String(question.prompt ?? ''),
-    points: Number(question.points ?? 0),
-    options: question.options ?? null,
-    answerNumber: question.answerNumber ?? null,
-    tolerance: question.tolerance ?? null,
-    accepted: question.accepted ?? null,
-    explanation: question.explanation ?? null,
-  }));
+/** The questions of an attempt, read back off it. */
+export function askedOf(attempt: Pick<AttemptRow, 'asked'>): AskedQuestion[] {
+  return Array.isArray(attempt.asked)
+    ? (attempt.asked as AskedQuestion[]).filter(
+        (one) => one && typeof one === 'object' && Array.isArray(one.shown),
+      )
+    : [];
 }
 
-/** The drawn list, read back off an attempt and checked on the way. */
-export function drawnOf(attempt: AttemptRow): DrawnQuestion[] {
-  const raw = attempt.drawn;
-  if (!Array.isArray(raw)) return [];
-  return raw.flatMap((row) => {
-    if (!row || typeof row !== 'object') return [];
-    const index = Number((row as { index?: unknown }).index);
-    const options = (row as { options?: unknown }).options;
-    if (!Number.isInteger(index) || index < 0) return [];
-    return [
-      {
-        index,
-        options: Array.isArray(options) ? options.map((value) => Number(value)) : [],
-      },
-    ];
-  });
-}
-
-export function answersOf(attempt: AttemptRow): Answers {
+export function answersOf(attempt: Pick<AttemptRow, 'answers'>): Answers {
   const raw = attempt.answers;
   return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Answers) : {};
+}
+
+export function givenOf(attempt: Pick<AttemptRow, 'given'>): Record<string, number> {
+  const raw = attempt.given;
+  return raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? (raw as Record<string, number>)
+    : {};
+}
+
+export function objectivesOf(attempt: Pick<AttemptRow, 'byObjective'>): ObjectiveResult[] {
+  return Array.isArray(attempt.byObjective) ? (attempt.byObjective as ObjectiveResult[]) : [];
+}
+
+export const passMarkOf = (attempt: Pick<AttemptRow, 'passMark'>): number =>
+  typeof attempt.passMark === 'number' ? attempt.passMark : DEFAULT_PASS_MARK;
+
+/** One question without its answer. */
+export function shown(question: AskedQuestion, position: number): ShownQuestion {
+  const written =
+    question.type === 'order'
+      ? (question.items ?? []).map((one) => one.text)
+      : question.type === 'match' || question.type === 'classify'
+        ? rightSides(question)
+        : (question.options ?? []).map((one) => one.text);
+  return {
+    position,
+    type: question.type,
+    prompt: question.prompt,
+    points: Math.max(0, question.points || 0),
+    options: question.shown.flatMap((at) => (written[at] === undefined ? [] : [written[at]])),
+    items:
+      question.type === 'match' || question.type === 'classify'
+        ? (question.pairs ?? []).map((pair) => pair.left)
+        : [],
+    situation: question.situation ?? null,
+    document: question.document ?? null,
+  };
 }
 
 /**
  * What the browser gets: the questions in the drawn order, the options in the
  * shuffled order, and no answers.
  */
-export function shownQuestions(test: TestRow, attempt: AttemptRow): ShownQuestion[] {
-  const pool = poolOf(test);
-  return drawnOf(attempt).flatMap((drawn, position) => {
-    const question = pool[drawn.index];
-    if (!question) return [];
-    const options = question.options ?? [];
-    return [
-      {
-        position,
-        type: question.type,
-        prompt: question.prompt,
-        points: Math.max(0, question.points || 0),
-        options: drawn.options.flatMap((poolPosition) => {
-          const option = options[poolPosition];
-          return option ? [String(option.text ?? '')] : [];
-        }),
-      },
-    ];
-  });
-}
+export const shownQuestions = (attempt: Pick<AttemptRow, 'asked'>): ShownQuestion[] =>
+  askedOf(attempt).map(shown);
 
 /** Seconds left, from the server clock. A test with no limit returns null. */
 export function secondsLeft(attempt: AttemptRow, now: number): number | null {
@@ -151,85 +182,49 @@ export function overdue(attempt: AttemptRow, now: number): boolean {
   return Number.isFinite(due) && now > due + GRACE_SECONDS * 1000;
 }
 
-/**
- * Start an attempt, or hand back the one already running.
- *
- * Resuming matters more than it sounds: a learner whose browser crashed
- * halfway through a timed test must come back to the same questions and the
- * same deadline, not to a fresh hour.
- */
-export async function startAttempt(options: {
-  test: TestRow;
+/** Everything a new attempt is made of, whatever it is for. */
+interface NewAttempt {
+  use: AttemptUse;
   userId: number;
+  courseId: number | null;
   enrolmentId: number | null;
+  testId?: number | null;
+  moduleId?: number | null;
+  pool: readonly PoolQuestion[];
+  count?: number | null;
+  seed: number;
+  passMark: number;
+  minutes?: number | null;
+  level?: 0 | 1 | 2;
+  proctoring?: ProctoringStart | null;
   now: number;
   site: SiteKey;
-  /** Level 1 and 2 may only start once consent and the checks are recorded. */
-  proctoring?: {
-    consentText: string;
-    userAgent?: string | null;
-    screens?: number | null;
-    displaySurface?: string | null;
-    sebVerified?: boolean;
-  } | null;
-}): Promise<StartOutcome> {
+}
+
+/** Draw the questions and write the attempt, with everything it will need. */
+export async function openAttempt(options: NewAttempt): Promise<AttemptRow> {
   const payload = await payloadClient();
-  const pool = poolOf(options.test);
-  if (!pool.length) return { ok: false, reason: 'empty-test' };
-
-  const level = proctoringLevel(options.test);
-  if (level > 0 && !options.proctoring) return { ok: false, reason: 'needs-proctoring' };
-
-  const existing = await payload.find({
-    collection: 'testAttempts',
-    where: {
-      and: [{ user: { equals: options.userId } }, { test: { equals: options.test.id } }],
-    },
-    sort: '-createdAt',
-    limit: 100,
-    depth: 0,
-    overrideAccess: true,
-  });
-
-  const rows = existing.docs as unknown as AttemptRow[];
-  const running = rows.find((row) => row.status === 'started');
-  if (running) {
-    // A started attempt whose time is up is not a running attempt: it is an
-    // attempt waiting to be graded on what it has.
-    if (overdue(running, options.now)) {
-      await submitAttempt({
-        test: options.test,
-        attemptId: running.id,
-        answers: answersOf(running),
-        now: options.now,
-        site: options.site,
-        late: true,
-      });
-    } else {
-      return { ok: true, attempt: running, resumed: true };
-    }
-  }
-
-  const spent = rows.filter((row) => row.status !== 'started').length;
-  const allowed = Math.max(1, Number(options.test.attemptsAllowed ?? 1));
-  if (spent >= allowed) return { ok: false, reason: 'attempts-spent' };
-
-  const minutes = Number(options.test.timeLimitMinutes ?? 0);
-  // The seed is the test, the learner and the attempt number, so the draw is
-  // reproducible from the row alone and two attempts differ.
-  const seed = seedFrom(`${options.test.id}:${options.userId}:${spent}`);
-  const drawn = drawAttempt({ pool, count: options.test.drawCount, seed });
-
+  const minutes = Number(options.minutes ?? 0);
+  const level = options.level ?? 0;
   const created = (await payload.create({
     collection: 'testAttempts',
     data: {
+      use: options.use,
       user: options.userId,
-      test: options.test.id,
+      ...(options.testId ? { test: options.testId } : {}),
+      ...(options.courseId ? { course: options.courseId } : {}),
+      ...(options.moduleId ? { module: options.moduleId } : {}),
       ...(options.enrolmentId ? { enrolment: options.enrolmentId } : {}),
       status: 'started',
       startedAt: new Date(options.now).toISOString(),
       ...(minutes > 0 ? { dueAt: new Date(options.now + minutes * 60_000).toISOString() } : {}),
-      drawn,
+      asked: drawAttempt({
+        pool: options.pool,
+        count: options.count,
+        seed: options.seed,
+      }) as never,
+      askedFrom: 'start',
+      passMark: options.passMark,
       answers: {},
       proctoring: {
         level: String(level) as '0' | '1' | '2',
@@ -251,10 +246,107 @@ export async function startAttempt(options: {
   await track({
     kind: 'test_started',
     site: options.site,
-    meta: { test: String(options.test.id), level },
+    meta: { use: options.use, test: String(options.testId ?? ''), level },
   });
+  return created;
+}
 
-  return { ok: true, attempt: created, resumed: false };
+/** The exam questions of a test: the ones it names, or all of its training. */
+export async function examPool(
+  test: TestRow,
+  courseId: number | null,
+  locale: Locale,
+): Promise<PoolQuestion[]> {
+  const ids = (Array.isArray(test.bank) ? test.bank : [])
+    .map(relationId)
+    .filter((id): id is number => id !== null);
+  const course = courseId ?? relationId(test.course);
+  if (!ids.length && course === null) return [];
+  return fromBank(await payloadClient(), {
+    use: 'exam',
+    locale,
+    withFree: true,
+    ...(ids.length ? { ids } : { course }),
+  });
+}
+
+/**
+ * Start the exam, or hand back the attempt already running.
+ *
+ * Resuming matters more than it sounds: a learner whose browser crashed
+ * halfway through a timed test must come back to the same questions and the
+ * same deadline, not to a fresh hour.
+ */
+export async function startAttempt(options: {
+  test: TestRow;
+  userId: number;
+  courseId: number | null;
+  enrolmentId: number | null;
+  /** Attempts given by hand, over what the test allows. */
+  extraAttempts?: number;
+  locale: Locale;
+  now: number;
+  site: SiteKey;
+  proctoring?: ProctoringStart | null;
+}): Promise<StartOutcome> {
+  const level = proctoringLevel(options.test);
+  if (level > 0 && !options.proctoring) return { ok: false, reason: 'needs-proctoring' };
+
+  const rows = await attemptsOf({ testId: options.test.id, userId: options.userId });
+  const running = rows.find((row) => row.status === 'started');
+  if (running) {
+    // A started attempt whose time is up is not a running attempt: it is an
+    // attempt waiting to be graded on what it has.
+    if (!overdue(running, options.now)) return { ok: true, attempt: running, resumed: true };
+    await submitAttempt({
+      attemptId: running.id,
+      answers: answersOf(running),
+      now: options.now,
+      site: options.site,
+      late: true,
+    });
+  }
+
+  const spent = running ? rows.length : rows.filter((row) => row.status !== 'started').length;
+  if (spent >= allowedAttempts(options.test, options.extraAttempts)) {
+    return { ok: false, reason: 'attempts-spent' };
+  }
+
+  const pool = await examPool(options.test, options.courseId, options.locale);
+  if (!pool.length) return { ok: false, reason: 'empty-test' };
+
+  const attempt = await openAttempt({
+    use: 'exam',
+    userId: options.userId,
+    courseId: options.courseId,
+    enrolmentId: options.enrolmentId,
+    testId: options.test.id,
+    pool,
+    count: options.test.drawCount,
+    // The seed is the test, the learner and the attempt number, so two
+    // attempts differ and a double click cannot fish for easier questions.
+    seed: seedFrom(`${String(options.test.id)}:${String(options.userId)}:${String(spent)}`),
+    passMark: Number(options.test.passMark ?? DEFAULT_PASS_MARK),
+    minutes: options.test.timeLimitMinutes,
+    level,
+    proctoring: options.proctoring,
+    now: options.now,
+    site: options.site,
+  });
+  return { ok: true, attempt, resumed: false };
+}
+
+/** How many times one person may sit it. */
+export const allowedAttempts = (
+  test: Pick<TestRow, 'attemptsAllowed'>,
+  extra: number | null | undefined,
+): number => Math.max(1, Number(test.attemptsAllowed ?? 1)) + Math.max(0, Number(extra ?? 0));
+
+async function attemptById(id: string | number): Promise<AttemptRow | null> {
+  const payload = await payloadClient();
+  return (await payload
+    .findByID({ collection: 'testAttempts', id, depth: 0, overrideAccess: true })
+    .catch(() => null)) as unknown as AttemptRow | null;
 }
 
 /** Save answers mid-attempt. Only an attempt still running takes them. */
@@ -264,14 +356,11 @@ export async function saveAnswers(options: {
   answers: Answers;
   now: number;
 }): Promise<boolean> {
-  const payload = await payloadClient();
-  const row = (await payload
-    .findByID({ collection: 'testAttempts', id: options.attemptId, depth: 0, overrideAccess: true })
-    .catch(() => null)) as unknown as (AttemptRow & { user?: unknown }) | null;
-
+  const row = await attemptById(options.attemptId);
   if (!row || row.status !== 'started') return false;
   if (relationId(row.user) !== options.userId) return false;
 
+  const payload = await payloadClient();
   await payload.update({
     collection: 'testAttempts',
     id: options.attemptId,
@@ -285,11 +374,11 @@ export async function saveAnswers(options: {
  * Grade and close an attempt.
  *
  * An attempt with a flag is marked `review` and the learner is told it is
- * being looked at. The score is still written, because annulling a test is a
- * person's decision and that person needs to see what it scored.
+ * being looked at, and so is one with an answer a person has to read. The
+ * score is still written, because annulling a test is a person's decision
+ * and that person needs to see what it scored.
  */
 export async function submitAttempt(options: {
-  test: TestRow;
   attemptId: string | number;
   answers: Answers;
   now: number;
@@ -297,94 +386,79 @@ export async function submitAttempt(options: {
   /** A submission the server itself made when the clock ran out. */
   late?: boolean;
 }): Promise<SubmitOutcome> {
-  const payload = await payloadClient();
-  const row = (await payload
-    .findByID({ collection: 'testAttempts', id: options.attemptId, depth: 0, overrideAccess: true })
-    .catch(() => null)) as unknown as
-    (AttemptRow & { events?: { flag?: string }[] | null; enrolment?: unknown }) | null;
-
+  const row = await attemptById(options.attemptId);
   if (!row) return { ok: false, reason: 'not-found' };
   if (row.status !== 'started') return { ok: false, reason: 'already-submitted' };
-  if (!options.late && overdue(row, options.now)) {
-    // Not an error the learner can fix, but it must not grade as if it had
-    // arrived on time: the server grades what it already holds.
-    const stored = answersOf(row);
-    const outcome = await closeAttempt({
-      payload,
-      test: options.test,
-      row,
-      answers: stored,
-      now: options.now,
-      site: options.site,
-    });
-    return outcome.ok ? { ok: false, reason: 'too-late' } : outcome;
-  }
 
-  return closeAttempt({
-    payload,
-    test: options.test,
-    row,
-    answers: { ...answersOf(row), ...options.answers },
-    now: options.now,
-    site: options.site,
-  });
-}
+  // Not an error the learner can fix, but it must not grade as if it had
+  // arrived on time: the server grades what it already holds.
+  const tooLate = !options.late && overdue(row, options.now);
+  const answers = tooLate ? answersOf(row) : { ...answersOf(row), ...options.answers };
 
-async function closeAttempt(options: {
-  payload: Awaited<ReturnType<typeof payloadClient>>;
-  test: TestRow;
-  row: AttemptRow & { events?: { flag?: string }[] | null; enrolment?: unknown };
-  answers: Answers;
-  now: number;
-  site: SiteKey;
-}): Promise<SubmitOutcome> {
-  const result = grade({
-    pool: poolOf(options.test),
-    drawn: drawnOf(options.row),
-    answers: options.answers,
-    passMark: Number(options.test.passMark ?? 70),
-  });
+  const payload = await payloadClient();
+  const result = gradeOf({ ...row, answers });
+  const use = (row.use ?? 'exam') as AttemptUse;
+  const flagged = (row.events ?? []).some((event) => event.flag && event.flag !== 'ok');
+  const review = use === 'exam' && (flagged || result.waiting);
+  const status: 'submitted' | 'review' = review ? 'review' : 'submitted';
 
-  const flagged = (options.row.events ?? []).some((event) => event.flag && event.flag !== 'ok');
-  const status: 'submitted' | 'review' = flagged ? 'review' : 'submitted';
-
-  await options.payload.update({
+  await payload.update({
     collection: 'testAttempts',
-    id: options.row.id,
+    id: row.id,
     data: {
       status,
-      answers: options.answers,
+      answers,
       submittedAt: new Date(options.now).toISOString(),
       score: result.percent,
       passed: result.passed,
+      byObjective: result.byObjective as never,
+      waitsForReading: use === 'exam' && result.waiting,
     },
     overrideAccess: true,
   });
 
   // A passed test can finish a training, so progress is recounted here and
   // not left to the next page load.
-  const enrolmentId = relationId(options.row.enrolment);
-  if (enrolmentId !== null && status === 'submitted') await recount(enrolmentId);
+  const enrolmentId = relationId(row.enrolment);
+  if (enrolmentId !== null) {
+    if (use === 'exam' && status === 'submitted') await recount(enrolmentId);
+    if (use === 'diagnostic') {
+      const { applyDiagnostic } = await import('../flow');
+      await applyDiagnostic(enrolmentId, result.byObjective);
+    }
+  }
 
   await track({
     kind: 'test_submitted',
     site: options.site,
     meta: {
-      test: String(options.test.id),
+      use,
+      test: String(relationId(row.test) ?? ''),
       score: result.percent,
       passed: result.passed,
-      review: flagged,
+      review,
     },
   });
 
-  return { ok: true, grade: result, status, passed: result.passed };
+  return tooLate
+    ? { ok: false, reason: 'too-late' }
+    : { ok: true, grade: result, status, passed: result.passed };
 }
 
-/** The best graded attempt, which is what a completion rule asks about. */
-export async function bestScore(options: {
+/** What an attempt comes to, from what the attempt itself holds. */
+export const gradeOf = (row: AttemptRow): Grade =>
+  grade({
+    questions: askedOf(row),
+    answers: answersOf(row),
+    passMark: passMarkOf(row),
+    given: givenOf(row),
+  });
+
+/** Somebody's exam attempts at one test, newest first. */
+export async function attemptsOf(options: {
   testId: string | number;
-  userId: number;
-}): Promise<{ score: number; passed: boolean } | null> {
+  userId: string | number;
+}): Promise<AttemptRow[]> {
   const payload = await payloadClient();
   const found = await payload.find({
     collection: 'testAttempts',
@@ -392,20 +466,42 @@ export async function bestScore(options: {
       and: [
         { user: { equals: options.userId } },
         { test: { equals: options.testId } },
-        { status: { in: ['submitted', 'accepted'] } },
+        { use: { equals: 'exam' } },
       ],
     },
-    sort: '-score',
-    limit: 1,
+    sort: '-createdAt',
+    limit: 100,
     depth: 0,
     overrideAccess: true,
   });
-  const row = found.docs[0] as unknown as AttemptRow | undefined;
-  if (!row) return null;
-  return { score: Number(row.score ?? 0), passed: row.passed === true };
+  return found.docs as unknown as AttemptRow[];
 }
 
-/** The test a training points at, with its questions, in one read. */
+/** Somebody's attempts of another use, within one enrolment, newest first. */
+export async function attemptsWithin(options: {
+  enrolmentId: string | number;
+  use: AttemptUse;
+  moduleId?: number | null;
+}): Promise<AttemptRow[]> {
+  const payload = await payloadClient();
+  const found = await payload.find({
+    collection: 'testAttempts',
+    where: {
+      and: [
+        { enrolment: { equals: options.enrolmentId } },
+        { use: { equals: options.use } },
+        ...(options.moduleId ? [{ module: { equals: options.moduleId } }] : []),
+      ],
+    },
+    sort: '-createdAt',
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return found.docs as unknown as AttemptRow[];
+}
+
+/** The rules of the test a training points at. */
 export async function testOf(options: {
   testId: string | number;
   locale: Locale;
@@ -422,108 +518,52 @@ export async function testOf(options: {
     .catch(() => null)) as unknown as TestRow | null;
 }
 
-export { refId };
-
 export interface ReviewedQuestion {
   position: number;
   prompt: string;
   type: PoolQuestion['type'];
+  objective: string | null;
+  points: number;
+  earned: number;
   /** What the learner wrote, in words rather than positions. */
   given: string;
   /** What was right. Empty when the test does not show answers. */
   right: string;
   correct: boolean;
+  waiting: boolean;
   explanation: string | null;
+  notes: { text: string; feedback: string; chosen: boolean; correct: boolean }[];
 }
 
 /**
  * An attempt, written out for a person to read.
  *
- * This runs only for an attempt that is already graded, and only when the
- * test says the answers may be shown: a test that hides them hands back the
- * same list with the right answers left empty, so a page cannot leak them by
- * forgetting to check a flag.
+ * This runs only for an attempt that is already graded. A test that hides
+ * its answers hands back the same list with everything that tells them left
+ * out, so a page cannot leak them by forgetting to check a flag.
  */
 export function reviewAttempt(options: {
-  test: TestRow;
   attempt: AttemptRow;
   showAnswers: boolean;
 }): ReviewedQuestion[] {
-  const pool = poolOf(options.test);
-  const drawn = drawnOf(options.attempt);
   const answers = answersOf(options.attempt);
-  const result = grade({
-    pool,
-    drawn,
-    answers,
-    passMark: Number(options.test.passMark ?? 70),
+  const result = gradeOf(options.attempt);
+  return askedOf(options.attempt).map((question, position) => {
+    const row = result.results[position];
+    const said = feedbackOn(question, answers[String(position)]);
+    return {
+      position,
+      prompt: question.prompt,
+      type: question.type,
+      objective: question.objective?.statement ?? null,
+      points: row?.points ?? 0,
+      earned: row?.earned ?? 0,
+      given: said.given,
+      right: options.showAnswers ? said.right : '',
+      correct: row?.correct ?? false,
+      waiting: row?.waiting ?? false,
+      explanation: options.showAnswers ? said.explanation : null,
+      notes: options.showAnswers ? said.notes.filter((one) => one.feedback) : [],
+    };
   });
-
-  return drawn.flatMap((row, position) => {
-    const question = pool[row.index];
-    if (!question) return [];
-    const options_ = question.options ?? [];
-    const answer = answers[String(position)];
-    const text = (poolPosition: number | undefined) =>
-      poolPosition === undefined ? '' : String(options_[poolPosition]?.text ?? '');
-
-    let given = '';
-    let right = '';
-    switch (question.type) {
-      case 'single':
-        given = text(row.options[Number(answer)]);
-        right = options_
-          .flatMap((option) => (option.correct ? [String(option.text)] : []))
-          .join(', ');
-        break;
-      case 'multiple':
-        given = (Array.isArray(answer) ? answer : [])
-          .map((value) => text(row.options[Number(value)]))
-          .filter(Boolean)
-          .join(', ');
-        right = options_
-          .flatMap((option) => (option.correct ? [String(option.text)] : []))
-          .join(', ');
-        break;
-      case 'number':
-        given = answer === undefined || answer === null ? '' : String(answer);
-        right = String(question.answerNumber ?? '');
-        break;
-      case 'text':
-        given = typeof answer === 'string' ? answer : '';
-        right = (question.accepted ?? []).map((row_) => row_.text).join(' / ');
-        break;
-    }
-
-    return [
-      {
-        position,
-        prompt: question.prompt,
-        type: question.type,
-        given,
-        right: options.showAnswers ? right : '',
-        correct: result.results[position]?.correct === true,
-        explanation: options.showAnswers ? (question.explanation ?? null) : null,
-      },
-    ];
-  });
-}
-
-/** Every attempt one learner made at one test, newest first. */
-export async function attemptsOf(options: {
-  testId: string | number;
-  userId: number;
-}): Promise<AttemptRow[]> {
-  const payload = await payloadClient();
-  const found = await payload.find({
-    collection: 'testAttempts',
-    where: {
-      and: [{ user: { equals: options.userId } }, { test: { equals: options.testId } }],
-    },
-    sort: '-createdAt',
-    limit: 50,
-    depth: 0,
-    overrideAccess: true,
-  });
-  return found.docs as unknown as AttemptRow[];
 }

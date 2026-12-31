@@ -113,6 +113,21 @@ export function siteFromHost(hostHeader: string | null | undefined): SiteKey {
   return DEFAULT_SITE;
 }
 
+/**
+ * The host a person asked for.
+ *
+ * After a server action that redirects, Next reads the new page itself, from
+ * `localhost`, and sends it with the answer. Read by its `Host` alone that
+ * request is for konfirs.com, so a page only the Akademija has came back
+ * empty. The original host travels with it in `x-forwarded-host`, which is
+ * believed only when the request came from the server itself.
+ */
+export function askedHost(headers: { get(name: string): string | null }): string | null {
+  const host = headers.get('host');
+  const inside = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\])(:\d+)?$/i.test(host ?? '');
+  return inside ? (headers.get('x-forwarded-host') ?? host) : host;
+}
+
 export function siteConfig(key: SiteKey): SiteConfig {
   return SITES[key];
 }

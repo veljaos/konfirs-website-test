@@ -1,3 +1,5 @@
+import { SurveyForm } from '@/components/academy/survey-form';
+import { payloadClient } from '@/lib/payload/client';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -108,6 +110,24 @@ export default async function MyTrainingsPage({
   const active = enrolments.filter((row) => !isFinished(row));
   const finished = enrolments.filter((row) => isFinished(row));
 
+  const surveys = finished.length
+    ? await (
+        await payloadClient()
+      ).find({
+        collection: 'courseSurveys',
+        where: {
+          and: [
+            { kind: { equals: 'end' } },
+            { enrolment: { in: finished.map((row) => Number(row.id)) } },
+          ],
+        },
+        pagination: false,
+        depth: 0,
+        overrideAccess: true,
+      })
+    : { docs: [] };
+  const surveyed = new Set(surveys.docs.map((one) => String(refId(one.enrolment) ?? '')));
+
   const now = currentInstant();
   const sessionsByCourse = new Map<string, Awaited<ReturnType<typeof liveSessionsOf>>>();
   for (const row of enrolments) {
@@ -123,7 +143,7 @@ export default async function MyTrainingsPage({
   const resumeFrom = active[0];
   const resume = resumeFrom
     ? await resumeLesson({
-        enrolmentId: resumeFrom.id as string | number,
+        enrolment: resumeFrom,
         courseId: refId(resumeFrom.course) ?? '',
         locale,
       })
@@ -230,6 +250,16 @@ export default async function MyTrainingsPage({
                         documents={documentsByEnrolment.get(String(row.id)) ?? []}
                         locale={locale}
                       />
+                      {row.status === 'completed' && !surveyed.has(String(row.id)) ? (
+                        <details className="border-border rounded-[var(--radius-sm)] border p-4">
+                          <summary className="min-h-6 cursor-pointer font-medium">
+                            {t('surveyTitle')}
+                          </summary>
+                          <div className="mt-4">
+                            <SurveyForm courseId={Number(refId(row.course))} />
+                          </div>
+                        </details>
+                      ) : null}
                       {askedFor.has(String(row.id)) ? null : (
                         <div className="flex flex-col gap-1">
                           <RequestPotvrda enrolment={String(row.id)} />

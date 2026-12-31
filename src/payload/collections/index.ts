@@ -20,6 +20,14 @@ import { CourseSeats, Enrolments, LessonProgress, LiveSessions } from './academy
 import { AcademyFiles, CertificateFiles, ProctorRecordings, RecordingViews } from './academy/files';
 import { LessonVideos } from './academy/videos';
 import { TestAttempts, Tests } from './academy/tests';
+import {
+  Cases,
+  CourseSurveys,
+  FollowUps,
+  LegalSources,
+  Objectives,
+  Questions,
+} from './academy/method';
 import { Documents } from './documents';
 import { Events } from './events';
 import { Glossary } from './glossary';
@@ -89,12 +97,18 @@ const all: CollectionConfig[] = [
   Courses,
   CourseModules,
   Lessons,
+  Objectives,
+  Questions,
+  Cases,
+  LegalSources,
   LiveSessions,
   Tests,
   TestAttempts,
   Enrolments,
   LessonProgress,
   CourseSeats,
+  FollowUps,
+  CourseSurveys,
   Certificates,
   Invoices,
   BankAccounts,

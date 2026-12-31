@@ -1,3 +1,4 @@
+import { isOffered } from '@/lib/academy/samples';
 import type { Payload } from 'payload';
 import type { AccessLevel } from '@/lib/access';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/i18n/locales';
@@ -352,6 +353,8 @@ export function toDocuments(
   locale: Locale,
 ): SearchDocument[] {
   if (source.collection === 'servicePrices' && row.active === false) return [];
+  // A sample is not an offer, so nobody finds one.
+  if (source.collection === 'courses' && !isOffered(row)) return [];
   const slug = typeof row.slug === 'string' ? row.slug : '';
   const site = source.site ?? (typeof row.site === 'string' ? (row.site as SiteKey) : null);
   const title = text(row[source.titleField]);

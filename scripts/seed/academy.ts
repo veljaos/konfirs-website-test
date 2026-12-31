@@ -6,14 +6,23 @@ import { cyrillicVtt } from '@/lib/academy/video/captions';
 import { CAPTION_FILES, exists, videoFolder } from '@/lib/academy/video/files';
 import type { Payload } from 'payload';
 import { richText, richTextWithHeadings } from '../../src/lib/payload/rich-text';
+import {
+  FREE_QUESTIONS,
+  GOALS,
+  PAID_QUESTIONS,
+  type Goal,
+  type SampleQuestion,
+} from './academy-bank';
 import { PLACEHOLDER, upsert } from './helpers';
 
 /**
- * Two sample trainings, so that the whole of Akademija can be walked through
+ * Three sample trainings, so that the whole of Akademija can be walked through
  * on a seeded database.
  *
- * Both are marked `sample`, which draws a "primer" badge on the card and the
- * page: nothing here is an offer. The price on the paid one is an example
+ * All are marked `sample`, so a visitor never meets one, and where a machine
+ * opens them a "primer" badge says what they are: nothing here is an offer.
+ * The third is the worked example of the method. Its tax content is written
+ * by nobody who may write it, so it is a draft that waits for an expert. The price on the paid one is an example
  * too, because Akademija's real prices are still open (docs/DATA-NEEDED.md).
  *
  * The lessons are built the way lessons really are: text, an illustration, an
@@ -103,6 +112,43 @@ export async function seedAcademy(payload: Payload): Promise<void> {
   const instructor = await instructorId(payload);
   await seedFreeCourse(payload, uploads, instructor);
   await seedPaidCourse(payload, uploads, instructor);
+  await seedVatCourse(payload, uploads, instructor);
+}
+
+/** What a sample teaches, by the name the bank calls it. */
+async function seedGoals<Name extends Goal>(
+  payload: Payload,
+  course: number | string,
+  names: readonly Name[],
+): Promise<Record<Name, number>> {
+  const out = {} as Record<Name, number>;
+  for (const name of names) {
+    const { statement, critical } = GOALS[name];
+    const row = await upsert(
+      payload,
+      'objectives',
+      { and: [{ course: { equals: course } }, { statement: { equals: statement } }] },
+      { course, statement, critical: critical === true },
+    );
+    out[name] = Number(row.id);
+  }
+  return out;
+}
+
+async function seedBank(
+  payload: Payload,
+  course: number | string,
+  goals: Partial<Record<Goal, number>>,
+  questions: readonly SampleQuestion[],
+): Promise<void> {
+  for (const { goal, points = 1, ...question } of questions) {
+    await upsert(
+      payload,
+      'questions',
+      { and: [{ course: { equals: course } }, { prompt: { equals: question.prompt } }] },
+      { ...question, points, course, objective: goals[goal], _status: 'published' },
+    );
+  }
 }
 
 const SAMPLE_VIDEO = path.join(process.cwd(), 'scripts/seed/files/snimak');
@@ -195,54 +241,15 @@ async function seedFreeCourse(
     { title: { equals: 'Čitanje bilansa, provera znanja' } },
     {
       title: 'Čitanje bilansa, provera znanja',
-      intro:
-        'Četiri pitanja iz onoga što ste pročitali. Nije pod nadzorom, a možete da ga radite više puta.',
+      intro: 'Šest pitanja, po dva iz svakog cilja obuke. Nije pod nadzorom, a imate tri pokušaja.',
       // The test's rules are plain fields, laid out in rows in the admin.
       // Nesting them under a "rules" key would be quietly dropped.
       proctoring: '0',
-      passMark: 60,
+      passMark: 80,
       attemptsAllowed: 3,
-      drawCount: 4,
+      drawCount: 6,
       showAnswers: true,
       oneAtATime: false,
-      questions: [
-        {
-          type: 'single',
-          prompt: 'Kada se prihod priznaje u bilansu?',
-          points: 1,
-          options: [
-            { text: 'Kada je usluga izvršena ili roba predata', correct: true },
-            { text: 'Kada novac legne na račun', correct: false },
-            { text: 'Kada faktura bude poslata, bez obzira na sve', correct: false },
-          ],
-          explanation: 'Prihod se priznaje kada je posao obavljen, a ne kada je plaćen.',
-        },
-        {
-          type: 'multiple',
-          prompt: 'Šta sve ulazi u obrtna sredstva?',
-          points: 2,
-          options: [
-            { text: 'Gotovina', correct: true },
-            { text: 'Potraživanja od kupaca', correct: true },
-            { text: 'Zalihe', correct: true },
-            { text: 'Poslovna zgrada', correct: false },
-          ],
-        },
-        {
-          type: 'number',
-          prompt:
-            'Prihod je 1.000.000 dinara, troškovi su 850.000 dinara. Koliki je rezultat, u dinarima?',
-          points: 1,
-          answerNumber: 150_000,
-          tolerance: 0,
-        },
-        {
-          type: 'text',
-          prompt: 'Kako se zove izveštaj koji pokazuje stanje na dan, a ne tok kroz godinu?',
-          points: 1,
-          accepted: [{ text: 'bilans stanja' }, { text: 'bilans' }],
-        },
-      ],
       _status: 'published',
     },
   );
@@ -263,12 +270,12 @@ async function seedFreeCourse(
         'Pet brojeva koje vlasnik treba da ume da pročita, i pitanja koja posle toga može da postavi knjigovođi. Radite svojim tempom, bez roka.',
       forWhom:
         'Za vlasnike i direktore malih firmi koji dobijaju bilans jednom godišnje i ne znaju odakle da počnu da ga čitaju.',
-      outcomes: [
-        { text: 'Pročitate rezultat godine red po red' },
-        { text: 'Razlikujete prihod od uplate, i trošak od isplate' },
-        { text: 'Vidite zašto profitabilna firma može da ostane bez novca' },
-        { text: 'Postavite knjigovođi tri pitanja koja imaju smisla' },
-      ],
+      outcome:
+        'Posle ovoga umete da pročitate svoj bilans red po red i postavite knjigovođi tri pitanja koja imaju smisla.',
+      notForWhom: 'Za knjigovođe. Ovde nema knjiženja ni obrazaca.',
+      needs: 'Ništa posebno. Ako imate bilans svoje firme, držite ga pored sebe.',
+      takeaway: 'Radni list na kome upisujete svoja tri broja: prihod, trošak i rezultat.',
+      level: 'beginner',
       body: richTextWithHeadings([
         {
           paragraphs: [
@@ -293,7 +300,7 @@ async function seedFreeCourse(
       lessonOrder: 'free',
       completion: {
         rule: 'combination',
-        minScore: 60,
+        minScore: 80,
         needsLessons: true,
         needsTest: true,
         needsAttendance: false,
@@ -317,6 +324,31 @@ async function seedFreeCourse(
     });
   }
 
+  const goals = await seedGoals(payload, courseId, ['rezultat', 'razlika', 'gotovina']);
+  await seedBank(payload, courseId, goals, FREE_QUESTIONS);
+  const kasnjenje = await upsert(
+    payload,
+    'cases',
+    {
+      and: [{ course: { equals: courseId } }, { title: { equals: 'Dobra godina, prazan račun' } }],
+    },
+    {
+      title: 'Dobra godina, prazan račun',
+      course: courseId,
+      objective: goals.gotovina,
+      company: 'Dunavik Solutions d.o.o.',
+      supportLevel: 'independent',
+      situation:
+        'Dunavik Solutions d.o.o. je godinu završio sa dobitkom od 1.200.000 dinara. Na računu je 80.000. Kupci duguju 900.000, a glavnica kredita je tokom godine odnela 220.000. Vlasnik pita gde je novac.',
+      solution: 'Novac je kod kupaca i u banci: 900.000 čeka naplatu, a 220.000 je vraćeno banci.',
+      reasoning:
+        'Pođite od dobitka i oduzimajte ono što je odnelo novac, a nije trošak. 1.200.000 minus 900.000 minus 220.000 je 80.000, koliko i stoji na računu.',
+      misleadingDetail:
+        'Prvo se pomisli na velike troškove. Oni su već oduzeti kada je izračunat dobitak.',
+      _status: 'published',
+    },
+  );
+
   const osnove = await upsert(
     payload,
     'courseModules',
@@ -337,6 +369,8 @@ async function seedFreeCourse(
     {
       site: SITE,
       title: 'Uvod: šta je bilans, u dve rečenice',
+      type: 'concept',
+      objective: goals.rezultat,
       slug: `${slug}-uvod`,
       course: courseId,
       module: osnove.id,
@@ -375,6 +409,15 @@ async function seedFreeCourse(
         },
         {
           blockType: 'lessonNote',
+          tone: 'counterexample',
+          title: 'Šta bilans nije',
+          body: richText([
+            'Izvod iz banke nije bilans. On ne zna ko Vam duguje, ni šta ste potrošili a niste platili.',
+          ]),
+        },
+        { blockType: 'lessonQuestions', count: 2 },
+        {
+          blockType: 'lessonNote',
           tone: 'info',
           title: 'Kako da pratite kurs',
           body: richText([
@@ -393,6 +436,8 @@ async function seedFreeCourse(
     {
       site: SITE,
       title: 'Prihod i trošak',
+      type: 'concept',
+      objective: goals.razlika,
       slug: `${slug}-prihod-i-trosak`,
       course: courseId,
       module: osnove.id,
@@ -451,6 +496,15 @@ async function seedFreeCourse(
           ],
         },
         {
+          blockType: 'lessonNote',
+          tone: 'counterexample',
+          title: 'Uplata bez prihoda',
+          body: richText([
+            'Kupac uplati avans za posao koji tek dolazi. Novac je tu, a prihoda još nema.',
+          ]),
+        },
+        { blockType: 'lessonQuestions', count: 2 },
+        {
           blockType: 'lessonFlashcards',
           title: 'Pojmovi iz ove lekcije',
           cards: [
@@ -471,6 +525,8 @@ async function seedFreeCourse(
     {
       site: SITE,
       title: 'Potraživanja i gotovina',
+      type: 'concept',
+      objective: goals.gotovina,
       slug: `${slug}-gotovina`,
       course: courseId,
       module: brojevi.id,
@@ -494,6 +550,16 @@ async function seedFreeCourse(
           ]),
         },
         {
+          blockType: 'lessonNote',
+          tone: 'counterexample',
+          title: 'Prazan račun bez dobitka',
+          body: richText([
+            'Firma koja posluje sa gubitkom takođe ostaje bez novca, ali tu se ne traži ko duguje, nego šta se menja u poslu.',
+          ]),
+        },
+        { blockType: 'lessonQuestions', count: 2 },
+        { blockType: 'lessonCase', case: kasnjenje.id },
+        {
           blockType: 'lessonFile',
           file: uploads.handout,
           label: 'Radni list: prihod, trošak, rezultat',
@@ -515,6 +581,8 @@ async function seedFreeCourse(
     {
       site: SITE,
       title: 'Primer video lekcije: kako se čita tok gotovine',
+      type: 'concept',
+      objective: goals.gotovina,
       slug: `${slug}-video`,
       course: courseId,
       module: brojevi.id,
@@ -603,40 +671,12 @@ async function seedPaidCourse(
       intro:
         'Završni ispit se radi pod nadzorom u pregledaču. Pre početka ćete pročitati šta se snima i koliko se čuva, i sami odlučiti da li pristajete.',
       proctoring: '1',
-      passMark: 70,
+      passMark: 80,
       timeLimitMinutes: 30,
       attemptsAllowed: 2,
-      drawCount: 2,
+      drawCount: 3,
       showAnswers: false,
       oneAtATime: true,
-      questions: [
-        {
-          type: 'single',
-          prompt: 'Koliki je rok za prigovor na zapisnik o poreskoj kontroli?',
-          points: 1,
-          options: [
-            { text: 'Osam dana od uručenja', correct: true },
-            { text: 'Trideset dana od uručenja', correct: false },
-            { text: 'Nema roka', correct: false },
-          ],
-        },
-        {
-          type: 'multiple',
-          prompt: 'Šta spada u dokumentaciju koja se obavezno prilaže uz prigovor?',
-          points: 2,
-          options: [
-            { text: 'Dokazi na koje se prigovor poziva', correct: true },
-            { text: 'Spisak primedbi po stavkama zapisnika', correct: true },
-            { text: 'Izvod iz banke za celu godinu', correct: false },
-          ],
-        },
-        {
-          type: 'text',
-          prompt: 'Kojim aktom se završava poreska kontrola, nakon zapisnika?',
-          points: 1,
-          accepted: [{ text: 'rešenjem' }, { text: 'poreskim rešenjem' }],
-        },
-      ],
       // A watched test stays a draft until the consent text and the retention
       // period are written. The guard refuses to publish it, and that refusal
       // is the point: nobody is recorded on a sentence we invented.
@@ -660,11 +700,14 @@ async function seedPaidCourse(
         'Rokovi, prijave i postupak po kontroli, iz prakse. Grupa radi zajedno, sa jednom živom sesijom i završnim ispitom.',
       forWhom:
         'Za knjigovođe koji vode male firme i žele da postupak po kontroli prođu bez improvizacije.',
-      outcomes: [
-        { text: 'Znate koja prijava kada ide i šta se dešava kada zakasni' },
-        { text: 'Pripremite dokumentaciju pre nego što je kontrola zatraži' },
-        { text: 'Napišete prigovor na zapisnik u roku' },
-      ],
+      outcome:
+        'Posle ovoga umete da se pripremite za kontrolu i da na zapisnik odgovorite stavku po stavku.',
+      notForWhom: 'Za vlasnike koji ne vode knjige sami. Njima kontrolu priprema knjigovođa.',
+      needs: 'Iskustvo u vođenju knjiga bar jedne firme.',
+      takeaway: 'Kontrolna lista za pripremu dokumentacije.',
+      accessNote: 'Primer: na ovom mestu piše koliko dugo imate pristup.',
+      level: 'working',
+      needsExpertReview: true,
       body: richText([
         'Seminar ide u grupi: materijal se čita svojim tempom, a jedna živa sesija je zajednička. Sertifikat dobijate kada prisustvujete sesiji i položite završni ispit.',
       ]),
@@ -686,7 +729,7 @@ async function seedPaidCourse(
       // text and the retention period are written: that is deliberate.
       completion: {
         rule: 'combination',
-        minScore: 70,
+        minScore: 80,
         needsLessons: false,
         needsTest: true,
         needsAttendance: true,
@@ -708,6 +751,9 @@ async function seedPaidCourse(
     });
   }
 
+  const goals = await seedGoals(payload, courseId, ['prijave', 'priprema', 'prigovor']);
+  await seedBank(payload, courseId, goals, PAID_QUESTIONS);
+
   const modul = await upsert(
     payload,
     'courseModules',
@@ -722,6 +768,9 @@ async function seedPaidCourse(
     {
       site: SITE,
       title: 'Prijave i rokovi',
+      type: 'concept',
+      objective: goals.prijave,
+      needsExpertReview: true,
       slug: `${slug}-rokovi`,
       course: courseId,
       module: modul.id,
@@ -755,6 +804,7 @@ async function seedPaidCourse(
             'Prigovor na zapisnik ide u roku od osam dana od uručenja. Dokumentacija se priprema pre toga, jer se u osam dana ne skuplja, nego samo prilaže.',
           ]),
         },
+        { blockType: 'lessonQuestions', count: 2 },
         {
           blockType: 'lessonFile',
           file: uploads.handout,
@@ -783,6 +833,256 @@ async function seedPaidCourse(
       joinLink: '',
     },
   );
+}
+
+/* ------------------------------------------------- the example of the method */
+
+const UNWRITTEN = `${PLACEHOLDER} poreski sadržaj piše i proverava stručno lice`;
+
+/** The five lessons of section 14, each with its kind and its objective. */
+const VAT_LESSONS = [
+  {
+    slug: 'sta-je-prethodni-pdv',
+    title: 'Šta je prethodni PDV',
+    type: 'concept',
+    goal: 'razlikujete prethodni i obračunati PDV',
+  },
+  {
+    slug: 'uslovi-za-odbitak',
+    title: 'Uslovi za odbitak',
+    type: 'decision',
+    goal: 'proverite da li su ispunjeni svi uslovi za odbitak',
+  },
+  {
+    slug: 'kada-odbitka-nema',
+    title: 'Kada odbitka nema',
+    type: 'decision',
+    goal: 'prepoznate nabavke bez prava na odbitak',
+  },
+  {
+    slug: 'provera-fakture',
+    title: 'Provera fakture korak po korak',
+    type: 'procedure',
+    goal: 'proverite fakturu pomoću kontrolne liste',
+  },
+  {
+    slug: 'pomesani-slucajevi',
+    title: 'Pomešani slučajevi',
+    type: 'decision',
+    goal: 'donesete odluku bez pomoći',
+  },
+] as const;
+
+async function seedVatCourse(
+  payload: Payload,
+  uploads: Uploads,
+  instructor: string | number | null,
+): Promise<void> {
+  const slug = 'da-li-smem-da-odbijem-ovaj-pdv';
+  const waits = { needsExpertReview: true, _status: 'draft' as const };
+  const { id: courseId, created } = await upsert(
+    payload,
+    'courses',
+    { and: [{ site: { equals: SITE } }, { slug: { equals: slug } }] },
+    {
+      site: SITE,
+      sample: true,
+      instructor,
+      title: 'Da li smem da odbijem ovaj PDV?',
+      slug,
+      kind: 'kurs',
+      audience: 'accountants',
+      summary: 'Pet kratkih lekcija i jedna odluka: da li za ovu fakturu postoji pravo na odbitak.',
+      outcome:
+        'Posle ovoga umete da za primljenu fakturu odredite da li firma ima pravo na odbitak prethodnog PDV-a i da to obrazložite.',
+      forWhom: 'Za knjigovođe i vlasnike firmi koje su u sistemu PDV-a.',
+      notForWhom: 'Za firme koje nisu u sistemu PDV-a.',
+      takeaway: 'Kontrolna lista na jednoj strani: „Provera fakture pre odbitka”.',
+      format: 'self-paced',
+      hours: 1,
+      pricing: 'free',
+      lessonOrder: 'sequential',
+      documentKind: 'none',
+      lawDated: true,
+      placeholderNote: `${PLACEHOLDER} ogledni primer iz metodologije, nije ponuda`,
+      ...waits,
+    },
+  );
+  if (!created) return;
+
+  const goals: number[] = [];
+  for (const one of VAT_LESSONS) {
+    const row = await upsert(
+      payload,
+      'objectives',
+      { and: [{ course: { equals: courseId } }, { statement: { equals: one.goal } }] },
+      { course: courseId, statement: one.goal },
+    );
+    goals.push(Number(row.id));
+  }
+  const noDeduction = goals[2];
+
+  const told = async (
+    title: string,
+    supportLevel: 'worked' | 'partial' | 'independent',
+    situation: string,
+    extra: Record<string, unknown> = {},
+  ) =>
+    (
+      await upsert(
+        payload,
+        'cases',
+        { and: [{ course: { equals: courseId } }, { title: { equals: title } }] },
+        {
+          title,
+          course: courseId,
+          objective: noDeduction,
+          company: 'Dunavik Solutions d.o.o.',
+          supportLevel,
+          situation,
+          solution: UNWRITTEN,
+          reasoning: UNWRITTEN,
+          ...extra,
+          ...waits,
+        },
+      )
+    ).id;
+  const car = await told(
+    'Automobil za direktora',
+    'worked',
+    'Dunavik Solutions d.o.o. bavi se izradom softvera. Kupila je putnički automobil za direktora i dobila ispravnu fakturu sa PDV-om.',
+  );
+  const lunch = await told(
+    'Poslovni ručak sa kupcem',
+    'partial',
+    'Direktor je izveo kupca na ručak i doneo fakturu restorana sa PDV-om.',
+    { startOfReasoning: UNWRITTEN },
+  );
+  const truck = await told(
+    'Teretno vozilo za dostavu',
+    'independent',
+    'Firma je kupila teretno vozilo kojim dostavlja opremu kupcima.',
+  );
+  const rental = await told(
+    'Automobil u firmi koja iznajmljuje vozila',
+    'independent',
+    'Firma koja se bavi iznajmljivanjem vozila kupila je putnički automobil.',
+    { misleadingDetail: 'Izgleda isto kao prvi slučaj, ali je delatnost drugačija.' },
+  );
+
+  const question = await upsert(
+    payload,
+    'questions',
+    {
+      and: [
+        { course: { equals: courseId } },
+        { objective: { equals: noDeduction } },
+        { use: { equals: 'practice' } },
+      ],
+    },
+    {
+      course: courseId,
+      objective: noDeduction,
+      use: 'practice',
+      type: 'single',
+      points: 1,
+      prompt:
+        'Dunavik Solutions d.o.o. bavi se izradom softvera. Kupila je putnički automobil za potrebe direktora i dobila ispravnu fakturu sa PDV-om. Da li ima pravo na odbitak prethodnog PDV-a?',
+      options: [
+        {
+          text: 'Da, jer je faktura ispravna.',
+          correct: false,
+          feedback:
+            'Ispravna faktura jeste uslov, ali nije jedini. Za putničke automobile postoji posebno ograničenje, bez obzira na to kakva je faktura.',
+        },
+        {
+          text: 'Ne, jer za putničke automobile važi ograničenje.',
+          correct: true,
+          feedback:
+            'Tako je. Izuzetak postoji za firme kojima je vozilo predmet delatnosti, na primer za iznajmljivanje, a to ovde nije slučaj.',
+        },
+        {
+          text: 'Da, ali samo polovinu iznosa.',
+          correct: false,
+          feedback:
+            'Podela na pola postoji u nekim drugim zemljama, pa se ovo pravilo često pogrešno prenosi kod nas.',
+        },
+      ],
+      ...waits,
+    },
+  );
+
+  const modul = await upsert(
+    payload,
+    'courseModules',
+    { and: [{ course: { equals: courseId } }, { order: { equals: 1 } }] },
+    { title: 'Od fakture do odluke', course: courseId, order: 1 },
+  );
+  for (const [at, one] of VAT_LESSONS.entries()) {
+    await upsert(
+      payload,
+      'lessons',
+      { and: [{ site: { equals: SITE } }, { slug: { equals: `${slug}-${one.slug}` } }] },
+      {
+        site: SITE,
+        title: one.title,
+        slug: `${slug}-${one.slug}`,
+        type: one.type,
+        objective: goals[at],
+        course: courseId,
+        module: modul.id,
+        order: at + 1,
+        access: 'email',
+        statesRule: true,
+        // The third is written out block by block, as the method shows it.
+        // The others are left to the template of their kind.
+        ...(at === 2
+          ? {
+              body: [
+                {
+                  blockType: 'lessonNote',
+                  tone: 'situation',
+                  title: 'Automobil za direktora',
+                  body: richText([
+                    'Dunavik Solutions d.o.o. kupuje putnički automobil za direktora. Faktura je ispravna i na njoj je iskazan PDV.',
+                  ]),
+                },
+                {
+                  blockType: 'lessonCommit',
+                  prompt: 'Da li firma sme da odbije taj PDV? Odgovorite pre objašnjenja.',
+                  options: [{ text: 'Sme' }, { text: 'Ne sme' }],
+                },
+                { blockType: 'lessonText', body: richText([UNWRITTEN]) },
+                { blockType: 'lessonCase', case: car },
+                { blockType: 'lessonCase', case: lunch },
+                { blockType: 'lessonCase', case: truck },
+                { blockType: 'lessonCase', case: rental },
+                {
+                  blockType: 'lessonNote',
+                  tone: 'mistake',
+                  body: richText(['„Imam fakturu, znači imam i odbitak.”']),
+                },
+                { blockType: 'lessonQuestions', questions: [question.id], count: 3 },
+                { blockType: 'lessonLaw' },
+              ],
+            }
+          : {}),
+        ...(at === 3
+          ? {
+              body: [
+                {
+                  blockType: 'lessonChecklist',
+                  title: 'Provera fakture pre odbitka',
+                  items: [{ text: UNWRITTEN }],
+                  download: uploads.handout,
+                },
+              ],
+            }
+          : {}),
+        ...waits,
+      },
+    );
+  }
 }
 
 /**

@@ -1,3 +1,4 @@
+import { offeredOnly } from '@/lib/academy/samples';
 import type { Payload } from 'payload';
 import type { AccessLevel } from '@/lib/access';
 import type { Locale } from '@/lib/i18n/locales';
@@ -359,6 +360,7 @@ async function fromDatabase(
           and: [
             { site: { in: sites } },
             ...(source.drafts ? [{ _status: { equals: 'published' } }] : []),
+            ...(source.collection === 'courses' ? offeredOnly() : []),
             { or: fields.map((field) => ({ [field]: { like: query } })) },
           ],
         } as never,

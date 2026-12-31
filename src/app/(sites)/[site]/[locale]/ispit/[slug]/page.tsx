@@ -7,16 +7,24 @@ import { Button } from '@/components/ui/button';
 import { ExamRunner } from '@/components/academy/exam-runner';
 import { ExamStart } from '@/components/academy/exam-start';
 import { LessonShell } from '@/components/academy/lesson-shell';
+import { ObjectiveResults } from '@/components/academy/objective-results';
 import { ProctorGate } from '@/components/academy/proctor-gate';
+import { ReviewedAnswers } from '@/components/academy/reviewed-answers';
 import { currentViewer } from '@/lib/auth/viewer';
-import { enrolmentFor, trainingBySlug } from '@/lib/academy/data';
+import { enrolmentFor, programme, trainingBySlug } from '@/lib/academy/data';
+import { forLearner, type Learner } from '@/lib/academy/edition';
+import { DEFAULT_PASS_MARK } from '@/lib/academy/model';
+import { forReader } from '@/lib/request-context';
 import { certificateFor } from '@/lib/academy/data';
 import { linkedInAddUrl } from '@/lib/academy/linkedin';
 import { academySettings } from '@/lib/academy/settings';
 import {
+  allowedAttempts,
   answersOf,
   attemptsOf,
+  objectivesOf,
   overdue,
+  passMarkOf,
   reviewAttempt,
   secondsLeft,
   shownQuestions,
@@ -63,13 +71,13 @@ export default async function ExamPage({
   requireRoute(site, 'ispit');
 
   const t = await getTranslations('academy');
-  const course = await trainingBySlug(slug, locale, site);
+  const course = await forReader(await trainingBySlug(slug, locale, site), locale);
   if (!course) notFound();
 
   const testId = relationId(course.finalTest);
   if (testId === null) notFound();
 
-  const test = await testOf({ testId, locale });
+  const test = await forReader(await testOf({ testId, locale }), locale);
   if (!test || (test as { _status?: string })._status === 'draft') notFound();
 
   const trainingHref = localePath(`/kursevi/${slug}`, locale);
@@ -107,9 +115,9 @@ export default async function ExamPage({
   const attempts = await attemptsOf({ testId, userId: viewer.id });
   const running = attempts.find((row) => row.status === 'started' && !overdue(row, now));
   const level = Number(test.proctoring ?? 0);
-  const allowed = Math.max(1, Number(test.attemptsAllowed ?? 1));
+  const allowed = allowedAttempts(test, Number(enrolment.extraAttempts ?? 0));
   const spent = attempts.filter((row) => row.status !== 'started').length;
-  const passMark = Number(test.passMark ?? 70);
+  const passMark = Number(test.passMark ?? DEFAULT_PASS_MARK);
   const left = Math.max(0, allowed - spent);
 
   const settings = await academySettings(locale);
@@ -140,8 +148,7 @@ export default async function ExamPage({
       <Shell {...shell}>
         <ExamRunner
           attemptId={Number(running.id)}
-          testId={testId}
-          questions={shownQuestions(test, running)}
+          questions={await forReader(shownQuestions(running), locale)}
           oneAtATime={test.oneAtATime === true}
           secondsLeft={secondsLeft(running, now)}
           saved={answersOf(running)}
@@ -152,6 +159,17 @@ export default async function ExamPage({
   }
 
   const graded = attempts.find((row) => row.status !== 'started');
+  const plan = await forReader(
+    forLearner(await programme(course.id, locale), enrolment as Learner),
+    locale,
+  );
+  // A result is read against the mark that stood when it was sat.
+  const mark = graded ? passMarkOf(graded) : passMark;
+  // Enough points, and still not passed: something that must be known was not.
+  const critical =
+    graded?.passed === false &&
+    Number(graded.score ?? 0) >= mark &&
+    objectivesOf(graded).some((goal) => goal.critical && !goal.passed);
 
   // Passing the final exam of a training that issues a Sertifikat is the
   // end of the training, so it gets its own panel rather than a line in the
@@ -214,14 +232,19 @@ export default async function ExamPage({
           )}
           sentence={
             graded.status === 'review'
-              ? t('testUnderReview')
+              ? graded.waitsForReading
+                ? t('testWaitsForReading')
+                : t('testUnderReview')
               : graded.status === 'annulled'
                 ? t('testAnnulled')
                 : graded.passed
-                  ? t('testPassedWith', { percent: passMark })
-                  : left > 0
-                    ? `${t('testFailedWith', { percent: passMark })} ${t('testAttemptsLeft', { count: left })}.`
-                    : `${t('testFailedWith', { percent: passMark })} ${t('testNoAttemptsLeft')}`
+                  ? t('testPassedWith', { percent: mark })
+                  : [
+                      critical ? t('testFailedCritical') : t('testFailedWith', { percent: mark }),
+                      left > 0
+                        ? `${t('testAttemptsLeft', { count: left })}.`
+                        : `${t('testNoAttemptsLeft')} ${t('testAskForAttempt')}`,
+                    ].join(' ')
           }
           attemptLabel={t('testAttemptOn')}
           scoreLabel={t('testResult')}
@@ -276,28 +299,19 @@ export default async function ExamPage({
         </section>
       ) : null}
 
+      {graded && graded.status !== 'annulled' && graded.status !== 'review' ? (
+        <ObjectiveResults
+          results={await forReader(objectivesOf(graded), locale)}
+          plan={plan}
+          slug={slug}
+          locale={locale}
+        />
+      ) : null}
+
       {graded && test.showAnswers && graded.status !== 'review' ? (
-        <section className="mt-10">
-          <h2 className="font-heading text-xl">{t('testShowAnswers')}</h2>
-          <ol className="mt-4 flex flex-col gap-6">
-            {reviewAttempt({ test, attempt: graded, showAnswers: true }).map((row) => (
-              <li key={row.position}>
-                <p className="font-medium">{row.prompt}</p>
-                <p className="text-small text-ink-body mt-1">
-                  {t('testYourAnswer')}: {row.given || '-'}
-                </p>
-                {!row.correct ? (
-                  <p className="text-small text-ink-body mt-1">
-                    {t('testCorrectAnswer')}: {row.right || '-'}
-                  </p>
-                ) : null}
-                {row.explanation ? (
-                  <p className="text-small text-ink-muted mt-1">{row.explanation}</p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </section>
+        <ReviewedAnswers
+          rows={await forReader(reviewAttempt({ attempt: graded, showAnswers: true }), locale)}
+        />
       ) : null}
 
       {left === 0 ? (
@@ -328,6 +342,22 @@ export default async function ExamPage({
             <Alert tone="info" className="mt-4">
               <p>{t('testNoBackNotice')}</p>
             </Alert>
+          ) : null}
+
+          {level > 0 ? (
+            <div className="mt-6 flex flex-col gap-3">
+              <p>
+                <Link
+                  href={localePath(`/ispit/${slug}/proba`, locale)}
+                  className="text-accent-text font-medium underline underline-offset-4"
+                >
+                  {t('trialOffer')}
+                </Link>
+              </p>
+              <p className="text-ink-body text-small">
+                {settings?.proctoringArrangement ?? t('otherArrangement')}
+              </p>
+            </div>
           ) : null}
 
           <div className="mt-8">

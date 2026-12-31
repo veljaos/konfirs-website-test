@@ -720,6 +720,7 @@ export function seatInviteEmail(options: { title: string; buyer: string; url: st
     'Dobar dan,',
     `${options.buyer} Vam je platio mesto na obuci „${options.title}" na Konfirs Akademiji.`,
     'Mesto se preuzima jednim klikom. Ako već imate Konfirs nalog, prijavite se; ako ne, napravićete ga u istom koraku.',
+    'Firma koja je platila mesto vidi samo da li ste završili obuku i Vaš ukupan rezultat. Pojedinačne odgovore ne vidi.',
   ];
   const html = layout(
     subject,
@@ -729,7 +730,95 @@ export function seatInviteEmail(options: { title: string; buyer: string; url: st
       paragraphs(lines.slice(2)),
     ].join('\n'),
   );
-  return { subject, html, text: [...lines.slice(0, 2), '', options.url, '', lines[2]].join('\n') };
+  return {
+    subject,
+    html,
+    text: [...lines.slice(0, 2), '', options.url, '', ...lines.slice(2)].join('\n'),
+  };
+}
+
+/** Three questions, days after a training was finished. */
+export function followUpEmail(options: {
+  title: string;
+  url: string;
+  stopUrl: string;
+  days: number;
+}): { subject: string; html: string; text: string } {
+  const subject = `Tri pitanja iz obuke „${options.title}”`;
+  const lines = [
+    'Dobar dan,',
+    `završili ste obuku „${options.title}”. Tri kratka pitanja pomažu da naučeno ostane. Ne morate da se prijavljujete, a rezultat ne utiče na sertifikat.`,
+    `Link važi ${String(options.days)} dana i otvara se jednom.`,
+  ];
+  const stop = 'Ne šaljite mi više ova pitanja';
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines.slice(0, 2)),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Odgovorite na pitanja</a></p>`,
+      paragraphs(lines.slice(2)),
+      `<p style="margin:24px 0 0;font-size:13px;color:#5d5853;"><a href="${escapeHtml(options.stopUrl)}" style="color:#5d5853;">${stop}</a></p>`,
+    ].join('\n'),
+  );
+  return {
+    subject,
+    html,
+    text: [
+      ...lines.slice(0, 2),
+      '',
+      options.url,
+      '',
+      lines[2],
+      '',
+      `${stop}: ${options.stopUrl}`,
+    ].join('\n'),
+  };
+}
+
+/** The result of an exam a person had to look at. */
+export function examResultEmail(options: {
+  title: string;
+  outcome: 'passed' | 'failed' | 'annulled';
+  percent: number;
+  url: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Rezultat ispita: ${options.title}`;
+  const said = {
+    passed: `pregledali smo Vaš ispit iz obuke „${options.title}”. Položili ste, sa ${String(options.percent)}%.`,
+    failed: `pregledali smo Vaš ispit iz obuke „${options.title}”. Rezultat je ${String(options.percent)}%, što ovog puta nije dovoljno. Na strani ispita piše čemu da se vratite.`,
+    annulled: `pregledali smo Vaš ispit iz obuke „${options.title}” i taj pokušaj ne računamo. Ako mislite da smo pogrešili, odgovorite na ovu poruku.`,
+  }[options.outcome];
+  const lines = ['Dobar dan,', said];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Otvorite ispit</a></p>`,
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines, '', options.url].join('\n') };
+}
+
+/** A lesson was corrected because the rule it teaches has changed. */
+export function correctionEmail(options: { title: string; lesson: string; url: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = `Ispravka u obuci: ${options.title}`;
+  const lines = [
+    'Dobar dan,',
+    `u obuci „${options.title}” ispravili smo lekciju „${options.lesson}”, jer se promenio propis o kome govori.`,
+    'Ispravljena lekcija je već na Vašem nalogu. Ako radite po ovoj obuci, pročitajte je ponovo.',
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines),
+      `<p style="margin:16px 0;"><a href="${escapeHtml(options.url)}" style="display:inline-block;padding:10px 16px;background:#1f5a48;color:#ffffff;border-radius:8px;text-decoration:none;">Otvorite lekciju</a></p>`,
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines, '', options.url].join('\n') };
 }
 
 /** Somebody who pays for a subscription gives one of its places to a colleague. */

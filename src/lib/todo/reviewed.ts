@@ -6,4 +6,7 @@ export const REVIEWED = {
   documents: 'dokument',
   glossary: 'pojam',
   calculators: 'kalkulator',
+  courses: 'obuka',
+  lessons: 'lekcija',
+  legalSources: 'izvor propisa',
 } as const;

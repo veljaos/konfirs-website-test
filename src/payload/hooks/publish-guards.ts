@@ -1,6 +1,7 @@
 import type { CollectionBeforeValidateHook, PayloadRequest } from 'payload';
 import { PLACEHOLDER_MARK, VERIFY_MARK, isUnread } from '@/lib/blocks/placeholders';
 import { LOCALES } from '@/lib/i18n/locales';
+import { refused } from './refuse';
 
 /**
  * What must be true before something goes live.
@@ -104,7 +105,7 @@ export const readBeforePublishing: CollectionBeforeValidateHook = ({ data, origi
   if (row?._status !== 'published' || before?._status !== 'draft') return data;
   const note = 'placeholderNote' in row ? row.placeholderNote : before.placeholderNote;
   if (typeof note === 'string' && note.includes(PLACEHOLDER_MARK)) {
-    throw new Error(
+    throw refused(
       'Ovaj tekst još niko nije pročitao. Pročitajte ga, obrišite polje ' +
         '„Tekst još nije pročitan”, pa objavite.',
     );
@@ -126,7 +127,7 @@ export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = async ({
 
   const found = strings(own).filter(isUnread);
   if (found.length) {
-    throw new Error(
+    throw refused(
       `Naslov ili opis za pretraživače još nosi ${PLACEHOLDER_MARK}: ` +
         `„${found[0]?.slice(0, 120) ?? ''}”. Napišite ga, pa objavite. ` +
         'Oznaka unutar sekcija je u redu: nju posetilac ne vidi, vidi se samo u adminu.',
@@ -136,7 +137,7 @@ export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = async ({
   const open = await unconfirmed(whole, collection?.slug ?? '', req);
   if (open) {
     const at = open.text.indexOf(VERIFY_MARK);
-    throw new Error(
+    throw refused(
       `U tekstu${open.locale ? ` na jeziku „${open.locale}”` : ''} još stoji podatak koji treba ` +
         `proveriti: „${open.text.slice(at, at + 140)}”. Potvrdite ga i obrišite oznaku ` +
         'zajedno sa zagradom, pa objavite.',
@@ -146,7 +147,7 @@ export const noPlaceholderWhenPublished: CollectionBeforeValidateHook = async ({
   if (whole.holdUntilWritten === true) {
     const inside = strings(whole.blocks).filter(isUnread);
     if (inside.length) {
-      throw new Error(
+      throw refused(
         'Ova strana je označena kao „ne objavljuj dok nije napisana”, a u sekcijama ' +
           `još stoji ${PLACEHOLDER_MARK}: „${inside[0]?.slice(0, 120) ?? ''}”. ` +
           'Napišite sve odeljke, pa objavite. Ako strana sme da ide napolje i ovakva, ' +
@@ -191,7 +192,7 @@ export const trainingNeedsALesson: CollectionBeforeValidateHook = async ({
   });
 
   if (lessons.totalDocs === 0) {
-    throw new Error(
+    throw refused(
       'Ova obuka nema nijednu objavljenu lekciju, pa bi strana vodila u prazno. ' +
         'Objavite bar jednu lekciju, ili čuvajte obuku kao nacrt, ili je označite kao „uskoro” da nosi listu čekanja.',
     );

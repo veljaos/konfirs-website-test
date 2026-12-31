@@ -4,9 +4,12 @@ import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { payloadClient } from '@/lib/payload/client';
 import { relationId } from '@/lib/payload/ids';
 import { previewing } from '@/lib/payload/queries';
-import { today } from '@/lib/time/day';
+import { calendarDay, today } from '@/lib/time/day';
 import type { SiteKey } from '@/lib/site';
 import { completion, progressPercent, type CompletionState } from './completion';
+import { forLearner, lessonAsOf, type Learner } from './edition';
+import { objectivesOf } from './exam/attempt';
+import { offeredOnly } from './samples';
 
 /**
  * Every read Akademija does.
@@ -31,6 +34,11 @@ async function publishedWhere(): Promise<Where[]> {
   return (await previewing()) ? [] : [{ _status: { equals: 'published' } }];
 }
 
+/** Published and on offer: a sample is neither shown nor sold. */
+async function offeredWhere(): Promise<Where[]> {
+  return (await previewing()) ? [] : [{ _status: { equals: 'published' } }, ...offeredOnly()];
+}
+
 /** The catalogue: every published training on a host. */
 export const listTrainings = cache(
   async (options: {
@@ -40,7 +48,7 @@ export const listTrainings = cache(
     limit?: number;
   }): Promise<Row[]> => {
     const payload = await payloadClient();
-    const conditions: Where[] = [{ site: { equals: options.site } }, ...(await publishedWhere())];
+    const conditions: Where[] = [{ site: { equals: options.site } }, ...(await offeredWhere())];
 
     const filter = options.filter ?? {};
     if (filter.kind) conditions.push({ kind: { equals: filter.kind } });
@@ -64,12 +72,28 @@ export const listTrainings = cache(
   },
 );
 
+/**
+ * The day the first of them starts, while none has started yet.
+ *
+ * With one already running, or one that is read at any time, there is
+ * nothing to wait for and nothing to announce.
+ */
+export function firstStart(rows: readonly Record<string, unknown>[], day: string): string | null {
+  const days = rows.map((row) =>
+    row.format === 'cohort' && typeof row.startsOn === 'string' ? calendarDay(row.startsOn) : null,
+  );
+  if (!days.length || days.some((one) => one === null || one <= day)) return null;
+  return days.filter((one): one is string => one !== null).sort()[0] ?? null;
+}
+
 /** How many trainings are published on a host, which decides what the home page is. */
 export const publishedTrainingCount = cache(async (site: SiteKey): Promise<number> => {
   const payload = await payloadClient();
   const found = await payload.count({
     collection: 'courses',
-    where: { and: [{ site: { equals: site } }, { _status: { equals: 'published' } }] },
+    where: {
+      and: [{ site: { equals: site } }, { _status: { equals: 'published' } }, ...offeredOnly()],
+    },
     overrideAccess: true,
   });
   return found.totalDocs;
@@ -86,7 +110,7 @@ export const trainingBySlug = cache(
     const payload = await payloadClient();
     const draft = await previewing();
     const where: Where = {
-      and: [{ site: { equals: site } }, { slug: { equals: slug } }, ...(await publishedWhere())],
+      and: [{ site: { equals: site } }, { slug: { equals: slug } }, ...(await offeredWhere())],
     };
 
     const direct = await payload.find({
@@ -134,6 +158,12 @@ export interface ProgrammeLesson {
   preview: boolean;
   moduleId: string | null;
   order: number;
+  type: string | null;
+  objectiveId: number | null;
+  firstPublishedAt: string | null;
+  forEveryoneFrom: string | null;
+  /** The diagnostic showed that this is known already. */
+  optional: boolean;
 }
 
 export interface ProgrammeModule {
@@ -198,6 +228,11 @@ export const programme = cache(
       moduleId:
         row.module === null || row.module === undefined ? null : String(relationId(row.module)),
       order: typeof row.order === 'number' ? row.order : 0,
+      type: typeof row.type === 'string' ? row.type : null,
+      objectiveId: relationId(row.objective),
+      firstPublishedAt: typeof row.firstPublishedAt === 'string' ? row.firstPublishedAt : null,
+      forEveryoneFrom: typeof row.forEveryoneFrom === 'string' ? row.forEveryoneFrom : null,
+      optional: false,
     });
 
     const all = (lessons.docs as unknown as Record<string, unknown>[]).map(toLesson);
@@ -220,8 +255,22 @@ export const programme = cache(
   },
 );
 
-/** The one lesson, by its slug within a training. */
+/**
+ * The one lesson, by its slug within a training, in the wording this learner
+ * started with.
+ */
 export async function lessonBySlug(
+  courseId: string | number,
+  slug: string,
+  locale: Locale,
+  learner: Learner | null = null,
+): Promise<Row | null> {
+  const lesson = await currentLesson(courseId, slug, locale);
+  if (!lesson || !learner?.contentAsOf) return lesson;
+  return lessonAsOf(await payloadClient(), lesson, learner.contentAsOf, locale);
+}
+
+async function currentLesson(
   courseId: string | number,
   slug: string,
   locale: Locale,
@@ -363,21 +412,23 @@ export async function progressByLesson(
  * "Nastavite gde ste stali" is the one button a learner wants on the page
  * they open, and it has to be a lesson rather than the training's front
  * page: a reader who left off in lesson nine should not land on lesson one
- * and scroll. A training with nothing started resumes at its first lesson,
+ * and scroll. A lesson the diagnostic made optional is passed over. A
+ * training with nothing started resumes at its first lesson,
  * which is where picking it up begins.
  */
 export async function resumeLesson(options: {
-  enrolmentId: string | number;
+  enrolment: Row;
   courseId: string | number;
   locale: Locale;
 }): Promise<{ slug: string; title: string; position: number; total: number } | null> {
-  const plan = await programme(options.courseId, options.locale);
+  const plan = forLearner(
+    await programme(options.courseId, options.locale),
+    options.enrolment as Learner,
+  );
   if (plan.lessons.length === 0) return null;
 
-  const progress = await progressByLesson(options.enrolmentId);
-  const index = plan.lessons.findIndex(
-    (lesson) => progress.get(String(lesson.id))?.status !== 'done',
-  );
+  const done = await doneLessonIds(options.enrolment.id);
+  const index = plan.lessons.findIndex((lesson) => !lesson.optional && !done.has(lesson.id));
   const at = index < 0 ? plan.lessons.length - 1 : index;
   const lesson = plan.lessons[at];
   if (!lesson) return null;
@@ -403,7 +454,8 @@ export async function completionState(options: {
   courseId: string | number;
   userId: string | number;
   testId?: string | number | null;
-  lessonsTotal: number;
+  /** The lessons this learner has to do, by id. */
+  lessons: readonly string[];
   /**
    * The request this is running inside, when it is a collection hook. Without
    * it the counts are read outside that hook's transaction, which means they
@@ -425,16 +477,21 @@ export async function completionState(options: {
         and: [
           { user: { equals: options.userId } },
           { test: { equals: options.testId } },
+          { use: { equals: 'exam' } },
           { status: { in: ['submitted', 'accepted'] } },
         ],
       },
       sort: '-score',
-      limit: 1,
+      limit: 100,
       depth: 0,
       overrideAccess: true,
       req,
     });
-    const best = attempts.docs[0] as { score?: number } | undefined;
+    // An objective that must be passed is not made up for by the others, so
+    // an attempt that failed one does not stand, whatever it scored.
+    const best = attempts.docs.find(
+      (one) => !objectivesOf(one).some((goal) => goal.critical && !goal.passed),
+    );
     if (best && typeof best.score === 'number') bestScore = best.score;
   }
 
@@ -457,8 +514,8 @@ export async function completionState(options: {
   }
 
   return {
-    lessonsTotal: options.lessonsTotal,
-    lessonsDone: done.size,
+    lessonsTotal: options.lessons.length,
+    lessonsDone: options.lessons.filter((id) => done.has(id)).length,
     bestScore,
     sessionsTotal: sessions.totalDocs,
     sessionsAttended: attendedCount,

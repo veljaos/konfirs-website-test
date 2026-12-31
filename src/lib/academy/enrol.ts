@@ -8,6 +8,9 @@ import { calendarDay } from '@/lib/time/day';
 import { cohortHasRoom } from './seats';
 import { completionState, enrolmentFor, programme, verdictOf } from './data';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
+import { forLearner, requiredLessons } from './edition';
+import { planFollowUps } from './follow-up';
+import { isOffered } from './samples';
 import { siteOrigin } from '@/lib/site';
 import { documentKindOf, type EnrolmentSource } from './model';
 
@@ -40,6 +43,26 @@ export async function enrolledCount(
     req,
   });
   return found.totalDocs;
+}
+
+/**
+ * Whether the last place in a group is gone, so nothing more is sold.
+ *
+ * A place that was paid for and not taken up yet counts too: it belongs to
+ * whoever bought it.
+ */
+export async function groupIsFull(
+  payload: BasePayload,
+  course: Record<string, unknown>,
+): Promise<boolean> {
+  if (course.format !== 'cohort' || typeof course.seatLimit !== 'number') return false;
+  const id = refId(course);
+  const waiting = await payload.count({
+    collection: 'courseSeats',
+    where: { and: [{ course: { equals: id } }, { status: { in: ['free', 'invited'] } }] },
+    overrideAccess: true,
+  });
+  return !cohortHasRoom(course.seatLimit, (await enrolledCount(payload, id)) + waiting.totalDocs);
 }
 
 /**
@@ -96,6 +119,9 @@ export async function enrol(options: {
     req,
   })) as unknown as Record<string, unknown>;
 
+  // A sample is walked through on a test machine and by staff, by hand.
+  if (!isOffered(course) && options.source !== 'manual') return { ok: false, reason: 'closed' };
+
   if (course.format === 'cohort') {
     const taken = await enrolledCount(payload, options.courseId, req);
     const limit = typeof course.seatLimit === 'number' ? course.seatLimit : null;
@@ -112,6 +138,7 @@ export async function enrol(options: {
       seat: options.seatId ?? null,
       status: 'active',
       enrolledAt: new Date().toISOString(),
+      contentAsOf: new Date().toISOString(),
       progress: 0,
     } as never,
     overrideAccess: true,
@@ -163,13 +190,13 @@ export async function recount(
     req,
   })) as unknown as Record<string, unknown>;
 
-  const plan = await programme(courseId, DEFAULT_LOCALE);
+  const plan = forLearner(await programme(courseId, DEFAULT_LOCALE), enrolment);
   const state = await completionState({
     enrolmentId,
     courseId,
     userId,
     testId: course.finalTest ? refId(course.finalTest) : null,
-    lessonsTotal: plan.lessons.length,
+    lessons: requiredLessons(plan),
     req,
   });
   const verdict = verdictOf(course, state);
@@ -202,6 +229,13 @@ export async function recount(
   // only way to get one was to un-finish the training. Issuing is
   // idempotent, so a finished training with no document tries again the
   // next time anything recomputes its progress.
+  if (justFinished) {
+    await planFollowUps({ payload, enrolmentId: Number(enrolmentId), userId, course, req }).catch(
+      (error: unknown) => {
+        payload.logger.error({ err: error, msg: 'Follow-up questions were not planned' });
+      },
+    );
+  }
   if (verdict.finished && (justFinished || !(await hasDocument(enrolmentId)))) {
     await issueOnFinish(enrolmentId, course);
   }

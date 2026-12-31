@@ -1,4 +1,5 @@
 import type { CollectionBeforeValidateHook } from 'payload';
+import { refused } from './refuse';
 
 /**
  * A slug is unique within one site and one locale, which no single database
@@ -33,7 +34,7 @@ export function uniqueSlugPerSiteAndLocale(collection: string): CollectionBefore
     );
 
     if (clash) {
-      throw new Error(
+      throw refused(
         `Adresa „${slug}” već postoji na ovom sajtu i na ovom jeziku. Izaberite drugu.`,
       );
     }

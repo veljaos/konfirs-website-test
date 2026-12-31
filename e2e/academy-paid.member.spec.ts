@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { haveAccount } from './sign-in';
-import { academy, api, findOne, post, PAID_SLUG } from './academy';
+import { PAID_QUESTIONS } from '../scripts/seed/academy-bank';
+import { academy, answerVisible, api, findOne, post, PAID_SLUG } from './academy';
 
 /**
  * The paid path, end to end: a firm buys seats on a pro forma, the payment is
@@ -58,6 +59,8 @@ interface Session {
   attendance?: unknown[];
 }
 
+const onExam = PAID_QUESTIONS.filter((one) => one.use === 'exam');
+
 /**
  * Sitting the final test, right or wrong.
  *
@@ -100,7 +103,7 @@ async function submit(page: Page, testId: number, how: 'right' | 'wrong'): Promi
     for (let screen = 0; screen < 12; screen += 1) {
       if (await result.isVisible().catch(() => false)) break;
       if (!(await question.isVisible().catch(() => false))) break;
-      await answer(page, how);
+      await answerVisible(page, onExam, how);
       const next = page.getByRole('button', { name: /Dalje|Pošaljite|Završite|Predajte/ }).first();
       if (!(await next.count())) break;
       await next.click({ timeout: 10_000 }).catch(() => undefined);
@@ -113,52 +116,6 @@ async function submit(page: Page, testId: number, how: 'right' | 'wrong'): Promi
       method: 'PATCH',
       data: { proctoring: '1', _status: 'published' },
     });
-  }
-}
-
-/** The right or the wrong answer to whichever question is on the screen. */
-async function answer(page: Page, how: 'right' | 'wrong'): Promise<void> {
-  const right: Record<string, string[]> = {
-    'rok za prigovor': ['Osam dana od uručenja'],
-    'dokumentaciju koja se obavezno': [
-      'Dokazi na koje se prigovor poziva',
-      'Spisak primedbi po stavkama zapisnika',
-    ],
-  };
-  const wrong: Record<string, string[]> = {
-    'rok za prigovor': ['Nema roka'],
-    'dokumentaciju koja se obavezno': ['Izvod iz banke za celu godinu'],
-  };
-
-  const prompt = (await page.getByRole('main').innerText()).toLowerCase();
-  const table = how === 'right' ? right : wrong;
-  for (const [needle, options] of Object.entries(table)) {
-    if (!prompt.includes(needle)) continue;
-    // Chosen through the DOM, and only when it is not chosen already: a
-    // click on an option that is already ticked takes it back, and a
-    // half-answered multiple choice scores half, which is what made this
-    // test fail at sixty-seven per cent.
-    for (const option of options) {
-      await page.evaluate((label) => {
-        const inputs = [...document.querySelectorAll('main input')] as HTMLInputElement[];
-        for (const input of inputs) {
-          if (input.type !== 'checkbox' && input.type !== 'radio') continue;
-          const near = input.closest('label') ?? document.querySelector(`label[for="${input.id}"]`);
-          const text = (near?.textContent ?? '').trim();
-          if (text !== label) continue;
-          if (!input.checked) input.click();
-          return;
-        }
-      }, option);
-      await page.waitForTimeout(120);
-    }
-    return;
-  }
-
-  // The written question: the accepted answer, or something that is not.
-  const written = page.locator('main input[type="text"], main textarea');
-  if (await written.count()) {
-    await written.first().fill(how === 'right' ? 'rešenjem' : 'ne znam');
   }
 }
 

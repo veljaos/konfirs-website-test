@@ -17,16 +17,13 @@ interface Row {
 const rows: Row[] = [];
 const queries: unknown[] = [];
 const submitted: { attemptId: unknown; late?: boolean; answers: unknown }[] = [];
-let missingTest = false;
 let refuse = false;
 
 vi.mock('../attempt', () => ({
   GRACE_SECONDS: 30,
-  testOf: async ({ testId }: { testId: number }) =>
-    missingTest && testId === 99 ? null : { id: testId, passMark: 70 },
   submitAttempt: async (options: { attemptId: unknown; late?: boolean; answers: unknown }) => {
     submitted.push(options);
-    return refuse
+    return refuse || options.attemptId === 99
       ? { ok: false, reason: 'already-submitted' }
       : { ok: true, grade: { percent: 50, passed: false }, status: 'submitted', passed: false };
   },
@@ -46,7 +43,6 @@ beforeEach(() => {
   rows.length = 0;
   queries.length = 0;
   submitted.length = 0;
-  missingTest = false;
   refuse = false;
 });
 
@@ -78,15 +74,22 @@ describe('closeAbandonedAttempts', () => {
     expect(submitted[0]?.answers).toEqual({});
   });
 
-  it('counts a row whose test is gone and carries on with the rest', async () => {
-    missingTest = true;
-    rows.push({ id: 5, test: 99, dueAt: '2027-03-01T09:00:00.000Z' });
+  it('goes on with the rest when one will not close', async () => {
+    rows.push({ id: 99, test: 2, dueAt: '2027-03-01T09:00:00.000Z' });
     rows.push({ id: 6, test: 2, dueAt: '2027-03-01T09:00:00.000Z' });
 
     const result = await closeAbandonedAttempts(payload, Date.parse('2027-03-01T10:00:00.000Z'));
 
     expect(result).toEqual({ closed: 1, failed: 1 });
-    expect(submitted.map((row) => row.attemptId)).toEqual([6]);
+    expect(submitted.map((row) => row.attemptId)).toEqual([99, 6]);
+  });
+
+  it('closes an attempt whose test is gone: what was asked is on the attempt', async () => {
+    rows.push({ id: 7, dueAt: '2027-03-01T09:00:00.000Z' });
+
+    const result = await closeAbandonedAttempts(payload, Date.parse('2027-03-01T10:00:00.000Z'));
+
+    expect(result).toEqual({ closed: 1, failed: 0 });
   });
 
   it('counts an attempt that would not close', async () => {

@@ -1,5 +1,5 @@
 import { isUnread } from '@/lib/blocks/placeholders';
-import type { CollectionBeforeValidateHook } from 'payload';
+import { APIError, type CollectionBeforeValidateHook } from 'payload';
 
 /**
  * A watched test cannot be published while the sentences it needs are missing.
@@ -29,12 +29,15 @@ export const requireProctoringTexts: CollectionBeforeValidateHook = async ({ dat
   const consent = (settings?.proctoringConsent ?? '').trim();
   const days = settings?.retentionDays ?? null;
   const missing: string[] = [];
-  if (!consent || isUnread(consent)) missing.push('the consent text');
-  if (!days || days < 1) missing.push('the retention period');
+  if (!consent || isUnread(consent)) missing.push('tekst pristanka na nadzor');
+  if (!days || days < 1) missing.push('rok čuvanja snimka');
 
   if (missing.length) {
-    throw new Error(
-      `A watched test cannot be published while ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} empty. Fill them in under Akademija in the settings, then publish.`,
+    throw new APIError(
+      `Nadziran ispit ne može da se objavi dok nedostaje: ${missing.join(' i ')}. Upišite to u Podešavanja → Akademija, pa objavite.`,
+      400,
+      null,
+      true,
     );
   }
 
