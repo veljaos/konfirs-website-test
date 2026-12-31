@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { enrolmentFor } from '@/lib/academy/data';
+import { withAmounts } from '@/lib/academy/amounts';
 import { lessonAsOf } from '@/lib/academy/edition';
 import { ask, seedFrom, seeded, type PoolQuestion } from '@/lib/academy/exam/draw';
 import { feedbackOn } from '@/lib/academy/exam/feedback';
@@ -58,7 +59,10 @@ export async function POST(request: Request): Promise<Response> {
     enrolment?.contentAsOf as string | null | undefined,
     locale,
   );
-  const blocks = (Array.isArray(lesson.body) ? lesson.body : []) as Record<string, unknown>[];
+  const blocks = await withAmounts(
+    (Array.isArray(lesson.body) ? lesson.body : []) as Record<string, unknown>[],
+    locale,
+  );
   const block = blocks.find((one, index) => String(one.id ?? index) === blockId);
   if (!block) return no(404);
 

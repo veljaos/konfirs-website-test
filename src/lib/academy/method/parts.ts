@@ -2,8 +2,11 @@ import path from 'node:path';
 import type { PayloadRequest } from 'payload';
 import { CAPTION_FILES, exists, videoFolder } from '@/lib/academy/video/files';
 import { videoProviderName } from '@/lib/academy/video/provider';
+import { amountsOn, type Amounts } from '@/lib/calculators/amounts';
+import { resolveEveryPeriod } from '@/lib/calculators/resolve';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { relationId } from '@/lib/payload/ids';
+import { today } from '@/lib/time/day';
 import type { CourseParts, VideoFacts } from './gate';
 
 /**
@@ -16,6 +19,10 @@ type Row = Record<string, unknown>;
 type Reader = Pick<PayloadRequest, 'payload' | 'transactionID'>;
 
 const inside = (req: Reader) => ({ transactionID: req.transactionID }) as PayloadRequest;
+
+/** The amounts a text may name today, for the check that they exist. */
+export const amountsToday = async (): Promise<Amounts> =>
+  amountsOn(await resolveEveryPeriod(DEFAULT_LOCALE), today(), DEFAULT_LOCALE);
 
 export async function videoFacts(req: Reader, lessons: readonly Row[]): Promise<VideoFacts[]> {
   const ids = lessons.flatMap((lesson) =>
@@ -89,5 +96,6 @@ export async function courseParts(req: Reader, course: Row): Promise<CourseParts
     questions,
     cases,
     videos: await videoFacts(req, lessons),
+    amounts: await amountsToday(),
   };
 }

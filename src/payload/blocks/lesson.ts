@@ -35,7 +35,10 @@ export const LessonText: Block = {
       type: 'richText',
       required: true,
       localized: true,
-      admin: { description: 'Naslovi, spiskovi i tabele. Telo lekcije.' },
+      admin: {
+        description:
+          'Naslovi, spiskovi i tabele. Telo lekcije. Iznos koji se menja svake godine ne kucajte: upišite {{iznos:ključ}}, a sajt stavlja onaj koji važi na dan čitanja. Ključevi su na strani Vrednosti kroz vreme.',
+      },
     },
   ],
 };
@@ -205,6 +208,15 @@ export const LessonVideo: Block = {
       admin: {
         description:
           'Izgovoreni tekst, ispisan. Stoji ispod plejera i po njemu pretraga pronalazi lekciju.',
+      },
+    },
+    {
+      name: 'saysAmounts',
+      label: 'U snimku se pominju iznosi koji se menjaju svake godine',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description: 'Ispod snimka tada piše: „Iznosi se menjaju iz godine u godinu.”',
       },
     },
     {

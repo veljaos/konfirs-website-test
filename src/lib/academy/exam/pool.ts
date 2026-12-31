@@ -1,6 +1,7 @@
 import type { BasePayload, Where } from 'payload';
 import type { Locale } from '@/lib/i18n/locales';
 import { relationId } from '@/lib/payload/ids';
+import { withAmounts } from '../amounts';
 import type { PoolQuestion } from './draw';
 import type { QuestionUse } from '../model';
 
@@ -83,7 +84,7 @@ export async function fromBank(
     depth: 1,
     overrideAccess: true,
   });
-  return (found.docs as unknown as Row[]).map(poolQuestion);
+  return withAmounts((found.docs as unknown as Row[]).map(poolQuestion), options.locale);
 }
 
 /** A question written inside a lesson, in the shape of one from the bank. */

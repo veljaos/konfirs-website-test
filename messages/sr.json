@@ -348,6 +348,7 @@
     "verifyUpload": "Otpremite PDF",
     "verifyUploadHint": "Proveravamo da je to tačno onaj fajl koji smo izdali.",
     "verifyValid": "Dokument važi.",
+    "amountsChange": "Iznosi se menjaju iz godine u godinu.",
     "videoMissing": "Video još nije postavljen.",
     "videoRule": "Lekcija se broji kao završena kada video pogledate do devedeset odsto.",
     "videoUnavailable": "Video trenutno ne možemo da prikažemo. Tekst lekcije je ispod.",

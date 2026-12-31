@@ -348,6 +348,7 @@
     "verifyUpload": "Upload the PDF",
     "verifyUploadHint": "We check that it is exactly the file we issued.",
     "verifyValid": "The document is valid.",
+    "amountsChange": "The amounts change from year to year.",
     "videoMissing": "The video has not been uploaded yet.",
     "videoRule": "A lesson counts as finished when you have watched the video to ninety per cent.",
     "videoUnavailable": "We cannot show the video at the moment. The text of the lesson is below.",

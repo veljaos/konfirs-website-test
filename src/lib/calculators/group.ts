@@ -31,7 +31,7 @@ export function figuresOf(rows: YearParameters[], group: string, day: string): G
   const found = new Map<string, GroupFigure>();
   for (const row of [...rows].sort((a, b) => startOf(b).localeCompare(startOf(a)))) {
     for (const value of row.values ?? []) {
-      if (value.group !== group) continue;
+      if ((value.group ?? '') !== group) continue;
       const amount: GroupAmount = {
         value: value.value,
         from: value.validFrom ?? startOf(row),

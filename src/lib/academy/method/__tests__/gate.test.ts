@@ -68,6 +68,58 @@ describe('the publishing gate', () => {
     expect(courseGaps(whole())).toEqual([]);
   });
 
+  it('asks for an amount that exists and that somebody has checked', () => {
+    const text = (words: string) => ({
+      blockType: 'lessonText',
+      body: { root: { children: [{ children: [{ text: words }] }] } },
+    });
+    const withText = (words: string, extra: Row = {}) => {
+      const body = [text(words), ...(lesson().body as Row[])];
+      return whole({
+        lessons: [lesson({ body, ...extra })],
+        amounts: new Map([
+          ['dnevnica', { written: '3.471 dinar', unread: false }],
+          ['prevoz', { written: '5.782 dinara', unread: true }],
+        ]),
+      });
+    };
+    expect(said(withText('Dnevnica je {{iznos:dnevnica}}.'))).toEqual([]);
+    expect(said(withText('Prevoz je {{iznos:prevoz}}.')).join()).toMatch(/prevoz.*nije potvrđen/);
+    expect(said(withText('Poklon je {{iznos:poklon}}.')).join()).toMatch(/poklon.*ne postoji/);
+    const rule = {
+      statesRule: true,
+      legalSources: [1],
+      effectiveFrom: '2027-01-01',
+      verifiedOn: '2027-01-02',
+      reviewBy: '2027-12-01',
+      verifiedBy: 3,
+    };
+    const typed = courseGaps(withText('Dnevnica je 3.471 dinar.', rule));
+    expect(typed.map((one) => one.level)).toEqual(['warn']);
+    // A made-up amount in an example is not a rule.
+    expect(courseGaps(withText('Račun je 120.000 dinara.'))).toEqual([]);
+  });
+
+  it('does not publish a long recording without chapters', () => {
+    const video = (minutes: number, chapters: Row[] = []) =>
+      courseGaps(
+        whole({
+          lessons: [
+            lesson({
+              body: [
+                { blockType: 'lessonVideo', video: 8, transcript: 'Tekst.', chapters },
+                ...(lesson().body as Row[]),
+              ],
+            }),
+          ],
+          videos: [{ id: '8', title: 'Snimak', minutes, captions: true }],
+        }),
+      ).map((one) => one.level);
+    expect(video(6)).toEqual(['warn']);
+    expect(video(45)).toEqual(['warn', 'block']);
+    expect(video(45, [{ at: 0, title: 'Uvod' }])).toEqual(['warn']);
+  });
+
   it.each([
     ['outcome', 'Naučite bilans.', /počinje sa „Posle ovoga umete da/],
     ['outcome', '', /šta polaznik posle obuke ume/],

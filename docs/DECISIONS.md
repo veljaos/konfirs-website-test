@@ -3004,3 +3004,18 @@ All shared cookies are written and cleared in `src/lib/auth/session-cookie.ts`.
   invented statements were gone.
 - **These texts are in Serbian only**, as everything in Baza znanja and
   Dokumenti.
+
+### Found in the last check of the round
+
+- **Amounts in a lesson come from the yearly table.** The method asks for it
+  and part A had left it out. An author writes `{{iznos:kljuc}}` in a lesson,
+  a question or a case, and the reader gets the amount that applies on the day
+  of reading (`src/lib/calculators/amounts.ts`). The keys stand on the screen
+  "Vrednosti kroz vreme". The gate refuses one the table does not have and one
+  nobody confirmed, and warns when a rule has an amount typed by hand. It does
+  not refuse that one: an example with made-up amounts is not a rule.
+- **An exam keeps the amount of its day**, because it keeps its questions.
+- **A recording that says such amounts** has a tick, and under it stands
+  "Iznosi se menjaju iz godine u godinu."
+- **A recording longer than ten minutes needs chapters** to be published. It
+  only warned before.

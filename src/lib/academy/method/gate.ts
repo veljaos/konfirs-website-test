@@ -1,4 +1,5 @@
 import { OUTCOME_OPENING, QUESTION_USE_LABELS, type LessonType, type QuestionType } from '../model';
+import { amountKeys, type Amounts } from '@/lib/calculators/amounts';
 import { foldAnswer } from '../exam/grade';
 
 /**
@@ -35,8 +36,24 @@ const ordinal = (index: number) => ORDINALS[index] ?? `${String(index + 1)}.`;
 
 const EXPERT = 'čeka stručnu proveru, pa ne može da se objavi';
 
+/**
+ * An amount that changes every year is named and not typed. One the table
+ * does not have, or has and nobody checked, would reach a reader.
+ */
+function amountGaps(value: unknown, amounts: Amounts | undefined): string[] {
+  if (!amounts) return [];
+  return amountKeys(value).flatMap((key) => {
+    const one = amounts.get(key);
+    if (!one) return [`iznos „${key}” ne postoji u Vrednostima za kalkulatore`];
+    return one.unread ? [`iznos „${key}” još nije potvrđen u Vrednostima za kalkulatore`] : [];
+  });
+}
+
+/** An amount typed by hand: a number and a currency or a percentage. */
+const TYPED = /\d[\d.,]*\s*(?:dinar|din\b|rsd\b|evr|%)/iu;
+
 /** Everything one question lacks. `name` is how the list calls it. */
-export function questionGaps(question: Row, name = 'Pitanje'): Gap[] {
+export function questionGaps(question: Row, name = 'Pitanje', amounts?: Amounts): Gap[] {
   const href = at('questions', question.id);
   const out: Gap[] = [];
   const block = (what: string) => out.push({ level: 'block', what: `${name}: ${what}`, href });
@@ -44,6 +61,7 @@ export function questionGaps(question: Row, name = 'Pitanje'): Gap[] {
 
   if (question.needsExpertReview) out.push({ level: 'expert', what: `${name} ${EXPERT}`, href });
   if (!idOf(question.objective)) block('nije izabran cilj koji proverava');
+  amountGaps(question, amounts).forEach(block);
 
   if (type === 'single' || type === 'multiple') {
     const options = list(question.options);
@@ -70,12 +88,13 @@ export function questionGaps(question: Row, name = 'Pitanje'): Gap[] {
   return out;
 }
 
-export function caseGaps(row: Row, name = 'Slučaj'): Gap[] {
+export function caseGaps(row: Row, name = 'Slučaj', amounts?: Amounts): Gap[] {
   const href = at('cases', row.id);
   const out: Gap[] = [];
   const block = (what: string) => out.push({ level: 'block', what: `${name}: ${what}`, href });
   if (row.needsExpertReview) out.push({ level: 'expert', what: `${name} ${EXPERT}`, href });
   if (!idOf(row.objective)) block('nije izabran cilj');
+  amountGaps(row, amounts).forEach(block);
   if (!text(row.solution)) block('nema rešenje');
   if (!text(row.reasoning)) block('nema objašnjenje kako se do rešenja dolazi');
   if (row.supportLevel === 'partial' && !text(row.startOfReasoning)) {
@@ -95,7 +114,11 @@ export interface VideoFacts {
 const VIDEO_WARNING_MINUTES = 10;
 const CHAPTERS_FROM_MINUTES = 5;
 
-export function lessonGaps(lesson: Row, videos: readonly VideoFacts[] = []): Gap[] {
+export function lessonGaps(
+  lesson: Row,
+  videos: readonly VideoFacts[] = [],
+  amounts?: Amounts,
+): Gap[] {
   const href = at('lessons', lesson.id);
   const name = `Lekcija „${short(text(lesson.title))}”`;
   const out: Gap[] = [];
@@ -109,7 +132,16 @@ export function lessonGaps(lesson: Row, videos: readonly VideoFacts[] = []): Gap
   if (!type) block('nije izabrana vrsta lekcije');
   if (!idOf(lesson.objective)) block('nije izabran cilj');
 
+  amountGaps(body, amounts).forEach(block);
+
   if (type === 'regulatoryChange' || lesson.statesRule === true) {
+    if (
+      body.some((one) => one.blockType === 'lessonText' && TYPED.test(JSON.stringify(one.body)))
+    ) {
+      warn(
+        'u tekstu je iznos upisan rukom. Ako se menja svake godine, upišite {{iznos:ključ}}, a ključ je na strani Vrednosti kroz vreme',
+      );
+    }
     const lacks: string[] = [];
     if (!(Array.isArray(lesson.legalSources) && lesson.legalSources.length)) lacks.push('izvor');
     if (!lesson.effectiveFrom) lacks.push('datum od kada propis važi');
@@ -139,7 +171,10 @@ export function lessonGaps(lesson: Row, videos: readonly VideoFacts[] = []): Gap
       warn(`snimak traje ${String(Math.round(video.minutes))} minuta, a cilj je do 8`);
     }
     if (video && video.minutes > CHAPTERS_FROM_MINUTES && !list(one.chapters).length) {
-      warn('snimak duži od 5 minuta nema poglavlja');
+      // A long recording is a live seminar, and nobody finds anything in one
+      // without them.
+      if (video.minutes > VIDEO_WARNING_MINUTES) block('snimak duži od 10 minuta nema poglavlja');
+      else warn('snimak duži od 5 minuta nema poglavlja');
     }
   }
 
@@ -162,6 +197,8 @@ export interface CourseParts {
   questions: readonly Row[];
   cases: readonly Row[];
   videos?: readonly VideoFacts[];
+  /** What a text may name, as it applies today. */
+  amounts?: Amounts;
 }
 
 const PRACTICE_PER_OBJECTIVE = 2;
@@ -192,7 +229,7 @@ export function courseGaps(parts: CourseParts): Gap[] {
 
   if (!objectives.length) block('Nema nijedan cilj');
   if (!lessons.length) block('Nema nijednu lekciju');
-  for (const lesson of lessons) out.push(...lessonGaps(lesson, parts.videos));
+  for (const lesson of lessons) out.push(...lessonGaps(lesson, parts.videos, parts.amounts));
 
   const exam = Boolean(idOf(course.finalTest));
   const live = questions.filter((one) => one._status !== 'draft');
@@ -228,9 +265,11 @@ export function courseGaps(parts: CourseParts): Gap[] {
     }
   }
 
-  live.forEach((one, index) => out.push(...questionGaps(one, `Pitanje ${String(index + 1)}`)));
+  live.forEach((one, index) =>
+    out.push(...questionGaps(one, `Pitanje ${String(index + 1)}`, parts.amounts)),
+  );
   for (const one of cases.filter((row) => row._status !== 'draft')) {
-    out.push(...caseGaps(one, `Slučaj „${short(text(one.title))}”`));
+    out.push(...caseGaps(one, `Slučaj „${short(text(one.title))}”`, parts.amounts));
   }
   // A question that is still waiting for an expert, written but not
   // published, holds nobody back: it is not in the training yet.

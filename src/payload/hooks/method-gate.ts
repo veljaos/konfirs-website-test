@@ -15,7 +15,7 @@ import {
   stops,
   type Gap,
 } from '@/lib/academy/method/gate';
-import { courseParts, videoFacts } from '@/lib/academy/method/parts';
+import { courseParts, amountsToday, videoFacts } from '@/lib/academy/method/parts';
 import { templateOf } from '@/lib/academy/method/templates';
 import type { LessonType } from '@/lib/academy/model';
 import { relationId } from '@/lib/payload/ids';
@@ -97,7 +97,7 @@ export const questionGate: CollectionBeforeValidateHook = async ({ data, origina
   if (!publishing(data, req.context)) return data;
   const row = await whole('questions', data as Row, originalDoc as Row, req);
   if (await isSample(req, row.course)) return data;
-  const gaps = stops(questionGaps(row), null);
+  const gaps = stops(questionGaps(row, undefined, await amountsToday()), null);
   if (gaps.length) refuse(gaps, 'Pitanje');
   return data;
 };
@@ -106,7 +106,7 @@ export const caseGate: CollectionBeforeValidateHook = async ({ data, originalDoc
   if (!publishing(data, req.context)) return data;
   const row = await whole('cases', data as Row, originalDoc as Row, req);
   if (await isSample(req, row.course)) return data;
-  const gaps = stops(caseGaps(row), null);
+  const gaps = stops(caseGaps(row, undefined, await amountsToday()), null);
   if (gaps.length) refuse(gaps, 'Slučaj');
   return data;
 };
@@ -120,7 +120,10 @@ export const lessonGate: CollectionBeforeValidateHook = async ({ data, originalD
   if (!publishing(data, req.context)) return data;
   const row = await whole('lessons', data as Row, originalDoc as Row, req);
   if (await isSample(req, row.course)) return data;
-  const gaps = stops(lessonGaps(row, await videoFacts(req, [row])), reasonOf(row, req));
+  const gaps = stops(
+    lessonGaps(row, await videoFacts(req, [row]), await amountsToday()),
+    reasonOf(row, req),
+  );
   if (gaps.length) refuse(gaps, 'Lekcija');
   return data;
 };
@@ -147,7 +150,7 @@ export const logOverride =
     const gaps =
       kind === 'courses'
         ? courseGaps(await courseParts(req, row))
-        : lessonGaps(row, await videoFacts(req, [row]));
+        : lessonGaps(row, await videoFacts(req, [row]), await amountsToday());
     const passed = gaps.filter((one) => one.level === 'block');
     const user = req.user as { id?: number; name?: string; email?: string } | null;
     await req.payload.create({

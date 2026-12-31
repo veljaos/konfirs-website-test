@@ -7,6 +7,7 @@ import { previewing } from '@/lib/payload/queries';
 import { calendarDay, today } from '@/lib/time/day';
 import type { SiteKey } from '@/lib/site';
 import { completion, progressPercent, type CompletionState } from './completion';
+import { withAmounts } from './amounts';
 import { forLearner, lessonAsOf, type Learner } from './edition';
 import { objectivesOf } from './exam/attempt';
 import { offeredOnly } from './samples';
@@ -266,8 +267,11 @@ export async function lessonBySlug(
   learner: Learner | null = null,
 ): Promise<Row | null> {
   const lesson = await currentLesson(courseId, slug, locale);
-  if (!lesson || !learner?.contentAsOf) return lesson;
-  return lessonAsOf(await payloadClient(), lesson, learner.contentAsOf, locale);
+  if (!lesson || !learner?.contentAsOf) return withAmounts(lesson, locale);
+  return withAmounts(
+    await lessonAsOf(await payloadClient(), lesson, learner.contentAsOf, locale),
+    locale,
+  );
 }
 
 async function currentLesson(

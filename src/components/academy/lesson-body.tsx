@@ -609,19 +609,25 @@ export async function LessonBody({
                 }))
               : [];
             return (
-              <LessonVideo
-                key={key}
-                lessonId={lessonId}
-                videoId={String(relationId(block.video) ?? '')}
-                title={typeof block.title === 'string' && block.title ? block.title : null}
-                chapters={chapters}
-                transcript={
-                  typeof block.transcript === 'string' && block.transcript ? block.transcript : null
-                }
-                startAt={videoStartAt}
-                countsForCompletion={block.countsForCompletion !== false}
-                labels={videoLabels}
-              />
+              <div key={key}>
+                <LessonVideo
+                  lessonId={lessonId}
+                  videoId={String(relationId(block.video) ?? '')}
+                  title={typeof block.title === 'string' && block.title ? block.title : null}
+                  chapters={chapters}
+                  transcript={
+                    typeof block.transcript === 'string' && block.transcript
+                      ? block.transcript
+                      : null
+                  }
+                  startAt={videoStartAt}
+                  countsForCompletion={block.countsForCompletion !== false}
+                  labels={videoLabels}
+                />
+                {block.saysAmounts === true ? (
+                  <p className="text-small text-ink-body mt-2">{t('amountsChange')}</p>
+                ) : null}
+              </div>
             );
           }
 

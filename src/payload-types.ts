@@ -3112,7 +3112,7 @@ export interface LegalSource {
  */
 export interface LessonTextBlock {
   /**
-   * Naslovi, spiskovi i tabele. Telo lekcije.
+   * Naslovi, spiskovi i tabele. Telo lekcije. Iznos koji se menja svake godine ne kucajte: upišite {{iznos:ključ}}, a sajt stavlja onaj koji važi na dan čitanja. Ključevi su na strani Vrednosti kroz vreme.
    */
   body: {
     root: {
@@ -3307,6 +3307,10 @@ export interface LessonVideoBlock {
    * Izgovoreni tekst, ispisan. Stoji ispod plejera i po njemu pretraga pronalazi lekciju.
    */
   transcript?: string | null;
+  /**
+   * Ispod snimka tada piše: „Iznosi se menjaju iz godine u godinu.”
+   */
+  saysAmounts?: boolean | null;
   /**
    * Uključeno, lekcija je završena kada se snimak odgleda do devedeset odsto. Isključeno, polaznik je sam označava kao završenu.
    */
@@ -10317,6 +10321,7 @@ export interface LessonVideoBlockSelect<T extends boolean = true> {
         id?: T;
       };
   transcript?: T;
+  saysAmounts?: T;
   countsForCompletion?: T;
   id?: T;
   blockName?: T;

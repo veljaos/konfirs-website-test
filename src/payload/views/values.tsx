@@ -2,6 +2,7 @@ import type { AdminViewServerProps } from 'payload';
 import { DefaultTemplate } from '@payloadcms/next/templates';
 import { Gutter } from '@payloadcms/ui';
 import { isEditor, type Role } from '@/lib/access';
+import { writtenAmount } from '@/lib/calculators/amounts';
 import { resolveEveryPeriod } from '@/lib/calculators/resolve';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
 import { changedFrom, FIGURES, inForceOn, periodsOf, type Period } from '@/lib/calculators/history';
@@ -102,6 +103,9 @@ function Timeline({ periods, now }: { periods: Period[]; now: Period | null }) {
             <tr key={figure.key}>
               <th style={{ ...head, fontWeight: 500 }}>
                 <div>{figure.label}</div>
+                <code style={{ fontWeight: 400, fontSize: '0.75rem', opacity: 0.7 }}>
+                  {figure.key}
+                </code>
                 {figure.act ? (
                   <div style={{ fontWeight: 400, opacity: 0.7, fontSize: '0.78rem' }}>
                     {figure.act}
@@ -243,7 +247,9 @@ export default async function Values({
               Svaki broj koji se menja sa godinom, od najstarijeg perioda ka najnovijem. Zelena
               kolona je ono što važi danas. Podebljan broj je onaj koji se promenio u odnosu na
               prethodni period. Upisuje se u Podešavanja, Vrednosti za kalkulatore: jedan red po
-              periodu, sa danom od kog važi. Broj koji se promeni usred godine je svoj red.
+              periodu, sa danom od kog važi. Broj koji se promeni usred godine je svoj red. U
+              lekciji i pitanju ga ne kucate: upišete {'{{iznos:ključ}}'}, sa ključem koji stoji uz
+              njega, i polaznik čita iznos koji važi tog dana.
             </p>
             {now ? (
               <p style={{ marginTop: 0 }}>
@@ -277,13 +283,15 @@ export default async function Values({
                   {periods.flatMap((period) =>
                     period.extra.map((value) => (
                       <tr key={`${period.validFrom}-${value.key}`}>
-                        <td style={cell}>{dan(`${period.validFrom}T00:00:00.000Z`)}</td>
+                        <td style={cell}>
+                          {dan(`${value.validFrom ?? period.validFrom}T00:00:00.000Z`)}
+                        </td>
                         <td style={cell}>
                           <code>{value.key}</code>
                         </td>
                         <td style={cell}>{value.label}</td>
                         <td style={{ ...cell, textAlign: 'right' }}>
-                          {number(value.value, 'number')}
+                          {writtenAmount(value.value, value.unit ?? 'number', DEFAULT_LOCALE)}
                         </td>
                         <td style={cell}>{value.note ?? ''}</td>
                       </tr>
