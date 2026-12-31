@@ -56,6 +56,10 @@ if [ "$TABLES" -lt 10 ]; then
   exit 1
 fi
 
+# "Za uraditi" in the admin reads this, and says so when it grows old.
+$COMPOSE exec -T db psql -q -U "$DB_USER" -d "$DB_NAME" -c \
+  "insert into payload_kv (key, data) values ('last-backup', jsonb_build_object('at', now())) on conflict (key) do update set data = excluded.data"
+
 echo "  older than $KEEP_DAYS days"
 find "$DEST" -mindepth 1 -maxdepth 1 -type d -mtime "+$KEEP_DAYS" -exec rm -rf {} +
 

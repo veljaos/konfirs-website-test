@@ -45,6 +45,7 @@
     "prebuild": "node scripts/proctor-assets.mjs",
     "seed:keeps": "payload run scripts/seed-keeps.ts --",
     "check:opening": "payload run scripts/check/opening.ts",
+    "check:todo": "payload run scripts/check/todo.ts",
     "check:phrases": "tsx scripts/check/forbidden-phrases.ts",
     "badge:key": "node scripts/badge-key.mjs",
     "sef:demo": "tsx scripts/sef-demo-journey.ts"

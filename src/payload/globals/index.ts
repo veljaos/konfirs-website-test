@@ -9,6 +9,7 @@ import { Deadlines } from './deadlines';
 import { SearchEngines } from './search-engines';
 import { SiteSettings } from './site-settings';
 import { StatutoryFigures } from './statutory-figures';
+import { Todo } from './todo';
 import { Withdrawal } from './withdrawal';
 
 const all: GlobalConfig[] = [
@@ -21,6 +22,7 @@ const all: GlobalConfig[] = [
   Withdrawal,
   Academy,
   DocumentSettings,
+  Todo,
 ];
 
 export const globals = all.map(withGlobalEnglish).map(withGlobalHistory);

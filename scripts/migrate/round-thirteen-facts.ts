@@ -8,7 +8,7 @@ import { SEVERANCE_VIEWS } from '../seed/severance-views';
 import { seedGuidedForms } from '../seed/guided-forms';
 import { seedPage } from '../seed/pages';
 import { COOPERATION_PAGE, HANDOVER_FORM } from '../seed/pages/partners';
-import { seedWithdrawal } from '../seed/withdrawal';
+import { seedReminders, seedWithdrawal } from '../seed/withdrawal';
 import { fillPeople } from '../seed/people';
 
 type Row = Record<string, unknown>;
@@ -37,6 +37,7 @@ export async function roundThirteenFacts(payload: Payload): Promise<void> {
  */
 async function withdrawal(payload: Payload): Promise<void> {
   await seedWithdrawal(payload);
+  await seedReminders(payload);
 
   const academy = (await payload.findGlobal({
     slug: 'academy',

@@ -4,7 +4,7 @@ import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
 import { BUNDLED_STATUTORY } from '../../src/lib/calculators/statutory';
 import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
-import { seedWithdrawal } from './withdrawal';
+import { seedReminders, seedWithdrawal } from './withdrawal';
 import { hasRows, isoDay, placeholder, seedGlobal, upsert } from './helpers';
 import { dayWindow } from '@/lib/time/day';
 
@@ -445,6 +445,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
   );
 
   await seedWithdrawal(payload);
+  await seedReminders(payload);
 
   await seedGlobal(
     payload,

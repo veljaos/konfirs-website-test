@@ -115,6 +115,7 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
     validFrom,
     salary: {
       minimumBase: pick(salary.minimumBase, fallback.salary.minimumBase),
+      ...(salary.minimumWage ? { minimumWage: Number(salary.minimumWage) } : {}),
       maximumBase: pick(salary.maximumBase, fallback.salary.maximumBase),
       taxFreeAmount: pick(salary.taxFreeAmount, fallback.salary.taxFreeAmount),
       incomeTaxRate: pick(salary.incomeTaxRate, fallback.salary.incomeTaxRate),

@@ -20,6 +20,8 @@ import { calendarDay } from '@/lib/time/day';
 export interface SalaryParameters {
   /** Lowest base contributions may be computed on, per month. */
   minimumBase: number;
+  /** Net, for one hour. No calculator needs it yet; the table of figures does. */
+  minimumWage?: number;
   /** Highest base contributions may be computed on, per month. */
   maximumBase: number;
   /** The part of a salary that carries no income tax, per month. */

@@ -13,6 +13,7 @@ import { collections } from '@/payload/collections';
 import { globals } from '@/payload/globals';
 import { jobs, shouldRun } from '@/payload/jobs';
 import { resumeEncoding } from '@/lib/academy/video/encode';
+import { rememberUndelivered } from '@/lib/todo/undelivered';
 import { warmSearchIndex } from '@/lib/search/warm';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -105,8 +106,8 @@ export default buildConfig({
         },
       },
       beforeDashboard: [
+        '@/payload/components/todo#Todo',
         '@/payload/components/index-state#IndexState',
-        '@/payload/components/rate-reminder#RateReminder',
         '@/payload/components/unread-count#UnreadCount',
         '@/payload/components/english-count#EnglishCount',
       ],
@@ -150,6 +151,7 @@ export default buildConfig({
    * either way.
    */
   onInit: (payload) => {
+    rememberUndelivered(payload);
     void warmSearchIndex(payload);
     if (shouldRun()) void resumeEncoding(payload);
   },

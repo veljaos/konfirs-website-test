@@ -243,6 +243,11 @@ jobs:
       - run: pnpm build
       - run: pnpm reindex
 
+      - name: Every reminder comes, goes and is sent once
+        run: pnpm check:todo
+        env:
+          NODE_ENV: production
+
       # The Akademija journeys end in a Potvrda and a Sertifikat, and a
       # document that cannot be rendered is a journey that cannot be walked.
       # Chrome is pinned to the build the goldens were drawn with. A newer

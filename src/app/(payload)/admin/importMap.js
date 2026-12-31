@@ -55,6 +55,7 @@ import { ViewRow as ViewRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/c
 import { RowFilter as RowFilter_c16453baf11ed7d500617da8967680d7 } from '@/payload/components/row-filter'
 import { DeadlineRow as DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { SignersNote as SignersNote_e539f16c14ae6503b09f547756be0032 } from '@/payload/components/signers-note'
+import { TodoKindRow as TodoKindRow_51cb7f3048db7ed6abb3ffb457f65db6 } from '@/payload/components/todo-kind-row'
 import { PricesLink as PricesLink_f8f37f8ce39dbe88d2bbc7ea80ea2f6f } from '@/payload/views/prices-link'
 import { ConnectionsLink as ConnectionsLink_786d8999dbb30140aed6099f275f3eb1 } from '@/payload/views/connections-link'
 import { ReportsLink as ReportsLink_c9629f6b29506047c4b284e2906480b1 } from '@/payload/views/reports-link'
@@ -65,8 +66,8 @@ import { SigningLink as SigningLink_a5cfb42cc578105d5c8f6d04c31a2a08 } from '@/p
 import { SignersLink as SignersLink_8197f3bded4fbaa2012cdda62401e9bc } from '@/payload/views/signers-link'
 import { StatementLink as StatementLink_152c9911bce44596a233d01923bd47df } from '@/payload/views/statement-link'
 import { ValuesLink as ValuesLink_b42e9715c75e698de73a3ea06cb16eb3 } from '@/payload/views/values-link'
+import { Todo as Todo_e189780ce4082ad9aea2da5d621ecfc6 } from '@/payload/components/todo'
 import { IndexState as IndexState_e6cc68bbf2dadf278094b92f1477bfc3 } from '@/payload/components/index-state'
-import { RateReminder as RateReminder_6a531f2d2425d347a9156b15cff1b6b1 } from '@/payload/components/rate-reminder'
 import { UnreadCount as UnreadCount_2821fcae2e36a9c60877487dfdd30d31 } from '@/payload/components/unread-count'
 import { EnglishCount as EnglishCount_3abe8e88988ebd3aa628f422babf3f98 } from '@/payload/components/english-count'
 import { default as default_8205bdfcdef3c80e3e89833b97d81e98 } from '@/payload/views/prices'
@@ -140,6 +141,7 @@ export const importMap = {
   "@/payload/components/row-filter#RowFilter": RowFilter_c16453baf11ed7d500617da8967680d7,
   "@/payload/components/row-label#DeadlineRow": DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/signers-note#SignersNote": SignersNote_e539f16c14ae6503b09f547756be0032,
+  "@/payload/components/todo-kind-row#TodoKindRow": TodoKindRow_51cb7f3048db7ed6abb3ffb457f65db6,
   "@/payload/views/prices-link#PricesLink": PricesLink_f8f37f8ce39dbe88d2bbc7ea80ea2f6f,
   "@/payload/views/connections-link#ConnectionsLink": ConnectionsLink_786d8999dbb30140aed6099f275f3eb1,
   "@/payload/views/reports-link#ReportsLink": ReportsLink_c9629f6b29506047c4b284e2906480b1,
@@ -150,8 +152,8 @@ export const importMap = {
   "@/payload/views/signers-link#SignersLink": SignersLink_8197f3bded4fbaa2012cdda62401e9bc,
   "@/payload/views/statement-link#StatementLink": StatementLink_152c9911bce44596a233d01923bd47df,
   "@/payload/views/values-link#ValuesLink": ValuesLink_b42e9715c75e698de73a3ea06cb16eb3,
+  "@/payload/components/todo#Todo": Todo_e189780ce4082ad9aea2da5d621ecfc6,
   "@/payload/components/index-state#IndexState": IndexState_e6cc68bbf2dadf278094b92f1477bfc3,
-  "@/payload/components/rate-reminder#RateReminder": RateReminder_6a531f2d2425d347a9156b15cff1b6b1,
   "@/payload/components/unread-count#UnreadCount": UnreadCount_2821fcae2e36a9c60877487dfdd30d31,
   "@/payload/components/english-count#EnglishCount": EnglishCount_3abe8e88988ebd3aa628f422babf3f98,
   "@/payload/views/prices#default": default_8205bdfcdef3c80e3e89833b97d81e98,

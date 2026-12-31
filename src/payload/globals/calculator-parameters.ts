@@ -88,6 +88,15 @@ export const CalculatorParameters: GlobalConfig = {
               },
             },
             {
+              name: 'minimumWage',
+              type: 'number',
+              label: 'Minimalna cena rada, neto po satu',
+              admin: {
+                description:
+                  'Odluka o visini minimalne cene rada, objavljuje se u Službenom glasniku za svaku godinu.',
+              },
+            },
+            {
               name: 'taxFreeAmount',
               type: 'number',
               label: 'Neoporezivi iznos',

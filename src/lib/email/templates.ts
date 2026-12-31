@@ -943,3 +943,45 @@ function oneButton(parts: {
     text: [...parts.lines, '', parts.url, '', ...parts.after].join('\n'),
   };
 }
+
+/**
+ * The reminders of "Za uraditi". It is written so that it can lie open on a
+ * screen in a room full of people: what is to be done and a first name, and
+ * for anything more there is the admin.
+ */
+export function reminderEmail(options: {
+  subject: string;
+  title: string;
+  rows: { what: string; name: string; due: string; late: boolean; href: string }[];
+  more: number;
+  href: string;
+}): { subject: string; html: string; text: string } {
+  const { rows, more, href } = options;
+  const cells = rows
+    .map(
+      (one) =>
+        `<tr><td style="padding:10px 12px 10px 0;border-top:1px solid #e3dfda;vertical-align:top;"><a href="${escapeHtml(one.href)}" style="color:#141210;">${escapeHtml(one.what)}</a>${
+          one.name ? `<br><span style="color:#5d5853;">${escapeHtml(one.name)}</span>` : ''
+        }</td><td style="padding:10px 0;border-top:1px solid #e3dfda;vertical-align:top;white-space:nowrap;${
+          one.late ? 'color:#b42318;font-weight:600;' : ''
+        }">${escapeHtml(one.due)}</td></tr>`,
+    )
+    .join('\n');
+  const rest = more ? `I još ${String(more)} na listi.` : '';
+  const html = layout(
+    options.title,
+    `<table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px;">${cells}</table>
+    ${rest ? `<p style="margin:12px 0 0;color:#5d5853;">${rest}</p>` : ''}
+    <p style="margin:20px 0 0;"><a href="${escapeHtml(href)}" style="color:#141210;font-weight:600;">Otvorite „Za uraditi”</a></p>`,
+    'Šta stiže, kome i kada menjate u adminu: Za uraditi, Podsetnici.',
+  );
+  const text = [
+    options.title,
+    '',
+    ...rows.map((one) => `- ${one.what}${one.name ? ` (${one.name})` : ''}: ${one.due}`),
+    ...(rest ? ['', rest] : []),
+    '',
+    `Otvorite „Za uraditi”: ${href}`,
+  ].join('\n');
+  return { subject: options.subject, html, text };
+}

@@ -10,6 +10,8 @@ import { deleteOldInquiries } from '@/lib/leads/retention';
 import { tidyWaitlist } from '@/lib/programs-waitlist';
 import { openPurchases } from '@/lib/commerce/withdrawal/open';
 import { indexNowKey, sendIndexNow } from '@/lib/seo/index-now';
+import { sendReminders } from '@/lib/todo/mail';
+import { adminOnly } from '../access';
 import { shouldRun } from './should-run';
 import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
 
@@ -325,6 +327,21 @@ const purchases: TaskConfig<'purchases'> = {
   handler: async ({ req }) => ({ output: await openPurchases(req.payload) }),
 };
 
+/** The morning mail and what does not wait for it, and the old rows of both. */
+const reminders: TaskConfig<'reminders'> = {
+  slug: 'reminders',
+  label: 'Send the reminders of "Za uraditi"',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'morning', type: 'number' },
+    { name: 'atOnce', type: 'number' },
+    { name: 'failed', type: 'number' },
+  ],
+  retries: { attempts: 0 },
+  schedule: [{ cron: '* */5 * * * *', queue: 'reminders' }],
+  handler: async ({ req }) => ({ output: await sendReminders(req.payload) }),
+};
+
 export { shouldRun };
 
 export const jobs: JobsConfig = {
@@ -339,10 +356,24 @@ export const jobs: JobsConfig = {
     inquiryRetention,
     programWaitlist,
     purchases,
+    reminders,
     videoEncode,
     indexNow,
   ],
   autoRun: shouldRun() ? [{ cron: '0 * * * * *', allQueues: true }] : [],
   shouldAutoRun: () => shouldRun(),
   deleteJobOnComplete: false,
+  // Where a failed job is read, from its row in "Za uraditi".
+  jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
+    ...defaultJobsCollection,
+    labels: { singular: 'Posao na serveru', plural: 'Poslovi na serveru' },
+    access: { read: adminOnly, create: () => false, update: adminOnly, delete: adminOnly },
+    admin: {
+      ...defaultJobsCollection.admin,
+      hidden: false,
+      group: 'Za uraditi',
+      defaultColumns: ['taskSlug', 'completedAt', 'hasError', 'createdAt'],
+      description: 'Šta server radi sam i kako se završilo. Uspešni se brišu posle 30 dana.',
+    },
+  }),
 };

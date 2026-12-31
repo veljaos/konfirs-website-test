@@ -1,3 +1,5 @@
+import { withReview } from '../fields/review';
+import { Tasks, TodoStates, UndeliveredMail } from './tasks';
 import { withPublicPage } from '../public-page';
 import { withEnglish } from '../english';
 import { withHistory } from '../history';
@@ -121,6 +123,10 @@ const all: CollectionConfig[] = [
   Newsletters,
   UserEvents,
   AuthAttempts,
+  // Za uraditi
+  Tasks,
+  UndeliveredMail,
+  TodoStates,
   // Settings
   Holidays,
   Redirects,
@@ -134,4 +140,8 @@ const all: CollectionConfig[] = [
   DocumentUses,
 ];
 
-export const collections = all.map(withPublicPage).map(withEnglish).map(withHistory);
+export const collections = all
+  .map(withReview)
+  .map(withPublicPage)
+  .map(withEnglish)
+  .map(withHistory);

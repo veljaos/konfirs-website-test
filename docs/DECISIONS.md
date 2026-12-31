@@ -2802,3 +2802,33 @@ objave` and somebody who knows the law has to read it before it is published.
   none. Every opening is a row nobody can change.
 - **A cancelled enrolment closes the lessons and the exam.** It did not before:
   the row was found whatever its state.
+
+### "Za uraditi" (E8)
+
+- **The list is read from the data every time it is opened.** Nothing makes a
+  row and nothing has to delete one: an inquiry marked "Odgovoreno" is not on
+  the list because it is no longer a new inquiry. Only what a person did with a
+  row is stored: another day, another person, "Završeno".
+- **"Završeno" is offered only where nothing in the data would close the row**:
+  a failed job, a mail that did not go, his own duty. A certificate closes by
+  being signed.
+- **What Veljko can set**: per kind, whether it is on the list, whether it
+  goes by mail, to whom and in how many days; and the address, the hour and the
+  number of rows. The term for signing and the one for returning money are read
+  from where the buyer reads them, so the two can never disagree.
+- **At once** goes a payment problem, a mail that did not leave and anything
+  that became late, in one message for everything found in the same five
+  minutes. Each is said once. Postponed and late again is said once more.
+- **The mail has a first name at most.** The names of companies and the text of
+  an error are only in the admin.
+- **The site does its own work for an hour first.** An order paid ten minutes
+  ago has no invoice yet because the site is about to make one.
+- **New fields**: "Pregledati ponovo do" and "Propis je promenjen" on pages,
+  blog, knowledge base, documents, glossary and calculators; "Minimalna cena
+  rada" among the yearly figures.
+- **The reminder about the National Bank's rate moved into the list.** Two
+  notices about one thing are one too many.
+- **A mail the service took and the other side later refused is not seen.**
+  That needs Resend to call the site back, which is set up with the domain.
+- `pnpm check:todo` makes one of everything in a real database, sees the row
+  come, finishes it, sees it go, and counts the mail. CI runs it.

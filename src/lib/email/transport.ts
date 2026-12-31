@@ -84,6 +84,18 @@ async function writeToLog(email: OutgoingEmail, sent: boolean): Promise<void> {
  * inbox and a missing key never breaks a form.
  */
 export async function deliver(email: OutgoingEmail): Promise<DeliveryResult> {
+  const result = await send(email);
+  // Told to whoever keeps the list of undelivered mail. A global, because
+  // the pages and the jobs are separate bundles with one process under them.
+  await (globalThis as MailSink).__konfirsMail?.(email, result).catch(() => undefined);
+  return result;
+}
+
+export type MailSink = typeof globalThis & {
+  __konfirsMail?: (email: OutgoingEmail, result: DeliveryResult) => Promise<void>;
+};
+
+async function send(email: OutgoingEmail): Promise<DeliveryResult> {
   const key = process.env.RESEND_API_KEY;
   const from = email.from ?? defaultFrom();
 

@@ -84,6 +84,9 @@ export interface Config {
     newsletters: Newsletter;
     userEvents: UserEvent;
     authAttempts: AuthAttempt;
+    tasks: Task;
+    undeliveredMail: UndeliveredMail;
+    todoStates: TodoState;
     holidays: Holiday;
     redirects: Redirect;
     allowedSigners: AllowedSigner;
@@ -166,6 +169,9 @@ export interface Config {
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     userEvents: UserEventsSelect<false> | UserEventsSelect<true>;
     authAttempts: AuthAttemptsSelect<false> | AuthAttemptsSelect<true>;
+    tasks: TasksSelect<false> | TasksSelect<true>;
+    undeliveredMail: UndeliveredMailSelect<false> | UndeliveredMailSelect<true>;
+    todoStates: TodoStatesSelect<false> | TodoStatesSelect<true>;
     holidays: HolidaysSelect<false> | HolidaysSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     allowedSigners: AllowedSignersSelect<false> | AllowedSignersSelect<true>;
@@ -196,6 +202,7 @@ export interface Config {
     withdrawal: Withdrawal1;
     academy: Academy;
     documentSettings: DocumentSetting;
+    todo: Todo;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -208,6 +215,7 @@ export interface Config {
     withdrawal: WithdrawalSelect<false> | WithdrawalSelect<true>;
     academy: AcademySelect<false> | AcademySelect<true>;
     documentSettings: DocumentSettingsSelect<false> | DocumentSettingsSelect<true>;
+    todo: TodoSelect<false> | TodoSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'sr' | 'en';
@@ -227,6 +235,7 @@ export interface Config {
       'inquiry-retention': TaskInquiryRetention;
       'program-waitlist': TaskProgramWaitlist;
       purchases: TaskPurchases;
+      reminders: TaskReminders;
       'video-encode': TaskVideoEncode;
       'index-now': TaskIndexNow;
       schedulePublish: TaskSchedulePublish;
@@ -1186,6 +1195,14 @@ export interface Post {
       )[]
     | null;
   /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
+  /**
    * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
    */
   textChangedAt?: string | null;
@@ -1421,6 +1438,14 @@ export interface KnowledgeBase {
           }
       )[]
     | null;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
   /**
    * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
@@ -1670,6 +1695,14 @@ export interface Document {
           }
       )[]
     | null;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
   /**
    * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
    */
@@ -2037,6 +2070,14 @@ export interface Glossary {
       )[]
     | null;
   /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
+  /**
    * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
    */
   textChangedAt?: string | null;
@@ -2249,6 +2290,14 @@ export interface Calculator {
           }
       )[]
     | null;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
   /**
    * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
    */
@@ -4711,6 +4760,14 @@ export interface Page {
       )[]
     | null;
   /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
+  /**
    * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
    */
   textChangedAt?: string | null;
@@ -6396,6 +6453,72 @@ export interface AuthAttempt {
   at: string;
 }
 /**
+ * Ono što sajt ne može da zna: dodajte obavezu sa datumom, i pojaviće se u „Za uraditi”. Ona koja se ponavlja sama prelazi na sledeći datum kada je završite.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks".
+ */
+export interface Task {
+  id: number;
+  title: string;
+  forWhom?: string | null;
+  due: string;
+  repeat: 'once' | 'month' | 'year';
+  note?: string | null;
+  assignedTo?: (number | null) | User;
+  /**
+   * Označite i sačuvajte. Obaveza koja se ponavlja dobija sledeći datum.
+   */
+  done?: boolean | null;
+  lastDoneAt?: string | null;
+  doneAt?: string | null;
+  dayOfMonth?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Kome sajt nije uspeo da pošalje poruku i zašto. Kada mu sledeća takva poruka stigne, red se zatvara sam. Briše se posle 90 dana.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "undeliveredMail".
+ */
+export interface UndeliveredMail {
+  id: number;
+  about?: string | null;
+  to?: string | null;
+  tag?: string | null;
+  error?: string | null;
+  times?: number | null;
+  /**
+   * Upišite dan ako ste poruku poslali drugačije.
+   */
+  resolvedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "todoStates".
+ */
+export interface TodoState {
+  id: number;
+  key: string;
+  until?: string | null;
+  assignedTo?: (number | null) | User;
+  closed?: boolean | null;
+  mailed?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Državni i drugi praznici. Rok koji padne na ovaj dan pomera se na prvi radni dan.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6647,6 +6770,8 @@ export interface PayloadKv {
     | null;
 }
 /**
+ * Šta server radi sam i kako se završilo. Uspešni se brišu posle 30 dana.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs".
  */
@@ -6710,6 +6835,7 @@ export interface PayloadJob {
           | 'inquiry-retention'
           | 'program-waitlist'
           | 'purchases'
+          | 'reminders'
           | 'video-encode'
           | 'index-now'
           | 'schedulePublish';
@@ -6758,6 +6884,7 @@ export interface PayloadJob {
         | 'inquiry-retention'
         | 'program-waitlist'
         | 'purchases'
+        | 'reminders'
         | 'video-encode'
         | 'index-now'
         | 'schedulePublish'
@@ -7040,6 +7167,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'authAttempts';
         value: number | AuthAttempt;
+      } | null)
+    | ({
+        relationTo: 'tasks';
+        value: number | Task;
+      } | null)
+    | ({
+        relationTo: 'undeliveredMail';
+        value: number | UndeliveredMail;
+      } | null)
+    | ({
+        relationTo: 'todoStates';
+        value: number | TodoState;
       } | null)
     | ({
         relationTo: 'holidays';
@@ -8069,6 +8208,8 @@ export interface PagesSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
@@ -8143,6 +8284,8 @@ export interface PostsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   textChangedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -8450,6 +8593,8 @@ export interface GlossarySelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
@@ -8595,6 +8740,8 @@ export interface DocumentsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   seo?:
     | T
     | {
@@ -8653,6 +8800,8 @@ export interface KnowledgeBaseSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   seo?:
     | T
     | {
@@ -8727,6 +8876,8 @@ export interface CalculatorsSelect<T extends boolean = true> {
         id?: T;
       };
   related?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   textChangedAt?: T;
   englishFrom?: T;
   englishRead?: T;
@@ -10056,6 +10207,51 @@ export interface AuthAttemptsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks_select".
+ */
+export interface TasksSelect<T extends boolean = true> {
+  title?: T;
+  forWhom?: T;
+  due?: T;
+  repeat?: T;
+  note?: T;
+  assignedTo?: T;
+  done?: T;
+  lastDoneAt?: T;
+  doneAt?: T;
+  dayOfMonth?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "undeliveredMail_select".
+ */
+export interface UndeliveredMailSelect<T extends boolean = true> {
+  about?: T;
+  to?: T;
+  tag?: T;
+  error?: T;
+  times?: T;
+  resolvedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "todoStates_select".
+ */
+export interface TodoStatesSelect<T extends boolean = true> {
+  key?: T;
+  until?: T;
+  assignedTo?: T;
+  closed?: T;
+  mailed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "holidays_select".
  */
 export interface HolidaysSelect<T extends boolean = true> {
@@ -10436,6 +10632,10 @@ export interface CalculatorParameter {
            * Zakon o doprinosima za obavezno socijalno osiguranje, član 42. Petostruka prosečna zarada, objavljuje je RZS.
            */
           maximumBase?: number | null;
+          /**
+           * Odluka o visini minimalne cene rada, objavljuje se u Službenom glasniku za svaku godinu.
+           */
+          minimumWage?: number | null;
           /**
            * Zakon o porezu na dohodak građana, član 15a. Usklađuje se godišnje i objavljuje u Službenom glasniku.
            */
@@ -11074,6 +11274,68 @@ export interface DocumentSetting {
   createdAt?: string | null;
 }
 /**
+ * Redovi u „Za uraditi” nastaju i nestaju sami, iz podataka. Ovde birate šta se prikazuje, šta stiže imejlom, kome i sa kojim rokom. Rezervna kopija se pravi na serveru komandom bash scripts/backup.sh, koju treba pokretati svake noći.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "todo".
+ */
+export interface Todo {
+  id: number;
+  /**
+   * Red koji ste dali drugoj osobi stiže njoj, na adresu njenog naloga.
+   */
+  address: string;
+  /**
+   * Radnim danom, i samo kada ima nečega.
+   */
+  time: string;
+  /**
+   * Ostali su na listi u adminu.
+   */
+  most: number;
+  morning?: boolean | null;
+  /**
+   * Problem sa uplatom, imejl koji ne može da se pošalje i sve što kasni.
+   */
+  atOnce?: boolean | null;
+  /**
+   * Vrsta koje nema na ovom spisku radi po uobičajenom.
+   */
+  kinds?:
+    | {
+        kind:
+          | 'inquiry'
+          | 'certificate'
+          | 'recording'
+          | 'withdrawal'
+          | 'question'
+          | 'payment'
+          | 'receipt'
+          | 'ending'
+          | 'unread'
+          | 'figures'
+          | 'review'
+          | 'job'
+          | 'mail'
+          | 'backup'
+          | 'own';
+        show?: boolean | null;
+        mail?: boolean | null;
+        /**
+         * Šta taj broj znači piše u naslovu reda.
+         */
+        days?: number | null;
+        /**
+         * Prazno znači na adresu sa vrha.
+         */
+        to?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -11205,6 +11467,7 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
           | {
               minimumBase?: T;
               maximumBase?: T;
+              minimumWage?: T;
               taxFreeAmount?: T;
               incomeTaxRate?: T;
               pensionEmployee?: T;
@@ -11465,6 +11728,30 @@ export interface DocumentSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "todo_select".
+ */
+export interface TodoSelect<T extends boolean = true> {
+  address?: T;
+  time?: T;
+  most?: T;
+  morning?: T;
+  atOnce?: T;
+  kinds?:
+    | T
+    | {
+        kind?: T;
+        show?: T;
+        mail?: T;
+        days?: T;
+        to?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -11596,6 +11883,18 @@ export interface TaskPurchases {
   output: {
     sent?: number | null;
     opened?: number | null;
+    failed?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReminders".
+ */
+export interface TaskReminders {
+  input?: unknown;
+  output: {
+    morning?: number | null;
+    atOnce?: number | null;
     failed?: number | null;
   };
 }

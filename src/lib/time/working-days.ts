@@ -45,6 +45,9 @@ const clock = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
+/** `09:15`, the time it was in Serbia at that instant. */
+export const clockTime = (at: Date): string => clock.format(at);
+
 /** A clock time in Serbia on a day, as the instant it is. */
 export function momentAt(day: Day, time: string): Date {
   const [hours = 0, minutes = 0] = time.split(':').map(Number);

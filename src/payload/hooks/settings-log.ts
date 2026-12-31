@@ -59,6 +59,7 @@ export function differences(
  */
 const PLACES: Record<string, string> = {
   academy: 'Akademija',
+  todo: 'Podsetnici',
   billing: 'Naplata',
   calculatorParameters: 'Vrednosti za kalkulatore',
   statutoryFigures: 'Kamata i otpremnina',

@@ -16,6 +16,7 @@ export async function UnreadCount({ payload, user }: ServerComponentProps) {
 
   return (
     <div
+      id="neprocitano"
       style={{
         border: '1px solid var(--theme-elevation-150)',
         borderRadius: '0.25rem',

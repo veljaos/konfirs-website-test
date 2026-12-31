@@ -1,3 +1,4 @@
+import { KIND_META, TODO_KINDS } from '@/lib/todo/kinds';
 import type { Payload } from 'payload';
 import type { BlockKind, DocumentBlock } from '@/lib/documents/envelope';
 import { seedGlobal } from './helpers';
@@ -109,6 +110,20 @@ export const WITHDRAWAL = {
   companyTerms:
     'Otkazivanje je besplatno do {{radnih_dana}} radnih dana pre početka obuke. Posle toga umesto prijavljene osobe možete da pošaljete drugu, a cena se ne vraća.',
 };
+
+/** Every kind of reminder as a row, so that each can be seen and changed. */
+export async function seedReminders(payload: Payload): Promise<void> {
+  const kinds = TODO_KINDS.map((kind) => ({
+    kind,
+    show: true,
+    mail: true,
+    ...(KIND_META[kind].days ? { days: KIND_META[kind].days.value } : {}),
+  }));
+  const data = { address: 'office@konfirs.com', time: '08:00', most: 10, kinds };
+  await seedGlobal(payload, 'todo', data, (current) =>
+    Boolean((current.kinds as unknown[] | undefined)?.length),
+  );
+}
 
 export async function seedWithdrawal(payload: Payload): Promise<void> {
   await seedGlobal(payload, 'withdrawal', WITHDRAWAL, (current) => Boolean(current.notice));

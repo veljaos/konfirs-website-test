@@ -53,6 +53,12 @@ export const FIGURES: Figure[] = [
     unit: 'rsd',
   },
   {
+    key: 'salary.minimumWage',
+    label: 'Minimalna cena rada, neto po satu',
+    act: 'Odluka o visini minimalne cene rada',
+    unit: 'rsd',
+  },
+  {
     key: 'salary.taxFreeAmount',
     label: 'Neoporezivi iznos zarade',
     act: 'Zakon o porezu na dohodak građana, član 15a',
