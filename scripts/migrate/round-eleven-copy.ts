@@ -1,4 +1,5 @@
 import type { Payload } from 'payload';
+import { HERE } from '../../src/lib/content-sheet/locate';
 import { importWishes } from '../../src/lib/content-sheet/apply';
 import { gatherRows, type SheetRow } from '../../src/lib/content-sheet/rows';
 import { tidy, type Wish } from '../../src/lib/content-sheet/workbook';
@@ -125,6 +126,8 @@ export async function applyCorrections(
     wishes.push({
       tab,
       line: index + 1,
+      site: found.row.site,
+      title: found.row.title,
       collection: one.collection,
       id: found.row.id,
       path: found.row.path,
@@ -134,7 +137,7 @@ export async function applyCorrections(
     });
   });
 
-  const outcomes = await importWishes(payload, wishes, { dryRun: false });
+  const outcomes = await importWishes(payload, wishes, { dryRun: false, database: HERE });
   for (const one of outcomes.filter((outcome) => outcome.state === 'refused')) {
     console.log(`  odbijeno: ${one.wish.collection} ${one.wish.path}: ${one.notes.join(', ')}`);
   }

@@ -7,6 +7,7 @@ import { fromPlain } from './rich-text';
 import { readNumber, writeNumber } from './numbers';
 import { COLLECTIONS, fieldsOf, isGlobal, readDoc, type Doc } from './rows';
 import { tidy, type Wish } from './workbook';
+import { locateAll, siteRow } from './locate';
 
 export interface Outcome {
   wish: Wish;
@@ -216,10 +217,28 @@ function settle(wishes: Wish[]): { clear: Wish[]; clash: Outcome[] } {
 export async function importWishes(
   payload: Payload,
   wishes: Wish[],
-  options: { dryRun: boolean; ours?: OurChanges; read?: boolean },
+  options: {
+    dryRun: boolean;
+    ours?: OurChanges;
+    read?: boolean;
+    /** The mark of the database the table came from, or `here` when that is this one. */
+    database?: string | null;
+  },
 ): Promise<Outcome[]> {
-  const { clear, clash } = settle(wishes);
-  const outcomes = [...clash];
+  const outcomes: Outcome[] = [];
+  const settings = wishes.some((wish) => wish.collection === 'siteSettings')
+    ? await readDoc(payload, 'siteSettings', null, DEFAULT_LOCALE)
+    : null;
+  const placed: Wish[] = [];
+  for (const { wish, found } of await locateAll(payload, wishes, options.database ?? null)) {
+    if (found.refused) {
+      outcomes.push({ wish, state: 'refused', notes: [found.refused], found: null });
+    } else if (wish.collection === 'siteSettings') {
+      placed.push({ ...wish, path: siteRow(wish.path, wish.site, settings) });
+    } else placed.push(wish);
+  }
+  const { clear, clash } = settle(placed);
+  outcomes.push(...clash);
 
   const groups = new Map<string, Wish[]>();
   for (const wish of clear) {

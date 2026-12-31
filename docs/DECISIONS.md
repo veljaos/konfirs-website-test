@@ -2627,3 +2627,24 @@ objave` and somebody who knows the law has to read it before it is published.
   `bookkeeping` and `accounting`), because the list in the admin is Serbian.
   Three answers of the English set were extended: it was written when there
   were fifteen English pages, and the page that answers best did not exist.
+
+## Round 13
+
+### The table, the date of a text, the opening (C)
+
+- **A row of the table is found by what it says, not by its number**
+  (`src/lib/content-sheet/locate.ts`): the site, the collection and the
+  address; the name where the address has moved; for namesakes, the one that
+  still says what the table says it said. Anything else is refused with the
+  reason. The number counts only in the database the table came from, which
+  the table now names on its first sheet. Tables from before this do not, and
+  go by the address. Tried with the whole export of round twelve, every row
+  filled, on two databases with different numbers: 6115 rows to write and the
+  same 11 refused on both.
+- **"Dopunjeno" was written when a post was made**, because Payload hands an
+  empty earlier document to a new row. The date now moves only when the
+  Serbian text of an existing document changes. Keywords, tags, series, place
+  in a list, address and a translation do not move it.
+- **`pnpm check:opening`** says what is missing before the opening, in two
+  parts, and ends with 1 while the first is not empty. It reads the server,
+  the settings and the content; nobody keeps it.

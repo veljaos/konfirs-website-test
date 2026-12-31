@@ -98,13 +98,13 @@ export async function readDoc(
 
 const NAMES = ['title', 'name', 'term', 'person', 'filename'];
 
-function titleOf(doc: Doc, fallback: string): string {
+export function titleOf(doc: Doc, fallback: string): string {
   const named = NAMES.map((key) => doc[key]).find((one) => typeof one === 'string' && one);
   const slug = typeof doc.slug === 'string' && doc.slug ? `/${doc.slug}` : '';
   return [named ?? fallback, slug].filter(Boolean).join('  ');
 }
 
-const siteOf = (value: unknown, otherwise: SiteKey): SiteKey =>
+export const siteOf = (value: unknown, otherwise: SiteKey): SiteKey =>
   SITE_KEYS.includes(value as SiteKey) ? (value as SiteKey) : otherwise;
 
 export async function gatherRows(payload: Payload): Promise<SheetRow[]> {

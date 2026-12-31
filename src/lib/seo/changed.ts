@@ -28,6 +28,17 @@ const NOT_TEXT = new Set([
   'keywords',
   'questions',
   'related',
+  // Where a text stands among the others, not what it says.
+  'relatedPosts',
+  'crossSiteLinks',
+  'tags',
+  'category',
+  'series',
+  'seriesOrder',
+  'order',
+  'slug',
+  'site',
+  'access',
   'blockName',
 ]);
 

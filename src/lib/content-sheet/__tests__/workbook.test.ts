@@ -76,6 +76,8 @@ describe('the file', () => {
       {
         tab: 'konfirs.com',
         line: 2,
+        site: 'www',
+        title: expect.any(String) as string,
         collection: 'pages',
         id: 4,
         path: 'title',
@@ -86,6 +88,8 @@ describe('the file', () => {
       {
         tab: 'Cene',
         line: 3,
+        site: 'insights',
+        title: expect.any(String) as string,
         collection: 'plans',
         id: 4,
         path: 'price',

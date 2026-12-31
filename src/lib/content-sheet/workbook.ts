@@ -80,12 +80,21 @@ const GUIDE = [
   'Svaka izmena se posle vraća u adminu, na kartici „Verzije” tog dokumenta.',
 ];
 
-export async function writeWorkbook(rows: SheetRow[], file: string): Promise<Map<string, number>> {
+/** Beside the guide, where nobody types: which database the numbers belong to. */
+const MARK = 'Oznaka baze: ';
+
+export async function writeWorkbook(
+  rows: SheetRow[],
+  file: string,
+  database: string | null = null,
+): Promise<Map<string, number>> {
   const book = new ExcelJS.Workbook();
   const guide = book.addWorksheet('Uputstvo');
   guide.getColumn(1).width = 130;
   for (const line of GUIDE) guide.addRow([line]).getCell(1).alignment = { wrapText: true };
   guide.getRow(1).font = { bold: true, size: 14 };
+  if (database)
+    guide.addRow([`${MARK}${database}`]).font = { color: { argb: 'FF999999' }, size: 8 };
 
   const counts = new Map<string, number>();
   for (const [tab, list] of tabsOf(rows)) {
@@ -132,6 +141,10 @@ export async function writeWorkbook(rows: SheetRow[], file: string): Promise<Map
 export interface Wish {
   tab: string;
   line: number;
+  /** Null when the table names a site we do not have. */
+  site: SiteKey | null;
+  /** The name and the address, the way the export writes them. */
+  title: string;
   collection: string;
   id: number | null;
   path: string;
@@ -175,6 +188,8 @@ export async function readWorkbook(file: string): Promise<Wish[]> {
       return column;
     };
     const columns = {
+      site: at('site'),
+      title: at('title'),
       collection: at('collection'),
       id: at('id'),
       path: at('path'),
@@ -191,6 +206,8 @@ export async function readWorkbook(file: string): Promise<Wish[]> {
       wishes.push({
         tab,
         line,
+        site: SITE_KEYS.find((one) => TABS[one] === cell('site')) ?? null,
+        title: cell('title'),
         collection: cell('collection'),
         id: cell('id') ? Number(cell('id')) : null,
         path: cell('path'),
@@ -201,4 +218,16 @@ export async function readWorkbook(file: string): Promise<Wish[]> {
     });
   }
   return wishes;
+}
+
+/** The database a table was made from. A table from before round thirteen does not say. */
+export async function readMark(file: string): Promise<string | null> {
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.readFile(file);
+  let found: string | null = null;
+  book.getWorksheet('Uputstvo')?.eachRow((row) => {
+    const text = said(row.getCell(1).value);
+    if (text.startsWith(MARK)) found = tidy(text.slice(MARK.length));
+  });
+  return found;
 }

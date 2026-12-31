@@ -70,6 +70,8 @@ const page = () => ({
 const wish = (path: string, current: string, next: string): Wish => ({
   tab: 'konfirs.com',
   line: 2,
+  site: 'www',
+  title: 'Osnivanje  /osnivanje',
   collection: 'pages',
   id: 4,
   path,

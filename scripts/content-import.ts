@@ -4,7 +4,7 @@ import { importWishes, type Outcome } from '../src/lib/content-sheet/apply';
 import roundEleven from './migrate/round-eleven-copy.json';
 import roundTwelve from './migrate/round-twelve-copy.json';
 import { unchanged } from '../src/lib/content-sheet/rich-text';
-import { readWorkbook, tidy } from '../src/lib/content-sheet/workbook';
+import { readMark, readWorkbook, tidy } from '../src/lib/content-sheet/workbook';
 
 /**
  * `pnpm content:import <file> [--dry-run]` — the filled-in rows, back.
@@ -25,6 +25,7 @@ const payload = await getPayload({ config });
 const outcomes = await importWishes(payload, wishes, {
   dryRun,
   read: true,
+  database: await readMark(file),
   ours: {
     texts: [
       ...roundEleven.map((one) => ({ round: 11, ...one })),

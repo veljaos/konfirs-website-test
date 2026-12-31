@@ -13,6 +13,8 @@ import { roundSevenBCopy } from './round-seven-b-copy';
 import { roundSevenCCopy } from './round-seven-c-copy';
 import { roundTenDrafts } from './round-ten-drafts';
 import { roundElevenCopy } from './round-eleven-copy';
+import { roundTwelveCopy } from './round-twelve-copy';
+import { roundThirteenCopy } from './round-thirteen-copy';
 
 /**
  * One-time data migrations.
@@ -104,5 +106,15 @@ export const MIGRATIONS: DataMigration[] = [
     name: 'round-eleven-copy',
     what: 'Ispravke tekstova od 22. i 23.12.2026, samo tamo gde stoji stari tekst.',
     run: roundElevenCopy,
+  },
+  {
+    name: 'round-twelve-copy',
+    what: 'Datumi DD.MM.YYYY., naslovi za pretraživače i engleski iz jedne tabele.',
+    run: roundTwelveCopy,
+  },
+  {
+    name: 'round-thirteen-copy',
+    what: 'Izmene sadržaja iz trinaeste runde.',
+    run: roundThirteenCopy,
   },
 ];

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { gatherRows } from '../src/lib/content-sheet/rows';
+import { databaseMark } from '../src/lib/content-sheet/locate';
 import { NONE, STALE } from '../src/lib/english/words';
 import { writeWorkbook } from '../src/lib/content-sheet/workbook';
 
@@ -16,7 +17,7 @@ const file = path.resolve(
 );
 const payload = await getPayload({ config });
 const rows = await gatherRows(payload);
-const counts = await writeWorkbook(rows, file);
+const counts = await writeWorkbook(rows, file, await databaseMark(payload));
 
 console.log(`\n  ${file}\n`);
 for (const [tab, count] of counts)

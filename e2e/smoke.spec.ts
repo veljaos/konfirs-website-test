@@ -9,6 +9,7 @@ import { PUBLIC_PAGES, direct, url } from './pages';
  */
 
 test('every public address answers', async ({ request }) => {
+  test.setTimeout(300_000);
   const bad: string[] = [];
   for (const address of PUBLIC_PAGES) {
     const asked = direct(address);
