@@ -17,7 +17,10 @@ export interface JsonLd {
 
 type Node = Record<string, unknown>;
 
-const node = (fields: Node): JsonLd => ({ '@context': 'https://schema.org', ...bare(fields) });
+export const node = (fields: Node): JsonLd => ({
+  '@context': 'https://schema.org',
+  ...bare(fields),
+});
 
 /** Without the fields that have nothing in them. */
 function bare(fields: Node): Node {
@@ -169,6 +172,8 @@ export function calculatorJsonLd(options: {
 
 export interface PersonLike {
   name: string;
+  /** The person's page on konfirs.com, where there is one. */
+  url?: string;
   /** The name as the page writes it, in its own script. */
   shown?: string;
   title: string | null;
@@ -181,7 +186,7 @@ export function personJsonLd(person: PersonLike): Node {
     '@id': personId(person.name),
     name: person.shown ?? person.name,
     jobTitle: person.title,
-    url: personId(person.name),
+    url: person.url ?? personId(person.name),
     identifier: person.number
       ? { '@type': 'PropertyValue', propertyID: 'Članski broj', value: person.number }
       : null,

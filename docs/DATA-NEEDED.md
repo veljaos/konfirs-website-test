@@ -21,7 +21,6 @@ needs no code. What has been answered is out of this file.
 | Liro Folio: the licence activation token and access to the package                                                                         | Veljko             | `.env` on the server. Without it no document and no invoice is drawn |
 | Scan one pro forma QR code with a real banking application. The account, the amount and the reference must fill in by themselves           | Veljko             | A sentence back: it does, or a screenshot                            |
 | The bank's name as it should be printed. "Erste Bank a.d. Novi Sad" stands now                                                             | Veljko             | Admin → Naplata i predračun                                          |
-| Code of activity of Konfirs                                                                                                                | Veljko             | Admin → Naplata i predračun                                          |
 | Data retention periods, per kind of data                                                                                                   | Veljko             | Admin → Obrada podataka o ličnosti                                   |
 
 ## 2. Numbers
@@ -81,9 +80,16 @@ Nothing of this shows on the site while it is empty.
 - **The filled text table** (`Konfirs-tabela-za-popunjavanje.xlsx`). It
   comes back through Claude. `pnpm content:import` names every row it
   refuses because the text changed since the export it was made from.
-- **O nama**: the years, titles and sentences of the history, with pictures
-  (Admin → O nama → Istorijat), and two sentences about each person.
-- **Veljko's biography**, for the author box and for `/metode`.
+- **People** (Admin → Autori): the exact name and year of the fire
+  protection exam, and who issued the diplomas of Ljiljana and Smilja and
+  when. Until then only the name of the diploma stands.
+- **Networks** (Admin → Podešavanja → Mreže): LinkedIn, YouTube and
+  Instagram, once there are any. Empty means nothing is shown.
+- **Severance, two views of the base** (Admin → Kamata i otpremnina →
+  Otpremnina): seven sources could not be opened at an official site. Each
+  has a note; tick "Provereno na izvoru" once you have read it. The section
+  appears when both views have one. **Gž1 2430/2014 cannot stand for "neto"**:
+  Rev2 940/2015 overturned exactly that ruling.
 - **The WhatsApp Business link**, `https://wa.me/...`. Admin →
   Podešavanja sajtova. Nothing says WhatsApp until it is in.
 - **Terms and fees**: partners on `liro.konfirs.com/partner`, the handover
@@ -94,8 +100,7 @@ Nothing of this shows on the site while it is empty.
 - **Testimonials and case studies.** One written permission is enough for
   the section to appear. The page `/studije` on Intelligence is a draft until
   then: publish the study, then the page, and the menu links come back.
-- **Sample reports, the Liro manuals, video transcripts, and what kPDV and
-  Liro Bridge need to run.** The page `/primeri-izvestaja` on Insights is a
+- **Sample reports, the Liro manuals, video transcripts.** The page `/primeri-izvestaja` on Insights is a
   draft and cannot be published while its place for the PDFs is empty.
 - **The installers of kPDV and Liro Bridge.** Admin → Programi: upload the
   files, turn the state to "Dostupno", and the waiting list is written to.

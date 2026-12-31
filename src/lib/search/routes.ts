@@ -114,6 +114,7 @@ export const ROUTE_PAGES: RouteEntry[] = [
  * in code cannot go missing from the search the way these did.
  */
 export const NOT_INDEXED: Partial<Record<CodeRoute, string>> = {
+  autori: 'A person is found through O nama, which names all three and links to each page.',
   nalog: 'A page about one reader. Nothing in it is anybody else’s answer.',
   pretraga: 'The search page itself.',
   kupovina: 'A step of a purchase, reachable only from a training.',

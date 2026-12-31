@@ -126,6 +126,15 @@ export const WageRow = make(['month'], 'Mesec', (row, text) =>
     : text,
 );
 
+/** `Neto: Ustavni sud, Už-6583/2012 (nije provereno)`. */
+export const ViewRow = make(['title'], 'Izvor', (row, text) =>
+  [
+    row.side === 'net' ? 'Neto: ' : 'Bruto: ',
+    text,
+    row.checked === true ? '' : ' (nije provereno)',
+  ].join(''),
+);
+
 /** `Poslednji dan je pre prvog dana.`: a warning by what it says. */
 export const CheckRow = make(['message', 'field'], 'Upozorenje');
 

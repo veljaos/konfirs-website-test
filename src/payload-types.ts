@@ -216,6 +216,7 @@ export interface Config {
       'final-invoices': TaskFinalInvoices;
       'pending-invoices': TaskPendingInvoices;
       'search-retention': TaskSearchRetention;
+      'inquiry-retention': TaskInquiryRetention;
       'program-waitlist': TaskProgramWaitlist;
       'video-encode': TaskVideoEncode;
       'index-now': TaskIndexNow;
@@ -697,7 +698,18 @@ export interface Author {
       }[]
     | null;
   /**
-   * Jedna ili dve rečenice koje bi čovek stvarno izgovorio.
+   * Stoji na strani autora, a ne na strani O nama.
+   */
+  qualifications?:
+    | {
+        name: string;
+        issuer?: string | null;
+        year?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Nekoliko rečenica. Isti tekst stoji na strani O nama, na strani autora i ispod stručnog teksta.
    */
   bio?: string | null;
   photo?: (number | null) | Media;
@@ -706,6 +718,41 @@ export interface Author {
    * Nikada se ne prikazuje na sajtu.
    */
   email?: string | null;
+  /**
+   * Naslov i opis za Google i druge pretraživače. Ako ostanu prazni, šalju se naslov i opis sa te strane.
+   */
+  seo?: {
+    /**
+     * Do 60 znakova, zajedno sa imenom sajta na kraju. Prvo ono što čovek kuca, pa mesto, pa ime. Umesto {godina} upisuje se godina iz podataka.
+     */
+    title?: string | null;
+    /**
+     * Od 120 do 155 znakova. Šta strana daje, bez hvalisanja.
+     */
+    description?: string | null;
+    noindex?: boolean | null;
+    /**
+     * Slika uz link kada ga neko podeli. Prazno, uzima se naslovna slika, a ako nje nema, crta se sama.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  /**
+   * Menja se samo kada se promeni nešto što posetilac čita. Isti datum dobijaju Google i mapa sajta.
+   */
+  textChangedAt?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3257,12 +3304,7 @@ export interface Program {
         id?: string | null;
       }[]
     | null;
-  licenceKind: 'open-source' | 'free' | 'commercial';
-  /**
-   * Oznaka licence po SPDX-u, onako kako je zapisana u samom projektu.
-   */
-  spdx?: string | null;
-  sourceUrl?: string | null;
+  licenceKind: 'free' | 'commercial';
   requirements?: string | null;
   docsUrl?: string | null;
   changelogUrl?: string | null;
@@ -3957,7 +3999,7 @@ export interface Page {
                    */
                   photo?: (number | null) | Media;
                   /**
-                   * Dve do četiri rečenice. Školovanje i ono što radi kod nas.
+                   * Prazno: uzima se tekst iz „Ljudi → Autori”, da na svakom mestu piše isto. Upišite samo ako ovde treba drugačije.
                    */
                   bio?: string | null;
                   /**
@@ -5479,6 +5521,9 @@ export interface Lead {
   user?: (number | null) | User;
   status: 'new' | 'answered' | 'won' | 'lost';
   assignedTo?: (number | null) | User;
+  /**
+   * Dan kada je poslednji put neko pisao. Od njega teče rok čuvanja upita koji nije postao posao, pa ga pomerite ako se prepiska nastavi.
+   */
   answeredAt?: string | null;
   /**
    * Upisuje se kada je ova adresa obaveštena da je obuka otvorena.
@@ -6420,6 +6465,7 @@ export interface PayloadJob {
           | 'final-invoices'
           | 'pending-invoices'
           | 'search-retention'
+          | 'inquiry-retention'
           | 'program-waitlist'
           | 'video-encode'
           | 'index-now'
@@ -6466,6 +6512,7 @@ export interface PayloadJob {
         | 'final-invoices'
         | 'pending-invoices'
         | 'search-retention'
+        | 'inquiry-retention'
         | 'program-waitlist'
         | 'video-encode'
         | 'index-now'
@@ -7909,8 +7956,6 @@ export interface ProgramsSelect<T extends boolean = true> {
         id?: T;
       };
   licenceKind?: T;
-  spdx?: T;
-  sourceUrl?: T;
   requirements?: T;
   docsUrl?: T;
   changelogUrl?: T;
@@ -9443,10 +9488,29 @@ export interface AuthorsSelect<T extends boolean = true> {
         issuer?: T;
         id?: T;
       };
+  qualifications?:
+    | T
+    | {
+        name?: T;
+        issuer?: T;
+        year?: T;
+        id?: T;
+      };
   bio?: T;
   photo?: T;
   linkedin?: T;
   email?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        noindex?: T;
+        ogImage?: T;
+      };
+  textChangedAt?: T;
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -9838,15 +9902,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface SearchEngine {
   id: number;
   /**
-   * Zvanične strane firme na drugim mestima, na primer LinkedIn. Google po njima zna da je to ista firma. Prazan spisak ne šalje ništa.
-   */
-  profiles?:
-    | {
-        url: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
    * Samo ako domen nije potvrđen preko DNS zapisa. Može i cela oznaka koju Google ponudi.
    */
   googleCode?: string | null;
@@ -9875,6 +9930,20 @@ export interface SiteSetting {
    * Cela veza, https://wa.me/... Dok je prazno, WhatsApp se na sajtovima nigde ne pominje. Kada je upisana, pojavljuje se kao drugo, tiše dugme uz obrazac za kontakt i upit, u podnožju, posle poslatog obrasca i u poruci sa potvrdom, a strana o privatnosti dobija pasus o tome. Broj se nigde ne ispisuje.
    */
   whatsapp?: string | null;
+  /**
+   * Zvanične strane firme na drugim mestima. Upisuju se jednom: stoje u podnožju svih sajtova, a Google po njima zna da je to ista firma. Dok je prazno, ne prikazuje se ništa.
+   */
+  networks?:
+    | {
+        network: 'linkedin' | 'youtube' | 'instagram' | 'github';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Računa se od poslednje poruke. Posle toga se upit briše sam, sa fajlovima, osim ako je označen kao „Dobijen”. Isti broj piše na strani o podacima i ispod obrazaca.
+   */
+  inquiryMonths: number;
   sites?:
     | {
         site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
@@ -9926,13 +9995,6 @@ export interface SiteSetting {
            */
           note?: string | null;
         };
-        social?:
-          | {
-              network: 'linkedin' | 'github' | 'youtube';
-              url: string;
-              id?: string | null;
-            }[]
-          | null;
         defaultOgImage?: (number | null) | Media;
         /**
          * Blog, kalendar rokova, šifarnici i slične strane. Umesto {godina} upisuje se godina na koju se strana odnosi.
@@ -10224,6 +10286,46 @@ export interface StatutoryFigure {
    * Zakon o radu, član 119.
    */
   retirementWages: number;
+  /**
+   * Deo koji se otvara ispod rezultata. Prikazuje se kada je proveren bar jedan izvor za bruto i bar jedan za neto.
+   */
+  severanceViews?: {
+    heading?: string | null;
+    sources?:
+      | {
+          side: 'gross' | 'net';
+          /**
+           * Bez ovoga se izvor ne vidi na sajtu.
+           */
+          checked?: boolean | null;
+          title: string;
+          /**
+           * Jedna rečenica. Samo ono što je odlučeno.
+           */
+          text?: string | null;
+          url?: string | null;
+          /**
+           * Ne vidi se na sajtu.
+           */
+          note?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    closing?: string | null;
+  };
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -10301,6 +10403,10 @@ export interface Billing {
    * Onako kako stoji u APR-u, na primer 6920. Stoji na strani O nama.
    */
   activityCode?: string | null;
+  /**
+   * Uz šifru, na strani O nama.
+   */
+  activityName?: string | null;
   /**
    * Nije štiklirano, predračun kaže da je iznos bez PDV-a i zašto. Štiklirano, dodaje red sa PDV-om.
    */
@@ -10479,12 +10585,6 @@ export interface PayloadJobsStat {
  * via the `definition` "searchEngines_select".
  */
 export interface SearchEnginesSelect<T extends boolean = true> {
-  profiles?:
-    | T
-    | {
-        url?: T;
-        id?: T;
-      };
   googleCode?: T;
   bingCode?: T;
   indexNow?: T;
@@ -10499,6 +10599,14 @@ export interface SearchEnginesSelect<T extends boolean = true> {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   whatsapp?: T;
+  networks?:
+    | T
+    | {
+        network?: T;
+        url?: T;
+        id?: T;
+      };
+  inquiryMonths?: T;
   sites?:
     | T
     | {
@@ -10537,13 +10645,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               pib?: T;
               mb?: T;
               note?: T;
-            };
-        social?:
-          | T
-          | {
-              network?: T;
-              url?: T;
-              id?: T;
             };
         defaultOgImage?: T;
         routeWords?:
@@ -10688,6 +10789,25 @@ export interface StatutoryFiguresSelect<T extends boolean = true> {
       };
   redundancyDivisor?: T;
   retirementWages?: T;
+  severanceViews?:
+    | T
+    | {
+        heading?: T;
+        sources?:
+          | T
+          | {
+              side?: T;
+              checked?: T;
+              title?: T;
+              text?: T;
+              url?: T;
+              note?: T;
+              id?: T;
+            };
+        closing?: T;
+      };
+  englishFrom?: T;
+  englishRead?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -10730,6 +10850,7 @@ export interface BillingSelect<T extends boolean = true> {
   pib?: T;
   mb?: T;
   activityCode?: T;
+  activityName?: T;
   vatRegistered?: T;
   bankName?: T;
   accounts?:
@@ -10887,6 +11008,18 @@ export interface TaskSearchRetention {
   input?: unknown;
   output: {
     deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskInquiry-retention".
+ */
+export interface TaskInquiryRetention {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
+    files?: number | null;
+    failed?: number | null;
   };
 }
 /**

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { ChevronDown } from 'lucide-react';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { calculateSeverance } from '@/lib/calculators/otpremnina';
@@ -25,6 +26,7 @@ export function SeveranceCalculator({
   sendResult,
   questionnaireHref,
   quickAmounts = [],
+  severanceViews: views,
 }: CalculatorProps) {
   const c = useTranslations('calc.severance');
   const shell = useTranslations('calculators');
@@ -171,6 +173,43 @@ export function SeveranceCalculator({
               ),
             })}
           </p>
+          {views ? (
+            <details className="border-border group rounded-[var(--radius-md)] border">
+              <summary className="text-ink flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2 font-medium">
+                {views.heading}
+                <ChevronDown
+                  className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <div className="flex flex-col gap-4 px-4 pb-4">
+                {(['gross', 'net'] as const).map((side) => (
+                  <div key={side}>
+                    <h3 className="text-ink font-semibold">{c(side)}</h3>
+                    <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
+                      {views[side].map((one) => (
+                        <li key={one.title}>
+                          {one.url ? (
+                            <a
+                              href={one.url}
+                              rel="noopener"
+                              className="text-accent-text underline underline-offset-4"
+                            >
+                              {one.title}
+                            </a>
+                          ) : (
+                            <span className="text-ink">{one.title}</span>
+                          )}
+                          {one.text ? <span className="block">{one.text}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {views.closing ? <p>{views.closing}</p> : null}
+              </div>
+            </details>
+          ) : null}
         </div>
       }
       sendResult={sendResult}

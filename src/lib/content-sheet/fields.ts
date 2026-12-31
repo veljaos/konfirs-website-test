@@ -61,7 +61,6 @@ const NOT_TEXT = new Set([
   'token',
   'version',
   'platform',
-  'spdx',
   'linkedin',
   'authorityUrl',
   'data',

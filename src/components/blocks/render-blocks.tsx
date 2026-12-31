@@ -11,7 +11,7 @@ import { asset } from '@/lib/assets/manifest';
 import { demoCopy, enquiryPath, resolveDemoCta } from '@/lib/liro';
 import { isUnread, publicBlock, publicText } from '@/lib/blocks/placeholders';
 import { byName } from '@/lib/people';
-import { memberships } from '@/lib/memberships';
+import { people } from '@/lib/memberships';
 import { withLiveLinks } from '@/lib/links/exists';
 import { AssetSection } from '@/components/sections/asset-section';
 import { CalculatorEmbed } from '@/components/sections/calculator-embed';
@@ -484,7 +484,11 @@ async function RenderBlock({
       );
 
     case 'teamSection': {
-      const numbers = await memberships();
+      const known = await people(locale);
+      const bios = await forReader(
+        Object.fromEntries([...known].map(([name, one]) => [name, one.bio])),
+        locale,
+      );
       return (
         <TeamSection
           eyebrow={asText(block.eyebrow)}
@@ -494,8 +498,11 @@ async function RenderBlock({
             id: idOf(entry.id, position),
             name: text(entry.name),
             role: asText(entry.role),
-            licence: numbers.get(byName(text(entry.name))) ?? null,
-            bio: asText(entry.bio),
+            licence: known.get(byName(text(entry.name)))?.number ?? null,
+            bio: asText(entry.bio) || (bios[byName(text(entry.name))] ?? null),
+            href: known.has(byName(text(entry.name)))
+              ? localePath(`/autori/${known.get(byName(text(entry.name)))?.slug ?? ''}`, locale)
+              : null,
             titleMeans: asText(entry.titleMeans),
             photo: asMedia(entry.photo),
           }))}
@@ -542,7 +549,9 @@ async function RenderBlock({
         {
           key: 'activity',
           label: t('about.activityCode'),
-          value: publicText(billing.activityCode ?? '', preview) ?? '',
+          value: [publicText(billing.activityCode ?? '', preview), asText(billing.activityName)]
+            .filter(Boolean)
+            .join(', '),
         },
         ...(accounts.length
           ? accounts.map((one, position) => ({

@@ -32,6 +32,8 @@ export interface LeadFormProps {
   whatHappensNext?: string | null;
   /** The WhatsApp link from the admin, or null while there is none. */
   whatsapp?: string | null;
+  /** How long an inquiry that does not become work is kept. */
+  keptMonths?: number;
   submitLabel?: string;
   privacyHref: string;
   sourceUrl?: string;
@@ -65,6 +67,7 @@ export function LeadForm({
   defaultMessage,
   whatHappensNext,
   whatsapp,
+  keptMonths,
   submitLabel,
   privacyHref,
   sourceUrl,
@@ -230,6 +233,9 @@ export function LeadForm({
           <WhatsAppLink href={whatsapp} label={common('whatsapp')} />
         ) : null}
       </div>
+      {keptMonths ? (
+        <p className="text-small text-ink-muted m-0">{t('kept', { months: keptMonths })}</p>
+      ) : null}
     </form>
   );
 }

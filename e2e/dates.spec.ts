@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import messages from '../messages/sr.json' with { type: 'json' };
 import { walk } from './walk';
 
 /**
@@ -26,6 +27,9 @@ const OTHER_WAYS = [
 ];
 const THE_WAY = /(?<![\d.])\d{2}\.\d{2}\.\d{4}\./g;
 
+/** `calc.severance.years`, where the reader should see "Pune godine". */
+const RAW_KEY = new RegExp(`^(?:${Object.keys(messages).join('|')})(?:\\.[\\w-]+)+$`);
+
 for (const english of [false, true]) {
   test(`every full date is DD.MM.YYYY. (${english ? 'engleski' : 'srpski'})`, async ({
     browser,
@@ -37,6 +41,8 @@ for (const english of [false, true]) {
     const wrong: string[] = [];
     for (const page of pages) {
       for (const text of page.texts) {
+        // A label with no text in the catalogue prints its own name.
+        if (RAW_KEY.test(text.trim())) wrong.push(`${page.site}:${page.path}  ${text}`);
         const left = text.replace(/\S*[?&=/]\S*\d{4}-\d{2}-\d{2}\S*/g, ' ').replace(THE_WAY, ' ');
         if (OTHER_WAYS.some((one) => one.test(left))) {
           wrong.push(`${page.site}:${page.path}  ${text.trim().slice(0, 120)}`);

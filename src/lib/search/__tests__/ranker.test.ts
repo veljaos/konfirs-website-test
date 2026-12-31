@@ -89,7 +89,7 @@ describe('the page that is the answer goes first', () => {
 
   it('a line that says the whole question beats a page that shares a word', () => {
     const two = index([
-      page('/open-source', 'Open source', { keywords: 'otvoreni kod · besplatni programi' }),
+      page('/otvaranje-racuna', 'Otvaranje računa', { keywords: 'otvoreni račun · račun u banci' }),
       page('/osnivanje-firme', 'Osnivanje firme', {
         questions: 'Hoću da otvorim firmu, odakle da počnem?',
       }),

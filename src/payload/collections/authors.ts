@@ -3,6 +3,11 @@ import { anyone, editorOrAdmin } from '../access';
 import { adminFieldOnly } from '../access';
 import { slugField } from '../fields/common';
 
+const year = (value: unknown): true | string =>
+  value === null || value === undefined || /^(19|20)\d\d$/.test(String(value))
+    ? true
+    : 'Godina ima četiri cifre.';
+
 /**
  * Real people, with their licence and one human sentence. Rule 5 of the
  * acceptance list: every expert article shows who wrote it and what they are
@@ -37,18 +42,37 @@ export const Authors: CollectionConfig = {
       admin: {
         components: { RowLabel: '@/payload/components/row-label#TextRow' },
       },
-      labels: { singular: 'Licenca', plural: 'Licence' },
+      label: 'Članstva i licence',
+      labels: { singular: 'Članstvo ili licenca', plural: 'Članstva i licence' },
       fields: [
-        { name: 'name', type: 'text', required: true },
+        { name: 'name', type: 'text', required: true, localized: true },
         { name: 'number', type: 'text' },
         { name: 'issuer', type: 'text' },
+      ],
+    },
+    {
+      name: 'qualifications',
+      type: 'array',
+      label: 'Zvanja i stručni ispiti',
+      labels: { singular: 'Zvanje ili ispit', plural: 'Zvanja i stručni ispiti' },
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#TextRow' },
+        description: 'Stoji na strani autora, a ne na strani O nama.',
+      },
+      fields: [
+        { name: 'name', type: 'text', label: 'Naziv', required: true, localized: true },
+        { name: 'issuer', type: 'text', label: 'Ko ga je izdao', localized: true },
+        { name: 'year', type: 'number', label: 'Godina', validate: year },
       ],
     },
     {
       name: 'bio',
       type: 'textarea',
       localized: true,
-      admin: { description: 'Jedna ili dve rečenice koje bi čovek stvarno izgovorio.' },
+      admin: {
+        description:
+          'Nekoliko rečenica. Isti tekst stoji na strani O nama, na strani autora i ispod stručnog teksta.',
+      },
     },
     { name: 'photo', type: 'upload', relationTo: 'media' },
     { name: 'linkedin', type: 'text' },

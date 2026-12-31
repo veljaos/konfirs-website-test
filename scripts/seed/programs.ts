@@ -24,8 +24,7 @@ export async function seedPrograms(payload: Payload): Promise<void> {
       summary:
         'Program za računar koji povezuje Liro Business Apps sa čitačem kartice, pa se dokument potpisuje kvalifikovanim elektronskim potpisom bez prepisivanja fajlova.',
       licenceKind: 'free',
-      requirements:
-        '[PLACEHOLDER] Veljko upisuje koje verzije Windowsa i macOS-a su podržane i koji čitači kartica rade.',
+      requirements: 'Radi na Windowsu, macOS-u i Linuxu.',
       _status: 'published',
       order: 1,
     },
@@ -61,7 +60,7 @@ export async function seedPrograms(payload: Payload): Promise<void> {
       brand: 'konfirs',
       summary: KPDV_SUMMARY,
       licenceKind: 'commercial',
-      requirements: '[PLACEHOLDER] Veljko upisuje šta je potrebno za pokretanje.',
+      requirements: 'Radi na Windowsu.',
       _status: 'published',
       order: 3,
     },

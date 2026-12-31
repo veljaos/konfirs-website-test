@@ -13,7 +13,7 @@ import { localePath } from '@/lib/i18n/paths';
  * Every published program, as cards.
  *
  * A card says the one thing somebody chooses on: what the program does, and
- * whether it is free, open source or asked for. The download itself is on
+ * whether it is free or asked for. The download itself is on
  * the program's own page, where the build for their machine can be offered.
  */
 export async function ProgramList({
@@ -59,11 +59,7 @@ export async function ProgramList({
                   <p className="flex flex-wrap items-center gap-2">
                     {isPreparing(program) ? <Badge tone="accent">{t('preparing')}</Badge> : null}
                     <Badge>
-                      {licence === 'open-source'
-                        ? t('licenceOpenSource')
-                        : licence === 'commercial'
-                          ? t('licenceCommercial')
-                          : t('licenceFree')}
+                      {licence === 'commercial' ? t('licenceCommercial') : t('licenceFree')}
                     </Badge>
                   </p>
                   {/* Liro Folio has no mark, and its name is set as text.

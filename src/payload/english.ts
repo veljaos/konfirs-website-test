@@ -10,6 +10,7 @@ import { READ_FIELD, rememberEnglish, rememberEnglishGlobal } from './hooks/engl
  */
 export const ENGLISH_COLLECTIONS = [
   'pages',
+  'authors',
   'categories',
   'services',
   'servicePriceGroups',
@@ -27,7 +28,12 @@ export const ENGLISH_COLLECTIONS = [
   'courses',
 ] as const;
 
-export const ENGLISH_GLOBALS = ['siteSettings', 'calculatorParameters', 'deadlines'] as const;
+export const ENGLISH_GLOBALS = [
+  'siteSettings',
+  'calculatorParameters',
+  'deadlines',
+  'statutoryFigures',
+] as const;
 
 const has = (list: readonly string[], slug: string) => list.includes(slug);
 

@@ -6,6 +6,8 @@ import type { MediaLike } from '@/components/sections/types';
 
 export interface AuthorLike {
   name: string;
+  /** The person's page on konfirs.com. */
+  href?: string | null;
   title?: string | null;
   bio?: string | null;
   photo?: MediaLike | null;
@@ -48,7 +50,15 @@ export async function AuthorBox({
           />
         ) : null}
         <div className="min-w-0">
-          <p className="font-heading text-base">{author.name}</p>
+          <p className="font-heading text-base">
+            {author.href ? (
+              <a href={author.href} className="text-ink hover:text-accent-text no-underline">
+                {author.name}
+              </a>
+            ) : (
+              author.name
+            )}
+          </p>
           {title ? <p className="text-sm text-ink-body">{title}</p> : null}
           {bio ? <p className="mt-2 text-sm">{bio}</p> : null}
           {author.licenses?.length ? (

@@ -151,5 +151,23 @@
     "locale": "sr",
     "old": "Jedna cena po firmi, sa dva korisnika. Knjigovođa pristupa bez naknade, u svakom planu.",
     "new": "Jedna cena po firmi. Knjigovođa pristupa bez naknade, u svakom planu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Računovodstvo sa aplikacijom uz uslugu  /pocetna",
+    "field": "blocks[3:assetSection].intro",
+    "locale": "sr",
+    "old": "Ne pišete u zajedničko sanduče i ne objašnjavate svaki put ispočetka. Vaša firma ima svog ovlašćenog računovođu, a odgovor dobijate pisano, radnim danom u roku od 24 sata.",
+    "new": "Ne pišete u zajedničko sanduče i ne objašnjavate svaki put ispočetka. Vaša firma ima svog računovođu, a odgovor dobijate pisano, radnim danom u roku od 24 sata."
+  },
+  {
+    "site": "insights",
+    "collection": "pages",
+    "document": "Izveštaj kakav dobija vlasnik firme  /pocetna",
+    "field": "blocks[0:reportExample].cards[1].text",
+    "locale": "sr",
+    "old": "Interaktivni pregled sa filterima: birate period, kupca ili proizvod i sami istražujete brojeve. Metabase je alat otvorenog koda, bez licence za Vas.",
+    "new": "Interaktivni pregled sa filterima: birate period, kupca ili proizvod i sami istražujete brojeve. Za pregled ne plaćate posebnu licencu."
   }
 ]

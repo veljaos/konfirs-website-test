@@ -21,7 +21,7 @@ import { tellThoseWaiting } from '../hooks/program-waitlist';
  */
 
 export const PROGRAM_BRANDS = ['konfirs', 'liro'] as const;
-export const PROGRAM_LICENCES = ['open-source', 'free', 'commercial'] as const;
+export const PROGRAM_LICENCES = ['free', 'commercial'] as const;
 export const RELEASE_CHANNELS = ['stable', 'beta'] as const;
 export const PLATFORMS = ['windows', 'macos', 'linux'] as const;
 export const ARCHITECTURES = ['x64', 'arm64', 'universal'] as const;
@@ -111,23 +111,9 @@ export const Programs: CollectionConfig = {
           required: true,
           defaultValue: 'free',
           options: [
-            { label: 'Otvoren kod', value: 'open-source' },
             { label: 'Besplatan', value: 'free' },
             { label: 'Komercijalan', value: 'commercial' },
           ],
-        },
-        {
-          name: 'spdx',
-          type: 'text',
-          admin: {
-            condition: (_d, siblings) => siblings?.licenceKind === 'open-source',
-            description: 'Oznaka licence po SPDX-u, onako kako je zapisana u samom projektu.',
-          },
-        },
-        {
-          name: 'sourceUrl',
-          type: 'text',
-          admin: { condition: (_d, siblings) => siblings?.licenceKind === 'open-source' },
         },
       ],
     },

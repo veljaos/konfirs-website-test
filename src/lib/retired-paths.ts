@@ -25,6 +25,8 @@ export const RETIRED_PATHS: Record<string, string> = {
   '/pravno/privatnost': '/pravno/obrada-podataka-o-licnosti',
   // Round 7c: the IT page becomes a service page of its own.
   '/knjigovodstvo-za/it-i-programiranje': '/racunovodstvo-za-it',
+  // Round 13: Konfirs has programs of its own and recommends nobody else's.
+  '/open-source': '/programi',
 };
 
 /** Where a retired address goes, or null when the address is not retired. */

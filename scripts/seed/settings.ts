@@ -1,3 +1,5 @@
+import { SEVERANCE_VIEWS } from './severance-views';
+import { activity } from '../migrate/round-thirteen-facts';
 import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
 import { BUNDLED_STATUTORY } from '../../src/lib/calculators/statutory';
@@ -80,7 +82,6 @@ export async function seedSettings(payload: Payload): Promise<void> {
             ...COMPANY,
             note: 'Odgovaramo pisano, na Vašu imejl adresu, radnim danom u roku od 24 sata.',
           },
-          social: [{ network: 'linkedin', url: 'https://www.linkedin.com/company/konfirs' }],
           // No announcement bar: the boards do not have one, and the page
           // opens with the heading, not with a strip above it.
           announcement: { enabled: false },
@@ -252,6 +253,8 @@ export async function seedSettings(payload: Payload): Promise<void> {
       mb: COMPANY.mb,
       address: 'Timočka 22',
       city: '11118 Beograd',
+      activityCode: '6920',
+      activityName: 'Računovodstvene, knjigovodstvene i revizorske delatnosti; poresko savetovanje',
       vatRegistered: true,
       bankName: 'Erste Bank a.d. Novi Sad',
       // Bank code 340. Eighteen digits with the dashes in: the IPS QR code
@@ -266,6 +269,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
     // The account number is the one field nobody can guess from a schema.
     (current) => Boolean(current.bankAccount),
   );
+  await activity(payload);
 
   await seedGlobal(
     payload,
@@ -498,6 +502,7 @@ export async function seedStatutoryFigures(payload: Payload): Promise<void> {
         month: `${month}-01`,
         source: publishedIn,
       })),
+      severanceViews: SEVERANCE_VIEWS,
     },
     (current) => hasRows(current.referenceRates) || hasRows(current.averageWages),
   );

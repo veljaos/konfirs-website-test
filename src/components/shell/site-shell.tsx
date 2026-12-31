@@ -8,7 +8,7 @@ import { Header } from './header';
 import type { NavLink } from './mobile-nav';
 import { applyScript } from '@/lib/i18n/script';
 import { cameFromSerbian, languageOptions } from '@/lib/i18n/available';
-import { siteSettings, whatsApp } from '@/lib/payload/queries';
+import { networks, siteSettings, whatsApp } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import { siteConfig, siteOrigin, SITE_KEYS } from '@/lib/site';
 import { liroAppUrl } from '@/lib/liro-app';
@@ -280,6 +280,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           mb: settings?.contact?.mb ?? null,
           note: settings?.contact?.note ?? null,
           whatsapp: await whatsApp(),
+          networks: await networks(),
         }}
         labels={{
           sitesHeading: t('footer.sitesHeading'),

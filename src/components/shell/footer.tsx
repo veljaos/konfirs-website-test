@@ -67,6 +67,7 @@ export function Footer({
     mb?: string | null;
     note?: string | null;
     whatsapp?: string | null;
+    networks?: { name: string; url: string }[];
   };
   labels: FooterLabels;
 }) {
@@ -103,6 +104,22 @@ export function Footer({
             >
               {labels.whatsapp}
             </a>
+          ) : null}
+          {contact.networks?.length ? (
+            <ul className="text-caption m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0">
+              {contact.networks.map((one) => (
+                <li key={one.url}>
+                  <a
+                    href={one.url}
+                    target="_blank"
+                    rel="noopener me"
+                    className="text-ink-body hover:text-accent-text"
+                  >
+                    {one.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
           ) : null}
         </div>
 

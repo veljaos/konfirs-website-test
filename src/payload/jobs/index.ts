@@ -6,6 +6,7 @@ import { issueDueFinals } from '@/lib/academy/invoices/finals';
 import { deliverPending } from '@/lib/academy/invoices/deliver';
 import { deleteExpiredRecordings } from '@/lib/academy/proctor/retention';
 import { encodeWaiting } from '@/lib/academy/video/encode';
+import { deleteOldInquiries } from '@/lib/leads/retention';
 import { tidyWaitlist } from '@/lib/programs-waitlist';
 import { indexNowKey, sendIndexNow } from '@/lib/seo/index-now';
 import { shouldRun } from './should-run';
@@ -225,6 +226,29 @@ const searchRetention: TaskConfig<'search-retention'> = {
   },
 };
 
+/** The promise on the privacy page: an inquiry that did not become work goes. */
+const inquiryRetention: TaskConfig<'inquiry-retention'> = {
+  slug: 'inquiry-retention',
+  label: 'Delete the inquiries that did not become work',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'deleted', type: 'number' },
+    { name: 'files', type: 'number' },
+    { name: 'failed', type: 'number' },
+  ],
+  retries: { attempts: 1 },
+  schedule: [{ cron: '* 30 3 * * *', queue: 'cleanup' }],
+  handler: async ({ req }) => {
+    const result = await deleteOldInquiries(req.payload);
+    if (result.deleted || result.files || result.failed) {
+      req.payload.logger.info(
+        `Inquiries: ${String(result.deleted)} deleted with ${String(result.files)} files, ${String(result.failed)} would not delete`,
+      );
+    }
+    return { output: result };
+  },
+};
+
 /**
  * Those who wait for a program: the messages that did not leave the first
  * time, and the addresses nobody confirmed in thirty days, deleted.
@@ -293,6 +317,7 @@ export const jobs: JobsConfig = {
     finalInvoices,
     pendingInvoices,
     searchRetention,
+    inquiryRetention,
     programWaitlist,
     videoEncode,
     indexNow,

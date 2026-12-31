@@ -94,7 +94,6 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'platform',
   'architecture',
   'sha256',
-  'spdx',
   'lessonOrder',
   'rule',
   'documentKind',

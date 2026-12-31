@@ -401,15 +401,15 @@ export async function sampleGroups(payload: Payload): Promise<SampleGroup[]> {
           variant: 'fotografija i imena',
           block: peopleSection({
             eyebrow: 'Ko vodi Vaše knjige',
-            heading: 'Ovlašćeni računovođe, sa imenom i licencom.',
+            heading: 'Ljudi koji vode knjige, sa imenom.',
             intro:
-              'Fotografija je ukras i nikada se ne predstavlja kao tim Konfirsa. Imena i licence su sadržaj.',
+              'Fotografija je ukras i nikada se ne predstavlja kao tim Konfirsa. Imena su sadržaj.',
             asset: 'FOTO-01',
             people: [
               {
                 key: 'p1',
                 name: '[IME PREZIME]',
-                role: 'Glavni računovođa · ovlašćeni računovođa',
+                role: 'Glavni računovođa',
               },
               { key: 'p2', name: '[IME PREZIME]', role: 'Knjigovođa' },
             ],

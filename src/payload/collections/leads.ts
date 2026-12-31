@@ -94,7 +94,16 @@ export const Leads: CollectionConfig = {
       relationTo: 'users',
       admin: { position: 'sidebar' },
     },
-    { name: 'answeredAt', type: 'date', admin: { position: 'sidebar' } },
+    {
+      name: 'answeredAt',
+      type: 'date',
+      label: 'Poslednja poruka',
+      admin: {
+        position: 'sidebar',
+        description:
+          'Dan kada je poslednji put neko pisao. Od njega teče rok čuvanja upita koji nije postao posao, pa ga pomerite ako se prepiska nastavi.',
+      },
+    },
     {
       // Akademija's waitlist. An `academy-interest` lead is written to once,
       // when a training is published; the date is what stops a second

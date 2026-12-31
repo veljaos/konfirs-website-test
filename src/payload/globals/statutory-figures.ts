@@ -202,6 +202,71 @@ export const StatutoryFigures: GlobalConfig = {
                 },
               ],
             },
+            {
+              name: 'severanceViews',
+              label: 'Dva stava o osnovici',
+              type: 'group',
+              admin: {
+                description:
+                  'Deo koji se otvara ispod rezultata. Prikazuje se kada je proveren bar jedan izvor za bruto i bar jedan za neto.',
+              },
+              fields: [
+                { name: 'heading', label: 'Naslov', type: 'text', localized: true },
+                {
+                  name: 'sources',
+                  label: 'Izvori',
+                  type: 'array',
+                  labels: { singular: 'Izvor', plural: 'Izvori' },
+                  admin: { components: { RowLabel: '@/payload/components/row-label#ViewRow' } },
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'side',
+                          label: 'Stav',
+                          type: 'select',
+                          required: true,
+                          options: [
+                            { label: 'Bruto', value: 'gross' },
+                            { label: 'Neto', value: 'net' },
+                          ],
+                        },
+                        {
+                          name: 'checked',
+                          label: 'Provereno na izvoru',
+                          type: 'checkbox',
+                          defaultValue: false,
+                          admin: { description: 'Bez ovoga se izvor ne vidi na sajtu.' },
+                        },
+                      ],
+                    },
+                    {
+                      name: 'title',
+                      label: 'Ko i pod kojim brojem',
+                      type: 'text',
+                      required: true,
+                      localized: true,
+                    },
+                    {
+                      name: 'text',
+                      label: 'Šta tačno piše',
+                      type: 'textarea',
+                      localized: true,
+                      admin: { description: 'Jedna rečenica. Samo ono što je odlučeno.' },
+                    },
+                    { name: 'url', label: 'Adresa izvora', type: 'text' },
+                    {
+                      name: 'note',
+                      label: 'Beleška za Vas',
+                      type: 'textarea',
+                      admin: { description: 'Ne vidi se na sajtu.' },
+                    },
+                  ],
+                },
+                { name: 'closing', label: 'Završna rečenica', type: 'textarea', localized: true },
+              ],
+            },
           ],
         },
       ],

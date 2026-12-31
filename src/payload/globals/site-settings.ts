@@ -1,6 +1,8 @@
 import { isWhatsAppLink } from '@/lib/whatsapp';
 import type { GlobalConfig } from 'payload';
 import { logGlobalChanges } from '../hooks/settings-log';
+import { INQUIRY_MONTHS } from '@/lib/leads/retention';
+import { NETWORKS } from '@/lib/networks';
 import { SITE_KEYS, SITES } from '@/lib/site';
 import { adminOnly, anyone, editorOrAdmin } from '../access';
 
@@ -49,6 +51,50 @@ export const SiteSettings: GlobalConfig = {
       admin: {
         description:
           'Cela veza, https://wa.me/... Dok je prazno, WhatsApp se na sajtovima nigde ne pominje. Kada je upisana, pojavljuje se kao drugo, tiše dugme uz obrazac za kontakt i upit, u podnožju, posle poslatog obrasca i u poruci sa potvrdom, a strana o privatnosti dobija pasus o tome. Broj se nigde ne ispisuje.',
+      },
+    },
+    {
+      name: 'networks',
+      type: 'array',
+      label: 'Mreže',
+      labels: { singular: 'Mreža', plural: 'Mreže' },
+      maxRows: 8,
+      admin: {
+        components: { RowLabel: '@/payload/components/row-label#LinkRow' },
+        description:
+          'Zvanične strane firme na drugim mestima. Upisuju se jednom: stoje u podnožju svih sajtova, a Google po njima zna da je to ista firma. Dok je prazno, ne prikazuje se ništa.',
+      },
+      fields: [
+        {
+          name: 'network',
+          type: 'select',
+          label: 'Mreža',
+          required: true,
+          options: Object.entries(NETWORKS).map(([value, label]) => ({ label, value })),
+        },
+        {
+          name: 'url',
+          type: 'text',
+          label: 'Adresa',
+          required: true,
+          validate: (value: unknown) =>
+            typeof value === 'string' && /^https:\/\/\S+\.\S+/.test(value)
+              ? true
+              : 'Cela adresa, počinje sa https://',
+        },
+      ],
+    },
+    {
+      name: 'inquiryMonths',
+      type: 'number',
+      label: 'Koliko meseci se čuva upit koji nije postao posao',
+      required: true,
+      defaultValue: INQUIRY_MONTHS,
+      min: 1,
+      max: 60,
+      admin: {
+        description:
+          'Računa se od poslednje poruke. Posle toga se upit briše sam, sa fajlovima, osim ako je označen kao „Dobijen”. Isti broj piše na strani o podacima i ispod obrazaca.',
       },
     },
     {
@@ -116,27 +162,6 @@ export const SiteSettings: GlobalConfig = {
                   'Jedna rečenica ispod podataka o firmi: kako i kada odgovaramo. Ne pominjite šta nemamo.',
               },
             },
-          ],
-        },
-        {
-          name: 'social',
-          type: 'array',
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#LinkRow' },
-          },
-          maxRows: 5,
-          fields: [
-            {
-              name: 'network',
-              type: 'select',
-              required: true,
-              options: [
-                { label: 'LinkedIn', value: 'linkedin' },
-                { label: 'GitHub', value: 'github' },
-                { label: 'YouTube', value: 'youtube' },
-              ],
-            },
-            { name: 'url', type: 'text', required: true },
           ],
         },
         { name: 'defaultOgImage', type: 'upload', relationTo: 'media' },

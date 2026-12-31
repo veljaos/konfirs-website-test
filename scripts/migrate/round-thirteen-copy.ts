@@ -5,6 +5,7 @@ import { gatherRows } from '../../src/lib/content-sheet/rows';
 import { seedEnglish } from '../seed/english';
 import { seedSearchWords } from '../seed/search-words';
 import { applyCorrections, type Correction } from './round-eleven-copy';
+import { roundThirteenFacts } from './round-thirteen-facts';
 import list from './round-thirteen-copy.json';
 
 export const corrections = list as Correction[];
@@ -19,6 +20,8 @@ export async function roundThirteenCopy(payload: Payload): Promise<void> {
 
   await applyCorrections(payload, rows, corrections, 'round-thirteen-copy');
   console.log(`  naslovi za Google: ${String(await seedSearchWords(payload))} strana`);
+
+  await roundThirteenFacts(payload);
 
   // After the Serbian is right: the English is made from it.
   const english = await seedEnglish(payload);

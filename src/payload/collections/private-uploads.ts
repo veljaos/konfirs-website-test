@@ -9,8 +9,8 @@ import { PRIVATE_DIR } from '../upload-dirs';
  * contracts. They are stored outside the public media directory and are never
  * served without an admin session or the session of the person who sent them.
  *
- * Retention: deleted twelve months after the lead they belong to is closed.
- * The job that does it is in payload/jobs/retention.
+ * Retention: they go with the inquiry they came with, and one that was never
+ * sent goes after the same time (`src/lib/leads/retention.ts`).
  */
 export const PrivateUploads: CollectionConfig = {
   slug: 'privateUploads',

@@ -7,6 +7,8 @@ import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import type { SiteKey } from '@/lib/site';
 import { addressesOn } from '@/lib/i18n/addresses';
 import { SERBIAN_COLLECTIONS } from '@/lib/i18n/serbian-only';
+import { inquiryMonths } from '@/lib/leads/retention';
+import { NETWORKS } from '@/lib/networks';
 import { payloadClient } from './client';
 
 /**
@@ -73,6 +75,23 @@ export const whatsApp = cache(async (): Promise<string | null> => {
     })
     .catch(() => null);
   return whatsAppLink(global?.whatsapp);
+});
+
+/** How long an inquiry that did not become work is kept, as the site says it. */
+export const keptMonths = cache(async () => inquiryMonths(await payloadClient()));
+
+/** The firm's own pages elsewhere, one list for the footer and for Google. */
+export const networks = cache(async () => {
+  const payload = await payloadClient();
+  const global = await payload
+    .findGlobal({
+      slug: 'siteSettings',
+      depth: 0,
+      select: { networks: true },
+      overrideAccess: true,
+    })
+    .catch(() => null);
+  return (global?.networks ?? []).map(({ network, url }) => ({ name: NETWORKS[network], url }));
 });
 
 export const siteSettings = cache(async (site: SiteKey, locale: Locale) => {

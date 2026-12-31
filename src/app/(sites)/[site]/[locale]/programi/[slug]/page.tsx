@@ -89,7 +89,6 @@ export default async function ProgramPage({
         <p className="mt-4 flex flex-wrap items-center gap-2">
           {preparing ? <Badge tone="accent">{t('preparing')}</Badge> : null}
           <Badge>{licenceLabel(licence, t)}</Badge>
-          {typeof program.spdx === 'string' && program.spdx ? <Badge>{program.spdx}</Badge> : null}
           {latest ? (
             <Badge tone="neutral">{t('version', { version: latest.version })}</Badge>
           ) : null}
@@ -240,13 +239,12 @@ export default async function ProgramPage({
         </Section>
       ) : null}
 
-      {program.docsUrl || program.changelogUrl || program.sourceUrl ? (
+      {program.docsUrl || program.changelogUrl ? (
         <Section spacing="tight">
           <ul className="flex flex-wrap gap-6">
             {[
               { href: program.docsUrl, label: t('documentation') },
               { href: program.changelogUrl, label: t('changelog') },
-              { href: program.sourceUrl, label: t('source') },
             ]
               .filter((link) => typeof link.href === 'string' && link.href)
               .map((link) => (
@@ -275,7 +273,6 @@ export default async function ProgramPage({
 }
 
 function licenceLabel(kind: string, t: Awaited<ReturnType<typeof getTranslations>>): string {
-  if (kind === 'open-source') return t('licenceOpenSource');
   if (kind === 'commercial') return t('licenceCommercial');
   return t('licenceFree');
 }

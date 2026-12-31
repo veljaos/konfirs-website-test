@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { LEAD_KIND_META, type LeadKind } from '@/lib/forms/kinds';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath, privacyUrl } from '@/lib/i18n/paths';
-import { whatsApp } from '@/lib/payload/queries';
+import { keptMonths, whatsApp } from '@/lib/payload/queries';
 import { siteOrigin, type SiteKey } from '@/lib/site';
 
 export interface FormSectionProps {
@@ -82,6 +82,7 @@ export async function FormSection({
         defaultMessage={defaultMessage}
         kind={formKind}
         whatsapp={whatsapp}
+        keptMonths={await keptMonths()}
         site={site}
         fields={FIELDS[formKind] ?? ['message']}
         questions={questionsFor(formKind, formsCopy)}

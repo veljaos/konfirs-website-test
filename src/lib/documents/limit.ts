@@ -6,8 +6,8 @@ import type { Viewer } from '@/lib/auth/viewer';
 /**
  * How many documents this visitor may still make.
  *
- * Veljko's rule: the first one is free, and after it the form says the rest
- * need a subscription. The numbers come from the admin, so they can change
+ * Veljko's rule: three in thirty days, and after them the form says how to
+ * get more: a subscription, or being a client of Konfirs. The numbers come from the admin, so they can change
  * without a deploy.
  *
  * Who "this visitor" is, is the hard part, and it is worth being honest
@@ -29,6 +29,10 @@ import type { Viewer } from '@/lib/auth/viewer';
  * unauthenticated limit can be. The alternative, requiring an account for
  * the first document, is a decision for Veljko and not one to take here.
  */
+
+/** Both ways to get more, in one breath. */
+export const LOCKED_MESSAGE =
+  'Besplatne dokumente za ovaj period ste iskoristili. Bez ograničenja ih prave pretplatnici Baze znanja i klijenti Konfirsa.';
 
 /** The cookie that carries the device key. */
 export const DEVICE_COOKIE = 'konfirs_uredjaj';
@@ -62,13 +66,13 @@ export async function documentSettings(payload: Payload): Promise<Settings> {
     typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
 
   return {
-    freeWithoutAccount: number(row?.freeWithoutAccount, 1),
+    freeWithoutAccount: number(row?.freeWithoutAccount, 3),
     freeWithAccount: number(row?.freeWithAccount, 0),
     windowDays: Math.max(1, number(row?.windowDays, 30)),
     lockedMessage:
       typeof row?.lockedMessage === 'string' && row.lockedMessage.trim()
         ? row.lockedMessage
-        : 'Za sledeće dokumente potrebna je pretplata.',
+        : LOCKED_MESSAGE,
     footer: {
       show: row?.footerShow !== false,
       line:

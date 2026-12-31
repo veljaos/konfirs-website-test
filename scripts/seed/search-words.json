@@ -441,16 +441,6 @@
   },
   {
     "site": "www",
-    "path": "/open-source",
-    "title": "Besplatni programi za firme, pisana preporuka · Konfirs",
-    "description": "Koji otvoreni i besplatni alat odgovara Vašoj firmi, gde mu je granica i šta Vas čeka kada firma poraste. Preporuku dobijate pisano, za Vaš slučaj.",
-    "en": {
-      "title": "Free software for companies, written advice · Konfirs",
-      "description": "Which open source or free tool fits your company, where its limits are and what to expect when the company grows. The advice is written for your case."
-    }
-  },
-  {
-    "site": "www",
     "path": "/bilten",
     "title": "Bilten o rokovima i izmenama propisa · Konfirs",
     "description": "Jedna poruka mesečno za vlasnike firmi u Srbiji: koji rokovi dolaze i šta se u propisima promenilo. Adresu ne dajemo nikome, a odjava je jedan klik.",

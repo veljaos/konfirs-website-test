@@ -419,6 +419,7 @@ function signs(row: unknown, shown: AuthorLike | null): PersonLike | null {
   return {
     name,
     shown: shown.name,
+    ...(shown.href ? { url: shown.href } : {}),
     title: shown.title ?? null,
     number: shown.licenses?.find((one) => one.number)?.number ?? null,
   };
@@ -440,6 +441,7 @@ function asAuthor(value: unknown, asAnswer = false): AuthorLike | null {
   const title = typeof row.title === 'string' ? row.title : null;
   return {
     name: String(row.name),
+    href: typeof row.slug === 'string' ? `${siteOrigin('www')}/autori/${row.slug}` : null,
     title: asAnswer ? (answerTitle ?? title) : title,
     bio: typeof row.bio === 'string' ? row.bio : null,
     photo: photo ? { url: photo.url as string | null, alt: photo.alt as string | null } : null,

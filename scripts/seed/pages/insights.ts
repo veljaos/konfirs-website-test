@@ -60,7 +60,7 @@ export const insightsPages: PageBuilder = () => [
             key: 'metabase',
             asset: 'EKRAN-I03',
             title: 'U Metabaseu',
-            text: 'Interaktivni pregled sa filterima: birate period, kupca ili proizvod i sami istražujete brojeve. Metabase je alat otvorenog koda, bez licence za Vas.',
+            text: 'Interaktivni pregled sa filterima: birate period, kupca ili proizvod i sami istražujete brojeve. Za pregled ne plaćate posebnu licencu.',
             forWhom: 'Za firme koje žele da finansijski ili prodajni tim sam istražuje.',
             ctaLabel: 'Otvorite primer u Metabaseu',
           },

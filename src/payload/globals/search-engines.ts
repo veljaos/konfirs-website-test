@@ -3,11 +3,6 @@ import type { GlobalConfig } from 'payload';
 import { adminOnly, editorOrAdmin } from '../access';
 import { logGlobalChanges } from '../hooks/settings-log';
 
-const https = (value: unknown): true | string =>
-  typeof value === 'string' && /^https:\/\/\S+\.\S+/.test(value)
-    ? true
-    : 'Cela adresa, počinje sa https://';
-
 /** The code alone, also when somebody pastes the whole tag it came in. */
 export function codeOf(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -41,18 +36,6 @@ export const SearchEngines: GlobalConfig = {
     afterChange: [logGlobalChanges('searchEngines')],
   },
   fields: [
-    {
-      name: 'profiles',
-      type: 'array',
-      label: 'Profili',
-      labels: { singular: 'Profil', plural: 'Profili' },
-      admin: {
-        components: { RowLabel: '@/payload/components/row-label#LinkRow' },
-        description:
-          'Zvanične strane firme na drugim mestima, na primer LinkedIn. Google po njima zna da je to ista firma. Prazan spisak ne šalje ništa.',
-      },
-      fields: [{ name: 'url', type: 'text', label: 'Adresa', required: true, validate: https }],
-    },
     {
       type: 'row',
       fields: [

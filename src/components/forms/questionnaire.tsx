@@ -35,6 +35,8 @@ import { cn } from '@/lib/cn';
 export interface QuestionnaireProps {
   /** The WhatsApp link from the admin, or null while there is none. */
   whatsapp?: string | null;
+  /** How long an inquiry that does not become work is kept. */
+  keptMonths?: number;
   kind: LeadKind;
   site: SiteKey;
   /** Recorded with the lead, so the office knows which language was being read. */
@@ -129,6 +131,7 @@ export function Questionnaire({
   entity: openedAs = 'doo',
   asked = '',
   whatsapp,
+  keptMonths,
 }: QuestionnaireProps) {
   const t = useTranslations('forms');
   const q = useTranslations('intake');
@@ -540,6 +543,9 @@ export function Questionnaire({
             </Button>
           ) : null}
         </div>
+        {keptMonths ? (
+          <p className="text-small text-ink-muted m-0">{t('kept', { months: keptMonths })}</p>
+        ) : null}
       </form>
     </div>
   );

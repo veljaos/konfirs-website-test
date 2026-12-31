@@ -2716,3 +2716,30 @@ objave` and somebody who knows the law has to read it before it is published.
   nothing is guessed: a card stays hidden, a fiscal receipt is attached by
   hand. The reader comes with the bank and with the ESIR.
 - **`pnpm check:opening` stops the opening while the test SEF is chosen.**
+
+### People, company, rules, severance, history (E1 to E5, E9, E10)
+
+- **What a person is written about is on the person** (Admin → Autori), once.
+  O nama, the box under a text and `/autori/<name>` read it from there. A text
+  typed on O nama still wins, for a case nobody has thought of.
+- **`/autori/<name>` is a page**, because "who wrote this" is a question both
+  readers and Google ask, and the diplomas have nowhere else to stand.
+- **"Ovlašćeni računovođa" is Veljko's title alone.** A test reads the seed,
+  the messages and the fixtures in both scripts and in English.
+- **"Your company has its own licensed accountant" became "its own
+  accountant"**: one person holds that title and cannot be every client's.
+- **The last message of an inquiry** is the later of the day it came and the
+  day written in "Poslednja poruka". Three months from it the inquiry and its
+  files go. One marked as won is work and stays; so do the newsletter, which
+  has its own way out, and the waiting list of a training until it is told.
+- **A file nobody points at** goes after the same time: it is what is left
+  when a form was started and never sent. A fiscal receipt is never one.
+- **Networks are one list for all five sites.** The LinkedIn address that the
+  first seed made up is not carried over.
+- **Severance: one side on its own is not shown.** One of nine sources could be
+  opened at its own site, and the section says "two opposite views", so it waits
+  for one checked source on each side. The choice of gross or net stays as it
+  was, gross first.
+- **No program is "otvoren kod" any more**, and the migration stops and names
+  the program if one is, because which licence it has is not ours to guess.
+- **`/open-source` leads to `/programi`**, permanently.

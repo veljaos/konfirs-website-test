@@ -1,6 +1,7 @@
 import type { SendResultTarget } from './calculator-shell';
 import type { YearParameters } from '@/lib/calculators/parameters';
 import type { StatutoryFigures } from '@/lib/calculators/statutory';
+import type { SeveranceViews } from '@/lib/calculators/severance-views';
 import type { StoredList } from '@/lib/nbs/store';
 
 /**
@@ -29,6 +30,8 @@ export interface CalculatorProps {
   settings?: { criteria: string[]; threshold: number };
   /** Late interest and severance: figures with days of their own. */
   statutory?: { figures: StatutoryFigures; today: string };
+  /** The two opposite views of the severance base, once both are checked. */
+  severanceViews?: SeveranceViews | null;
   /** Up to four amounts offered as buttons above the amount field. */
   quickAmounts?: number[];
 }

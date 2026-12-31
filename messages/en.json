@@ -1212,7 +1212,8 @@
     "yes": "Yes",
     "trialReportPromise": "The report arrives in writing, at your email address, within 48 hours.",
     "trialReportSuccess": "A confirmation is on its way to your email address. The report follows in writing within 48 hours.",
-    "privacyLabel": "Privacy"
+    "privacyLabel": "Privacy",
+    "kept": "If we do not come to an agreement, we delete your inquiry {months, plural, one {# month} other {# months}} after the last message, together with the files."
   },
   "glossary": {
     "title": "Glossary",
@@ -1404,7 +1405,9 @@
     "terms": "General terms of business",
     "cookies": "Cookies",
     "whatsapp": "If you write to us on WhatsApp, you share your number and your messages with that service, under its terms. We use them only to answer you. The form and office@konfirs.com do the same without a WhatsApp account.",
-    "whatsappHeading": "WhatsApp"
+    "whatsappHeading": "WhatsApp",
+    "inquiriesHeading": "Inquiries that do not become work",
+    "inquiries": "An inquiry that did not become work is kept for {months, plural, one {# month} other {# months}} from the last message, together with the attached files. After that it is deleted by itself. If you need it later, send a new one."
   },
   "library": {
     "all": "All",
@@ -1606,7 +1609,6 @@
     "licenceCommercial": "Commercial",
     "licenceFree": "Free",
     "licenceLead": "This program is not downloaded from the page. Tell us which company it is for and we will come back with the terms.",
-    "licenceOpenSource": "Open source",
     "licenceTitle": "A licence is requested",
     "noBuilds": "There is no published release for this program yet.",
     "open": "Open",
@@ -1616,7 +1618,6 @@
     "preparingLead": "The program is still being made, so there is no download, version or date here yet.",
     "releasedOn": "released {date}",
     "requirements": "What you need",
-    "source": "Source code",
     "title": "Software",
     "unsignedNote": "Windows may show a warning, because the program is not signed with a commercial certificate.",
     "version": "Version {version}",
@@ -2072,7 +2073,11 @@
     "bankAccountPlain": "Bank account",
     "email": "Email address",
     "pib": "PIB (tax number)",
-    "mb": "MB (company number)"
+    "mb": "MB (company number)",
+    "writes": "Texts",
+    "qualifications": "Titles and professional exams",
+    "memberships": "Memberships and licences",
+    "year": "{year}"
   },
   "servicePrices": {
     "service": "Service",

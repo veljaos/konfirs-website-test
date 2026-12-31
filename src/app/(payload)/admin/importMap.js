@@ -48,6 +48,7 @@ import { YearRow as YearRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/c
 import { RateRow as RateRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { MeetingRow as MeetingRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { WageRow as WageRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { ViewRow as ViewRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { RowFilter as RowFilter_c16453baf11ed7d500617da8967680d7 } from '@/payload/components/row-filter'
 import { DeadlineRow as DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { SignersNote as SignersNote_e539f16c14ae6503b09f547756be0032 } from '@/payload/components/signers-note'
@@ -129,6 +130,7 @@ export const importMap = {
   "@/payload/components/row-label#RateRow": RateRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#MeetingRow": MeetingRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#WageRow": WageRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/row-label#ViewRow": ViewRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-filter#RowFilter": RowFilter_c16453baf11ed7d500617da8967680d7,
   "@/payload/components/row-label#DeadlineRow": DeadlineRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/signers-note#SignersNote": SignersNote_e539f16c14ae6503b09f547756be0032,

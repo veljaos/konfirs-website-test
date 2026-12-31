@@ -71,23 +71,63 @@ export const ABOUT_HISTORY = {
     eyebrow: 'Otkad',
     heading: 'Kako smo stigli dovde.',
     intro: 'Godine i ono što se u njima desilo.',
-    entries: ['SLIKA-O02', 'SLIKA-O03', 'SLIKA-O04', 'SLIKA-O05'].map((asset) => ({
-      when: placeholder('godina'),
-      title: placeholder('šta se te godine desilo'),
-      text: placeholder('dve rečenice o tome'),
-      asset,
-    })),
+    entries: [
+      {
+        when: '2024.',
+        title: 'Prva kancelarija',
+        text: 'U ovoj zgradi smo počeli. Sve je trebalo namestiti i organizovati, a uz dobre ljude i to je išlo lakše.',
+        asset: 'SLIKA-O02',
+      },
+      {
+        when: '2024.',
+        title: 'Prvi meseci',
+        text: 'Uhodavali smo se u skromnim uslovima. Iz dana u dan išlo je bolje.',
+        asset: 'SLIKA-O03',
+      },
+      {
+        when: '2025.',
+        title: 'Više klijenata, više posla',
+        text: 'Rasli smo, a sa nama i obim posla. Zato smo počeli da ulažemo u automatizaciju i softver, da bude lakše i klijentima i nama.',
+        asset: 'SLIKA-O04',
+      },
+      {
+        when: '2026.',
+        title: 'Nova kancelarija',
+        text: 'Osamostalili smo se u novoj kancelariji, a tim je od 2025. godine veći za jednu koleginicu. Još nismo svoji na svome, ali radimo na tome.',
+        asset: 'SLIKA-O05',
+      },
+    ],
   }),
   en: historyLine({
     eyebrow: 'Since when',
     heading: 'How we got here.',
     intro: 'The years, and what happened in them.',
-    entries: ['SLIKA-O02', 'SLIKA-O03', 'SLIKA-O04', 'SLIKA-O05'].map((asset) => ({
-      when: placeholder('the year'),
-      title: placeholder('what happened that year'),
-      text: placeholder('two sentences about it'),
-      asset,
-    })),
+    entries: [
+      {
+        when: '2024',
+        title: 'The first office',
+        text: 'This is the building we started in. Everything had to be set up and organised, and with good people that went easier too.',
+        asset: 'SLIKA-O02',
+      },
+      {
+        when: '2024',
+        title: 'The first months',
+        text: 'We were finding our feet in modest conditions. Day by day it went better.',
+        asset: 'SLIKA-O03',
+      },
+      {
+        when: '2025',
+        title: 'More clients, more work',
+        text: 'We grew, and the amount of work grew with us. So we began to invest in automation and software, to make it easier for our clients and for ourselves.',
+        asset: 'SLIKA-O04',
+      },
+      {
+        when: '2026',
+        title: 'The new office',
+        text: 'We are on our own in a new office, and since 2025 the team has had one more colleague. The place is not ours yet, but we are working on it.',
+        asset: 'SLIKA-O05',
+      },
+    ],
   }),
 };
 
@@ -144,7 +184,7 @@ export const wwwPages: PageBuilder = (refs) => [
         eyebrow: 'Ko vodi Vaše knjige',
         heading: 'Jedna firma, jedan računovođa koji zna njene brojeve.',
         intro:
-          'Ne pišete u zajedničko sanduče i ne objašnjavate svaki put ispočetka. Vaša firma ima svog ovlašćenog računovođu, a odgovor dobijate pisano, radnim danom u roku od 24 sata.',
+          'Ne pišete u zajedničko sanduče i ne objašnjavate svaki put ispočetka. Vaša firma ima svog računovođu, a odgovor dobijate pisano, radnim danom u roku od 24 sata.',
         bullets: [
           'Jedan računovođa za Vašu firmu, ne red čekanja',
           'Odgovor pisano, da može da se sačuva i proveri',
@@ -1454,55 +1494,6 @@ export const wwwPages: PageBuilder = (refs) => [
 
   {
     site: 'www',
-    slug: 'open-source',
-    title: 'Open source',
-    seo: {
-      description:
-        'Besplatni i otvoreni alati koje preporučujemo malim firmama, sa jasnom granicom šta radimo a šta ne.',
-    },
-    blocks: [
-      heroBand({
-        label: 'Znanje',
-        heading: 'Otvoreni alati koje preporučujemo.',
-        lead: 'Mala firma ne mora da plaća sve. Preporuku alata dajemo pisano, za Vaš slučaj: čemu služi, gde mu je granica i šta Vas čeka kad firma poraste.',
-        primaryCta: { label: 'Pišite nam', href: '/kontakt' },
-      }),
-      valueCards({
-        heading: 'Preporuke',
-        columns: '3',
-        items: [
-          {
-            title: placeholder('naziv alata'),
-            text: placeholder('za šta služi i gde mu je granica'),
-          },
-          {
-            title: placeholder('naziv alata'),
-            text: placeholder('za šta služi i gde mu je granica'),
-          },
-          {
-            title: placeholder('naziv alata'),
-            text: placeholder('za šta služi i gde mu je granica'),
-          },
-        ],
-      }),
-      prose({
-        heading: 'Kako do preporuke',
-        paragraphs: [
-          'Spisak alata ne objavljujemo dok ne stoji iza njega naše iskustvo sa svakim od njih. Dotle pitajte: opišite čime se firma bavi i šta Vam treba, pa dobijate predlog pisano, sa onim gde alat prestaje da bude dovoljan.',
-        ],
-      }),
-      prose({
-        heading: 'Uvodimo, ali ne održavamo',
-        paragraphs: [
-          'Možemo da pomognemo da se alat uvede i podesi. Održavanje, nadogradnje i rezervne kopije ostaju na Vama ili na nekom kome to jeste posao. To kažemo unapred, da ne bi bilo nesporazuma kada nešto prestane da radi.',
-        ],
-        variant: 'callout',
-      }),
-    ],
-  },
-
-  {
-    site: 'www',
     slug: 'o-nama',
     title: 'O nama',
     seo: {
@@ -1532,21 +1523,18 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             name: 'Veljko Stanojević',
             role: 'poslovni konsultant, ovlašćeni računovođa',
-            bio: placeholder('Veljkove dve do četiri rečenice o sebi.'),
             titleMeans: placeholder(
               'šta je ovlašćeni računovođa, običnim rečima, i šta taj broj znači',
             ),
           },
           {
             name: 'Ljiljana Odžić',
-            role: 'glavni računovođa, ovlašćeni računovođa',
-            bio: placeholder('dve do četiri rečenice, koje piše Veljko'),
+            role: 'glavni računovođa',
             titleMeans: placeholder('šta radi glavni računovođa, običnim rečima'),
           },
           {
             name: 'Smilja Orlović',
             role: 'knjigovođa',
-            bio: placeholder('dve do četiri rečenice, koje piše Veljko'),
             titleMeans: placeholder('šta radi knjigovođa, običnim rečima'),
           },
         ],
@@ -1658,7 +1646,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             heading: 'Koliko ih čuvamo',
             paragraphs: [
-              'Podatke čuvamo dok traje saradnja, a posle nje onoliko koliko nalažu poreski i računovodstveni propisi za tu vrstu dokumenta. Upite koji ne postanu saradnja brišemo kad prestanu da nam trebaju za odgovor.',
+              'Podatke čuvamo dok traje saradnja, a posle nje onoliko koliko nalažu poreski i računovodstveni propisi za tu vrstu dokumenta.',
               'Tačne rokove po vrsti podatka dajemo pisano, na zahtev, na office@konfirs.com.',
             ],
           },
@@ -1938,19 +1926,13 @@ export const wwwPages: PageBuilder = (refs) => [
           },
           {
             heading: 'Naplata',
-            paragraphs: [
-              placeholder('kada se izdaje račun, u kom roku se plaća i šta sledi ako se ne plati'),
-            ],
+            paragraphs: ['Račun izdajemo poslednjeg dana u mesecu, a plaća se u roku od 10 dana.'],
           },
           {
             heading: 'Prekid',
             paragraphs: [
               'Pretplate prestaju sa krajem plaćenog perioda, bez otkaznog roka. Za knjigovodstvo važi otkazni rok od 30 dana.',
             ],
-          },
-          {
-            heading: 'Odgovornost',
-            paragraphs: [placeholder('granice odgovornosti, onako kako ih Veljko postavlja')],
           },
         ],
       }),

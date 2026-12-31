@@ -62,7 +62,10 @@ export const TeamSectionBlock: Block = {
           label: 'O osobi',
           type: 'textarea',
           localized: true,
-          admin: { description: 'Dve do četiri rečenice. Školovanje i ono što radi kod nas.' },
+          admin: {
+            description:
+              'Prazno: uzima se tekst iz „Ljudi → Autori”, da na svakom mestu piše isto. Upišite samo ako ovde treba drugačije.',
+          },
         },
         {
           name: 'titleMeans',

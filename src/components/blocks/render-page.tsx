@@ -8,7 +8,7 @@ import { movedOrNotFound } from '@/lib/redirects';
 import { applyScript } from '@/lib/i18n/script';
 import { keepToLanguage, localePaths } from '@/lib/i18n/available';
 import { isLocale, type Locale } from '@/lib/i18n/locales';
-import { pageBySlug, whatsApp } from '@/lib/payload/queries';
+import { pageBySlug, keptMonths, whatsApp } from '@/lib/payload/queries';
 import { requestContext } from '@/lib/request-context';
 import {
   aboutJsonLd,
@@ -20,7 +20,7 @@ import {
   type JsonLd,
 } from '@/lib/seo/json-ld';
 import { firmData, firmWords } from '@/lib/seo/firm';
-import { memberships } from '@/lib/memberships';
+import { people } from '@/lib/memberships';
 import { byName } from '@/lib/people';
 import { Beside } from '@/components/content/related-pages';
 import { isCentred } from '@/lib/centred';
@@ -166,14 +166,14 @@ export async function renderPage({
     }
     if (site === 'www' && serbian === '/kontakt') return [firmJsonLd(await firm())];
     if (site === 'www' && serbian === '/o-nama') {
-      const numbers = await memberships();
+      const known = await people(locale);
       // The keys come from the page as it is stored, the words as it is read.
       const stored = rowsOf(document, 'teamSection', 'people');
-      const people = rowsOf(page, 'teamSection', 'people').map((one, index) => ({
+      const named = rowsOf(page, 'teamSection', 'people').map((one, index) => ({
         name: String(stored[index]?.name ?? one.name),
         shown: String(one.name),
         title: one.role ? String(one.role) : null,
-        number: numbers.get(byName(String(stored[index]?.name ?? one.name))) ?? null,
+        number: known.get(byName(String(stored[index]?.name ?? one.name)))?.number ?? null,
       }));
       return [
         firmJsonLd(await firm()),
@@ -182,7 +182,7 @@ export async function renderPage({
           description: about,
           url,
           inLanguage: languageTag(locale, script),
-          people,
+          people: named,
         }),
       ];
     }
@@ -200,6 +200,15 @@ export async function renderPage({
         blocks={blocks}
         context={{ site, locale, query, centred: isCentred(serbian) }}
       />
+      {/* From the setting, so the page and the job cannot disagree. */}
+      {slug === PRIVACY_SLUG ? (
+        <Section spacing="tight">
+          <div className="prose-konfirs">
+            <h2>{legal('inquiriesHeading')}</h2>
+            <p>{legal('inquiries', { months: await keptMonths() })}</p>
+          </div>
+        </Section>
+      ) : null}
       {/* The privacy page says what WhatsApp gets, on the day it is offered. */}
       {slug === PRIVACY_SLUG && (await whatsApp()) ? (
         <Section spacing="tight">

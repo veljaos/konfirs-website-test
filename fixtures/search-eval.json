@@ -472,10 +472,6 @@
       "expect": ["www:/petak-pitanja"]
     },
     {
-      "ask": "Koristite li otvoren kod?",
-      "expect": ["www:/open-source"]
-    },
-    {
       "ask": "Politika privatnosti",
       "expect": ["www:/pravno/obrada-podataka-o-licnosti"]
     },
@@ -1295,6 +1291,10 @@
     }
   ],
   "gaps": [
+    {
+      "ask": "Koristite li otvoren kod?",
+      "missing": "Konfirs ima svoje programe i ne preporučuje tuđe (runda 13). Tačan odgovor je da nemamo tekst o tome."
+    },
     {
       "ask": "Kada mi stiže obaveza za PDV ako fakturišem u decembru, a plate mi u januaru?",
       "missing": "Kada nastaje poreska obaveza za PDV. Odgovor će dati program kPDV (preuzimanje na /programi) i, ako bude, tekst na blogu."

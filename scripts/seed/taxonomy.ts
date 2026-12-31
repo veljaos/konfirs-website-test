@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 import { PLACEHOLDER, placeholder, richText, richTextWithHeadings, upsert } from './helpers';
-import { LJILJANA, VELJKO } from '@/lib/people';
+import { VELJKO } from '@/lib/people';
+import { seedPeople } from './people';
 
 export interface TaxonomyIds {
   categories: Record<string, string | number>;
@@ -578,40 +579,8 @@ export async function seedTaxonomy(payload: Payload): Promise<TaxonomyIds> {
     ids.series[`${entry.site}/${entry.slug}`] = id;
   }
 
-  // One person is named on this platform and it is Veljko. An expert text is
-  // signed by the licensed accountant, an answer by the business consultant;
-  // see src/lib/people.ts. The biography is his to write, so it is still a
-  // placeholder, and a placeholder is shown in the preview and nowhere else.
-  const veljko = await upsert(
-    payload,
-    'authors',
-    { name: { equals: VELJKO.name } },
-    {
-      name: VELJKO.name,
-      title: VELJKO.accountant,
-      answerTitle: VELJKO.consultant,
-      licenses: [{ name: 'Ovlašćeni računovođa', number: VELJKO.membership }],
-      bio: placeholder(
-        'Kratka biografija, dve do tri rečenice, bez marketinga. Ovo je mesto za ono što čitaocu daje osnov da veruje tekstu.',
-      ),
-      email: VELJKO.email,
-    },
-  );
-  ids.authors['veljko'] = veljko.id;
-
-  // Signs nothing yet, and is here for her membership number: this list is
-  // the one place a number is kept, and the team on "O nama" reads it.
-  const ljiljana = await upsert(
-    payload,
-    'authors',
-    { name: { equals: LJILJANA.name } },
-    {
-      name: LJILJANA.name,
-      title: LJILJANA.accountant,
-      licenses: [{ name: 'Ovlašćeni računovođa', number: LJILJANA.membership }],
-    },
-  );
-  ids.authors['ljiljana'] = ljiljana.id;
+  // Who the three of them are; who signs what is in src/lib/people.ts.
+  ids.authors = await seedPeople(payload);
 
   // The same person, as the one who stands in front of a training. A
   // predavač is not an author: an author signs a text and carries a licence

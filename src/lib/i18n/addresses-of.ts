@@ -42,6 +42,7 @@ export const COLLECTION_PATHS: {
   { collection: 'calculators', prefix: '/kalkulatori', route: 'kalkulatori' },
   { collection: 'code-lists', prefix: '/sifarnici', route: 'sifarnici' },
   { collection: 'programs', prefix: '/programi', route: 'programi', site: 'www' },
+  { collection: 'authors', prefix: '/autori', route: 'autori', site: 'www' },
   { collection: 'series', prefix: '/blog/serija', route: 'blog' },
 ];
 
@@ -49,6 +50,8 @@ export type Row = Record<string, unknown>;
 
 /** What a row is called, in every language it has a name in. */
 export function namesOfRow(row: Row): PathByLocale {
+  // A person has a name and a title. The page is called by the name.
+  if (typeof row.name === 'string' && row.title) row = { ...row, title: null };
   return Object.fromEntries(
     LOCALES.map((locale) => [
       locale,

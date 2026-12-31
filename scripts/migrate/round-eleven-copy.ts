@@ -316,11 +316,11 @@ async function membership(payload: Payload): Promise<void> {
     limit: 1,
     overrideAccess: true,
   });
-  const licenses = [{ name: 'Ovlašćeni računovođa', number: LJILJANA.membership }];
+  const licenses = [{ name: 'Savez računovođa i revizora Srbije', number: LJILJANA.membership }];
   if (!docs[0]) {
     await payload.create({
       collection: 'authors',
-      data: { name: LJILJANA.name, title: LJILJANA.accountant, licenses } as never,
+      data: { name: LJILJANA.name, title: LJILJANA.title, licenses } as never,
       locale: DEFAULT_LOCALE,
       overrideAccess: true,
     });

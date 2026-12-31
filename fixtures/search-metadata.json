@@ -511,10 +511,6 @@
         "Da li ste ovlašćeni računovođe?"
       ]
     },
-    "www:/open-source": {
-      "keywords": ["open source", "otvoreni kod", "besplatni programi", "besplatni alati"],
-      "questions": ["Koje besplatne alate preporučujete?"]
-    },
     "www:/osnivanje-doo-za-strane-osnivace": {
       "keywords": [
         "strani osnivač",

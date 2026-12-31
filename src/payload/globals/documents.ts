@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload';
+import { LOCKED_MESSAGE } from '@/lib/documents/limit';
 import { editorOrAdmin } from '../access';
 import { logGlobalChanges } from '../hooks/settings-log';
 
@@ -6,8 +7,8 @@ import { logGlobalChanges } from '../hooks/settings-log';
  * How many documents a visitor may make before they pay, and the one line
  * at the foot of what they make.
  *
- * Veljko's idea: the first one is free, and after it the form says that the
- * rest need a subscription. The numbers are here rather than in code so he
+ * Veljko's idea: three in thirty days, and after them the form says how to
+ * get more. The numbers are here rather than in code so he
  * can change his mind without a deploy, and so "free" can be nothing at all
  * for a while without anybody editing anything.
  *
@@ -34,7 +35,7 @@ export const DocumentSettings: GlobalConfig = {
       label: 'Besplatno bez naloga',
       type: 'number',
       required: true,
-      defaultValue: 1,
+      defaultValue: 3,
       min: 0,
       admin: {
         description:
@@ -67,7 +68,7 @@ export const DocumentSettings: GlobalConfig = {
       type: 'textarea',
       localized: true,
       required: true,
-      defaultValue: 'Za sledeće dokumente potrebna je pretplata.',
+      defaultValue: LOCKED_MESSAGE,
       admin: { description: 'Rečenica koju posetilac vidi umesto forme.' },
     },
     {

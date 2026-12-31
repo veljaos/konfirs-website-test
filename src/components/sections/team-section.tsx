@@ -1,5 +1,6 @@
 import * as React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Section, SectionHeading } from './section';
 import { InView } from '@/components/motion/in-view';
 import { Card } from '@/components/ui/card';
@@ -16,6 +17,8 @@ export interface TeamMember {
   bio?: string | null;
   titleMeans?: string | null;
   photo?: MediaLike | null;
+  /** The person's own page. */
+  href?: string | null;
 }
 
 /**
@@ -83,7 +86,15 @@ export function TeamSection({
               )}
             </div>
 
-            <h3 className="font-heading text-ink text-xl font-semibold">{person.name}</h3>
+            <h3 className="font-heading text-ink text-xl font-semibold">
+              {person.href ? (
+                <Link href={person.href} className="text-ink hover:text-accent-text no-underline">
+                  {person.name}
+                </Link>
+              ) : (
+                person.name
+              )}
+            </h3>
             {person.role ? <p className="text-ink-body mt-1">{person.role}</p> : null}
             {person.licence ? (
               <p className="text-ink-muted mt-0.5 text-sm">

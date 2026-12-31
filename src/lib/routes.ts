@@ -15,6 +15,8 @@ import { SITE_KEYS, type SiteKey } from './site';
  * documents need no entry: a document exists for a host or it does not.
  */
 export const CODE_ROUTES = [
+  // Who signs a text, with what is behind the signature.
+  'autori',
   'blog',
   'kalkulatori',
   'dokumenti',
@@ -49,6 +51,7 @@ export type CodeRoute = (typeof CODE_ROUTES)[number];
 
 const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
   www: [
+    'autori',
     'blog',
     'kalkulatori',
     'dokumenti',
@@ -110,6 +113,7 @@ export function requireRoute(site: SiteKey, route: CodeRoute): void {
  * seen by anyone.
  */
 const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
+  autori: { index: false, children: true },
   blog: { index: true, children: true },
   kalkulatori: { index: false, children: true },
   dokumenti: { index: false, children: true },

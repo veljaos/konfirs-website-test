@@ -22,9 +22,12 @@ import { cyrillicToLatin } from '@/lib/i18n/transliterate';
  */
 export const LJILJANA = {
   name: 'Ljiljana Odžić',
-  accountant: 'ovlašćeni računovođa',
+  /** Never "ovlašćeni": that title is Veljko's alone, and it is one people check. */
+  title: 'računovođa',
   membership: '006442',
 } as const;
+
+export const SMILJA = { name: 'Smilja Orlović', title: 'knjigovođa' } as const;
 
 export const VELJKO = {
   name: 'Veljko Stanojević',

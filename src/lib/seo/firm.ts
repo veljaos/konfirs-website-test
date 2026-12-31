@@ -27,14 +27,13 @@ export async function firmWords(locale: Locale): Promise<string | null> {
 
 /**
  * The firm as its own papers have it: the settings the pro forma is printed
- * from, and the list of profiles an administrator keeps.
+ * from, and the list of networks an administrator keeps.
  */
 export const firmData = cache(async (description: string): Promise<Firm> => {
   const payload = await payloadClient();
   const how = { depth: 0, overrideAccess: true } as const;
-  const [billing, engines, settings] = await Promise.all([
+  const [billing, settings] = await Promise.all([
     payload.findGlobal({ slug: 'billing', ...how }),
-    payload.findGlobal({ slug: 'searchEngines', ...how }),
     payload.findGlobal({ slug: 'siteSettings', ...how }),
   ]);
   const contact = settings.sites?.find((one) => one.site === 'www')?.contact;
@@ -46,7 +45,7 @@ export const firmData = cache(async (description: string): Promise<Firm> => {
     ...cityOf(billing.city),
     pib: billing.pib?.trim() || null,
     mb: billing.mb?.trim() || null,
-    profiles: (engines.profiles ?? []).map((one) => one.url),
+    profiles: (settings.networks ?? []).map((one) => one.url),
   };
 });
 

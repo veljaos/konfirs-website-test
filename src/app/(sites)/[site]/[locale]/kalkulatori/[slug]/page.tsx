@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { twoViews } from '@/lib/calculators/severance-views.server';
 import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -80,6 +81,9 @@ export default async function CalculatorPage({
       ? { figures: applyScript(await resolveStatutory(), locale, script), today: today() }
       : undefined;
 
+  const severanceViews =
+    kind === 'otpremnina' ? applyScript(await twoViews(locale), locale, script) : null;
+
   const calc = await getTranslations('calculators');
   const library = await getTranslations('library');
   const others = await listByCollection('calculators', { site, locale, limit: 12 });
@@ -114,6 +118,7 @@ export default async function CalculatorPage({
           parameters={parameters}
           rates={rates}
           statutory={statutory}
+          severanceViews={severanceViews}
           sendResult={{
             calculator: slug,
             calculatorName: name,

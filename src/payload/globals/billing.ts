@@ -45,6 +45,13 @@ export const Billing: GlobalConfig = {
           },
         },
         {
+          name: 'activityName',
+          label: 'Naziv delatnosti',
+          type: 'text',
+          localized: true,
+          admin: { description: 'Uz šifru, na strani O nama.' },
+        },
+        {
           name: 'vatRegistered',
           type: 'checkbox',
           defaultValue: false,
@@ -184,6 +191,7 @@ export interface BillingDetails {
   bankAccount?: string | null;
   /** The activity code from the register, for the transparency section. */
   activityCode?: string | null;
+  activityName?: string | null;
   paymentCode?: string | null;
   validDays?: number | null;
   purpose?: string | null;

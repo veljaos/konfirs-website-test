@@ -1212,7 +1212,8 @@
     "yes": "Da",
     "trialReportPromise": "Izveštaj Vam stiže pisano, na Vašu imejl adresu, u roku od 48 časova.",
     "trialReportSuccess": "Potvrdu smo poslali na Vašu imejl adresu. Izveštaj stiže pisano, u roku od 48 časova.",
-    "privacyLabel": "Privatnost"
+    "privacyLabel": "Privatnost",
+    "kept": "Ako se ne dogovorimo, Vaš upit brišemo {months, plural, one {# mesec} few {# meseca} other {# meseci}} posle poslednje poruke, zajedno sa fajlovima."
   },
   "glossary": {
     "title": "Rečnik",
@@ -1404,7 +1405,9 @@
     "terms": "Opšta pravila poslovanja",
     "cookies": "Kolačići",
     "whatsapp": "Ako nam pišete na WhatsApp, delite svoj broj i poruke sa tim servisom, po njegovim uslovima. Mi te podatke koristimo samo da Vam odgovorimo. Isto možete da uradite i preko obrasca ili na office@konfirs.com, bez WhatsApp naloga.",
-    "whatsappHeading": "WhatsApp"
+    "whatsappHeading": "WhatsApp",
+    "inquiriesHeading": "Upiti koji ne postanu posao",
+    "inquiries": "Upit koji nije postao posao čuvamo {months, plural, one {# mesec} few {# meseca} other {# meseci}} od poslednje poruke, zajedno sa priloženim fajlovima. Posle toga se briše sam. Ako Vam zatreba kasnije, pošaljite nov upit."
   },
   "library": {
     "all": "Sve",
@@ -1606,7 +1609,6 @@
     "licenceCommercial": "Komercijalan",
     "licenceFree": "Besplatan",
     "licenceLead": "Ovaj program se ne preuzima sa strane. Recite nam za koju firmu Vam treba i javljamo se sa uslovima.",
-    "licenceOpenSource": "Otvoren kod",
     "licenceTitle": "Licenca se traži",
     "noBuilds": "Za ovaj program još nema objavljenog izdanja.",
     "open": "Otvorite",
@@ -1616,7 +1618,6 @@
     "preparingLead": "Program se još pravi. Zato ovde nema preuzimanja, verzije ni datuma.",
     "releasedOn": "objavljeno {date}",
     "requirements": "Šta je potrebno",
-    "source": "Izvorni kod",
     "title": "Programi",
     "unsignedNote": "Windows može da prikaže upozorenje, jer program nije potpisan komercijalnim sertifikatom.",
     "version": "Verzija {version}",
@@ -2072,7 +2073,11 @@
     "bankAccountPlain": "Bankovni račun",
     "email": "Imejl adresa",
     "pib": "PIB",
-    "mb": "Matični broj"
+    "mb": "Matični broj",
+    "writes": "Tekstovi koje potpisuje",
+    "qualifications": "Zvanja i stručni ispiti",
+    "memberships": "Članstva i licence",
+    "year": "{year}."
   },
   "servicePrices": {
     "service": "Naziv usluge",
