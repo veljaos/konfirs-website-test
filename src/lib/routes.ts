@@ -37,6 +37,8 @@ export const CODE_ROUTES = [
   // Konfirs Akademija. Buying a training, taking a seat somebody bought,
   // sitting a test, and the public verification of a document.
   'kupovina',
+  // Changing one's mind: the law gives a private buyer fourteen days.
+  'odustanak',
   'mesto',
   'ispit',
   'provera',
@@ -74,6 +76,7 @@ const ROUTES_BY_SITE: Record<SiteKey, readonly CodeRoute[]> = {
     'blog',
     'kursevi',
     'kupovina',
+    'odustanak',
     'mesto',
     'ispit',
     'provera',
@@ -133,6 +136,7 @@ const RENDERED: Record<CodeRoute, { index: boolean; children: boolean }> = {
   pretraga: { index: true, children: false },
   kursevi: { index: true, children: true },
   kupovina: { index: false, children: true },
+  odustanak: { index: true, children: false },
   mesto: { index: false, children: true },
   ispit: { index: false, children: true },
   provera: { index: true, children: true },

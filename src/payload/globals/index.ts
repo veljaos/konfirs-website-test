@@ -9,6 +9,7 @@ import { Deadlines } from './deadlines';
 import { SearchEngines } from './search-engines';
 import { SiteSettings } from './site-settings';
 import { StatutoryFigures } from './statutory-figures';
+import { Withdrawal } from './withdrawal';
 
 const all: GlobalConfig[] = [
   SearchEngines,
@@ -17,6 +18,7 @@ const all: GlobalConfig[] = [
   StatutoryFigures,
   Deadlines,
   Billing,
+  Withdrawal,
   Academy,
   DocumentSettings,
 ];

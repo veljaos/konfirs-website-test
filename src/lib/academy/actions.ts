@@ -37,24 +37,34 @@ import type { AcademyState } from './state';
 
 const slugSchema = z.object({ slug: z.string().min(1).max(200) });
 
-const orderSchema = z.object({
-  slug: z.string().min(1).max(200),
-  method: z.enum(['transfer', 'card']).default('transfer'),
-  seats: z.coerce.number().int().min(1).max(500).default(1),
-  buyerName: z.string().min(2).max(200),
-  buyerAddress: z.string().max(200).optional().or(z.literal('')),
-  buyerCity: z.string().max(120).optional().or(z.literal('')),
-  buyerPib: z
-    .string()
-    .regex(/^\d{9}$/, 'PIB ima devet cifara.')
-    .optional()
-    .or(z.literal('')),
-  buyerMb: z
-    .string()
-    .regex(/^\d{8}$/, 'Matični broj ima osam cifara.')
-    .optional()
-    .or(z.literal('')),
-});
+const orderSchema = z
+  .object({
+    slug: z.string().min(1).max(200),
+    method: z.enum(['transfer', 'card']).default('transfer'),
+    seats: z.coerce.number().int().min(1).max(500).default(1),
+    buyerKind: z.enum(['company', 'person']).default('company'),
+    // Unticked, a box sends nothing at all.
+    consent: z.literal('on').optional(),
+    buyerName: z.string().min(2).max(200),
+    buyerAddress: z.string().max(200).optional().or(z.literal('')),
+    buyerCity: z.string().max(120).optional().or(z.literal('')),
+    buyerPib: z
+      .string()
+      .regex(/^\d{9}$/, 'PIB ima devet cifara.')
+      .optional()
+      .or(z.literal('')),
+    buyerMb: z
+      .string()
+      .regex(/^\d{8}$/, 'Matični broj ima osam cifara.')
+      .optional()
+      .or(z.literal('')),
+  })
+  // Without a PIB the buyer is a private person, with everything the law
+  // gives one. So a company is asked for it.
+  .refine((order) => order.buyerKind === 'person' || Boolean(order.buyerPib), {
+    path: ['buyerPib'],
+    message: 'Upišite PIB firme. Ako kupujete kao fizičko lice, izaberite to na vrhu.',
+  });
 
 function fieldErrors(error: z.ZodError): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -155,12 +165,14 @@ export async function orderTraining(
     quantity: parsed.data.seats,
     quote: { ...price, total: price.total },
     card: parsed.data.method === 'card',
+    consent: parsed.data.consent === 'on',
     buyer: {
       name: parsed.data.buyerName,
       address: parsed.data.buyerAddress || '',
       city: parsed.data.buyerCity || '',
-      pib: parsed.data.buyerPib || '',
-      mb: parsed.data.buyerMb || '',
+      ...(parsed.data.buyerKind === 'person'
+        ? { pib: '', mb: '' }
+        : { pib: parsed.data.buyerPib || '', mb: parsed.data.buyerMb || '' }),
     },
   });
   if (placed.already) {
@@ -177,7 +189,12 @@ export async function orderTraining(
   });
 
   revalidatePath('/nalog/obuke');
-  return { status: 'success', number: placed.number, message: 'orderPlaced' };
+  return {
+    status: 'success',
+    number: placed.number,
+    message: 'orderPlaced',
+    opensOn: placed.opensOn,
+  };
 }
 
 /**

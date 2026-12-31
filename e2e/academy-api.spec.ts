@@ -66,6 +66,8 @@ test('every other Akademija collection answers a visitor with nothing', async ({
     ['programWaitlist', 'none'],
     ['academyFiles', 'none'],
     ['proctorRecordings', 'none'],
+    ['recordingViews', 'none'],
+    ['withdrawals', 'none'],
     ['lessonQuestions', 'none'],
     ['orders', 'none'],
     // Money and credentials: added in the same round as the rules above, and

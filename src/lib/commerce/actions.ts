@@ -59,13 +59,15 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
       places: plan.places ?? 1,
     },
     quantity: 1,
+    consent: parsed.data.consent === 'on',
     quote: { ...price, total: price.total },
     buyer: {
       name: parsed.data.buyerName,
       address: parsed.data.buyerAddress,
       city: parsed.data.buyerCity,
-      pib: parsed.data.buyerPib ?? '',
-      mb: parsed.data.buyerMb ?? '',
+      ...(parsed.data.buyerKind === 'person'
+        ? { pib: '', mb: '' }
+        : { pib: parsed.data.buyerPib ?? '', mb: parsed.data.buyerMb ?? '' }),
     },
   });
   if (placed.already) {
@@ -76,7 +78,12 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
   await track({ kind: 'order_placed', site, user: { id: String(viewer.id) } });
   revalidatePath('/nalog/pretplata');
   revalidatePath('/nalog');
-  return { status: 'success', number: placed.number, message: 'orderPlaced' };
+  return {
+    status: 'success',
+    number: placed.number,
+    message: 'orderPlaced',
+    opensOn: placed.opensOn,
+  };
 }
 
 /** FormData without the keys React puts there for its own bookkeeping. */

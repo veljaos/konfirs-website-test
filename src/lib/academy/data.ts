@@ -270,16 +270,26 @@ export async function lessonBySlug(
   return (translated as unknown as Row | undefined) ?? null;
 }
 
-/** The enrolment of one person in one training, or null. */
+/**
+ * A person's enrolment in a training. One that was cancelled is no longer
+ * an enrolment, except for whoever is about to bring it back.
+ */
 export async function enrolmentFor(
   userId: string | number,
   courseId: string | number,
   req?: PayloadRequest,
+  options: { cancelledToo?: boolean } = {},
 ): Promise<Row | null> {
   const payload = req?.payload ?? (await payloadClient());
   const found = await payload.find({
     collection: 'enrolments',
-    where: { and: [{ user: { equals: userId } }, { course: { equals: courseId } }] },
+    where: {
+      and: [
+        { user: { equals: userId } },
+        { course: { equals: courseId } },
+        ...(options.cancelledToo ? [] : [{ status: { not_equals: 'cancelled' } }]),
+      ],
+    },
     limit: 1,
     depth: 0,
     overrideAccess: true,
@@ -293,7 +303,7 @@ export async function enrolmentsOf(userId: string | number, locale: Locale): Pro
   const payload = await payloadClient();
   const found = await payload.find({
     collection: 'enrolments',
-    where: { user: { equals: userId } },
+    where: { and: [{ user: { equals: userId } }, { status: { not_equals: 'cancelled' } }] },
     sort: '-enrolledAt',
     limit: 100,
     depth: 2,

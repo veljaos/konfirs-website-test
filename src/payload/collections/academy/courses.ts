@@ -24,6 +24,7 @@ import { noPlaceholderWhenPublished, trainingNeedsALesson } from '../../hooks/pu
 import { searchFields } from '../../fields/search';
 import { dropPrices, firstPrice, renamePrices } from '../../hooks/prices';
 import { pricesField } from '../catalogue';
+import { treatmentField } from '../../fields/treatment';
 
 /** The one place a training's lessons are gated, so the rule reads once. */
 const sampleField: Field = {
@@ -221,6 +222,7 @@ export const Courses: CollectionConfig = {
               })),
             },
             pricesField,
+            treatmentField,
           ],
         },
         {

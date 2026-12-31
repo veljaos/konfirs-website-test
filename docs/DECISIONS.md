@@ -2766,3 +2766,39 @@ objave` and somebody who knows the law has to read it before it is published.
 - A database seeded in round five had a separate English version of the price
   list, which the price migration of E11 left without a product. The CI job
   found it; both languages are written now.
+
+### Buying and changing one's mind (E7)
+
+- **The law read is the new one**, SG RS 35/2026, with the form from SG RS
+  82/2026. Every sentence and every period is in the admin, "Kupovina i
+  odustanak". An order keeps what its buyer read and ticked, word for word,
+  with the time, so a change in the admin never reaches back.
+- **Who is a private person is asked, and a company has to give its PIB.**
+  Without that, a company that forgot its PIB would have been given a right it
+  does not have, and a contract it did not need.
+- **Nothing opens before the contract has been handed to the mail service.**
+  It is drawn once by Liro Folio, kept, and tried again every five minutes. The
+  reason it has not gone stands on the order.
+- **Without the ticked box the order goes through** and opens on the
+  fifteenth day, by itself, with a message.
+- **What was performed is counted from the data**: live lessons that have
+  ended, recorded lessons that were finished, days of a subscription. A package
+  is counted part by part, each by its own price.
+- **A statement that matches no order is still received and confirmed.** The
+  form does not say that it did not match, because that would tell a stranger
+  whose order it is. It waits in the admin to be connected by hand.
+- **The site closes the purchase and works out the sum; a person returns the
+  money** and writes the day down. A different sum needs a reason.
+- **A last day on a weekend is not moved.** The law does not say it is, so the
+  page shows the plain fourteenth day and the office can still accept a later
+  statement.
+- **The form is printed without the line for a phone number**, by the standing
+  rule of this site. The rulebook has that line; see DATA-NEEDED.
+- **A recording of an exam goes the moment somebody decides**, either way, and
+  after 45 days whatever happens. An exam with nothing flagged is on the same
+  page, because its recording also waits for "Nema zloupotrebe".
+- **Recordings are seen by an administrator and by the instructor of that
+  training**, who is connected to an account in "Predavači". An editor sees
+  none. Every opening is a row nobody can change.
+- **A cancelled enrolment closes the lessons and the exam.** It did not before:
+  the row was found whatever its state.

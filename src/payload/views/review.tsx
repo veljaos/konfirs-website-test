@@ -1,7 +1,9 @@
 import type { AdminViewServerProps } from 'payload';
 import { DefaultTemplate } from '@payloadcms/next/templates';
 import { Gutter } from '@payloadcms/ui';
-import { isAdmin, type Role } from '@/lib/access';
+import type { Role } from '@/lib/access';
+import { mayReview, reviewableAttempts } from '@/lib/academy/proctor/access';
+import { relationId } from '@/lib/payload/ids';
 import { PROCTOR_LABELS } from '@/lib/academy/model';
 import Link from 'next/link';
 import { ReviewActions } from './review-actions';
@@ -73,11 +75,15 @@ export default async function Review({
     </DefaultTemplate>
   );
 
-  if (!isAdmin(user)) {
+  const mine = await reviewableAttempts(req.payload, user);
+  if (!mine) {
     return frame(
       <>
         <h1>Nadzirani ispiti</h1>
-        <p>Ova strana prikazuje sliku sa kamere i ekran polaznika, pa je samo za administratora.</p>
+        <p>
+          Ova strana prikazuje sliku sa kamere i ekran polaznika, pa je vide samo administrator i
+          predavač te obuke. Predavač se povezuje sa nalogom u Ljudi → Predavači.
+        </p>
       </>,
     );
   }
@@ -86,7 +92,9 @@ export default async function Review({
     const attempt = (await req.payload
       .findByID({ collection: 'testAttempts', id: chosen, depth: 1, overrideAccess: true })
       .catch(() => null)) as Row | null;
-    if (!attempt) return frame(<h1>Tog pokušaja više nema.</h1>);
+    if (!attempt || !(await mayReview(req.payload, user, attempt.test))) {
+      return frame(<h1>Tog pokušaja nema.</h1>);
+    }
 
     const clips = await req.payload.find({
       collection: 'proctorRecordings',
@@ -97,9 +105,22 @@ export default async function Review({
       overrideAccess: true,
     });
 
+    const views = await req.payload.find({
+      collection: 'recordingViews',
+      where: { attempt: { equals: chosen } },
+      sort: '-createdAt',
+      limit: 50,
+      depth: 1,
+      overrideAccess: true,
+    });
+
     return frame(
       <Attempt
         attempt={attempt}
+        views={views.docs.map((one) => ({
+          who: name(one.by, 'nalog koji više ne postoji'),
+          at: one.createdAt,
+        }))}
         clips={
           clips.docs as unknown as { id: number; stream: string; offsetSeconds?: number | null }[]
         }
@@ -109,8 +130,29 @@ export default async function Review({
 
   const queue = await req.payload.find({
     collection: 'testAttempts',
-    where: { status: { equals: 'review' } },
+    where: { and: [{ status: { equals: 'review' } }, mine] },
     sort: '-submittedAt',
+    limit: 100,
+    depth: 1,
+    overrideAccess: true,
+  });
+
+  // Nothing was flagged, so the result stands, but there is a recording and
+  // it is kept only until somebody says there was no abuse.
+  const held = await req.payload.find({
+    collection: 'proctorRecordings',
+    pagination: false,
+    select: { attempt: true },
+    depth: 0,
+    overrideAccess: true,
+  });
+  const recorded = [...new Set(held.docs.map((one) => relationId(one.attempt)))].filter(
+    (id): id is number => id !== null,
+  );
+  const unflagged = await req.payload.find({
+    collection: 'testAttempts',
+    where: { and: [{ status: { equals: 'submitted' } }, { id: { in: recorded } }, mine] },
+    sort: 'submittedAt',
     limit: 100,
     depth: 1,
     overrideAccess: true,
@@ -118,7 +160,7 @@ export default async function Review({
 
   const decided = await req.payload.find({
     collection: 'testAttempts',
-    where: { status: { in: ['accepted', 'annulled'] } },
+    where: { and: [{ status: { in: ['accepted', 'annulled'] } }, mine] },
     sort: '-submittedAt',
     limit: 20,
     depth: 1,
@@ -134,6 +176,12 @@ export default async function Review({
       </p>
 
       <Queue rows={queue.docs as unknown as Row[]} empty="Ništa ne čeka pregled." />
+
+      <h2 style={{ marginTop: '2.5rem' }}>Snimci bez ijedne oznake</h2>
+      <p style={{ opacity: 0.7, marginTop: 0 }}>
+        Rezultat važi. Snimak se čuva samo dok ne potvrdite da nema zloupotrebe.
+      </p>
+      <Queue rows={unflagged.docs as unknown as Row[]} empty="Nema nijednog snimka." />
 
       <h2 style={{ marginTop: '2.5rem' }}>Nedavno odlučeno</h2>
       <Queue rows={decided.docs as unknown as Row[]} empty="Još ništa nije odlučeno." decided />
@@ -188,8 +236,10 @@ function Queue({ rows, empty, decided }: { rows: Row[]; empty: string; decided?:
 function Attempt({
   attempt,
   clips,
+  views,
 }: {
   attempt: Row;
+  views: { who: string; at: string }[];
   clips: { id: number; stream: string; offsetSeconds?: number | null }[];
 }) {
   const startedAt = attempt.startedAt ? Date.parse(attempt.startedAt) : Number.NaN;
@@ -289,7 +339,7 @@ function Attempt({
           })}
         </ol>
       ) : (
-        <p>Ništa nije zabeleženo. Pokušaj je ovde iz drugog razloga.</p>
+        <p>Ništa nije zabeleženo.</p>
       )}
 
       {attempt.proctoring?.consentText ? (
@@ -299,8 +349,21 @@ function Attempt({
         </details>
       ) : null}
 
-      {attempt.status === 'review' ? (
-        <ReviewActions attemptId={attempt.id} />
+      {views.length ? (
+        <details style={{ marginTop: '1rem' }}>
+          <summary>Ko je otvarao snimak</summary>
+          <ul>
+            {views.map((view, index) => (
+              <li key={index}>
+                {trenutak(view.at)}, {view.who}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
+      {attempt.status === 'review' || (attempt.status === 'submitted' && clips.length) ? (
+        <ReviewActions attemptId={attempt.id} suspected={attempt.status === 'review'} />
       ) : (
         <p style={{ marginTop: '1.5rem' }}>
           Već odlučeno: <strong>{ISHOD[String(attempt.status)] ?? attempt.status}</strong>

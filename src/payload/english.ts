@@ -34,6 +34,7 @@ export const ENGLISH_GLOBALS = [
   'calculatorParameters',
   'deadlines',
   'statutoryFigures',
+  'withdrawal',
 ] as const;
 
 const has = (list: readonly string[], slug: string) => list.includes(slug);

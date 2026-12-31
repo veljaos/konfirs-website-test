@@ -1,3 +1,4 @@
+import { LONGEST_RETENTION_DAYS } from './proctor/access';
 import { isUnread } from '@/lib/blocks/placeholders';
 import { cache } from 'react';
 import { payloadClient } from '@/lib/payload/client';
@@ -14,7 +15,6 @@ import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 export interface AcademySettings {
   proctoringConsent: string | null;
   proctoringPrivacy: string | null;
-  refundTerms: string | null;
   retentionDays: number | null;
   signatureName: string;
   signatureTitle: string;
@@ -23,6 +23,8 @@ export interface AcademySettings {
   signatureBox: boolean;
   /** How long signing a certificate takes, when Veljko has written it down. */
   signingNote: string | null;
+  /** Working days from a passed exam to a signed certificate. */
+  signingDays: number;
   linkedinOrganisationId: string | null;
   /** Where the Akademija's e-mail comes from. */
   senderEmail: string;
@@ -50,10 +52,9 @@ export const academySettings = cache(
     return {
       proctoringConsent: visible(global?.proctoringConsent),
       proctoringPrivacy: visible(global?.proctoringPrivacy),
-      refundTerms: visible(global?.refundTerms),
       retentionDays:
         typeof global?.retentionDays === 'number' && global.retentionDays > 0
-          ? global.retentionDays
+          ? Math.min(global.retentionDays, LONGEST_RETENTION_DAYS)
           : null,
       signatureName: visible(global?.signatureName) ?? 'Veljko Stanojević',
       signatureTitle: visible(global?.signatureTitle) ?? 'ovlašćeni računovođa',
@@ -61,6 +62,8 @@ export const academySettings = cache(
       potvrdaNumbered: global?.potvrdaNumbered !== false,
       signatureBox: global?.signatureBox === true,
       signingNote: visible(global?.signingNote),
+      signingDays:
+        typeof global?.signingDays === 'number' && global.signingDays > 0 ? global.signingDays : 3,
       linkedinOrganisationId: visible(global?.linkedinOrganisationId),
       senderEmail: visible(global?.senderEmail) ?? 'office@konfirs.com',
       place: visible(global?.place) ?? 'Beograd',

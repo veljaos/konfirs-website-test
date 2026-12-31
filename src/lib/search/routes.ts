@@ -73,6 +73,12 @@ export const ROUTE_PAGES: RouteEntry[] = [
     keywords: ['obuke', 'seminari', 'katalog obuka', 'kada počinju obuke'],
   },
   {
+    route: 'odustanak',
+    namespace: 'withdrawal',
+    kind: 'alat',
+    keywords: ['odustanak', 'povraćaj novca', 'otkazivanje kupovine', 'pravo potrošača'],
+  },
+  {
     route: 'bilten',
     namespace: 'newsletter',
     kind: 'alat',

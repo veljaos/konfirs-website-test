@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { BasePayload, PayloadRequest } from 'payload';
 import { payloadClient } from '@/lib/payload/client';
 import { coursesOfOrder } from '@/lib/commerce/bought';
+import { gateOfOrder } from '@/lib/commerce/withdrawal/purchase';
 import { refId } from '@/lib/payload/ids';
 import { calendarDay } from '@/lib/time/day';
 import { cohortHasRoom } from './seats';
@@ -66,13 +67,20 @@ export async function enrol(options: {
   const req = options.req;
   const payload = req?.payload ?? (await payloadClient());
 
-  const existing = await enrolmentFor(options.userId, options.courseId, req);
+  const existing = await enrolmentFor(options.userId, options.courseId, req, {
+    cancelledToo: true,
+  });
   if (existing) {
     if (existing.status === 'cancelled') {
       await payload.update({
         collection: 'enrolments',
         id: existing.id,
-        data: { status: 'active' } as never,
+        // Whoever comes back through another order comes back under that one.
+        data: {
+          status: 'active',
+          ...(options.orderId ? { order: options.orderId, source: options.source } : {}),
+          ...(options.seatId ? { seat: options.seatId } : {}),
+        } as never,
         overrideAccess: true,
         req,
       });
@@ -137,6 +145,12 @@ export async function recount(
     overrideAccess: true,
     req,
   })) as unknown as Record<string, unknown>;
+
+  // Closed because the buyer withdrew or the seat was taken back. Counting
+  // lessons again must not open it.
+  if (enrolment.status === 'cancelled') {
+    return { percent: Number(enrolment.progress ?? 0), finished: false, justFinished: false };
+  }
 
   const courseId = refId(enrolment.course);
   const userId = refId(enrolment.user);
@@ -309,6 +323,9 @@ export async function createSeats(
     })) as unknown as Record<string, unknown>);
 
   if (order.seatsCreated === true || order.status !== 'paid') return { created: 0 };
+  // A private buyer gets in once the contract has gone, and not before the
+  // term is over unless they asked to. `openPurchases` comes back for it.
+  if (gateOfOrder(order).state !== 'open') return { created: 0 };
   const courses = coursesOfOrder(order);
   if (!courses.length) return { created: 0 };
 

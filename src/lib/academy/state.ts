@@ -11,6 +11,8 @@ export interface AcademyState {
   errors?: Record<string, string>;
   /** Where to go next: a pro forma number, or a lesson slug. */
   number?: string;
+  /** When it opens, for a private buyer who did not ask to start at once. */
+  opensOn?: string | null;
   next?: string;
   /**
    * What happened to each thing a form was given, where "it worked" is not

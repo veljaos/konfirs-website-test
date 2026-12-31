@@ -10,6 +10,10 @@ import type { BasePayload } from 'payload';
  * made on evidence has to remain explainable after the evidence is gone, so
  * the flags on the attempt and the reason given are kept.
  *
+ * Most recordings are gone long before that, because deciding about an
+ * attempt deletes its recordings at once. A decision that could not delete
+ * one leaves it to this.
+ *
  * It runs daily. Nothing in the application reads a recording after this,
  * and nothing restores one: there is no second copy.
  */
@@ -25,9 +29,31 @@ export async function deleteExpiredRecordings(
     overrideAccess: true,
   });
 
+  return remove(payload, found.docs);
+}
+
+/** Every recording of one attempt, once somebody has decided about it. */
+export async function deleteRecordingsOf(
+  payload: BasePayload,
+  attempt: number,
+): Promise<{ deleted: number; failed: number }> {
+  const found = await payload.find({
+    collection: 'proctorRecordings',
+    where: { attempt: { equals: attempt } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return remove(payload, found.docs);
+}
+
+async function remove(
+  payload: BasePayload,
+  rows: { id: number | string }[],
+): Promise<{ deleted: number; failed: number }> {
   let deleted = 0;
   let failed = 0;
-  for (const row of found.docs as unknown as { id: number | string }[]) {
+  for (const row of rows) {
     try {
       // Payload deletes the file on disk with the row.
       await payload.delete({ collection: 'proctorRecordings', id: row.id, overrideAccess: true });

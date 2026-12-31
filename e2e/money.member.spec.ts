@@ -28,6 +28,13 @@ interface Order {
   amount?: number;
   status?: string;
   requiresFiscalReceipt?: boolean;
+  right?: {
+    applies?: boolean;
+    consentText?: string | null;
+    opensOn?: string | null;
+    contractSentAt?: string | null;
+    contractProblem?: string | null;
+  } | null;
 }
 interface Invoice {
   id: number;
@@ -102,7 +109,11 @@ test.skip(
  * One order for the paid seminar, bought through the checkout form, with the
  * buyer the test asks for. Returns the order as the database holds it.
  */
-async function buy(page: Page, buyer: { pib: string; name: string } | null): Promise<Order> {
+async function buy(
+  page: Page,
+  buyer: { pib: string; name: string } | null,
+  consent = false,
+): Promise<Order> {
   // An open order for this training would be handed back instead of a new
   // one, so the ones left by an earlier run are closed first. Cancelled
   // rather than deleted: an order that has been paid has seats and an
@@ -133,13 +144,14 @@ async function buy(page: Page, buyer: { pib: string; name: string } | null): Pro
     await name.fill(buyer.name);
   } else {
     // A private person: a name and nothing else. The PIB is what decides
-    // whether anybody gets an invoice at all.
-    await page.fill('#checkout-name', 'Jelena Marković');
+    // whether anybody gets an invoice at all, and it is asked of companies.
+    await page.getByRole('radio', { name: 'Fizičko lice' }).check();
+    // The box about starting at once is never ticked for the buyer.
+    await expect(page.locator('[name=consent]')).not.toBeChecked();
+    if (consent) await page.locator('[name=consent]').check();
+    await page.fill('#checkout-person', 'Jelena Marković');
   }
-  await page
-    .getByRole('button', { name: /Napravite predračun/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Kupi i plati' }).first().click();
   await expect(page.getByText('Čekamo uplatu')).toBeVisible({ timeout: 30_000 });
 
   const order = await findOne<Order>(page, 'orders', 'where[kind][equals]=course&sort=-createdAt');
@@ -398,4 +410,84 @@ test('a private person: the payment message, a fiscal receipt, and no invoice', 
     `/invoices?where[order][equals]=${String(order.id)}&limit=10&depth=0`,
   );
   expect(after.docs.map((one) => one.series)).toEqual(['P']);
+});
+
+interface Withdrawn {
+  id: number;
+  state?: string;
+  amount?: number;
+  statement?: string;
+}
+
+test('a private person who did not ask to start at once withdraws', async ({ page }) => {
+  const mark = messages().length;
+  const order = await buy(page, null);
+  const number = String(order.proformaNumber);
+
+  // The contract went at once, with the notice and the form in it, and the
+  // order says when it opens.
+  expect(order.right?.contractProblem ?? null).toBeNull();
+  const contract = since(mark).filter((one) => one.tag === 'ugovor');
+  expect(contract).toHaveLength(1);
+  expect(contract[0]?.attachments).toEqual([`ugovor-${number}.pdf`]);
+  expect(order.right?.consentText ?? null).toBeNull();
+  expect(order.right?.opensOn).toBeTruthy();
+
+  // Paid, and still closed: nobody asked for it to begin inside the term.
+  const payment = await enterPayment(page, order, null);
+  await settle(page, payment);
+  const mine = await api<{ docs: unknown[] }>(
+    page,
+    `/enrolments?where[order][equals]=${String(order.id)}&depth=0`,
+  );
+  expect(mine.docs).toHaveLength(0);
+
+  // The statement, from the list of what was bought.
+  await page.goto(academy('/nalog/placanja'));
+  await page.locator('li', { hasText: number }).getByRole('link', { name: 'Odustajem' }).click();
+  await expect(page.locator('#withdrawal-number')).toHaveValue(number);
+  const beforeStatement = messages().length;
+  await page.waitForTimeout(2_000);
+  await page.getByRole('button', { name: 'Odustajem od kupovine' }).click();
+  await expect(page.getByText('Primili smo Vašu izjavu').first()).toBeVisible({ timeout: 30_000 });
+  const said = since(beforeStatement).filter((one) => one.tag === 'odustanak');
+  expect(said).toHaveLength(1);
+
+  const withdrawal = await findOne<Withdrawn>(
+    page,
+    'withdrawals',
+    `where[order][equals]=${String(order.id)}`,
+  );
+  expect(withdrawal?.state).toBe('open');
+  expect(withdrawal?.amount).toBe(order.amount);
+
+  // The money went back at the bank, and somebody writes the day down.
+  await api(page, `/withdrawals/${String(withdrawal?.id)}`, {
+    method: 'PATCH',
+    data: { returnedOn: new Date().toISOString() },
+  });
+  const closed = await findOne<Order>(page, 'orders', `where[id][equals]=${String(order.id)}`);
+  expect(closed?.status).toBe('cancelled');
+  expect(since(beforeStatement).filter((one) => one.tag === 'povracaj')).toHaveLength(1);
+});
+
+test('a private person who asked to start at once gets in when the money arrives', async ({
+  page,
+}) => {
+  const order = await buy(page, null, true);
+  expect(order.right?.consentText).toContain('Izričito tražim da obuka počne');
+  expect(order.right?.opensOn ?? null).toBeNull();
+  const payment = await enterPayment(page, order, null);
+  await settle(page, payment);
+  const paid = await findOne<Order>(page, 'orders', `where[id][equals]=${String(order.id)}`);
+  expect(paid?.status).toBe('paid');
+  const seats = await api<{ docs: unknown[] }>(
+    page,
+    `/courseSeats?where[order][equals]=${String(order.id)}&depth=0`,
+  );
+  const enrolments = await api<{ docs: unknown[] }>(
+    page,
+    `/enrolments?where[order][equals]=${String(order.id)}&depth=0`,
+  );
+  expect(seats.docs.length + enrolments.docs.length).toBeGreaterThan(0);
 });

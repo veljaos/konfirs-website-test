@@ -4,6 +4,7 @@ import type { Payload } from 'payload';
 import { BUNDLED_PARAMETERS } from '../../src/lib/calculators/parameters';
 import { BUNDLED_STATUTORY } from '../../src/lib/calculators/statutory';
 import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
+import { seedWithdrawal } from './withdrawal';
 import { hasRows, isoDay, placeholder, seedGlobal, upsert } from './helpers';
 import { dayWindow } from '@/lib/time/day';
 
@@ -224,6 +225,7 @@ export async function seedSettings(payload: Payload): Promise<void> {
                 { label: 'Česta pitanja', href: '/#pitanja' },
                 { label: 'Moje obuke', href: '/nalog/obuke' },
                 { label: 'Javite mi kada bude novih obuka', href: '/#prijava' },
+                { label: 'Odustanak od kupovine', href: '/odustanak' },
               ],
             },
           ],
@@ -442,6 +444,8 @@ export async function seedSettings(payload: Payload): Promise<void> {
     },
   );
 
+  await seedWithdrawal(payload);
+
   await seedGlobal(
     payload,
     'academy',
@@ -453,13 +457,14 @@ export async function seedSettings(payload: Payload): Promise<void> {
         'tekst pristanka za nadzirani ispit: šta se snima, zašto, ko to gleda i koliko dugo se čuva',
       ),
       proctoringPrivacy: placeholder('obaveštenje o obradi podataka za nadzirani ispit'),
-      refundTerms: placeholder('uslovi za odustanak i povraćaj novca'),
       signatureName: 'Veljko Stanojević',
       signatureTitle: 'ovlašćeni računovođa',
       senderEmail: COMPANY.email,
       place: 'Beograd',
       lecturer: 'Veljko Stanojević, ovlašćeni računovođa',
       numberPrefix: 'KA',
+      retentionDays: 45,
+      signingDays: 3,
     },
     (current) => Boolean(current.signatureName),
   );

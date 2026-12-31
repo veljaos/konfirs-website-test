@@ -15,6 +15,7 @@ import { billingDetails } from '@/lib/commerce/billing';
 import { formatDate, formatMoneyWhole } from '@/lib/i18n/format';
 import type { Locale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
+import { rightsTexts } from '@/lib/commerce/withdrawal/page';
 import { payloadClient } from '@/lib/payload/client';
 import { relationId } from '@/lib/payload/ids';
 import { productView } from '@/lib/prices/store';
@@ -88,7 +89,6 @@ export default async function SubscriptionPage({
         : plan.price,
     ),
   }));
-  const vat = choices.some((plan) => plan.price.regular.gross !== null);
   const labels = priceListLabels(words);
 
   const rows = subscriptions.docs as unknown as RawSubscription[];
@@ -198,13 +198,18 @@ export default async function SubscriptionPage({
             </Alert>
           ) : (
             <div className="mt-6 max-w-2xl">
-              {vat ? <BuyerSwitch labels={labels.buyer} className="mb-6" /> : null}
+              <BuyerSwitch labels={labels.buyer} className="mb-6" />
               <OrderForm
                 plans={choices}
                 chosen={choices.some((one) => one.slug === wanted) ? wanted : null}
                 priceLabels={labels.prices}
-                defaults={{ name: viewer.company ?? viewer.name, pib: viewer.pib ?? '' }}
+                defaults={{
+                  name: viewer.company ?? viewer.name,
+                  person: viewer.name,
+                  pib: viewer.pib ?? '',
+                }}
                 proformaHref={`${localePath('/nalog/predracun', locale)}/{number}`}
+                rights={await rightsTexts([{ treatment: 'service', course: null }], locale)}
               />
             </div>
           )}

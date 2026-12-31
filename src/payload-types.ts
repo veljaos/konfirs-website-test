@@ -71,6 +71,7 @@ export interface Config {
     academyFiles: AcademyFile;
     certificateFiles: CertificateFile;
     proctorRecordings: ProctorRecording;
+    recordingViews: RecordingView;
     users: User;
     authors: Author;
     leads: Lead;
@@ -79,6 +80,7 @@ export interface Config {
     subscriptions: Subscription;
     planSeats: PlanSeat;
     orders: Order;
+    withdrawals: Withdrawal;
     newsletters: Newsletter;
     userEvents: UserEvent;
     authAttempts: AuthAttempt;
@@ -151,6 +153,7 @@ export interface Config {
     academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
     certificateFiles: CertificateFilesSelect<false> | CertificateFilesSelect<true>;
     proctorRecordings: ProctorRecordingsSelect<false> | ProctorRecordingsSelect<true>;
+    recordingViews: RecordingViewsSelect<false> | RecordingViewsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
@@ -159,6 +162,7 @@ export interface Config {
     subscriptions: SubscriptionsSelect<false> | SubscriptionsSelect<true>;
     planSeats: PlanSeatsSelect<false> | PlanSeatsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    withdrawals: WithdrawalsSelect<false> | WithdrawalsSelect<true>;
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     userEvents: UserEventsSelect<false> | UserEventsSelect<true>;
     authAttempts: AuthAttemptsSelect<false> | AuthAttemptsSelect<true>;
@@ -189,6 +193,7 @@ export interface Config {
     statutoryFigures: StatutoryFigure;
     deadlines: Deadline;
     billing: Billing;
+    withdrawal: Withdrawal1;
     academy: Academy;
     documentSettings: DocumentSetting;
     'payload-jobs-stats': PayloadJobsStat;
@@ -200,6 +205,7 @@ export interface Config {
     statutoryFigures: StatutoryFiguresSelect<false> | StatutoryFiguresSelect<true>;
     deadlines: DeadlinesSelect<false> | DeadlinesSelect<true>;
     billing: BillingSelect<false> | BillingSelect<true>;
+    withdrawal: WithdrawalSelect<false> | WithdrawalSelect<true>;
     academy: AcademySelect<false> | AcademySelect<true>;
     documentSettings: DocumentSettingsSelect<false> | DocumentSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -220,6 +226,7 @@ export interface Config {
       'search-retention': TaskSearchRetention;
       'inquiry-retention': TaskInquiryRetention;
       'program-waitlist': TaskProgramWaitlist;
+      purchases: TaskPurchases;
       'video-encode': TaskVideoEncode;
       'index-now': TaskIndexNow;
       schedulePublish: TaskSchedulePublish;
@@ -448,6 +455,10 @@ export interface Course {
    */
   hours?: number | null;
   pricing: 'free' | 'paid';
+  /**
+   * Od ovoga zavisi rečenica koju fizičko lice označava i koliko se vraća kada odustane. Usluga: plaća se samo održani deo. Digitalni sadržaj: kada ga kupac otvori, pravo prestaje. Obuka sa predavačem, testom ili sertifikatom počinje kao usluga, dok pravnik ne kaže drugačije. Važi za nove kupovine.
+   */
+  treatment: 'service' | 'content';
   lessonOrder: 'free' | 'sequential';
   completion: {
     rule: 'lessons' | 'test' | 'attendance' | 'combination';
@@ -770,6 +781,10 @@ export interface Instructor {
    */
   slug: string;
   /**
+   * Nalog sa kojim se predavač prijavljuje. Sa njim, i sa ulogom urednika, vidi snimke ispita sa svojih obuka i pitanja svojih polaznika. Tuđe ne vidi.
+   */
+  user?: (number | null) | User;
+  /**
    * Čime se bavi. „Ovlašćeni računovođa”.
    */
   title?: string | null;
@@ -783,6 +798,119 @@ export interface Instructor {
   photo?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  company?: string | null;
+  /**
+   * Devet cifara. Samo za firmu.
+   */
+  pib?: string | null;
+  /**
+   * Firma kojoj Konfirs vodi poslovne knjige. Otvara posebne cene, Bazu znanja za jednu osobu i dokumente bez ograničenja. Kada se skine, pristup traje još 30 dana i osoba dobija poruku.
+   */
+  konfirsClient?: boolean | null;
+  clientUntil?: string | null;
+  customerType: 'company' | 'individual';
+  locale?: ('sr' | 'en') | null;
+  /**
+   * Pita se pri prijavi. Glagol se slaže sa osobom: „uspešno je završila” ili „uspešno je završio”.
+   */
+  grammaticalGender?: ('f' | 'm') | null;
+  /**
+   * Samo za ime koje se ne preslovljava čisto, na primer strano. Prazno, ćirilična verzija se preslovljava.
+   */
+  nameCyrl?: string | null;
+  /**
+   * Koja jezička verzija se šalje na imejl adresu. Druge dve stoje na strani za proveru.
+   */
+  documentLocale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
+  roles: ('member' | 'editor' | 'admin')[];
+  /**
+   * Za koje sajtove ovaj urednik sme da piše. Prazno znači za sve.
+   */
+  sites?: ('www' | 'liro' | 'intelligence' | 'insights' | 'akademija')[] | null;
+  newsletter?: boolean | null;
+  /**
+   * Upisuje se kada se prijava potvrdi iz poruke.
+   */
+  newsletterConsentAt?: string | null;
+  /**
+   * Potvrđuje prijavu i potpisuje link za odjavu jednim klikom.
+   */
+  newsletterToken?: string | null;
+  /**
+   * Sledeća dva poreska roka iz Kalendara rokova stoje na Pregledu. Isključuje se iz „Moji podaci”.
+   */
+  showDeadlines?: boolean | null;
+  /**
+   * Koji rokovi stoje na Pregledu. Prazno, prikazuju se rokovi koji važe za sve.
+   */
+  deadlineProfile?: ('pausalac' | 'preduzetnik-knjige' | 'doo' | 'employer' | 'vat') | null;
+  /**
+   * Podrazumevano nije štiklirano. Samo dok je uključeno čuvamo istoriju po osobi, a povlačenje pristanka tu istoriju briše.
+   */
+  eventTrackingConsent?: boolean | null;
+  eventTrackingConsentAt?: string | null;
+  totpSecret?: string | null;
+  /**
+   * Nov ključ koji se podešava. Postojeći radi sve dok jedan kod ne dokaže da aplikacija ima ovaj.
+   */
+  totpPendingSecret?: string | null;
+  /**
+   * Prazno znači da nalog nije do kraja podesio drugi faktor.
+   */
+  totpEnrolledAt?: string | null;
+  /**
+   * Poslednji prihvaćen vremenski korak, da se kod ne bi mogao upotrebiti dvaput.
+   */
+  totpLastStep?: number | null;
+  recoveryCodes?:
+    | {
+        hash: string;
+        usedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Zapamćen uređaj trideset dana ne traži kod. Zaposleni ga nikada ne dobijaju.
+   */
+  trustedDevices?:
+    | {
+        label?: string | null;
+        deviceHash: string;
+        trustedAt: string;
+        expiresAt: string;
+        id?: string | null;
+      }[]
+    | null;
+  deletionRequestedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  _verified?: boolean | null;
+  _verificationToken?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.
@@ -2776,119 +2904,6 @@ export interface LiveSession {
     | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  company?: string | null;
-  /**
-   * Devet cifara. Samo za firmu.
-   */
-  pib?: string | null;
-  /**
-   * Firma kojoj Konfirs vodi poslovne knjige. Otvara posebne cene, Bazu znanja za jednu osobu i dokumente bez ograničenja. Kada se skine, pristup traje još 30 dana i osoba dobija poruku.
-   */
-  konfirsClient?: boolean | null;
-  clientUntil?: string | null;
-  customerType: 'company' | 'individual';
-  locale?: ('sr' | 'en') | null;
-  /**
-   * Pita se pri prijavi. Glagol se slaže sa osobom: „uspešno je završila” ili „uspešno je završio”.
-   */
-  grammaticalGender?: ('f' | 'm') | null;
-  /**
-   * Samo za ime koje se ne preslovljava čisto, na primer strano. Prazno, ćirilična verzija se preslovljava.
-   */
-  nameCyrl?: string | null;
-  /**
-   * Koja jezička verzija se šalje na imejl adresu. Druge dve stoje na strani za proveru.
-   */
-  documentLocale?: ('sr-Latn' | 'sr-Cyrl' | 'en') | null;
-  roles: ('member' | 'editor' | 'admin')[];
-  /**
-   * Za koje sajtove ovaj urednik sme da piše. Prazno znači za sve.
-   */
-  sites?: ('www' | 'liro' | 'intelligence' | 'insights' | 'akademija')[] | null;
-  newsletter?: boolean | null;
-  /**
-   * Upisuje se kada se prijava potvrdi iz poruke.
-   */
-  newsletterConsentAt?: string | null;
-  /**
-   * Potvrđuje prijavu i potpisuje link za odjavu jednim klikom.
-   */
-  newsletterToken?: string | null;
-  /**
-   * Sledeća dva poreska roka iz Kalendara rokova stoje na Pregledu. Isključuje se iz „Moji podaci”.
-   */
-  showDeadlines?: boolean | null;
-  /**
-   * Koji rokovi stoje na Pregledu. Prazno, prikazuju se rokovi koji važe za sve.
-   */
-  deadlineProfile?: ('pausalac' | 'preduzetnik-knjige' | 'doo' | 'employer' | 'vat') | null;
-  /**
-   * Podrazumevano nije štiklirano. Samo dok je uključeno čuvamo istoriju po osobi, a povlačenje pristanka tu istoriju briše.
-   */
-  eventTrackingConsent?: boolean | null;
-  eventTrackingConsentAt?: string | null;
-  totpSecret?: string | null;
-  /**
-   * Nov ključ koji se podešava. Postojeći radi sve dok jedan kod ne dokaže da aplikacija ima ovaj.
-   */
-  totpPendingSecret?: string | null;
-  /**
-   * Prazno znači da nalog nije do kraja podesio drugi faktor.
-   */
-  totpEnrolledAt?: string | null;
-  /**
-   * Poslednji prihvaćen vremenski korak, da se kod ne bi mogao upotrebiti dvaput.
-   */
-  totpLastStep?: number | null;
-  recoveryCodes?:
-    | {
-        hash: string;
-        usedAt?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Zapamćen uređaj trideset dana ne traži kod. Zaposleni ga nikada ne dobijaju.
-   */
-  trustedDevices?:
-    | {
-        label?: string | null;
-        deviceHash: string;
-        trustedAt: string;
-        expiresAt: string;
-        id?: string | null;
-      }[]
-    | null;
-  deletionRequestedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  _verified?: boolean | null;
-  _verificationToken?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5417,6 +5432,35 @@ export interface Order {
     | number
     | boolean
     | null;
+  /**
+   * Samo za fizičko lice. Šta je kupac pročitao i označio, od reči do reči i sa vremenom.
+   */
+  right?: {
+    applies?: boolean | null;
+    consent?: boolean | null;
+    consentText?: string | null;
+    consentAt?: string | null;
+    toldAt?: string | null;
+    contractSentAt?: string | null;
+    noticeText?: string | null;
+    days?: number | null;
+    months?: number | null;
+    opensOn?: string | null;
+    /**
+     * Prazno je kada je otišao. Sajt pokušava ponovo sam, na svakih pet minuta.
+     */
+    contractProblem?: string | null;
+    contractFile?: (number | null) | CertificateFile;
+    parts?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   requiresFiscalReceipt?: boolean | null;
   fiscalReceiptRef?: string | null;
   /**
@@ -5433,6 +5477,28 @@ export interface Order {
   };
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificateFiles".
+ */
+export interface CertificateFile {
+  id: number;
+  /**
+   * Otisak baš ovih bajtova.
+   */
+  sha256?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * Fajlovi poslati uz upitnik. Nikada javni.
@@ -5703,28 +5769,6 @@ export interface Certificate {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "certificateFiles".
- */
-export interface CertificateFile {
-  id: number;
-  /**
-   * Otisak baš ovih bajtova.
-   */
-  sha256?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
  * Predračuni, avansne i konačne fakture. Ovde dobijaju broj, crta ih Liro Folio, i posle izdavanja se ne menjaju.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5977,7 +6021,7 @@ export interface LessonQuestion {
   createdAt: string;
 }
 /**
- * Kamera i ekran nadziranog testa. Briše ih posao koji pazi na rok čuvanja.
+ * Kamera i ekran nadziranog testa. Brišu se čim se o ispitu odluči, a najkasnije kada istekne rok čuvanja.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "proctorRecordings".
@@ -6012,6 +6056,20 @@ export interface ProctorRecording {
   focalY?: number | null;
 }
 /**
+ * Ko je i kada otvorio snimak ispita. Upisuje se samo i ne menja se.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recordingViews".
+ */
+export interface RecordingView {
+  id: number;
+  by?: (number | null) | User;
+  attempt?: (number | null) | TestAttempt;
+  stream?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Obrasci koji se popunjavaju korak po korak. Pitanja, odgovori i redosled se menjaju ovde i odmah važe na sajtu. Na strani ga prikazuje sekcija „Obrazac” iste vrste.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6032,9 +6090,7 @@ export interface GuidedForm {
     | 'liro'
     | 'liro-partner'
     | 'academy-interest'
-    | 'friday-question'
-    | 'kalkulator'
-    | 'newsletter';
+    | 'friday-question';
   /**
    * Kad je isključen, na strani stoji kratak obrazac: ime, imejl i poruka.
    */
@@ -6185,6 +6241,54 @@ export interface PlanSeat {
   token?: string | null;
   invitedAt?: string | null;
   acceptedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Izjave kupaca da odustaju. Obračun je već napravljen: proverite iznos, vratite novac istim putem kojim je i plaćen, pa upišite dan.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawals".
+ */
+export interface Withdrawal {
+  id: number;
+  state?: ('unmatched' | 'open' | 'returned' | 'nothing') | null;
+  returnBy?: string | null;
+  name: string;
+  email: string;
+  address?: string | null;
+  /**
+   * Izjavu koja stigne poštom ili imejlom upišite ovde sami, sa danom kada je poslata: računa se dan slanja.
+   */
+  statedAt: string;
+  how?: ('site' | 'email' | 'post') | null;
+  number?: string | null;
+  /**
+   * Sajt je povezuje sam kada se broj i imejl slažu. Ako je prazna, izaberite je i sačuvajte: obračun se tada napravi.
+   */
+  order?: (number | null) | Order;
+  user?: (number | null) | User;
+  /**
+   * Kupac ne mora da ga navede.
+   */
+  reason?: string | null;
+  statement?: string | null;
+  explanation?: string | null;
+  calculated?: number | null;
+  /**
+   * Popunjeno je. Kada ga promenite, upišite zašto.
+   */
+  amount?: number | null;
+  amountReason?: string | null;
+  /**
+   * Kada upišete dan, kupac dobija poruku.
+   */
+  returnedOn?: string | null;
+  /**
+   * Broj računa „Promet refundacija” iz ESIR-a, ako je za kupovinu izdat fiskalni račun.
+   */
+  fiscalRef?: string | null;
+  note?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -6605,6 +6709,7 @@ export interface PayloadJob {
           | 'search-retention'
           | 'inquiry-retention'
           | 'program-waitlist'
+          | 'purchases'
           | 'video-encode'
           | 'index-now'
           | 'schedulePublish';
@@ -6652,6 +6757,7 @@ export interface PayloadJob {
         | 'search-retention'
         | 'inquiry-retention'
         | 'program-waitlist'
+        | 'purchases'
         | 'video-encode'
         | 'index-now'
         | 'schedulePublish'
@@ -6884,6 +6990,10 @@ export interface PayloadLockedDocument {
         value: number | ProctorRecording;
       } | null)
     | ({
+        relationTo: 'recordingViews';
+        value: number | RecordingView;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null)
@@ -6914,6 +7024,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'withdrawals';
+        value: number | Withdrawal;
       } | null)
     | ({
         relationTo: 'newsletters';
@@ -8808,6 +8922,7 @@ export interface CoursesSelect<T extends boolean = true> {
   seatLimit?: T;
   hours?: T;
   pricing?: T;
+  treatment?: T;
   lessonOrder?: T;
   completion?:
     | T
@@ -9550,6 +9665,17 @@ export interface ProctorRecordingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recordingViews_select".
+ */
+export interface RecordingViewsSelect<T extends boolean = true> {
+  by?: T;
+  attempt?: T;
+  stream?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -9830,6 +9956,23 @@ export interface OrdersSelect<T extends boolean = true> {
   refundedAt?: T;
   refundedAmount?: T;
   providerEvents?: T;
+  right?:
+    | T
+    | {
+        applies?: T;
+        consent?: T;
+        consentText?: T;
+        consentAt?: T;
+        toldAt?: T;
+        contractSentAt?: T;
+        noticeText?: T;
+        days?: T;
+        months?: T;
+        opensOn?: T;
+        contractProblem?: T;
+        contractFile?: T;
+        parts?: T;
+      };
   requiresFiscalReceipt?: T;
   fiscalReceiptRef?: T;
   fiscalReceiptFile?: T;
@@ -9843,6 +9986,33 @@ export interface OrdersSelect<T extends boolean = true> {
         pib?: T;
         mb?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawals_select".
+ */
+export interface WithdrawalsSelect<T extends boolean = true> {
+  state?: T;
+  returnBy?: T;
+  name?: T;
+  email?: T;
+  address?: T;
+  statedAt?: T;
+  how?: T;
+  number?: T;
+  order?: T;
+  user?: T;
+  reason?: T;
+  statement?: T;
+  explanation?: T;
+  calculated?: T;
+  amount?: T;
+  amountReason?: T;
+  returnedOn?: T;
+  fiscalRef?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -9930,6 +10100,7 @@ export interface AllowedSignersSelect<T extends boolean = true> {
 export interface InstructorsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  user?: T;
   title?: T;
   bio?: T;
   photo?: T;
@@ -10652,6 +10823,153 @@ export interface Billing {
   createdAt?: string | null;
 }
 /**
+ * Šta fizičko lice pročita i označi kada kupuje, šta mu stigne imejlom i kako odustaje. Firma ovo pravo nema: za nju je poslednji tekst. Promena ovde ne menja ono što je već kupljeno.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal".
+ */
+export interface Withdrawal1 {
+  id: number;
+  /**
+   * Zakon o zaštiti potrošača (SG RS 35/2026), član 29.
+   */
+  days: number;
+  /**
+   * Zakon o zaštiti potrošača (SG RS 35/2026), član 30. stav 6.
+   */
+  months: number;
+  /**
+   * Zakon o zaštiti potrošača (SG RS 35/2026), član 35. Teče od prijema izjave.
+   */
+  returnDays: number;
+  /**
+   * Stoji iznad dugmeta za kupovinu, na strani za odustanak i u ugovoru. Traži ga Zakon o zaštiti potrošača (SG RS 35/2026), član 27. U tekstu sme da stoji: {{prodavac}} (naziv prodavca), {{prodavac_adresa}} (adresa prodavca), {{prodavac_pib}} (pIB prodavca), {{prodavac_mb}} (matični broj prodavca), {{prodavac_imejl}} (imejl prodavca), {{kupac}} (ime i prezime kupca), {{kupac_adresa}} (adresa kupca), {{kupac_imejl}} (imejl kupca), {{broj}} (broj predračuna), {{sta}} (šta je kupljeno), {{iznos}} (iznos sa PDV-om), {{datum}} (dan kupovine), {{saglasnost}} (rečenica koju je kupac označio, od reči do reči), {{saglasnost_vreme}} (dan i vreme kada je označena), {{otvara_se}} (dan kada se pristup otvara, ako kupac nije tražio da počne odmah), {{dana}} (rok za odustanak, u danima), {{poslednji_dan}} (poslednji dan za odustanak), {{povracaj}} (rok za povraćaj novca, u danima), {{strana}} (adresa strane za odustanak).
+   */
+  notice?: string | null;
+  /**
+   * Mora jasno da kaže da poručivanje znači i plaćanje: bez toga porudžbina kupca ne obavezuje (Zakon o zaštiti potrošača (SG RS 35/2026), član 32. st. 5. i 6.).
+   */
+  button?: string | null;
+  /**
+   * Kupac je označava sam, nikada nije unapred označena. Za obuku na kojoj je izabrano „Digitalni sadržaj”.
+   */
+  consentContent?: string | null;
+  /**
+   * Za obuku na kojoj je izabrano „Usluga”, uživo ili snimljenu.
+   */
+  consentService?: string | null;
+  /**
+   * Za pretplatu na bazu znanja ili drugi paket koji traje.
+   */
+  consentSubscription?: string | null;
+  /**
+   * Kupac bez nje može da kupi, a pristup se otvara kada rok istekne.
+   */
+  withoutConsent?: string | null;
+  /**
+   * Šalje se odmah posle kupovine, na srpskom. Dok ne ode, pristup se ne otvara. U tekstu sme da stoji: {{prodavac}} (naziv prodavca), {{prodavac_adresa}} (adresa prodavca), {{prodavac_pib}} (pIB prodavca), {{prodavac_mb}} (matični broj prodavca), {{prodavac_imejl}} (imejl prodavca), {{kupac}} (ime i prezime kupca), {{kupac_adresa}} (adresa kupca), {{kupac_imejl}} (imejl kupca), {{broj}} (broj predračuna), {{sta}} (šta je kupljeno), {{iznos}} (iznos sa PDV-om), {{datum}} (dan kupovine), {{saglasnost}} (rečenica koju je kupac označio, od reči do reči), {{saglasnost_vreme}} (dan i vreme kada je označena), {{otvara_se}} (dan kada se pristup otvara, ako kupac nije tražio da počne odmah), {{dana}} (rok za odustanak, u danima), {{poslednji_dan}} (poslednji dan za odustanak), {{povracaj}} (rok za povraćaj novca, u danima), {{strana}} (adresa strane za odustanak).
+   */
+  contract?:
+    | {
+        kind:
+          | 'preamble'
+          | 'title'
+          | 'number'
+          | 'article'
+          | 'subsection'
+          | 'text'
+          | 'point'
+          | 'numbered-sub'
+          | 'dash'
+          | 'plain'
+          | 'table'
+          | 'signature'
+          | 'signature-row'
+          | 'page';
+        /**
+         * Tabela: jedan red teksta je jedan red tabele, a | je granica ćelije. Prvi red su nazivi kolona, uz širinu u milimetrima, i minus za poravnanje desno: „Iznos :-40”. Red koji počinje sa = je zbir. Potpisi jedan pored drugog: po jedan red za svakoga, „POSLODAVAC | Naziv firme | Ime”.
+         */
+        text?: string | null;
+        /**
+         * Za blok sa potpisom: ko potpisuje, na primer Direktor.
+         */
+        role?: string | null;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Pravilnik o obliku i sadržini obrasca za odustanak (SG RS 82/2026). Reči su propisane, pa ih menjajte samo ako se promeni pravilnik. Stoji na kraju ugovora i na strani za odustanak.
+   */
+  form?:
+    | {
+        kind:
+          | 'preamble'
+          | 'title'
+          | 'number'
+          | 'article'
+          | 'subsection'
+          | 'text'
+          | 'point'
+          | 'numbered-sub'
+          | 'dash'
+          | 'plain'
+          | 'table'
+          | 'signature'
+          | 'signature-row'
+          | 'page';
+        /**
+         * Tabela: jedan red teksta je jedan red tabele, a | je granica ćelije. Prvi red su nazivi kolona, uz širinu u milimetrima, i minus za poravnanje desno: „Iznos :-40”. Red koji počinje sa = je zbir. Potpisi jedan pored drugog: po jedan red za svakoga, „POSLODAVAC | Naziv firme | Ime”.
+         */
+        text?: string | null;
+        /**
+         * Za blok sa potpisom: ko potpisuje, na primer Direktor.
+         */
+        role?: string | null;
+        /**
+         * Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.
+         */
+        when?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Jedna ili dve rečenice iznad obrasca. Obaveštenje stoji ispod njih.
+   */
+  pageLead?: string | null;
+  /**
+   * Šalje se odmah, uz tekst same izjave: traži je Zakon o zaštiti potrošača (SG RS 35/2026), član 29. U tekstu sme da stoji: {{prodavac}} (naziv prodavca), {{prodavac_adresa}} (adresa prodavca), {{prodavac_pib}} (pIB prodavca), {{prodavac_mb}} (matični broj prodavca), {{prodavac_imejl}} (imejl prodavca), {{kupac}} (ime i prezime kupca), {{kupac_adresa}} (adresa kupca), {{kupac_imejl}} (imejl kupca), {{broj}} (broj predračuna), {{sta}} (šta je kupljeno), {{iznos}} (iznos sa PDV-om), {{datum}} (dan kupovine), {{saglasnost}} (rečenica koju je kupac označio, od reči do reči), {{saglasnost_vreme}} (dan i vreme kada je označena), {{otvara_se}} (dan kada se pristup otvara, ako kupac nije tražio da počne odmah), {{dana}} (rok za odustanak, u danima), {{poslednji_dan}} (poslednji dan za odustanak), {{povracaj}} (rok za povraćaj novca, u danima), {{strana}} (adresa strane za odustanak).
+   */
+  receipt?: string | null;
+  /**
+   * Šalje se kada na odustanku upišete dan povraćaja. Prazno, poruka se ne šalje.
+   */
+  returned?: string | null;
+  companyDays?: number | null;
+  /**
+   * Vidi ih samo kupac sa PIB-om, na strani za kupovinu. {{radnih_dana}} je broj iznad.
+   */
+  companyTerms?: string | null;
+  englishFrom?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Označite i sačuvajte kada ste pročitali oba teksta i engleski i dalje važi. Napomena da je zastareo tada nestaje.
+   */
+  englishRead?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "academy".
  */
@@ -10666,11 +10984,7 @@ export interface Academy {
    */
   proctoringPrivacy?: string | null;
   /**
-   * Povraćaj novca i pravo na odustanak. Stoji na strani za plaćanje. Prazno, strana kaže da se uslovi daju pisano na zahtev.
-   */
-  refundTerms?: string | null;
-  /**
-   * Koliko dana se čuva snimak kamere ili ekrana. Nema podrazumevane vrednosti: obećanje koje niko nije dao nije obećanje koje držimo. Test nivoa 1 ili 2 ne može da se objavi dok je ovo prazno.
+   * Koliko se najduže čuva snimak ispita, u danima. Snimak se briše čim predavač označi da nema zloupotrebe. Ako postoji sumnja, ostaje do odluke, a nikada duže od ovoga. Najviše 45.
    */
   retentionDays?: number | null;
   /**
@@ -10710,7 +11024,11 @@ export interface Academy {
    */
   signatureBox?: boolean | null;
   /**
-   * Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete imejlom.
+   * Računa se od dana kada je ispit položen, bez vikenda i neradnih dana. Polaznik vidi taj datum, a podsetnik stoji u „Za uraditi”.
+   */
+  signingDays?: number | null;
+  /**
+   * Rečenica koju polaznik pročita čim položi ispit. {{datum}} je dan do kada je sertifikat potpisan, {{radnih_dana}} broj iznad. Prazno, piše ista rečenica sa datumom.
    */
   signingNote?: string | null;
   /**
@@ -11065,12 +11383,54 @@ export interface BillingSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal_select".
+ */
+export interface WithdrawalSelect<T extends boolean = true> {
+  days?: T;
+  months?: T;
+  returnDays?: T;
+  notice?: T;
+  button?: T;
+  consentContent?: T;
+  consentService?: T;
+  consentSubscription?: T;
+  withoutConsent?: T;
+  contract?:
+    | T
+    | {
+        kind?: T;
+        text?: T;
+        role?: T;
+        when?: T;
+        id?: T;
+      };
+  form?:
+    | T
+    | {
+        kind?: T;
+        text?: T;
+        role?: T;
+        when?: T;
+        id?: T;
+      };
+  pageLead?: T;
+  receipt?: T;
+  returned?: T;
+  companyDays?: T;
+  companyTerms?: T;
+  englishFrom?: T;
+  englishRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "academy_select".
  */
 export interface AcademySelect<T extends boolean = true> {
   proctoringConsent?: T;
   proctoringPrivacy?: T;
-  refundTerms?: T;
   retentionDays?: T;
   signatureName?: T;
   signatureTitle?: T;
@@ -11081,6 +11441,7 @@ export interface AcademySelect<T extends boolean = true> {
   numberPrefix?: T;
   potvrdaNumbered?: T;
   signatureBox?: T;
+  signingDays?: T;
   signingNote?: T;
   linkedinOrganisationId?: T;
   updatedAt?: T;
@@ -11224,6 +11585,18 @@ export interface TaskProgramWaitlist {
   output: {
     told?: number | null;
     deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPurchases".
+ */
+export interface TaskPurchases {
+  input?: unknown;
+  output: {
+    sent?: number | null;
+    opened?: number | null;
+    failed?: number | null;
   };
 }
 /**

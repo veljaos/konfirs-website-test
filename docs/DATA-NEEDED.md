@@ -148,15 +148,28 @@ Nothing of this shows on the site while it is empty.
 
 ## 7. Akademija
 
-- **The consent text and the retention period** for a watched test. A
-  watched test cannot be published while either is empty.
+- **The consent text** for a watched test. A watched test cannot be
+  published while it is empty. The recording is kept 45 days at most.
+- **A lawyer's answer: is a recorded training a digital content or a
+  service?** One with questions to the instructor, a test and a certificate
+  may be a digital service (article 5, point 46, of the law on consumer
+  protection, SG RS 35/2026), and then the right to withdraw ends differently.
+  Every training has the field "Po zakonu je"; all of them start as "Usluga".
+- **The texts of "Kupovina i odustanak"**, read by you and by a lawyer: the
+  notice, the three sentences, the contract, and the terms for a company
+  (free cancellation up to 5 working days before the start).
+- **A phone number for the contract.** Articles 12 and 27 and the prescribed
+  form ask the seller for one. The site has none anywhere, by your rule. Ask
+  the lawyer whether imejl alone is enough; if not, the number goes only into
+  the contract and the form, in the admin.
+- **The instructors' accounts**, in Admin → Ljudi → Predavači, so that each
+  sees the exams of their own trainings.
 - **One Sertifikat signed by you in the eUprava cloud** and returned through
   the queue, and the serial number of your certificate. The sample proves
   the check; only your own signature proves the queue.
 - **The number key and the badge key**, `AKADEMIJA_NUMBER_KEY` and
   `AKADEMIJA_BADGE_KEY` (`pnpm badge:key`), made once on the server.
-- **How long signing takes**, if you want to promise it, the badge picture,
-  and the LinkedIn company id. All three may stay empty.
+- **The badge picture and the LinkedIn company id.** Both may stay empty.
 - **Two tests with your hands**: Safe Exam Browser on Windows, for what it
   does with the camera, and a passkey on your own phone.
 

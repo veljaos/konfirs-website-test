@@ -43,6 +43,7 @@ export const PUBLIC_PAGES: Address[] = [
   { site: 'insights', path: '/kako-citati-bilans' },
   { site: 'akademija', path: '/' },
   { site: 'akademija', path: '/kursevi' },
+  { site: 'akademija', path: '/odustanak' },
   { site: 'akademija', path: '/kursevi/citanje-bilansa-za-vlasnike' },
   { site: 'akademija', path: '/kursevi/poreski-postupak-u-praksi' },
   {

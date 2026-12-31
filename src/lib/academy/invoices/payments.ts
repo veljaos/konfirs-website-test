@@ -13,6 +13,8 @@ import { deliverInvoice } from './deliver';
 import { sefConnection } from '@/lib/connections/store';
 import { academySettings } from '../settings';
 import { calendarDay, today } from '@/lib/time/day';
+import { formatDate } from '@/lib/i18n/format';
+import { opensLine } from '@/lib/commerce/withdrawal/open';
 
 /**
  * Matching a payment to the pro forma it was meant for.
@@ -264,7 +266,8 @@ export async function settle(
       title,
       subscription: kind === 'subscription',
       amount: formatRsd(options.amountPara, true),
-      when: typeof course?.startsOn === 'string' ? calendarDay(course.startsOn) : '',
+      when: typeof course?.startsOn === 'string' ? formatDate(course.startsOn) : '',
+      opens: opensLine(order),
       place: settings.place,
       attendees: [String(user?.name ?? email)],
       proformaNumber: typeof order.proformaNumber === 'string' ? order.proformaNumber : null,

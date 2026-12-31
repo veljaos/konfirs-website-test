@@ -16,6 +16,7 @@ export interface PersonalData {
   inquiries: Record<string, unknown>[];
   orders: Record<string, unknown>[];
   subscriptions: Record<string, unknown>[];
+  withdrawals: Record<string, unknown>[];
   events: Record<string, unknown>[];
 }
 
@@ -30,7 +31,7 @@ export async function personalData(
     overrideAccess: true,
   })) as unknown as Record<string, unknown>;
 
-  const [leads, orders, subscriptions, events] = await Promise.all([
+  const [leads, orders, subscriptions, withdrawals, events] = await Promise.all([
     payload.find({
       collection: 'leads',
       where: { or: [{ user: { equals: user.id } }, { email: { equals: user.email } }] },
@@ -50,6 +51,14 @@ export async function personalData(
     payload.find({
       collection: 'subscriptions',
       where: { user: { equals: user.id } },
+      sort: '-createdAt',
+      limit: 500,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: 'withdrawals',
+      where: { or: [{ user: { equals: user.id } }, { email: { equals: user.email } }] },
       sort: '-createdAt',
       limit: 500,
       depth: 0,
@@ -90,6 +99,7 @@ export async function personalData(
     subscriptions: subscriptions.docs.map((subscription) =>
       plain(subscription, SUBSCRIPTION_FIELDS),
     ),
+    withdrawals: withdrawals.docs.map((one) => plain(one, WITHDRAWAL_FIELDS)),
     events: events.docs.map((event) => plain(event, EVENT_FIELDS)),
   };
 }
@@ -109,6 +119,20 @@ const LEAD_FIELDS = [
   'createdAt',
 ];
 
+const WITHDRAWAL_FIELDS = [
+  'id',
+  'number',
+  'name',
+  'email',
+  'address',
+  'statement',
+  'reason',
+  'statedAt',
+  'state',
+  'amount',
+  'returnedOn',
+];
+
 const ORDER_FIELDS = [
   'id',
   'proformaNumber',
@@ -118,6 +142,7 @@ const ORDER_FIELDS = [
   'validUntil',
   'paidAt',
   'buyer',
+  'right',
   'createdAt',
 ];
 

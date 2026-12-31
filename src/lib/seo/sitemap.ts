@@ -57,6 +57,7 @@ export const INDEXABLE_ROUTES: CodeRoute[] = [
   'pausal-ili-doo',
   'kako-citati-bilans',
   'kursevi',
+  'odustanak',
 ];
 
 export async function sitemapEntries(payload: Payload, site: SiteKey): Promise<SitemapEntry[]> {

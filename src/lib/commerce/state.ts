@@ -10,6 +10,8 @@ export interface OrderState {
   errors?: Record<string, string>;
   /** The pro forma to go and look at, once there is one. */
   number?: string;
+  /** When it opens, for a private buyer who did not ask to start at once. */
+  opensOn?: string | null;
 }
 
 export const emptyOrderState: OrderState = { status: 'idle' };

@@ -70,6 +70,7 @@ export const GLOBALS: { slug: string; site?: SiteKey }[] = [
   { slug: 'statutoryFigures', site: 'www' },
   { slug: 'deadlines', site: 'www' },
   { slug: 'documentSettings', site: 'www' },
+  { slug: 'withdrawal', site: 'akademija' },
   { slug: 'academy', site: 'akademija' },
 ];
 

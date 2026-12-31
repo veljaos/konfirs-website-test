@@ -7,16 +7,13 @@ import { adminOnly, editorOrAdmin } from '../access';
  * retention period for a watched test, and the certificate that is allowed to
  * sign a Potvrda.
  *
- * Everything here is empty until Veljko writes it, and three of these fields
+ * Everything here is empty until Veljko writes it, and two of these fields
  * are load-bearing rather than decorative:
  *
  *  - a proctored test cannot be published while the consent text or the
  *    retention period is empty (see hooks/academy-proctoring-guard);
  *  - the signing queue refuses a PDF signed by anybody but the certificate
- *    named here;
- *  - the refund and withdrawal text is shown on the checkout, and while it is
- *    empty the page says the terms are given in writing on request rather
- *    than inventing them.
+ *    named here.
  */
 export const Academy: GlobalConfig = {
   slug: 'academy',
@@ -45,22 +42,14 @@ export const Academy: GlobalConfig = {
           admin: { description: 'Pasus za obaveštenje o privatnosti, o nadziranim testovima.' },
         },
         {
-          name: 'refundTerms',
-          type: 'textarea',
-          localized: true,
-          admin: {
-            description:
-              'Povraćaj novca i pravo na odustanak. Stoji na strani za plaćanje. Prazno, strana kaže da se uslovi daju pisano na zahtev.',
-          },
-        },
-        {
           name: 'retentionDays',
           type: 'number',
           min: 1,
-          max: 3650,
+          max: 45,
+          defaultValue: 45,
           admin: {
             description:
-              'Koliko dana se čuva snimak kamere ili ekrana. Nema podrazumevane vrednosti: obećanje koje niko nije dao nije obećanje koje držimo. Test nivoa 1 ili 2 ne može da se objavi dok je ovo prazno.',
+              'Koliko se najduže čuva snimak ispita, u danima. Snimak se briše čim predavač označi da nema zloupotrebe. Ako postoji sumnja, ostaje do odluke, a nikada duže od ovoga. Najviše 45.',
           },
         },
       ],
@@ -164,13 +153,25 @@ export const Academy: GlobalConfig = {
           },
         },
         {
+          name: 'signingDays',
+          label: 'Sertifikat potpisujemo za, radnih dana',
+          type: 'number',
+          min: 1,
+          max: 30,
+          defaultValue: 3,
+          admin: {
+            description:
+              'Računa se od dana kada je ispit položen, bez vikenda i neradnih dana. Polaznik vidi taj datum, a podsetnik stoji u „Za uraditi”.',
+          },
+        },
+        {
           name: 'signingNote',
           label: 'Kada potpisujemo sertifikat',
           type: 'textarea',
           localized: true,
           admin: {
             description:
-              'Jedna rečenica koju polaznik pročita čim položi ispit: za koliko vremena potpisujete sertifikat. Prazno ili sa [PLACEHOLDER], polazniku se ne obećava rok, nego samo piše da sertifikat potpisujete i šaljete imejlom.',
+              'Rečenica koju polaznik pročita čim položi ispit. {{datum}} je dan do kada je sertifikat potpisan, {{radnih_dana}} broj iznad. Prazno, piše ista rečenica sa datumom.',
           },
         },
         {

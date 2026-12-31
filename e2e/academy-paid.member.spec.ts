@@ -177,10 +177,7 @@ test('a paid seminar: pro forma, payment, seats, attendance, Sertifikat', async 
   await page.fill('#checkout-pib', '114457216');
   const name = page.locator('#checkout-name');
   if (!(await name.inputValue())) await name.fill('Konfirs d.o.o. Beograd');
-  await page
-    .getByRole('button', { name: /Napravite predračun/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Kupi i plati' }).first().click();
 
   // The order waits for the payment, and says so without promising more. A
   // second run of the suite finds the pro forma from the first, which the
@@ -533,6 +530,11 @@ test('a flagged attempt waits for a person, and nothing fails by itself', async 
   await expect(page.getByRole('heading', { name: 'Nadzirani ispiti na pregledu' })).toBeVisible();
   await expect(page.locator(`a[href*="attempt=${String(attemptId)}"]`).first()).toBeVisible();
 
+  const recorded = await api<{ totalDocs: number }>(
+    page,
+    `/proctorRecordings?where[attempt][equals]=${String(attemptId)}&where[stream][equals]=face&limit=1&depth=0`,
+  );
+
   // The timeline: what the camera noted, in words, and two decisions,
   // neither of them made by the software.
   await page.goto(academy(`/admin/pregled?attempt=${String(attemptId)}`));
@@ -549,7 +551,7 @@ test('a flagged attempt waits for a person, and nothing fails by itself', async 
   // once: this is the admin, where the page is painted long before React
   // has hold of it, and a click that lands in that gap does nothing at all.
   // Deciding twice is refused by the server, so pressing again is safe.
-  const accept = page.getByRole('button', { name: 'Prihvatite pokušaj' });
+  const accept = page.getByRole('button', { name: 'Nema zloupotrebe' });
   await expect
     .poll(
       async () => {
@@ -581,4 +583,19 @@ test('a flagged attempt waits for a person, and nothing fails by itself', async 
   );
   expect(decided?.review?.decidedBy).toBeTruthy();
   expect(decided?.review?.decidedAt).toBeTruthy();
+
+  // Decided, so the recording has done what it was for and is gone; that it
+  // was opened stays written down.
+  const kept = await api<{ totalDocs: number }>(
+    page,
+    `/proctorRecordings?where[attempt][equals]=${String(attemptId)}&limit=1&depth=0`,
+  );
+  expect(kept.totalDocs).toBe(0);
+  if (recorded.totalDocs) {
+    const opened = await api<{ totalDocs: number }>(
+      page,
+      `/recordingViews?where[attempt][equals]=${String(attemptId)}&limit=1&depth=0`,
+    );
+    expect(opened.totalDocs).toBeGreaterThan(0);
+  }
 });

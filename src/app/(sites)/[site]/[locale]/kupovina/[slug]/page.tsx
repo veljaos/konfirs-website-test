@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/alert';
@@ -10,7 +9,9 @@ import { billingDetails } from '@/lib/commerce/billing';
 import { cardAvailable } from '@/lib/academy/payments';
 import { trainingBySlug } from '@/lib/academy/data';
 import { sellableBySlug } from '@/lib/academy/sellable';
-import { academySettings } from '@/lib/academy/settings';
+import { partsOfPurchase } from '@/lib/commerce/withdrawal/purchase';
+import { rightsTexts } from '@/lib/commerce/withdrawal/page';
+import { payloadClient } from '@/lib/payload/client';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { inForce, quote, VAT_RATE } from '@/lib/prices/model';
@@ -54,7 +55,6 @@ export default async function CheckoutPage({
 
   const t = await getTranslations('academy');
   const billing = await billingDetails();
-  const settings = await academySettings();
   const ask = asking({ client: viewer.client });
   const rows = inForce(found.rows, ask);
   const title = await forReader(found.titles[locale] ?? found.what.title, locale);
@@ -73,28 +73,21 @@ export default async function CheckoutPage({
               slug={slug}
               title={title}
               cardAvailable={cardAvailable()}
-              defaults={{ name: viewer.company ?? viewer.name, pib: viewer.pib ?? null }}
+              defaults={{
+                name: viewer.company ?? viewer.name,
+                person: viewer.name,
+                pib: viewer.pib ?? null,
+              }}
               proformaHref={`${localePath('/nalog/predracun', locale)}/{number}`}
               rows={rows}
               asking={ask}
               vatRate={billing.vatRegistered === true ? VAT_RATE : 0}
               language={locale === 'en' ? 'en-GB' : 'sr-Latn-RS'}
-            >
-              <section className="mt-10">
-                <h2 className="text-lg">{t('refundTerms')}</h2>
-                <p className="text-ink-body mt-2 text-sm">
-                  {settings.refundTerms ?? t('refundTermsOpen')}
-                </p>
-                <p className="mt-2 text-sm">
-                  <Link
-                    href={localePath('/pravno/uslovi', locale)}
-                    className="text-accent-text underline underline-offset-4"
-                  >
-                    {t('purchaseTerms')}
-                  </Link>
-                </p>
-              </section>
-            </CheckoutForm>
+              rights={await rightsTexts(
+                await partsOfPurchase(await payloadClient(), found.what),
+                locale,
+              )}
+            />
           </div>
         ) : (
           <Alert tone="info" className="measure mt-8">

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import type { BlockKind, CheckKind, FieldKind } from '@/lib/documents/compose';
+import type { CheckKind, FieldKind } from '@/lib/documents/compose';
 import { UPLOAD_MIME_TYPES } from '@/lib/forms/kinds';
 import { editorForTheirSites, publishedOrStaff } from '../access';
 import {
@@ -13,6 +13,7 @@ import { uniqueSlugPerSiteAndLocale } from '../hooks/unique-slug';
 import { noPlaceholderWhenPublished, readBeforePublishing } from '../hooks/publish-guards';
 import { dropFromIndex, indexOnChange } from '../hooks/search-index';
 import { GENERATED_DIR } from '../upload-dirs';
+import { documentBlocks, optionsOf, WHEN } from '../fields/document-blocks';
 import { searchFields } from '../fields/search';
 
 /**
@@ -38,23 +39,6 @@ const FIELD_LABELS: Record<FieldKind, string> = {
   select: 'Izbor',
 };
 
-const BLOCK_LABELS: Record<BlockKind, string> = {
-  preamble: 'Uvodna rečenica',
-  title: 'Naslov dokumenta',
-  number: 'Broj ispod naslova (samo ugovor)',
-  article: 'Član (samo ugovor, broji se sam)',
-  subsection: 'Podnaslov (samo akt)',
-  text: 'Pasus',
-  point: 'Tačka (broji se sama)',
-  'numbered-sub': 'Podtačke, jedna po redu',
-  dash: 'Stavka sa crticom',
-  plain: 'Red bez uvlačenja',
-  table: 'Tabela',
-  signature: 'Potpis',
-  'signature-row': 'Potpisi jedan pored drugog',
-  page: 'Nova strana',
-};
-
 const CHECK_LABELS: Record<CheckKind, string> = {
   before: 'je pre dana',
   after: 'je posle dana',
@@ -62,12 +46,6 @@ const CHECK_LABELS: Record<CheckKind, string> = {
   more: 'je više od',
   workdays: 'je više nego radnih dana od..do',
 };
-
-const optionsOf = <Kind extends string>(labels: Record<Kind, string>) =>
-  (Object.keys(labels) as Kind[]).map((value) => ({ label: labels[value], value }));
-
-const WHEN =
-  'Prazno: uvek. „rok”: kada je na polje odgovoreno. „!rok”: kada nije. „vrsta=Određeno vreme” ili „vrsta!=Određeno vreme”: prema izboru. Znak & spaja uslove koji svi moraju da važe, a | one od kojih je dovoljan jedan.';
 
 export const Documents: CollectionConfig = {
   slug: 'documents',
@@ -246,52 +224,12 @@ export const Documents: CollectionConfig = {
             },
           ],
         },
-        {
+        documentBlocks({
           name: 'engineBody',
-          type: 'array',
           label: 'Sam dokument',
-          admin: {
-            components: { RowLabel: '@/payload/components/row-label#CardRow' },
-            description:
-              'Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad, a deo u duplim uglastim zagradama, na primer [[, PIB: {{pib}}]], štampa se samo ako je na polje u njemu odgovoreno.',
-          },
-          fields: [
-            {
-              name: 'kind',
-              type: 'select',
-              required: true,
-              defaultValue: 'text',
-              options: optionsOf(BLOCK_LABELS),
-            },
-            {
-              name: 'text',
-              label: 'Tekst',
-              type: 'textarea',
-              localized: true,
-              admin: {
-                description:
-                  'Tabela: jedan red teksta je jedan red tabele, a | je granica ćelije. Prvi red su nazivi kolona, uz širinu u milimetrima, i minus za poravnanje desno: „Iznos :-40”. Red koji počinje sa = je zbir. Potpisi jedan pored drugog: po jedan red za svakoga, „POSLODAVAC | Naziv firme | Ime”.',
-                condition: (_data, siblings: Record<string, unknown>) => siblings.kind !== 'page',
-              },
-            },
-            {
-              name: 'role',
-              type: 'text',
-              localized: true,
-              admin: {
-                description: 'Za blok sa potpisom: ko potpisuje, na primer Direktor.',
-                condition: (_data, siblings: Record<string, unknown>) =>
-                  siblings.kind === 'signature',
-              },
-            },
-            {
-              name: 'when',
-              label: 'Štampa se samo ako',
-              type: 'text',
-              admin: { description: WHEN },
-            },
-          ],
-        },
+          description:
+            'Po jedan blok za svaki deo dokumenta, redom. U tekstu sme da stoji {{name}} za bilo koje polje iznad, a deo u duplim uglastim zagradama, na primer [[, PIB: {{pib}}]], štampa se samo ako je na polje u njemu odgovoreno.',
+        }),
         {
           name: 'engineChecks',
           label: 'Upozorenja',

@@ -432,6 +432,8 @@ export function paymentReceivedEmail(options: {
   proformaNumber?: string | null;
   /** What happens about the invoice, in one sentence. */
   invoiceLine: string;
+  /** When it is not open yet: from when, in one sentence. */
+  opens?: string | null;
 }): { subject: string; html: string; text: string } {
   const subject = `Uplata je primljena · ${options.title}`;
   const rows: [string, string][] = [
@@ -452,9 +454,11 @@ export function paymentReceivedEmail(options: {
     'Poštovani,',
     `Vaša uplata u iznosu od ${options.amount} za ${options.subscription ? 'pretplatu' : 'obuku'} „${options.title}” je uspešno primljena.`,
   ];
-  const last = options.subscription
-    ? 'Pretplata je uključena i sve je otvoreno na Vašem nalogu.'
-    : 'Radujemo se što ćemo Vas videti na obuci.';
+  const last = options.opens
+    ? options.opens
+    : options.subscription
+      ? 'Pretplata je uključena i sve je otvoreno na Vašem nalogu.'
+      : 'Radujemo se što ćemo Vas videti na obuci.';
 
   const html = layout(
     subject,
@@ -478,6 +482,84 @@ export function paymentReceivedEmail(options: {
   ].join('\n');
 
   return { subject, html, text };
+}
+
+/**
+ * The contract of a private buyer, with the notice, the form and the
+ * confirmation of what they ticked. The PDF is the paper; the message says
+ * the same three things in case nobody opens it.
+ */
+export function contractEmail(options: {
+  number: string;
+  title: string;
+  /** The sentence the buyer ticked, or nothing. */
+  consent: string | null;
+  opensOn: string | null;
+  lastDay: string;
+  page: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Ugovor uz predračun ${options.number}`;
+  const lines = [
+    'Dobar dan,',
+    `u prilogu je ugovor za „${options.title}”, sa obaveštenjem o pravu na odustanak i obrascem za odustanak. Sačuvajte ga.`,
+    ...(options.consent
+      ? [`Prilikom kupovine ste označili: „${options.consent.replaceAll('\n', ' ')}”`]
+      : options.opensOn
+        ? [`Pristup otvaramo ${options.opensOn}, kada istekne rok za odustanak.`]
+        : []),
+    `Od ugovora možete da odustanete do ${options.lastDay}`,
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines),
+      `<p style="margin:16px 0 0;"><a href="${escapeHtml(options.page)}" style="color:#1f5a48;">Izjava o odustanku</a></p>`,
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines, options.page].join('\n\n') };
+}
+
+/** The statement arrived: said at once, with the statement itself. */
+export function withdrawalReceivedEmail(options: {
+  receipt: string;
+  statement: string;
+  at: string;
+}): { subject: string; html: string; text: string } {
+  const subject = 'Primili smo Vašu izjavu o odustanku';
+  const lines = ['Dobar dan,', ...options.receipt.split(/\n+/), `Primljeno ${options.at}.`];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines),
+      `<p style="margin:16px 0 0;padding:12px 16px;background:#f3f1ee;border-radius:8px;white-space:pre-line;">${escapeHtml(options.statement)}</p>`,
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines, options.statement].join('\n\n') };
+}
+
+/** The money is on its way back. */
+export function moneyReturnedEmail(text: string): { subject: string; html: string; text: string } {
+  const subject = 'Novac je vraćen';
+  const lines = ['Dobar dan,', ...text.split(/\n+/)];
+  return { subject, html: layout(subject, paragraphs(lines)), text: lines.join('\n\n') };
+}
+
+/** The term is over and what was bought is open. */
+export function purchaseOpenEmail(options: { title: string; url: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = `Otvoreno je: ${options.title}`;
+  const lines = ['Dobar dan,', `„${options.title}” je otvoreno na Vašem nalogu.`];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines),
+      `<p style="margin:16px 0 0;"><a href="${escapeHtml(options.url)}" style="color:#1f5a48;">Otvorite nalog</a></p>`,
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines, options.url].join('\n\n') };
 }
 
 /**

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Check, Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
+import { ConsumerRights, type RightsTexts } from '@/components/commerce/consumer-rights';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -27,9 +28,8 @@ import { quote, type Asking, type PriceRow } from '@/lib/prices/model';
  * them. So the first thing on the form is which they are, and the fields
  * follow.
  *
- * And the number at the bottom of the button is the one everybody looks
- * for. It is on the button, because a button that says only "Kupite" is a
- * button somebody presses to find out what it costs.
+ * And the total stands right above the button, whose words come from the
+ * admin: the law wants it to say that ordering is paying.
  *
  * The card option is not drawn while no payment provider is configured,
  * the same rule the Liro demo follows: a button that cannot work is worse
@@ -46,13 +46,14 @@ export function CheckoutForm({
   asking,
   vatRate,
   language,
-  children,
+  rights,
 }: {
   slug: string;
   /** What is being bought. */
   title: string;
   cardAvailable: boolean;
-  defaults: { name: string; pib: string | null };
+  /** The company's name, and the person's own. */
+  defaults: { name: string; person: string; pib: string | null };
   /**
    * Where the pro forma lives, with `{number}` standing in for its number.
    * A string rather than a function, because a function cannot be handed
@@ -66,10 +67,11 @@ export function CheckoutForm({
   vatRate: number;
   /** The tag amounts are written by. */
   language: string;
-  /** What stands under the form: the terms. */
-  children?: React.ReactNode;
+  /** What a private person, or a company, reads before the button. */
+  rights: RightsTexts;
 }) {
   const t = useTranslations('academy');
+  const withdrawal = useTranslations('withdrawal');
   const [state, action, pending] = useActionState(orderTraining, emptyAcademyState);
   const [seats, setSeats] = React.useState(1);
   const [method, setMethod] = React.useState<'transfer' | 'card'>('transfer');
@@ -99,7 +101,9 @@ export function CheckoutForm({
     return (
       <div className="flex flex-col gap-4">
         <Alert tone="success" role="status" title={t(state.message ?? 'orderPlaced')}>
-          <p>{t('orderWaiting')}</p>
+          <p>
+            {state.opensOn ? withdrawal('waitingTerm', { date: state.opensOn }) : t('orderWaiting')}
+          </p>
         </Alert>
         <Button asChild size="hero" className="self-start">
           <Link href={proformaHref.replace('{number}', state.number)}>{t('openProforma')}</Link>
@@ -406,7 +410,7 @@ export function CheckoutForm({
                       {...props}
                       name="buyerName"
                       autoComplete="name"
-                      defaultValue={defaults.name}
+                      defaultValue={defaults.person}
                     />
                   )}
                 </Field>
@@ -434,19 +438,20 @@ export function CheckoutForm({
 
           {/* The total is repeated here, above the button, because on a phone
           the summary is at the top of a long form and out of sight by now. */}
+          <ConsumerRights buyer={buyer} texts={rights} />
+
           <div>
-            <p className="mb-3 flex items-baseline justify-between gap-4 lg:hidden">
+            <p className="mb-3 flex items-baseline justify-between gap-4 lg:max-w-xs">
               <span className="text-ink-body">{t('totalToPay')}</span>
               <span className="text-lg font-semibold tabular-nums whitespace-nowrap">
                 {write(total)}
               </span>
             </p>
             <Button type="submit" size="hero" disabled={pending} block className="lg:w-auto">
-              {t('placeOrder', { amount: write(total) })}
+              {rights.button || t('placeOrder')}
             </Button>
           </div>
         </form>
-        {children}
       </div>
     </div>
   );

@@ -91,6 +91,32 @@ export const CertificateFiles: CollectionConfig = {
  * the period in the Akademija settings has passed. The decision about the
  * attempt is kept; the pictures are not.
  */
+/**
+ * Who opened a recording, and when. A row for each opening, written by the
+ * route that plays it, and never changed: it outlives the recording.
+ */
+export const RecordingViews: CollectionConfig = {
+  slug: 'recordingViews',
+  labels: { singular: 'Otvaranje snimka', plural: 'Otvaranja snimaka' },
+  admin: {
+    group: 'Akademija',
+    defaultColumns: ['createdAt', 'by', 'attempt', 'stream'],
+    description: 'Ko je i kada otvorio snimak ispita. Upisuje se samo i ne menja se.',
+  },
+  access: { read: adminOnly, create: noOne, update: noOne, delete: noOne },
+  fields: [
+    { name: 'by', label: 'Ko', type: 'relationship', relationTo: 'users', index: true },
+    {
+      name: 'attempt',
+      label: 'Pokušaj',
+      type: 'relationship',
+      relationTo: 'testAttempts',
+      index: true,
+    },
+    { name: 'stream', label: 'Šta', type: 'text' },
+  ],
+};
+
 export const ProctorRecordings: CollectionConfig = {
   slug: 'proctorRecordings',
   labels: { singular: 'Snimak nadzora', plural: 'Snimci nadzora' },
@@ -98,7 +124,8 @@ export const ProctorRecordings: CollectionConfig = {
     group: 'Akademija',
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'attempt', 'stream', 'deleteAfter'],
-    description: 'Kamera i ekran nadziranog testa. Briše ih posao koji pazi na rok čuvanja.',
+    description:
+      'Kamera i ekran nadziranog testa. Brišu se čim se o ispitu odluči, a najkasnije kada istekne rok čuvanja.',
   },
   access: { read: adminOnly, create: noOne, update: noOne, delete: adminOnly },
   upload: {

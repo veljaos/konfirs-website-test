@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { adminOnly, ownedByUser } from '../access';
 import { courseOrderPaid } from '../hooks/course-order-paid';
+import { dayOnlyField } from '../fields/day';
 import { subscriptionPaid } from '../hooks/subscription-paid';
 
 /**
@@ -293,6 +294,121 @@ export const Orders: CollectionConfig = {
             components: { Field: '@/payload/components/order-actions#OrderActions' },
           },
         },
+      ],
+    },
+    {
+      // Written when the order is placed and never changed by a setting
+      // afterwards: it is the proof of what this buyer was told and agreed to.
+      name: 'right',
+      type: 'group',
+      label: 'Pravo na odustanak',
+      admin: {
+        description:
+          'Samo za fizičko lice. Šta je kupac pročitao i označio, od reči do reči i sa vremenom.',
+        condition: (data) => (data?.right as { applies?: boolean } | undefined)?.applies === true,
+      },
+      fields: [
+        {
+          name: 'applies',
+          label: 'Kupac ima pravo na odustanak',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { readOnly: true },
+        },
+        {
+          name: 'consent',
+          label: 'Tražio je da počne odmah',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { readOnly: true },
+        },
+        {
+          name: 'consentText',
+          label: 'Rečenica koju je označio',
+          type: 'textarea',
+          admin: { readOnly: true },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'consentAt',
+              label: 'Označena',
+              type: 'date',
+              admin: {
+                readOnly: true,
+                width: '33%',
+                date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy. HH:mm:ss' },
+              },
+            },
+            {
+              name: 'toldAt',
+              label: 'Obaveštenje pročitano',
+              type: 'date',
+              admin: {
+                readOnly: true,
+                width: '33%',
+                date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy. HH:mm:ss' },
+              },
+            },
+            {
+              name: 'contractSentAt',
+              label: 'Ugovor predat pošti',
+              type: 'date',
+              admin: {
+                readOnly: true,
+                width: '34%',
+                date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy. HH:mm:ss' },
+              },
+            },
+          ],
+        },
+        {
+          name: 'noticeText',
+          label: 'Obaveštenje, kako ga je video',
+          type: 'textarea',
+          admin: { readOnly: true },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'days',
+              label: 'Rok, u danima',
+              type: 'number',
+              admin: { readOnly: true, width: '33%' },
+            },
+            {
+              name: 'months',
+              label: 'Produženje, u mesecima',
+              type: 'number',
+              admin: { readOnly: true, width: '33%' },
+            },
+            dayOnlyField({
+              name: 'opensOn',
+              label: 'Pristup se otvara',
+              admin: { readOnly: true, width: '34%' },
+            }),
+          ],
+        },
+        {
+          name: 'contractProblem',
+          label: 'Zašto ugovor nije otišao',
+          type: 'text',
+          admin: {
+            readOnly: true,
+            description:
+              'Prazno je kada je otišao. Sajt pokušava ponovo sam, na svakih pet minuta.',
+          },
+        },
+        {
+          name: 'contractFile',
+          label: 'Ugovor',
+          type: 'relationship',
+          relationTo: 'certificateFiles',
+          admin: { readOnly: true },
+        },
+        { name: 'parts', label: 'Delovi kupovine', type: 'json', admin: { hidden: true } },
       ],
     },
     {

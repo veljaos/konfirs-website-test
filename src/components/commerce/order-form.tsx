@@ -2,6 +2,8 @@
 
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ConsumerRights, type RightsTexts } from '@/components/commerce/consumer-rights';
+import { useBuyer } from '@/components/prices/buyer-switch';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -32,16 +34,20 @@ export function OrderForm({
   priceLabels,
   defaults,
   proformaHref,
+  rights,
 }: {
   plans: PlanChoice[];
   /** The one the reader came for, by slug. */
   chosen: string | null;
   priceLabels: PriceLabels;
-  defaults: { name: string; pib: string };
+  defaults: { name: string; person: string; pib: string };
   /** Where a finished order is read, with `{number}` to replace. */
   proformaHref: string;
+  rights: RightsTexts;
 }) {
+  const buyer = useBuyer();
   const t = useTranslations('subscription');
+  const withdrawal = useTranslations('withdrawal');
   const [state, submit, pending] = useActionState<OrderState, FormData>(orderPlan, emptyOrderState);
 
   const error = (field: string): string | undefined => {
@@ -55,6 +61,7 @@ export function OrderForm({
         <Alert tone="success">
           {t(state.message === 'orderAlreadyOpen' ? 'alreadyOpen' : 'placed')}
         </Alert>
+        {state.opensOn ? <p>{withdrawal('waitingTerm', { date: state.opensOn })}</p> : null}
         <p>
           <a
             href={proformaHref.replace('{number}', state.number)}
@@ -69,6 +76,7 @@ export function OrderForm({
 
   return (
     <form action={submit} className="flex flex-col gap-6" noValidate>
+      <input type="hidden" name="buyerKind" value={buyer} />
       {state.status === 'error' && state.message ? (
         <Alert tone="danger" role="alert">
           {t(`errors.${state.message}`)}
@@ -101,13 +109,21 @@ export function OrderForm({
         ))}
       </fieldset>
 
-      <Field id="buyer-name" label={t('buyerName')} required error={error('buyerName')}>
+      <Field
+        id="buyer-name"
+        label={t(buyer === 'company' ? 'buyerName' : 'buyerFullName')}
+        required
+        error={error('buyerName')}
+      >
         {(props) => (
           <Input
             {...props}
             name="buyerName"
-            defaultValue={defaults.name}
-            autoComplete="organization"
+            // A different person, so a different field: not the company's
+            // name left standing where a person's goes.
+            key={buyer}
+            defaultValue={buyer === 'company' ? defaults.name : defaults.person}
+            autoComplete={buyer === 'company' ? 'organization' : 'name'}
           />
         )}
       </Field>
@@ -121,31 +137,29 @@ export function OrderForm({
         </Field>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field
-          id="buyer-pib"
-          label={t('buyerPib')}
-          hint={t('buyerPibHint')}
-          optionalLabel={t('optional')}
-          error={error('buyerPib')}
-        >
-          {(props) => (
-            <Input {...props} name="buyerPib" defaultValue={defaults.pib} inputMode="numeric" />
-          )}
-        </Field>
-        <Field
-          id="buyer-mb"
-          label={t('buyerMb')}
-          optionalLabel={t('optional')}
-          error={error('buyerMb')}
-        >
-          {(props) => <Input {...props} name="buyerMb" inputMode="numeric" />}
-        </Field>
-      </div>
+      {buyer === 'company' ? (
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field id="buyer-pib" label={t('buyerPib')} required error={error('buyerPib')}>
+            {(props) => (
+              <Input {...props} name="buyerPib" defaultValue={defaults.pib} inputMode="numeric" />
+            )}
+          </Field>
+          <Field
+            id="buyer-mb"
+            label={t('buyerMb')}
+            optionalLabel={t('optional')}
+            error={error('buyerMb')}
+          >
+            {(props) => <Input {...props} name="buyerMb" inputMode="numeric" />}
+          </Field>
+        </div>
+      ) : null}
+
+      <ConsumerRights buyer={buyer} texts={rights} />
 
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? t('placing') : t('place')}
+          {pending ? t('placing') : rights.button || t('place')}
         </Button>
       </div>
     </form>

@@ -4,7 +4,12 @@ import type { Viewer } from '@/lib/auth/viewer';
 import { payloadClient } from '@/lib/payload/client';
 import { vatOn, type Quote } from '@/lib/prices/model';
 import { requestContext } from '@/lib/request-context';
+import { academySettings } from '@/lib/academy/settings';
+import { formatDay } from '@/lib/i18n/format';
 import { billingDetails } from './billing';
+import { sendContract } from './withdrawal/contract';
+import { fillText, partsOfPurchase, rightFor, rightOf, wordsFor } from './withdrawal/purchase';
+import { withdrawalSettings } from './withdrawal/settings';
 
 /**
  * Placing an order: the one place it happens, whatever is bought.
@@ -32,6 +37,8 @@ export interface Placed {
   amount: number;
   /** An order for the same thing was already waiting to be paid. */
   already: boolean;
+  /** The day it opens, when a private buyer did not ask to start at once. */
+  opensOn?: string | null;
 }
 
 const FIELD = { subscription: 'plan', course: 'course', bundle: 'bundle' } as const;
@@ -43,6 +50,8 @@ export async function placeOrder(options: {
   quote: Quote & { total: number };
   buyer: Buyer;
   card?: boolean;
+  /** The box about starting before the term is over, ticked by the buyer. */
+  consent?: boolean;
 }): Promise<Placed> {
   const { viewer, what, quote } = options;
   const payload = await payloadClient();
@@ -82,6 +91,21 @@ export async function placeOrder(options: {
     Date.now() + (billing.validDays ?? 15) * 24 * 60 * 60 * 1000,
   ).toISOString();
 
+  // A buyer without a PIB is a private person, and only a private person may
+  // change their mind. What they read and ticked is written down here, in
+  // the words the page had, because the settings may read differently later.
+  const settings = await withdrawalSettings(locale);
+  const right = rightFor({
+    privatePerson: !options.buyer.pib,
+    parts: await partsOfPurchase(payload, what),
+    consent: options.consent === true,
+    settings,
+    notice: fillText(
+      settings.notice,
+      wordsFor({ billing, sellerEmail: (await academySettings()).senderEmail, settings }),
+    ),
+  });
+
   const order = (await payload.create({
     collection: 'orders',
     data: {
@@ -105,6 +129,7 @@ export async function placeOrder(options: {
         trialPrice: quote.trial,
       },
       buyer: options.buyer,
+      right,
     } as never,
     overrideAccess: true,
   })) as unknown as { id: number | string };
@@ -141,5 +166,16 @@ export async function placeOrder(options: {
       `Pro forma for order ${String(order.id)} was not drawn. Check Billing in the admin and the Liro Folio engine.`,
     );
   }
-  return { number, orderId: order.id, amount, already: false };
+  // The contract carries the number, so it goes after the pro forma. If it
+  // does not go now it is tried again every few minutes, and nothing opens
+  // before it has.
+  if (right.applies) await sendContract(payload, order.id);
+  const opensOn = rightOf({ right }).opensOn;
+  return {
+    number,
+    orderId: order.id,
+    amount,
+    already: false,
+    opensOn: opensOn ? formatDay(opensOn, locale) : null,
+  };
 }

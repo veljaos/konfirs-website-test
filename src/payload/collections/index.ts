@@ -15,7 +15,7 @@ import { Passkeys, WebauthnChallenges } from './passkeys';
 import { SettingsChanges } from './settings-changes';
 import { Connections } from './connections';
 import { CourseSeats, Enrolments, LessonProgress, LiveSessions } from './academy/enrolments';
-import { AcademyFiles, CertificateFiles, ProctorRecordings } from './academy/files';
+import { AcademyFiles, CertificateFiles, ProctorRecordings, RecordingViews } from './academy/files';
 import { LessonVideos } from './academy/videos';
 import { TestAttempts, Tests } from './academy/tests';
 import { Documents } from './documents';
@@ -50,6 +50,7 @@ import { Testimonials } from './testimonials';
 import { AuthAttempts } from './auth-attempts';
 import { UserEvents } from './user-events';
 import { Users } from './users';
+import { Withdrawals } from './withdrawals';
 
 const all: CollectionConfig[] = [
   // What is sold, and for how much
@@ -106,6 +107,7 @@ const all: CollectionConfig[] = [
   AcademyFiles,
   CertificateFiles,
   ProctorRecordings,
+  RecordingViews,
   // People and commerce
   Users,
   Authors,
@@ -115,6 +117,7 @@ const all: CollectionConfig[] = [
   Subscriptions,
   PlanSeats,
   Orders,
+  Withdrawals,
   Newsletters,
   UserEvents,
   AuthAttempts,

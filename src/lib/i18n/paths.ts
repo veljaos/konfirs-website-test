@@ -40,6 +40,17 @@ export function legalUrl(path: string, site: SiteKey): string {
   return site === 'www' ? localePath(path, DEFAULT_LOCALE) : absoluteUrl(path, 'www');
 }
 
+/**
+ * Withdrawing from a purchase is one page, on the Akademija, linked from the
+ * checkout and the account on every host.
+ */
+export function withdrawalUrl(site: SiteKey, locale: Locale, order?: string): string {
+  const path = '/odustanak';
+  const base =
+    site === 'akademija' ? localePath(path, locale) : absoluteUrl(path, 'akademija', locale);
+  return order ? `${base}?predracun=${encodeURIComponent(order)}#izjava` : base;
+}
+
 /** The path of the privacy policy, which is what the forms ask for. */
 export function privacyUrl(site: SiteKey): string {
   return legalUrl('/pravno/obrada-podataka-o-licnosti', site);

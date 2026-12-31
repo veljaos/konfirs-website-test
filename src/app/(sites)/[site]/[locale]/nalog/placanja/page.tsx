@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
+import { RightLine, type RawWithdrawal } from '@/components/commerce/right-line';
 import { PageHeading } from '@/components/content/page-heading';
 import { Badge } from '@/components/ui/badge';
 import { currentViewer } from '@/lib/auth/viewer';
@@ -38,7 +39,7 @@ export default async function PaymentsPage({
   const account = await getTranslations('account');
   const payload = await payloadClient();
 
-  const [orders, invoices] = await Promise.all([
+  const [orders, invoices, withdrawals] = await Promise.all([
     payload.find({
       collection: 'orders',
       where: { user: { equals: viewer.id } },
@@ -56,13 +57,23 @@ export default async function PaymentsPage({
       depth: 0,
       overrideAccess: true,
     }),
+    payload.find({
+      collection: 'withdrawals',
+      where: { user: { equals: viewer.id } },
+      limit: 100,
+      depth: 0,
+      overrideAccess: true,
+    }),
   ]);
 
   const rows = (orders.docs as unknown as RawOrder[]).map((order) => {
     const mine = (invoices.docs as unknown as RawInvoice[]).filter(
       (one) => refOf(one.order) === String(order.id),
     );
-    return { order, invoices: mine };
+    const withdrawn = (withdrawals.docs as unknown as RawWithdrawal[]).find(
+      (one) => refOf(one.order) === String(order.id),
+    );
+    return { order, invoices: mine, withdrawn };
   });
 
   const waiting = rows.filter((row) => row.order.status === 'issued');
@@ -110,6 +121,7 @@ export default async function PaymentsPage({
             ))}
           </p>
         ) : null}
+        <RightLine order={order} withdrawn={entry.withdrawn} locale={locale} />
       </li>
     );
   };

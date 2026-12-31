@@ -8,6 +8,7 @@ import { deleteExpiredRecordings } from '@/lib/academy/proctor/retention';
 import { encodeWaiting } from '@/lib/academy/video/encode';
 import { deleteOldInquiries } from '@/lib/leads/retention';
 import { tidyWaitlist } from '@/lib/programs-waitlist';
+import { openPurchases } from '@/lib/commerce/withdrawal/open';
 import { indexNowKey, sendIndexNow } from '@/lib/seo/index-now';
 import { shouldRun } from './should-run';
 import { describeOutcome, refreshExchangeRates } from '@/lib/nbs/refresh';
@@ -306,6 +307,24 @@ const indexNow: TaskConfig<'index-now'> = {
   },
 };
 
+/**
+ * A private buyer's contract that has not gone, and whatever was waiting
+ * for it or for the end of the term.
+ */
+const purchases: TaskConfig<'purchases'> = {
+  slug: 'purchases',
+  label: 'Send the contracts and open what private buyers bought',
+  inputSchema: [],
+  outputSchema: [
+    { name: 'sent', type: 'number' },
+    { name: 'opened', type: 'number' },
+    { name: 'failed', type: 'number' },
+  ],
+  retries: { attempts: 0 },
+  schedule: [{ cron: '* */5 * * * *', queue: 'purchases' }],
+  handler: async ({ req }) => ({ output: await openPurchases(req.payload) }),
+};
+
 export { shouldRun };
 
 export const jobs: JobsConfig = {
@@ -319,6 +338,7 @@ export const jobs: JobsConfig = {
     searchRetention,
     inquiryRetention,
     programWaitlist,
+    purchases,
     videoEncode,
     indexNow,
   ],

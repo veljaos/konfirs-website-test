@@ -390,7 +390,6 @@ export const FIELD_LABELS: Record<string, string> = {
   recoveryCodes: 'Kodovi za oporavak',
   reducedRate: 'Posebna stopa PDV-a',
   refundAction: 'Povraćaj novca',
-  refundTerms: 'Uslovi za povraćaj',
   refundedAmount: 'Vraćeni iznos',
   refundedAt: 'Novac vraćen',
   registrationThreshold: 'Prag za ulazak u PDV',

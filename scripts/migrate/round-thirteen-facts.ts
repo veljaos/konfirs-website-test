@@ -8,6 +8,7 @@ import { SEVERANCE_VIEWS } from '../seed/severance-views';
 import { seedGuidedForms } from '../seed/guided-forms';
 import { seedPage } from '../seed/pages';
 import { COOPERATION_PAGE, HANDOVER_FORM } from '../seed/pages/partners';
+import { seedWithdrawal } from '../seed/withdrawal';
 import { fillPeople } from '../seed/people';
 
 type Row = Record<string, unknown>;
@@ -27,6 +28,53 @@ export async function roundThirteenFacts(payload: Payload): Promise<void> {
   await openSource(payload);
   await severance(payload);
   await partners(payload);
+  await withdrawal(payload);
+}
+
+/**
+ * The right to withdraw: the texts, how long a recording of an exam stays,
+ * and the link in the Akademija's footer.
+ */
+async function withdrawal(payload: Payload): Promise<void> {
+  await seedWithdrawal(payload);
+
+  const academy = (await payload.findGlobal({
+    slug: 'academy',
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as Row;
+  const days = Number(academy.retentionDays ?? 0);
+  if (!days || days > 45) {
+    await payload.updateGlobal({
+      slug: 'academy',
+      data: { retentionDays: 45 },
+      overrideAccess: true,
+    });
+  }
+
+  for (const locale of ['sr', 'en'] as const) {
+    const chrome = (await payload.findGlobal({
+      slug: 'siteSettings',
+      locale,
+      fallbackLocale: false,
+      depth: 0,
+      overrideAccess: true,
+    })) as unknown as { sites?: Row[] };
+    const site = chrome.sites?.find((one) => one.site === 'akademija');
+    const column = (site?.footerColumns as { links?: Row[] | null }[] | null | undefined)?.[0];
+    if (!column?.links || column.links.length > 11) continue;
+    const there = column.links.find((link) => link.href === '/odustanak');
+    const label = locale === 'sr' ? 'Odustanak od kupovine' : 'Withdrawing from a purchase';
+    if (there?.label) continue;
+    if (there) there.label = label;
+    else column.links.push({ label, href: '/odustanak' });
+    await payload.updateGlobal({
+      slug: 'siteSettings',
+      locale,
+      data: { sites: chrome.sites } as never,
+      overrideAccess: true,
+    });
+  }
 }
 
 async function pageBlocks(payload: Payload, slug: string, locale: 'sr' | 'en') {

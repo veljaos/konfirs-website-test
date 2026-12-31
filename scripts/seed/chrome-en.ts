@@ -193,6 +193,7 @@ export const ENGLISH_CHROME: SiteChrome[] = [
           { label: 'Questions and answers', href: '/#pitanja' },
           { label: 'My trainings', href: '/nalog/obuke' },
           { label: 'Tell me when it starts', href: '/#prijava' },
+          { label: 'Withdrawing from a purchase', href: '/odustanak' },
         ],
       },
       {

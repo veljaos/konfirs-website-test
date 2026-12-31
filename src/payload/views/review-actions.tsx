@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 import { Button } from '@payloadcms/ui';
-import { decideAttempt } from '@/lib/academy/proctor/review';
+import { decideAttempt, type ReviewDecision } from '@/lib/academy/proctor/review';
+
+const DONE: Record<ReviewDecision, string> = {
+  accepted: 'Nema zloupotrebe. Rezultat ostaje, a snimak je obrisan.',
+  annulled: 'Poništeno. Rezultat se ne računa, a snimak je obrisan.',
+  suspicion: 'Označeno kao sumnjivo. Snimak ostaje dok ne odlučite.',
+};
 
 /**
  * Accept or annul, with a reason.
@@ -11,12 +17,12 @@ import { decideAttempt } from '@/lib/academy/proctor/review';
  * the default and neither is pre-selected: this is a decision, and the page
  * should not nudge it either way.
  */
-export function ReviewActions({ attemptId }: { attemptId: number }) {
+export function ReviewActions({ attemptId, suspected }: { attemptId: number; suspected: boolean }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<string | null>(null);
 
-  const decide = async (decision: 'accepted' | 'annulled') => {
+  const decide = async (decision: ReviewDecision) => {
     setBusy(true);
     try {
       const data = new FormData();
@@ -24,13 +30,7 @@ export function ReviewActions({ attemptId }: { attemptId: number }) {
       data.set('decision', decision);
       if (reason.trim()) data.set('reason', reason.trim());
       const result = await decideAttempt(data);
-      setOutcome(
-        result.ok
-          ? result.decision === 'accepted'
-            ? 'Prihvaćeno. Rezultat polaznika ostaje.'
-            : 'Poništeno. Polaznik je obavešten, a rezultat se ne računa.'
-          : result.reason,
-      );
+      setOutcome(result.ok ? DONE[result.decision] : result.reason);
     } finally {
       setBusy(false);
     }
@@ -58,18 +58,35 @@ export function ReviewActions({ attemptId }: { attemptId: number }) {
           size="medium"
           type="button"
         >
-          Prihvatite pokušaj
+          Nema zloupotrebe
         </Button>
-        <Button
-          buttonStyle="secondary"
-          disabled={busy}
-          onClick={() => void decide('annulled')}
-          size="medium"
-          type="button"
-        >
-          Poništite pokušaj
-        </Button>
+        {suspected ? (
+          <Button
+            buttonStyle="secondary"
+            disabled={busy}
+            onClick={() => void decide('annulled')}
+            size="medium"
+            type="button"
+          >
+            Poništite pokušaj
+          </Button>
+        ) : (
+          <Button
+            buttonStyle="secondary"
+            disabled={busy}
+            onClick={() => void decide('suspicion')}
+            size="medium"
+            type="button"
+          >
+            Postoji sumnja
+          </Button>
+        )}
       </div>
+      <p style={{ opacity: 0.7, margin: 0 }}>
+        {suspected
+          ? 'Čim odlučite, snimak se briše. Rezultat, razlog i spisak zabeleženog ostaju.'
+          : '„Nema zloupotrebe” odmah briše snimak. „Postoji sumnja” ga čuva do odluke, a polazniku piše da je ispit na pregledu.'}
+      </p>
     </div>
   );
 }

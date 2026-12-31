@@ -1,4 +1,5 @@
-import type { CollectionAfterChangeHook } from 'payload';
+import type { BasePayload, CollectionAfterChangeHook, PayloadRequest } from 'payload';
+import { gateOfOrder } from '@/lib/commerce/withdrawal/purchase';
 import { addDays, calendarDay, dayStart, today, type Day } from '@/lib/time/day';
 
 type Row = Record<string, unknown>;
@@ -29,48 +30,59 @@ export const subscriptionPaid: CollectionAfterChangeHook = async ({ doc, previou
   if ((order.kind ?? 'subscription') !== 'subscription' || order.status !== 'paid') return doc;
   if ((previousDoc as Row | undefined)?.status === 'paid') return doc;
   try {
-    const how = { depth: 0, overrideAccess: true, req } as const;
-    const { docs } = await req.payload.find({
-      collection: 'subscriptions',
-      where: { and: [{ order: { equals: order.id } }, { status: { equals: 'pending' } }] },
-      limit: 1,
-      ...how,
-    });
-    const mine = docs[0] as unknown as Row | undefined;
-    if (!mine) return doc;
-    const running = await req.payload.find({
-      collection: 'subscriptions',
-      where: {
-        and: [
-          { user: { equals: mine.user } },
-          { plan: { equals: mine.plan } },
-          { status: { equals: 'active' } },
-          { validUntil: { greater_than_equal: dayStart(today()).toISOString() } },
-        ],
-      },
-      sort: '-validUntil',
-      limit: 1,
-      ...how,
-    });
-    const until = (running.docs[0] as { validUntil?: string } | undefined)?.validUntil;
-    const from = mine.validFrom
-      ? calendarDay(mine.validFrom as string)
-      : until
-        ? addDays(calendarDay(until), 1)
-        : today();
-    const end = lastDay(from, (order.line as Row | undefined)?.period);
-    await req.payload.update({
-      collection: 'subscriptions',
-      id: mine.id as number,
-      data: {
-        status: 'active',
-        validFrom: dayStart(from).toISOString(),
-        ...(mine.validUntil || !end ? {} : { validUntil: dayStart(end).toISOString() }),
-      },
-      ...how,
-    });
+    await openSubscription(req.payload, order, req);
   } catch (error) {
     req.payload.logger.error({ err: error, msg: 'The subscription was not switched on' });
   }
   return doc;
 };
+
+/** Switch on what a paid order bought, unless a private buyer has to wait. */
+export async function openSubscription(
+  payload: BasePayload,
+  order: Row,
+  req?: PayloadRequest,
+): Promise<boolean> {
+  if (order.status !== 'paid' || gateOfOrder(order).state !== 'open') return false;
+  const how = { depth: 0, overrideAccess: true, req } as const;
+  const { docs } = await payload.find({
+    collection: 'subscriptions',
+    where: { and: [{ order: { equals: order.id } }, { status: { equals: 'pending' } }] },
+    limit: 1,
+    ...how,
+  });
+  const mine = docs[0] as unknown as Row | undefined;
+  if (!mine) return false;
+  const running = await payload.find({
+    collection: 'subscriptions',
+    where: {
+      and: [
+        { user: { equals: mine.user } },
+        { plan: { equals: mine.plan } },
+        { status: { equals: 'active' } },
+        { validUntil: { greater_than_equal: dayStart(today()).toISOString() } },
+      ],
+    },
+    sort: '-validUntil',
+    limit: 1,
+    ...how,
+  });
+  const until = (running.docs[0] as { validUntil?: string } | undefined)?.validUntil;
+  const from = mine.validFrom
+    ? calendarDay(mine.validFrom as string)
+    : until
+      ? addDays(calendarDay(until), 1)
+      : today();
+  const end = lastDay(from, (order.line as Row | undefined)?.period);
+  await payload.update({
+    collection: 'subscriptions',
+    id: mine.id as number,
+    data: {
+      status: 'active',
+      validFrom: dayStart(from).toISOString(),
+      ...(mine.validUntil || !end ? {} : { validUntil: dayStart(end).toISOString() }),
+    },
+    ...how,
+  });
+  return true;
+}

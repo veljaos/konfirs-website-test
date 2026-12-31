@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { anyone, editorOrAdmin } from '../../access';
+import { adminFieldOnly, anyone, editorOrAdmin } from '../../access';
 import { slugField } from '../../fields/common';
 
 /**
@@ -22,6 +22,18 @@ export const Instructors: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', required: true },
     slugField('name'),
+    {
+      name: 'user',
+      label: 'Nalog',
+      type: 'relationship',
+      relationTo: 'users',
+      unique: true,
+      admin: {
+        description:
+          'Nalog sa kojim se predavač prijavljuje. Sa njim, i sa ulogom urednika, vidi snimke ispita sa svojih obuka i pitanja svojih polaznika. Tuđe ne vidi.',
+      },
+      access: { read: adminFieldOnly, update: adminFieldOnly, create: adminFieldOnly },
+    },
     {
       name: 'title',
       label: 'Zvanje',

@@ -22,13 +22,15 @@ import {
   shownQuestions,
   testOf,
 } from '@/lib/academy/exam/attempt';
-import { formatDate } from '@/lib/i18n/format';
+import { formatDate, formatDay } from '@/lib/i18n/format';
+import { holidayList } from '@/lib/payload/queries';
+import { addWorkingDays } from '@/lib/time/working-days';
 import { isLocale } from '@/lib/i18n/locales';
 import { localePath } from '@/lib/i18n/paths';
 import { relationId } from '@/lib/payload/ids';
 import { requireRoute } from '@/lib/routes';
 import { isSiteKey, siteOrigin } from '@/lib/site';
-import { currentInstant } from '@/lib/time/day';
+import { calendarDay, currentInstant } from '@/lib/time/day';
 
 export const dynamic = 'force-dynamic';
 
@@ -162,6 +164,22 @@ export default async function ExamPage({
     graded.status !== 'review' &&
     graded.status !== 'annulled' &&
     String(course.documentKind ?? 'none') === 'sertifikat';
+  const signBy = graded?.submittedAt
+    ? formatDay(
+        addWorkingDays(
+          calendarDay(String(graded.submittedAt)),
+          settings?.signingDays ?? 3,
+          (await holidayList(locale)).days,
+        ),
+        locale,
+      )
+    : '';
+  const signing = settings?.signingNote
+    ? settings.signingNote
+        .replaceAll('{{datum}}', signBy)
+        .replaceAll('{{radnih_dana}}', String(settings.signingDays))
+    : t('examSigningDefault', { date: signBy });
+
   const document = passedForDocument
     ? await certificateFor({ userId: viewer.id, courseId: course.id })
     : null;
@@ -216,7 +234,7 @@ export default async function ExamPage({
           <p className="text-ink-body mt-2">
             {t('examPassedBody', { score: Number(graded?.score ?? 0) })}
           </p>
-          <p className="text-ink-body mt-2">{settings?.signingNote ?? t('examSigningDefault')}</p>
+          <p className="text-ink-body mt-2">{signing}</p>
 
           {document?.status === 'issued' && document.number ? (
             <div className="mt-4 flex flex-wrap gap-2">
