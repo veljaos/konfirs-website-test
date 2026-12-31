@@ -1,0 +1,461 @@
+{
+  "note": "Written on 24.12.2026. by somebody who has not seen the site, ten on money laundering by us. Read already, so a working set and not a control set. Never copied into pages, keywords or synonyms. \"gaps\" are topics without a text; \"offTopic\" has nothing to do with the firm.",
+  "site": "www",
+  "locale": "sr",
+  "questions": [
+    {
+      "ask": "gradjevinska situacija pdv",
+      "expect": ["www:/knjigovodstvo-za/gradjevinarstvo"]
+    },
+    {
+      "ask": "investitor mi duguje za dve situacije jel mogu da vidim kod vas sve neplacene",
+      "expect": [
+        "liro:/moduli",
+        "liro:/pocetna",
+        "insights:/pocetna",
+        "insights:/recnik/potrazivanja"
+      ]
+    },
+    {
+      "ask": "kolko uzimate za vodjenje knjiga za mali web shop tek pocinjem",
+      "expect": [
+        "www:/knjigovodstvo-za/trgovina-na-internetu",
+        "www:/racunovodstvo",
+        "www:/upitnik"
+      ]
+    },
+    {
+      "ask": "stomatoloska ordinacija pausal ili knjige",
+      "expect": [
+        "www:/blog/pausal-ili-knjige-sta-se-isplati",
+        "www:/pausal-ili-doo",
+        "www:/za-preduzetnike"
+      ]
+    },
+    {
+      "ask": "knjigovodja koji se razume u ordinacije i lekare",
+      "expect": ["www:/racunovodstvo", "www:/za-preduzetnike", "www:/upitnik"]
+    },
+    {
+      "ask": "knjigovodstvo za transportnu firmu sa tri slepera",
+      "expect": ["www:/racunovodstvo", "www:/upitnik", "www:/prelazak"]
+    },
+    {
+      "ask": "knjigovodja mi nikad ne javlja na vreme za akontaciju poreza na dobit pa placam kamate",
+      "expect": ["www:/prelazak", "www:/racunovodstvo"]
+    },
+    {
+      "ask": "kako se pise nalog za prenos u vasem programu za placanje",
+      "expect": ["liro:/moduli", "liro:/pocetna"]
+    },
+    {
+      "ask": "kako da izracunam sinu neto u bruto platu",
+      "expect": ["www:/kalkulatori/neto-bruto"]
+    },
+    {
+      "ask": "promena imena salona u apru taksa",
+      "expect": ["www:/cenovnik", "www:/administracija"]
+    },
+    {
+      "ask": "Koliko košta vođenje knjiga za pekaru sa proizvodnjom i dva prodajna mesta?",
+      "expect": ["www:/racunovodstvo", "www:/upitnik", "www:/knjigovodstvo-za/ugostiteljstvo"]
+    },
+    {
+      "ask": "ugovor o radu na odredjeno za prodavacicu obrazac",
+      "expect": ["www:/dokumenti/ugovor-o-radu"]
+    },
+    {
+      "ask": "moj knjigovodja nece da mi radi popis pica kaze to nije njegov poso jel vi radite",
+      "expect": [
+        "www:/dokumenti/odluka-o-popisu",
+        "www:/knjigovodstvo-za/ugostiteljstvo",
+        "www:/prelazak"
+      ]
+    },
+    {
+      "ask": "jel mi treba fiskalna kasa kad idem kod ljudi u stan da ugradim klimu",
+      "expect": ["insights:/recnik/fiskalizacija"]
+    },
+    {
+      "ask": "kolko me kosta mesecno sve ukupno da otvorim servis za klime i vas knjigovodja",
+      "expect": ["www:/kalkulatori/troskovi-prve-godine", "www:/za-preduzetnike"]
+    },
+    {
+      "ask": "ako sam zaposlen u drzavnoj firmi jel smem popodne da imam svoju radnju za klime",
+      "expect": ["www:/kalkulatori/isplati-li-se"]
+    },
+    {
+      "ask": "majstor pausalac ili knjigas sta je prostije za papire",
+      "expect": [
+        "www:/blog/pausal-ili-knjige-sta-se-isplati",
+        "www:/pausal-ili-doo",
+        "www:/za-preduzetnike"
+      ]
+    },
+    {
+      "ask": "naš sadašnji knjigovođa kasni sa pdv prijavom i ne zna proizvodnju kako ide prelazak kod vas za veću firmu",
+      "expect": ["www:/prelazak", "www:/racunovodstvo"]
+    },
+    {
+      "ask": "obuka za nase devojke u administraciji za sef i kadrove",
+      "expect": ["akademija:/kursevi", "akademija:/pocetna"]
+    },
+    {
+      "ask": "mesecni sastanak sa direktorom analiza bilansa",
+      "expect": ["insights:/pocetna", "intelligence:/finansijski-direktor"]
+    },
+    {
+      "ask": "m obrazac prijava radnika na croso nece da mi prodje licna karta",
+      "expect": ["www:/administracija"]
+    },
+    {
+      "ask": "potpisao sam blanko sporazumni otkaz kad sam se zaposlio i sad nema naknade sa biroa",
+      "expect": ["www:/dokumenti/sporazum-o-prestanku-radnog-odnosa"]
+    },
+    {
+      "ask": "transferne cene izvestaj u skracenom obliku cena",
+      "expect": ["www:/transferne-cene"]
+    },
+    {
+      "ask": "popust ako prebacim obe firme kod vas na knjigovodstvo",
+      "expect": ["www:/racunovodstvo", "www:/upitnik", "www:/prelazak"]
+    },
+    {
+      "ask": "obracun zakonske zatezne kamate za duznika od dana valute",
+      "expect": ["www:/kalkulatori/zatezna-kamata"]
+    },
+    {
+      "ask": "kurs za sticanje sertifikata ovlascenog racunovodje komora ili kod vas",
+      "expect": ["akademija:/kursevi", "akademija:/pocetna"]
+    },
+    {
+      "ask": "api povezivanje vaseg programa za fakture sa nasim knjigovodstvenim softverom za klijente",
+      "expect": ["liro:/za-knjigovodje", "liro:/radi-sa-vasim-knjigovodjom"]
+    },
+    {
+      "ask": "popdv polje 8e i 3a obrnuto oporezivanje usluge iz inostranstva",
+      "expect": ["www:/programi/kpdv"]
+    },
+    {
+      "ask": "ugovor o izbegavanje duplo oporezivanje srbija i austrija za dividenda",
+      "expect": ["www:/dividende-i-porez-po-odbitku"]
+    },
+    {
+      "ask": "zatvaranje firma u srbija ako imam dug u austrija jel povezano",
+      "expect": ["www:/likvidacija"]
+    },
+    {
+      "ask": "mesecni izvestaj na mejl da vidim iz beca sta se trosi u firma u srbija",
+      "expect": ["insights:/pocetna", "www:/racunovodstvo"]
+    },
+    {
+      "ask": "uverenje da sam izmirio sve poreze za tender e porezi",
+      "expect": ["www:/cenovnik", "www:/administracija"]
+    }
+  ],
+  "gaps": [
+    {
+      "ask": "prijava gradilista apr ili inspekcija",
+      "missing": "Prijava gradilišta i povreda na radu"
+    },
+    {
+      "ask": "kako da slikas racun za gorivo sa terena u vas program",
+      "missing": "Program: slikanje računa telefonom"
+    },
+    {
+      "ask": "povreda na gradilistu kome javljam u roku od 24 sata",
+      "missing": "Prijava gradilišta i povreda na radu"
+    },
+    {
+      "ask": "da li mogu da registrujem firmu u stanu gde zivim sa roditeljima",
+      "missing": "Šifra delatnosti i sedište firme"
+    },
+    {
+      "ask": "kupujem materijal na aliekspresu na svoje ime kako to da pravdam u firmi",
+      "missing": "Troškovi u firmi: šta se priznaje i kako se pravda"
+    },
+    {
+      "ask": "trudnicko za vlasnicu radnje kako se racuna prosek",
+      "missing": "Porodiljsko i trudničko za preduzetnicu"
+    },
+    {
+      "ask": "Da li stomatološke usluge podležu plaćanju PDV-a ako pređemo osam miliona?",
+      "missing": "PDV: oslobođenja, stope, odbitak, izvoz i prevoz"
+    },
+    {
+      "ask": "odluka o ceni usluga u ordinaciji model",
+      "missing": "Obrasci: ovlašćenje, potvrda o zaposlenju, opomena, kompenzacija, cesija, pozajmica, odluke"
+    },
+    {
+      "ask": "povrat pdv za gorivo kamioni",
+      "missing": "PDV: oslobođenja, stope, odbitak, izvoz i prevoz"
+    },
+    {
+      "ask": "vozač mi oštetio ceradu na kamionu u nemačkoj kako da mu odbijem od plate po zakonu",
+      "missing": "Zarada: obustave, noćni rad, minimalac, isplata u evrima"
+    },
+    {
+      "ask": "cmr tovarni list cuvaje",
+      "missing": "Čuvanje dokumentacije, delovodnik, knjiga utisaka"
+    },
+    {
+      "ask": "fakturisanje prevoza za eu klijenta oslobodjenje",
+      "missing": "PDV: oslobođenja, stope, odbitak, izvoz i prevoz"
+    },
+    {
+      "ask": "Овлашћење за подизање поште и рад са банком образац",
+      "missing": "Obrasci: ovlašćenje, potvrda o zaposlenju, opomena, kompenzacija, cesija, pozajmica, odluke"
+    },
+    {
+      "ask": "penzioner osnivac doo doprinosi",
+      "missing": "Penzioner, zaposleni i direktor kao osnivač: doprinosi"
+    },
+    {
+      "ask": "Кад стижу решења за порез за ову годину на оно електронско сандуче?",
+      "missing": "Paušal u praksi: rešenje, eSanduče, uplata, KPO, limit"
+    },
+    {
+      "ask": "baksis u kasi frizerski salon",
+      "missing": "Fiskalni računi u praksi: pouzeće, povrat robe, kvar, bakšiš, presek stanja"
+    },
+    {
+      "ask": "knjiga kpo gde se kupuje ili je na kompjuteru",
+      "missing": "Paušal u praksi: rešenje, eSanduče, uplata, KPO, limit"
+    },
+    {
+      "ask": "zamrzavanje salona preko leta na dva meseca",
+      "missing": "Mirovanje i zatvaranje radnje"
+    },
+    {
+      "ask": "placanje poreza qr kodom sa resenja",
+      "missing": "Paušal u praksi: rešenje, eSanduče, uplata, KPO, limit"
+    },
+    {
+      "ask": "kalo i rastur za brasno i pecivo koje se baci uvece",
+      "missing": "Kalo, rastur, kvar i lom"
+    },
+    {
+      "ask": "soko i ofps racun za muziku u kaficu jel to obavezno",
+      "missing": "Troškovi u firmi: šta se priznaje i kako se pravda"
+    },
+    {
+      "ask": "taksa za letnju bastu opstina ili poreska",
+      "missing": "Eko taksa i lokalne takse"
+    },
+    {
+      "ask": "presek stanja i dnevni izvestaj na novoj kasi gde je",
+      "missing": "Fiskalni računi u praksi: pouzeće, povrat robe, kvar, bakšiš, presek stanja"
+    },
+    {
+      "ask": "pozajmica osnivaca za pazar ujutru odluka",
+      "missing": "Obrasci: ovlašćenje, potvrda o zaposlenju, opomena, kompenzacija, cesija, pozajmica, odluke"
+    },
+    {
+      "ask": "frilenser kalkulator poreza oba modela",
+      "missing": "Frilenseri: dva modela, devizni priliv, rezidentnost"
+    },
+    {
+      "ask": "isplata bonusa samom sebi u jednočlanom doo porez",
+      "missing": "Isplata vlasniku: dobit, lična zarada, bonus"
+    },
+    {
+      "ask": "kupovina macbooka na firmu odbitak pdv",
+      "missing": "PDV: oslobođenja, stope, odbitak, izvoz i prevoz"
+    },
+    {
+      "ask": "zatvaranje pausalne agencije i prelazak u radni odnos kod klijenta",
+      "missing": "Mirovanje i zatvaranje radnje"
+    },
+    {
+      "ask": "radim klime na crno kolka je kazna ako me neko prijavi inspekciji",
+      "missing": "Privremena zabrana rada i rad na crno"
+    },
+    {
+      "ask": "zatvaranje radnje zimi kad nema posla oko klima",
+      "missing": "Mirovanje i zatvaranje radnje"
+    },
+    {
+      "ask": "revizija finansijskih izvestaja kad postajemo srednje pravno lice",
+      "missing": "Razvrstavanje i obaveza revizije"
+    },
+    {
+      "ask": "prevoz radnika neoporezivi iznos racuni za gorivo",
+      "missing": "Neoporezivi iznosi: dnevnice, prevoz, pokloni, solidarna pomoć"
+    },
+    {
+      "ask": "potvrda o zaposlenju i visini primanja za banku obrazac",
+      "missing": "Obrasci: ovlašćenje, potvrda o zaposlenju, opomena, kompenzacija, cesija, pozajmica, odluke"
+    },
+    {
+      "ask": "delovodnik knjiga ili elektronski",
+      "missing": "Čuvanje dokumentacije, delovodnik, knjiga utisaka"
+    },
+    {
+      "ask": "pokloni za novu godinu deci zaposlenih kolko sme bez poreza ove godine",
+      "missing": "Neoporezivi iznosi: dnevnice, prevoz, pokloni, solidarna pomoć"
+    },
+    {
+      "ask": "provera radnog staza da li mi je gazda uplacivao doprinose pio",
+      "missing": "Prava radnika kod otkaza: rok, odmor, dug, staž"
+    },
+    {
+      "ask": "otkazni rok kolko dana mora da bude po zakonu",
+      "missing": "Prava radnika kod otkaza: rok, odmor, dug, staž"
+    },
+    {
+      "ask": "prekovremeni sati zastarevanje",
+      "missing": "Prava radnika kod otkaza: rok, odmor, dug, staž"
+    },
+    {
+      "ask": "imam dva doo na svoje ime jel smem da pozajmim pare sa jedne firme na drugu bez kamate",
+      "missing": "Povezane firme: pozajmice, prodaja, pripajanje"
+    },
+    {
+      "ask": "statusna promena pripajanje jedne firme drugoj da ne placam duplo sve",
+      "missing": "Povezane firme: pozajmice, prodaja, pripajanje"
+    },
+    {
+      "ask": "jedan direktor u dve firme ugovor i doprinosi",
+      "missing": "Penzioner, zaposleni i direktor kao osnivač: doprinosi"
+    },
+    {
+      "ask": "limit za pausal ako vec imam doo na svoje ime povezana lica",
+      "missing": "Paušal u praksi: rešenje, eSanduče, uplata, KPO, limit"
+    },
+    {
+      "ask": "Како се издаје откупни лист кад моја фирма купује малине од комшије са села?",
+      "missing": "Poljoprivreda i gazdinstva"
+    },
+    {
+      "ask": "ПДВ надокнада од 8 посто за сељаке како се то рачуна",
+      "missing": "Poljoprivreda i gazdinstva"
+    },
+    {
+      "ask": "Пријава сезонских берача преко оне апликације пореске",
+      "missing": "Poljoprivreda i gazdinstva"
+    },
+    {
+      "ask": "Декларација на тегли ајвара шта мора да пише",
+      "missing": "Poljoprivreda i gazdinstva"
+    },
+    {
+      "ask": "kupac mi ne placa fakturu vec sest meseci a ja sam drzavi platio pdv za to kako da povratim taj pdv",
+      "missing": "Nenaplaćeno: ispravka PDV-a, otpis, menica, PDV po naplati"
+    },
+    {
+      "ask": "otpis potrazivanja od firme koja je otisla u stecaj da mi se smanji porez na dobit",
+      "missing": "Nenaplaćeno: ispravka PDV-a, otpis, menica, PDV po naplati"
+    },
+    {
+      "ask": "cesija ugovor kad moj duznik plati mom dobavljacu direktno",
+      "missing": "Obrasci: ovlašćenje, potvrda o zaposlenju, opomena, kompenzacija, cesija, pozajmica, odluke"
+    },
+    {
+      "ask": "sistem pdv po naplacenom prometu kako se prelazi na to da ne placam unapred",
+      "missing": "Nenaplaćeno: ispravka PDV-a, otpis, menica, PDV po naplati"
+    },
+    {
+      "ask": "upis u registar pruzalaca racunovodstvenih usluga apr rok i kazne",
+      "missing": "Registar pružalaca računovodstvenih usluga"
+    },
+    {
+      "ask": "kalkulator godisnjeg poreza na dohodak gradjana za proslu godinu limit",
+      "missing": "Godišnji porez i autorski honorar, kalkulatori"
+    },
+    {
+      "ask": "vodjenje knjiga za malo udruzenje gradjana bez prihoda cena",
+      "missing": "Udruženja građana"
+    },
+    {
+      "ask": "izjava o neaktivnosti za udruzenje rok predaje i taksa apr",
+      "missing": "Udruženja građana"
+    },
+    {
+      "ask": "gasenje udruzenja gradjana u apru sta ide na skupstinu",
+      "missing": "Udruženja građana"
+    },
+    {
+      "ask": "statut udruzenja izmena sedista obrazac",
+      "missing": "Udruženja građana"
+    },
+    {
+      "ask": "pravdanje troskova goriva i hrane za projekat donatoru",
+      "missing": "Udruženja građana"
+    },
+    {
+      "ask": "moj austrijski firma hoce posalje masine u moja srpska firma kao osnivacki ulog carina",
+      "missing": "Osnivački ulog u opremi iz inostranstva"
+    },
+    {
+      "ask": "kako mogu da potpisujem ugovori i fakture iz beca elektronski potpis za stranac",
+      "missing": "Elektronski potpis: u klaudu i za strance"
+    },
+    {
+      "ask": "СТИГЛА МИ ОПОМЕНА ИЗ ПОРЕСКЕ ЗА НЕКИ ДУГ ОД ПРЕ ТРИ ГОДИНЕ И КАМАТА ВЕЋА ОД ГЛАВНИЦЕ ШТА ДА РАДИМ",
+      "missing": "Poreski dug: opomena, rate, zastarelost, blokada, preknjižavanje"
+    },
+    {
+      "ask": "kazna za nepredat zavrsni racun u apru",
+      "missing": "Poreski bilans i završni račun: kapitalni dobitak, potpisivanje, kazne"
+    },
+    {
+      "ask": "zastarevanje poreskog duga za pausal pet godina",
+      "missing": "Poreski dug: opomena, rate, zastarelost, blokada, preknjižavanje"
+    },
+    {
+      "ask": "dopunska poreska prijava pre nego sto dodje kontrola da izbegnem kaznu",
+      "missing": "Kontrola: samoprijavljivanje i primedbe na zapisnik"
+    },
+    {
+      "ask": "žalba na zapisnik poreskog inspektora rok",
+      "missing": "Kontrola: samoprijavljivanje i primedbe na zapisnik"
+    },
+    {
+      "ask": "sprecavanje pranja novca knjigovodja sta sve moram da imam od papira",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "analiza rizika pranje novca knjigovodstvena agencija primer",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "jel mora i mala agencija sa pet klijenata da ima ovlasceno lice za pranje novca",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "клијент донео кеш петнаест хиљада евра да ли то негде пријављујем",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "obuka zaposlenih za sprecavanje pranja novca jednom godisnje kako se dokazuje",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "upitnik za novog klijenta ko je stvarni vlasnik obrazac",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "kako da prepoznam sumnjivu transakciju kod klijenta",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "sto mi knjigovodja trazi licnu kartu i pita odakle mi pare za firmu",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "evidencija stvarnih vlasnika apr rok i kazna",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    },
+    {
+      "ask": "provera klijenta na listi za finansiranje terorizma gde se gleda",
+      "missing": "Sprečavanje pranja novca i finansiranja terorizma"
+    }
+  ],
+  "offTopic": [
+    "lizing za bager kamata",
+    "najbolja farba za sedu kosu veleprodaja",
+    "iznajmljivanje aparata za led cena",
+    "zamena tonera za stampac konica minolta servis",
+    "Субвенције за трактор министарство пољопривреде услови"
+  ]
+}

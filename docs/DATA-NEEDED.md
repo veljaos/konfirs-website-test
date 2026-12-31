@@ -183,15 +183,15 @@ Nothing of this shows on the site while it is empty.
 
 ## 8. The search
 
-- **The hold-out questions**, `fixtures/search-eval-holdout.json`. They come
-  through Claude. Search in the header and Ctrl+K stay off until both
-  searches together find 90 % of the working set and 85 % of these.
-- **The topics we do not cover.** Admin → Šta ljudi traže lists what visitors
-  asked and marks what found nothing. Nine topics from the test of
-  23.12.2026. have no page here: paying paušal late, sick leave of an
-  entrepreneur, whether a paušalac must use SEF, accepting and cancelling an
-  e-invoice, and so on; the list is in
-  `fixtures/search-eval-strangers.json`.
+- **The locked questions.** The search is finished; the 99 questions Veljko
+  keeps can be run, once. They go into `fixtures/search-eval-holdout.json` on
+  the machine that runs them and are not committed. Search in the header and
+  Ctrl+K stay off until both searches together find 85 % of them.
+- **The topics we do not cover.** 86 questions of the two sets from strangers
+  ask about something this site has no page on. They are under `gaps` in
+  `fixtures/search-eval-strangers.json` and `search-eval-strangers-2.json`,
+  each with the topic in one line: which ones deserve a text is Veljko's to
+  say. Admin → Šta ljudi traže shows what real visitors miss.
 
 ## The smallest set to open with
 

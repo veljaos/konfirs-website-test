@@ -2912,3 +2912,20 @@ name nothing reads (`konfirs-token`); it only looked right because the sign-out
 before it had not worked. And the cookie that counts free documents had the same
 name as the one that says a device is trusted, so it is now `konfirs_dokumenti`.
 All shared cookies are written and cleared in `src/lib/auth/session-cookie.ts`.
+
+### Search on a second set of strangers' questions (B)
+
+- **Three answers instead of two.** A page that covers a third of a question
+  used to look like an answer. Between 0,30 and 0,45 the results now stand
+  under "Možda pomaže", and two rules keep a page there: the rarest word of
+  the question the site knows is missing from it, or the words it has are the
+  retelling and not the topic. On 74 questions about topics we do not cover,
+  what looked like an answer fell from 24 to 3.
+- **What it costs.** 45 of 233 right answers of the working set and 20 of 27
+  of the second set now say "Možda pomaže" too. They stand where they stood.
+  Saying "maybe" over a right page is a smaller mistake than saying "this is
+  it" over a wrong one, so the rule stays as the brief wrote it.
+- **The first set is a little worse by words alone** (87,1 to 85,5 %) and the
+  same with both halves. No question was tuned for, in either direction.
+- **`offTopic` is a third kind of question**, one that is not for us at all.
+  It is counted apart: a good result there is "Nemamo tekst".

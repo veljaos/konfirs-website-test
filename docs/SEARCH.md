@@ -78,20 +78,27 @@ naslov strane već ceo odgovor.
 
 ### Kad odgovora nema
 
-Uz svaki rezultat se zna koliki deo pitanja strana pokriva. Ispod 0,30 piše
-„Nemamo tekst baš o tome.”, sa dugmetom za upitnik u kom pitanje već stoji,
-i najviše tri strane pod „Možda pomaže”. Takve pretrage su u „Šta ljudi
-traže” posebno označene. Prag je izabran na radnom skupu:
+Uz svaki rezultat se zna koliki deo pitanja strana pokriva, i pretraga to
+kaže na jedan od tri načina:
 
-| prag | krije dobrih odgovora | hvata od 11 tema koje fale |
-| ---- | --------------------- | -------------------------- |
-| 0,30 | 19 od 1569            | 5                          |
-| 0,35 | 29                    | 5                          |
-| 0,45 | 132                   | 7                          |
-| 0,60 | 273                   | 8                          |
-| 0,75 | 581                   | 11                         |
+| pokrivenost  | šta čitalac vidi                                   |
+| ------------ | -------------------------------------------------- |
+| do 0,30      | „Nemamo tekst baš o tome.”, sa dugmetom za upitnik |
+| 0,30 do 0,45 | rezultati pod „Možda pomaže”                       |
+| preko 0,45   | obični rezultati                                   |
 
-Viši prag hvata još dve teme i krije sedam puta više dobrih odgovora.
+Dva pravila drže stranu ispod 0,45, ma koliko drugih reči imala:
+
+- **Reč koja odlučuje.** Od reči u pitanju koje sajt poznaje, ona najređa
+  mora da stoji na strani. „Treba mi obrazac za ovlašćenje” nije nađeno zato
+  što je nađen neki obrazac.
+- **Reč koja je samo u tekstu.** U dugom pitanju, nalik na priču, reč koje
+  nema ni u jednom naslovu, pitanju ni ključnoj reči vredi manje: to je
+  prepričavanje, a ne tema.
+
+Cena drugog koraka je da se i neki tačni odgovori pokažu kao „Možda pomaže”:
+45 od 233 na radnom skupu, 20 od 27 kod drugog skupa nepoznatih ljudi. Strana
+je i dalje na istom mestu, samo sajt ne tvrdi da je to odgovor.
 
 ### Gde stoji i kako se osvežava
 
@@ -124,30 +131,41 @@ kvačica, sa greškama, ćirilicom, u drugom padežu, i onako kako bi se reklo
 naglas. Svaki oblik se boduje zasebno, da prosek ne bi skrivao vrstu pitanja
 koja nikad ne radi.
 
-Mereno na zasejanom sadržaju, runda 11. Pre je ono što je bilo na kraju
-runde 10, na istoj bazi i istim pitanjima.
+Mereno na zasejanom sadržaju, runda 13. Pre je ono što je bilo na početku
+runde 13, na istoj bazi i istim pitanjima.
 
-| hit@3, svih šest oblika       | pre    | sada   |
-| ----------------------------- | ------ | ------ |
-| radni skup, 247 pitanja, reči | 81,8 % | 95,5 % |
-| radni skup, smisao            | 79,2 % | 78,7 % |
-| radni skup, oba               | 91,4 % | 95,7 % |
-| pitanja sa strane, 29, reči   | 39,7 % | 87,9 % |
-| pitanja sa strane, smisao     | 65,5 % | 65,5 % |
-| pitanja sa strane, oba        | 70,1 % | 85,1 % |
-| engleski, 18 pitanja, reči    | 48,9 % | 66,7 % |
-| engleski, smisao              | 67,8 % | 67,8 % |
-| engleski, oba                 | 75,6 % | 82,2 % |
+| hit@3, svih šest oblika        | pre    | sada   |
+| ------------------------------ | ------ | ------ |
+| radni skup, 245 pitanja, reči  | 94,4 % | 94,4 % |
+| radni skup, smisao             | 77,4 % | 77,4 % |
+| radni skup, oba                | 95,8 % | 95,7 % |
+| prvi skup sa strane, 31, reči  | 87,1 % | 85,5 % |
+| prvi skup sa strane, smisao    | 60,8 % | 60,8 % |
+| prvi skup sa strane, oba       | 87,1 % | 87,1 % |
+| drugi skup sa strane, 27, reči | 75,9 % | 82,7 % |
+| drugi skup sa strane, smisao   | 66,7 % | 66,7 % |
+| drugi skup sa strane, oba      | 83,3 % | 85,8 % |
+| engleski, 18 pitanja, reči     | 60,0 % | 65,6 % |
+| engleski, smisao               | 45,6 % | 45,6 % |
+| engleski, oba                  | 72,2 % | 70,0 % |
+
+Teme o kojima nemamo tekst, a rezultat je izgledao kao odgovor (samo reči):
+
+| skup                     | pre | sada |
+| ------------------------ | --- | ---- |
+| drugi skup sa strane, 74 | 24  | 3    |
+| prvi skup sa strane, 9   | 5   | 1    |
+| radni skup, 3            | 2   | 1    |
 
 Upit po rečima: mediana 1 ms, p95 3 ms. Sa 5.000 dokumenata P95 ispod 30 ms,
 i to je test (`ranker.test.ts`).
 
 Cilj je hit@3 od 90 % na radnom skupu i 85 % na kontrolnom, za obe polovine
-zajedno. Pitanja sa strane (`fixtures/search-eval-strangers.json`) je pisao
-neko ko sajt nije video, ali smo ih gledali, pa više nisu kontrolna.
-Kontrolni skup je `fixtures/search-eval-holdout.json` i prazan je dok ne
-stigne druga grupa pitanja, koja se pušta jednom. Do tada polje za pretragu
-u zaglavlju i Ctrl+K ostaju isključeni.
+zajedno. Oba skupa sa strane (`fixtures/search-eval-strangers.json` i
+`search-eval-strangers-2.json`) pisali su ljudi koji sajt nisu videli, ali
+smo ih gledali, pa više nisu kontrolna. Zaključanih 99 pitanja čuva Veljko i
+nisu u repozitorijumu: puštaju se jednom, kada je pretraga gotova. Do tada
+polje za pretragu u zaglavlju i Ctrl+K ostaju isključeni.
 
 Pitanje čiji je jedini odgovor strana koja nije objavljena ne ulazi u ocenu,
 i izveštaj kaže koliko ih je takvih.

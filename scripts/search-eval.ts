@@ -3,6 +3,7 @@ import type { Payload } from 'payload';
 import config from '@payload-config';
 import fixture from '../fixtures/search-eval.json';
 import strangersFixture from '../fixtures/search-eval-strangers.json';
+import strangers2Fixture from '../fixtures/search-eval-strangers-2.json';
 import holdoutFixture from '../fixtures/search-eval-holdout.json';
 import englishFixture from '../fixtures/search-eval.en.json';
 import { search as lexical } from '../src/lib/search/query';
@@ -10,7 +11,7 @@ import { hybridSearch, semantic } from '../src/lib/search/hybrid';
 import { clashWith } from '../src/lib/search/eval-guard';
 import { embeddingsConfigured, warmQueries } from '../src/lib/search/embed';
 import { indexStatus } from '../src/lib/search/store';
-import { ANSWERS_FROM } from '../src/lib/search/query';
+import { ANSWERS_FROM, SURE_FROM } from '../src/lib/search/query';
 import { vectorsReady } from '../src/lib/search/vectors';
 import { VARIANTS, variantsOf, type Variant } from '../src/lib/search/variants';
 import { buildDocuments } from '../src/lib/search/documents';
@@ -42,6 +43,9 @@ import type { SiteKey } from '../src/lib/site';
  *  - Pitanja sa strane: `fixtures/search-eval-strangers.json`, written by
  *    somebody who had never seen the site. They have been read since, so they
  *    are not a control set, but they say how a stranger's words do.
+ *    `search-eval-strangers-2.json` is a second set of the same kind, with
+ *    many more topics that have no text here, and questions that are not
+ *    about this firm at all (`offTopic`).
  *  - Kontrolni: `fixtures/search-eval-holdout.json`. Veljko's own questions,
  *    never tuned against, so it says how good the search is.
  *  - Provere: the questions from the admin and from the pages' own "Pitanja
@@ -63,7 +67,7 @@ import type { SiteKey } from '../src/lib/site';
  *   pnpm search:eval --en            the English set against English content
  */
 
-type Set4 = 'dev' | 'strangers' | 'holdout' | 'checks';
+type Set4 = 'dev' | 'strangers' | 'strangers2' | 'holdout' | 'checks';
 
 interface Question {
   ask: string;
@@ -252,6 +256,7 @@ async function main(): Promise<void> {
   const measured = [
     ...questionsIn(set, 'dev'),
     ...(english ? [] : questionsIn(strangersFixture as Fixture, 'strangers')),
+    ...(english ? [] : questionsIn(strangers2Fixture as Fixture, 'strangers2')),
     ...(english ? [] : questionsIn(holdoutFixture as Fixture, 'holdout')),
   ];
   const all = [
@@ -279,6 +284,7 @@ async function main(): Promise<void> {
   console.log(`  Razvojni skup: ${String(asked('dev'))} pitanja`);
   if (!english) {
     console.log(`  Pitanja sa strane: ${String(asked('strangers'))} pitanja`);
+    console.log(`  Pitanja sa strane, drugi skup: ${String(asked('strangers2'))} pitanja`);
     const holdout = (holdoutFixture as Fixture).questions.length;
     console.log(
       holdout
@@ -296,7 +302,7 @@ async function main(): Promise<void> {
   type Scores = Map<Variant, Score>;
   const board = (): Scores => new Map(forms.map((variant) => [variant, blank()]));
   const boards = Object.fromEntries(
-    (['dev', 'strangers', 'holdout', 'checks'] as const).map((name) => [
+    (['dev', 'strangers', 'strangers2', 'holdout', 'checks'] as const).map((name) => [
       name,
       { words: board(), meaning: board(), both: board() },
     ]),
@@ -420,6 +426,7 @@ async function main(): Promise<void> {
   for (const [name, title] of [
     ['dev', 'Razvojni skup'],
     ['strangers', 'Pitanja sa strane'],
+    ['strangers2', 'Pitanja sa strane, drugi skup'],
     ['holdout', 'Kontrolni skup'],
   ] as const) {
     const { words, meaning, both } = boards[name];
@@ -485,7 +492,10 @@ async function main(): Promise<void> {
     console.log('');
   }
 
-  const gaps = [...(set.gaps ?? []), ...(english ? [] : strangersFixture.gaps)];
+  const gaps = [
+    ...(set.gaps ?? []),
+    ...(english ? [] : [...strangersFixture.gaps, ...strangers2Fixture.gaps]),
+  ];
   if (gaps.length) {
     console.log(`  Teme koje fale (${String(gaps.length)}):`);
     for (const gap of gaps) {
@@ -496,6 +506,36 @@ async function main(): Promise<void> {
     }
     console.log('');
   }
+
+  // What the page says over a topic nobody here has written about: that
+  // there is no text, that this may help, or, wrongly, nothing at all.
+  const verdict = async (title: string, asks: string[], language: Locale) => {
+    const sure: string[] = [];
+    let none = 0;
+    let may = 0;
+    for (const ask of asks) {
+      const found = await lexical(payload, ask, {
+        site,
+        locale: language,
+        limit: 1,
+        suggest: false,
+      });
+      if (found.coverage < ANSWERS_FROM) none += 1;
+      else if (found.coverage < SURE_FROM) may += 1;
+      else sure.push(`"${ask}"  ->  ${found.hits[0]?.site ?? ''}:${found.hits[0]?.path ?? ''}`);
+    }
+    console.log(
+      `  ${title} (${String(asks.length)}): „Nemamo tekst” ${String(none)}, „Možda pomaže” ${String(may)}, izgleda kao odgovor ${String(sure.length)}`,
+    );
+    for (const one of sure) console.log(`    ${one}`);
+    console.log('');
+  };
+  await verdict(
+    'Teme bez teksta',
+    gaps.map((one) => one.ask),
+    locale,
+  );
+  if (!english) await verdict('Pitanja koja nisu za nas', strangers2Fixture.offTopic, locale);
 
   const below = (list: number[], at: number) => list.filter((one) => one < at).length;
   console.log('  Ispod kog praga piše „Nemamo tekst baš o tome”:');
@@ -514,7 +554,7 @@ async function main(): Promise<void> {
   console.log(`  Ukupno trajanje: ${((Date.now() - started) / 1000).toFixed(1)} s\n`);
 
   // Never the control set's own misses: reading them is tuning against them.
-  const readable = missed.filter((one) => one.set === 'dev' || one.set === 'strangers');
+  const readable = missed.filter((one) => one.set !== 'holdout' && one.set !== 'checks');
   if (readable.length) {
     console.log(`  Dvadeset najgorih promašaja (od ${String(readable.length)}):`);
     for (const one of readable.slice(0, 20)) {

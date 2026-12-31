@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SearchDocument } from '../documents';
 import { ENGLISH_PAIRS, englishStem } from '../english';
+import { SURE_FROM } from '../query';
 import { buildIndex, correction, cut, distance, rank, terms } from '../ranker';
 import { SEEDED_ROWS, STOP_WORDS, synonymsFrom, type SynonymRow } from '../words';
 
@@ -220,6 +221,31 @@ describe('how much of the question is answered', () => {
  * Round 8 swept up "jedno" and "klijent" with the greetings, and two pages
  * could not be found by their own names.
  */
+describe('a question that tells a story', () => {
+  const story = index([
+    page('/prica', 'O nama', { body: 'Šef je ljutit, a posao čeka.' }),
+    page('/imovina', 'Odluka o popisu', { body: 'Imovina se popisuje jednom godišnje.' }),
+    page('/kasa', 'Fiskalna kasa', { body: 'Kasa u salonu.' }),
+  ]);
+  const asked = (query: string) => rank(story, query).results[0];
+
+  it('is about the words that name something here, and not about the rest', () => {
+    expect(asked('šef ljutit posao čeka a treba popis')?.page.path).toBe('/imovina');
+  });
+
+  it('and is never answered by a page without the word that decides', () => {
+    const near = asked('bakšiš u kasi');
+    expect(near?.page.path).toBe('/kasa');
+    expect(near?.coverage).toBeLessThan(SURE_FROM);
+    expect(asked('fiskalna kasa')?.coverage).toBe(1);
+  });
+
+  it('while grammar and a sum never decide', () => {
+    expect(asked('koliki je popis za 80000')?.coverage).toBeGreaterThanOrEqual(SURE_FROM);
+    expect(asked('hoću popis uopšte')?.coverage).toBeGreaterThanOrEqual(SURE_FROM);
+  });
+});
+
 describe('a page can be found by its own name', () => {
   it.each(['Jedno pitanje', 'Arhiva pitanja', 'Vaš klijent je Vaš', 'Trgovina na internetu'])(
     '%s',

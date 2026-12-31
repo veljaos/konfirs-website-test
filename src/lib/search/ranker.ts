@@ -3,7 +3,7 @@ import type { SiteKey } from '@/lib/site';
 import type { SearchDocument } from './documents';
 import { englishStem, saysNothingInEnglish } from './english';
 import { stemWord, tokens } from './serbian';
-import { saysNothing, type Synonym } from './words';
+import { isGrammar, saysNothing, type Synonym } from './words';
 
 /**
  * The search by words, in memory.
@@ -25,9 +25,14 @@ import { saysNothing, type Synonym } from './words';
  * A word also matches its other forms and the spellings near it, at less
  * than a full match, and the synonyms from the admin at less again.
  *
- * None of the numbers below was fitted to the questions the search is
- * measured with. They are the first ones tried, and the measure is
- * `pnpm search:eval`.
+ * Round 13 added two rules for long questions and for topics without a
+ * text: words that only stand in running text count less in a question that
+ * tells a story, and a page without the word that decides is never handed
+ * over as the answer.
+ *
+ * None of the numbers below was fitted to single questions. `ONLY_IN_TEXT`
+ * gives the same result anywhere from 0.4 to 0.6; the others are the first
+ * ones tried, and the measure is `pnpm search:eval`.
  */
 
 /** What a word is worth by where it stands. */
@@ -67,8 +72,25 @@ const ONE_OFF = 0.6;
 const TWO_OFF = 0.45;
 /** One line of the page, its title or a question on it, says the whole query. */
 const WHOLE = 0.8;
+/** "80000", "100k". */
+const AMOUNT = /^\d+k?$/;
 /** What the year in the question weighs against its other words. */
 const YEAR = 0.1;
+/**
+ * A question of more words than this tells a story, and most of its words
+ * are the story: "my accountant will not count the drinks, says it is not
+ * his job". The ones that name something are the ones the site also has in
+ * a title, a question or a keyword; the others count this much.
+ */
+const A_STORY = 3;
+const ONLY_IN_TEXT = 0.6;
+/** How close a form has to be to the word that decides, to stand for it. */
+const DECIDES = 0.5;
+/**
+ * The most a page can be said to answer when the word that decides is not on
+ * it: under `SURE_FROM`, so it is offered as "Možda pomaže" and no more.
+ */
+export const NOT_THE_ANSWER = 0.44;
 /** The most forms of one word that are followed. */
 const FORMS = 8;
 /** The same for a word still being typed, which can go many ways. */
@@ -509,13 +531,32 @@ export function rank(index: Index, query: string, filter: RankFilter = {}): Rank
   // is about, and no page here says it.
   // The year is what the filter is for: a page that names none can still be
   // the answer, so not saying it costs a page little.
-  const weightOf = asked.map((word) => (word === String(filter.year) ? YEAR : 1));
+  // Nor a sum the reader typed about themselves, or a word of grammar, when
+  // no page happens to have it.
+  const saysLittle = (word: string) =>
+    !index.postings.has(word) && (AMOUNT.test(word) || isGrammar(typed.get(word)!));
+  const weightOf = asked.map((word) =>
+    word === String(filter.year) || saysLittle(word) ? YEAR : 1,
+  );
   const worth = units.map((unit, at) => {
     let best = 0;
     for (const [word, score] of unit) best = Math.max(best, rarity(index, word) * score);
     return (best || rarest(index)) * weightOf[at]!;
   });
-  const total = worth.reduce((sum, one) => sum + one, 0) || 1;
+  if (asked.length > A_STORY) {
+    units.forEach((unit, at) => {
+      const named = [...unit].some(([word, score]) => score >= DECIDES && index.linesOf.has(word));
+      if (named || unit.size === 0) return;
+      worth[at]! *= ONLY_IN_TEXT;
+      weightOf[at]! *= ONLY_IN_TEXT;
+    });
+  }
+  const sum = (list: number[]) => list.reduce((all, one) => all + one, 0) || 1;
+  const total = sum(worth);
+  // A word the site has nowhere is held against every page alike, so it says
+  // how sure the answer is and nothing about which page is the better one.
+  const known = sum(worth.filter((_, at) => units[at]!.size > 0));
+  const decided = decidedOn(index, asked, typed, units, filter);
 
   const scores = new Map<number, { score: number; covered: number }>();
   units.forEach((unit, at) => {
@@ -535,7 +576,7 @@ export function rank(index: Index, query: string, filter: RankFilter = {}): Rank
     }
   });
 
-  const lines = bestLines(index, units, worth, total);
+  const lines = bestLines(index, units, worth, known);
   const wantsHome = tokens(query).some((word) => BRAND_WORDS.has(word));
 
   const found: { page: Page; score: number; coverage: number }[] = [];
@@ -543,13 +584,19 @@ export function rank(index: Index, query: string, filter: RankFilter = {}): Rank
     const page = index.pages[at]!;
     if (filter.sites && !filter.sites.includes(page.document.site)) continue;
     if (filter.year && page.years.size > 0 && !page.years.has(filter.year)) continue;
-    const coverage = row.covered / total;
+    const coverage = decided(at)
+      ? row.covered / total
+      : Math.min(NOT_THE_ANSWER, row.covered / total);
     const said = lines.get(at);
     const whole = asked.length > 1 && (said?.recall ?? 0) > 0.95;
     if (onTheSide(page.document.path) && (said?.recall ?? 0) < ASKED_FOR) continue;
     const line = 1 + 1.2 * (said?.close ?? 0) + (whole ? WHOLE : 0);
     const home = page.home && !wantsHome ? HOME_PAGE : 1;
-    found.push({ page, coverage, score: row.score * (0.4 + 0.6 * coverage) * line * home });
+    found.push({
+      page,
+      coverage,
+      score: row.score * (0.4 + (0.6 * row.covered) / known) * line * home,
+    });
   }
   found.sort((one, two) => two.score - one.score);
 
@@ -571,6 +618,41 @@ export function rank(index: Index, query: string, filter: RankFilter = {}): Rank
         coverage,
       })),
   };
+}
+
+/**
+ * Whether a page has the word that decides what the question is about.
+ *
+ * That is its rarest one: "bakšiš u kasi" is about bakšiš, and a page that
+ * only has the till is about something else. A word the site has nowhere is
+ * the rarest there is. Grammar, the year and a sum of money never decide.
+ */
+function decidedOn(
+  index: Index,
+  asked: string[],
+  typed: Map<string, string>,
+  units: Map<string, number>[],
+  filter: RankFilter,
+): (page: number) => boolean {
+  const rare = asked.map((word) =>
+    word === String(filter.year) || AMOUNT.test(word) || isGrammar(typed.get(word)!)
+      ? 0
+      : index.postings.has(word)
+        ? rarity(index, word)
+        : rarest(index),
+  );
+  const top = Math.max(...rare);
+  if (top === 0) return () => true;
+  const having = units.flatMap((unit, at) => {
+    if (rare[at]! < top) return [];
+    const pages = new Set<number>();
+    for (const [word, score] of unit) {
+      if (score < DECIDES) continue;
+      for (const { page } of index.postings.get(word) ?? []) pages.add(page);
+    }
+    return [pages];
+  });
+  return (page) => having.every((pages) => pages.has(page));
 }
 
 /**

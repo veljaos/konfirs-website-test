@@ -463,6 +463,65 @@ export function synonymsFrom(rows: SynonymRow[]): Synonym[] {
   return out;
 }
 
+/**
+ * Grammar, whole: the pronouns, the question words and the helping verbs in
+ * every form they take, and the adverbs of time, measure and manner that say
+ * nothing about a subject.
+ *
+ * A list of single words always has holes: "moj" was on it and "mojim" was
+ * not, so "da li radi sa mojim knjigovođom" looked for a page about "mojim".
+ * These are closed classes, so the list can be complete once, and nothing
+ * here came from a question the search is measured with.
+ */
+const GRAMMAR = new Set(
+  `
+  ja mene me meni mi mnom mnome ti tebe te tebi tobom on njega ga njemu mu njim njime
+  ona nje je njoj joj nju njom ono mi nas nam nama vi vas vam vama oni one njih ih njima im
+  sebe se sebi si sobom
+  moj moja moje moji mojeg mojega mog moga mojem mom mome mojoj moju mojom mojih mojim mojima
+  tvoj tvoja tvoje tvoji tvog tvom tvojoj tvoju tvojom tvojih tvojim tvojima
+  svoj svoja svoje svoji svog svoga svom svome svojoj svoju svojom svojih svojim svojima
+  nas nasa nase nasi naseg nasem nasoj nasu nasom nasih nasim nasima
+  vas vasa vase vasi vaseg vasem vasoj vasu vasom vasih vasim vasima
+  njegov njegova njegovo njegovi njegove njegovog njegovom njegovu njegovih njegovim
+  njen njena njeno njeni njene njenog njenom njenu njenih njenim
+  njihov njihova njihovo njihovi njihove njihovog njihovom njihovu njihovih njihovim
+  ovaj ova ovo ovi ove ovog ovoga ovom ovome ovoj ovu ovih ovim ovima
+  taj ta to ti te tog toga tom tome toj tu tih tima
+  onaj ona ono oni one onog onoga onom onome onoj onu onih onim onima
+  ovakav ovakva ovakvo takav takva takvo takve takvi onakav
+  ko koga kome kim sta sto cega cemu cim
+  koji koja koje kog koga kojeg kojem kom kome kojoj koju kojom kojih kojim kojima
+  ciji cija cije cijeg cijem cijoj ciju cijom cijih cijim
+  kakav kakva kakvo kakvi kakve kakvog kakvom kakvu kakvih kakvim
+  koliki kolika koliko koliku kolikog kolikom kolike kolikih kolikim kolko
+  gde kuda odakle kada kad kako zasto zbog cega
+  neko nekog nekoga nekome nekom nesto necega necemu neki neka neke nekog nekih nekim neku
+  niko nikog nikoga nikome nista niceg nicega nikakav nikakva nikakvo nijedan nijedna nijedno
+  svako svakog svakome svaki svaka svake svakoj svaku svi sve svih svima svim
+  isti ista isto iste istog istom istu istih istim
+  sam si je smo ste su jesam jesi jeste jesmo jesu nisam nisi nije nismo niste nisu
+  bio bila bilo bili bile bih bi bismo biste budem budes bude budemo budete budu biti
+  hocu hoces hoce hocemo hocete necu neces nece necemo necete cu ces ce cemo cete
+  hteo htela hteli htele hteti
+  mogu mozes moze mozemo mozete mogao mogla moglo mogli moci
+  moram moras mora moramo morate moraju morao morala moralo morali morati
+  trebam trebas treba trebamo trebate trebaju trebao trebala trebalo trebali
+  smem smes sme smemo smete smeju
+  imam imas ima imamo imate imaju imao imala imalo imali imati nemam nemas nema nemamo nemate nemaju
+  i a ili ali ni niti pa te da ako jer dok iako mada nego no vec cim kao dakle
+  u na za od do iz sa s o po pri pre posle bez kroz nad pod uz ka k prema preko izmedju osim oko
+  zar li jel dal bas samo jos opet mozda valjda ipak uopste zapravo ustvari inace naime
+  sad sada tada onda danas juce sutra odmah hitno uvek nikad nikada cesto nekad nekada uskoro
+  ovde tamo tu ovamo negde nigde svuda
+  vrlo jako mnogo malo dosta previse skoro otprilike tacno samo
+  tako ovako onako nekako nikako drugacije
+  bolje najbolje dobro lepo lako brzo
+`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
 const STOP = new Set<string>([
   ...QUESTION_WORDS,
   ...STOP_WORDS.map((word) => tokens(word).join('')),
@@ -471,4 +530,9 @@ const STOP = new Set<string>([
 /** Whether a folded word says nothing about the subject. */
 export function saysNothing(word: string): boolean {
   return STOP.has(word);
+}
+
+/** Whether a folded word, on the page or not, could not be what is asked about. */
+export function isGrammar(word: string): boolean {
+  return GRAMMAR.has(word) || STOP.has(word);
 }
