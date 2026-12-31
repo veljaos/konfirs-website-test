@@ -9,8 +9,8 @@ import { FIELD_LABELS } from '../i18n/field-labels';
  * was saved. This writes down every change to one, field by field, so the
  * question "when did the account number change" has an answer.
  *
- * Secrets are not settings and are not here: keys live in the server's
- * environment, and nothing in this log can hold one.
+ * A key of another service is not here either: "Veze i ključevi" writes that
+ * one was entered, changed or deleted, and never what it is.
  */
 
 const MAX_VALUE = 2000;
@@ -85,7 +85,7 @@ function fieldName(slug: string, field: string): string {
   return FIELD_LABELS[field] ?? field;
 }
 
-async function record(options: {
+export async function recordChange(options: {
   req: { payload: { create: (args: unknown) => Promise<unknown> }; user?: unknown };
   where: string;
   changes: Change[];
@@ -120,7 +120,7 @@ async function record(options: {
 /** For a global: siteSettings, billing, academy, and the yearly figures. */
 export function logGlobalChanges(slug: string): GlobalAfterChangeHook {
   return async ({ doc, previousDoc, req }) => {
-    await record({
+    await recordChange({
       req: req as never,
       where: placeOf(slug),
       changes: differences(
@@ -143,7 +143,7 @@ export function logGlobalChanges(slug: string): GlobalAfterChangeHook {
 export function logRowChanges(slug: string): CollectionAfterChangeHook {
   return async ({ doc, previousDoc, req, operation }) => {
     const row = doc as Record<string, unknown>;
-    await record({
+    await recordChange({
       req: req as never,
       where: placeOf(slug, row),
       changes: (operation === 'create'

@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
  *   node scripts/sef-mock.mjs
  *   SEF_API_URL=http://127.0.0.1:8099 SEF_API_KEY=mock pnpm start
  *
- * It answers the two calls the application makes and refuses every other, so
+ * It answers the three calls the application makes and refuses every other, so
  * a mistake in a test reads as a refusal rather than as a quiet "false".
  *
  * The upload is idempotent the way the real one is: `requestId` is the key,
@@ -22,6 +22,7 @@ import { createServer } from 'node:http';
 
 const PORT = Number(process.env.SEF_MOCK_PORT ?? 8099);
 const CHECK = '/api/publicApi/Company/CheckIfCompanyRegisteredOnEfaktura';
+const UNITS = '/api/publicApi/get-unit-measures';
 const UBL = '/api/publicApi/sales-invoice/ubl';
 
 /** requestId -> { salesInvoiceId, ubl, at } */
@@ -60,6 +61,13 @@ const server = createServer((request, response) => {
   if (url.pathname === '/__mock/reset') {
     filed.clear();
     json(response, 200, { ok: true });
+    return;
+  }
+
+  // The one "Proverite vezu" asks: refused without the right key, as there.
+  if (url.pathname === UNITS && request.method === 'GET') {
+    const good = request.headers.apikey === 'mock-not-a-real-key';
+    json(response, good ? 200 : 401, good ? [{ Code: 'H87' }] : {});
     return;
   }
 

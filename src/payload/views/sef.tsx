@@ -1,8 +1,9 @@
+import Link from 'next/link';
 import type { AdminViewServerProps } from 'payload';
 import { DefaultTemplate } from '@payloadcms/next/templates';
 import { Gutter } from '@payloadcms/ui';
 import { isEditor, type Role } from '@/lib/access';
-import { sefConfigured, sefHost } from '@/lib/academy/invoices/sef';
+import { sefConnection } from '@/lib/connections/store';
 import { formatRsd } from '@/lib/academy/invoices/money';
 import { dan, trenutak } from './format';
 import { SefActions, SendAgain } from './sef-actions';
@@ -16,7 +17,7 @@ import { SefActions, SendAgain } from './sef-actions';
  * as belonging in SEF, and waits here where it can be seen, retried, or
  * uploaded by hand in the SEF web application.
  *
- * Without `SEF_API_KEY` nothing can be sent at all, and the page says so in
+ * Without a key nothing can be sent at all, and the page says so in
  * the first line rather than showing an empty list.
  */
 export default async function Sef({ initPageResult, params, searchParams }: AdminViewServerProps) {
@@ -85,7 +86,7 @@ export default async function Sef({ initPageResult, params, searchParams }: Admi
 
   const rows = waiting.docs as unknown as Row[];
   const done = sent.docs as unknown as Row[];
-  const configured = sefConfigured();
+  const sef = await sefConnection(req.payload);
 
   return frame(
     <div style={{ paddingBottom: '4rem' }}>
@@ -96,9 +97,10 @@ export default async function Sef({ initPageResult, params, searchParams }: Admi
         i oznaka zahteva, pa isti broj uvek daje isti dokument u SEF-u.
       </p>
 
-      {configured ? (
+      {sef ? (
         <p style={{ opacity: 0.7 }}>
-          Šaljemo na <code>{sefHost()}</code>.
+          Šaljemo na <code>{sef.host}</code>
+          {sef.mode === 'production' ? ', pravi SEF.' : ', probni SEF.'}
         </p>
       ) : (
         <p
@@ -110,12 +112,12 @@ export default async function Sef({ initPageResult, params, searchParams }: Admi
           }}
         >
           <strong>SEF ključ nije podešen.</strong> Dok nije, ništa odavde ne može da se pošalje.
-          Fakture ispod otvorite, preuzmite PDF i otpremite ih u SEF-u ručno, ili upišite ključ u
-          <code> SEF_API_KEY</code> pa pritisnite dugme.
+          Fakture ispod otvorite, preuzmite PDF i otpremite ih u SEF-u ručno, ili upišite ključ na
+          strani <Link href="/admin/veze">Veze i ključevi</Link> pa pritisnite dugme.
         </p>
       )}
 
-      <SefActions waiting={configured ? rows.length : 0} />
+      <SefActions waiting={sef ? rows.length : 0} />
 
       {rows.length ? (
         <table style={{ width: '100%', marginTop: '2rem', borderCollapse: 'collapse' }}>

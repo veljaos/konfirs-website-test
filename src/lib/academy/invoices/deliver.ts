@@ -9,7 +9,8 @@ import { academySettings } from '../settings';
 import { fileOf } from './file';
 import { formatRsd } from './money';
 import { buildUbl, INVOICE_TYPE, type UblInvoice } from './ubl';
-import { sefConfigured, sendToSef } from './sef';
+import { sendToSef } from './sef';
+import { sefConnection } from '@/lib/connections/store';
 
 /**
  * Sending an invoice that has already been issued.
@@ -163,6 +164,8 @@ export async function deliverInvoice(
     : await viaEmail(payload, invoice, order);
 }
 
+const NO_KEY = 'Ključ za SEF nije upisan.';
+
 async function viaSef(payload: Payload, invoice: Row, order: Row): Promise<DeliverOutcome> {
   const sef = (invoice.sef ?? {}) as Record<string, unknown>;
   const attempts = Number(sef.attempts ?? 0) + 1;
@@ -176,17 +179,18 @@ async function viaSef(payload: Payload, invoice: Row, order: Row): Promise<Deliv
     });
   };
 
-  if (!sefConfigured()) {
+  const access = await sefConnection(payload);
+  if (!access) {
     await record({
       sef: {
         ...sef,
         status: 'ceka',
         attempts,
         lastTriedAt: new Date().toISOString(),
-        lastError: 'SEF_API_KEY nije podešen, pa faktura čeka ručno slanje.',
+        lastError: 'Ključ za SEF nije upisan, pa faktura čeka ručno slanje.',
       },
     });
-    return { ok: false, how: 'sef', reason: 'SEF_API_KEY nije podešen.' };
+    return { ok: false, how: 'sef', reason: NO_KEY };
   }
 
   const ubl = await ublFor(payload, invoice, order);
@@ -205,7 +209,7 @@ async function viaSef(payload: Payload, invoice: Row, order: Row): Promise<Deliv
 
   // The invoice number is the idempotency key SEF itself keeps, so the same
   // number sent twice gives the same document back instead of a second one.
-  const sent = await sendToSef(buildUbl(ubl), { requestId: String(invoice.number) });
+  const sent = await sendToSef(buildUbl(ubl), access, { requestId: String(invoice.number) });
   const when = new Date().toISOString();
   if (!sent.ok) {
     await record({
@@ -309,7 +313,7 @@ export async function deliverPending(
   for (const row of found.docs as unknown as Row[]) {
     const outcome = await deliverInvoice(payload, row.id);
     if (outcome.ok) sent += 1;
-    else if (outcome.reason.includes('SEF_API_KEY')) waiting += 1;
+    else if (outcome.reason === NO_KEY) waiting += 1;
     else failed += 1;
   }
   return { sent, waiting, failed };

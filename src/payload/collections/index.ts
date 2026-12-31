@@ -13,6 +13,7 @@ import { Invoices } from './academy/invoices';
 import { BankAccounts, PaymentImports, Payments } from './academy/banking';
 import { Passkeys, WebauthnChallenges } from './passkeys';
 import { SettingsChanges } from './settings-changes';
+import { Connections } from './connections';
 import { CourseSeats, Enrolments, LessonProgress, LiveSessions } from './academy/enrolments';
 import { AcademyFiles, CertificateFiles, ProctorRecordings } from './academy/files';
 import { LessonVideos } from './academy/videos';
@@ -98,6 +99,7 @@ const all: CollectionConfig[] = [
   Passkeys,
   WebauthnChallenges,
   SettingsChanges,
+  Connections,
   LessonQuestions,
   LessonVideos,
   AcademyFiles,

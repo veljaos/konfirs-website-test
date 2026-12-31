@@ -1,10 +1,12 @@
+import { getPayload } from 'payload';
+import config from '@payload-config';
 import {
   getCurrentExchangeRate,
   getCurrentExchangeRateRsdEur,
   getExchangeRateByDate,
   NbsError,
-  nbsCredentials,
 } from '../../src/lib/nbs/soap';
+import { nbsConnection } from '../../src/lib/connections/store';
 import { parseRateList } from '../../src/lib/nbs/parse';
 
 /**
@@ -22,10 +24,11 @@ import { parseRateList } from '../../src/lib/nbs/parse';
  * written to the database here.
  */
 
-const credentials = nbsCredentials();
+const payload = await getPayload({ config });
+const credentials = await nbsConnection(payload);
 if (!credentials) {
-  console.error('NBS_USERNAME, NBS_PASSWORD and NBS_LICENCE_ID are not all set.');
-  console.error('Put them in .env on the machine that holds the licence, then run this again.');
+  console.error('The user name, the password and the licence are not all entered.');
+  console.error('Admin → Veze i ključevi, or .env on the server, then run this again.');
   process.exit(1);
 }
 

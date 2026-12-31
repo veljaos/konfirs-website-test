@@ -2690,3 +2690,29 @@ objave` and somebody who knows the law has to read it before it is published.
 - **Which page links to which service** is written on the service, so that a
   new service needs no change of a page.
 - **kPDV is "komercijalan"**, because "besplatan" stood beside its price.
+
+### Keys and links from the admin (E12)
+
+- **A key is not a field of a settings page.** It is in a collection that no
+  request reaches, an administrator's included, and one file reads it
+  (`src/lib/connections/store.ts`). AES-256-GCM with `SETTINGS_ENCRYPTION_KEY`
+  from `.env`; the name of the field is part of the encryption, so a sealed
+  value moved to another row does not open.
+- **The test and the real SEF have a key each**, so that going back and forth
+  is a choice and not a retyping. The real one is chosen only after a
+  question that says what it means.
+- **`.env` is used whole or not at all.** With the test SEF chosen and no key
+  for it, a real key in `.env` is not used: that would send a real invoice
+  while the screen says "probni". A key that cannot be read any more stops the
+  sending and says so, for the same reason.
+- **A new address deletes the key that was for the old one.** Otherwise
+  whoever may change the address could have the key sent to themselves, and
+  "written, never read back" would not be true.
+- **The code is asked for again and holds ten minutes**, for one person in one
+  session. It counts towards the same limit as the code at sign-in.
+- **What a service answers is not shown**, only what it means. An answer may
+  repeat the request, and the request has the key in it.
+- **Cards and the ESIR have fields and no reader.** Neither is chosen, so
+  nothing is guessed: a card stays hidden, a fiscal receipt is attached by
+  hand. The reader comes with the bank and with the ESIR.
+- **`pnpm check:opening` stops the opening while the test SEF is chosen.**

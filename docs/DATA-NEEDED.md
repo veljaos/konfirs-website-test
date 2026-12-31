@@ -12,17 +12,17 @@ needs no code. What has been answered is out of this file.
 
 ## 1. Must be there before the first visitor
 
-| What                                                                                                                             | Whose              | Where it goes                                                        |
-| -------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------- |
-| Domain and DNS: `konfirs.com`, `www`, `liro`, `intelligence`, `insights`, `akademija`, and `konfirs.rs` if it is to redirect     | Veljko             | At the registrar                                                     |
-| The server, 4 GB of memory at least, 8 GB if videos are prepared on it                                                           | Veljko             | `docs/RUNBOOK.md`                                                    |
-| Mail: the Resend key, the From and reply-to addresses, the office address, the verified domains, the ACME address                | Veljko             | `.env` on the server                                                 |
-| Postgres password, Payload secret, `LIRO_FOLIO_API_KEY`, `AKADEMIJA_DOCUMENTS_API_KEY`                                           | Made on the server | `.env` on the server                                                 |
-| Liro Folio: the licence activation token and access to the package                                                               | Veljko             | `.env` on the server. Without it no document and no invoice is drawn |
-| Scan one pro forma QR code with a real banking application. The account, the amount and the reference must fill in by themselves | Veljko             | A sentence back: it does, or a screenshot                            |
-| The bank's name as it should be printed. "Erste Bank a.d. Novi Sad" stands now                                                   | Veljko             | Admin → Naplata i predračun                                          |
-| Code of activity of Konfirs                                                                                                      | Veljko             | Admin → Naplata i predračun                                          |
-| Data retention periods, per kind of data                                                                                         | Veljko             | Admin → Obrada podataka o ličnosti                                   |
+| What                                                                                                                                       | Whose              | Where it goes                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | -------------------------------------------------------------------- |
+| Domain and DNS: `konfirs.com`, `www`, `liro`, `intelligence`, `insights`, `akademija`, and `konfirs.rs` if it is to redirect               | Veljko             | At the registrar                                                     |
+| The server, 4 GB of memory at least, 8 GB if videos are prepared on it                                                                     | Veljko             | `docs/RUNBOOK.md`                                                    |
+| Mail: the Resend key, the From and reply-to addresses, the office address, the verified domains, the ACME address                          | Veljko             | `.env` on the server                                                 |
+| Postgres password, Payload secret, `SETTINGS_ENCRYPTION_KEY` (`openssl rand -hex 32`), `LIRO_FOLIO_API_KEY`, `AKADEMIJA_DOCUMENTS_API_KEY` | Made on the server | `.env` on the server                                                 |
+| Liro Folio: the licence activation token and access to the package                                                                         | Veljko             | `.env` on the server. Without it no document and no invoice is drawn |
+| Scan one pro forma QR code with a real banking application. The account, the amount and the reference must fill in by themselves           | Veljko             | A sentence back: it does, or a screenshot                            |
+| The bank's name as it should be printed. "Erste Bank a.d. Novi Sad" stands now                                                             | Veljko             | Admin → Naplata i predračun                                          |
+| Code of activity of Konfirs                                                                                                                | Veljko             | Admin → Naplata i predračun                                          |
+| Data retention periods, per kind of data                                                                                                   | Veljko             | Admin → Obrada podataka o ličnosti                                   |
 
 ## 2. Numbers
 
@@ -120,13 +120,13 @@ Nothing of this shows on the site while it is empty.
 
 ## 6. Keys, contracts and other people's answers
 
-- **`SEF_API_KEY`** for the real SEF. Until then an invoice goes out as a
-  PDF and the admin says SEF is not connected.
+- **The key of the real SEF**, entered in Admin → Veze i ključevi, with the
+  choice "Pravi (produkcija)". Until then an invoice waits in the admin.
 - **The card provider** and its keys. The flow is built against a mock and
   the option is hidden. Private persons pay by IPS QR meanwhile.
 - **The ESIR.** Until then the fiscal receipt is attached by hand.
-- **`NBS_USERNAME`, `NBS_PASSWORD`, `NBS_LICENCE_ID`** for the exchange
-  rates, and the bank's answer whether its list may be republished. If not,
+- **The user name, the password and the licence of the National Bank** for
+  the exchange rates, entered in the same place, and the bank's answer whether its list may be republished. If not,
   the three feeds come out and the page stays.
 - **The Liro demo**: `NEXT_PUBLIC_LIRO_DEMO_URL`. No demo button until then.
 - **The Metabase example** for the reports of Liro Business Apps.

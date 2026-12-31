@@ -62,6 +62,8 @@ const { needsFiscalReceipt, fiscalProvider } = await import('../../fiscal');
 
 function fakePayload(): Payload {
   return {
+    // Nothing is entered in the admin, so the key is the one from `.env`.
+    find: () => Promise.resolve({ docs: [] }),
     findByID: ({ collection }: { collection: string }) => {
       if (collection === 'users')
         return Promise.resolve({ id: 7, email: 'kupac@example.com', name: 'Jelena Marković' });

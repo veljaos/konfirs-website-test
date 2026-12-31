@@ -138,10 +138,13 @@ services:
       WEBAUTHN_ORIGINS: ${WEBAUTHN_ORIGINS}
 
       # --- SEF, the system of electronic invoices ---------------------------
-      # Until the key is set, SEF is not asked, nothing is sent there, and
-      # every invoice that belongs in SEF waits visibly in the admin.
+      # The key is entered in the admin, "Veze i ključevi"; these two are the
+      # fallback. Without either, SEF is not asked and every invoice that
+      # belongs there waits visibly in the admin.
       SEF_API_URL: ${SEF_API_URL}
       SEF_API_KEY: ${SEF_API_KEY}
+      # What encrypts the keys entered in the admin.
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY}
 
       # --- Seeding ----------------------------------------------------------
       # The seed creates and never overwrites. Left empty it makes a password

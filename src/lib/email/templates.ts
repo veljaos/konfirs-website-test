@@ -279,6 +279,35 @@ export function lockoutNoticeEmail(options: { until: Date | null }): {
 }
 
 /**
+ * Somebody entered, changed or deleted a key on "Veze i ključevi".
+ *
+ * It says what and who, never the key: a mailbox is exactly the place a key
+ * must not end up in.
+ */
+export function connectionChangedEmail(options: {
+  service: string;
+  what: string;
+  after: string;
+  by: string;
+  at: Date;
+}): { subject: string; html: string; text: string } {
+  const subject = `Izmena: ${options.service}`;
+  const rows: [string, string][] = [
+    ['Veza', options.service],
+    ['Polje', options.what],
+    ['Šta se desilo', options.after],
+    ['Ko', options.by],
+    ['Kada', formatDateTime(options.at)],
+  ];
+  const close = 'Ako ovo niste bili Vi, zatražite od tog servisa nov ključ i promenite lozinku.';
+  return {
+    subject,
+    html: layout(subject, `${definitionList(rows)}${paragraphs(['', close])}`),
+    text: [...rows.map(([label, value]) => `${label}: ${value}`), '', close].join('\n'),
+  };
+}
+
+/**
  * Confirm the address an account was opened with. The link goes to a page of
  * ours rather than to Payload's own endpoint, so that the reader lands in
  * the site, in their own language, and is told what to do next.

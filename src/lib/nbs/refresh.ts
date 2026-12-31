@@ -1,8 +1,9 @@
 import type { Payload } from 'payload';
 
 import { parseRateList } from './parse';
-import { getCurrentExchangeRate, NbsError, nbsCredentials } from './soap';
+import { getCurrentExchangeRate, NbsError } from './soap';
 import { saveList, type NbsListType } from './store';
+import { nbsConnection } from '@/lib/connections/store';
 import { today } from '@/lib/time/day';
 
 /**
@@ -11,7 +12,7 @@ import { today } from '@/lib/time/day';
  * It is written so that nothing it can be given breaks a page. There are
  * four ways a run can end and each is reported rather than thrown:
  *
- *   waiting     the bank's credentials are not in `.env` yet, which is the
+ *   waiting     the bank's credentials are not entered yet, which is the
  *               state of every machine until the licence arrives. The job
  *               says so in the log and stops. Calculators go on saying no
  *               rate is available.
@@ -35,7 +36,7 @@ export async function refreshExchangeRates(
   payload: Payload,
   listType: NbsListType = 1,
 ): Promise<RefreshOutcome> {
-  const credentials = nbsCredentials();
+  const credentials = await nbsConnection(payload);
   if (!credentials) return { kind: 'waiting' };
 
   let xml: string;
@@ -62,7 +63,7 @@ export async function refreshExchangeRates(
 export function describeOutcome(outcome: RefreshOutcome): string {
   switch (outcome.kind) {
     case 'waiting':
-      return 'NBS: waiting for NBS_USERNAME, NBS_PASSWORD and NBS_LICENCE_ID. No rate stored.';
+      return 'NBS: waiting for the user name, the password and the licence. No rate stored.';
     case 'unreachable':
       return `NBS: could not be reached (${outcome.reason}). Keeping the last stored list.`;
     case 'empty':

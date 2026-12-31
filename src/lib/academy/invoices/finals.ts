@@ -4,6 +4,7 @@ import { calendarDay, today } from '@/lib/time/day';
 import { issueFinal } from './issue';
 import { isRegisteredInSef } from './sef';
 import { deliverInvoice } from './deliver';
+import { sefConnection } from '@/lib/connections/store';
 
 /**
  * The final invoice, on the day the training was delivered.
@@ -25,6 +26,7 @@ export async function issueDueFinals(
   day: string | undefined = undefined,
 ): Promise<{ issued: number; skipped: number; failed: number; notSent: number }> {
   const asOf = day ?? today();
+  const access = await sefConnection(payload);
   // Every paid training order whose advance invoice exists: the final one
   // closes an advance, so without an advance there is nothing to close.
   const advances = await payload.find({
@@ -78,7 +80,7 @@ export async function issueDueFinals(
       skipped += 1;
       continue;
     }
-    const sef = await isRegisteredInSef(pib);
+    const sef = await isRegisteredInSef(pib, access);
 
     const outcome = await issueFinal({
       orderId,

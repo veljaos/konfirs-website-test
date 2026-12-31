@@ -5,10 +5,12 @@
  * must not be sent a PDF instead. So two questions are asked here: is this
  * PIB registered, and, when it is, send the invoice there.
  *
- * Until `SEF_API_KEY` is set, the check answers `registered: null`, which
- * says "not asked" rather than "no", and the send refuses. An invoice that
- * cannot be sent is never recorded as sent: it waits, visibly, in the admin
- * list, so that it can be uploaded by hand.
+ * The address and the key come from "Veze i ključevi" in the admin, or from
+ * `.env`; `sefConnection` decides which, and every function here is given
+ * the answer. Without one the check answers `registered: null`, which says
+ * "not asked" rather than "no", and the send refuses. An invoice that cannot
+ * be sent is never recorded as sent: it waits, visibly, in the admin list,
+ * so that it can be uploaded by hand.
  *
  * The endpoints were read off the API description the demo host publishes at
  * `/swagger/public_v1/swagger.json`, not from memory. The registration check
@@ -16,54 +18,47 @@
  * no longer exists: the host answers 404. It is a POST now, with the PIB in
  * a JSON body.
  */
-
-/**
- * The host, without a path. `SEF_API_URL` may be given either as the bare
- * host or with the old `/api/publicApi` suffix, and both work.
- */
-export function sefHost(): string {
-  const raw = process.env.SEF_API_URL ?? 'https://efaktura.mfin.gov.rs';
-  return raw.replace(/\/+$/, '').replace(/\/api\/publicApi$/i, '');
-}
+import type { SefConnection } from '@/lib/connections/store';
 
 /** The full URL of one public-API path, e.g. `sales-invoice/ubl`. */
-export function sefUrl(path: string): string {
-  return `${sefHost()}/api/publicApi/${path.replace(/^\/+/, '')}`;
+export function sefUrl(host: string, path: string): string {
+  return `${host}/api/publicApi/${path.replace(/^\/+/, '')}`;
 }
+
+/** What a call needs: where, and the key that opens it. */
+export type SefAccess = Pick<SefConnection, 'host' | 'key'>;
 
 export interface SefCheck {
   /** true, false, or null when SEF was not asked. */
   registered: boolean | null;
   checkedAt: string;
   detail?: string;
-}
-
-export function sefConfigured(): boolean {
-  return Boolean(process.env.SEF_API_KEY);
-}
-
-function key(): string {
-  return String(process.env.SEF_API_KEY ?? '');
+  /** What SEF answered with, when it answered something other than yes or no. */
+  status?: number;
 }
 
 /** Is this PIB registered in SEF? */
-export async function isRegisteredInSef(pib: string): Promise<SefCheck> {
+export async function isRegisteredInSef(pib: string, sef: SefAccess | null): Promise<SefCheck> {
   const checkedAt = new Date().toISOString();
   const clean = pib.replace(/\D/g, '');
   if (clean.length !== 9) return { registered: null, checkedAt, detail: 'That is not a PIB.' };
-  if (!sefConfigured()) {
-    return { registered: null, checkedAt, detail: 'SEF_API_KEY is not set, so SEF was not asked.' };
-  }
+  if (!sef)
+    return { registered: null, checkedAt, detail: 'There is no key, so SEF was not asked.' };
 
   try {
-    const response = await fetch(sefUrl('Company/CheckIfCompanyRegisteredOnEfaktura'), {
+    const response = await fetch(sefUrl(sef.host, 'Company/CheckIfCompanyRegisteredOnEfaktura'), {
       method: 'POST',
-      headers: { ApiKey: key(), 'content-type': 'application/json' },
+      headers: { ApiKey: sef.key, 'content-type': 'application/json' },
       body: JSON.stringify({ vatNumber: clean }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) {
-      return { registered: null, checkedAt, detail: `SEF answered ${String(response.status)}.` };
+      return {
+        registered: null,
+        checkedAt,
+        detail: `SEF answered ${String(response.status)}.`,
+        status: response.status,
+      };
     }
     const text = (await response.text()).trim();
     // The host answers `{"EFakturaRegisteredCompany":true}`. Older
@@ -105,17 +100,18 @@ export type SefSendResult =
  */
 export async function sendToSef(
   ubl: string,
+  sef: SefAccess | null,
   options: { requestId: string; sendToCir?: boolean } = { requestId: '' },
 ): Promise<SefSendResult> {
-  if (!sefConfigured()) return { ok: false, reason: 'not-configured' };
+  if (!sef) return { ok: false, reason: 'not-configured' };
   const query = new URLSearchParams({
     sendToCir: options.sendToCir ? 'Yes' : 'No',
     ...(options.requestId ? { requestId: options.requestId } : {}),
   });
   try {
-    const response = await fetch(`${sefUrl('sales-invoice/ubl')}?${query.toString()}`, {
+    const response = await fetch(`${sefUrl(sef.host, 'sales-invoice/ubl')}?${query.toString()}`, {
       method: 'POST',
-      headers: { ApiKey: key(), 'content-type': 'application/xml' },
+      headers: { ApiKey: sef.key, 'content-type': 'application/xml' },
       body: ubl,
       signal: AbortSignal.timeout(60_000),
     });

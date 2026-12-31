@@ -45,6 +45,9 @@ export function totp(secret: string, at = Date.now()): string {
   return String(code % 1_000_000).padStart(6, '0');
 }
 
+/** The code of the next half-minute, which the one that signed in did not use up. */
+export const nextCode = (): string => totp(SECRET, Date.now() + 30_000);
+
 export const haveAccount = Boolean(PASSWORD && SECRET);
 export const member = { email: EMAIL };
 

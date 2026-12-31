@@ -1,3 +1,5 @@
+import { resolveNbs, resolveSef, rows } from '@/lib/connections/store';
+import { vault } from '@/lib/connections/vault';
 import type { Payload, Where } from 'payload';
 import { VERIFY_MARK, PLACEHOLDER_MARK } from '@/lib/blocks/placeholders';
 import { countUnread } from '@/lib/payload/unread';
@@ -174,16 +176,28 @@ export async function openingList(payload: Payload, env: Env = process.env): Pro
   if ((await count('courses', published)) === 0) {
     add(false, 'Akademija', 'Nema nijedne objavljene obuke', 'Admin → Obuke');
   }
-  if (!env.NBS_USERNAME || !env.NBS_PASSWORD || !env.NBS_LICENCE_ID) {
+  const typed = await rows(payload);
+  const keys = 'Admin → Veze i ključevi';
+  if (!resolveNbs(typed, env)) {
     add(
       false,
       'Podešavanja',
       'Kursna lista se ne preuzima: fali pristup servisu Narodne banke',
-      `${SERVER}: NBS_USERNAME, NBS_PASSWORD, NBS_LICENCE_ID`,
+      keys,
     );
   }
-  if (!env.SEF_API_KEY) {
-    add(false, 'Podešavanja', 'Fakture se ne šalju na SEF: nema ključa', `${SERVER}: SEF_API_KEY`);
+  const sef = resolveSef(typed, env);
+  if (!sef) add(false, 'Podešavanja', 'Fakture se ne šalju na SEF: nema ključa', keys);
+  else if (sef.mode === 'test') {
+    add(true, 'Podešavanja', 'Fakture idu na probni SEF, a ne na pravi', keys);
+  }
+  if (!vault(env.SETTINGS_ENCRYPTION_KEY).open) {
+    add(
+      false,
+      'Podešavanja',
+      'Ključevi ne mogu da se upišu iz admina: nema ključa za šifrovanje',
+      `${SERVER}: SETTINGS_ENCRYPTION_KEY`,
+    );
   }
   return out;
 }

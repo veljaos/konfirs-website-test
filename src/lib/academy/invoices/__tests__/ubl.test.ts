@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildUbl, INVOICE_TYPE, ublAmount, xmlText, type UblInvoice } from '../ubl';
-import { isRegisteredInSef, sefHost, sefUrl, sendToSef } from '../sef';
+import { sefHostOf } from '@/lib/connections/store';
+import { isRegisteredInSef, sefUrl, sendToSef } from '../sef';
 
 /**
  * The document SEF reads, and the two calls that carry it.
@@ -153,38 +154,36 @@ describe('the advance invoice', () => {
 
 describe('the address of SEF', () => {
   it('takes the host with or without the old path on it', () => {
-    vi.stubEnv('SEF_API_URL', 'https://demoefaktura.mfin.gov.rs');
-    expect(sefHost()).toBe('https://demoefaktura.mfin.gov.rs');
-    expect(sefUrl('sales-invoice/ubl')).toBe(
-      'https://demoefaktura.mfin.gov.rs/api/publicApi/sales-invoice/ubl',
-    );
-
-    vi.stubEnv('SEF_API_URL', 'https://demoefaktura.mfin.gov.rs/api/publicApi/');
-    expect(sefUrl('sales-invoice/ubl')).toBe(
-      'https://demoefaktura.mfin.gov.rs/api/publicApi/sales-invoice/ubl',
-    );
+    for (const typed of [
+      'https://demoefaktura.mfin.gov.rs',
+      'https://demoefaktura.mfin.gov.rs/api/publicApi/',
+    ]) {
+      expect(sefUrl(sefHostOf(typed), 'sales-invoice/ubl')).toBe(
+        'https://demoefaktura.mfin.gov.rs/api/publicApi/sales-invoice/ubl',
+      );
+    }
   });
 });
 
+const SEF = { host: 'https://demoefaktura.mfin.gov.rs', key: 'k' };
+
 describe('the registration check', () => {
   it('reads the object the host answers with', async () => {
-    vi.stubEnv('SEF_API_KEY', 'k');
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
         Promise.resolve(new Response(JSON.stringify({ EFakturaRegisteredCompany: true }))),
       ),
     );
-    await expect(isRegisteredInSef('114457216')).resolves.toMatchObject({ registered: true });
+    await expect(isRegisteredInSef('114457216', SEF)).resolves.toMatchObject({ registered: true });
   });
 
   it('asks with a POST and the PIB in the body', async () => {
-    vi.stubEnv('SEF_API_KEY', 'k');
     const asked = vi.fn(() =>
       Promise.resolve(new Response(JSON.stringify({ EFakturaRegisteredCompany: false }))),
     );
     vi.stubGlobal('fetch', asked);
-    await isRegisteredInSef('123456789');
+    await isRegisteredInSef('123456789', SEF);
     const [url, init] = asked.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain('/Company/CheckIfCompanyRegisteredOnEfaktura');
     expect(init.method).toBe('POST');
@@ -192,18 +191,16 @@ describe('the registration check', () => {
   });
 
   it('says it was not asked, rather than no, without a key', async () => {
-    vi.stubEnv('SEF_API_KEY', '');
-    await expect(isRegisteredInSef('114457216')).resolves.toMatchObject({ registered: null });
+    await expect(isRegisteredInSef('114457216', null)).resolves.toMatchObject({ registered: null });
   });
 });
 
 describe('sending', () => {
   it('carries the invoice number as the idempotency key', async () => {
-    vi.stubEnv('SEF_API_KEY', 'k');
     const asked = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ InvoiceId: 42 }))));
     vi.stubGlobal('fetch', asked);
 
-    const result = await sendToSef('<Invoice/>', { requestId: 'KA-F-2026-000003' });
+    const result = await sendToSef('<Invoice/>', SEF, { requestId: 'KA-F-2026-000003' });
     expect(result).toMatchObject({ ok: true, sefId: '42' });
     const [url] = asked.mock.calls[0] as unknown as [string];
     expect(url).toContain('requestId=KA-F-2026-000003');
@@ -211,22 +208,20 @@ describe('sending', () => {
   });
 
   it('refuses rather than pretending, without a key', async () => {
-    vi.stubEnv('SEF_API_KEY', '');
-    await expect(sendToSef('<Invoice/>', { requestId: 'x' })).resolves.toMatchObject({
+    await expect(sendToSef('<Invoice/>', null, { requestId: 'x' })).resolves.toMatchObject({
       ok: false,
       reason: 'not-configured',
     });
   });
 
   it('keeps what the host said when it refuses', async () => {
-    vi.stubEnv('SEF_API_KEY', 'k');
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
         Promise.resolve(new Response('PDV identifikacioni broj nije ispravan', { status: 400 })),
       ),
     );
-    await expect(sendToSef('<Invoice/>', { requestId: 'x' })).resolves.toMatchObject({
+    await expect(sendToSef('<Invoice/>', SEF, { requestId: 'x' })).resolves.toMatchObject({
       ok: false,
       reason: 'refused',
       detail: 'PDV identifikacioni broj nije ispravan',

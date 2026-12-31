@@ -65,6 +65,7 @@ export interface Config {
     passkeys: Passkey;
     webauthnChallenges: WebauthnChallenge;
     settingsChanges: SettingsChange;
+    connections: Connection;
     lessonQuestions: LessonQuestion;
     lessonVideos: LessonVideo;
     academyFiles: AcademyFile;
@@ -143,6 +144,7 @@ export interface Config {
     passkeys: PasskeysSelect<false> | PasskeysSelect<true>;
     webauthnChallenges: WebauthnChallengesSelect<false> | WebauthnChallengesSelect<true>;
     settingsChanges: SettingsChangesSelect<false> | SettingsChangesSelect<true>;
+    connections: ConnectionsSelect<false> | ConnectionsSelect<true>;
     lessonQuestions: LessonQuestionsSelect<false> | LessonQuestionsSelect<true>;
     lessonVideos: LessonVideosSelect<false> | LessonVideosSelect<true>;
     academyFiles: AcademyFilesSelect<false> | AcademyFilesSelect<true>;
@@ -5888,6 +5890,22 @@ export interface SettingsChange {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "connections".
+ */
+export interface Connection {
+  id: number;
+  name: string;
+  value?: string | null;
+  sealed?: string | null;
+  lastFour?: string | null;
+  by?: (number | null) | User;
+  byName?: string | null;
+  enteredAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Pitanja polaznika. Kada odgovorite, polazniku stiže poruka.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6655,6 +6673,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'settingsChanges';
         value: number | SettingsChange;
+      } | null)
+    | ({
+        relationTo: 'connections';
+        value: number | Connection;
       } | null)
     | ({
         relationTo: 'lessonQuestions';
@@ -9222,6 +9244,21 @@ export interface SettingsChangesSelect<T extends boolean = true> {
         after?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "connections_select".
+ */
+export interface ConnectionsSelect<T extends boolean = true> {
+  name?: T;
+  value?: T;
+  sealed?: T;
+  lastFour?: T;
+  by?: T;
+  byName?: T;
+  enteredAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

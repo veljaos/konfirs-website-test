@@ -49,6 +49,12 @@ export default buildConfig({
           path: '/cene',
           exact: true,
         },
+        connections: {
+          Component: '@/payload/views/connections#default',
+          meta: { title: 'Veze i ključevi' },
+          path: '/veze',
+          exact: true,
+        },
         reports: {
           Component: '@/payload/views/reports#default',
           meta: { title: 'Izveštaji' },
@@ -106,6 +112,7 @@ export default buildConfig({
       ],
       afterNavLinks: [
         '@/payload/views/prices-link#PricesLink',
+        '@/payload/views/connections-link#ConnectionsLink',
         '@/payload/views/reports-link#ReportsLink',
         '@/payload/views/review-link#ReviewLink',
         '@/payload/views/queries-link#QueriesLink',

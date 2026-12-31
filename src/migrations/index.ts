@@ -38,6 +38,7 @@ import * as migration_20261224_104501_round_twelve_english from './20261224_1045
 import * as migration_20261224_112025_round_twelve_found from './20261224_112025_round_twelve_found';
 import * as migration_20261224_230000_copy_round_twelve from './20261224_230000_copy_round_twelve';
 import * as migration_20261231_104430_round_thirteen_prices from './20261231_104430_round_thirteen_prices';
+import * as migration_20261231_112506_round_thirteen_connections from './20261231_112506_round_thirteen_connections';
 import * as migration_20270131_230000_copy_round_thirteen from './20270131_230000_copy_round_thirteen';
 
 export const migrations = [
@@ -240,6 +241,11 @@ export const migrations = [
     up: migration_20261231_104430_round_thirteen_prices.up,
     down: migration_20261231_104430_round_thirteen_prices.down,
     name: '20261231_104430_round_thirteen_prices',
+  },
+  {
+    up: migration_20261231_112506_round_thirteen_connections.up,
+    down: migration_20261231_112506_round_thirteen_connections.down,
+    name: '20261231_112506_round_thirteen_connections',
   },
   {
     up: migration_20270131_230000_copy_round_thirteen.up,

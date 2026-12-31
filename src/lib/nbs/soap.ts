@@ -3,8 +3,8 @@
  *
  * It is SOAP 1.1 over HTTPS, and every call carries an authentication
  * header with a user name, a password and a licence id. Veljko holds the
- * licence; the three values are read from the environment and never from
- * the repository.
+ * licence; the three come from "Veze i ključevi" in the admin or from
+ * `.env`, by way of `nbsConnection`, and never from the repository.
  *
  *   endpoint  https://webservices.nbs.rs/CommunicationOfficeService1_0/ExchangeRateXmlService.asmx
  *   WSDL      the same address with ?WSDL
@@ -34,19 +34,6 @@ export interface NbsCredentials {
   username: string;
   password: string;
   licenceId: string;
-}
-
-/**
- * The three values from the environment, or null when any is missing.
- * Null is not an error: until the licence arrives the job logs that it is
- * waiting and the pages say no rate is available yet.
- */
-export function nbsCredentials(): NbsCredentials | null {
-  const username = process.env.NBS_USERNAME?.trim();
-  const password = process.env.NBS_PASSWORD?.trim();
-  const licenceId = process.env.NBS_LICENCE_ID?.trim();
-  if (!username || !password || !licenceId) return null;
-  return { username, password, licenceId };
 }
 
 /** What the service answers with when it refuses: its own ErrorInfo. */

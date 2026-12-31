@@ -10,6 +10,7 @@ import { invoicePdf } from './file';
 import { issueAdvance } from './issue';
 import { isRegisteredInSef } from './sef';
 import { deliverInvoice } from './deliver';
+import { sefConnection } from '@/lib/connections/store';
 import { academySettings } from '../settings';
 import { calendarDay, today } from '@/lib/time/day';
 
@@ -182,7 +183,9 @@ export async function settle(
   const buyer = (order.buyer ?? {}) as Record<string, string | null>;
   const pib = (buyer.pib ?? '').trim() || null;
   const b2b = pib !== null;
-  const sef = b2b ? await isRegisteredInSef(pib) : { registered: null, checkedAt: '' };
+  const sef = b2b
+    ? await isRegisteredInSef(pib, await sefConnection(payload))
+    : { registered: null, checkedAt: '' };
 
   let invoiceNumber: string | undefined;
   let invoiceFile: { filename: string; bytes: Buffer } | null = null;
