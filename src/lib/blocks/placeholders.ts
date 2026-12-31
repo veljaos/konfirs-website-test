@@ -167,3 +167,15 @@ export function publicBlock<T extends Record<string, unknown>>(
   }
   return out as T;
 }
+
+/** The catalogue as the browser gets it: a note to ourselves is not sent at all. */
+export function withoutNotes<T>(messages: T): T {
+  if (typeof messages === 'string') {
+    return (messages.includes(PLACEHOLDER_MARK) ? '' : messages) as T;
+  }
+  if (Array.isArray(messages)) return messages.map(withoutNotes) as T;
+  if (messages === null || typeof messages !== 'object') return messages;
+  return Object.fromEntries(
+    Object.entries(messages).map(([key, value]) => [key, withoutNotes(value)]),
+  ) as T;
+}

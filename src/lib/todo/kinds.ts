@@ -7,6 +7,7 @@ export const TODO_KINDS = [
   'certificate',
   'recording',
   'withdrawal',
+  'complaint',
   'question',
   'payment',
   'receipt',
@@ -47,6 +48,11 @@ export const KIND_META: Record<TodoKind, KindMeta> = {
     label: 'Odustanak i povraćaj novca',
     days: null,
     fixed: 'Rok je iz „Kupovina i odustanak”, 14 dana od izjave.',
+  },
+  complaint: {
+    label: 'Reklamacija',
+    days: null,
+    fixed: 'Rok je zakonski: odgovor za 8 dana, rešenje za 15 dana od prijema.',
   },
   question: {
     label: 'Pitanje predavaču i zahtev za mesto',

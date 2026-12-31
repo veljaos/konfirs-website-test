@@ -1,3 +1,4 @@
+import { acceptedTextsField } from '../../fields/accepted-texts';
 import type { CollectionConfig, Field } from 'payload';
 import {
   ATTEMPT_STATUSES,
@@ -351,6 +352,7 @@ export const TestAttempts: CollectionConfig = {
               'Tačne reči na koje je polaznik pristao, sačuvane onakve kakve su bile tog dana.',
           },
         },
+        acceptedTextsField(),
         { name: 'userAgent', type: 'text', admin: { readOnly: true } },
         { name: 'screens', type: 'number', admin: { readOnly: true } },
         { name: 'displaySurface', type: 'text', admin: { readOnly: true } },

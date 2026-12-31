@@ -1,5 +1,6 @@
 'use client';
 
+import { PrivacyNote } from '@/components/forms/privacy-note';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/alert';
 import { ChoiceChip, ChoiceGroup } from '@/components/ui/choice-chip';
@@ -12,7 +13,15 @@ import { AuthForm } from './auth-form';
  * Opening an account. No telephone field, here or anywhere: everything that
  * follows happens in writing.
  */
-export function RegisterForm({ locale, privacyHref }: { locale: string; privacyHref: string }) {
+export function RegisterForm({
+  locale,
+  privacyHref,
+  termsHref,
+}: {
+  locale: string;
+  privacyHref: string;
+  termsHref: string;
+}) {
   const t = useTranslations('auth');
 
   return (
@@ -88,24 +97,7 @@ export function RegisterForm({ locale, privacyHref }: { locale: string; privacyH
             )}
           </Field>
 
-          <label className="text-small text-ink flex items-start gap-3">
-            <input
-              type="checkbox"
-              name="consent"
-              value="on"
-              required
-              className="accent-accent mt-1 size-4 shrink-0"
-            />
-            <span>
-              {t.rich('consentLabel', {
-                privacy: (chunks) => (
-                  <a href={privacyHref} className="text-accent-text underline underline-offset-4">
-                    {chunks}
-                  </a>
-                ),
-              })}
-            </span>
-          </label>
+          <PrivacyNote about="account" href={privacyHref} termsHref={termsHref} />
 
           <label className="text-small text-ink flex items-start gap-3">
             <input

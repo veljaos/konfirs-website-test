@@ -1,6 +1,8 @@
 import { issueAndSendProforma } from '@/lib/academy/invoices/send';
 import { cardAvailable } from '@/lib/academy/payments';
 import type { Viewer } from '@/lib/auth/viewer';
+import { textsOfPurchase, type BoughtThing } from '@/lib/legal/purchase';
+import { acceptedNow } from '@/lib/legal/store';
 import { payloadClient } from '@/lib/payload/client';
 import { vatOn, type Quote } from '@/lib/prices/model';
 import { requestContext } from '@/lib/request-context';
@@ -27,7 +29,14 @@ export interface Buyer {
 }
 
 export type Purchase =
-  | { kind: 'subscription'; id: number; title: string; places: number }
+  | {
+      kind: 'subscription';
+      id: number;
+      title: string;
+      places: number;
+      /** Whose plan it is and what it opens, for the texts it rests on. */
+      plan?: BoughtThing['plan'];
+    }
   | { kind: 'course'; id: number; title: string }
   | { kind: 'bundle'; id: number; title: string; courses: number[] };
 
@@ -130,6 +139,13 @@ export async function placeOrder(options: {
       },
       buyer: options.buyer,
       right,
+      acceptedTexts: await acceptedNow(
+        payload,
+        textsOfPurchase({
+          ...(what.kind === 'subscription' ? { plan: what.plan ?? {} } : {}),
+          privatePerson: !options.buyer.pib,
+        }),
+      ),
     } as never,
     overrideAccess: true,
   })) as unknown as { id: number | string };

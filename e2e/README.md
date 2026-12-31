@@ -20,15 +20,23 @@ compiled; it passes four gigabytes somewhere in the middle and the machine
 runs out of memory before the crawl is done. Against a built server nothing
 is compiled and the suite finishes in a few minutes.
 
-`pnpm e2e` is two commands, and so is the same run in CI:
+`pnpm e2e` is three commands, and so is the same run in CI:
 
 ```bash
 playwright test --project=setup --project=public
 ```
 
 ```bash
+playwright test --project=legal --no-deps
+```
+
+```bash
 playwright test --project=member --workers=1 --no-deps
 ```
+
+The one in the middle looks at what is closed while the legal texts are
+drafts, and then confirms them with invented data, the way Veljko will. The
+purchases and the watched exam that follow depend on it.
 
 The signed-in tests run one at a time because they buy the same sample
 training as the same person, and the Akademija reuses an unpaid pro forma

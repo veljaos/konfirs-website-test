@@ -113,6 +113,16 @@ export const Enrolments: CollectionConfig = {
       admin: { description: 'Preko broja koji piše na testu, samo za ovu osobu.' },
     },
     {
+      name: 'unwatched',
+      label: 'Polaže bez snimanja',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Za polaznika koji ne želi da ga snima program. Ispit mu se otvara bez kamere i ekrana, pa ga polaže pred Vama, u terminu koji ste dogovorili. Uključite pred početak, isključite kada završi.',
+      },
+    },
+    {
       name: 'followUpsOff',
       label: 'Ne želi pitanja posle obuke',
       type: 'checkbox',

@@ -1,3 +1,4 @@
+import { planOpen } from '@/lib/legal/gates';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -209,7 +210,11 @@ export default async function SubscriptionPage({
                   pib: viewer.pib ?? '',
                 }}
                 proformaHref={`${localePath('/nalog/predracun', locale)}/{number}`}
-                rights={await rightsTexts([{ treatment: 'service', course: null }], locale)}
+                rights={await rightsTexts(
+                  [{ treatment: 'service', course: null }],
+                  locale,
+                  plans.map((plan) => plan.thing),
+                )}
               />
             </div>
           )}
@@ -266,12 +271,19 @@ async function plansOnSale(locale: Locale) {
     overrideAccess: true,
   });
   const products = await Promise.all(docs.map((one) => productView(one.id, locale)));
-  return products.flatMap((product) =>
+  const all = products.flatMap((product) =>
     (product?.plans ?? [])
       // One that has its own button somewhere else is bought there.
       .filter((plan) => plan.buyable && !plan.cta.href)
-      .map((plan) => ({ ...plan, product: product?.name ?? '' })),
+      .map((plan) => ({
+        ...plan,
+        product: product?.name ?? '',
+        thing: { product: product?.slug, opens: plan.opens },
+      })),
   );
+  // One whose terms are not confirmed yet is not on sale.
+  const open = await Promise.all(all.map((plan) => planOpen(payload, plan.thing)));
+  return all.filter((_, at) => open[at]);
 }
 
 async function peopleIn(subscriptions: number[]) {

@@ -1,5 +1,6 @@
 'use server';
 
+import { acceptedNow } from '@/lib/legal/store';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { currentViewer } from '@/lib/auth/viewer';
@@ -10,7 +11,7 @@ import { enrolmentFor } from '../data';
 import { startCheck } from '../flow';
 import { academySettings } from '../settings';
 import type { AcademyState } from '../state';
-import { saveAnswers, startAttempt, submitAttempt, testOf, type TestRow } from './attempt';
+import { examFor, saveAnswers, startAttempt, submitAttempt, testOf, type TestRow } from './attempt';
 
 /**
  * What a learner can do to an attempt from a page.
@@ -65,12 +66,13 @@ export async function beginAttempt(_prev: AcademyState, formData: FormData): Pro
   const parsed = beginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: 'error', message: 'checkTheForm' };
 
-  const test = await testForLearner(parsed.data.test);
-  if (!test) return { status: 'error', message: 'trainingGone' };
+  const found = await testForLearner(parsed.data.test);
+  if (!found) return { status: 'error', message: 'trainingGone' };
 
-  const courseId = parsed.data.course ?? relationId(test.course) ?? null;
+  const courseId = parsed.data.course ?? relationId(found.course) ?? null;
   const enrolment = courseId ? await enrolmentFor(viewer.id, courseId) : null;
   if (courseId && !enrolment) return { status: 'error', message: 'enrolledOnly' };
+  const test = examFor(found, enrolment);
 
   const { site, locale } = await requestContext();
   const level = Number(test.proctoring ?? 0);
@@ -84,6 +86,7 @@ export async function beginAttempt(_prev: AcademyState, formData: FormData): Pro
     if (!settings?.proctoringConsent) return { status: 'error', message: 'proctorConsentMissing' };
     proctoring = {
       consentText: settings.proctoringConsent,
+      acceptedTexts: await acceptedNow(await payloadClient(), ['nadzirani-ispit']),
       userAgent: parsed.data.userAgent ?? null,
       screens: parsed.data.screens ?? null,
       displaySurface: parsed.data.displaySurface ?? null,

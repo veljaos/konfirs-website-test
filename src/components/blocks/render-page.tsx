@@ -3,6 +3,8 @@ import { notFound, redirect } from 'next/navigation';
 import { JsonLdScript } from '@/components/seo/json-ld';
 import { PageTitle } from '@/components/sections/page-title';
 import { Section } from '@/components/sections/section';
+import { LegalPage, legalInForce } from '@/components/legal/legal-page';
+import { isLegalKey } from '@/lib/legal/documents';
 import { RenderBlocks } from './render-blocks';
 import { movedOrNotFound } from '@/lib/redirects';
 import { applyScript } from '@/lib/i18n/script';
@@ -191,6 +193,19 @@ export async function renderPage({
       ? [serviceJsonLd({ name: title, description: about, url })]
       : [];
   };
+
+  // A confirmed legal text is drawn from its version, with its number and
+  // date. The page stays under it for the sitemap, the search and the links.
+  const legalKey = site === 'www' && slug.startsWith('pravno/') ? slug.slice(7) : '';
+  const confirmed = isLegalKey(legalKey) ? await legalInForce(legalKey) : null;
+  if (confirmed) {
+    return (
+      <>
+        <Trail site={site} locale={locale} path={path} title={title} />
+        <LegalPage document={confirmed} locale={locale} />
+      </>
+    );
+  }
 
   return (
     <>

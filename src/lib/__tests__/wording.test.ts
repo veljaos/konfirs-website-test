@@ -69,7 +69,10 @@ describe('how long things take', () => {
   });
 
   it('is three minutes for the questionnaire', () => {
-    const aboutIt = seen.filter(([, text]) => /upitnik|questionnaire/i.test(text));
+    // The list of cookies says ten minutes of a cookie, not of the questionnaire.
+    const aboutIt = seen.filter(
+      ([where, text]) => !where.includes('seed/legal') && /upitnik|questionnaire/i.test(text),
+    );
     expect(
       wrong(aboutIt, /\b(dva|pet|deset|par|five|ten|two|under three|2|5|10)\s+minut/i),
     ).toEqual([]);
@@ -116,7 +119,8 @@ describe('nothing a visitor reads is a note to ourselves', () => {
       wrong(
         published.filter(
           ([where, text]) =>
-            !/drafts|types\.ts|seed\/(index|users)|templates\.ts/.test(where) && isSerbian(text),
+            !/drafts|seed\/legal|types\.ts|seed\/(index|users)|templates\.ts/.test(where) &&
+            isSerbian(text),
         ),
         /\badminu\b|\bu admin(-u|istraciji)\b|Veljko\s+(ih\s+|ga\s+|je\s+)?(piše|pise|upisuje|unosi|dopisuje|potvrđuje)/i,
       ),

@@ -11,6 +11,7 @@ import { ChoiceChip, ChoiceGroup } from '@/components/ui/choice-chip';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { ConsentCheckbox } from './consent-checkbox';
+import { PrivacyNote } from './privacy-note';
 import { FileDrop } from './file-drop';
 import { Honeypot } from './honeypot';
 import { WhatsAppLink } from './whatsapp-link';
@@ -87,10 +88,9 @@ const STEP_OF_FIELD: Record<string, number> = {
   uploadIds: 4,
   name: 5,
   email: 5,
-  consent: 5,
 };
 
-/** Fields whose value is worth keeping between visits. Not the consent, never a file. */
+/** Fields whose value is worth keeping between visits. Never a file. */
 const KEPT = [
   'entity',
   'registryNumber',
@@ -509,19 +509,8 @@ export function Questionnaire({
             documents={q('documentCount', { count: documents })}
           />
 
-          <ConsentCheckbox
-            id="q-consent"
-            label={t('consent')}
-            error={errorFor('consent')}
-            privacyHref={privacyHref}
-            privacyLabel={t('privacyLabel')}
-          />
-          <ConsentCheckbox
-            id="q-newsletter"
-            name="newsletterOptIn"
-            label={t('newsletterOptIn')}
-            required={false}
-          />
+          <PrivacyNote href={privacyHref} />
+          <ConsentCheckbox id="q-newsletter" name="newsletterOptIn" label={t('newsletterOptIn')} />
         </Step>
 
         <div className="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-6">

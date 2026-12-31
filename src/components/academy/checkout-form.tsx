@@ -447,9 +447,11 @@ export function CheckoutForm({
                 {write(total)}
               </span>
             </p>
-            <Button type="submit" size="hero" disabled={pending} block className="lg:w-auto">
-              {rights.button || t('placeOrder')}
-            </Button>
+            {buyer === 'person' && rights.personClosed ? null : (
+              <Button type="submit" size="hero" disabled={pending} block className="lg:w-auto">
+                {rights.button || t('placeOrder')}
+              </Button>
+            )}
           </div>
         </form>
       </div>

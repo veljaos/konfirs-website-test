@@ -21,7 +21,7 @@ needs no code. What has been answered is out of this file.
 | Liro Folio: the licence activation token and access to the package                                                                         | Veljko             | `.env` on the server. Without it no document and no invoice is drawn |
 | Scan one pro forma QR code with a real banking application. The account, the amount and the reference must fill in by themselves           | Veljko             | A sentence back: it does, or a screenshot                            |
 | The bank's name as it should be printed. "Erste Bank a.d. Novi Sad" stands now                                                             | Veljko             | Admin → Naplata i predračun                                          |
-| Data retention periods, per kind of data                                                                                                   | Veljko             | Admin → Obrada podataka o ličnosti                                   |
+| The legal texts below, confirmed. Without the privacy policy, the terms of use and the company details no visitor should come              | Veljko, a lawyer   | Admin → Pravni tekstovi                                              |
 
 ## 2. Numbers
 
@@ -72,6 +72,62 @@ publish them while a mark or a note stands.
   not the same thing.
 - **The English pages**, marked "Draft, for Veljko's review." They are live.
   The seven older calculators have no English of their own yet.
+
+### The legal texts and the documents of the firm
+
+Seventeen texts for the site are in Admin → Dokumenta firme → Pravni
+tekstovi, eleven for signing or keeping in Dokumenta firme, all drafts, read
+against the laws in force on 31.12.2026. The law and the article stand under
+each article, and only the administrator sees them. **A lawyer should read
+them before they are confirmed.** To confirm: write what is asked where
+`[PLACEHOLDER]` stands, clear "Tekst još nije pročitan", publish.
+
+What each one opens. Until then it stays closed by itself:
+
+| Confirmed                                                         | Opens                            |
+| ----------------------------------------------------------------- | -------------------------------- |
+| Reklamacije, Pravo na odustanak, Uslovi obuka za fizička lica     | Selling to private persons       |
+| Obaveštenje za nadzirani ispit, and Procena uticaja               | An exam with a camera            |
+| Uslovi pretplate na Bazu znanja                                   | That subscription                |
+| Uslovi korišćenja Liro Business Apps, and Ugovor o obradi za Liro | Contracts for Liro Business Apps |
+
+Facts only Veljko has:
+
+- **Registar pružalaca računovodstvenih usluga**: the number and the date;
+  the professional body and who supervises it (Podaci o firmi).
+- **The server**: the company and the country; where the second backup is
+  kept; who runs it (Politika privatnosti, Spisak obrađivača, Povreda
+  podataka, Ugovor o obradi za Liro). If the server is outside Serbia, the
+  notice for the watched exam changes too.
+- **Resend is in the United States.** A lawyer chooses the ground for the
+  transfer: Resend offers the clauses of the European Union, and the
+  Serbian Commissioner has published clauses of their own.
+- **Trainings**: the smallest group a live one is held for; who decides on a
+  complaint about an exam when the trainer decided first; whether the word
+  "Sertifikat" for informal training needs a note.
+- **Liro Business Apps**: backups and planned work, how long the export
+  stays open after the end, the measures of protection, the sub-processors.
+- **Partners**: the fee, from what, when, and what happens when a client
+  leaves. **Handover of an office**: the price and its terms.
+- **Licence for programs**: the list of open-source parts of kPDV and Liro
+  Bridge, out of the release that is published.
+- **Ugovor o pružanju računovodstvenih usluga** and **Opšti uslovi
+  poslovanja**: Veljko's own text, round 14.
+- **Evidencija radnji obrade**: the rows about employees and about the data
+  of clients.
+
+Proposals of ours that become promises once confirmed. Each is marked PREDLOG
+in the note under its article: answers to a firm in 8 days, an exam complaint
+in 8 days, a name corrected in 8 days, 15 days for a change of the licence,
+30 days for a change of Liro terms or of the partnership, 24 hours for telling
+a client about a breach, 5 years of confidentiality, 6 months after the
+handover of an office, 5 working days to take a photograph or a statement down,
+certificates kept for good, access prolonged for as long as it did not work.
+
+Not read, so not relied on: Zakon o zaštiti poslovne tajne (SG RS 53/2021),
+the Commissioner's list of processing that needs an assessment, and the
+ministry's list of bodies for out-of-court settlement, whose site did not
+answer.
 
 ## 4. Texts and files that do not exist yet
 

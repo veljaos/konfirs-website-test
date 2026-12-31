@@ -65,6 +65,12 @@ export default defineConfig({
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/, use: browser },
     {
+      name: 'legal',
+      testMatch: /legal\.setup\.ts/,
+      dependencies: ['setup'],
+      use: { ...browser, storageState: SESSION_FILE },
+    },
+    {
       name: 'public',
       testMatch: /\.spec\.ts$/,
       testIgnore: /\.member\.spec\.ts$/,
@@ -85,7 +91,7 @@ export default defineConfig({
     {
       name: 'member',
       testMatch: /\.member\.spec\.ts$/,
-      dependencies: ['setup'],
+      dependencies: ['legal'],
       fullyParallel: false,
       use: { ...browser, storageState: SESSION_FILE },
     },

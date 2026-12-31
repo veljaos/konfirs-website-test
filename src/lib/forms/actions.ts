@@ -1,5 +1,6 @@
 'use server';
 
+import { acceptedNow } from '@/lib/legal/store';
 import { whatsApp } from '@/lib/payload/queries';
 import { headers } from 'next/headers';
 import { randomBytes } from 'node:crypto';
@@ -80,7 +81,6 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
       const field = issue.path.join('.') || 'form';
       errors[field] = issue.message === 'pibInvalid' ? 'pibInvalid' : 'fieldInvalid';
     }
-    if (errors.consent) errors.consent = 'consentRequired';
     if (errors.email) errors.email = 'emailInvalid';
     return {
       status: 'error',
@@ -114,7 +114,6 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
   const answers: Record<string, unknown> = { ...values, ...(said && { answers: said.answers }) };
   delete answers.kind;
   delete answers.site;
-  delete answers.consent;
   if (pib) answers.pibChecksumOk = pib.checksumOk;
 
   const uploadIds = relationIds(values.uploadIds);
@@ -135,6 +134,7 @@ export async function submitLead(_previous: FormState, formData: FormData): Prom
       sourceUrl: typeof values.sourceUrl === 'string' ? values.sourceUrl : undefined,
       utm: readUtm(headerList.get('referer')),
       consentAt: new Date().toISOString(),
+      acceptedTexts: await acceptedNow(payload, ['obrada-podataka-o-licnosti']),
       newsletterOptIn: Boolean(values.newsletterOptIn),
     },
     overrideAccess: true,
@@ -268,6 +268,7 @@ async function sendCalculatorResult(values: Record<string, unknown>): Promise<Fo
       status: 'new',
       sourceUrl: request.sourceUrl,
       consentAt: new Date().toISOString(),
+      acceptedTexts: await acceptedNow(payload, ['obrada-podataka-o-licnosti']),
       newsletterOptIn: false,
     },
     overrideAccess: true,
@@ -371,6 +372,7 @@ async function subscribeToNewsletter(
         email,
         status: 'new',
         consentAt: new Date().toISOString(),
+        acceptedTexts: await acceptedNow(payload, ['obrada-podataka-o-licnosti']),
         newsletterOptIn: true,
         sourceUrl: sourceUrl ?? undefined,
         payload: { newsletterToken: token },

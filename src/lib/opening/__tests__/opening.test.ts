@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { missingOnServer, printed } from '..';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/payload/client', () => ({ payloadClient: vi.fn() }));
+
+const { missingOnServer, printed } = await import('..');
 
 const READY = {
   DATABASE_URI: 'postgres://x',

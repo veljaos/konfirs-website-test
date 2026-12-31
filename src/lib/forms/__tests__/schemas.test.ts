@@ -7,21 +7,16 @@ const base = {
   site: 'www' as const,
   name: 'Milica Jovanović',
   email: 'milica@primer.rs',
-  consent: 'on' as const,
 };
 
 describe('shortLeadSchema', () => {
   it('accepts a filled short form', () => {
     const parsed = shortLeadSchema.parse({ ...base, message: 'Treba mi ponuda za knjigovodstvo.' });
     expect(parsed.email).toBe('milica@primer.rs');
-    expect(parsed.consent).toBe(true);
     expect(parsed.newsletterOptIn).toBe(false);
   });
 
-  it('refuses a form without consent or without an address', () => {
-    expect(() =>
-      shortLeadSchema.parse({ ...base, consent: undefined, message: 'Zdravo svima' }),
-    ).toThrow();
+  it('refuses a form without an address', () => {
     expect(() =>
       shortLeadSchema.parse({ ...base, email: 'nije-adresa', message: 'Zdravo svima' }),
     ).toThrow();
@@ -78,9 +73,9 @@ describe('intakeSchema', () => {
 });
 
 describe('newsletterSchema', () => {
-  it('takes an address and a consent and nothing else', () => {
-    const parsed = newsletterSchema.parse({ email: 'a@b.rs', consent: 'on', site: 'www' });
-    expect(parsed).toEqual({ email: 'a@b.rs', consent: true, site: 'www' });
+  it('takes an address and nothing else', () => {
+    const parsed = newsletterSchema.parse({ email: 'a@b.rs', site: 'www', name: 'Ne treba' });
+    expect(parsed).toEqual({ email: 'a@b.rs', site: 'www' });
   });
 });
 

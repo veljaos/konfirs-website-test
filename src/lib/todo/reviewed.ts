@@ -9,4 +9,6 @@ export const REVIEWED = {
   courses: 'obuka',
   lessons: 'lekcija',
   legalSources: 'izvor propisa',
+  legalTexts: 'pravni tekst',
+  firmDocuments: 'dokument firme',
 } as const;

@@ -1,3 +1,4 @@
+import { EVENT_MONTHS, SEARCH_MONTHS } from '@/lib/legal/values';
 import { isWhatsAppLink } from '@/lib/whatsapp';
 import type { GlobalConfig } from 'payload';
 import { logGlobalChanges } from '../hooks/settings-log';
@@ -96,6 +97,36 @@ export const SiteSettings: GlobalConfig = {
         description:
           'Računa se od poslednje poruke. Posle toga se upit briše sam, sa fajlovima, osim ako je označen kao „Dobijen”. Isti broj piše na strani o podacima i ispod obrazaca.',
       },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'searchMonths',
+          label: 'Koliko meseci se čuvaju pitanja iz pretrage',
+          type: 'number',
+          defaultValue: SEARCH_MONTHS,
+          min: 1,
+          max: 60,
+          admin: {
+            width: '50%',
+            description: 'Bez podatka ko je pitao. Posle toga se brišu sama.',
+          },
+        },
+        {
+          name: 'eventMonths',
+          label: 'Koliko meseci se čuva šta je prijavljeni čitalac otvarao',
+          type: 'number',
+          defaultValue: EVENT_MONTHS,
+          min: 1,
+          max: 60,
+          admin: {
+            width: '50%',
+            description:
+              'Samo za one koji su pratnju uključili u svom nalogu. Kada je isključe, briše se odmah.',
+          },
+        },
+      ],
     },
     {
       name: 'sites',

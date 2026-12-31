@@ -7,6 +7,7 @@ import { deliver, officeAddress } from '@/lib/email/transport';
 import { enrolmentEmail, seatInviteEmail } from '@/lib/email/templates';
 import { track } from '@/lib/events/track';
 import { formatDate } from '@/lib/i18n/format';
+import { isOpen } from '@/lib/legal/gates';
 import { payloadClient } from '@/lib/payload/client';
 import { refId } from '@/lib/payload/ids';
 import { requestContext } from '@/lib/request-context';
@@ -156,6 +157,9 @@ export async function orderTraining(
 
   const found = await sellableBySlug(parsed.data.slug);
   if (!found) return { status: 'error', message: 'trainingGone' };
+  if (parsed.data.buyerKind === 'person' && !(await isOpen(await payloadClient(), 'privateSale'))) {
+    return { status: 'error', message: 'personClosed' };
+  }
   const price = quote(found.rows, parsed.data.seats, asking({ client: viewer.client }));
   if (price.total === null) return { status: 'error', message: 'trainingNotPriced' };
 

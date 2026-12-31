@@ -26,6 +26,8 @@ export interface FooterLabels {
   /** "O nama", on konfirs.com, linked from every host. */
   about: string;
   legalHeading: string;
+  /** One line on English pages: these texts are in Serbian. */
+  legalInSerbian: string | null;
   privacy: string;
   terms: string;
   cookies: string;
@@ -204,6 +206,7 @@ export function Footer({
                   </li>
                 ))}
               </ul>
+              {labels.legalInSerbian ? <p className="m-0 mt-2">{labels.legalInSerbian}</p> : null}
             </nav>
           </div>
         </div>

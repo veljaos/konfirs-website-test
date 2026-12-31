@@ -47,6 +47,8 @@ import { LeadAnswers as LeadAnswers_c89997f4aa938e3ea125447f70819235 } from '@/p
 import { ChoiceRow as ChoiceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { AskedRow as AskedRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { OrderActions as OrderActions_e023683c615120fc922b918f66efe13e } from '@/payload/components/order-actions'
+import { ArticleLabel as ArticleLabel_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
+import { PrintText as PrintText_1ecaa9be7bd8640bf9138303ce118754 } from '@/payload/components/print-text'
 import { PathRow as PathRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { SiteRow as SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
 import { ValueRow as ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5 } from '@/payload/components/row-label'
@@ -138,6 +140,8 @@ export const importMap = {
   "@/payload/components/row-label#ChoiceRow": ChoiceRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#AskedRow": AskedRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/order-actions#OrderActions": OrderActions_e023683c615120fc922b918f66efe13e,
+  "@/payload/components/row-label#ArticleLabel": ArticleLabel_a3e9ab8aaaf665c2ea9e019cdd8575f5,
+  "@/payload/components/print-text#PrintText": PrintText_1ecaa9be7bd8640bf9138303ce118754,
   "@/payload/components/row-label#PathRow": PathRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#SiteRow": SiteRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,
   "@/payload/components/row-label#ValueRow": ValueRow_a3e9ab8aaaf665c2ea9e019cdd8575f5,

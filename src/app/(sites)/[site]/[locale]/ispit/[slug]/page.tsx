@@ -22,6 +22,7 @@ import {
   allowedAttempts,
   answersOf,
   attemptsOf,
+  examFor,
   objectivesOf,
   overdue,
   passMarkOf,
@@ -77,13 +78,13 @@ export default async function ExamPage({
   const testId = relationId(course.finalTest);
   if (testId === null) notFound();
 
-  const test = await forReader(await testOf({ testId, locale }), locale);
-  if (!test || (test as { _status?: string })._status === 'draft') notFound();
+  const exam = await forReader(await testOf({ testId, locale }), locale);
+  if (!exam || (exam as { _status?: string })._status === 'draft') notFound();
 
   const trainingHref = localePath(`/kursevi/${slug}`, locale);
   const trainingTitle = String(course.title ?? t('backToTraining'));
   const viewer = await currentViewer();
-  const title = String(test.title ?? t('testTitle'));
+  const title = String(exam.title ?? t('testTitle'));
 
   const shell = { backHref: trainingHref, backLabel: trainingTitle, title };
 
@@ -91,7 +92,11 @@ export default async function ExamPage({
     return (
       <Shell {...shell}>
         <Button asChild size="hero">
-          <Link href={localePath(`/prijava?next=/ispit/${slug}`, locale)}>{t('signInFirst')}</Link>
+          <Link
+            href={`${localePath('/nalog/prijava', locale)}?dalje=${encodeURIComponent(`/ispit/${slug}`)}`}
+          >
+            {t('signInFirst')}
+          </Link>
         </Button>
       </Shell>
     );
@@ -111,6 +116,7 @@ export default async function ExamPage({
     );
   }
 
+  const test = examFor(exam, enrolment);
   const now = currentInstant();
   const attempts = await attemptsOf({ testId, userId: viewer.id });
   const running = attempts.find((row) => row.status === 'started' && !overdue(row, now));

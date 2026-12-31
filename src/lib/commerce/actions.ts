@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { currentViewer } from '@/lib/auth/viewer';
 import { track } from '@/lib/events/track';
+import { isOpen, planOpen } from '@/lib/legal/gates';
 import { payloadClient } from '@/lib/payload/client';
 import { requestContext } from '@/lib/request-context';
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales';
@@ -39,11 +40,24 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
     where: { and: [{ slug: { equals: parsed.data.plan } }, { state: { equals: 'shown' } }] },
     locale: DEFAULT_LOCALE,
     limit: 1,
-    depth: 0,
+    depth: 1,
     overrideAccess: true,
   });
-  const plan = docs[0] as { id: number; name?: string; places?: number | null } | undefined;
+  const plan = docs[0] as unknown as
+    | {
+        id: number;
+        name?: string;
+        places?: number | null;
+        product?: { slug?: string } | null;
+        opens?: string[] | null;
+      }
+    | undefined;
   if (!plan) return { status: 'error', message: 'planGone' };
+  const thing = { product: plan.product?.slug, opens: plan.opens };
+  if (!(await planOpen(payload, thing))) return { status: 'error', message: 'planClosed' };
+  if (parsed.data.buyerKind === 'person' && !(await isOpen(payload, 'privateSale'))) {
+    return { status: 'error', message: 'personClosed' };
+  }
 
   // A plan with no price is not an order anybody should be able to place,
   // and neither is one whose price is only a trial once the site is open.
@@ -57,6 +71,7 @@ export async function orderPlan(_prev: OrderState, formData: FormData): Promise<
       id: plan.id,
       title: String(plan.name ?? ''),
       places: plan.places ?? 1,
+      plan: thing,
     },
     quantity: 1,
     consent: parsed.data.consent === 'on',

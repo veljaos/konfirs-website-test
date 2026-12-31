@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { ConsentCheckbox } from './consent-checkbox';
+import { PrivacyNote } from './privacy-note';
 import { FileDrop } from './file-drop';
 import { Honeypot } from './honeypot';
 import { WhatsAppLink } from './whatsapp-link';
@@ -153,20 +154,13 @@ export function LeadForm({
 
       {takesFiles ? <FileDrop asks={asks} /> : null}
 
-      <ConsentCheckbox
-        id={`${idPrefix}-consent`}
-        label={t('consent')}
-        error={errorFor('consent')}
-        privacyHref={privacyHref}
-        privacyLabel={t('privacyLabel')}
-      />
+      <PrivacyNote href={privacyHref} />
 
       {offerNewsletter ? (
         <ConsentCheckbox
           id={`${idPrefix}-newsletter`}
           name="newsletterOptIn"
           label={t('newsletterOptIn')}
-          required={false}
         />
       ) : null}
 

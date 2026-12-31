@@ -1,3 +1,4 @@
+import { COMPLAINT_MONTHS } from '@/lib/legal/values';
 import type { Field, GlobalConfig } from 'payload';
 import { logGlobalChanges } from '../hooks/settings-log';
 import { adminOnly, editorOrAdmin } from '../access';
@@ -64,6 +65,18 @@ export const Withdrawal: GlobalConfig = {
               14,
               `${LAW}, član 35. Teče od prijema izjave.`,
             ),
+            {
+              name: 'complaintMonths',
+              label: 'Koliko se čuva reklamacija, u mesecima',
+              type: 'number',
+              min: COMPLAINT_MONTHS,
+              max: 120,
+              defaultValue: COMPLAINT_MONTHS,
+              admin: {
+                width: '33%',
+                description: `${LAW}, član 63. stav 6: najmanje dve godine od prijema. Posle toga se rešena reklamacija briše sama.`,
+              },
+            },
           ],
         },
       ],

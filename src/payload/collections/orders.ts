@@ -1,3 +1,4 @@
+import { acceptedTextsField } from '../fields/accepted-texts';
 import type { CollectionConfig } from 'payload';
 import { adminOnly, ownedByUser } from '../access';
 import { courseOrderPaid } from '../hooks/course-order-paid';
@@ -296,6 +297,7 @@ export const Orders: CollectionConfig = {
         },
       ],
     },
+    acceptedTextsField(),
     {
       // Written when the order is placed and never changed by a setting
       // afterwards: it is the proof of what this buyer was told and agreed to.

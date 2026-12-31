@@ -55,7 +55,6 @@ test.describe('step by step', () => {
     await expect(form.locator('dl')).toContainText('Odlazim u penziju');
     await expect(form.locator('dl')).toContainText('Preduzetnici: 30');
     await expect(form.locator('dl')).toContainText('Dva, od maja');
-    await form.locator('[name="consent"]').check();
     await next(page, 'Pošalj');
     await expect(page.getByText('Primili smo Vaš upit za predaju kancelarije.')).toBeVisible();
   });
@@ -73,7 +72,6 @@ test.describe('without a script', () => {
     await form.locator('[name="q.nudite"]').fill('Popust za klijente');
     await form.locator('[name="name"]').fill('Probna Osoba');
     await form.locator('[name="email"]').fill('bez-skripte@example.com');
-    await form.locator('[name="consent"]').check();
 
     // A form filled in in no time is not a person.
     await page.waitForTimeout(2500);
@@ -82,7 +80,6 @@ test.describe('without a script', () => {
     await expect(form.getByText('Odgovorite na ovo pitanje.')).toBeVisible();
     await expect(form.locator('[name="q.nudite"]')).toHaveValue('Popust za klijente');
     await form.locator('[name="q.vrsta"][value="ponuda"]').check();
-    await form.locator('[name="consent"]').check();
     await form.getByRole('button', { name: 'Pošalj' }).click();
     await expect(page.getByText('Primili smo Vaš predlog.')).toBeVisible();
   });

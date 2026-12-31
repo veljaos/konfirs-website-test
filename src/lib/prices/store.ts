@@ -154,6 +154,8 @@ export interface PlanView {
   badge: string | null;
   state: 'shown' | 'announced';
   places: number;
+  /** What it opens on the site when it is paid. */
+  opens: string[];
   price: PriceView;
   /** Whether it can be ordered on the site today. */
   buyable: boolean;
@@ -393,6 +395,7 @@ export const productView = cache(
           badge: words(row.badge) || null,
           state: shown ? 'shown' : 'announced',
           places: number(row.places) ?? 1,
+          opens: (row.opens as string[] | null) ?? [],
           price,
           buyable: shown && price.regular.kind === 'amount',
           cta: { label: words(row.ctaLabel) || null, href: words(row.ctaHref) || null },

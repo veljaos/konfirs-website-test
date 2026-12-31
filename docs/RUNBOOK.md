@@ -120,6 +120,11 @@ Each run writes a dated directory holding the database, the uploads and a
 dump. A dump that is too small to be real makes the script fail rather than
 quietly keeping it. Fourteen days are kept.
 
+The script also writes the time of the backup into the database. "Za uraditi"
+in the admin reads it, and says so when more days have passed
+without one than its settings allow. So the cron entry has to exist on the server: without it the
+first thing on that page is that there is no backup.
+
 **Copy them off the machine.** A backup on the same disk is not a backup.
 
 To put one back:
@@ -341,6 +346,14 @@ To see which pages the rest of the site hardly mentions:
 ```bash
 node scripts/links-report.mjs https://konfirs.com
 ```
+
+## A legal text changes
+
+A version that applies is never edited. In Admin → Pravni tekstovi open it,
+choose "Dupliraj", change the copy, set the day from which it applies, and
+publish. The page changes by itself on that day, within the hour, and the old
+version stays readable under the new one. "Za uraditi" says when a figure in
+the settings no longer matches what a confirmed text promises.
 
 ## Adding a host
 

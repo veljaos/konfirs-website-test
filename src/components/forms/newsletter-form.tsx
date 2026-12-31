@@ -7,10 +7,11 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { ConsentCheckbox } from './consent-checkbox';
+import { PrivacyNote } from './privacy-note';
 import { Honeypot } from './honeypot';
 import { submitLead } from '@/lib/forms/actions';
 import { emptyFormState } from '@/lib/forms/state';
+import { privacyUrl } from '@/lib/i18n/paths';
 import type { SiteKey } from '@/lib/site';
 
 /** An address and a consent. Confirmed by e-mail before anything is sent. */
@@ -42,11 +43,7 @@ export function NewsletterForm({ site, note }: { site: SiteKey; note?: string })
         {(props) => <Input {...props} name="email" type="email" autoComplete="email" />}
       </Field>
 
-      <ConsentCheckbox
-        id="newsletter-consent"
-        label={t('consent')}
-        error={state.errors?.consent ? t('consentRequired') : undefined}
-      />
+      <PrivacyNote about="newsletter" href={privacyUrl(site)} />
 
       {note ? <p className="text-sm text-ink-body">{note}</p> : null}
 

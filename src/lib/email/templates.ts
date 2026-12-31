@@ -1074,3 +1074,58 @@ export function reminderEmail(options: {
   ].join('\n');
   return { subject: options.subject, html, text };
 }
+
+/** A complaint arrived: its number and by when it is answered and solved. */
+export function complaintReceivedEmail(options: {
+  number: string;
+  at: string;
+  answerBy: string;
+  solveBy: string;
+  said: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Primili smo Vašu reklamaciju, broj ${options.number}`;
+  const lines = [
+    'Dobar dan,',
+    `Vaša reklamacija je primljena ${options.at} i zavedena pod brojem ${options.number}.`,
+    `Odgovor sa odlukom dobijate najkasnije ${options.answerBy}, a rešenje najkasnije ${options.solveBy}`,
+    'Na ovu poruku možete da odgovorite ako želite nešto da dodate.',
+  ];
+  const html = layout(
+    subject,
+    [
+      paragraphs(lines),
+      `<p style="margin:16px 0 0;padding:12px 16px;background:#f3f1ee;border-radius:8px;white-space:pre-line;">${escapeHtml(options.said)}</p>`,
+    ].join('\n'),
+  );
+  return { subject, html, text: [...lines, options.said].join('\n\n') };
+}
+
+/**
+ * The answer to a complaint. What the buyer has to do next, by when, and
+ * what silence means, is in the message because the law says it has to be.
+ */
+export function complaintAnswerEmail(options: {
+  number: string;
+  refused: boolean;
+  answer: string;
+  proposal: string;
+  promisedBy: string | null;
+  replyBy: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Odgovor na reklamaciju ${options.number}`;
+  const lines = [
+    'Dobar dan,',
+    ...options.answer.split(/\n+/),
+    ...(options.refused
+      ? [
+          'Ako se sa ovim ne slažete, spor možete da rešite i vansudskim putem. Listu tela za vansudsko rešavanje potrošačkih sporova vodi i objavljuje ministarstvo nadležno za trgovinu. U tom postupku smo dužni da učestvujemo.',
+        ]
+      : [
+          `Predlog: ${options.proposal}`,
+          ...(options.promisedBy ? [`Rok za rešavanje: ${options.promisedBy}`] : []),
+        ]),
+    `Molimo Vas da nam na ovu poruku odgovorite da li se slažete, najkasnije tri dana od prijema, to jest do ${options.replyBy} Ako ne odgovorite, po zakonu se smatra da se ne slažete. Rok za rešavanje reklamacije miruje od prijema ove poruke dok ne dobijemo Vaš odgovor.`,
+  ].filter(Boolean);
+  const html = layout(subject, paragraphs(lines));
+  return { subject, html, text: lines.join('\n\n') };
+}

@@ -166,12 +166,12 @@
     "proctorBack": "Nazad",
     "proctorBrowserOk": "Pregledač podržava nadzor.",
     "proctorBrowserRefused": "Ovaj pregledač ne podržava nadzor. Koristite Chrome ili Edge.",
-    "proctorCameraLead": "Dozvolite kameru i mikrofon. Treba da vidite sebe u slici ispod.",
+    "proctorCameraLead": "Dozvolite kameru i mikrofon. Tokom ispita se snimaju slika i zvuk. Treba da vidite sebe u slici ispod.",
     "proctorCameraMissing": "Kamera nije dostupna.",
     "proctorCameraMissingHow": "Kliknite na ikonu katanca levo od adrese, uključite kameru i mikrofon za ovu stranu, pa pokušajte ponovo.",
     "proctorCameraOk": "Kamera radi.",
     "proctorCheckTitle": "Provera kamere i ekrana",
-    "proctorConsentMissing": "Tekst pristanka još nije napisan, pa ovaj test ne može da se radi.",
+    "proctorConsentMissing": "Ispit pod nadzorom još ne može da se radi, jer obaveštenje o snimanju nije potvrđeno. Pišite nam na office@konfirs.com da se dogovorimo za ispit bez snimanja.",
     "proctorConsentTitle": "Pristanak",
     "proctorFullscreen": "Test se radi u punom ekranu.",
     "proctorLeftFullscreen": "Izašli ste iz punog ekrana. Test je zaustavljen.",
@@ -185,7 +185,7 @@
     "proctorPhotoDone": "Fotografija je snimljena.",
     "proctorPhotoLead": "Okrenite lice prema kameri i slikajte se. Fotografija služi samo da se vidi ko je radio ispit. Lice se ne prepoznaje i ne upoređuje sa dokumentom.",
     "proctorReady": "Sve je spremno",
-    "proctorRecording": "Kamera i ekran se snimaju.",
+    "proctorRecording": "Kamera sa zvukom i ekran se snimaju.",
     "proctorResume": "Vratite se u pun ekran",
     "proctorResuming": "Ispit je u toku. Kamera i deljenje ekrana su prekinuti kad se strana ponovo učitala, pa ih proverite još jednom. Vreme nije stalo, a ponovno učitavanje je zabeleženo.",
     "proctorRetention": "Snimci se čuvaju {days} dana, pa se brišu.",
@@ -451,7 +451,7 @@
     "trialDone": "Sve radi. Na ispitu Vas čekaju isti koraci.",
     "otherArrangement": "Ne možete da koristite kameru ili da podelite ekran? Pišite nam na office@konfirs.com pre ispita i dogovorićemo drugi način.",
     "examWatched": "Ispit pod nadzorom",
-    "examWatchedLead": "Ispit se radi na računaru, uz uključenu kameru i deljenje celog ekrana. Snimak gleda samo predavač i briše se čim utvrdi da nema zloupotrebe, a najkasnije posle {days} dana. Lice se ne prepoznaje.",
+    "examWatchedLead": "Ispit se radi na računaru, uz uključenu kameru i mikrofon i deljenje celog ekrana. Snimak slike, zvuka i ekrana gleda samo predavač i briše se čim utvrdi da nema zloupotrebe, a najkasnije posle {days} dana. Lice se ne prepoznaje.",
     "lessonOptional": "Ovo već znate, po odgovorima na početku. Lekcija nije obavezna.",
     "lessonMayBeSkipped": "Nije obavezna",
     "lessonAfter": "Pre ove lekcije pročitajte:",
@@ -489,7 +489,8 @@
     "firstTrainingsSoon": "Prve obuke su u pripremi.",
     "lawAsOf": "Sadržaj je usklađen sa propisima na dan {date}",
     "verifyEdition": "Izdanje obuke",
-    "groupFull": "Sva mesta u ovoj grupi su zauzeta. Ostavite imejl adresu i javljamo Vam čim otvorimo novu."
+    "groupFull": "Sva mesta u ovoj grupi su zauzeta. Ostavite imejl adresu i javljamo Vam čim otvorimo novu.",
+    "personClosed": "Fizičkim licima prodaja još nije otvorena."
   },
   "academyHero": {
     "lesson": "Lekcija 3 od 8",
@@ -563,7 +564,6 @@
     "codesLeft": "Neiskorišćenih rezervnih kodova: {count}",
     "company": "Firma",
     "confirmPassword": "Ponovite novu lozinku",
-    "consentLabel": "Pročitao sam i prihvatam <privacy>politiku privatnosti</privacy>.",
     "continue": "Dalje",
     "currentCode": "Sadašnji kod iz aplikacije",
     "currentPassword": "Sadašnja lozinka",
@@ -969,7 +969,6 @@
     "shareLinkCopied": "Veza je kopirana",
     "clearAmount": "Obrišite iznos",
     "otherCalculators": "Ostali kalkulatori",
-    "sendConsent": "Prihvatam da moju imejl adresu upotrebite samo da mi pošaljete ovaj izračun.",
     "quickAmounts": "Brzi izbor iznosa",
     "loading": "Učitavamo kalkulator"
   },
@@ -1276,8 +1275,6 @@
     "chooseFiles": "Izaberite dokumente",
     "city": "Grad",
     "company": "Naziv firme",
-    "consent": "Pročitao sam i prihvatam obradu podataka i dokumenata koje prilažem.",
-    "consentRequired": "Bez ove potvrde ne možemo da obradimo zahtev.",
     "email": "Imejl adresa",
     "emailInvalid": "Unesite imejl adresu u obliku ime@domen.rs.",
     "errorBody": "Pokušajte ponovo. Ako se ponovi, pišite nam na office@konfirs.com.",
@@ -1317,7 +1314,13 @@
     "trialReportSuccess": "Potvrdu smo poslali na Vašu imejl adresu. Izveštaj stiže pisano, u roku od 48 časova.",
     "privacyLabel": "Privatnost",
     "kept": "Ako se ne dogovorimo, Vaš upit brišemo {months, plural, one {# mesec} few {# meseca} other {# meseci}} posle poslednje poruke, zajedno sa fajlovima.",
-    "answerNeeded": "Odgovorite na ovo pitanje."
+    "answerNeeded": "Odgovorite na ovo pitanje.",
+    "privacyNote": {
+      "inquiry": "Podatke koje pošaljete koristimo da bismo Vam odgovorili. Dokle ih čuvamo i koja prava imate piše u <link>politici privatnosti</link>.",
+      "newsletter": "Prijavom pristajete da Vam šaljemo bilten na ovu adresu. Pristanak povlačite jednim klikom, iz svake poruke. Ostalo piše u <link>politici privatnosti</link>.",
+      "result": "Adresu koristimo samo da Vam pošaljemo ovaj izračun. Ostalo piše u <link>politici privatnosti</link>.",
+      "account": "Otvaranjem naloga prihvatate <terms>uslove korišćenja</terms>. Šta čuvamo i zašto piše u <link>politici privatnosti</link>."
+    }
   },
   "glossary": {
     "title": "Rečnik",
@@ -1511,7 +1514,23 @@
     "whatsapp": "Ako nam pišete na WhatsApp, delite svoj broj i poruke sa tim servisom, po njegovim uslovima. Mi te podatke koristimo samo da Vam odgovorimo. Isto možete da uradite i preko obrasca ili na office@konfirs.com, bez WhatsApp naloga.",
     "whatsappHeading": "WhatsApp",
     "inquiriesHeading": "Upiti koji ne postanu posao",
-    "inquiries": "Upit koji nije postao posao čuvamo {months, plural, one {# mesec} few {# meseca} other {# meseci}} od poslednje poruke, zajedno sa priloženim fajlovima. Posle toga se briše sam. Ako Vam zatreba kasnije, pošaljite nov upit."
+    "inquiries": "Upit koji nije postao posao čuvamo {months, plural, one {# mesec} few {# meseca} other {# meseci}} od poslednje poruke, zajedno sa priloženim fajlovima. Posle toga se briše sam. Ako Vam zatreba kasnije, pošaljite nov upit.",
+    "validFrom": "Važi od {date}",
+    "versions": "Druge verzije",
+    "versionOf": "Verzija od {date}",
+    "inSerbian": "Pravni tekstovi su na srpskom jeziku.",
+    "contents": "Sadržaj",
+    "changes": "Šta se promenilo",
+    "notYet": "Ova verzija još ne važi.",
+    "notAnyMore": "Ova verzija više ne važi.",
+    "openCurrent": "Otvorite važeću",
+    "coming": "Od {date} važi nova verzija.",
+    "openComing": "Pročitajte je",
+    "accept": "Porudžbinom prihvatate: <texts></texts>.",
+    "personClosed": "Fizičkim licima prodaja još nije otvorena. Pišite nam na office@konfirs.com i javićemo Vam čim se otvori.",
+    "use": "Uslovi korišćenja",
+    "complaints": "Reklamacije",
+    "firm": "Podaci o firmi"
   },
   "library": {
     "all": "Sve",
@@ -2107,7 +2126,9 @@
       "fieldInvalid": "Ovo polje nije ispravno.",
       "pibInvalid": "PIB ima devet cifara.",
       "mbInvalid": "Matični broj ima osam cifara.",
-      "pibForCompany": "Upišite PIB firme. Ako kupujete kao fizičko lice, izaberite to iznad."
+      "pibForCompany": "Upišite PIB firme. Ako kupujete kao fizičko lice, izaberite to iznad.",
+      "planClosed": "Ovaj paket se još ne prodaje. Pišite nam na office@konfirs.com.",
+      "personClosed": "Fizičkim licima prodaja još nije otvorena."
     },
     "clientOpens": "Konfirs vodi Vaše poslovne knjige, pa Vam je Baza znanja otvorena za jednu osobu, a dokumenta pravite bez ograničenja. To ne poručujete i ne plaćate.",
     "givenToYou": "Imate pristup koji plaća neko drugi. Kod Vas nema troška.",
@@ -2261,7 +2282,6 @@
     "companyTerms": "Uslovi za firmu",
     "termsOpen": "Uslove dajemo pisano, na zahtev.",
     "formLink": "Izjava o odustanku",
-    "purchaseTerms": "Uslovi kupovine",
     "write": "Pošaljite izjavu",
     "which": "Od čega odustajete",
     "number": "Broj predračuna",
@@ -2298,5 +2318,34 @@
     },
     "lead": "Kako fizičko lice odustaje od kupovine obuke ili pretplate: rok, izjava, propisani obrazac i povraćaj novca.",
     "waitingTerm": "Čekamo uplatu. Pristup otvaramo {date}, kada istekne rok za odustanak."
+  },
+  "complaint": {
+    "title": "Pošaljite reklamaciju",
+    "lead": "Broj reklamacije dobijate odmah, na ekranu i imejlom.",
+    "name": "Ime i prezime",
+    "email": "Imejl adresa",
+    "emailHint": "Na nju stižu potvrda i odgovor.",
+    "what": "Na šta se odnosi",
+    "number": "Broj predračuna ili računa",
+    "numberHint": "Ako ga nemate, dovoljan je bilo koji dokaz o kupovini. Pošaljite ga kao odgovor na potvrdu.",
+    "optional": "nije obavezno",
+    "description": "Šta nije u redu",
+    "demand": "Šta tražite",
+    "demands": {
+      "fix": "Da otklonite nedostatak",
+      "again": "Da ponovo pružite uslugu",
+      "less": "Da umanjite cenu",
+      "money": "Da raskinem ugovor i dobijem novac nazad",
+      "other": "Nešto drugo, piše u opisu"
+    },
+    "send": "Pošaljite reklamaciju",
+    "sending": "Šaljemo",
+    "sent": "Primili smo Vašu reklamaciju",
+    "sentLead": "Zavedena je pod brojem {number}. Potvrda sa rokovima je na Vašoj imejl adresi.",
+    "errors": {
+      "fieldInvalid": "Ovo polje nije ispravno popunjeno.",
+      "emailInvalid": "Proverite imejl adresu.",
+      "checkTheForm": "Pogledajte označena polja."
+    }
   }
 }

@@ -2929,3 +2929,49 @@ All shared cookies are written and cleared in `src/lib/auth/session-cookie.ts`.
   same with both halves. No question was tuned for, in either direction.
 - **`offTopic` is a third kind of question**, one that is not for us at all.
   It is counted apart: a good result there is "Nemamo tekst".
+
+### Legal texts and the documents of the firm (F)
+
+- **A version is a row, not an edit.** `legalTexts` holds one row per version
+  of each of the seventeen documents. The newest whose day has come applies;
+  one that applies can be neither changed nor deleted, because somebody
+  accepted it. The way to change it is "Dupliraj", a later day, and publish.
+- **The page is written from the version** (`src/lib/legal/publish.ts`), so
+  the sitemap, the search and the links know it as any other page. A job looks
+  every hour for a version whose day has come. Until a text is confirmed the
+  older page at that address stays as it was.
+- **Figures are names**: `{{snimak_dana}}`, `{{odustanak_dana}}`. They are
+  filled from the settings the code reads and frozen into the version when it
+  is confirmed. When a setting later says something else, "Za uraditi" says
+  which text no longer matches.
+- **What is closed is closed by the code** (`src/lib/legal/gates.ts`), on the
+  page, in the form action and in the route behind it: a sale to a private
+  person, a watched exam, the subscription to Baza znanja, a Liro contract.
+- **Who accepted what.** An order, an enrolment, an account, an inquiry, a
+  consent and an exam attempt keep the name, the day and the number of each
+  text that applied.
+- **No boxes the law does not ask for.** The inquiry forms, the registration,
+  the newsletter and the calculators had a required consent box. An answer to
+  a question somebody asked rests on the steps before a contract, not on
+  consent, so one sentence and a link stand there instead. Two boxes remain:
+  starting a digital service at once, and the camera.
+- **The recording carries sound, and no screen said so.** Now the exam page,
+  the gate and the consent do.
+- **An exam without a camera** is one tick on the enrolment, "Polaže bez
+  snimanja". Consent to a camera is free only if there is another way.
+- **What the policy says is deleted is deleted.** Questions typed into the
+  search, the record of what a reader opened, the counting of documents and
+  closed complaints had no end; `src/lib/legal/retention.ts` gives them one,
+  from the settings the policy prints.
+- **Complaints** have the periods of article 63 of the consumer law (SG RS
+  35/2026): eight days to answer, fifteen to solve, with the clock stopped
+  while the buyer thinks, three days at the most. The rows come up in "Za
+  uraditi" before each. A complaint is kept two years and cannot be deleted
+  earlier.
+- **Printing** goes through the contract type of Liro Folio, on demand, and
+  nothing is kept. Its articles have one heading and a number the engine's
+  step puts under it.
+- **The clauses of the exam consent are written once**, in the legal text. The
+  older field in Podešavanja Akademije still wins when somebody fills it.
+- **A note to ourselves no longer reaches the browser.** One stood in the
+  message catalogue that is sent with every page, though no page showed it.

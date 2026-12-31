@@ -33,6 +33,7 @@ describe('who may read the versions', () => {
     expect(access, 'without a rule Payload lets in everybody who is signed in').toBeDefined();
     expect(ask(access, null)).toBe(false);
     expect(ask(access, learner)).toBe(false);
-    expect(ask(access, editor)).toBeTruthy();
+    // The contracts of the firm and the legal texts are the administrator's alone.
+    expect(Boolean(ask(access, editor))).toBe(!['firmDocuments', 'legalTexts'].includes(one.slug));
   });
 });

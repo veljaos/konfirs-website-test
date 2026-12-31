@@ -131,12 +131,15 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     site,
     locale,
   );
-  // The three legal texts are in Serbian, and an English reader is told so.
+  // The legal texts are in Serbian, and an English reader is told so.
   const legal = await Promise.all(
     [
       { href: '/pravno/opsta-pravila-poslovanja', label: t('legal.terms') },
+      { href: '/pravno/uslovi', label: t('legal.use') },
+      { href: '/pravno/reklamacije', label: t('legal.complaints') },
       { href: '/pravno/kolacici', label: t('legal.cookies') },
       { href: '/pravno/obrada-podataka-o-licnosti', label: t('legal.privacy') },
+      { href: '/pravno/podaci-o-firmi', label: t('legal.firm') },
     ].map(async (entry) => ({
       label: locale === DEFAULT_LOCALE ? entry.label : `${entry.label} ${t('common.inSerbian')}`,
       href: await liveHref(legalUrl(entry.href, site), site, DEFAULT_LOCALE),
@@ -287,6 +290,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           about: t('footer.about'),
           mainSiteName: t('footer.mainSiteName'),
           legalHeading: t('footer.legalHeading'),
+          legalInSerbian: locale === 'en' ? t('legal.inSerbian') : null,
           privacy: t('legal.privacy'),
           terms: t('legal.terms'),
           cookies: t('legal.cookies'),

@@ -1,6 +1,7 @@
 import { currentViewer } from '@/lib/auth/viewer';
 import { payloadClient } from '@/lib/payload/client';
 import { relationId } from '@/lib/payload/ids';
+import { examFor } from '@/lib/academy/exam/attempt';
 import { sebPlist } from '@/lib/academy/proctor/seb';
 import { sebConfigFor } from '../../_seb';
 
@@ -57,7 +58,8 @@ export async function GET(
     depth: 0,
     overrideAccess: true,
   });
-  if (!enrolled.docs.length) return new Response('Not found', { status: 404 });
+  if (!enrolled.docs.length || examFor(test, enrolled.docs[0]).proctoring === '0')
+    return new Response('Not found', { status: 404 });
 
   const course = (await payload
     .findByID({ collection: 'courses', id: courseId, depth: 0, overrideAccess: true })

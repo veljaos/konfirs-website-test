@@ -8,6 +8,7 @@ import { SEVERANCE_VIEWS } from '../seed/severance-views';
 import { seedGuidedForms } from '../seed/guided-forms';
 import { seedPage } from '../seed/pages';
 import { COOPERATION_PAGE, HANDOVER_FORM } from '../seed/pages/partners';
+import { seedLegal } from '../seed/legal';
 import { seedReminders, seedWithdrawal } from '../seed/withdrawal';
 import { fillPeople } from '../seed/people';
 
@@ -37,6 +38,8 @@ export async function roundThirteenFacts(payload: Payload): Promise<void> {
  */
 async function withdrawal(payload: Payload): Promise<void> {
   await seedWithdrawal(payload);
+  await seedLegal(payload);
+  await cookies(payload);
   await seedReminders(payload);
 
   const academy = (await payload.findGlobal({
@@ -360,4 +363,16 @@ async function partners(payload: Payload): Promise<void> {
     }
     await write(locale, sites);
   }
+}
+
+/** The page about cookies named two of them, and the code sets more. */
+async function cookies(payload: Payload): Promise<void> {
+  const page = await pageBlocks(payload, 'pravno/kolacici', 'sr');
+  if (!page) return;
+  const was = JSON.stringify(page.blocks);
+  const now = was.replace(
+    'i kolačić prijave, ako imate nalog. Oba su neophodna da bi sajt radio kako ste ga podesili.',
+    'kolačiće prijave ako imate nalog i kolačić koji broji besplatno napravljene dokumente. Svi su naši i bez njih sajt ne bi radio kako ste ga podesili.',
+  );
+  if (now !== was) await save(payload, { ...page, blocks: JSON.parse(now) as Row[] }, 'sr');
 }

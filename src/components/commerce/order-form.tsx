@@ -157,11 +157,13 @@ export function OrderForm({
 
       <ConsumerRights buyer={buyer} texts={rights} />
 
-      <div>
-        <Button type="submit" disabled={pending}>
-          {pending ? t('placing') : rights.button || t('place')}
-        </Button>
-      </div>
+      {buyer === 'person' && rights.personClosed ? null : (
+        <div>
+          <Button type="submit" disabled={pending}>
+            {pending ? t('placing') : rights.button || t('place')}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

@@ -26,7 +26,7 @@ import type { LeadKind } from '@/lib/forms/kinds';
 import { emptyFormState } from '@/lib/forms/state';
 import type { SiteKey } from '@/lib/site';
 import { useHydrated } from '@/lib/use-hydrated';
-import { ConsentCheckbox } from './consent-checkbox';
+import { PrivacyNote } from './privacy-note';
 import { FileDrop } from './file-drop';
 import { GuidedIcon } from './guided-icon';
 import { Honeypot } from './honeypot';
@@ -184,10 +184,6 @@ export function GuidedForm({
       return;
     }
     const data = new FormData(event.currentTarget);
-    if (!data.get('consent')) {
-      setLocal({ consent: 'consentRequired' });
-      return;
-    }
     setLocal({});
     // Not `action={…}` on its own: that empties the form when the answer
     // comes back, and an answer may be "check this field".
@@ -375,13 +371,7 @@ export function GuidedForm({
               />
             </dl>
           ) : null}
-          <ConsentCheckbox
-            id={`${kind}-g-consent`}
-            label={t('consent')}
-            error={errorFor('consent')}
-            privacyHref={privacyHref}
-            privacyLabel={t('privacyLabel')}
-          />
+          <PrivacyNote href={privacyHref} />
           <div className="border-border bg-surface-sunken rounded-[var(--radius-sm)] border p-4 text-sm">
             <p className="font-medium">{t('whatHappensNext')}</p>
             <p className="text-ink-body mt-1">{whatHappensNext || t('responsePromise')}</p>

@@ -166,12 +166,12 @@
     "proctorBack": "Back",
     "proctorBrowserOk": "This browser supports proctoring.",
     "proctorBrowserRefused": "This browser cannot be watched. Use Chrome or Edge.",
-    "proctorCameraLead": "Allow the camera and the microphone. You should see yourself in the picture below.",
+    "proctorCameraLead": "Allow the camera and the microphone. The picture and the sound are recorded during the exam. You should see yourself in the picture below.",
     "proctorCameraMissing": "No camera is available.",
     "proctorCameraMissingHow": "Click the padlock to the left of the address, turn the camera and the microphone on for this page, then try again.",
     "proctorCameraOk": "The camera works.",
     "proctorCheckTitle": "Camera and screen check",
-    "proctorConsentMissing": "The consent text has not been written yet, so this test cannot be taken.",
+    "proctorConsentMissing": "The watched exam cannot be taken yet, because the notice about the recording has not been confirmed. Write to office@konfirs.com and we will arrange an exam without recording.",
     "proctorConsentTitle": "Consent",
     "proctorFullscreen": "The test is taken in fullscreen.",
     "proctorLeftFullscreen": "You left fullscreen. The test is paused.",
@@ -185,7 +185,7 @@
     "proctorPhotoDone": "The photo has been taken.",
     "proctorPhotoLead": "Face the camera and take a photograph. It is only used to show who sat the exam. No face is recognised and nothing is compared with an identity document.",
     "proctorReady": "Everything is ready",
-    "proctorRecording": "The camera and the screen are being recorded.",
+    "proctorRecording": "The camera, with sound, and the screen are being recorded.",
     "proctorResume": "Go back to fullscreen",
     "proctorResuming": "The test is still running. Reloading the page stopped the camera and the screen share, so please check them once more. The clock did not stop, and the reload has been recorded.",
     "proctorRetention": "The recordings are kept for {days} days, then deleted.",
@@ -451,7 +451,7 @@
     "trialDone": "Everything works. The exam has the same steps.",
     "otherArrangement": "You cannot use a camera or share your screen? Write to office@konfirs.com before the exam and we will agree on another way.",
     "examWatched": "A supervised exam",
-    "examWatchedLead": "The exam is taken on a computer, with the camera on and the whole screen shared. Only the lecturer sees the recording. It is deleted as soon as the lecturer confirms there was no abuse, and after {days} days at the latest. There is no face recognition.",
+    "examWatchedLead": "The exam is taken on a computer, with the camera and the microphone on and the whole screen shared. Only the lecturer sees the recording of the picture, the sound and the screen. It is deleted as soon as the lecturer confirms there was no abuse, and after {days} days at the latest. There is no face recognition.",
     "lessonOptional": "You already know this, judging by your answers at the start. This lesson is optional.",
     "lessonMayBeSkipped": "Optional",
     "lessonAfter": "Read this before the lesson:",
@@ -489,7 +489,8 @@
     "firstTrainingsSoon": "The first courses are being prepared.",
     "lawAsOf": "The content complies with the rules in force on {date}",
     "verifyEdition": "Course edition",
-    "groupFull": "Every seat in this group is taken. Leave your address and we will write when a new one opens."
+    "groupFull": "Every seat in this group is taken. Leave your address and we will write when a new one opens.",
+    "personClosed": "Sales to private persons are not open yet."
   },
   "academyHero": {
     "lesson": "Lesson 3 of 8",
@@ -563,7 +564,6 @@
     "codesLeft": "Recovery codes left: {count}",
     "company": "Company",
     "confirmPassword": "Repeat the new password",
-    "consentLabel": "I have read and accept the <privacy>privacy policy</privacy> (in Serbian).",
     "continue": "Continue",
     "currentCode": "Current code from the app",
     "currentPassword": "Current password",
@@ -969,7 +969,6 @@
     "shareLinkCopied": "Link copied",
     "clearAmount": "Clear the amount",
     "otherCalculators": "Other calculators",
-    "sendConsent": "I agree that my email address is used only to send me this calculation.",
     "quickAmounts": "Quick amounts",
     "loading": "Loading the calculator"
   },
@@ -1276,8 +1275,6 @@
     "chooseFiles": "Choose files",
     "city": "City",
     "company": "Company name",
-    "consent": "I have read and accept how my data and documents are handled.",
-    "consentRequired": "We cannot process the request without this.",
     "email": "Email address",
     "emailInvalid": "Enter an address in the form name@domain.com.",
     "errorBody": "Try again. If it keeps failing, write to office@konfirs.com.",
@@ -1317,7 +1314,13 @@
     "trialReportSuccess": "A confirmation is on its way to your email address. The report follows in writing within 48 hours.",
     "privacyLabel": "Privacy",
     "kept": "If we do not come to an agreement, we delete your inquiry {months, plural, one {# month} other {# months}} after the last message, together with the files.",
-    "answerNeeded": "Please answer this question."
+    "answerNeeded": "Please answer this question.",
+    "privacyNote": {
+      "inquiry": "We use what you send us to answer you. How long we keep it and what your rights are is in the <link>privacy policy</link> (in Serbian).",
+      "newsletter": "By subscribing you agree to receive our newsletter at this address. You can withdraw with one click, from every message. The rest is in the <link>privacy policy</link> (in Serbian).",
+      "result": "We use the address only to send you this result. The rest is in the <link>privacy policy</link> (in Serbian).",
+      "account": "By opening an account you accept the <terms>terms of use</terms>. What we keep and why is in the <link>privacy policy</link> (both in Serbian)."
+    }
   },
   "glossary": {
     "title": "Glossary",
@@ -1511,7 +1514,23 @@
     "whatsapp": "If you write to us on WhatsApp, you share your number and your messages with that service, under its terms. We use them only to answer you. The form and office@konfirs.com do the same without a WhatsApp account.",
     "whatsappHeading": "WhatsApp",
     "inquiriesHeading": "Inquiries that do not become work",
-    "inquiries": "An inquiry that did not become work is kept for {months, plural, one {# month} other {# months}} from the last message, together with the attached files. After that it is deleted by itself. If you need it later, send a new one."
+    "inquiries": "An inquiry that did not become work is kept for {months, plural, one {# month} other {# months}} from the last message, together with the attached files. After that it is deleted by itself. If you need it later, send a new one.",
+    "validFrom": "In force from {date}",
+    "versions": "Other versions",
+    "versionOf": "Version of {date}",
+    "inSerbian": "The legal documents are in Serbian.",
+    "contents": "Contents",
+    "changes": "What has changed",
+    "notYet": "This version is not in force yet.",
+    "notAnyMore": "This version is no longer in force.",
+    "openCurrent": "Open the current one",
+    "coming": "A new version applies from {date}.",
+    "openComing": "Read it",
+    "accept": "By ordering you accept (in Serbian): <texts></texts>.",
+    "personClosed": "Sales to private persons are not open yet. Write to office@konfirs.com and we will tell you when they are.",
+    "use": "Terms of use",
+    "complaints": "Complaints",
+    "firm": "Company details"
   },
   "library": {
     "all": "All",
@@ -2107,7 +2126,9 @@
       "fieldInvalid": "This field is not right.",
       "pibInvalid": "A tax number has nine digits.",
       "mbInvalid": "A company number has eight digits.",
-      "pibForCompany": "Enter the tax number of the company. If you are buying as a private person, choose that above."
+      "pibForCompany": "Enter the tax number of the company. If you are buying as a private person, choose that above.",
+      "planClosed": "This plan is not on sale yet. Write to office@konfirs.com.",
+      "personClosed": "Sales to private persons are not open yet."
     },
     "clientOpens": "Konfirs keeps your books, so the knowledge base is open to you for one person and you make documents without a limit. There is nothing to order and nothing to pay.",
     "givenToYou": "You have access somebody else pays for. It costs you nothing.",
@@ -2261,7 +2282,6 @@
     "companyTerms": "Terms for a company",
     "termsOpen": "The terms are given in writing, on request.",
     "formLink": "Statement of withdrawal",
-    "purchaseTerms": "Terms of purchase",
     "write": "Send the statement",
     "which": "What you are withdrawing from",
     "number": "Pro forma number",
@@ -2298,5 +2318,34 @@
     },
     "lead": "How a private person withdraws from buying a course or a subscription: the period, the statement, the prescribed form and the money back.",
     "waitingTerm": "We are waiting for the payment. Access opens on {date}, when the withdrawal period is over."
+  },
+  "complaint": {
+    "title": "Send a complaint",
+    "lead": "You get the number of your complaint at once, on the screen and by email.",
+    "name": "Full name",
+    "email": "Email address",
+    "emailHint": "The confirmation and the answer go there.",
+    "what": "What it is about",
+    "number": "Pro forma or invoice number",
+    "numberHint": "If you do not have it, any proof of purchase will do. Send it as a reply to the confirmation.",
+    "optional": "optional",
+    "description": "What is wrong",
+    "demand": "What you ask for",
+    "demands": {
+      "fix": "Remove the defect",
+      "again": "Provide the service again",
+      "less": "Lower the price",
+      "money": "Cancel the contract and return the money",
+      "other": "Something else, written above"
+    },
+    "send": "Send the complaint",
+    "sending": "Sending",
+    "sent": "We have received your complaint",
+    "sentLead": "Its number is {number}. The confirmation with the deadlines is in your inbox.",
+    "errors": {
+      "fieldInvalid": "This field is not filled in correctly.",
+      "emailInvalid": "Check the email address.",
+      "checkTheForm": "Look at the marked fields."
+    }
   }
 }

@@ -25,10 +25,6 @@ export const baseLeadSchema = z.object({
   site: z.enum(SITE_KEYS),
   name: trimmed.min(2, { message: 'fieldInvalid' }).max(120),
   email: emailSchema,
-  consent: z
-    .union([z.literal('on'), z.literal('true'), z.boolean()])
-    .transform(() => true)
-    .describe('The privacy and file-handling consent. Required.'),
   newsletterOptIn: z
     .union([z.literal('on'), z.literal('true'), z.boolean(), z.literal('')])
     .optional()
@@ -44,10 +40,9 @@ export const shortLeadSchema = baseLeadSchema.extend({
   message: trimmed.min(5, { message: 'fieldInvalid' }).max(4000),
 });
 
-/** Newsletter: an address and a consent, nothing more. */
+/** Newsletter: an address. Sending the form is the consent, confirmed by mail. */
 export const newsletterSchema = z.object({
   email: emailSchema,
-  consent: z.union([z.literal('on'), z.literal('true'), z.boolean()]).transform(() => true),
   site: z.enum(SITE_KEYS),
   sourceUrl: trimmed.max(500).optional(),
 });
@@ -155,14 +150,13 @@ export const oneQuestionSchema = baseLeadSchema.extend({
 
 /**
  * "Send me this result." Not built on the base schema: there is no name to
- * ask for and no message, only an address, a consent and the figures that
+ * ask for and no message, only an address and the figures that
  * were on the screen.
  */
 export const calculatorResultSchema = z.object({
   kind: z.literal('kalkulator'),
   site: z.enum(SITE_KEYS),
   email: emailSchema,
-  consent: z.union([z.literal('on'), z.literal('true'), z.boolean()]).transform(() => true),
   calculator: trimmed.min(1).max(120),
   calculatorName: trimmed.min(1).max(200),
   year: z.coerce.number().int().min(2000).max(2100),

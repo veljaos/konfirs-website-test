@@ -17,6 +17,7 @@ export interface PersonalData {
   orders: Record<string, unknown>[];
   subscriptions: Record<string, unknown>[];
   withdrawals: Record<string, unknown>[];
+  complaints: Record<string, unknown>[];
   events: Record<string, unknown>[];
 }
 
@@ -31,7 +32,7 @@ export async function personalData(
     overrideAccess: true,
   })) as unknown as Record<string, unknown>;
 
-  const [leads, orders, subscriptions, withdrawals, events] = await Promise.all([
+  const [leads, orders, subscriptions, withdrawals, complaints, events] = await Promise.all([
     payload.find({
       collection: 'leads',
       where: { or: [{ user: { equals: user.id } }, { email: { equals: user.email } }] },
@@ -65,6 +66,14 @@ export async function personalData(
       overrideAccess: true,
     }),
     payload.find({
+      collection: 'complaints',
+      where: { or: [{ user: { equals: user.id } }, { email: { equals: user.email } }] },
+      sort: '-createdAt',
+      limit: 500,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
       collection: 'userEvents',
       where: { user: { equals: user.id } },
       sort: '-at',
@@ -90,6 +99,7 @@ export async function personalData(
       eventTrackingConsent: row.eventTrackingConsent,
       eventTrackingConsentAt: row.eventTrackingConsentAt,
       totpEnrolledAt: row.totpEnrolledAt,
+      acceptedTexts: row.acceptedTexts,
       deletionRequestedAt: row.deletionRequestedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
@@ -100,6 +110,7 @@ export async function personalData(
       plain(subscription, SUBSCRIPTION_FIELDS),
     ),
     withdrawals: withdrawals.docs.map((one) => plain(one, WITHDRAWAL_FIELDS)),
+    complaints: complaints.docs.map((one) => plain(one, COMPLAINT_FIELDS)),
     events: events.docs.map((event) => plain(event, EVENT_FIELDS)),
   };
 }
@@ -133,6 +144,24 @@ const WITHDRAWAL_FIELDS = [
   'returnedOn',
 ];
 
+const COMPLAINT_FIELDS = [
+  'number',
+  'name',
+  'email',
+  'receivedAt',
+  'orderNumber',
+  'what',
+  'description',
+  'demand',
+  'state',
+  'decision',
+  'answer',
+  'proposal',
+  'answeredAt',
+  'solution',
+  'solvedAt',
+];
+
 const ORDER_FIELDS = [
   'id',
   'proformaNumber',
@@ -143,6 +172,7 @@ const ORDER_FIELDS = [
   'paidAt',
   'buyer',
   'right',
+  'acceptedTexts',
   'createdAt',
 ];
 

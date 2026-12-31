@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Alert } from '@/components/ui/alert';
 
 export interface RightsTexts {
   notice: string;
@@ -12,9 +13,12 @@ export interface RightsTexts {
   /** "Kupi i plati": the button has to say that ordering is paying. */
   button: string;
   companyTerms: string;
-  /** Where the statement is written, and the terms in full. */
+  /** Where the statement is written. */
   withdrawalHref: string;
-  termsHref: string;
+  /** The texts this order rests on, for each kind of buyer. */
+  accept: Record<'company' | 'person', { label: string; href: string }[]>;
+  /** What a private sale rests on is not confirmed yet, so there is none. */
+  personClosed: boolean;
 }
 
 /**
@@ -33,6 +37,15 @@ export function ConsumerRights({
   const [agreed, setAgreed] = React.useState(false);
   const person = buyer === 'person';
   const text = person ? texts.notice : texts.companyTerms;
+  const legal = useTranslations('legal');
+
+  if (person && texts.personClosed) {
+    return (
+      <Alert tone="info" data-closed="person">
+        <p>{legal('personClosed')}</p>
+      </Alert>
+    );
+  }
 
   return (
     <section className="flex flex-col gap-4" data-rights={buyer}>
@@ -42,19 +55,16 @@ export function ConsumerRights({
       ) : (
         <p className="text-ink-body text-sm">{t('termsOpen')}</p>
       )}
-      <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        {person ? (
+      {person ? (
+        <p className="text-sm">
           <Link
             href={texts.withdrawalHref}
             className="text-accent-text underline underline-offset-4"
           >
             {t('formLink')}
           </Link>
-        ) : null}
-        <Link href={texts.termsHref} className="text-accent-text underline underline-offset-4">
-          {t('purchaseTerms')}
-        </Link>
-      </p>
+        </p>
+      ) : null}
       {person && texts.consent ? (
         <div>
           <label className="border-border has-checked:border-accent has-checked:bg-surface-sunken flex items-start gap-3 rounded-[var(--radius-sm)] border p-4">
@@ -74,6 +84,19 @@ export function ConsumerRights({
           </p>
         </div>
       ) : null}
+      <p className="text-ink-body text-sm" data-accept>
+        {legal.rich('accept', {
+          texts: () =>
+            texts.accept[buyer].map((one, at) => (
+              <React.Fragment key={one.href}>
+                {at ? ', ' : null}
+                <Link href={one.href} className="text-accent-text underline underline-offset-4">
+                  {one.label}
+                </Link>
+              </React.Fragment>
+            )),
+        })}
+      </p>
     </section>
   );
 }

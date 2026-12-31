@@ -1,3 +1,4 @@
+import { missingFor } from '@/lib/legal/gates';
 import { isUnread } from '@/lib/blocks/placeholders';
 import { APIError, type CollectionBeforeValidateHook } from 'payload';
 
@@ -29,12 +30,15 @@ export const requireProctoringTexts: CollectionBeforeValidateHook = async ({ dat
   const consent = (settings?.proctoringConsent ?? '').trim();
   const days = settings?.retentionDays ?? null;
   const missing: string[] = [];
-  if (!consent || isUnread(consent)) missing.push('tekst pristanka na nadzor');
+  // Written here, or confirmed as the legal text the learner is shown.
+  if ((!consent || isUnread(consent)) && (await missingFor(req.payload, 'watchedExam')).length) {
+    missing.push('potvrđeno obaveštenje i pristanak za nadzirani ispit');
+  }
   if (!days || days < 1) missing.push('rok čuvanja snimka');
 
   if (missing.length) {
     throw new APIError(
-      `Nadziran ispit ne može da se objavi dok nedostaje: ${missing.join(' i ')}. Upišite to u Podešavanja → Akademija, pa objavite.`,
+      `Nadziran ispit ne može da se objavi dok nedostaje: ${missing.join(' i ')}. Obaveštenje je u Dokumenta firme → Pravni tekstovi, a rok u Akademija → Podešavanja.`,
       400,
       null,
       true,

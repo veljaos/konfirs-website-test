@@ -1,3 +1,4 @@
+import { acceptedTextsField } from '../fields/accepted-texts';
 import type { CollectionConfig } from 'payload';
 import { LOCALES } from '@/lib/i18n/locales';
 import { ROLES } from '@/lib/access';
@@ -301,6 +302,7 @@ export const Users: CollectionConfig = {
         },
       ],
     },
+    acceptedTextsField(),
     {
       name: 'deletionRequestedAt',
       type: 'date',

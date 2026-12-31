@@ -87,6 +87,9 @@ export interface Config {
     planSeats: PlanSeat;
     orders: Order;
     withdrawals: Withdrawal;
+    complaints: Complaint;
+    legalTexts: LegalText;
+    firmDocuments: FirmDocument;
     newsletters: Newsletter;
     userEvents: UserEvent;
     authAttempts: AuthAttempt;
@@ -178,6 +181,9 @@ export interface Config {
     planSeats: PlanSeatsSelect<false> | PlanSeatsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     withdrawals: WithdrawalsSelect<false> | WithdrawalsSelect<true>;
+    complaints: ComplaintsSelect<false> | ComplaintsSelect<true>;
+    legalTexts: LegalTextsSelect<false> | LegalTextsSelect<true>;
+    firmDocuments: FirmDocumentsSelect<false> | FirmDocumentsSelect<true>;
     newsletters: NewslettersSelect<false> | NewslettersSelect<true>;
     userEvents: UserEventsSelect<false> | UserEventsSelect<true>;
     authAttempts: AuthAttemptsSelect<false> | AuthAttemptsSelect<true>;
@@ -244,6 +250,7 @@ export interface Config {
       'final-invoices': TaskFinalInvoices;
       'pending-invoices': TaskPendingInvoices;
       'search-retention': TaskSearchRetention;
+      'legal-texts': TaskLegalTexts;
       'inquiry-retention': TaskInquiryRetention;
       'program-waitlist': TaskProgramWaitlist;
       purchases: TaskPurchases;
@@ -985,6 +992,18 @@ export interface User {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Koja verzija je važila kada je prihvaćena. Upisuje se sama.
+   */
+  acceptedTexts?:
+    | {
+        document?: string | null;
+        validFrom?: string | null;
+        version?: (number | null) | LegalText;
+        at?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   deletionRequestedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1007,6 +1026,88 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * Uslovi, politika privatnosti i ostali pravni tekstovi sajta. Svaki red je jedna verzija. Kada je potvrdite, objavite je: tada staje na sajt i više se ne menja. Izmenu pravite tako što otvorite važeću verziju, u meniju izaberete „Dupliraj”, ispravite je i objavite sa danom od kog važi. Dok tekst nije objavljen, ono što od njega zavisi ostaje zatvoreno.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legalTexts".
+ */
+export interface LegalText {
+  id: number;
+  document:
+    | 'opsta-pravila-poslovanja'
+    | 'uslovi'
+    | 'obrada-podataka-o-licnosti'
+    | 'kolacici'
+    | 'podaci-o-firmi'
+    | 'reklamacije'
+    | 'pravo-na-odustanak'
+    | 'uslovi-obuka'
+    | 'uslovi-obuka-za-firme'
+    | 'pravila-ispita'
+    | 'nadzirani-ispit'
+    | 'sertifikati-i-provera'
+    | 'pretplata-na-bazu-znanja'
+    | 'licenca-za-programe'
+    | 'uslovi-liro-business-apps'
+    | 'obrada-podataka-liro'
+    | 'uslovi-partnerstva';
+  title: string;
+  /**
+   * Jedna ili dve rečenice ispod naslova.
+   */
+  lead?: string | null;
+  /**
+   * Broj člana je njegovo mesto na spisku. Umesto podatka koji se menja upišite njegovo ime u dvostrukim zagradama: {{firma}} je pravni naziv firme, {{adresa}} je adresa i sedište, {{pib}} je PIB, {{mb}} je matični broj, {{delatnost}} je šifra delatnosti, {{imejl}} je imejl za kupce, {{odustanak_dana}} je rok za odustanak, u danima, {{odustanak_meseci}} je produženje roka ako kupac nije obavešten, u mesecima, {{povracaj_dana}} je rok za povraćaj novca, u danima, {{upiti_meseci}} je koliko se čuva upit koji nije postao posao, u mesecima, {{snimak_dana}} je koliko se najduže čuva snimak ispita, u danima, {{uredjaj_dana}} je koliko dana se veruje uređaju, {{pretrage_meseci}} je koliko se čuvaju pitanja iz pretrage, u mesecima, {{radnje_meseci}} je koliko se čuva šta je prijavljeni čitalac otvarao, u mesecima, {{poseta_dana}} je koliko dana se pamti oznaka posete, {{dokumenti_dana}} je za koliko dana se broje besplatni dokumenti, {{potpis_dana}} je rok za potpis sertifikata, u radnim danima, {{reklamacije_meseci}} je koliko se čuva evidencija reklamacija, u mesecima. Vrednost se upisuje kada se verzija objavi.
+   */
+  articles?:
+    | {
+        heading: string;
+        /**
+         * Prazan red počinje nov pasus, red koji počinje sa „- ” je stavka, red koji počinje sa „|” je red tabele, a [reči](/adresa) je veza.
+         */
+        text: string;
+        /**
+         * Propis, broj Službenog glasnika i član na kome rečenica počiva. Ne vidi se na sajtu.
+         */
+        source?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Za čitaoca: šta je drugačije nego u prethodnoj verziji. Prazno je kod prve.
+   */
+  changes?: string | null;
+  /**
+   * Prazno znači od dana kada objavite. Dan koji je pred nama je u redu: tekst se do tada najavljuje, a važi stari.
+   */
+  validFrom?: string | null;
+  checkedOn?: string | null;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  values?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Test koji se ocenjuje. Nivo nadzora se bira ovde, za svaki test posebno.
@@ -1040,7 +1141,7 @@ export interface Test {
    */
   drawCount?: number | null;
   /**
-   * Prikažite tačne odgovore kada se pokušaj oceni.
+   * Prikažite tačne odgovore kada se pokušaj oceni. Vide se i dok polaznik ima još pokušaja.
    */
   showAnswers?: boolean | null;
   /**
@@ -4039,6 +4140,7 @@ export interface Page {
    * Dok je štiklirano, strana ne može da se objavi sve dok u sekcijama ima [PLACEHOLDER]. Za strane na kojima prazan tekst obmanjuje posetioca: pravna pravila i vodiči.
    */
   holdUntilWritten?: boolean | null;
+  legalVersion?: number | null;
   blocks?:
     | (
         | {
@@ -5887,6 +5989,18 @@ export interface TestAttempt {
      * Tačne reči na koje je polaznik pristao, sačuvane onakve kakve su bile tog dana.
      */
     consentText?: string | null;
+    /**
+     * Koja verzija je važila kada je prihvaćena. Upisuje se sama.
+     */
+    acceptedTexts?:
+      | {
+          document?: string | null;
+          validFrom?: string | null;
+          version?: (number | null) | LegalText;
+          at?: string | null;
+          id?: string | null;
+        }[]
+      | null;
     userAgent?: string | null;
     screens?: number | null;
     displaySurface?: string | null;
@@ -5964,6 +6078,10 @@ export interface Enrolment {
    * Preko broja koji piše na testu, samo za ovu osobu.
    */
   extraAttempts?: number | null;
+  /**
+   * Za polaznika koji ne želi da ga snima program. Ispit mu se otvara bez kamere i ekrana, pa ga polaže pred Vama, u terminu koji ste dogovorili. Uključite pred početak, isključite kada završi.
+   */
+  unwatched?: boolean | null;
   followUpsOff?: boolean | null;
   /**
    * Ovo čita samo osoblje.
@@ -6055,6 +6173,18 @@ export interface Order {
     | string
     | number
     | boolean
+    | null;
+  /**
+   * Koja verzija je važila kada je prihvaćena. Upisuje se sama.
+   */
+  acceptedTexts?:
+    | {
+        document?: string | null;
+        validFrom?: string | null;
+        version?: (number | null) | LegalText;
+        at?: string | null;
+        id?: string | null;
+      }[]
     | null;
   /**
    * Samo za fizičko lice. Šta je kupac pročitao i označio, od reči do reči i sa vremenom.
@@ -6234,6 +6364,18 @@ export interface Lead {
     | boolean
     | null;
   consentAt: string;
+  /**
+   * Koja verzija politike privatnosti je važila kada je poslato.
+   */
+  acceptedTexts?:
+    | {
+        document?: string | null;
+        validFrom?: string | null;
+        version?: (number | null) | LegalText;
+        at?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   newsletterOptIn?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -6355,7 +6497,7 @@ export interface Certificate {
   courseTitle?: string | null;
   hours?: number | null;
   /**
-   * Štampa se na sertifikatu.
+   * Šta obuka uči, na dan izdavanja. Stoji na strani za proveru i u digitalnoj znački.
    */
   topics?:
     | {
@@ -6967,6 +7109,135 @@ export interface Withdrawal {
   createdAt: string;
 }
 /**
+ * Evidencija reklamacija. Odgovor ide u roku od 8 dana, rešenje u roku od 15 dana od prijema. Čuva se najmanje dve godine, pa se briše sama. Zakon o zaštiti potrošača (SG RS 35/2026), član 63.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "complaints".
+ */
+export interface Complaint {
+  id: number;
+  number?: string | null;
+  state?: ('received' | 'answered' | 'refused' | 'closed') | null;
+  answerBy?: string | null;
+  solveBy?: string | null;
+  name: string;
+  email: string;
+  /**
+   * Reklamaciju koja stigne imejlom, poštom ili usmeno upišite ovde sami, sa danom prijema.
+   */
+  receivedAt: string;
+  how?: ('site' | 'email' | 'post' | 'spoken') | null;
+  orderNumber?: string | null;
+  order?: (number | null) | Order;
+  user?: (number | null) | User;
+  what: string;
+  description: string;
+  demand: 'fix' | 'again' | 'less' | 'money' | 'other';
+  /**
+   * Za reklamaciju sa sajta upisuje se sama. Za ostale pošaljite kupcu broj reklamacije i upišite kada.
+   */
+  confirmedAt?: string | null;
+  decision?: ('accepted' | 'partly' | 'refused') | null;
+  /**
+   * Odluka, razlozi i izjašnjenje o zahtevu kupca. Tekst ide kupcu od reči do reči.
+   */
+  answer?: string | null;
+  proposal?: string | null;
+  promisedBy?: string | null;
+  /**
+   * Kada sačuvate, odgovor ide imejlom i upisuje se dan. Poruka kaže da kupac ima tri dana da se izjasni i da se ćutanje računa kao neslaganje. Kod odbijanja upućuje i na vansudsko rešavanje.
+   */
+  sendAnswer?: boolean | null;
+  /**
+   * Upisuje se samo. Ako ste odgovorili poštom, upišite dan dostave.
+   */
+  answeredAt?: string | null;
+  answerWaits?: boolean | null;
+  reply?: ('agrees' | 'disagrees') | null;
+  repliedAt?: string | null;
+  /**
+   * Samo jednom i samo uz saglasnost kupca.
+   */
+  extendedTo?: string | null;
+  extensionAgreedAt?: string | null;
+  solution?: string | null;
+  solvedAt?: string | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Ugovori, saglasnosti i evidencije koje firma potpisuje ili čuva. Vide ih samo administratori. Za novog klijenta otvorite obrazac, u meniju izaberite „Dupliraj”, upišite podatke i odštampajte. Popunjeni dokument se nikada ne stavlja u repozitorijum sajta.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "firmDocuments".
+ */
+export interface FirmDocument {
+  id: number;
+  kind:
+    | 'ugovor-o-racunovodstvu'
+    | 'obrada-podataka-klijent'
+    | 'ponuda-i-nalog'
+    | 'poverljivost'
+    | 'predaja-kancelarije'
+    | 'saglasnost-izjava'
+    | 'saglasnost-fotografija'
+    | 'evidencija-radnji-obrade'
+    | 'procena-uticaja'
+    | 'povreda-podataka'
+    | 'spisak-obradjivaca';
+  title: string;
+  /**
+   * Klijent, saradnik ili obrađivač. Prazno je kod obrasca i evidencije.
+   */
+  party?: string | null;
+  /**
+   * Strane ugovora, ili čemu dokument služi.
+   */
+  lead?: string | null;
+  /**
+   * Broj člana je njegovo mesto na spisku.
+   */
+  articles?:
+    | {
+        heading: string;
+        /**
+         * Prazan red počinje nov pasus, red koji počinje sa „- ” je stavka, red koji počinje sa „|” je red tabele, a [reči](/adresa) je veza.
+         */
+        text: string;
+        /**
+         * Propis, broj Službenog glasnika i član na kome rečenica počiva. Ne vidi se na sajtu.
+         */
+        source?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Po jedan potpisnik u redu, na primer: Za Konfirs. Prazno kod evidencija.
+   */
+  signatures?: string | null;
+  /**
+   * Nadzirani ispit se otvara tek kada je procena uticaja potvrđena.
+   */
+  state: 'draft' | 'confirmed' | 'signed' | 'ended';
+  validFrom?: string | null;
+  checkedOn?: string | null;
+  /**
+   * Obrišite ovu napomenu kada pročitate tekst, ili ga na listi označite i izaberite „Pročitano”. Objavljena strana se vidi i nalazi i dok napomena stoji. Nacrt dokumenta i nacrt primera iz prakse mogu da se objave tek kada je nema.
+   */
+  placeholderNote?: string | null;
+  /**
+   * Tog dana tekst se pojavi u „Za uraditi”. Strana ostaje na sajtu.
+   */
+  reviewBy?: string | null;
+  /**
+   * Uključite kada saznate za izmenu, isključite kada tekst ispravite.
+   */
+  lawChanged?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "newsletters".
  */
@@ -7449,6 +7720,7 @@ export interface PayloadJob {
           | 'final-invoices'
           | 'pending-invoices'
           | 'search-retention'
+          | 'legal-texts'
           | 'inquiry-retention'
           | 'program-waitlist'
           | 'purchases'
@@ -7499,6 +7771,7 @@ export interface PayloadJob {
         | 'final-invoices'
         | 'pending-invoices'
         | 'search-retention'
+        | 'legal-texts'
         | 'inquiry-retention'
         | 'program-waitlist'
         | 'purchases'
@@ -7800,6 +8073,18 @@ export interface PayloadLockedDocument {
         value: number | Withdrawal;
       } | null)
     | ({
+        relationTo: 'complaints';
+        value: number | Complaint;
+      } | null)
+    | ({
+        relationTo: 'legalTexts';
+        value: number | LegalText;
+      } | null)
+    | ({
+        relationTo: 'firmDocuments';
+        value: number | FirmDocument;
+      } | null)
+    | ({
         relationTo: 'newsletters';
         value: number | Newsletter;
       } | null)
@@ -8098,6 +8383,7 @@ export interface PagesSelect<T extends boolean = true> {
   placeholderNote?: T;
   reviewNote?: T;
   holdUntilWritten?: T;
+  legalVersion?: T;
   blocks?:
     | T
     | {
@@ -10346,6 +10632,15 @@ export interface TestAttemptsSelect<T extends boolean = true> {
         level?: T;
         consentAt?: T;
         consentText?: T;
+        acceptedTexts?:
+          | T
+          | {
+              document?: T;
+              validFrom?: T;
+              version?: T;
+              at?: T;
+              id?: T;
+            };
         userAgent?: T;
         screens?: T;
         displaySurface?: T;
@@ -10388,6 +10683,7 @@ export interface EnrolmentsSelect<T extends boolean = true> {
   contentAsOf?: T;
   optionalLessons?: T;
   extraAttempts?: T;
+  unwatched?: T;
   followUpsOff?: T;
   notes?: T;
   updatedAt?: T;
@@ -10846,6 +11142,15 @@ export interface UsersSelect<T extends boolean = true> {
         expiresAt?: T;
         id?: T;
       };
+  acceptedTexts?:
+    | T
+    | {
+        document?: T;
+        validFrom?: T;
+        version?: T;
+        at?: T;
+        id?: T;
+      };
   deletionRequestedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -10933,6 +11238,15 @@ export interface LeadsSelect<T extends boolean = true> {
   sourceUrl?: T;
   utm?: T;
   consentAt?: T;
+  acceptedTexts?:
+    | T
+    | {
+        document?: T;
+        validFrom?: T;
+        version?: T;
+        at?: T;
+        id?: T;
+      };
   newsletterOptIn?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -11084,6 +11398,15 @@ export interface OrdersSelect<T extends boolean = true> {
   refundedAt?: T;
   refundedAmount?: T;
   providerEvents?: T;
+  acceptedTexts?:
+    | T
+    | {
+        document?: T;
+        validFrom?: T;
+        version?: T;
+        at?: T;
+        id?: T;
+      };
   right?:
     | T
     | {
@@ -11141,6 +11464,97 @@ export interface WithdrawalsSelect<T extends boolean = true> {
   returnedOn?: T;
   fiscalRef?: T;
   note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "complaints_select".
+ */
+export interface ComplaintsSelect<T extends boolean = true> {
+  number?: T;
+  state?: T;
+  answerBy?: T;
+  solveBy?: T;
+  name?: T;
+  email?: T;
+  receivedAt?: T;
+  how?: T;
+  orderNumber?: T;
+  order?: T;
+  user?: T;
+  what?: T;
+  description?: T;
+  demand?: T;
+  confirmedAt?: T;
+  decision?: T;
+  answer?: T;
+  proposal?: T;
+  promisedBy?: T;
+  sendAnswer?: T;
+  answeredAt?: T;
+  answerWaits?: T;
+  reply?: T;
+  repliedAt?: T;
+  extendedTo?: T;
+  extensionAgreedAt?: T;
+  solution?: T;
+  solvedAt?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legalTexts_select".
+ */
+export interface LegalTextsSelect<T extends boolean = true> {
+  document?: T;
+  title?: T;
+  lead?: T;
+  articles?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        source?: T;
+        id?: T;
+      };
+  changes?: T;
+  validFrom?: T;
+  checkedOn?: T;
+  placeholderNote?: T;
+  values?: T;
+  reviewBy?: T;
+  lawChanged?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "firmDocuments_select".
+ */
+export interface FirmDocumentsSelect<T extends boolean = true> {
+  kind?: T;
+  title?: T;
+  party?: T;
+  lead?: T;
+  articles?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        source?: T;
+        id?: T;
+      };
+  signatures?: T;
+  state?: T;
+  validFrom?: T;
+  checkedOn?: T;
+  placeholderNote?: T;
+  reviewBy?: T;
+  lawChanged?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -11481,6 +11895,14 @@ export interface SiteSetting {
    * Računa se od poslednje poruke. Posle toga se upit briše sam, sa fajlovima, osim ako je označen kao „Dobijen”. Isti broj piše na strani o podacima i ispod obrazaca.
    */
   inquiryMonths: number;
+  /**
+   * Bez podatka ko je pitao. Posle toga se brišu sama.
+   */
+  searchMonths?: number | null;
+  /**
+   * Samo za one koji su pratnju uključili u svom nalogu. Kada je isključe, briše se odmah.
+   */
+  eventMonths?: number | null;
   sites?:
     | {
         site: 'www' | 'liro' | 'intelligence' | 'insights' | 'akademija';
@@ -12020,6 +12442,10 @@ export interface Withdrawal1 {
    */
   returnDays: number;
   /**
+   * Zakon o zaštiti potrošača (SG RS 35/2026), član 63. stav 6: najmanje dve godine od prijema. Posle toga se rešena reklamacija briše sama.
+   */
+  complaintMonths?: number | null;
+  /**
    * Stoji iznad dugmeta za kupovinu, na strani za odustanak i u ugovoru. Traži ga Zakon o zaštiti potrošača (SG RS 35/2026), član 27. U tekstu sme da stoji: {{prodavac}} (naziv prodavca), {{prodavac_adresa}} (adresa prodavca), {{prodavac_pib}} (pIB prodavca), {{prodavac_mb}} (matični broj prodavca), {{prodavac_imejl}} (imejl prodavca), {{kupac}} (ime i prezime kupca), {{kupac_adresa}} (adresa kupca), {{kupac_imejl}} (imejl kupca), {{broj}} (broj predračuna), {{sta}} (šta je kupljeno), {{iznos}} (iznos sa PDV-om), {{datum}} (dan kupovine), {{saglasnost}} (rečenica koju je kupac označio, od reči do reči), {{saglasnost_vreme}} (dan i vreme kada je označena), {{otvara_se}} (dan kada se pristup otvara, ako kupac nije tražio da počne odmah), {{dana}} (rok za odustanak, u danima), {{poslednji_dan}} (poslednji dan za odustanak), {{povracaj}} (rok za povraćaj novca, u danima), {{strana}} (adresa strane za odustanak).
    */
   notice?: string | null;
@@ -12289,6 +12715,7 @@ export interface Todo {
           | 'certificate'
           | 'recording'
           | 'withdrawal'
+          | 'complaint'
           | 'question'
           | 'payment'
           | 'receipt'
@@ -12361,6 +12788,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   inquiryMonths?: T;
+  searchMonths?: T;
+  eventMonths?: T;
   sites?:
     | T
     | {
@@ -12633,6 +13062,7 @@ export interface WithdrawalSelect<T extends boolean = true> {
   days?: T;
   months?: T;
   returnDays?: T;
+  complaintMonths?: T;
   notice?: T;
   button?: T;
   consentContent?: T;
@@ -12831,6 +13261,16 @@ export interface TaskSearchRetention {
   input?: unknown;
   output: {
     deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskLegal-texts".
+ */
+export interface TaskLegalTexts {
+  input?: unknown;
+  output: {
+    shown?: number | null;
   };
 }
 /**

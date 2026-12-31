@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { LOCALE_META } from '@/lib/i18n/locales';
 import { requestContext } from '@/lib/request-context';
+import { withoutNotes } from '@/lib/blocks/placeholders';
 import { verificationCodes } from '@/lib/seo/firm';
 import { siteConfig } from '@/lib/site';
 import '@/styles/globals.css';
@@ -102,7 +103,7 @@ export default async function SitesLayout({ children }: { children: React.ReactN
         ) : null}
       </head>
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={withoutNotes(messages)}>
           {children}
         </NextIntlClientProvider>
       </body>

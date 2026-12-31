@@ -7,7 +7,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { ConsentCheckbox } from '@/components/forms/consent-checkbox';
+import { PrivacyNote } from '@/components/forms/privacy-note';
 import { Honeypot } from '@/components/forms/honeypot';
 import { submitLead } from '@/lib/forms/actions';
 import { emptyFormState } from '@/lib/forms/state';
@@ -40,7 +40,6 @@ export function SendResultForm({
 }) {
   const t = useTranslations('calculators');
   const forms = useTranslations('forms');
-  const legal = useTranslations('legal');
   const c = useTranslations('calc');
   const [state, action, pending] = useActionState(submitLead, emptyFormState);
   const [startedAt] = React.useState(() => Date.now());
@@ -93,16 +92,7 @@ export function SendResultForm({
         {(props) => <Input {...props} name="email" type="email" autoComplete="email" />}
       </Field>
 
-      {/* The questionnaire's consent was about attached documents, of
-          which there are none here: this form sends one calculation to one
-          address, and says that. */}
-      <ConsentCheckbox
-        id="calc-consent"
-        label={t('sendConsent')}
-        privacyHref={privacyHref}
-        privacyLabel={legal('privacy')}
-        error={state.errors?.consent ? forms('consentRequired') : undefined}
-      />
+      <PrivacyNote about="result" href={privacyHref} />
 
       {state.status === 'error' && !state.errors ? (
         <Alert tone="danger" title={forms('errorTitle')} role="alert">

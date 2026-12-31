@@ -1,3 +1,4 @@
+import type { AcceptedText } from '@/lib/legal/store';
 import { payloadClient } from '@/lib/payload/client';
 import { relationId } from '@/lib/payload/ids';
 import { track } from '@/lib/events/track';
@@ -99,11 +100,22 @@ export type SubmitOutcome =
 /** Level 1 and 2 may only start once consent and the checks are recorded. */
 export interface ProctoringStart {
   consentText: string;
+  /** Which version of the notice was in force. */
+  acceptedTexts?: AcceptedText[];
   userAgent?: string | null;
   screens?: number | null;
   displaySurface?: string | null;
   sebVerified?: boolean;
 }
+
+/** The exam as this learner sits it: one arranged without recording has none. */
+export const examFor = <T extends { proctoring?: unknown }>(
+  test: T,
+  enrolment: object | null | undefined,
+): T =>
+  (enrolment as { unwatched?: unknown } | null)?.unwatched === true
+    ? { ...test, proctoring: '0' }
+    : test;
 
 function proctoringLevel(test: TestRow): 0 | 1 | 2 {
   const level = Number(test.proctoring ?? 0);
@@ -232,6 +244,7 @@ export async function openAttempt(options: NewAttempt): Promise<AttemptRow> {
           ? {
               consentAt: new Date(options.now).toISOString(),
               consentText: options.proctoring.consentText,
+              acceptedTexts: options.proctoring.acceptedTexts ?? [],
               userAgent: options.proctoring.userAgent ?? null,
               screens: options.proctoring.screens ?? null,
               displaySurface: options.proctoring.displaySurface ?? null,

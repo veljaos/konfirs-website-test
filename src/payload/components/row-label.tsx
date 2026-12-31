@@ -160,3 +160,11 @@ export const CheckRow = make(['message', 'field'], 'Upozorenje');
 
 /** `/blog`: a page known by its address. */
 export const PathRow = make(['path'], 'Strana');
+
+/** `3. Kako se kupuje`: an article of a legal text, with its number. */
+export function ArticleLabel() {
+  const { data, rowNumber } = useRowLabel<Record<string, unknown>>();
+  const at = String((rowNumber ?? 0) + 1);
+  const heading = typeof data?.heading === 'string' ? data.heading.trim() : '';
+  return <span>{heading ? `${at}. ${heading}` : `Član ${at}`}</span>;
+}

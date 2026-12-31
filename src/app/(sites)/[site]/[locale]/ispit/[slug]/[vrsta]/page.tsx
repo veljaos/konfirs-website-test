@@ -20,6 +20,7 @@ import {
   reviewAttempt,
   shownQuestions,
   testOf,
+  examFor,
 } from '@/lib/academy/exam/attempt';
 import { modulesWithCheck } from '@/lib/academy/flow';
 import { academySettings } from '@/lib/academy/settings';
@@ -115,11 +116,11 @@ export default async function CheckPage({
   const last = attempts.find((one) => one.status !== 'started');
 
   // The rehearsal goes through the same steps as the exam it is for. When
-  // the exam is not watched there is nothing to rehearse.
+  // the exam is not watched, for anybody or for this learner, there is nothing to rehearse.
   if (kind.use === 'trial' && !last) {
     const testId = relationId(course.finalTest);
     const test = testId ? await testOf({ testId, locale }) : null;
-    const level = Number(test?.proctoring ?? 0);
+    const level = Number(test ? (examFor(test, enrolment).proctoring ?? 0) : 0);
     if (!testId || level < 1) redirect(localePath(`/ispit/${slug}`, locale));
     const settings = await academySettings(locale);
     return shell(

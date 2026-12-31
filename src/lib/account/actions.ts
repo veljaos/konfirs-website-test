@@ -1,5 +1,6 @@
 'use server';
 
+import { acceptedNow } from '@/lib/legal/store';
 import { revalidatePath } from 'next/cache';
 import { currentViewer } from '@/lib/auth/viewer';
 import { isDeadlineProfile } from '@/lib/deadlines';
@@ -27,6 +28,14 @@ export async function setConsents(_prev: AccountState, formData: FormData): Prom
   const profile = String(formData.get('deadlineProfile') ?? '');
   const payload = await payloadClient();
   const now = new Date().toISOString();
+  const before = (await payload.findByID({
+    collection: 'users',
+    id: viewer.id,
+    depth: 0,
+    overrideAccess: true,
+  })) as { newsletter?: boolean; eventTrackingConsent?: boolean; acceptedTexts?: unknown[] };
+  // A consent given now is given under the policy in force now.
+  const given = (newsletter && !before.newsletter) || (tracking && !before.eventTrackingConsent);
 
   await payload.update({
     collection: 'users',
@@ -38,6 +47,14 @@ export async function setConsents(_prev: AccountState, formData: FormData): Prom
       eventTrackingConsent: tracking,
       eventTrackingConsentAt: tracking ? now : null,
       ...(newsletter ? { newsletterConsentAt: now } : {}),
+      ...(given
+        ? {
+            acceptedTexts: [
+              ...(before.acceptedTexts ?? []),
+              ...(await acceptedNow(payload, ['obrada-podataka-o-licnosti'])),
+            ],
+          }
+        : {}),
     } as never,
     overrideAccess: true,
   });

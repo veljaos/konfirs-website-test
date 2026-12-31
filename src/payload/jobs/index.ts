@@ -1,3 +1,5 @@
+import { showLegalPages } from '@/lib/legal/publish';
+import { forgetOldRecords } from '@/lib/legal/retention';
 import { sendFollowUps, tellCorrections } from '@/lib/academy/follow-up';
 import type { JobsConfig, TaskConfig } from 'payload';
 
@@ -199,35 +201,26 @@ const pendingInvoices: TaskConfig<'pending-invoices'> = {
   },
 };
 
-/**
- * Search queries are kept for a while and then deleted.
- *
- * They carry no address, no account and no browser, so there is nothing in
- * them to identify anybody; what makes deleting them right anyway is that a
- * question somebody typed is still their question, and a record with no
- * purpose left is a record that should not exist. Twelve months is what the
- * settings say, and the job reads it rather than deciding.
- */
+/** Every other period of the privacy policy, read from the same settings. */
 const searchRetention: TaskConfig<'search-retention'> = {
   slug: 'search-retention',
-  label: 'Delete search queries past their retention',
+  label: 'Delete what the privacy policy says is deleted',
   inputSchema: [],
   outputSchema: [{ name: 'deleted', type: 'number' }],
   retries: { attempts: 1 },
   schedule: [{ cron: '* 50 3 * * *', queue: 'cleanup' }],
-  handler: async ({ req }) => {
-    const months = 12;
-    const before = new Date();
-    before.setMonth(before.getMonth() - months);
-    const result = await req.payload.delete({
-      collection: 'searchQueries',
-      where: { createdAt: { less_than: before.toISOString() } },
-      overrideAccess: true,
-    });
-    const deleted = result.docs.length;
-    if (deleted) req.payload.logger.info(`Search: ${String(deleted)} old queries deleted`);
-    return { output: { deleted } };
-  },
+  handler: async ({ req }) => ({ output: await forgetOldRecords(req.payload) }),
+};
+
+/** A legal text confirmed for a later day gets its page when the day comes. */
+const legalTexts: TaskConfig<'legal-texts'> = {
+  slug: 'legal-texts',
+  label: 'Show the legal texts that start to apply today',
+  inputSchema: [],
+  outputSchema: [{ name: 'shown', type: 'number' }],
+  retries: { attempts: 1 },
+  schedule: [{ cron: '* 5 * * * *', queue: 'cleanup' }],
+  handler: async ({ req }) => ({ output: { shown: await showLegalPages(req.payload) } }),
 };
 
 /** The promise on the privacy page: an inquiry that did not become work goes. */
@@ -374,6 +367,7 @@ export const jobs: JobsConfig = {
     finalInvoices,
     pendingInvoices,
     searchRetention,
+    legalTexts,
     inquiryRetention,
     programWaitlist,
     purchases,

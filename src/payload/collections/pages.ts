@@ -87,6 +87,8 @@ export const Pages: CollectionConfig = {
           'Dok je štiklirano, strana ne može da se objavi sve dok u sekcijama ima [PLACEHOLDER]. Za strane na kojima prazan tekst obmanjuje posetioca: pravna pravila i vodiči.',
       },
     },
+    // Which version of a legal text this page shows. Written by the text.
+    { name: 'legalVersion', type: 'number', index: true, admin: { hidden: true } },
     {
       // Localized, because a translation is not the same sections with other
       // words in them: an English page may carry fewer, and it has to be able

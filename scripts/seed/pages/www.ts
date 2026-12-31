@@ -1956,7 +1956,7 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             heading: 'Šta koristimo',
             paragraphs: [
-              'Kolačić koji pamti da li čitate latinicom ili ćirilicom, i kolačić prijave, ako imate nalog. Oba su neophodna da bi sajt radio kako ste ga podesili.',
+              'Kolačić koji pamti da li čitate latinicom ili ćirilicom, kolačiće prijave ako imate nalog i kolačić koji broji besplatno napravljene dokumente. Svi su naši i bez njih sajt ne bi radio kako ste ga podesili.',
             ],
           },
           {

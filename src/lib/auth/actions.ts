@@ -1,5 +1,6 @@
 'use server';
 
+import { acceptedNow } from '@/lib/legal/store';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -206,6 +207,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
         locale: data.locale && data.locale.length <= 8 ? data.locale : undefined,
         newsletter: data.newsletter,
         newsletterConsentAt: data.newsletter ? new Date().toISOString() : undefined,
+        acceptedTexts: await acceptedNow(payload, ['uslovi', 'obrada-podataka-o-licnosti']),
       } as never,
       overrideAccess: true,
     });

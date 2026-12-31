@@ -1,3 +1,4 @@
+import { acceptedTextsField } from '../fields/accepted-texts';
 import type { CollectionConfig } from 'payload';
 import { LEAD_KIND_META, LEAD_KINDS, LEAD_STATUS_LABELS, LEAD_STATUSES } from '@/lib/forms/kinds';
 import { SITE_KEYS, SITES } from '@/lib/site';
@@ -125,6 +126,9 @@ export const Leads: CollectionConfig = {
         { name: 'sourceUrl', type: 'text' },
         { name: 'utm', type: 'json' },
         { name: 'consentAt', type: 'date', required: true },
+        acceptedTextsField({
+          description: 'Koja verzija politike privatnosti je važila kada je poslato.',
+        }),
         { name: 'newsletterOptIn', type: 'checkbox', defaultValue: false },
       ],
     },

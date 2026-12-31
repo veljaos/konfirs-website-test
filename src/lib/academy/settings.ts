@@ -1,3 +1,6 @@
+import { isOpen } from '@/lib/legal/gates';
+import { currentText } from '@/lib/legal/store';
+import { plainText } from '@/lib/legal/text';
 import { LONGEST_RETENTION_DAYS } from './proctor/access';
 import { isUnread } from '@/lib/blocks/placeholders';
 import { cache } from 'react';
@@ -51,8 +54,15 @@ export const academySettings = cache(
       .findGlobal({ slug: 'academy', locale, depth: 0, overrideAccess: true })
       .catch(() => null)) as Record<string, unknown> | null;
 
+    // Without the notice, the consent and the assessment behind them there is
+    // no camera, whatever is written here: every reader of these settings
+    // already refuses to start when the consent is missing. The words are the
+    // confirmed notice itself, unless somebody wrote a shorter one here.
+    const notice = (await isOpen(payload, 'watchedExam'))
+      ? await currentText(payload, 'nadzirani-ispit')
+      : null;
     return {
-      proctoringConsent: visible(global?.proctoringConsent),
+      proctoringConsent: notice && (visible(global?.proctoringConsent) ?? plainText(notice)),
       proctoringPrivacy: visible(global?.proctoringPrivacy),
       retentionDays:
         typeof global?.retentionDays === 'number' && global.retentionDays > 0

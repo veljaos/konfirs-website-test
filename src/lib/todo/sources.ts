@@ -7,6 +7,10 @@ import { relationId } from '@/lib/payload/ids';
 import { countUnread } from '@/lib/payload/unread';
 import { addDays, calendarDay, type Day } from '@/lib/time/day';
 import { addWorkingDays, dueInWorkingHours, type DaysOff } from '@/lib/time/working-days';
+import { LEGAL_KEYS } from '@/lib/legal/documents';
+import { inForce } from '@/lib/legal/store';
+import { namesIn } from '@/lib/legal/text';
+import { LEGAL_NAMES, legalValues } from '@/lib/legal/values';
 import type { TodoKind } from './kinds';
 import { REVIEWED } from './reviewed';
 import { endOf, lastWorkingDayOfWeek, type Found } from './rules';
@@ -186,6 +190,25 @@ const withdrawals: Source = async ({ payload, today }) =>
     button: 'Otvorite odustanak',
     alerts: now(one.createdAt),
   }));
+
+/** First the answer, then the solution: one row, for whichever comes next. */
+const complaints: Source = async ({ payload }) =>
+  (await rows(payload, 'complaints', { state: { in: ['received', 'answered'] } })).map((one) => {
+    const answered = one.state === 'answered';
+    return {
+      key: `complaint:${String(one.id)}:${answered ? 'solve' : 'answer'}`,
+      kind: 'complaint',
+      what: answered
+        ? `Rešite reklamaciju ${said(one.number)}`
+        : `Odgovorite na reklamaciju ${said(one.number)}`,
+      who: said(one.name),
+      firstName: first(said(one.name)),
+      due: endOf(calendarDay((answered ? one.solveBy : one.answerBy) as string)),
+      href: doc('complaints', one.id),
+      button: 'Otvorite reklamaciju',
+      alerts: answered ? undefined : now(one.createdAt),
+    };
+  });
 
 const questions: Source = async ({ payload, holidays, days }) => {
   const asked = (
@@ -486,6 +509,38 @@ const reviews: Source = async ({ payload, today, days }) => {
       });
     }
   }
+  // A published text keeps the figures it was published with. When a setting
+  // says something else today, the text is no longer true.
+  const current = await legalValues(payload);
+  const published = (await rows(payload, 'legalTexts', { _status: { equals: 'published' } })).map(
+    (row) => ({ ...row, validFrom: calendarDay(row.validFrom as string) }),
+  );
+  for (const key of LEGAL_KEYS) {
+    const one = inForce(
+      published.filter((row) => (row as Row).document === key),
+      today,
+    ) as (Row & { validFrom: Day }) | null;
+    if (!one) continue;
+    const then = (one.values ?? {}) as Record<string, string>;
+    const changed = namesIn(JSON.stringify([one.lead, one.articles])).filter(
+      (name) => current[name] && then[name] && current[name] !== then[name],
+    );
+    if (!changed.length) continue;
+    out.push({
+      key: `review:legalTexts:${String(one.id)}:values`,
+      kind: 'review',
+      what: `Podešavanje se više ne slaže sa tekstom: ${said(one.title)}`,
+      who: changed
+        .map(
+          (name) =>
+            `${LEGAL_NAMES[name] ?? name}: ${String(then[name])} → ${String(current[name])}`,
+        )
+        .join('; '),
+      due: endOf(today),
+      href: doc('legalTexts', one.id),
+      button: 'Otvorite tekst',
+    });
+  }
   return out;
 };
 
@@ -498,7 +553,8 @@ export const JOB_NAMES: Record<string, string> = {
   'academy-mail': 'pitanja posle obuke i obaveštenja o ispravkama',
   'final-invoices': 'izdavanje konačnih faktura',
   'pending-invoices': 'slanje faktura',
-  'search-retention': 'brisanje starih pretraga',
+  'legal-texts': 'objavljivanje pravnih tekstova',
+  'search-retention': 'brisanje podataka kojima je istekao rok',
   'inquiry-retention': 'brisanje starih upita',
   'program-waitlist': 'obaveštavanje onih koji čekaju program',
   purchases: 'slanje ugovora i otvaranje pristupa',
@@ -634,6 +690,7 @@ export const SOURCES: Record<TodoKind, Source> = {
   certificate: certificates,
   recording: recordings,
   withdrawal: withdrawals,
+  complaint: complaints,
   question: questions,
   payment: payments,
   receipt: receipts,

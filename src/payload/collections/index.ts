@@ -61,6 +61,9 @@ import { AuthAttempts } from './auth-attempts';
 import { UserEvents } from './user-events';
 import { Users } from './users';
 import { Withdrawals } from './withdrawals';
+import { Complaints } from './complaints';
+import { FirmDocuments } from './firm-documents';
+import { LegalTexts } from './legal-texts';
 
 const all: CollectionConfig[] = [
   // What is sold, and for how much
@@ -134,6 +137,10 @@ const all: CollectionConfig[] = [
   PlanSeats,
   Orders,
   Withdrawals,
+  Complaints,
+  // Dokumenta firme
+  LegalTexts,
+  FirmDocuments,
   Newsletters,
   UserEvents,
   AuthAttempts,

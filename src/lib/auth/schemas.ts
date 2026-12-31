@@ -50,7 +50,6 @@ export const registerSchema = z
     passwordConfirm: z.string(),
     company: trimmed.max(200).optional(),
     customerType: z.enum(['company', 'individual']).default('company'),
-    consent: z.union([z.literal('on'), z.literal('true'), z.boolean()]),
     newsletter: checkbox,
     locale: z.string().max(8).optional(),
   })

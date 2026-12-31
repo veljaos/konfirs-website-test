@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { RegisterForm } from '@/components/auth/register-form';
 import { currentViewer } from '@/lib/auth/viewer';
-import { localePath, privacyUrl } from '@/lib/i18n/paths';
+import { localePath, legalUrl, privacyUrl } from '@/lib/i18n/paths';
 import { isLocale } from '@/lib/i18n/locales';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { serves } from '@/lib/routes';
@@ -26,7 +26,11 @@ export default async function RegisterPage({
   return (
     <AuthPanel>
       <AuthTitle lead={t('loginLead')}>{t('registerTitle')}</AuthTitle>
-      <RegisterForm locale={locale} privacyHref={privacyUrl(site)} />
+      <RegisterForm
+        locale={locale}
+        privacyHref={privacyUrl(site)}
+        termsHref={legalUrl('/pravno/uslovi', site)}
+      />
       <p className="text-small text-ink-body mt-6">
         {t('haveAccount')}{' '}
         <Link

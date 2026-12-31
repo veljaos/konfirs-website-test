@@ -1,3 +1,4 @@
+import { missingFor, type Gate } from '@/lib/legal/gates';
 import { resolveNbs, resolveSef, rows } from '@/lib/connections/store';
 import { vault } from '@/lib/connections/vault';
 import type { Payload, Where } from 'payload';
@@ -23,6 +24,14 @@ type Env = Record<string, string | undefined>;
 type Row = Record<string, unknown>;
 
 const SERVER = '.env na serveru';
+
+/** What stays closed while a text it rests on is a draft. */
+const CLOSED_WITHOUT: Record<Gate, string> = {
+  privateSale: 'Fizička lica ne mogu ništa da kupe',
+  watchedExam: 'Nadzirani ispit ne može da počne',
+  knowledge: 'Pretplata na Bazu znanja se ne prodaje',
+  liro: 'Liro Business Apps se ne naručuje na sajtu',
+};
 
 /** The keys and addresses that only a server has. */
 export function missingOnServer(env: Env): Missing[] {
@@ -172,6 +181,17 @@ export async function openingList(payload: Payload, env: Env = process.env): Pro
       'Nadzirani ispit ne može da se ponudi: fali pristanak ili rok čuvanja snimka',
       obuke,
     );
+  }
+  for (const [gate, closed] of Object.entries(CLOSED_WITHOUT) as [Gate, string][]) {
+    const missing = await missingFor(payload, gate);
+    if (missing.length) {
+      add(
+        false,
+        'Tekstovi',
+        `${closed}. Nisu potvrđeni: ${missing.join(', ')}`,
+        'Admin → Pravni tekstovi i Dokumenta firme',
+      );
+    }
   }
   if (env.KONFIRS_SHOW_SAMPLES?.trim() === 'true') {
     add(true, 'Akademija', 'Posetioci vide izmišljene obuke', `${SERVER}: KONFIRS_SHOW_SAMPLES`);

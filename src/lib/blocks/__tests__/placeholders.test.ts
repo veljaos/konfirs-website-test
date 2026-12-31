@@ -6,6 +6,7 @@ import {
   publicRows,
   publicText,
   PLACEHOLDER_MARK,
+  withoutNotes,
 } from '../placeholders';
 
 const mark = (text: string): string => `${PLACEHOLDER_MARK} ${text}`;
@@ -158,5 +159,17 @@ describe('a heading over sentences nobody has written', () => {
 
   it('leaves nothing when nothing was written', () => {
     expect(publicRichText(of(h('h2', 'Šta kaže'), p(mark('prepis'))), false)).toBeNull();
+  });
+});
+
+describe('withoutNotes', () => {
+  it('sends the browser every sentence but the notes to ourselves', () => {
+    expect(withoutNotes({ a: 'Tekst', b: { c: '[PLACEHOLDER] Pitamo banku.' }, d: ['x'] })).toEqual(
+      {
+        a: 'Tekst',
+        b: { c: '' },
+        d: ['x'],
+      },
+    );
   });
 });

@@ -1,9 +1,11 @@
+import { acceptedNow } from '@/lib/legal/store';
 import { z } from 'zod';
 import { currentViewer } from '@/lib/auth/viewer';
 import { enrolmentFor } from '@/lib/academy/data';
 import { academySettings } from '@/lib/academy/settings';
 import {
   answersOf,
+  examFor,
   secondsLeft,
   shownQuestions,
   startAttempt,
@@ -51,16 +53,17 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) return refuse('checkTheForm');
 
   const { site, locale } = await requestContext();
-  const test = await testOf({ testId: parsed.data.test, locale });
-  if (!test || (test as { _status?: string })._status === 'draft')
+  const found = await testOf({ testId: parsed.data.test, locale });
+  if (!found || (found as { _status?: string })._status === 'draft')
     return refuse('trainingGone', 404);
 
-  const level = Number(test.proctoring ?? 0);
-  const courseId = parsed.data.course ?? relationId(test.course);
+  const courseId = parsed.data.course ?? relationId(found.course);
   if (courseId === null) return refuse('trainingGone', 404);
 
   const enrolment = await enrolmentFor(viewer.id, courseId);
   if (!enrolment) return refuse('enrolledOnly', 403);
+  const test = examFor(found, enrolment);
+  const level = Number(test.proctoring ?? 0);
 
   const userAgent = request.headers.get('user-agent') ?? '';
   const slug = await courseSlug(courseId);
@@ -126,6 +129,7 @@ export async function POST(request: Request): Promise<Response> {
       level > 0
         ? {
             consentText: settings?.proctoringConsent ?? '',
+            acceptedTexts: await acceptedNow(await payloadClient(), ['nadzirani-ispit']),
             userAgent,
             screens: parsed.data.screens ?? null,
             displaySurface: parsed.data.displaySurface ?? null,

@@ -340,6 +340,7 @@ function draw(document: EngineDocument, values: Answers): Record<string, unknown
         out.push({
           k: 'table',
           gap,
+          ...held,
           columns: table.columns.map((one) => ({
             label: one.label,
             width: one.width,

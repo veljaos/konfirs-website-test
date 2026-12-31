@@ -18,6 +18,9 @@ import type { CollectionConfig, Field, GlobalConfig } from 'payload';
  */
 
 export const FIELD_LABELS: Record<string, string> = {
+  answerWaits: 'Odgovor čeka slanje',
+  legalVersion: 'Verzija pravnog teksta',
+  print: 'Štampa',
   advice: 'Pre objave',
   bingCode: 'Kod za Bing Webmaster Tools',
   googleCode: 'Kod za Google Search Console',
