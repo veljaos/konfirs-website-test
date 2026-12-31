@@ -23,7 +23,7 @@ export const ComparisonTable: Block = {
       minRows: 2,
       maxRows: 5,
       required: true,
-      labels: { singular: 'Column', plural: 'Columns' },
+      labels: { singular: 'Kolona', plural: 'Kolone' },
       fields: [
         { name: 'label', type: 'text', localized: true, required: true },
         { name: 'highlighted', type: 'checkbox', defaultValue: false },
@@ -44,7 +44,7 @@ export const ComparisonTable: Block = {
           name: 'cells',
           type: 'array',
           required: true,
-          labels: { singular: 'Cell', plural: 'Cells' },
+          labels: { singular: 'Polje', plural: 'Polja' },
           fields: [
             { name: 'value', type: 'text', localized: true, required: true },
             {

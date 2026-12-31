@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FIELD_LABELS, labelFields, labelFor, PER_COLLECTION } from '../field-labels';
+import { FIELD_LABELS, labelFields, labelFor, PER_COLLECTION, ROW_LABELS } from '../field-labels';
 import type { Field } from 'payload';
 
 /**
@@ -124,5 +124,39 @@ describe('putting the words on', () => {
     expect(fields[1]?.fields?.[0]?.label).toBe('Natpis');
     expect(fields[2]?.tabs?.[0]?.fields?.[0]?.label).toBe('Beleška');
     expect(fields[3]?.blocks?.[0]?.fields?.[0]?.label).toBe('Naslov');
+  });
+});
+
+describe('the Serbian name of one row in a list', () => {
+  const files = ['collections', 'globals', 'blocks'].flatMap((folder) =>
+    sources(path.join(ROOT, 'src/payload', folder)),
+  );
+
+  it('is there for every list that does not name its own', () => {
+    const missing: string[] = [];
+    let seen = 0;
+    for (const file of files) {
+      const source = fs.readFileSync(file, 'utf8');
+      // From the name to the first thing inside the list.
+      for (const match of source.matchAll(
+        /name: '(\w+)',((?:(?!\bname: ')[\s\S])*?)type: '(?:array|blocks)',([\s\S]*?)\b(?:fields|blocks):/g,
+      )) {
+        seen += 1;
+        if (/\blabels:/.test(`${match[2] ?? ''}${match[3] ?? ''}`)) continue;
+        const name = match[1] ?? '';
+        if (!(name in ROW_LABELS)) missing.push(`${name} (${path.basename(file)})`);
+      }
+    }
+    expect(seen).toBeGreaterThan(60);
+    expect(missing).toEqual([]);
+  });
+
+  it('is put on the field, and never over one that is written there', () => {
+    const [plain, named] = labelFields([
+      { name: 'items', type: 'array', fields: [] },
+      { name: 'items', type: 'array', labels: { singular: 'Red', plural: 'Redovi' }, fields: [] },
+    ] as Field[]) as { labels?: { singular: string } }[];
+    expect(plain?.labels?.singular).toBe('Stavka');
+    expect(named?.labels?.singular).toBe('Red');
   });
 });

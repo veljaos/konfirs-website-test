@@ -627,6 +627,46 @@ export function labelFor(name: string, collection?: string): string | undefined 
  * knows the name. Everything else is left exactly as it was written, which
  * is why a collection can always overrule this by saying what it means.
  */
+/**
+ * What one row of a list is called: it stands on the button that adds one,
+ * "Dodajte: Stavka". Payload makes an English word of the field's name when
+ * nobody says.
+ */
+export const ROW_LABELS: Record<string, [one: string, more: string]> = {
+  accepted: ['Odgovor', 'Odgovori'],
+  accounts: ['Račun', 'Računi'],
+  blocks: ['Blok', 'Blokovi'],
+  body: ['Blok', 'Blokovi'],
+  browserExamKeys: ['Ključ', 'Ključevi'],
+  bullets: ['Stavka', 'Stavke'],
+  cards: ['Kartica', 'Kartice'],
+  cells: ['Polje', 'Polja'],
+  changes: ['Izmena', 'Izmene'],
+  columns: ['Kolona', 'Kolone'],
+  engineChecks: ['Provera', 'Provere'],
+  engineFields: ['Polje', 'Polja'],
+  entries: ['Godina', 'Godine'],
+  faq: ['Pitanje', 'Pitanja'],
+  files: ['Fajl', 'Fajlovi'],
+  footerColumns: ['Kolona', 'Kolone'],
+  items: ['Stavka', 'Stavke'],
+  lines: ['Red', 'Redovi'],
+  links: ['Link', 'Linkovi'],
+  log: ['Zapis', 'Zapisi'],
+  logos: ['Logotip', 'Logotipi'],
+  nav: ['Link', 'Linkovi'],
+  notes: ['Napomena', 'Napomene'],
+  options: ['Odgovor', 'Odgovori'],
+  people: ['Osoba', 'Osobe'],
+  questions: ['Pitanje', 'Pitanja'],
+  recoveryCodes: ['Kod', 'Kodovi'],
+  rows: ['Red', 'Redovi'],
+  screenshots: ['Slika', 'Slike'],
+  tags: ['Oznaka', 'Oznake'],
+  topics: ['Tema', 'Teme'],
+  trustedDevices: ['Uređaj', 'Uređaji'],
+};
+
 export function labelFields(fields: Field[], collection?: string): Field[] {
   return fields.map((field) => {
     const nested = field as Field & Nested;
@@ -635,6 +675,11 @@ export function labelFields(fields: Field[], collection?: string): Field[] {
     if ('name' in field && typeof field.name === 'string' && !('label' in field && field.label)) {
       const label = labelFor(field.name, collection);
       if (label) (next as { label?: string }).label = label;
+    }
+
+    if ((field.type === 'array' || field.type === 'blocks') && !field.labels) {
+      const row = ROW_LABELS[field.name];
+      if (row) (next as { labels?: object }).labels = { singular: row[0], plural: row[1] };
     }
 
     if (nested.fields) next.fields = labelFields(nested.fields, collection);

@@ -169,7 +169,7 @@ export const Tests: CollectionConfig = {
         {
           name: 'browserExamKeys',
           type: 'array',
-          labels: { singular: 'Browser Exam Key', plural: 'Browser Exam Keys' },
+          labels: { singular: 'Ključ', plural: 'Ključevi' },
           admin: {
             description:
               'Pročitajte ga u SEB Configuration Tool, pod Exam. Ostavite prazno da bi se proveravao samo Config Key.',
