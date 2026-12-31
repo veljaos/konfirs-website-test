@@ -540,6 +540,17 @@ export function historyLine(input: {
   return { blockType: 'historyLine', ...input };
 }
 
+export function yearlyValues(input: {
+  heading: string;
+  intro?: string;
+  valueGroup: string;
+  note?: string;
+  spacing?: 'normal' | 'tight' | 'loose';
+  anchor?: string;
+}): Block {
+  return { blockType: 'yearlyValues', ...input };
+}
+
 export function companyFacts(input: {
   eyebrow?: string;
   heading: string;

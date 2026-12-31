@@ -6,6 +6,7 @@ import { akademijaPages } from './akademija';
 import { insightsPages } from './insights';
 import { intelligencePages } from './intelligence';
 import { liroPages } from './liro';
+import { NON_TAXABLE_PAGE } from './nontaxable';
 import { strancePages } from './strance';
 import type { PageSeed } from './types';
 import { wwwPages } from './www';
@@ -21,6 +22,7 @@ export function allPages(refs: SeedRefs): PageSeed[] {
   return [
     ...wwwPages(refs),
     ...strancePages(),
+    NON_TAXABLE_PAGE,
     ...liroPages(refs),
     ...intelligencePages(refs),
     ...insightsPages(refs),

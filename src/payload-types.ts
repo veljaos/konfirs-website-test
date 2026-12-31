@@ -1059,7 +1059,7 @@ export interface LegalText {
    */
   lead?: string | null;
   /**
-   * Broj člana je njegovo mesto na spisku. Umesto podatka koji se menja upišite njegovo ime u dvostrukim zagradama: {{firma}} je pravni naziv firme, {{adresa}} je adresa i sedište, {{pib}} je PIB, {{mb}} je matični broj, {{delatnost}} je šifra delatnosti, {{imejl}} je imejl za kupce, {{odustanak_dana}} je rok za odustanak, u danima, {{odustanak_meseci}} je produženje roka ako kupac nije obavešten, u mesecima, {{povracaj_dana}} je rok za povraćaj novca, u danima, {{upiti_meseci}} je koliko se čuva upit koji nije postao posao, u mesecima, {{snimak_dana}} je koliko se najduže čuva snimak ispita, u danima, {{uredjaj_dana}} je koliko dana se veruje uređaju, {{pretrage_meseci}} je koliko se čuvaju pitanja iz pretrage, u mesecima, {{radnje_meseci}} je koliko se čuva šta je prijavljeni čitalac otvarao, u mesecima, {{poseta_dana}} je koliko dana se pamti oznaka posete, {{dokumenti_dana}} je za koliko dana se broje besplatni dokumenti, {{potpis_dana}} je rok za potpis sertifikata, u radnim danima, {{reklamacije_meseci}} je koliko se čuva evidencija reklamacija, u mesecima. Vrednost se upisuje kada se verzija objavi.
+   * Broj člana je njegovo mesto na spisku. Umesto podatka koji se menja upišite njegovo ime u dvostrukim zagradama: {{firma}} je pravni naziv firme, {{adresa}} je adresa i sedište, {{pib}} je PIB, {{mb}} je matični broj, {{delatnost}} je šifra delatnosti, {{imejl}} je imejl za kupce, {{odustanak_dana}} je rok za odustanak, u danima, {{odustanak_meseci}} je produženje roka ako kupac nije obavešten, u mesecima, {{firma_otkaz_dana}} je do kada firma otkazuje obuku bez troška, u radnim danima, {{povracaj_dana}} je rok za povraćaj novca, u danima, {{upiti_meseci}} je koliko se čuva upit koji nije postao posao, u mesecima, {{snimak_dana}} je koliko se najduže čuva snimak ispita, u danima, {{uredjaj_dana}} je koliko dana se veruje uređaju, {{pretrage_meseci}} je koliko se čuvaju pitanja iz pretrage, u mesecima, {{radnje_meseci}} je koliko se čuva šta je prijavljeni čitalac otvarao, u mesecima, {{poseta_dana}} je koliko dana se pamti oznaka posete, {{dokumenti_dana}} je za koliko dana se broje besplatni dokumenti, {{potpis_dana}} je rok za potpis sertifikata, u radnim danima, {{reklamacije_meseci}} je koliko se čuva evidencija reklamacija, u mesecima. Vrednost se upisuje kada se verzija objavi.
    */
   articles?:
     | {
@@ -4763,6 +4763,23 @@ export interface Page {
             blockType: 'companyFacts';
           }
         | {
+            heading: string;
+            intro?: string | null;
+            /**
+             * Ista reč koja stoji u polju „Grupa” u Podešavanja, Vrednosti za kalkulatore, Ostale vrednosti.
+             */
+            valueGroup: string;
+            note?: string | null;
+            spacing?: ('normal' | 'tight' | 'loose') | null;
+            /**
+             * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'yearlyValues';
+          }
+        | {
             /**
              * Kratak red iznad naslova. Ostavite prazno ako ništa ne dodaje.
              */
@@ -4906,7 +4923,10 @@ export interface Page {
              */
             eyebrow?: string | null;
             heading: string;
-            testimonials: (number | Testimonial)[];
+            /**
+             * Dok je prazno, sekcija se na sajtu ne vidi. Izjava se vidi tek kada je na njoj štiklirana pisana saglasnost.
+             */
+            testimonials?: (number | Testimonial)[] | null;
             /**
              * Oznaka, ako želite da veza vodi pravo na ovaj odeljak.
              */
@@ -8783,6 +8803,18 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        yearlyValues?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              valueGroup?: T;
+              note?: T;
+              spacing?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
         assetSection?:
           | T
           | {
@@ -12150,10 +12182,27 @@ export interface CalculatorParameter {
               key: string;
               label: string;
               value: number;
+              unit?: ('rsd' | 'eur' | 'percent' | 'number') | null;
               /**
-               * Propis iz kog je, ako želite da zapišete.
+               * Samo kada se ovaj broj ne menja istog dana kada i cela godina. Neoporezivi iznosi, na primer, važe od 1. februara.
+               */
+              validFrom?: string | null;
+              /**
+               * „mesečno”, „po detetu godišnje”. Stoji uz iznos na strani.
+               */
+              per?: string | null;
+              /**
+               * Propis iz kog je, ako želite da zapišete. Na strani koja prikazuje grupu stoji uz red.
                */
               note?: string | null;
+              /**
+               * Po njoj strana zna koje vrednosti da prikaže. „neoporezivo” je strana Neoporezivi iznosi.
+               */
+              group?: string | null;
+              /**
+               * Dok je uključeno, uz iznos na strani piše „nepotvrđeno”.
+               */
+              unread?: boolean | null;
               id?: string | null;
             }[]
           | null;
@@ -12321,6 +12370,14 @@ export interface Deadline {
          */
         formName?: string | null;
         link?: string | null;
+        /**
+         * Odakle je rok. Vidi se samo ovde, da biste znali šta da proverite.
+         */
+        source?: string | null;
+        /**
+         * Dok je uključeno, rok nije u kalendaru na sajtu, ni u kalendaru koji posetilac doda sebi.
+         */
+        unread?: boolean | null;
         /**
          * Dan od kog rok važi. Prazno znači da je važio oduvek. Kada se rok promeni, ovaj se zatvori i upiše se nov red.
          */
@@ -12928,7 +12985,12 @@ export interface CalculatorParametersSelect<T extends boolean = true> {
               key?: T;
               label?: T;
               value?: T;
+              unit?: T;
+              validFrom?: T;
+              per?: T;
               note?: T;
+              group?: T;
+              unread?: T;
               id?: T;
             };
         id?: T;
@@ -13013,6 +13075,8 @@ export interface DeadlinesSelect<T extends boolean = true> {
         authority?: T;
         formName?: T;
         link?: T;
+        source?: T;
+        unread?: T;
         validFrom?: T;
         validUntil?: T;
         id?: T;

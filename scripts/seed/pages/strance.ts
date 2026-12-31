@@ -1,5 +1,6 @@
 import { DRAFT_NOTE, HUB_ANSWERS, TOPIC_DRAFTS } from '../drafts';
 import { ctaPanel, faq, heroBand, prose, valueCards } from '../blocks';
+import { sourceNote } from '../knowledge/acts';
 import type { PageSeed } from './types';
 
 /**
@@ -26,6 +27,8 @@ interface Topic {
   /** What the page says: a draft until Veljko has read it. */
   open: string;
   openEn: string;
+  /** The acts it was checked against on 31.12.2026, and what has no act. */
+  sources: string;
 }
 
 const TOPICS: Topic[] = [
@@ -35,6 +38,7 @@ const TOPICS: Topic[] = [
     lead: 'Šta je potrebno kada osnivač nije iz Srbije, od dokumenata do prvog računa u banci.',
     open: TOPIC_DRAFTS['osnivanje-doo-za-strane-osnivace'].sr,
     openEn: TOPIC_DRAFTS['osnivanje-doo-za-strane-osnivace'].en,
+    sources: `${sourceNote([['drustva', 'član 11']])}. Bez pročitanog zvaničnog izvora: papiri stranog osnivača, apostil i prevod, rok APR-a i pravila banaka`,
   },
   {
     slug: 'poreski-punomocnik',
@@ -42,6 +46,7 @@ const TOPICS: Topic[] = [
     lead: 'Za stranu kompaniju koja u Srbiji nema ogranak, a ima obavezu da se prijavi za PDV.',
     open: TOPIC_DRAFTS['poreski-punomocnik'].sr,
     openEn: TOPIC_DRAFTS['poreski-punomocnik'].en,
+    sources: sourceNote([['pdv', 'član 10a']]),
   },
   {
     slug: 'knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu',
@@ -49,6 +54,7 @@ const TOPICS: Topic[] = [
     lead: 'Knjige, prijave i zarade, sa mesečnim izveštajem na engleskom.',
     open: TOPIC_DRAFTS['knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu'].sr,
     openEn: TOPIC_DRAFTS['knjigovodstvo-i-zarade-za-firme-u-stranom-vlasnistvu'].en,
+    sources: 'Opis naše usluge, bez tvrdnji iz propisa',
   },
   {
     slug: 'transferne-cene',
@@ -56,6 +62,10 @@ const TOPICS: Topic[] = [
     lead: 'Kada firma posluje sa povezanim licem u inostranstvu, i šta se o tome podnosi.',
     open: TOPIC_DRAFTS['transferne-cene'].sr,
     openEn: TOPIC_DRAFTS['transferne-cene'].en,
+    sources: `${sourceNote([
+      ['dobit', 'članovi 59, 60 i 63'],
+      ['pdv', 'član 38'],
+    ])}. Granica za skraćeni izveštaj je prag za PDV`,
   },
   {
     slug: 'dividende-i-porez-po-odbitku',
@@ -64,6 +74,11 @@ const TOPICS: Topic[] = [
     lead: 'Kada dobit ide vlasniku u inostranstvu, i koliko od nje ostaje.',
     open: TOPIC_DRAFTS['dividende-i-porez-po-odbitku'].sr,
     openEn: TOPIC_DRAFTS['dividende-i-porez-po-odbitku'].en,
+    sources: sourceNote([
+      ['dobit', 'članovi 40, 40a i 71'],
+      ['dohodak', 'članovi 61 i 64'],
+      ['postupak', 'član 41'],
+    ]),
   },
 ];
 
@@ -156,7 +171,7 @@ export function strancePages(): PageSeed[] {
     title: topic.title,
     seo: { title: topic.seoTitle ?? topic.title, description: topic.lead },
     hold: true,
-    note: DRAFT_NOTE,
+    note: `${DRAFT_NOTE}. ${topic.sources}`,
     blocks: [
       heroBand({
         label: 'Poslovanje u Srbiji za strance',

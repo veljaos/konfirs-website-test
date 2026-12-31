@@ -81,7 +81,7 @@ async function withdrawal(payload: Payload): Promise<void> {
   }
 }
 
-async function pageBlocks(payload: Payload, slug: string, locale: 'sr' | 'en') {
+export async function pageBlocks(payload: Payload, slug: string, locale: 'sr' | 'en') {
   const { docs } = await payload.find({
     collection: 'pages',
     where: { and: [{ site: { equals: 'www' } }, { slug: { equals: slug } }] },
@@ -104,7 +104,7 @@ async function pageBlocks(payload: Payload, slug: string, locale: 'sr' | 'en') {
   return { id: docs[0].id, blocks: page.blocks ?? [], draft: page._status === 'draft' };
 }
 
-async function save(
+export async function save(
   payload: Payload,
   page: { id: number | string; blocks: Row[]; draft: boolean },
   locale: 'sr' | 'en',

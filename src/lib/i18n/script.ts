@@ -67,6 +67,7 @@ export const NEVER_CONVERTED_KEYS = new Set([
   'icon',
   'period',
   'spacing',
+  'valueGroup',
   'access',
   'scanStatus',
   'customerType',

@@ -13,6 +13,7 @@ import { absoluteUrl } from '@/lib/i18n/paths';
 import { deadlines as deadlinesGlobal, holidayList } from '@/lib/payload/queries';
 import { serves } from '@/lib/routes';
 import { siteFromHost } from '@/lib/site';
+import { currentYear } from '@/lib/time/day';
 
 /**
  * The calendar as a feed, at /kalendar-rokova.ics.
@@ -42,7 +43,7 @@ export async function GET(request: Request): Promise<Response> {
   const rules = parseRules(global.items);
 
   const holidays = await holidayList(DEFAULT_LOCALE);
-  const thisYear = new Date().getUTCFullYear();
+  const thisYear = currentYear();
   const occurrences = forProfile(
     [
       ...occurrencesForYear(rules, thisYear, holidays),
@@ -52,8 +53,8 @@ export async function GET(request: Request): Promise<Response> {
   );
 
   const name = profile
-    ? `${t('title')} — ${t(profileKey(profile))}`
-    : `${t('title')} — ${t('profileAll')}`;
+    ? `${t('title')}: ${t(profileKey(profile))}`
+    : `${t('title')}: ${t('profileAll')}`;
 
   const body = buildIcal({
     occurrences,

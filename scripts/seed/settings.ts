@@ -7,6 +7,8 @@ import { BUNDLED_HOLIDAYS } from '../../src/lib/deadlines';
 import { seedLegal } from './legal';
 import { seedReminders, seedWithdrawal } from './withdrawal';
 import { hasRows, isoDay, placeholder, seedGlobal, upsert } from './helpers';
+import { seedDeadlines } from './deadlines';
+import { seedYearly } from './yearly';
 import { dayWindow } from '@/lib/time/day';
 
 /**
@@ -318,106 +320,8 @@ export async function seedSettings(payload: Payload): Promise<void> {
   );
 
   await seedStatutoryFigures(payload);
-
-  await seedGlobal(
-    payload,
-    'deadlines',
-    {
-      items: [
-        {
-          title: 'PPP-PD za zarade isplaćene prethodnog meseca',
-          description:
-            'Prijava se predaje pre isplate. Ako u mesecu nije bilo isplate, prijave nema.',
-          profiles: ['employer', 'doo'],
-          recurrence: 'monthly',
-          dayOfMonth: 5,
-          authority: 'Poreska uprava',
-          formName: 'PPP-PD',
-        },
-        {
-          title: 'Paušalni porez i doprinosi',
-          description: 'Tri uplatnice, po rešenju. Iznos se ne menja tokom godine.',
-          profiles: ['pausalac'],
-          recurrence: 'monthly',
-          dayOfMonth: 15,
-          authority: 'Poreska uprava',
-        },
-        {
-          title: 'PDV prijava i uplata',
-          description: 'Za mesečne obveznike, za prethodni mesec.',
-          profiles: ['vat'],
-          recurrence: 'monthly',
-          dayOfMonth: 15,
-          authority: 'Poreska uprava',
-          formName: 'PP PDV',
-        },
-        {
-          title: 'Akontacija poreza na dobit',
-          description: 'Mesečna akontacija po poreskoj prijavi za prethodnu godinu.',
-          profiles: ['doo'],
-          recurrence: 'monthly',
-          dayOfMonth: 15,
-          authority: 'Poreska uprava',
-        },
-        {
-          title: 'Doprinosi preduzetnika koji vodi knjige',
-          description: 'Akontacija doprinosa na osnovicu iz rešenja.',
-          profiles: ['preduzetnik-knjige'],
-          recurrence: 'monthly',
-          dayOfMonth: 15,
-          authority: 'Poreska uprava',
-        },
-        {
-          title: 'Godišnji finansijski izveštaj za APR',
-          description: 'Redovan godišnji izveštaj za prethodnu poslovnu godinu.',
-          profiles: ['doo'],
-          recurrence: 'yearly',
-          dayOfMonth: 30,
-          month: 6,
-          authority: 'APR',
-        },
-        {
-          title: 'Poreska prijava za porez na dobit',
-          description: 'Prijava sa poreskim bilansom, za prethodnu godinu.',
-          profiles: ['doo'],
-          recurrence: 'yearly',
-          dayOfMonth: 29,
-          month: 6,
-          authority: 'Poreska uprava',
-          formName: 'PDP',
-        },
-        {
-          title: 'Poreska prijava preduzetnika',
-          description: 'Prijava za prihode od samostalne delatnosti za prethodnu godinu.',
-          profiles: ['preduzetnik-knjige'],
-          recurrence: 'yearly',
-          dayOfMonth: 15,
-          month: 4,
-          authority: 'Poreska uprava',
-          formName: 'PPDG-1S',
-        },
-        {
-          title: 'Godišnji porez na dohodak građana',
-          description: 'Za fizička lica sa prihodom preko propisanog iznosa.',
-          profiles: ['pausalac', 'preduzetnik-knjige', 'doo'],
-          recurrence: 'yearly',
-          dayOfMonth: 15,
-          month: 5,
-          authority: 'Poreska uprava',
-          formName: 'PPDG-2R',
-        },
-        {
-          title: 'Popis na kraju godine',
-          description: 'Zalihe, osnovna sredstva i obaveze, sa odlukom o popisu.',
-          profiles: ['doo', 'preduzetnik-knjige'],
-          recurrence: 'yearly',
-          dayOfMonth: 31,
-          month: 12,
-        },
-      ],
-    },
-    (current) => hasRows(current.items),
-  );
+  await seedYearly(payload);
+  await seedDeadlines(payload);
 
   // The account the Akademija is paid into. It is a row rather than a field
   // because an account changes, and a document keeps the one it was issued

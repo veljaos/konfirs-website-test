@@ -38,6 +38,10 @@ import { PeopleSection } from '@/components/sections/people-section';
 import { TeamSection } from '@/components/sections/team-section';
 import { HistoryLine } from '@/components/sections/history-line';
 import { CompanyFacts } from '@/components/sections/company-facts';
+import { YearlyValues } from '@/components/sections/yearly-values';
+import { figuresOf } from '@/lib/calculators/group';
+import { resolveEveryPeriod } from '@/lib/calculators/resolve';
+import { today } from '@/lib/time/day';
 import { ServicePrices } from '@/components/sections/service-prices';
 import { billingDetails } from '@/lib/commerce/billing';
 import { CONTACT_EMAIL } from '@/lib/people';
@@ -527,6 +531,22 @@ async function RenderBlock({
             picture: asMedia(entry.picture),
             asset: asText(entry.asset),
           }))}
+          anchor={anchor}
+          spacing={spacingOf(block)}
+        />
+      );
+
+    case 'yearlyValues':
+      return (
+        <YearlyValues
+          heading={asText(block.heading)}
+          intro={asText(block.intro)}
+          note={asText(block.note)}
+          figures={await forReader(
+            figuresOf(await resolveEveryPeriod(locale), text(block.valueGroup), today()),
+            locale,
+          )}
+          locale={locale}
           anchor={anchor}
           spacing={spacingOf(block)}
         />

@@ -2347,5 +2347,19 @@
       "emailInvalid": "Check the email address.",
       "checkTheForm": "Look at the marked fields."
     }
+  },
+  "yearlyValues": {
+    "what": "What",
+    "amount": "Amount",
+    "from": "In force from",
+    "law": "Law",
+    "history": "Earlier amounts and those already published",
+    "unread": "not confirmed",
+    "notYet": "Not in force yet",
+    "unit": {
+      "rsd": "RSD {number}",
+      "eur": "EUR {number}",
+      "percent": "{number}%"
+    }
   }
 }

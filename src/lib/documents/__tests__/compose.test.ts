@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BUSINESS_DOCUMENTS } from '../../../../scripts/seed/business-documents';
 import { EMPLOYMENT_DOCUMENTS, LEAVE_FITS } from '../../../../scripts/seed/employment-documents';
 import { currentYear } from '@/lib/time/day';
 import {
@@ -66,8 +67,10 @@ describe('the text', () => {
   });
 });
 
+const TEMPLATES = [...EMPLOYMENT_DOCUMENTS, ...BUSINESS_DOCUMENTS];
+
 const named = (slug: string) => {
-  const found = EMPLOYMENT_DOCUMENTS.find((one) => one.slug === slug);
+  const found = TEMPLATES.find((one) => one.slug === slug);
   if (!found) throw new Error(slug);
   const { engine } = found;
   const template = {
@@ -103,11 +106,11 @@ const answered = (document: ReturnType<typeof named>, typed: Record<string, stri
   return answers;
 };
 
-describe.each(EMPLOYMENT_DOCUMENTS.map((one) => one.slug))('%s', (slug) => {
+describe.each(TEMPLATES.map((one) => one.slug))('%s', (slug) => {
   const document = named(slug);
 
   it('is a draft, and names no field or answer that is not there', () => {
-    expect(EMPLOYMENT_DOCUMENTS.find((one) => one.slug === slug)?.draft).toBe(true);
+    expect(TEMPLATES.find((one) => one.slug === slug)?.draft).toBe(true);
     const names = new Set(document.questions.map((field) => field.name));
     const options = new Map(
       document.questions.map((field) => [field.name, field.options?.map((one) => one.value)]),

@@ -1,3 +1,4 @@
+import type { Source } from './knowledge/acts';
 import type { DocumentBlock, DocumentCheck, FieldKind } from '../../src/lib/documents/compose';
 
 /**
@@ -41,11 +42,20 @@ export interface EmploymentDocument {
   draft: true;
   lines: string[];
   engine: EngineTemplate;
+  /** Where it comes from. Printed in the note Veljko reads, never on the page. */
+  sources?: readonly Source[];
+  /** What to look at twice while reading it. */
+  check?: string;
 }
 
 type Field = EngineTemplate['fields'][number];
 
-const field = (name: string, label: string, kind: FieldKind, more: Partial<Field> = {}): Field => ({
+export const field = (
+  name: string,
+  label: string,
+  kind: FieldKind,
+  more: Partial<Field> = {},
+): Field => ({
   name,
   label,
   kind,
@@ -53,25 +63,25 @@ const field = (name: string, label: string, kind: FieldKind, more: Partial<Field
   ...more,
 });
 
-const inGroup = (group: string, fields: Field[]): Field[] =>
+export const inGroup = (group: string, fields: Field[]): Field[] =>
   fields.map((one) => ({ ...one, group }));
 
-const block = (kind: DocumentBlock['kind'], text: string, when?: string): DocumentBlock => ({
+export const block = (kind: DocumentBlock['kind'], text: string, when?: string): DocumentBlock => ({
   kind,
   text,
   ...(when ? { when } : {}),
 });
 
-const PAGE = block('page', '');
+export const PAGE = block('page', '');
 
 /** Ko je poslodavac, i ko za njega potpisuje: isto u oba ugovora. */
-const EMPLOYER = inGroup('Ko potpisuje za firmu', [
+export const EMPLOYER = inGroup('Ko potpisuje za firmu', [
   field('zastupnik', 'Ime i prezime zastupnika', 'text'),
   field('funkcija', 'Funkcija', 'text', { hint: 'Na primer: direktor.' }),
   field('mesto', 'Mesto potpisivanja', 'text', { hint: 'Na primer: Beograd.' }),
 ]);
 
-const EMPLOYER_PARTY = block(
+export const EMPLOYER_PARTY = block(
   'text',
   '1. {{zaglavlje_naziv}}, {{zaglavlje_sediste}}[[, MB: {{zaglavlje_mb}}]][[, PIB: {{zaglavlje_pib}}]], koga zastupa {{zastupnik}}, {{funkcija}} (u daljem tekstu: Poslodavac);',
 );

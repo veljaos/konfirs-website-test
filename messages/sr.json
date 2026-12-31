@@ -2347,5 +2347,19 @@
       "emailInvalid": "Proverite imejl adresu.",
       "checkTheForm": "Pogledajte označena polja."
     }
+  },
+  "yearlyValues": {
+    "what": "Šta",
+    "amount": "Iznos",
+    "from": "Važi od",
+    "law": "Propis",
+    "history": "Raniji i već objavljeni iznosi",
+    "unread": "nepotvrđeno",
+    "notYet": "Još ne važi",
+    "unit": {
+      "rsd": "{number} din",
+      "eur": "{number} evra",
+      "percent": "{number} %"
+    }
   }
 }

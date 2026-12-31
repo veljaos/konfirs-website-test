@@ -2,6 +2,11 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import type { Payload, Where } from 'payload';
+import { BUSINESS_DOCUMENTS } from './business-documents';
+import { seedCriteria } from './independence';
+import { seedKnowledgeDrafts } from './knowledge';
+import { sourceNote, type Source } from './knowledge/acts';
+import { DRAFT_NOTE } from './drafts';
 import {
   PLACEHOLDER,
   placeholder,
@@ -24,92 +29,18 @@ import type { TaxonomyIds } from './taxonomy';
  */
 
 export async function seedContent(payload: Payload, ids: TaxonomyIds): Promise<void> {
-  await seedTestimonials(payload);
   await seedServices(payload);
   await seedCaseStudies(payload);
   await seedDocuments(payload);
   await seedKnowledgeBase(payload);
+  await seedKnowledgeDrafts(payload);
   await seedCalculators(payload);
+  await seedCriteria(payload);
   await seedPosts(payload, ids);
   await seedEvents(payload);
 }
 
 /* ------------------------------------------------------------- price list */
-
-/* -------------------------------------------------------------- testimonials */
-
-const TESTIMONIALS: {
-  site: string;
-  company: string;
-  person: string;
-  role: string;
-  industry: string;
-  quote: string;
-}[] = [
-  {
-    site: 'www',
-    company: 'Firma A d.o.o.',
-    person: 'Ime Vlasnika',
-    role: 'vlasnik',
-    industry: 'IT',
-    quote:
-      'Prvi put znam šta plaćam i zašto. Odgovor dobijem pisano, pa mogu da se vratim na njega kad mi zatreba.',
-  },
-  {
-    site: 'liro',
-    company: 'Firma B d.o.o.',
-    person: 'Ime Vlasnika',
-    role: 'vlasnik',
-    industry: 'Trgovina',
-    quote:
-      'Fakture i zalihe su na jednom mestu, a knjigovođa vidi isto što i ja. Nema više slanja Excela.',
-  },
-  {
-    site: 'intelligence',
-    company: 'Firma C d.o.o.',
-    person: 'Ime Vlasnika',
-    role: 'direktor',
-    industry: 'Usluge',
-    quote:
-      'Postavio sam jedno pitanje i dobio odgovor sa brojevima, u roku. To mi je bilo dovoljno za odluku.',
-  },
-  {
-    site: 'insights',
-    company: 'Firma D d.o.o.',
-    person: 'Ime Vlasnika',
-    role: 'vlasnik',
-    industry: 'Ugostiteljstvo',
-    quote: 'Izveštaj razumem bez objašnjavanja. Vidim gde novac stoji i šta dospeva ovog meseca.',
-  },
-  {
-    site: 'akademija',
-    company: 'Firma E d.o.o.',
-    person: 'Ime Vlasnika',
-    role: 'vlasnik',
-    industry: 'Konsalting',
-    quote: 'Posle kursa razumem svoj bilans. Pitanja knjigovođi su mi sada kraća i konkretnija.',
-  },
-];
-
-async function seedTestimonials(payload: Payload): Promise<void> {
-  for (const entry of TESTIMONIALS) {
-    await upsert(
-      payload,
-      'testimonials',
-      {
-        and: [{ site: { equals: entry.site } }, { company: { equals: entry.company } }],
-      },
-      {
-        ...entry,
-        quote: entry.quote,
-        // Nothing is shown on the site until a real consent is on file. The
-        // seeded rows exist so the proof block has shape in development.
-        consentGiven: false,
-        placeholderNote: `${PLACEHOLDER} izmišljena preporuka, zameniti pravom uz pisanu saglasnost`,
-      },
-    );
-  }
-}
 
 /* ------------------------------------------------------------------ services */
 
@@ -313,6 +244,8 @@ interface SeedDocument {
   engine?: EngineTemplate;
   /** Written, and not on the site until somebody has read it. */
   draft?: boolean;
+  sources?: readonly Source[];
+  check?: string;
 }
 
 const DOCUMENTS: SeedDocument[] = [
@@ -403,7 +336,11 @@ export async function seedDocuments(payload: Payload, only?: string[]): Promise<
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'konfirs-seed-'));
 
   try {
-    for (const entry of [...DOCUMENTS, ...EMPLOYMENT_DOCUMENTS] as SeedDocument[]) {
+    for (const entry of [
+      ...DOCUMENTS,
+      ...EMPLOYMENT_DOCUMENTS,
+      ...BUSINESS_DOCUMENTS,
+    ] as SeedDocument[]) {
       if (only && !only.includes(entry.slug)) continue;
       const where: Where = {
         and: [{ site: { equals: 'www' } }, { slug: { equals: entry.slug } }],
@@ -426,9 +363,15 @@ export async function seedDocuments(payload: Payload, only?: string[]): Promise<
               questions: words(entry.slug)?.questions.map((text) => ({ text })),
             }
           : {}),
-        placeholderNote: entry.engine
-          ? `${PLACEHOLDER} ${entry.draft ? '' : 'tekst odluke, '}pročitati pre objave`
-          : `${PLACEHOLDER} generisani fajl, zameniti pravim obrascem`,
+        placeholderNote: entry.sources
+          ? [
+              DRAFT_NOTE,
+              sourceNote(entry.sources),
+              ...(entry.check ? [`Pazite: ${entry.check}`] : []),
+            ].join('. ')
+          : entry.engine
+            ? `${PLACEHOLDER} ${entry.draft ? '' : 'tekst odluke, '}pročitati pre objave`
+            : `${PLACEHOLDER} generisani fajl, zameniti pravim obrascem`,
         ...(entry.engine
           ? {
               engineType: entry.engine.type,
@@ -704,16 +647,11 @@ export async function seedCalculators(payload: Payload, only?: readonly string[]
       name: 'Test samostalnosti',
       kind: 'test-samostalnosti',
       description:
-        'Štiklirate kriterijume koji važe za Vaš aranžman i odmah vidite na kojoj ste strani granice. Zamenjuje tekst koji je iste kriterijume objašnjavao u prozi.',
+        'Štiklirate kriterijume koji važe za Vaš aranžman i odmah vidite na kojoj ste strani granice.',
       assumptions: [
         'Gleda se stvarni odnos, ne naziv ugovora.',
         'Ishod zavisi od celog ugovora, pa je ovo provera pre razgovora sa računovođom.',
       ],
-      // Nine criteria, as the law has them. The text is Veljko's: a
-      // criterion written approximately is a criterion answered wrongly.
-      criteria: Array.from({ length: 9 }, (_, index) =>
-        placeholder(`kriterijum ${String(index + 1)} iz zakona, doslovno`),
-      ),
       failThreshold: 5,
     },
     {

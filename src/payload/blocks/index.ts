@@ -22,6 +22,7 @@ import { PeopleSectionBlock } from './people-section';
 import { TeamSectionBlock } from './team-section';
 import { HistoryLineBlock } from './history-line';
 import { CompanyFactsBlock } from './company-facts';
+import { YearlyValuesBlock } from './yearly-values';
 import { PostList } from './post-list';
 import { ProgramList } from './program-list';
 import { TrainingList } from './training-list';
@@ -66,6 +67,7 @@ export const pageBlocks: Block[] = [
   TeamSectionBlock,
   HistoryLineBlock,
   CompanyFactsBlock,
+  YearlyValuesBlock,
   AssetSectionBlock,
   CtaPanelBlock,
   QuietBannerBlock,
@@ -112,6 +114,7 @@ export {
   TeamSectionBlock,
   HistoryLineBlock,
   CompanyFactsBlock,
+  YearlyValuesBlock,
   PostList,
   PriceListBlock,
   ServicePricesBlock,

@@ -30,6 +30,7 @@ import {
   valueCards,
 } from '../blocks';
 import { COOPERATION_PAGE, HANDOVER_FORM } from './partners';
+import { TITLES, TITLES_EXPLAINED } from '../titles';
 import { siteOrigin } from '@/lib/site';
 import type { PageBuilder } from './types';
 
@@ -1523,29 +1524,23 @@ export const wwwPages: PageBuilder = (refs) => [
           {
             name: 'Veljko Stanojević',
             role: 'poslovni konsultant, ovlašćeni računovođa',
-            titleMeans: placeholder(
-              'šta je ovlašćeni računovođa, običnim rečima, i šta taj broj znači',
-            ),
+            titleMeans: TITLES.ovlasceni.sr,
           },
           {
             name: 'Ljiljana Odžić',
             role: 'glavni računovođa',
-            titleMeans: placeholder('šta radi glavni računovođa, običnim rečima'),
+            titleMeans: TITLES.glavni.sr,
           },
           {
             name: 'Smilja Orlović',
             role: 'knjigovođa',
-            titleMeans: placeholder('šta radi knjigovođa, običnim rečima'),
+            titleMeans: TITLES.knjigovodja.sr,
           },
         ],
       }),
       prose({
         heading: 'Knjigovođa, računovođa, ovlašćeni računovođa',
-        paragraphs: [
-          placeholder(
-            'objašnjenje razlike između knjigovođe, računovođe i ovlašćenog računovođe, običnim rečima, koje piše Veljko',
-          ),
-        ],
+        paragraphs: [...TITLES_EXPLAINED.sr],
         variant: 'callout',
       }),
       companyFacts({

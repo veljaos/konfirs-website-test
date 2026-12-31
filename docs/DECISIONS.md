@@ -2975,3 +2975,32 @@ All shared cookies are written and cleared in `src/lib/auth/session-cookie.ts`.
   older field in Podešavanja Akademije still wins when somebody fills it.
 - **A note to ourselves no longer reaches the browser.** One stood in the
   message catalogue that is sent with every page, though no page showed it.
+
+### Drafts from official sources (D)
+
+- **Read, not remembered.** Each text was written with the act open on the
+  site of the Službeni glasnik or the ministry, and carries the act, the
+  article, the link and the day in its note. Where no official text was found
+  the place is left out and listed in DATA-NEEDED.
+- **Amounts are rows, not words.** `/neoporezivi-iznosi` has no figure in its
+  text. The table reads the rows of the group "neoporezivo" in Vrednosti za
+  kalkulatore; the row whose "Važi od" has come is the one in force, and the
+  others fold under it as history. Another page may show another group.
+- **A deadline and an amount each have their own tick.** An unread deadline is
+  not in the calendar at all, because somebody would plan by it. An unread
+  amount is shown with "nepotvrđeno", as in the calculators.
+- **The criteria of the independence test wait for one tick**, on the
+  calculator, and not for nine.
+- **Two wrong deadlines are corrected only where nobody touched them.** The
+  migration compares the row with the one we seeded; one that Veljko changed
+  stays as it is.
+- **A letter has a subject and not a title**, and one dash stands before each
+  line of a list. Both were missing in the step that writes for Liro Folio
+  (`src/lib/documents/envelope.ts`).
+- **The risk analysis is printed as a policy.** Among the types of Liro Folio
+  only that one takes sections, tables and dashes together.
+- **"Šta kažu klijenti" may be saved while it is empty.** The field was
+  required, so a page with the section could not be saved once the five
+  invented statements were gone.
+- **These texts are in Serbian only**, as everything in Baza znanja and
+  Dokumenti.

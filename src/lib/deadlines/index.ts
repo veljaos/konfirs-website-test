@@ -188,9 +188,15 @@ export function ruleApplies(rule: DeadlineRule, day: string): boolean {
   return true;
 }
 
+/**
+ * The rules a visitor may be shown. A row somebody still has to read against
+ * its law is left out here and not at each reader: the page, the feed, the
+ * account and the search all come through this one function.
+ */
 export function parseRules(rows: unknown): DeadlineRule[] {
   if (!Array.isArray(rows)) return [];
   return rows
+    .filter((row) => (row as Record<string, unknown>).unread !== true)
     .map((row) => parseRule(row as Record<string, unknown>))
     .filter((rule): rule is DeadlineRule => rule !== null);
 }

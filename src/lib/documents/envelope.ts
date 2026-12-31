@@ -277,6 +277,7 @@ const NEXT_PAGE = 400;
 /** The body, in the engine's own blocks. */
 function draw(document: EngineDocument, values: Answers): Record<string, unknown>[] {
   const contract = document.type.startsWith('contract.');
+  const letter = document.type.startsWith('letter.');
   const out: Record<string, unknown>[] = [];
   let turned = false;
   // An article stays with the sentence under it, and the last one with the
@@ -312,12 +313,19 @@ function draw(document: EngineDocument, values: Answers): Record<string, unknown
 
     switch (block.kind) {
       case 'title':
+        // A letter has no title: what it is about stands in its own line.
+        if (letter)
+          out.push({ k: 'subject', gap, rows: [{ key: 'subject', value: lines.join(' ') }] });
+        else out.push({ k: 'title', gap, ...held, lines });
+        break;
       case 'article':
       case 'number':
         out.push({ k: block.kind, gap, ...held, lines });
         break;
+      // One item to a line, so each gets its own number or dash.
       case 'numbered-sub':
-        lines.forEach((text, at) => out.push({ k: 'numbered-sub', gap: at ? 0 : gap, text }));
+      case 'dash':
+        lines.forEach((text, at) => out.push({ k: block.kind, gap: at ? 0 : gap, text }));
         break;
       case 'signature':
         out.push({ k: 'signature', gap, role: block.role ?? '', lines, area: true });

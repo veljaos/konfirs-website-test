@@ -7,6 +7,7 @@ import {
   defaultParametersYear,
   parametersFor,
   parametersOn,
+  type NamedValue,
   type YearParameters,
 } from './parameters';
 import { BUNDLED_STATUTORY, parseStatutory, type StatutoryFigures } from './statutory';
@@ -61,6 +62,9 @@ export async function resolveParameters(
   return pick(BUNDLED_PARAMETERS);
 }
 
+const unitOf = (value: unknown): NamedValue['unit'] =>
+  value === 'eur' || value === 'percent' || value === 'number' ? value : 'rsd';
+
 function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
   const year = Number(row.year);
   if (!Number.isFinite(year)) return null;
@@ -92,7 +96,14 @@ function fromGlobalRow(row: Record<string, unknown>): YearParameters | null {
           key: String(entry.key ?? ''),
           label: String(entry.label ?? entry.key ?? ''),
           value: Number(entry.value ?? 0),
+          unit: unitOf(entry.unit),
           ...(entry.note ? { note: String(entry.note) } : {}),
+          ...(entry.per ? { per: String(entry.per) } : {}),
+          ...(entry.group ? { group: String(entry.group) } : {}),
+          ...(entry.unread === true ? { unread: true } : {}),
+          ...(entry.validFrom
+            ? { validFrom: calendarDay(entry.validFrom as string | Date) || undefined }
+            : {}),
         }))
         .filter((entry) => entry.key && Number.isFinite(entry.value))
     : [];

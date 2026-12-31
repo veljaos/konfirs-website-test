@@ -84,6 +84,24 @@ export const Deadlines: GlobalConfig = {
         },
         { name: 'link', type: 'text' },
         {
+          name: 'source',
+          type: 'text',
+          label: 'Propis i član',
+          admin: {
+            description: 'Odakle je rok. Vidi se samo ovde, da biste znali šta da proverite.',
+          },
+        },
+        {
+          name: 'unread',
+          label: 'Rok još nije pročitan',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description:
+              'Dok je uključeno, rok nije u kalendaru na sajtu, ni u kalendaru koji posetilac doda sebi.',
+          },
+        },
+        {
           type: 'row',
           fields: [
             dayOnlyField({

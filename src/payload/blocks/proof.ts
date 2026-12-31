@@ -20,8 +20,12 @@ export const Proof: Block = {
       type: 'relationship',
       relationTo: 'testimonials',
       hasMany: true,
-      required: true,
-      minRows: 1,
+      // Empty until somebody gives a statement in writing. A section that
+      // demanded one would keep the whole page from being saved.
+      admin: {
+        description:
+          'Dok je prazno, sekcija se na sajtu ne vidi. Izjava se vidi tek kada je na njoj štiklirana pisana saglasnost.',
+      },
     },
     anchorField,
   ],

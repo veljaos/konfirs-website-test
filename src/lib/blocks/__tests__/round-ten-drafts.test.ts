@@ -59,7 +59,8 @@ describe('the drafts themselves', () => {
     for (const page of strancePages()) {
       expect(DRAFTED_PAGES).toContain(page.slug);
       expect(page.hold, page.slug).toBe(true);
-      expect(page.note, page.slug).toBe(drafts.DRAFT_NOTE);
+      // The sources of a text stand after the mark.
+      expect(page.note?.startsWith(drafts.DRAFT_NOTE), page.slug).toBe(true);
       expect(strings(page.blocks).filter((text) => text.includes('[PLACEHOLDER]'))).toEqual([]);
     }
   });

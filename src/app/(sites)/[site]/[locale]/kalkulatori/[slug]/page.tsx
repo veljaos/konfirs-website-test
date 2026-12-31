@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { CalculatorRuntime } from '@/components/calculators/registry';
 import { Section, SectionHeading } from '@/components/sections/section';
-import { publicText } from '@/lib/blocks/placeholders';
+import { isUnread, publicText } from '@/lib/blocks/placeholders';
 import { isCalculatorKind } from '@/lib/calculators/kinds';
 import { currentYear, PARAMETERS_USED } from '@/lib/calculators/parameters';
 import {
@@ -131,16 +131,19 @@ export default async function CalculatorPage({
             // visitor, like every other placeholder on the site: the
             // calculator then says the criteria are not in yet rather than
             // listing nine notes to ourselves. The admin preview sees them.
-            criteria: Array.isArray(row.criteria)
-              ? row.criteria
-                  .map((entry) =>
-                    entry && typeof entry === 'object' && 'text' in entry
-                      ? (publicText(String((entry as { text?: unknown }).text ?? ''), preview) ??
-                        '')
-                      : '',
-                  )
-                  .filter((text) => text !== '')
-              : [],
+            // One note over all nine does the same for the whole list.
+            criteria:
+              Array.isArray(row.criteria) &&
+              (preview || !isUnread(String(row.placeholderNote ?? '')))
+                ? row.criteria
+                    .map((entry) =>
+                      entry && typeof entry === 'object' && 'text' in entry
+                        ? (publicText(String((entry as { text?: unknown }).text ?? ''), preview) ??
+                          '')
+                        : '',
+                    )
+                    .filter((text) => text !== '')
+                : [],
             threshold: typeof row.failThreshold === 'number' ? row.failThreshold : 5,
           }}
           quickAmounts={

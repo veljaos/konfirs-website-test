@@ -44,11 +44,22 @@ needs no code. What has been answered is out of this file.
 - **One worked example per older calculator** (neto i bruto, paušal, prva
   godina, prag za PDV, isplati li se): an input and the answer you know is
   right. They become tests.
-- **The nine criteria of the independence test and the number at which it
-  fails.** Admin → Kalkulatori → Test samostalnosti.
-- **Deadlines per profile.** Admin → Kalendar rokova. What is there is a
-  first state to correct. A deadline that moves gets a closing date and a
-  new row, so last year's calendar stays right.
+- **The nine criteria of the independence test** are in, word for word from
+  Zakon o porezu na dohodak građana, član 85, with the number at which it
+  fails. Admin → Kalkulatori → Test samostalnosti: compare them with the law
+  and clear "Tekst još nije pročitan". Until then a visitor sees no criteria.
+- **The deadlines.** Admin → Kalendar rokova has nineteen rows, each with its
+  article. Eight are on the site. Eleven were added or corrected against the
+  law on 31.12.2026. and wait for the tick "Rok još nije pročitan" to be
+  cleared. **Two that stood there were wrong**: the yearly financial report is
+  due on 31.03., not 30.06., and the law knows no "PPP-PD until the fifth".
+- **The minimum wage**: 371 din an hour for 2026. and 405 for 2027. Confirm
+  both. Admin → Vrednosti za kalkulatore.
+- **The non-taxable amounts** (dnevnice, prevoz, pokloni deci, solidarna
+  pomoć and six more), as published in SG RS 6/2026 for the time from
+  01.02.2026. Each says "nepotvrđeno" until its tick is cleared. **New ones
+  come out before 01.02.2027.**, the day of the opening: add ten rows with that
+  day in "Važi od", and the old ones become the history.
 - **Five real PIB numbers** for the test of the control digit.
 
 ## 3. Texts to read before they are published
@@ -72,6 +83,41 @@ publish them while a mark or a note stands.
   not the same thing.
 - **The English pages**, marked "Draft, for Veljko's review." They are live.
   The seven older calculators have no English of their own yet.
+
+### Drafts written from the law (round 13)
+
+Every one is a draft with "Tekst još nije pročitan", and its note says the
+law, the article, the link and the day it was read.
+
+- **Seventeen articles for Baza znanja**: otkaz, poreski dug, zarade, PDV,
+  fiskalni računi u praksi, troškovi koji se priznaju, privremeni, sezonski
+  i dopunski rad, SEF (odbijena faktura and ispravke), and sprečavanje pranja
+  novca for accountants. A published article shows its title and summary to
+  everybody. The text itself is for the subscription, which is not sold yet.
+- **Nine documents**: opomena pred utuženje, potvrda o zaposlenju i zaradi,
+  kompenzacija, cesija, zajam osnivača, odluka o isplati dobiti, ovlašćenje,
+  analiza rizika and upitnik za novog klijenta. Each prints. The note under
+  each says what to look at first.
+- **The page `/neoporezivi-iznosi`.**
+- **What each title in the team means**, and the difference between
+  knjigovođa, računovođa and ovlašćeni računovođa. Admin → Strane → O nama.
+  "Ovlašćeni računovođa" is a title of a professional body. The law on
+  accounting does not define it, so the text says so.
+
+**No official source was found for these, so the texts leave them out:**
+
+- a tip (bakšiš) on a fiscal receipt;
+- what to do on the day the fiscal device fails or is stolen;
+- a certificate for somebody who still works (the Labour Act has one only
+  for after the end, član 189a);
+- compensation while the account of one side is blocked;
+- guidelines of the supervisor for accountants on money laundering;
+- for a foreign founder: the papers, the apostille, how long APR takes, what
+  a bank asks.
+
+**One law says two things.** The act on money laundering keeps the papers of
+a client five years in član 95 and ten in član 117. The questionnaire says
+five. A lawyer should say which.
 
 ### The legal texts and the documents of the firm
 
@@ -153,8 +199,9 @@ Nothing of this shows on the site while it is empty.
   private person. The pages say the terms are given in writing on request.
 - **The paragraph that frames `/pausal-ili-doo`**, and the wording of "Vaš
   klijent je Vaš" if it is to change.
-- **Testimonials and case studies.** One written permission is enough for
-  the section to appear. The page `/studije` on Intelligence is a draft until
+- **Testimonials and case studies.** The five invented testimonials are
+  deleted. One real statement with a written permission is enough for the
+  section to appear. The page `/studije` on Intelligence is a draft until
   then: publish the study, then the page, and the menu links come back.
 - **Sample reports, the Liro manuals, video transcripts.** The page `/primeri-izvestaja` on Insights is a
   draft and cannot be published while its place for the PDFs is empty.
@@ -166,6 +213,10 @@ Nothing of this shows on the site while it is empty.
   stranom licu: its number, its date and its text. The entry shows its title
   and summary; who pays the subscription finds no text in it yet.
 - **The code lists** beyond ISO 4217. Admin → Šifarnici, pasted from Excel.
+
+- **"Za uraditi"**: who gets which kind of row. Admin → Podsetnici. Until
+  somebody is chosen, everything goes to office@konfirs.com. A mail that
+  bounced is not seen before Resend has its webhook.
 
 ## 5. Prices
 

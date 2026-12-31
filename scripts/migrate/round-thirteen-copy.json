@@ -205,5 +205,32 @@
     "locale": "sr",
     "old": "Predračun na firmu, sa PDV-om, i konačan račun kada uplata legne. Ko je dokle stigao vidite na jednom mestu.",
     "new": "Predračun na firmu, sa PDV-om, i konačan račun kada uplata legne. Ko je završio i sa kojim rezultatom vidite na jednom mestu, a pojedinačni odgovori ostaju kod polaznika."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Transferne cene sa povezanim licima  /transferne-cene",
+    "field": "blocks[1:richText].content",
+    "locale": "sr",
+    "old": "Firma koja posluje sa povezanim licem mora da pokaže da su cene u tim poslovima iste kao između nepovezanih lica. To se pokazuje dokumentacijom o transfernim cenama, koja se predaje uz poreski bilans, u roku od 180 dana od kraja poslovne godine, za većinu firmi do 30.06. Dokumentacija opisuje grupu i transakcije, a za veće iznose sadrži i poređenje sa nezavisnim firmama. Kada poslovi sa jednim povezanim licem u toku godine, ili jedna jednokratna transakcija, ne prelaze 8.000.000 dinara, dovoljan je izveštaj u skraćenom obliku. To ne važi za zajmove i kredite. Ako cena odstupa, poreska osnovica se ispravlja u poreskom bilansu.",
+    "new": "Firma koja posluje sa povezanim licem mora da pokaže da su cene u tim poslovima iste kao između nepovezanih lica. To se pokazuje dokumentacijom o transfernim cenama, koja se predaje uz poreski bilans, u roku od 180 dana od kraja poslovne godine. Dokumentacija opisuje grupu i transakcije, a za veće iznose sadrži i poređenje sa nezavisnim firmama. Kada poslovi sa jednim povezanim licem u toku godine, ili jedna jednokratna transakcija, ne prelaze 8.000.000 dinara, dovoljan je izveštaj u skraćenom obliku. To ne važi za zajmove i kredite. Ako cena odstupa, poreska osnovica se ispravlja u poreskom bilansu."
+  },
+  {
+    "site": "www",
+    "collection": "pages",
+    "document": "Dividende, porez po odbitku i ugovori o izbegavanju dvostrukog oporezivanja  /dividende-i-porez-po-odbitku",
+    "field": "blocks[1:richText].content",
+    "locale": "sr",
+    "old": "Kada firma isplaćuje dividendu vlasniku u inostranstvu, porez po odbitku zadržava se po stopi od 20% kada je vlasnik firma, a 15% kada je vlasnik fizičko lice. Ako Srbija sa državom vlasnika ima ugovor o izbegavanju dvostrukog oporezivanja, stopa može biti niža, ali samo ako pre isplate imamo potvrdu o rezidentnosti vlasnika na propisanom obrascu, overenu od poreskog organa njegove države. Bez nje se plaća puna stopa, a razlika se kasnije teško vraća. Porez se plaća istog dana kada i dividenda, a prijavu predajemo mi.",
+    "new": "Kada firma isplaćuje dividendu vlasniku u inostranstvu, porez po odbitku zadržava se po stopi od 20% kada je vlasnik firma, a 15% kada je vlasnik fizičko lice. Ako Srbija sa državom vlasnika ima ugovor o izbegavanju dvostrukog oporezivanja, stopa može biti niža, ali samo ako pre isplate imamo potvrdu o rezidentnosti vlasnika na propisanom obrascu, overenu od poreskog organa njegove države. Bez nje se plaća puna stopa, a kada potvrda stigne kasnije, razlika se smatra više plaćenim porezom. Kada je vlasnik firma, porez i prijava idu u roku od tri dana od isplate, a kada je fizičko lice, prijava ide pre isplate. Prijavu predajemo mi."
+  },
+  {
+    "site": "www",
+    "collection": "calculators",
+    "document": "Test samostalnosti  /test-samostalnosti",
+    "field": "description",
+    "locale": "sr",
+    "old": "Štiklirate kriterijume koji važe za Vaš aranžman i odmah vidite na kojoj ste strani granice. Zamenjuje tekst koji je iste kriterijume objašnjavao u prozi.",
+    "new": "Štiklirate kriterijume koji važe za Vaš aranžman i odmah vidite na kojoj ste strani granice."
   }
 ]

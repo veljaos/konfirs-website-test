@@ -25,7 +25,7 @@ const CALCULATOR = {
   name: 'Test samostalnosti',
   kind: 'test-samostalnosti',
   description:
-    'Štiklirate kriterijume koji važe za Vaš aranžman i odmah vidite na kojoj ste strani granice. Zamenjuje tekst koji je iste kriterijume objašnjavao u prozi.',
+    'Štiklirate kriterijume koji važe za Vaš aranžman i odmah vidite na kojoj ste strani granice.',
   answers: 'Da li Vaš aranžman prolazi test samostalnosti, po devet kriterijuma.',
 };
 

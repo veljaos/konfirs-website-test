@@ -5,6 +5,7 @@ import { gatherRows } from '../../src/lib/content-sheet/rows';
 import { seedEnglish } from '../seed/english';
 import { seedSearchWords } from '../seed/search-words';
 import { applyCorrections, type Correction } from './round-eleven-copy';
+import { roundThirteenDrafts } from './round-thirteen-drafts';
 import { roundThirteenFacts } from './round-thirteen-facts';
 import list from './round-thirteen-copy.json';
 
@@ -22,6 +23,7 @@ export async function roundThirteenCopy(payload: Payload): Promise<void> {
   console.log(`  naslovi za Google: ${String(await seedSearchWords(payload))} strana`);
 
   await roundThirteenFacts(payload);
+  await roundThirteenDrafts(payload);
   // Once more, for the pages that were just made.
   await seedSearchWords(payload);
 

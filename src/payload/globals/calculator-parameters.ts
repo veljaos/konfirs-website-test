@@ -319,12 +319,70 @@ export const CalculatorParameters: GlobalConfig = {
               admin: { description: 'Kratka oznaka bez razmaka, po kojoj ga kod traži.' },
             },
             { name: 'label', type: 'text', required: true, localized: true, label: 'Naziv' },
-            { name: 'value', type: 'number', required: true, label: 'Vrednost' },
+            {
+              type: 'row',
+              fields: [
+                { name: 'value', type: 'number', required: true, label: 'Vrednost' },
+                {
+                  name: 'unit',
+                  type: 'select',
+                  label: 'Jedinica',
+                  defaultValue: 'rsd',
+                  options: [
+                    { label: 'Dinara', value: 'rsd' },
+                    { label: 'Evra', value: 'eur' },
+                    { label: 'Procenata', value: 'percent' },
+                    { label: 'Samo broj', value: 'number' },
+                  ],
+                },
+                dayOnlyField({
+                  name: 'validFrom',
+                  label: 'Važi od',
+                  admin: {
+                    description:
+                      'Samo kada se ovaj broj ne menja istog dana kada i cela godina. Neoporezivi iznosi, na primer, važe od 1. februara.',
+                  },
+                }),
+              ],
+            },
+            {
+              name: 'per',
+              type: 'text',
+              localized: true,
+              label: 'Na šta se odnosi',
+              admin: { description: '„mesečno”, „po detetu godišnje”. Stoji uz iznos na strani.' },
+            },
             {
               name: 'note',
               type: 'text',
               label: 'Napomena',
-              admin: { description: 'Propis iz kog je, ako želite da zapišete.' },
+              admin: {
+                description:
+                  'Propis iz kog je, ako želite da zapišete. Na strani koja prikazuje grupu stoji uz red.',
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'group',
+                  type: 'text',
+                  label: 'Grupa',
+                  admin: {
+                    description:
+                      'Po njoj strana zna koje vrednosti da prikaže. „neoporezivo” je strana Neoporezivi iznosi.',
+                  },
+                },
+                {
+                  name: 'unread',
+                  label: 'Iznos još nije potvrđen',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: {
+                    description: 'Dok je uključeno, uz iznos na strani piše „nepotvrđeno”.',
+                  },
+                },
+              ],
             },
           ],
         },

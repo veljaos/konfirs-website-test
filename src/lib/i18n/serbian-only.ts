@@ -18,7 +18,7 @@ const ROUTES = ['blog', 'baza-znanja', 'dokumenti', 'sifarnici', 'pausal-ili-doo
 const CHILDREN = ['kursevi'] as const;
 
 const PAGES: Partial<Record<SiteKey, readonly string[]>> = {
-  www: ['/za-preduzetnike', '/pravno'],
+  www: ['/za-preduzetnike', '/pravno', '/neoporezivi-iznosi'],
   // A promise in writing that binds us. Veljko signs the English of it too.
   liro: ['/za-knjigovodje/vas-klijent-je-vas'],
 };
@@ -50,7 +50,7 @@ export function serbianOnly(site: SiteKey, path: string): boolean {
 export function nearestEnglish(site: SiteKey, path: string): string {
   if (site === 'www') {
     if (under(path, '/za-preduzetnike')) return '/racunovodstvo';
-    if (under(path, '/pausal-ili-doo')) return '/kalkulatori';
+    if (under(path, '/pausal-ili-doo') || under(path, '/neoporezivi-iznosi')) return '/kalkulatori';
     if (under(path, '/pravno')) return '/';
     if (serbianOnly(site, path)) return '/znanje';
   }

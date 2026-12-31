@@ -87,6 +87,15 @@ export interface NamedValue {
   label: string;
   value: number;
   note?: string;
+  unit?: 'rsd' | 'eur' | 'percent' | 'number';
+  /** What the amount is counted per: a month, a child, a year. */
+  per?: string;
+  /** Its own first day, when it is not the first day of the row. */
+  validFrom?: string;
+  /** Which page prints it. */
+  group?: string;
+  /** Typed in and not checked by anybody yet. */
+  unread?: boolean;
 }
 
 export interface YearParameters {
