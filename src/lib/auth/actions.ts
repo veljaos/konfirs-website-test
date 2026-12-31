@@ -21,7 +21,6 @@ import {
 import { generateRecoveryCodes, hashRecoveryCode, matchRecoveryCode } from './recovery';
 import { retryAt, worthAnEmail, type AuthAction } from './rate-limit';
 import {
-  AUTH_COOKIE,
   PENDING_COOKIE,
   PENDING_MINUTES,
   pendingExpiry,
@@ -30,6 +29,13 @@ import {
   signPending,
   type PendingLogin,
 } from './session';
+import {
+  clearAuthCookie,
+  clearTrustCookie,
+  endSession,
+  setAuthCookie,
+  sharedCookie,
+} from './session-cookie';
 import {
   changePasswordSchema,
   codeFormSchema,
@@ -135,18 +141,6 @@ async function warnAccount(email: string, until: Date | null): Promise<void> {
   } catch {
     // A warning that cannot be sent must not stop the refusal it describes.
   }
-}
-
-async function setAuthCookie(token: string): Promise<void> {
-  const store = await cookies();
-  store.set(AUTH_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    domain: process.env.COOKIE_DOMAIN || undefined,
-    maxAge: 60 * 60 * 24 * 7,
-  });
 }
 
 async function setPending(pending: PendingLogin): Promise<void> {
@@ -425,11 +419,7 @@ async function rememberDevice(userId: string, user: Record<string, unknown>): Pr
 
   const store = await cookies();
   store.set(TRUST_COOKIE, signTrustToken({ userId, device: hash, expiresAt }, SECRET()), {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    domain: process.env.COOKIE_DOMAIN || undefined,
+    ...sharedCookie(),
     expires: new Date(expiresAt),
   });
 }
@@ -515,9 +505,9 @@ export async function confirmEnrolment(_prev: AuthState, formData: FormData): Pr
 }
 
 export async function signOut(): Promise<void> {
-  const store = await cookies();
-  store.delete(AUTH_COOKIE);
-  store.delete(PENDING_COOKIE);
+  await endSession(await payloadClient(), await headers()).catch(() => undefined);
+  await clearAuthCookie();
+  await clearPending();
   const { locale } = await requestContext();
   redirect(localePath('/', locale));
 }
@@ -815,8 +805,7 @@ export async function confirmReEnrolment(_prev: AuthState, formData: FormData): 
   });
   await forgiven('totp', viewer.email);
 
-  const store = await cookies();
-  store.delete(TRUST_COOKIE);
+  await clearTrustCookie();
 
   const { site } = await requestContext();
   await track({ kind: '2fa_enrolled', site, user: { id: viewer.id } });
@@ -853,7 +842,7 @@ export async function revokeDevice(formData: FormData): Promise<void> {
 
   // If this is the device being revoked, its cookie goes too.
   const { hash: thisDevice } = await device();
-  if (!hash || hash === thisDevice) (await cookies()).delete(TRUST_COOKIE);
+  if (!hash || hash === thisDevice) await clearTrustCookie();
 
   revalidatePath('/nalog/bezbednost');
 }

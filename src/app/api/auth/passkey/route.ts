@@ -1,9 +1,9 @@
-import { cookies } from 'next/headers';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 import { randomUUID } from 'node:crypto';
 import { getFieldsToSign, jwtSign, type Payload } from 'payload';
 import { payloadClient } from '@/lib/payload/client';
 import { currentViewer } from '@/lib/auth/viewer';
+import { setAuthCookie } from '@/lib/auth/session-cookie';
 import { track } from '@/lib/events/track';
 import { requestContext } from '@/lib/request-context';
 import {
@@ -27,7 +27,6 @@ import {
  * authenticator code are untouched beside it.
  */
 
-const AUTH_COOKIE = 'konfirs-token';
 /** A passkey may only be added by somebody who signed in a moment ago. */
 const FRESH_MINUTES = 5;
 
@@ -85,18 +84,6 @@ async function mintSession(
 
 function badly(message: string, status = 400): Response {
   return Response.json({ ok: false, error: message }, { status });
-}
-
-async function setAuthCookie(token: string): Promise<void> {
-  const store = await cookies();
-  store.set(AUTH_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    domain: process.env.COOKIE_DOMAIN || undefined,
-    maxAge: 60 * 60 * 24 * 7,
-  });
 }
 
 export async function POST(request: Request): Promise<Response> {

@@ -34,8 +34,8 @@ import type { Viewer } from '@/lib/auth/viewer';
 export const LOCKED_MESSAGE =
   'Besplatne dokumente za ovaj period ste iskoristili. Bez ograničenja ih prave pretplatnici Baze znanja i klijenti Konfirsa.';
 
-/** The cookie that carries the device key. */
-export const DEVICE_COOKIE = 'konfirs_uredjaj';
+/** The cookie that carries the device key. Not `konfirs_uredjaj`: that one says a device is trusted at sign-in. */
+export const DEVICE_COOKIE = 'konfirs_dokumenti';
 
 export interface Allowance {
   allowed: boolean;

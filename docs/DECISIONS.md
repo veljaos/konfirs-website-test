@@ -2896,3 +2896,19 @@ which nothing yet needs: a list of who has fallen behind in a group, a
 discussion inside a group, homework handed in as a file, and a summary for a
 company over several orders. A live seminar and a training for one company are
 settings of what is there: a group with a date, and seats bought together.
+
+### Signing out really signs out
+
+Found while listing the cookies for the privacy page. The session cookie is
+written for `COOKIE_DOMAIN`, so that one sign-in covers five sites, and it was
+cleared without a domain. A browser takes that as a different cookie: the page
+said signed out and the person was still signed in, everywhere. The test looked
+for the word "Prijava" on the page, which stands there anyway. Now the cookie
+goes with the domain it was written with, the session is ended in the database
+as well, and the test looks at the cookie and tries a kept copy of it.
+
+Two neighbours went with it. A sign-in with a passkey wrote its token under a
+name nothing reads (`konfirs-token`); it only looked right because the sign-out
+before it had not worked. And the cookie that counts free documents had the same
+name as the one that says a device is trusted, so it is now `konfirs_dokumenti`.
+All shared cookies are written and cleared in `src/lib/auth/session-cookie.ts`.

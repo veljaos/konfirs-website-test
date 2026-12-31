@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext } from '@playwright/test';
 import { haveAccount, signIn } from './sign-in';
 import { url } from './pages';
 
@@ -13,6 +13,10 @@ import { url } from './pages';
  */
 
 test.skip(!haveAccount, 'Set E2E_PASSWORD and E2E_TOTP_SECRET to run the signed-in tests.');
+/** The session cookie, shared by all five sites. */
+const session = async (context: BrowserContext) =>
+  (await context.cookies()).find((cookie) => cookie.name === 'payload-token');
+
 test.describe.configure({ mode: 'serial' });
 
 test('a passkey is added, signs in on its own, and covers every host', async ({
@@ -54,6 +58,7 @@ test('a passkey is added, signs in on its own, and covers every host', async ({
   await page.goto(url({ site: 'www', path: '/nalog' }));
   await page.getByRole('button', { name: /Odjav/i }).click();
   await expect(page.getByRole('link', { name: 'Prijava' }).first()).toBeVisible();
+  await expect.poll(() => session(context)).toBeUndefined();
 
   // In with the key alone: no password, no code. Two things can happen on
   // this page and both are the feature: the browser offers the key by
@@ -76,6 +81,7 @@ test('a passkey is added, signs in on its own, and covers every host', async ({
     )
     .toBe('signed-in');
 
+  expect(await session(context)).toBeTruthy();
   await page.goto(url({ site: 'www', path: '/nalog' }));
   await expect(page.getByRole('heading', { level: 1, name: 'Nalog' })).toBeVisible();
 
@@ -98,4 +104,24 @@ test('the password and the code still sign a person in afterwards', async ({ pag
   test.setTimeout(120_000);
   await signIn(page);
   await expect(page).toHaveURL(/\/nalog/);
+});
+
+test('signing out ends the session on every host, and a kept copy of the cookie too', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+  const kept = await session(context);
+  expect(kept).toBeTruthy();
+
+  await page.goto(url({ site: 'www', path: '/nalog' }));
+  await page.getByRole('button', { name: /Odjav/i }).click();
+  await expect.poll(() => session(context)).toBeUndefined();
+  await page.goto(url({ site: 'akademija', path: '/nalog' }));
+  await expect(page).toHaveURL(/prijava/);
+
+  if (kept) await context.addCookies([kept]);
+  await page.goto(url({ site: 'www', path: '/nalog' }));
+  await expect(page).toHaveURL(/prijava/);
 });
