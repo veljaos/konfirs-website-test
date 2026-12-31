@@ -50,8 +50,10 @@ const create = async (collection: string, data: Data, more: Data = {}): Promise<
 };
 const change = (collection: string, id: number, data: Data) =>
   payload.db.updateOne({ collection, id, data } as never);
-const keys = async (kind: TodoKind, at: Date) =>
-  (await todoList(payload, at)).items.filter((one) => one.kind === kind).map((one) => one.key);
+const rowsOf = async (kind: TodoKind, at: Date) =>
+  (await todoList(payload, at)).items.filter((one) => one.kind === kind);
+
+const keys = async (kind: TodoKind, at: Date) => (await rowsOf(kind, at)).map((one) => one.key);
 
 /** Opens it, sees the row, finishes it, and sees that the row is gone. */
 async function comesAndGoes(
@@ -60,9 +62,13 @@ async function comesAndGoes(
   finish: () => Promise<unknown>,
   at: Date = now,
 ): Promise<void> {
-  check((await keys(kind, at)).includes(key), `${kind}: red se pojavio (${key})`);
+  const row = (await rowsOf(kind, at)).find((one) => one.key === key);
+  check(
+    row !== undefined,
+    `${kind}: red se pojavio: ${row ? `${row.what}, ${row.who || 'bez imena'}, do ${calendarDay(row.due)}` : key}`,
+  );
   await finish();
-  check(!(await keys(kind, at)).includes(key), `${kind}: red se zatvorio sam`);
+  check(!(await rowsOf(kind, at)).some((one) => one.key === key), `${kind}: red se zatvorio sam`);
 }
 
 const first = async (collection: string) =>
@@ -146,6 +152,25 @@ try {
   });
   await comesAndGoes('withdrawal', `withdrawal:${String(withdrawal)}`, () =>
     change('withdrawals', withdrawal, { state: 'returned' }),
+  );
+
+  const complaint = await create('complaints', {
+    number: 'R-PROBA',
+    state: 'received',
+    name: 'Mira Test',
+    email: 'mira@example.com',
+    receivedAt: now.toISOString(),
+    what: 'Obuka',
+    description: 'Proba',
+    demand: 'money',
+    answerBy: dayStart(addDays(day, 8)).toISOString(),
+    solveBy: dayStart(addDays(day, 15)).toISOString(),
+  });
+  await comesAndGoes('complaint', `complaint:${String(complaint)}:answer`, () =>
+    change('complaints', complaint, { state: 'answered' }),
+  );
+  await comesAndGoes('complaint', `complaint:${String(complaint)}:solve`, () =>
+    change('complaints', complaint, { state: 'closed' }),
   );
 
   const question = await create('lessonQuestions', {
